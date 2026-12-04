@@ -1,6 +1,6 @@
 # Usage Guide: Ragnos API Mode
 
-Starting from v1.1, **Ragnos Framework** supports hybrid controllers. This means same controller serving admin panel (HTML) can work as **RESTful API** (JSON) without extra code.
+**Ragnos Framework** supports hybrid controllers. This means same controller serving admin panel (HTML) can work as **RESTful API** (JSON) without extra code.
 
 ---
 

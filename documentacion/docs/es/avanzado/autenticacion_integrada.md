@@ -144,7 +144,7 @@ $email = service('Admin_aut')->getField('usu_email');
 
 ## Arquitectura de Drivers (`RagnosAuthInterface`)
 
-A partir de Ragnos Framework v1.1+, el sistema de autenticación está desacoplado bajo el patrón **Adapter/Driver**. Esto permite intercambiar la capa de autenticación sin alterar la API pública documentada (`service('Admin_aut')`, `$this->checkLogin()`, `$this->checkUserInGroup()`, bitácoras de auditoría, etc.).
+En Ragnos Framework, el sistema de autenticación está desacoplado bajo el patrón **Adapter/Driver**. Esto permite intercambiar la capa de autenticación sin alterar la API pública documentada (`service('Admin_aut')`, `$this->checkLogin()`, `$this->checkUserInGroup()`, bitácoras de auditoría, etc.).
 
 ### Drivers Disponibles
 

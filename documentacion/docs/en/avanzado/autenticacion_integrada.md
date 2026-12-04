@@ -144,7 +144,7 @@ $email = service('Admin_aut')->getField('usu_email');
 
 ## Driver Architecture (`RagnosAuthInterface`)
 
-Starting with Ragnos Framework v1.1+, the authentication subsystem is decoupled under an **Adapter/Driver** pattern. This allows swapping the underlying authentication provider without breaking the documented public API (`service('Admin_aut')`, `$this->checkLogin()`, `$this->checkUserInGroup()`, audit logs, etc.).
+In Ragnos Framework, the authentication subsystem is decoupled under an **Adapter/Driver** pattern. This allows swapping the underlying authentication provider without breaking the documented public API (`service('Admin_aut')`, `$this->checkLogin()`, `$this->checkUserInGroup()`, audit logs, etc.).
 
 ### Available Drivers
 
