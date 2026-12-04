@@ -1,0 +1,219 @@
+# Plan: soporte para PostgreSQL en Ragnos
+
+| | |
+|---|---|
+| **Estado** | Aprobado, sin iniciar |
+| **Alcance aprobado** | Fase 1 (núcleo "experimental" con pruebas en PostgreSQL) |
+| **Fases opcionales** | 2 a 4, solo si alguien las pide |
+| **Esfuerzo total estimado** | ~2 semanas (fase 1: ~1 semana) |
+| **Creado** | 2026-12-04 |
+| **Responsable** | Carlos García |
+
+Este documento es la base del trabajo y el lugar donde se registran los avances
+(ver [Bitácora](#bitácora-de-avances) al final). Cada vez que se termine una tarea,
+se marca con `[x]` y se agrega una entrada a la bitácora con fecha y commit.
+
+---
+
+## 1. Objetivo
+
+Que una aplicación Ragnos pueda usar PostgreSQL como base de datos, empezando por
+el núcleo (`src/`), sin romper el soporte actual de MySQL/MariaDB ni el de SQLite
+que usan las pruebas.
+
+```
+                 ┌────────────────────────────┐
+                 │   Aplicación Ragnos (app/) │
+                 └─────────────┬──────────────┘
+                               │
+                 ┌─────────────▼──────────────┐
+                 │   Núcleo Ragnos (src/)     │  ◄── Fase 1
+                 │   Query Builder de CI4     │
+                 └──────┬──────┬───────┬──────┘
+                        │      │       │
+                 ┌──────▼─┐ ┌──▼────┐ ┌▼──────────┐
+                 │ MySQLi │ │SQLite3│ │ Postgre   │
+                 │ (hoy)  │ │(tests)│ │ (nuevo)   │
+                 └────────┘ └───────┘ └───────────┘
+```
+
+## 2. Punto de partida (evaluación 2026-12-04)
+
+El núcleo es casi portable: usa el Query Builder de CodeIgniter 4, ya existe
+`isPostgres()` para el `LIKE` insensible a mayúsculas
+(`src/Models/Traits/SearchFilterTrait.php`), los CTE de `RQueryController`
+funcionan en PostgreSQL y las pruebas ya corren en SQLite.
+
+| Área | Situación | Fase |
+|---|---|---|
+| Expresiones `tabla.campo` armadas a mano (búsquedas, filtros `IN`, reportes) | Sin comillas: fallan con nombres camelCase | 1 |
+| Reporte avanzado (`RDatasetReportGenerator`) | PostgreSQL exige GROUP BY estricto | 1 |
+| Migración `2026-11-02-000000_WidenPasswordColumn` | `modifyColumn` genera SQL distinto en Postgre | 2 |
+| `app/Models/Dashboard.php` | Usa `MONTHNAME`, `YEAR`, `MONTH`, `CONCAT` de MySQL | 3 |
+| `sampledatabase/ragnos_base.sql`, `demo_classicmodels.sql` | Volcados de MySQL | 2 y 3 |
+| Documentación (`documentacion/`) y libro ES/EN | Solo hablan de MySQL/MariaDB | 4 |
+
+### Riesgo principal: nombres camelCase
+
+PostgreSQL pasa a minúsculas todo identificador que no lleve comillas dobles.
+El Query Builder pone comillas, pero el SQL que escribe el desarrollador a mano no.
+
+```
+ Tabla creada con comillas:  "customers"."customerNumber"
+
+ SQL del desarrollador:      SELECT customerNumber FROM customers
+ PostgreSQL entiende:        SELECT customernumber FROM customers
+                                    ^^^^^^^^^^^^^^
+                                    columna inexistente → ERROR
+```
+
+Afecta al SQL escrito a mano en la opción `'query'` de los campos, en `_filters()`
+y en las consultas de `RQueryController`. El núcleo no puede corregir ese SQL; la
+regla para el desarrollador será: **en PostgreSQL usar nombres en minúsculas
+(snake_case) o poner comillas dobles en el SQL propio**. El núcleo sí debe poner
+comillas correctas en todo lo que arma él mismo.
+
+## 3. Fases
+
+```
+ Fase 1: Núcleo experimental   ████████████  ~4-5 días   ◄── aprobada
+ Fase 2: Instalador y migración ███           ~1 día      (opcional)
+ Fase 3: Demo classicmodels    ███████       ~2-3 días   (opcional)
+ Fase 4: Docs y libro ES/EN    █████         ~2 días     (opcional, parcial en F1)
+```
+
+Orden de dependencias:
+
+```
+ F1 ──► F2 ──► F3
+  │
+  └──► F4 (una nota "experimental" mínima sale con F1; lo completo, al final)
+```
+
+---
+
+### Fase 1: Núcleo compatible (experimental)
+
+**Meta:** el núcleo funciona en PostgreSQL y la suite de pruebas pasa contra
+PostgreSQL en GitHub Actions, sin cambios de comportamiento en MySQL/SQLite.
+
+Tareas:
+
+- [ ] 1.1 Centralizar la detección de plataforma: un helper/trait único
+      (`isPostgres()` hoy vive en `SearchFilterTrait` y abre conexión cada vez).
+- [ ] 1.2 Inventario de todo SQL armado a mano en `src/` (`grep` de
+      `"$table.`, `->where("`, `->select("`, `->groupBy(`, `->orderBy(` con
+      cadenas, `query(`). Dejar la lista en la bitácora.
+- [ ] 1.3 Poner comillas con `$db->protectIdentifiers()` / `escapeIdentifiers()`
+      en las expresiones `tabla.campo` que arma el núcleo: búsqueda de texto,
+      filtros `IN`, `RSearchField::getSqlForSearch()`, orden de columnas.
+- [ ] 1.4 Reporte avanzado: GROUP BY estricto (agrupar por todas las columnas no
+      agregadas o usar agregados), y revisar truncado/conversión a texto
+      (`CAST(... AS TEXT)` en vez de funciones MySQL).
+- [ ] 1.5 Revisar funciones específicas de MySQL en `src/` (`CONCAT`, `IFNULL`,
+      `DATE_FORMAT`, `LIMIT x,y`, backticks, `ON DUPLICATE KEY`) y sustituirlas
+      por equivalentes portables o por ramas por plataforma.
+- [ ] 1.6 Tipos y booleanos: revisar comparaciones `campo = ''` en columnas
+      numéricas/fecha (PostgreSQL no convierte implícitamente) y valores `0/1`
+      frente a `boolean`.
+- [ ] 1.7 Autoincrementos: confirmar que `insertID()` funciona con secuencias
+      (`SERIAL`/`IDENTITY`) en altas desde formularios y API.
+- [ ] 1.8 Pruebas: permitir elegir el motor de pruebas por variable de entorno
+      (`database.tests.DBDriver = Postgre`) y hacer que el esquema de prueba
+      (`tests/_support/`) se cree en los tres motores.
+- [ ] 1.9 Agregar pruebas de regresión específicas: tabla y columnas camelCase,
+      búsqueda, filtros, reporte agrupado, alta con autoincremento.
+- [ ] 1.10 CI: nuevo job en `.github/workflows/tests.yml` con
+      `services: postgres` (imagen oficial, versión soportada actual) y
+      extensión `pgsql`, corriendo la suite completa.
+- [ ] 1.11 Nota mínima en README y en `documentacion/` (ES y EN, según
+      `AGENTS.md`): "PostgreSQL: soporte experimental", requisitos y la regla de
+      nombres camelCase.
+
+Criterios de terminado:
+
+- La suite completa pasa en SQLite **y** en PostgreSQL en GitHub Actions.
+- Cero regresiones en MySQL/MariaDB (prueba manual de la demo actual).
+- Ninguna expresión `tabla.campo` del núcleo sin comillas del driver.
+- El README y la documentación ES/EN marcan PostgreSQL como experimental.
+
+```
+ Flujo de CI esperado al terminar la fase 1
+
+ push/PR ──► job phpunit (SQLite)   PHP 8.3, 8.4 ──┐
+         └─► job phpunit-postgres   PHP 8.3       ──┼──► verde = se integra
+                 └─ service: postgres               │
+         └─► phpstan                               ──┘
+```
+
+---
+
+### Fase 2: Instalador, migraciones y base inicial (opcional)
+
+**Meta:** crear una app nueva de Ragnos sobre PostgreSQL sin pasos manuales raros.
+
+- [ ] 2.1 Migración `WidenPasswordColumn`: rama por plataforma o SQL portable
+      (`ALTER COLUMN ... TYPE`).
+- [ ] 2.2 Esquema base (`gen_usuarios`, grupos, auditoría, etc.) como migraciones
+      de CI4 o un `ragnos_base.pgsql.sql` equivalente a `ragnos_base.sql`.
+- [ ] 2.3 Instalador/comandos `spark` de Ragnos: aceptar `Postgre` como driver.
+- [ ] 2.4 `.env.example` con el bloque de PostgreSQL comentado.
+
+Criterios de terminado: en una base PostgreSQL vacía, `migrate` (o el script
+base) + `spark serve` permiten iniciar sesión como admin y usar el panel de
+administración.
+
+---
+
+### Fase 3: Demo classicmodels (opcional)
+
+**Meta:** la demo completa corre en PostgreSQL.
+
+- [ ] 3.1 Convertir `demo_classicmodels.sql` a PostgreSQL (decidir: nombres en
+      minúsculas o conservar camelCase con comillas).
+- [ ] 3.2 `app/Models/Dashboard.php`: sustituir `MONTHNAME/YEAR/MONTH/CONCAT`
+      por expresiones portables o ramas por plataforma (`EXTRACT`, `TO_CHAR`).
+- [ ] 3.3 Revisar el SQL a mano de los controladores de la demo (`'query'`,
+      `_filters()`, consultas de `RQueryController`).
+- [ ] 3.4 Recorrido end-to-end con Playwright (mismo guion que en MariaDB).
+
+Criterios de terminado: todas las pantallas de la demo y el dashboard funcionan
+en PostgreSQL sin errores en el log.
+
+---
+
+### Fase 4: Documentación y libro (opcional, después de F1-F3)
+
+- [ ] 4.1 Guía "Usar Ragnos con PostgreSQL" en `documentacion/` ES y EN.
+- [ ] 4.2 Sección en el libro (`libroragnos`) ES y EN: configuración, regla de
+      nombres, diferencias de SQL.
+- [ ] 4.3 Quitar la etiqueta "experimental" cuando F1-F3 lleven un tiempo
+      estables.
+
+Criterios de terminado: documentación y libro coherentes en ambos idiomas.
+
+---
+
+## 4. Decisiones abiertas
+
+| # | Pregunta | Propuesta | Decisión |
+|---|---|---|---|
+| D1 | ¿Versión mínima de PostgreSQL? | La más antigua con soporte oficial vigente | — |
+| D2 | ¿Exigir minúsculas o soportar camelCase con comillas en el SQL propio? | Documentar ambas; recomendar minúsculas | — |
+| D3 | ¿El job de PostgreSQL bloquea el merge desde el inicio? | No bloquear hasta terminar F1 | — |
+
+## 5. Fuera de alcance
+
+- SQL Server, Oracle y otros motores.
+- Migrar automáticamente datos de MySQL a PostgreSQL.
+- Reescribir el SQL de aplicaciones de terceros hecho a mano.
+
+---
+
+## Bitácora de avances
+
+Formato: `AAAA-MM-DD · fase/tarea · qué se hizo · commit`
+
+| Fecha | Tarea | Avance | Commit |
+|---|---|---|---|
+| 2026-12-04 | — | Plan creado y aprobado el alcance de la fase 1 | (este commit) |

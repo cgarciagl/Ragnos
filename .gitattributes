@@ -4,6 +4,7 @@
 /documentacion/  export-ignore
 /web/            export-ignore
 /apitest/        export-ignore
+/docs/           export-ignore
 .gitattributes   export-ignore
 .gitignore       export-ignore
 AGENTS.md        export-ignore
