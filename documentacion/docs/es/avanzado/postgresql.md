@@ -70,10 +70,16 @@ PostgreSQL pasa a minúsculas todo nombre que no lleve comillas dobles: `custome
 
 Ragnos cita todos los nombres en el SQL que genera, así que `addField('customerName')` funciona sin hacer nada. Para el SQL que escribes tú tienes tres opciones:
 
+!!! tip "¿Proyecto nuevo o esquema existente?"
+
+    - **Proyecto nuevo:** lo más portable es nombrar tablas y columnas en minúsculas con guion bajo (`customer_name`). Así no necesitas comillas en ningún motor.
+    - **Esquema existente en camelCase** (como Classicmodels): escribe los nombres entre acentos graves y Ragnos los adapta al motor.
+
+
 | Opción | Ejemplo | Funciona en |
 | :-- | :-- | :-- |
-| **Acentos graves** (recomendada) | ``concat(`lastName`, ', ', `firstName`)`` | MySQL y PostgreSQL |
-| Nombres en minúsculas | `concat(last_name, ', ', first_name)` | MySQL y PostgreSQL |
+| Acentos graves (esquemas camelCase existentes) | ``concat(`lastName`, ', ', `firstName`)`` | MySQL y PostgreSQL |
+| **Nombres en minúsculas** (recomendada en proyectos nuevos) | `concat(last_name, ', ', first_name)` | MySQL y PostgreSQL |
 | Comillas dobles | `concat("lastName", ', ', "firstName")` | Solo PostgreSQL |
 
 Con **acentos graves** escribes el SQL como siempre en MySQL. Ragnos los cambia por comillas dobles cuando el motor es PostgreSQL, y en MySQL lo deja tal cual. Esto se aplica automáticamente en:

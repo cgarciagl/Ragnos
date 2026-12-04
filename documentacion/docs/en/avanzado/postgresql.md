@@ -70,10 +70,16 @@ PostgreSQL lowercases every name that is not in double quotes: `customerName` be
 
 Ragnos quotes every name in the SQL it generates, so `addField('customerName')` works with no extra work. For the SQL you write yourself you have three options:
 
+!!! tip "New project or existing schema?"
+
+    - **New project:** the most portable choice is to name tables and columns in lowercase with underscores (`customer_name`). Then no engine needs quotes.
+    - **Existing camelCase schema** (like Classicmodels): write the names in backticks and Ragnos adapts them to the engine.
+
+
 | Option | Example | Works on |
 | :-- | :-- | :-- |
-| **Backticks** (recommended) | ``concat(`lastName`, ', ', `firstName`)`` | MySQL and PostgreSQL |
-| Lowercase names | `concat(last_name, ', ', first_name)` | MySQL and PostgreSQL |
+| Backticks (existing camelCase schemas) | ``concat(`lastName`, ', ', `firstName`)`` | MySQL and PostgreSQL |
+| **Lowercase names** (recommended for new projects) | `concat(last_name, ', ', first_name)` | MySQL and PostgreSQL |
 | Double quotes | `concat("lastName", ', ', "firstName")` | PostgreSQL only |
 
 With **backticks** you write SQL as you always do in MySQL. Ragnos turns them into double quotes when the engine is PostgreSQL and leaves them alone on MySQL. This happens automatically in:
