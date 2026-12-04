@@ -238,6 +238,16 @@
 <li>gd (solo si usas la clase <code>Image</code> de CodeIgniter para manipular imágenes)</li>
 <li><strong>Base de Datos</strong>: MariaDB 10.2.1 o superior, o MySQL 8.0 o superior. Los datasets comunes funcionan con versiones anteriores, pero <code>RQueryController</code> usa expresiones de tabla comunes (<code>WITH</code>), que esas versiones mínimas fueron las primeras en soportar.</li>
 </ul>
+<div class="admonition warning">
+<p class="admonition-title">PostgreSQL: soporte experimental</p>
+<p>El núcleo de Ragnos funciona con PostgreSQL (probado con PostgreSQL 16) y toda su suite de pruebas corre también contra ese motor. Es <strong>experimental</strong>: úsalo para probar y reporta lo que encuentres.</p>
+<ul>
+<li>Instala la extensión PHP <code>pgsql</code> y usa <code>database.default.DBDriver = Postgre</code> en el <code>.env</code>.</li>
+<li>Los scripts de <code>sampledatabase/</code> son de MySQL/MariaDB; para PostgreSQL todavía tienes que crear tus tablas tú mismo.</li>
+<li>PostgreSQL pasa a minúsculas los nombres sin comillas. Ragnos cita los nombres en el SQL que genera, pero no el que tú escribes (opción <code>'query'</code>, <code>_filters()</code>, consultas de <code>RQueryController</code>). Ahí usa nombres en minúsculas (<code>customer_name</code>) o ponlos entre comillas dobles (<code>"customerName"</code>).</li>
+<li>En columnas numéricas, de fecha o booleanas, un campo vacío se guarda como <code>NULL</code> (PostgreSQL no acepta <code>''</code> en ellas).</li>
+</ul>
+</div>
 <h2 id="pasos-de-instalacion">Pasos de Instalación</h2>
 <h3 id="1-obtener-el-codigo">1. Obtener el código</h3>
 <p>Elige la opción que mejor se adapte a tus necesidades y entorno de trabajo:</p>
