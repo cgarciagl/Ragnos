@@ -392,6 +392,12 @@ class RDatasetReportGenerator
     public function generateHTML(): string
     {
         // 1. Preparar Query
+        // Los filtros del dataset (_filters(), maestro-detalle, borrado lógico)
+        // limitan también el reporte: sin esto, el reporte mostraba filas que
+        // la grilla oculta.
+        if (method_exists($this->controller, '_applyDatasetFilters')) {
+            $this->controller->_applyDatasetFilters();
+        }
         $builder = $this->model->builder();
 
         // Aplicar Filtros Simples con lógica OR si hay múltiples para el mismo campo
@@ -561,7 +567,7 @@ class RDatasetReportGenerator
                         // Modo raw/exacto
                         if (method_exists($this->model, 'textForTable')) {
                             // Usamos textForTable para obtener lo que se vería en pantalla (ej: "Administrador")
-                            $formatted = $this->model->textForTable($row, $groupByField);
+                            $formatted = $this->model->textForTable($row, $groupByField, false);
                             // Limpiamos tags HTML, queremos agrupar por el texto visible
                             $v             = strip_tags($formatted);
                             $row[$keyName] = ($v !== '' && $v !== null) ? $v : $rawValue;

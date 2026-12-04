@@ -158,5 +158,21 @@ class NativeAuthDriverTest extends RagnosTestCase
         $this->assertFalse($driver->checkLogin());
         $this->assertNull($driver->getUserId());
     }
-}
 
+    public function testLogoutRevocaElTokenApi(): void
+    {
+        session()->set('usu_id', 1);
+        $driver = new NativeAuthDriver();
+        $driver->logout();
+
+        $row = $this->db->table('gen_usuarios')->where('usu_id', 1)->get()->getRowArray();
+        $this->assertNull($row['usu_token']);
+        $this->assertFalse((new NativeAuthDriver())->checkApiToken('token-valido-admin'));
+    }
+
+    public function testSesionDeCuentaDesactivadaDejaDeValer(): void
+    {
+        session()->set('usu_id', 3); // usu_activo = 'N'
+        $this->assertFalse((new NativeAuthDriver())->checkLogin());
+    }
+}

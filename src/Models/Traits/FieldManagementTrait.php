@@ -119,7 +119,12 @@ trait FieldManagementTrait
         throw new \Exception("Field '$fieldname' not found in the field list.");
     }
 
-    function textForTable($values, $fieldname)
+    /**
+     * Texto de un campo tal como se ve en la grilla. Con $truncate = false se
+     * devuelve completo (el reporte avanzado lo usa para agrupar: truncado a 30
+     * caracteres, dos valores distintos con el mismo inicio caían en un grupo).
+     */
+    function textForTable($values, $fieldname, bool $truncate = true)
     {
         $datasetField = $this->fieldByName($fieldname);
         $value        = $values[$this->realField($fieldname)] ?? '';
@@ -149,7 +154,11 @@ trait FieldManagementTrait
             $value = moneyFormat((float) $value);
         }
 
-        helper('text');
-        return removeNewLines(character_limiter(strip_tags((string) $value), 30, '...'));
+        $text = strip_tags((string) $value);
+        if ($truncate) {
+            helper('text');
+            $text = character_limiter($text, 30, '...');
+        }
+        return removeNewLines($text);
     }
 }

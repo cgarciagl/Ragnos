@@ -147,6 +147,12 @@ class RSearchField extends RFieldDecorator
         return $this->sqlForSearch ?? '';
     }
 
+    public function isInRequest(): bool
+    {
+        return parent::isInRequest()
+            || getInputValue('Ragnos_id_' . $this->getFieldName()) !== null;
+    }
+
     public function getDataFromInput(IncomingRequest $request): mixed
     {
         $val = getInputValue('Ragnos_id_' . $this->getFieldName());

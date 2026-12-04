@@ -259,6 +259,10 @@ abstract class RDatasetController extends RDataset
     {
         checkAjaxRequest();
 
+        if ($id !== 'new' && !$this->_isRecordVisible($id)) {
+            returnAsJSON(['result' => 'error', 'errors' => ['general_error' => lang('Ragnos.Ragnos_no_records_found')]], 404);
+        }
+
         $formSubmissionData = $this->modelo->getFormData($id);
         echo $formSubmissionData;
         $customFormDataFooter = $this->_customFormDataFooter($id);
@@ -325,6 +329,9 @@ abstract class RDatasetController extends RDataset
         checkAjaxRequest();
         $id = getInputValue('id');
         if ($id) {
+            if (!$this->_isRecordVisible($id)) {
+                returnAsJSON(['result' => 'error', 'errors' => ['general_error' => lang('Ragnos.Ragnos_no_records_found')]], 404);
+            }
             $this->modelo->completeFieldList();
             $res = $this->modelo->find($id);
             returnAsJSON($res);
@@ -365,10 +372,9 @@ abstract class RDatasetController extends RDataset
             ? (array) (request()->getJSON(true) ?? [])
             : request()->getPost();
 
-        // Determinar ID y si es Insert o Update para el mensaje
-        $pk       = $this->modelo->primaryKey;
-        $id       = $data[$pk] ?? null;
-        $isInsert = empty($id);
+        // ID enviado (si lo hay); si fue insert o update se sabe al terminar
+        $pk = $this->modelo->primaryKey;
+        $id = $data[$pk] ?? null;
 
         try {
             // 2. Ejecutar validación y guardado usando el pipeline interno del modelo
@@ -384,6 +390,7 @@ abstract class RDatasetController extends RDataset
             }
 
             // 4. Respuesta Exitosa
+            $isInsert = $this->modelo->insertedId !== null;
             $message      = $isInsert ? 'Registro creado exitosamente.' : 'Registro actualizado exitosamente.';
             $responseData = ['id' => $this->modelo->insertedId ?? $id];
 
@@ -450,6 +457,10 @@ abstract class RDatasetController extends RDataset
     public function history($id)
     {
         checkApiCall();
+
+        if (!$this->_isRecordVisible($id)) {
+            return $this->failNotFound('Registro no encontrado.');
+        }
 
         $auditModel = new \Ragnos\Models\AuditLogModel();
         $logs       = $auditModel->where('table_name', $this->modelo->table)

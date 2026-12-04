@@ -182,7 +182,7 @@ Todos los drivers implementan `Ragnos\Auth\RagnosAuthInterface`:
 | `getUserId()`                  | `?int`       | Identificador único del usuario o `null`.     |
 | `getUserName()`                | `?string`    | Nombre del usuario autenticado o `null`.      |
 | `getUserEmail()`               | `?string`    | Correo electrónico del usuario o `null`.      |
-| `logout()`                     | `void`       | Cierra la sesión activa del usuario.          |
+| `logout()`                     | `void`       | Cierra la sesión activa del usuario y, con el driver `native`, revoca su token API. |
 | `checkApiToken(string $token)` | `bool`       | Valida un token Bearer para peticiones API.   |
 
 Para mantener 100% de retrocompatibilidad, los drivers y el servicio `Admin_aut` también exponen los métodos clásicos `$auth->isLoggedIn()`, `$auth->id()`, `$auth->name()`, `$auth->getField($field)` y `$auth->checkUserInGroup($grupos)`.

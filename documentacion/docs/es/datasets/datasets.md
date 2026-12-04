@@ -149,7 +149,7 @@ Con el borrado lógico activo:
 - El [Audit Log](../avanzado/auditlog.md) sigue registrando la operación como `DELETE`, con la copia completa del registro.
 
 !!! note "Búsquedas y reportes"
-    El filtro automático se aplica a la grilla y al listado de la API. Si un dataset con borrado lógico se usa como origen de un `addSearch` o en consultas propias, añade la condición `deleted_at IS NULL` en `_filters()` o en tu SQL.
+    El filtro automático se aplica a la grilla, al listado de la API, a las operaciones por ID (leer, editar, borrar, historial) y al reporte avanzado. Si un dataset con borrado lógico se usa como origen de un `addSearch` o en consultas propias, añade la condición `deleted_at IS NULL` en `_filters()` o en tu SQL.
 
 ## Quitar campos heredados (`removeField`)
 
@@ -274,7 +274,7 @@ Para evitar este inconveniente que compromete la estabilidad de la aplicación, 
 
 ## Ciclo de vida (Hooks)
 
-Puedes intervenir en el ciclo de vida de los datos y de la interfaz mediante hooks: métodos públicos como `_beforeInsert()`, `_afterUpdate()` o `_filters()` que defines en tu dataset.
+Puedes intervenir en el ciclo de vida de los datos y de la interfaz mediante hooks: métodos públicos como `_beforeInsert()`, `_afterUpdate()` o `_filters()` que defines en tu dataset. Las condiciones de `_filters()` limitan la grilla y el listado de la API, y también las operaciones por ID (leer, editar, borrar e historial) y el reporte avanzado: un registro que no pasa el filtro responde como inexistente.
 
 👉 **[Ver la Guía Completa de Hooks y Eventos](../avanzado/hooks.md)**
 

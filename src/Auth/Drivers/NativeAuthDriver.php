@@ -55,7 +55,35 @@ class NativeAuthDriver implements RagnosAuthInterface
      */
     public function checkLogin(): bool
     {
-        return $this->getUserId() !== null;
+        if ($this->getUserId() === null) {
+            return false;
+        }
+
+        // Una sesión abierta deja de valer si la cuenta se desactivó después.
+        return $this->isActiveAccount();
+    }
+
+    /**
+     * Comprueba en la base de datos que la cuenta del usuario siga activa.
+     * Si la consulta falla (p. ej. sin base de datos) no se bloquea la sesión.
+     */
+    protected function isActiveAccount(): bool
+    {
+        if ($this->apiUser !== null) {
+            return true; // checkApiToken() ya exige usu_activo = 'S'
+        }
+
+        try {
+            $active = \Config\Database::connect()->table('gen_usuarios')
+                ->select('usu_activo')
+                ->where('usu_id', $this->getUserId())
+                ->get()
+                ->getRowArray();
+        } catch (\Throwable) {
+            return true;
+        }
+
+        return $active !== null && ($active['usu_activo'] ?? 'S') === 'S';
     }
 
     /**
@@ -159,6 +187,17 @@ class NativeAuthDriver implements RagnosAuthInterface
      */
     public function logout(): void
     {
+        // Revoca el token API: tras cerrar sesión ya no debe abrir la API.
+        $userId = $this->getUserId();
+        if ($userId !== null) {
+            try {
+                \Config\Database::connect()->table('gen_usuarios')
+                    ->where('usu_id', $userId)
+                    ->update(['usu_token' => null]);
+            } catch (\Throwable) {
+            }
+        }
+
         if ($this->session !== null) {
             try {
                 $this->session->remove([$this->campoId, 'usu_nombre', 'gru_nombre', 'usu_token']);

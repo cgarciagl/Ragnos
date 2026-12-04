@@ -14,7 +14,7 @@ trait CrudOperationsTrait
         }
 
         try {
-            $inputDataArray = $this->createInputDataArray();
+            $inputDataArray = $this->createInputDataArray(false);
             if ($this->usesAutoIncrement() && isset($inputDataArray[$this->primaryKey])) {
                 unset($inputDataArray[$this->primaryKey]);
             }
@@ -50,20 +50,25 @@ trait CrudOperationsTrait
         }
 
         try {
-            $request        = request();
-            $inputDataArray = $this->createInputDataArray();
+            $id = getInputValue($this->primaryKey);
+            if ($id === null || $id === '') {
+                throw new \InvalidArgumentException('ID del registro a actualizar no proporcionado.');
+            }
+
+            $pkKeyAnt   = 'Ragnos_value_ant_' . $this->primaryKey;
+            $pkChanged  = getInputValue($pkKeyAnt) !== null && fieldHasChanged($this->primaryKey);
+            $originalId = $pkChanged ? oldValue($this->primaryKey) : $id;
+
+            // Sólo se edita lo que el usuario puede ver con los filtros del dataset.
+            $this->assertRecordVisible($originalId);
+
+            $inputDataArray = $this->createInputDataArray(true);
             if (sizeof($inputDataArray) > 0) {
                 $this->db->transBegin();
                 $this->controller->_beforeUpdate($inputDataArray);
 
-                $id = getInputValue($this->primaryKey);
-                if ($id === null || $id === '') {
-                    throw new \InvalidArgumentException('ID del registro a actualizar no proporcionado.');
-                }
-
-                $pkKeyAnt = 'Ragnos_value_ant_' . $this->primaryKey;
-                if (getInputValue($pkKeyAnt) !== null && fieldHasChanged($this->primaryKey)) {
-                    $id                                = oldValue($this->primaryKey);
+                if ($pkChanged) {
+                    $id                                = $originalId;
                     $inputDataArray[$this->primaryKey] = newValue($this->primaryKey);
                 }
 
@@ -104,10 +109,13 @@ trait CrudOperationsTrait
         $band = false;
         if ($this->canDelete) {
             try {
-                $id = getInputValue('id') ?? $pid;
+                $id = $pid ?? getInputValue('id');
                 if ($id === null || $id === '') {
                     throw new \InvalidArgumentException('ID del registro a eliminar no proporcionado.');
                 }
+
+                // Sólo se borra lo que el usuario puede ver con los filtros del dataset.
+                $this->assertRecordVisible($id);
 
                 $currentRecord = $this->find($id);
                 if (!$currentRecord) {
@@ -142,15 +150,25 @@ trait CrudOperationsTrait
         return $band;
     }
 
-    function createInputDataArray(): array
+    /**
+     * @param bool|null $isUpdate null = se deduce de la petición (compatibilidad).
+     */
+    function createInputDataArray(?bool $isUpdate = null): array
     {
         $responseArray = [];
         $request       = request();
-        $isUpdate      = getInputValue($this->primaryKey) !== null;
+        $isUpdate    ??= getInputValue($this->primaryKey) !== null;
 
         foreach ($this->ofieldlist as $k => $fieldItem) {
             // Skip fields with queries
             if ($fieldItem->getQuery() != '') {
+                continue;
+            }
+
+            // En un update, un campo que la petición no menciona no se toca
+            // (actualización parcial por API). El formulario web siempre envía
+            // Ragnos_value_ant_<campo>, así que ahí se conserva el comportamiento.
+            if ($isUpdate && !$fieldItem->isInRequest()) {
                 continue;
             }
 
@@ -314,7 +332,27 @@ trait CrudOperationsTrait
             return true;
         }
 
-        return in_array(strtoupper(request()->getMethod()), ['PUT', 'PATCH'], true);
+        if (in_array(strtoupper(request()->getMethod()), ['PUT', 'PATCH'], true)) {
+            return true;
+        }
+
+        // Petición sin indicaciones (p. ej. POST /save por API): si trae la
+        // clave primaria y el registro existe, es una actualización.
+        $id = getInputValue($this->primaryKey);
+        return $id !== null && $id !== '' && !empty($this->find($id));
+    }
+
+    /**
+     * Lanza una excepción si el registro no es visible con los filtros del
+     * dataset (_filters(), maestro-detalle, borrado lógico).
+     */
+    private function assertRecordVisible($id): void
+    {
+        if ($this->controller !== null
+            && method_exists($this->controller, '_isRecordVisible')
+            && !$this->controller->_isRecordVisible($id)) {
+            throw new \RuntimeException("El registro con ID {$id} no existe o no tiene acceso a él.");
+        }
     }
 
     private function checkForDefaultValues()

@@ -28,6 +28,12 @@ class RFileUploadField extends RField
         }
     }
 
+    /** Un archivo se trata sólo cuando se sube uno nuevo o se pide borrarlo. */
+    public function isInRequest(): bool
+    {
+        return $this->hasChanged();
+    }
+
     public function hasChanged(): bool
     {
         $request = request();

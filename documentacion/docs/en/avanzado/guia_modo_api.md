@@ -207,7 +207,7 @@ Body (JSON):
 
 ### 3. Update Record (POST/PUT)
 
-In Ragnos, update handled in same `save` endpoint. Difference is **must include ID** (primary key).
+In Ragnos, updates are handled by the same `save` endpoint. The difference is that you **must include the ID** (primary key): if the record exists, it is updated. Only the fields you send are changed; the rest keep their values.
 
 **Request:**
 

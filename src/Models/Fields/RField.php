@@ -224,6 +224,16 @@ abstract class RField
         return getInputValue($this->getFieldName());
     }
 
+    /**
+     * Indica si la petición menciona el campo: su valor nuevo o el anterior
+     * (Ragnos_value_ant_<campo>, que el formulario web envía siempre).
+     */
+    public function isInRequest(): bool
+    {
+        return getInputValue($this->getFieldName()) !== null
+            || getInputValue('Ragnos_value_ant_' . $this->getFieldName()) !== null;
+    }
+
     // Verificar si el campo ha cambiado
     public function hasChanged(): bool
     {

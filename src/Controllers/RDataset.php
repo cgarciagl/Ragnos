@@ -262,6 +262,44 @@ abstract class RDataset extends RController
     }
 
     /**
+     * Aplica los filtros del dataset al Query Builder del modelo. Lo usan el
+     * generador de reportes y la verificación de acceso por ID. El guion bajo
+     * evita que se exponga como acción por URL.
+     */
+    public function _applyDatasetFilters(): void
+    {
+        $this->applyFilters();
+    }
+
+    /**
+     * Indica si el registro con ese ID es visible con los filtros del dataset
+     * (_filters(), maestro-detalle, borrado lógico). Arma la misma consulta que
+     * la grilla, de modo que lo que no aparece en ella tampoco puede leerse,
+     * editarse ni borrarse por ID.
+     */
+    public function _isRecordVisible($id): bool
+    {
+        if ($id === null || $id === '') {
+            return false;
+        }
+
+        $model = $this->modelo;
+        $model->builder()->resetQuery();
+        $this->applyFilters();
+        $model->completeFieldList();
+        $model->checkRelations();
+        $model->builder()->where($model->table . '.' . $model->primaryKey, $id);
+
+        if (!empty($model->baseQuerySQL)) {
+            $sql   = " WITH {$model->table} AS ({$model->baseQuerySQL}) " . $model->builder()->limit(1)->getCompiledSelect();
+            $query = $model->db->query($sql);
+            return $query && $query->getNumRows() > 0;
+        }
+
+        return $model->builder()->countAllResults() > 0;
+    }
+
+    /**
      * Disparador Callback (Trigger) para Antes de Insertar
      */
     function _beforeInsert(&$dataArray)

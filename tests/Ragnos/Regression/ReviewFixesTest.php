@@ -91,4 +91,120 @@ class ReviewFixesTest extends RagnosTestCase
         $sql = $builder->getCompiledSelect();
         $this->assertStringContainsString("(UPPER(nombre)) = 'x'' OR ''1''=''1'", $sql);
     }
+
+    private function insertRow(array $data): int
+    {
+        $this->db->table('productos_review')->insert($data);
+        return (int) $this->db->insertID();
+    }
+
+    private function rows(): array
+    {
+        return $this->db->table('productos_review')->orderBy('id')->get()->getResultArray();
+    }
+
+    public function testPostConClavePrimariaDeRegistroExistenteActualiza(): void
+    {
+        $id = $this->insertRow(['nombre' => 'A', 'precio' => 10]);
+        $this->model->completeFieldList();
+        $this->setPost(['id' => (string) $id, 'precio' => '20']);
+
+        $this->model->processFormInput();
+
+        $this->assertSame([], $this->model->errors);
+        $rows = $this->rows();
+        $this->assertCount(1, $rows);
+        $this->assertEquals(20, $rows[0]['precio']);
+    }
+
+    public function testPostSinClavePrimariaInserta(): void
+    {
+        $this->insertRow(['nombre' => 'A']);
+        $this->model->completeFieldList();
+        $this->setPost(['nombre' => 'B']);
+
+        $this->model->processFormInput();
+
+        $this->assertCount(2, $this->rows());
+    }
+
+    public function testActualizacionParcialNoTocaCamposNoEnviados(): void
+    {
+        $id = $this->insertRow(['nombre' => 'A', 'estado' => 'X', 'precio' => 10]);
+        $this->model->completeFieldList();
+        $this->setPost(['id' => (string) $id, 'Ragnos_action' => 'update', 'precio' => '20']);
+
+        $this->model->processFormInput();
+
+        $row = $this->rows()[0];
+        $this->assertSame('A', $row['nombre']);
+        $this->assertSame('X', $row['estado']);
+        $this->assertEquals(20, $row['precio']);
+    }
+
+    public function testFormularioWebPuedeVaciarUnCampo(): void
+    {
+        // El formulario envía Ragnos_value_ant_ aunque el control no mande valor
+        // (p. ej. un multiselect sin selección): el campo se vacía.
+        $id = $this->insertRow(['nombre' => 'A', 'estado' => 'X']);
+        $this->model->completeFieldList();
+        $this->setPost([
+            'id' => (string) $id, 'Ragnos_action' => 'update',
+            'nombre' => 'A', 'Ragnos_value_ant_nombre' => 'A',
+            'Ragnos_value_ant_estado' => 'X',
+        ]);
+
+        $this->model->processFormInput();
+
+        $this->assertNull($this->rows()[0]['estado']);
+    }
+
+    private function restrictToNombreA(): void
+    {
+        $controller = new class extends \Tests\Support\Controllers\TestRDataset {
+            public function _filters()
+            {
+                $this->modelo->builder()->where('nombre', 'A');
+            }
+        };
+        $controller->setModel($this->model);
+        $this->controller = $controller;
+    }
+
+    public function testFiltersImpidenEditarRegistrosOcultos(): void
+    {
+        $this->insertRow(['nombre' => 'A']);
+        $oculto = $this->insertRow(['nombre' => 'B', 'precio' => 1]);
+        $this->restrictToNombreA();
+        $this->model->completeFieldList();
+        $this->setPost(['id' => (string) $oculto, 'Ragnos_action' => 'update', 'precio' => '99']);
+
+        $this->model->processFormInput();
+
+        $this->assertArrayHasKey('general_error', $this->model->errors);
+        $this->assertEquals(1, $this->rows()[1]['precio']);
+    }
+
+    public function testFiltersImpidenBorrarRegistrosOcultos(): void
+    {
+        $visible = $this->insertRow(['nombre' => 'A']);
+        $oculto  = $this->insertRow(['nombre' => 'B']);
+        $this->restrictToNombreA();
+
+        $this->assertTrue($this->controller->_isRecordVisible($visible));
+        $this->assertFalse($this->controller->_isRecordVisible($oculto));
+        $this->assertFalse($this->model->performDelete($oculto));
+        $this->assertCount(2, $this->rows());
+        $this->assertTrue($this->model->performDelete($visible));
+        $this->assertCount(1, $this->rows());
+    }
+
+    public function testTextoCompletoParaAgruparSinTruncar(): void
+    {
+        $this->model->completeFieldList();
+        $largo = str_repeat('Distribuidora del Norte ', 3) . 'Sucursal 1';
+
+        $this->assertSame($largo, $this->model->textForTable(['nombre' => $largo], 'nombre', false));
+        $this->assertNotSame($largo, $this->model->textForTable(['nombre' => $largo], 'nombre'));
+    }
 }

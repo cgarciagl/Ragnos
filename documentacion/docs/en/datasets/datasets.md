@@ -149,7 +149,7 @@ With soft deletes enabled:
 - The [Audit Log](../avanzado/auditlog.md) still records the operation as `DELETE`, with a full copy of the record.
 
 !!! note "Searches and reports"
-    The automatic filter applies to the grid and the API listing. If a soft-deleted dataset is used as the source of an `addSearch` or in your own queries, add the `deleted_at IS NULL` condition in `_filters()` or in your SQL.
+    The automatic filter applies to the grid, the API listing, operations by ID (read, edit, delete, history), and the advanced report. If a soft-deleted dataset is used as the source of an `addSearch` or in your own queries, add the `deleted_at IS NULL` condition in `_filters()` or in your SQL.
 
 ## Removing Inherited Fields (`removeField`)
 
@@ -274,7 +274,7 @@ To avoid this issue that compromises the application's stability, it is strongly
 
 ## Lifecycle (Hooks)
 
-You can step into the data and interface lifecycle through hooks: public methods such as `_beforeInsert()`, `_afterUpdate()`, or `_filters()` that you define in your dataset.
+You can step into the data and interface lifecycle through hooks: public methods such as `_beforeInsert()`, `_afterUpdate()`, or `_filters()` that you define in your dataset. The conditions in `_filters()` limit the grid and the API listing, and also operations by ID (read, edit, delete, and history) and the advanced report: a record that does not pass the filter is treated as nonexistent.
 
 👉 **[See the Complete Hooks and Events Guide](../avanzado/hooks.md)**
 

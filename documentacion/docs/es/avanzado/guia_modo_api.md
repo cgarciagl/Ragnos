@@ -207,7 +207,7 @@ Body (JSON):
 
 ### 3. Actualizar un Registro (POST/PUT)
 
-En Ragnos, la actualización se maneja en el mismo endpoint `save`. La diferencia es que **debes incluir el ID** (clave primaria).
+En Ragnos, la actualización se maneja en el mismo endpoint `save`. La diferencia es que **debes incluir el ID** (clave primaria): si el registro existe, se actualiza. Sólo se modifican los campos que envías; los demás conservan su valor.
 
 **Request:**
 
