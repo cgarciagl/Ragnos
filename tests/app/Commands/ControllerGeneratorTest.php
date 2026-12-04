@@ -49,6 +49,24 @@ final class ControllerGeneratorTest extends CIUnitTestCase
         $this->assertSame('textarea', $this->generator->mapQueryField((object) ['name' => 'notes', 'type' => 'text'])['type']);
     }
 
+    public function testPostgresTypesMapLikeTheirMysqlEquivalents(): void
+    {
+        // getFieldData() de una tabla en PostgreSQL (information_schema)
+        $map = fn (array $f) => $this->generator->mapDatasetField((object) ($f + ['name' => 'campo', 'nullable' => true]));
+        $this->assertSame('number', $map(['type' => 'integer'])['type']);
+        $this->assertSame('money', $map(['type' => 'numeric'])['type']);
+        $this->assertSame('datetime', $map(['type' => 'timestamp without time zone'])['type']);
+        $this->assertSame('switch', $map(['type' => 'boolean'])['type']);
+        $this->assertStringContainsString('max_length[50]', $map(['type' => 'character varying', 'max_length' => 50])['rules']);
+
+        // getFieldData() de un resultado en PostgreSQL: OID en type, nombre en type_name
+        $query = fn (string $t) => $this->generator->mapQueryField((object) ['name' => 'x', 'type' => 23, 'type_name' => $t])['type'];
+        $this->assertSame('number', $query('int4'));
+        $this->assertSame('money', $query('numeric'));
+        $this->assertSame('datetime', $query('timestamptz'));
+        $this->assertSame('date', $query('date'));
+    }
+
     public function testGeneratedDatasetControllerIsValidPhp(): void
     {
         $fields = [

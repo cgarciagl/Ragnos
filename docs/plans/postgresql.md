@@ -162,12 +162,15 @@ Criterios de terminado:
 
 **Meta:** crear una app nueva de Ragnos sobre PostgreSQL sin pasos manuales raros.
 
-- [ ] 2.1 Migración `WidenPasswordColumn`: rama por plataforma o SQL portable
+- [x] 2.1 Migración `WidenPasswordColumn`: rama por plataforma o SQL portable
       (`ALTER COLUMN ... TYPE`).
-- [ ] 2.2 Esquema base (`gen_usuarios`, grupos, auditoría, etc.) como migraciones
+      *Hecho: sin la clave `'name'` en `modifyColumn` (en PostgreSQL hacía un RENAME a sí misma). Probada en PostgreSQL y MariaDB.*
+- [x] 2.2 Esquema base (`gen_usuarios`, grupos, auditoría, etc.) como migraciones
       de CI4 o un `ragnos_base.pgsql.sql` equivalente a `ragnos_base.sql`.
-- [ ] 2.3 Instalador/comandos `spark` de Ragnos: aceptar `Postgre` como driver.
-- [ ] 2.4 `.env.example` con el bloque de PostgreSQL comentado.
+      *Hecho: `sampledatabase/postgresql/ragnos_base.sql` (y la demo, tarea 3.1).*
+- [x] 2.3 Instalador/comandos `spark` de Ragnos: aceptar `Postgre` como driver.
+      *Hecho: `ragnos:make` detecta la PK en PostgreSQL; `ragnos:make` y `ragnos:make:query` traducen los tipos de PostgreSQL.*
+- [x] 2.4 `.env.example` con el bloque de PostgreSQL comentado.
 
 Criterios de terminado: en una base PostgreSQL vacía, `migrate` (o el script
 base) + `spark serve` permiten iniciar sesión como admin y usar el panel de
@@ -264,3 +267,4 @@ Formato: `AAAA-MM-DD · fase/tarea · qué se hizo · commit`
 | 2026-12-04 | Verificación | 360/360 en SQLite y en PostgreSQL 16. Demo en MariaDB: listados, búsquedas y reporte avanzado sin errores | 6dadcc2 |
 | 2026-12-04 | Decisiones | D1 = PostgreSQL 14 (CI prueba 14 y 16), D2 = camelCase con comillas, D3 = bloquea al salir de experimental, D4 = `%`/`_` literales en todos los motores. Docs ES/EN actualizadas | ceba7d2 |
 | 2026-12-04 | D1 | Mínimo subido a PostgreSQL 15; CI prueba 15 y 18; docs ES/EN actualizadas | 78245e6 |
+| 2026-12-04 | 2.1-2.4 | Fase 2 terminada: scripts `sampledatabase/postgresql/`, migración portable, `ragnos:make`/`ragnos:make:query` con PostgreSQL, bloque en `.env.example`. Verificado: base nueva + `spark serve`, login admin y panel de usuarios en PostgreSQL | (este commit) |

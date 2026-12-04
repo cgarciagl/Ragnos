@@ -9,10 +9,33 @@ use InvalidArgumentException;
  */
 final class ControllerGenerator
 {
+    /**
+     * Nombre de tipo con el vocabulario de MySQL, para que el mapeo sirva igual
+     * con PostgreSQL: getFieldData() de una tabla devuelve "character varying",
+     * "timestamp without time zone", etc., y el de un resultado da el OID en
+     * type y el nombre corto (int4, varchar, bool...) en type_name.
+     */
+    public function normalizeType(object $field): string
+    {
+        $type = strtolower(trim((string) ($field->type_name ?? $field->type ?? 'varchar')));
+
+        return match (true) {
+            in_array($type, ['int2', 'smallserial'], true)                      => 'smallint',
+            in_array($type, ['int4', 'serial'], true)                           => 'int',
+            in_array($type, ['int8', 'bigserial'], true)                        => 'bigint',
+            in_array($type, ['character varying'], true)                        => 'varchar',
+            in_array($type, ['character', 'bpchar'], true)                      => 'char',
+            in_array($type, ['double precision', 'float8', 'float4'], true)     => 'double',
+            str_starts_with($type, 'timestamp')                                 => 'timestamp',
+            in_array($type, ['bool', 'boolean'], true)                          => 'boolean',
+            default                                                             => $type,
+        };
+    }
+
     public function mapDatasetField(object $field): array
     {
         $name     = (string) ($field->name ?? 'field');
-        $rawType  = strtolower((string) ($field->type ?? 'varchar'));
+        $rawType  = $this->normalizeType($field);
         $nullable = (bool) ($field->nullable ?? false);
         $rules    = $nullable ? 'permit_empty' : 'required';
 
@@ -32,7 +55,7 @@ final class ControllerGenerator
                 }
                 $config['options'] = $options;
             }
-        } elseif ($rawType === 'tinyint' && (int) ($field->max_length ?? 0) === 1) {
+        } elseif ($rawType === 'boolean' || ($rawType === 'tinyint' && (int) ($field->max_length ?? 0) === 1)) {
             $config['type']  = 'switch';
             $config['rules'] = 'permit_empty';
         } elseif (in_array($rawType, ['int', 'smallint', 'mediumint', 'bigint', 'integer'], true)) {
@@ -67,7 +90,7 @@ final class ControllerGenerator
 
     public function mapQueryField(object $field): array
     {
-        $type   = strtolower((string) ($field->type ?? 'varchar'));
+        $type   = $this->normalizeType($field);
         $config = [
             'label' => ucfirst(str_replace('_', ' ', (string) ($field->name ?? 'field'))),
             'type'  => 'text',

@@ -16,7 +16,8 @@ class WidenPasswordColumn extends Migration
     public function up(): void
     {
         $this->forge->modifyColumn('gen_usuarios', [
-            'usu_pword' => ['name' => 'usu_pword', 'type' => 'VARCHAR', 'constraint' => 255, 'null' => false],
+            // Sin la clave 'name': en PostgreSQL provoca un RENAME a sí misma, que falla.
+            'usu_pword' => ['type' => 'VARCHAR', 'constraint' => 255, 'null' => false],
         ]);
     }
 

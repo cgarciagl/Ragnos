@@ -70,6 +70,25 @@ class MakeDataset extends BaseCommand
 
         $fields          = $db->getFieldData($tableName);
         $primaryKey      = 'id'; // Default
+
+        // MySQL marca la PK en getFieldData(); PostgreSQL no.
+        $pkColumns = [];
+        foreach ($fields as $field) {
+            if (!empty($field->primary_key)) {
+                $pkColumns[] = $field->name;
+            }
+        }
+        if ($pkColumns === [] && $db->getPlatform() === 'Postgre') {
+            // getIndexData() de CodeIgniter solo reconoce la PK de PostgreSQL si
+            // el índice se llama "pk...", así que se consulta el catálogo.
+            $rows = $db->query(
+                'SELECT a.attname FROM pg_index i'
+                . ' JOIN pg_attribute a ON a.attrelid = i.indrelid AND a.attnum = ANY(i.indkey)'
+                . ' WHERE i.indrelid = CAST(? AS regclass) AND i.indisprimary',
+                [$db->escapeIdentifiers($tableName)]
+            )->getResultArray();
+            $pkColumns = array_column($rows, 'attname');
+        }
         $generatedFields = [];
         $gridFields      = [];
 
@@ -77,7 +96,7 @@ class MakeDataset extends BaseCommand
         foreach ($fields as $field) {
 
             // Detectar PK
-            if ($field->primary_key) {
+            if (in_array($field->name, $pkColumns, true)) {
                 $primaryKey = $field->name;
                 continue; // Generalmente no agregamos la PK como campo editable, saltar
             }
