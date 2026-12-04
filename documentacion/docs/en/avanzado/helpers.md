@@ -50,6 +50,23 @@ public function getMetrics()
 2.  **Cache Invalidation:** If you use a custom `$cacheKey` (like `'dashboard_metrics'`), you can manually clear that cache when data changes using `cache()->delete('dashboard_metrics')`. Automatic keys are harder to manually invalidate.
 3.  **Development Environment:** Remember that while you develop and change data, you might see old data until the cache is cleared (`php spark cache:clear`).
 
+### `portableSql()`
+
+Adapts hand-written SQL to the current engine. Write camelCase names in backticks, as in MySQL; on PostgreSQL they become double quotes, and on MySQL/MariaDB the SQL is left unchanged. Single-quoted strings are never touched.
+
+```php
+function portableSql(string $sql): string
+```
+
+`executeQuery()`, `queryToAssocArray()`, `queryToAssocArrayParams()` and `getCachedData()` already apply it; use it when you run SQL yourself:
+
+```php
+$sql = 'SELECT `customerName` AS `Customer` FROM customers WHERE `creditLimit` > ?';
+$rows = $this->db->query(portableSql($sql), [50000])->getResultArray();
+```
+
+More details in [Ragnos with PostgreSQL](postgresql.md).
+
 ### `queryToAssocArray()`
 
 Executes a SQL query and transforms the result directly into an associative array `[id => value]`. Extremely useful for populating dropdowns (`<select>`).

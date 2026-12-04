@@ -202,7 +202,8 @@ en PostgreSQL sin errores en el log.
 
 ### Fase 4: Documentación y libro (opcional, después de F1-F3)
 
-- [ ] 4.1 Guía "Usar Ragnos con PostgreSQL" en `documentacion/` ES y EN.
+- [x] 4.1 Guía "Usar Ragnos con PostgreSQL" en `documentacion/` ES y EN.
+      *Hecho: `avanzado/postgresql.md` (ES/EN, en el menú), `portableSql()` en Helpers, nota de instalación actualizada.*
 - [ ] 4.2 Sección en el libro (`libroragnos`) ES y EN: configuración, regla de
       nombres, diferencias de SQL.
 - [ ] 4.3 Quitar la etiqueta "experimental" cuando F1-F3 lleven un tiempo
@@ -275,3 +276,4 @@ Formato: `AAAA-MM-DD · fase/tarea · qué se hizo · commit`
 | 2026-12-04 | D1 | Mínimo subido a PostgreSQL 15; CI prueba 15 y 18; docs ES/EN actualizadas | 78245e6 |
 | 2026-12-04 | 2.1-2.4 | Fase 2 terminada: scripts `sampledatabase/postgresql/`, migración portable, `ragnos:make`/`ragnos:make:query` con PostgreSQL, bloque en `.env.example`. Verificado: base nueva + `spark serve`, login admin y panel de usuarios en PostgreSQL | b4265ed |
 | 2026-12-04 | 3.1-3.4 | Fase 3 terminada: demo completa en PostgreSQL; `PortableSql` (acentos graves → comillas dobles en PostgreSQL); `Dashboard.php` portable; reportes idénticos en MariaDB y PostgreSQL; demo en MariaDB sin regresiones | f3f3a94 |
+| 2026-12-04 | 4.1 | Guía "Ragnos con PostgreSQL" ES/EN, `portableSql()` en Helpers, instalación actualizada; `mkdocs build` sin avisos | (este commit) |

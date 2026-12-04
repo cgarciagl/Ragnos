@@ -52,6 +52,7 @@ plugins:
                 - Server Side Events: avanzado/server_side_events.md
                 - Reportes Automáticos: avanzado/reportes_automaticos.md
                 - Despliegue: avanzado/despliegue.md
+                - PostgreSQL (experimental): avanzado/postgresql.md
             - Frontend y Reportes:
                 - Personalización UI: frontend/personalizacion_ui.md
                 - Reportes Simples: frontend/reportes_simples.md
@@ -82,6 +83,7 @@ plugins:
                 - Server Side Events: avanzado/server_side_events.md
                 - Automatic Reports: avanzado/reportes_automaticos.md
                 - Deployment: avanzado/despliegue.md
+                - PostgreSQL (experimental): avanzado/postgresql.md
             - Frontend & Reports:
                 - UI Customization: frontend/personalizacion_ui.md
                 - Simple Reports: frontend/reportes_simples.md

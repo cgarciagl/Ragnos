@@ -50,6 +50,23 @@ public function obtenerMetricas()
 2.  **Invalidación de Caché:** Si utiliza una `$cacheKey` personalizada (como `'metricas_dashboard'`), puede limpiar manualmente ese caché cuando los datos cambien usando `cache()->delete('metricas_dashboard')`. Si deja que el sistema genere la clave automáticamente, la invalidación manual es más difícil.
 3.  **Entorno de Desarrollo:** Recuerde que si está desarrollando y cambiando datos, es posible que siga viendo los datos antiguos hasta que limpie el caché (`php spark cache:clear`).
 
+### `portableSql()`
+
+Adapta SQL escrito a mano al motor en uso. Escribe los nombres camelCase entre acentos graves, como en MySQL; en PostgreSQL se cambian por comillas dobles y en MySQL/MariaDB el SQL queda igual. No toca las cadenas entre comillas simples.
+
+```php
+function portableSql(string $sql): string
+```
+
+`executeQuery()`, `queryToAssocArray()`, `queryToAssocArrayParams()` y `getCachedData()` ya lo aplican solos; úsalo cuando ejecutes SQL por tu cuenta:
+
+```php
+$sql = 'SELECT `customerName` AS `Cliente` FROM customers WHERE `creditLimit` > ?';
+$rows = $this->db->query(portableSql($sql), [50000])->getResultArray();
+```
+
+Más detalles en [Ragnos con PostgreSQL](postgresql.md).
+
 ### `queryToAssocArray()`
 
 Ejecuta una consulta SQL y transforma el resultado directamente en un array asociativo del tipo `[id => valor]`. Es extremadamente útil para poblar listas desplegables (`<select>`).
