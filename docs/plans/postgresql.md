@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| **Estado** | Fase 1 terminada (experimental); fases 2-4 a pedido |
+| **Estado** | Fases 1 a 4 terminadas; solo queda 4.3 (quitar "experimental" tras un tiempo de uso) |
 | **Alcance aprobado** | Fase 1 (núcleo "experimental" con pruebas en PostgreSQL) |
-| **Fases opcionales** | 2 a 4, solo si alguien las pide |
+| **Fases 2 a 4** | Aprobadas por Carlos el 2026-12-04 |
 | **Esfuerzo total estimado** | ~2 semanas (fase 1: ~1 semana) |
 | **Creado** | 2026-12-04 |
 | **Responsable** | Carlos García |
@@ -204,11 +204,12 @@ en PostgreSQL sin errores en el log.
 
 - [x] 4.1 Guía "Usar Ragnos con PostgreSQL" en `documentacion/` ES y EN.
       *Hecho: `avanzado/postgresql.md` (ES/EN, en el menú), `portableSql()` en Helpers, nota de instalación actualizada.*
-- [ ] 4.2 Sección en el libro (`libroragnos`) ES y EN: configuración, regla de
+- [x] 4.2 Sección en el libro (`libroragnos`) ES y EN: configuración, regla de
       nombres, diferencias de SQL.
+      *Hecho: cap2 «¿Y si prefieres PostgreSQL?» y cap9 `portableSql()`, ES y EN (libro ff33ed4).*
 - [ ] 4.3 Quitar la etiqueta "experimental" cuando F1-F3 lleven un tiempo
-      (al hacerlo, quitar `continue-on-error` del job `phpunit-postgres`, decisión D3)
-      estables.
+      estables (al hacerlo, quitar `continue-on-error` del job `phpunit-postgres`, decisión D3).
+      *Pendiente a propósito: depende de tiempo de uso real.*
 
 Criterios de terminado: documentación y libro coherentes en ambos idiomas.
 
@@ -277,3 +278,4 @@ Formato: `AAAA-MM-DD · fase/tarea · qué se hizo · commit`
 | 2026-12-04 | 2.1-2.4 | Fase 2 terminada: scripts `sampledatabase/postgresql/`, migración portable, `ragnos:make`/`ragnos:make:query` con PostgreSQL, bloque en `.env.example`. Verificado: base nueva + `spark serve`, login admin y panel de usuarios en PostgreSQL | b4265ed |
 | 2026-12-04 | 3.1-3.4 | Fase 3 terminada: demo completa en PostgreSQL; `PortableSql` (acentos graves → comillas dobles en PostgreSQL); `Dashboard.php` portable; reportes idénticos en MariaDB y PostgreSQL; demo en MariaDB sin regresiones | f3f3a94 |
 | 2026-12-04 | 4.1 | Guía "Ragnos con PostgreSQL" ES/EN, `portableSql()` en Helpers, instalación actualizada; `mkdocs build` sin avisos | 0bb4eef |
+| 2026-12-04 | 4.2 | Libro ES/EN: cap2 sección PostgreSQL, cap9 `portableSql()` | libro ff33ed4 |
