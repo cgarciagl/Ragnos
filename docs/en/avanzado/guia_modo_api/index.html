@@ -358,7 +358,7 @@
 <a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="w">  </span><span class="nt">"total"</span><span class="p">:</span><span class="w"> </span><span class="mi">122</span>
 <a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="p">}</span>
 </code></pre></div>
-<p>Each row holds the <code>setTableFields()</code> columns plus the primary key, with values formatted as in the grid (money, dates, the text of relations), but long texts are not cut. To get a record's original values, use <code>getRecordByAjax</code>.</p>
+<p>Each row holds the <code>setTableFields()</code> columns plus the primary key, with values formatted as in the grid (money, dates, the text of relations), but long texts are not cut. To get a record's original values, use <code>getRecordByAjax</code>, which returns only the declared fields and the primary key (never other table columns or <code>password</code> fields).</p>
 <h4 id="pagination-search-and-sorting-parameters">Pagination, Search, and Sorting Parameters</h4>
 <p>Ragnos internally uses the <strong>DataTables</strong> parameter format to handle grid data querying from the API. This allows for smooth integration with frontend components. When making <code>GET</code> requests to list records, you can pass the following parameters in the URL Query String:</p>
 <ul>
