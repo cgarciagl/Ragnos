@@ -314,4 +314,4 @@ Formato: `AAAA-MM-DD · fase/tarea · qué se hizo · commit`
 | 2026-12-04 | D6 | Demo de PostgreSQL se queda en camelCase entre comillas; sin cambios de código | 0e5fdb0 |
 | 2026-12-04 | 4.3 | Etiqueta "experimental" retirada (README, docs ES/EN, libro ES/EN libro 76d09fb, `.env.example`, scripts); `phpunit-postgres` sin `continue-on-error` | 745efe7 |
 | 2026-12-04 | 5.1, 5.2 | Switch con `boolean` nativo; prueba de la demo en navegador en CI (job `demo-postgres`); corregida la búsqueda en dropdowns con opción vacía (500 en Empleados). 374/374 en SQLite y PostgreSQL | 23fa656 |
-| 2026-12-04 | 5.3 | Guía PostgreSQL ES/EN reescrita a detalle; libro Anexo B ES/EN (libro 3348bdd); PyroStudio 2.0 con PostgreSQL y túnel `pyro_tunnel_pgsql.php`; release standalone menciona los scripts de PostgreSQL | (este commit) |
+| 2026-12-04 | 5.3 | Guía PostgreSQL ES/EN reescrita a detalle; libro Anexo B ES/EN (libro 3348bdd); PyroStudio 2.0 con PostgreSQL y túnel `pyro_tunnel_pgsql.php`; release standalone menciona los scripts de PostgreSQL | b4f550f |
