@@ -134,6 +134,10 @@
 <li>
     <a href="../../avanzado/despliegue/" class="dropdown-item">Despliegue</a>
 </li>
+                                    
+<li>
+    <a href="../../avanzado/postgresql/" class="dropdown-item">PostgreSQL (experimental)</a>
+</li>
                                 </ul>
                             </li>
                             <li class="nav-item dropdown">
@@ -243,10 +247,12 @@
 <p>El núcleo de Ragnos funciona con <strong>PostgreSQL 15 o superior</strong> (se prueba con 15 y 18) y toda su suite de pruebas corre también contra ese motor. Es <strong>experimental</strong>: úsalo para probar y reporta lo que encuentres.</p>
 <ul>
 <li>Instala la extensión PHP <code>pgsql</code> y usa <code>database.default.DBDriver = Postgre</code> en el <code>.env</code>.</li>
-<li>Los scripts de <code>sampledatabase/</code> son de MySQL/MariaDB; para PostgreSQL todavía tienes que crear tus tablas tú mismo.</li>
-<li>PostgreSQL pasa a minúsculas los nombres sin comillas. Ragnos cita los nombres en el SQL que genera, pero no el que tú escribes (opción <code>'query'</code>, <code>_filters()</code>, consultas de <code>RQueryController</code>). Puedes usar nombres camelCase: en ese SQL escríbelos entre comillas dobles (<code>"customerName"</code>), o usa nombres en minúsculas (<code>customer_name</code>), que no necesitan comillas.</li>
-<li>En columnas numéricas, de fecha o booleanas, un campo vacío se guarda como <code>NULL</code> (PostgreSQL no acepta <code>''</code> en ellas).</li>
+<li>Pon <code>database.default.charset = utf8</code> (el <code>utf8mb4</code> de MySQL no existe en PostgreSQL).</li>
+<li>Los scripts para PostgreSQL están en <code>sampledatabase/postgresql/</code>.</li>
+<li>PostgreSQL pasa a minúsculas los nombres sin comillas. En tu propio SQL escribe los nombres camelCase entre acentos graves (<code>`customerName`</code>) y Ragnos los adapta al motor.</li>
 </ul>
+<p>Todo el detalle en <a href="../../avanzado/postgresql/">Ragnos con PostgreSQL</a>.
+- En columnas numéricas, de fecha o booleanas, un campo vacío se guarda como <code>NULL</code> (PostgreSQL no acepta <code>''</code> en ellas).</p>
 </div>
 <h2 id="pasos-de-instalacion">Pasos de Instalación</h2>
 <h3 id="1-obtener-el-codigo">1. Obtener el código</h3>
