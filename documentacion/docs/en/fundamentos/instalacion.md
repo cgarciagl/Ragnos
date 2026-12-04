@@ -21,11 +21,11 @@ Ragnos is based on **CodeIgniter 4**, so it shares its minimum requirements:
 
 !!! warning "PostgreSQL: experimental support"
 
-    The Ragnos core works with PostgreSQL (tested with PostgreSQL 16), and its whole test suite also runs against that engine. It is **experimental**: use it to try things out and report what you find.
+    The Ragnos core works with **PostgreSQL 14 or later** (tested with 14 and 16), and its whole test suite also runs against that engine. It is **experimental**: use it to try things out and report what you find.
 
     - Install the `pgsql` PHP extension and set `database.default.DBDriver = Postgre` in `.env`.
     - The `sampledatabase/` scripts are for MySQL/MariaDB; on PostgreSQL you still have to create your tables yourself.
-    - PostgreSQL lowercases unquoted names. Ragnos quotes names in the SQL it generates, but not in the SQL you write (the `'query'` option, `_filters()`, `RQueryController` queries). There, use lowercase names (`customer_name`) or wrap them in double quotes (`"customerName"`).
+    - PostgreSQL lowercases unquoted names. Ragnos quotes names in the SQL it generates, but not in the SQL you write (the `'query'` option, `_filters()`, `RQueryController` queries). camelCase names are supported: in that SQL, wrap them in double quotes (`"customerName"`), or use lowercase names (`customer_name`), which need no quotes.
     - In numeric, date or boolean columns, an empty field is saved as `NULL` (PostgreSQL does not accept `''` in them).
 
 ## Installation Steps

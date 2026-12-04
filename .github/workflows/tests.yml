@@ -57,13 +57,19 @@ jobs:
   phpunit-postgres:
     # Soporte experimental de PostgreSQL (docs/plans/postgresql.md, tarea 1.10).
     # No bloquea el merge mientras dure la fase 1 (decisión D3).
-    name: PHPUnit PostgreSQL (experimental)
+    # Al quitar la etiqueta "experimental" (tarea 4.3) se quita continue-on-error.
+    name: PHPUnit PostgreSQL ${{ matrix.postgres }} (experimental)
     runs-on: ubuntu-latest
     continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        # 14 es la versión mínima soportada (decisión D1).
+        postgres: ["14", "16"]
 
     services:
       postgres:
-        image: postgres:16
+        image: postgres:${{ matrix.postgres }}
         env:
           POSTGRES_USER: ragnos
           POSTGRES_PASSWORD: ragnos

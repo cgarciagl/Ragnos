@@ -198,6 +198,7 @@ en PostgreSQL sin errores en el log.
 - [ ] 4.2 Sección en el libro (`libroragnos`) ES y EN: configuración, regla de
       nombres, diferencias de SQL.
 - [ ] 4.3 Quitar la etiqueta "experimental" cuando F1-F3 lleven un tiempo
+      (al hacerlo, quitar `continue-on-error` del job `phpunit-postgres`, decisión D3)
       estables.
 
 Criterios de terminado: documentación y libro coherentes en ambos idiomas.
@@ -208,9 +209,10 @@ Criterios de terminado: documentación y libro coherentes en ambos idiomas.
 
 | # | Pregunta | Propuesta | Decisión |
 |---|---|---|---|
-| D1 | ¿Versión mínima de PostgreSQL? | La más antigua con soporte oficial vigente | — |
-| D2 | ¿Exigir minúsculas o soportar camelCase con comillas en el SQL propio? | Documentar ambas; recomendar minúsculas | — |
-| D3 | ¿El job de PostgreSQL bloquea el merge desde el inicio? | No bloquear hasta terminar F1 | Aplicado provisionalmente (`continue-on-error`) |
+| D1 | ¿Versión mínima de PostgreSQL? | La más antigua con soporte oficial vigente | **PostgreSQL 14** (Carlos, 2026-12-04). CI prueba 14 y 16 |
+| D2 | ¿Exigir minúsculas o soportar camelCase con comillas en el SQL propio? | Documentar ambas; recomendar minúsculas | **Soportar camelCase**: el núcleo cita sus nombres; en SQL propio, comillas dobles (`"customerName"`) o minúsculas (Carlos, 2026-12-04) |
+| D3 | ¿El job de PostgreSQL bloquea el merge desde el inicio? | No bloquear hasta terminar F1 | **No bloquea mientras sea experimental**; pasa a bloquear al quitar la etiqueta (tarea 4.3) (Carlos, 2026-12-04) |
+| D4 | El filtro "contiene" del reporte ahora trata `%` y `_` como texto también en MySQL | — | **Se mantiene** en todos los motores (Carlos, 2026-12-04) |
 
 ## Inventario del SQL armado a mano (tarea 1.2)
 
@@ -260,3 +262,4 @@ Formato: `AAAA-MM-DD · fase/tarea · qué se hizo · commit`
 | 2026-12-04 | 1.5, 1.6, 1.7 | `src/` sin funciones de MySQL. `''` → NULL en columnas no textuales (solo PostgreSQL). `insertedId` verificado. `PortableTypesTest` | 6dadcc2 |
 | 2026-12-04 | 1.1, 1.11 | Detección única vía `isPostgres()`. Nota "experimental" en README e instalación ES/EN | 6dadcc2 |
 | 2026-12-04 | Verificación | 360/360 en SQLite y en PostgreSQL 16. Demo en MariaDB: listados, búsquedas y reporte avanzado sin errores | 6dadcc2 |
+| 2026-12-04 | Decisiones | D1 = PostgreSQL 14 (CI prueba 14 y 16), D2 = camelCase con comillas, D3 = bloquea al salir de experimental, D4 = `%`/`_` literales en todos los motores. Docs ES/EN actualizadas | (este commit) |

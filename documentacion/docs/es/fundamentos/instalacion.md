@@ -21,11 +21,11 @@ Ragnos está basado en **CodeIgniter 4**, por lo que comparte sus requisitos mí
 
 !!! warning "PostgreSQL: soporte experimental"
 
-    El núcleo de Ragnos funciona con PostgreSQL (probado con PostgreSQL 16) y toda su suite de pruebas corre también contra ese motor. Es **experimental**: úsalo para probar y reporta lo que encuentres.
+    El núcleo de Ragnos funciona con **PostgreSQL 14 o superior** (se prueba con 14 y 16) y toda su suite de pruebas corre también contra ese motor. Es **experimental**: úsalo para probar y reporta lo que encuentres.
 
     - Instala la extensión PHP `pgsql` y usa `database.default.DBDriver = Postgre` en el `.env`.
     - Los scripts de `sampledatabase/` son de MySQL/MariaDB; para PostgreSQL todavía tienes que crear tus tablas tú mismo.
-    - PostgreSQL pasa a minúsculas los nombres sin comillas. Ragnos cita los nombres en el SQL que genera, pero no el que tú escribes (opción `'query'`, `_filters()`, consultas de `RQueryController`). Ahí usa nombres en minúsculas (`customer_name`) o ponlos entre comillas dobles (`"customerName"`).
+    - PostgreSQL pasa a minúsculas los nombres sin comillas. Ragnos cita los nombres en el SQL que genera, pero no el que tú escribes (opción `'query'`, `_filters()`, consultas de `RQueryController`). Puedes usar nombres camelCase: en ese SQL escríbelos entre comillas dobles (`"customerName"`), o usa nombres en minúsculas (`customer_name`), que no necesitan comillas.
     - En columnas numéricas, de fecha o booleanas, un campo vacío se guarda como `NULL` (PostgreSQL no acepta `''` en ellas).
 
 ## Pasos de Instalación
