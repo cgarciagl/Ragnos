@@ -431,7 +431,7 @@ Create one for each column you search often, and check with `EXPLAIN ANALYZE` th
 
 !!! success "Recommended: PyroStudio, by the author of Ragnos"
 
-    [**PyroStudio**](https://github.com/cgarciagl/PyroStudio), the desktop client by the author of Ragnos, also connects to **PostgreSQL** since version 2.0, in addition to MariaDB, MySQL and SQLite. That way you use the same tool with any of Ragnos's engines. Download it from [Releases](https://github.com/cgarciagl/PyroStudio/releases).
+    [**PyroStudio**](https://github.com/cgarciagl/PyroStudio), the desktop client by the author of Ragnos, also connects to **PostgreSQL** since version 2.0, in addition to MariaDB, MySQL and SQLite. That way you use the same tool with any of Ragnos's engines. Download it from [Releases](https://github.com/cgarciagl/PyroStudio/releases) and see the [PyroStudio guide](../herramientas/pyrostudio.md).
 
 Other options:
 

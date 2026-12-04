@@ -431,7 +431,7 @@ Crea uno por cada columna en la que busques a menudo, y comprueba con `EXPLAIN A
 
 !!! success "Recomendado: PyroStudio, del mismo autor de Ragnos"
 
-    [**PyroStudio**](https://github.com/cgarciagl/PyroStudio), el cliente de escritorio del autor de Ragnos, se conecta también a **PostgreSQL** desde la versión 2.0, además de MariaDB, MySQL y SQLite. Así usas la misma herramienta con cualquiera de los motores de Ragnos. Descárgalo desde [Releases](https://github.com/cgarciagl/PyroStudio/releases).
+    [**PyroStudio**](https://github.com/cgarciagl/PyroStudio), el cliente de escritorio del autor de Ragnos, se conecta también a **PostgreSQL** desde la versión 2.0, además de MariaDB, MySQL y SQLite. Así usas la misma herramienta con cualquiera de los motores de Ragnos. Descárgalo desde [Releases](https://github.com/cgarciagl/PyroStudio/releases) y consulta la [guía de PyroStudio](../herramientas/pyrostudio.md).
 
 Otras opciones:
 

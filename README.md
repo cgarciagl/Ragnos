@@ -82,7 +82,7 @@ Choose the method that best fits your workflow:
    >
    > 🪶 No database server? Use **SQLite**: `php spark ragnos:sqlite --demo` creates `writable/ragnos.db` (the standalone ZIP already includes it); then set `DBDriver = SQLite3` and `database = ragnos.db` in `.env`. Great for learning, demos and small systems ([SQLite guide](https://ragnos.build/docs/avanzado/sqlite/)).
    >
-   > 💡 Prefer a GUI? Try **[PyroStudio](https://github.com/cgarciagl/PyroStudio)**, the native MariaDB/MySQL/SQLite/PostgreSQL client by the author of Ragnos: right-click the database → *Backup / Restore* → *Restore into Existing DB*.
+   > 💡 Prefer a GUI? Try **[PyroStudio](https://github.com/cgarciagl/PyroStudio)**, the native MariaDB/MySQL/SQLite client by the author of Ragnos (PostgreSQL since version 2.0): right-click the database → *Backup / Restore* → *Restore into Existing DB*.
 3. *(Optional)* **Load the demo** — a scale-model store with catalogs, reports and a sales dashboard:
    ```bash
    mysql -u root -p ragnos < sampledatabase/demo_classicmodels.sql

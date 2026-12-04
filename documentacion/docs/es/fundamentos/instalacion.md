@@ -150,11 +150,11 @@ Ragnos separa sus tablas en dos scripts dentro de `sampledatabase/`:
 
     [**PyroStudio**](https://github.com/cgarciagl/PyroStudio) es el cliente de escritorio para **MariaDB, MySQL, SQLite y PostgreSQL** (PostgreSQL desde la versión 2.0) creado por el autor de Ragnos, pensado para trabajar de la mano con el framework. Es libre (MIT), nativo y ultraligero (Tauri + Rust, sin Electron ni Java) y funciona en Windows, macOS y Linux.
 
-    Para cargar los scripts: haz clic derecho sobre la base `ragnos` → *Respaldar / Restaurar* → pestaña *Restaurar* → *Restaurar en BD Existente*, y elige primero `ragnos_base.sql` y después `demo_classicmodels.sql`.
+    Para cargar los scripts: haz clic derecho sobre la base `ragnos` → *Respaldar / restaurar* → pestaña *Restaurar base de datos* → *Restaurar en BD Existente*, y elige primero `ragnos_base.sql` y después `demo_classicmodels.sql`.
 
     Además incluye un **túnel HTTP en PHP** para administrar la base de un hosting compartido que no expone el puerto de MySQL (justo donde suele desplegarse Ragnos), **Safe Mode** que pide confirmación ante sentencias destructivas, y credenciales cifradas.
 
-    Descárgalo desde [Releases](https://github.com/cgarciagl/PyroStudio/releases).
+    Descárgalo desde [Releases](https://github.com/cgarciagl/PyroStudio/releases). La guía completa, con el túnel paso a paso, está en [PyroStudio: el compañero de Ragnos](../herramientas/pyrostudio.md).
 
 !!! tip "¿Usas HeidiSQL o phpMyAdmin?"
 
