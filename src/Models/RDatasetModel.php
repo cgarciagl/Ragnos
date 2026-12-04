@@ -35,6 +35,21 @@ abstract class RDatasetModel extends RTableModel
     }
 
     /**
+     * Activa o desactiva la auditoría de este dataset (usado por
+     * RDatasetController::setEnableAudit()). La propiedad es protegida y
+     * CodeIgniter\Model no define __set(), así que no puede asignarse desde fuera.
+     */
+    public function setEnableAudit(bool $value): void
+    {
+        $this->enableAudit = $value;
+    }
+
+    public function isAuditEnabled(): bool
+    {
+        return (bool) $this->enableAudit;
+    }
+
+    /**
      * Busca un registro por ID. Si es un RQueryController (tiene baseQuerySQL),
      * ejecuta la consulta con CTE en lugar de consultar una tabla física inexistente.
      */

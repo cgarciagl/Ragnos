@@ -420,10 +420,10 @@ class RDatasetReportGenerator
                     $targetOff = $fConfig['offValue'] ?? 0;
 
                     if ($value == 0) {
-                        $builder->$method($colName, $targetOff, $escape)
-                            ->orWhere($colName, null, $escape);
+                        $this->applyCondition($builder, $method, $colName, '=', $targetOff, $escape);
+                        $builder->orWhere($colName, null, $escape);
                     } else {
-                        $builder->$method($colName, $targetOn, $escape);
+                        $this->applyCondition($builder, $method, $colName, '=', $targetOn, $escape);
                     }
                 } elseif ($filterType === 'partial') {
                     if ($escape === false) {
@@ -435,7 +435,7 @@ class RDatasetReportGenerator
                         $builder->$likeMethod($colName, $value, 'both', $escape);
                     }
                 } else {
-                    $builder->$method($colName, $value, $escape);
+                    $this->applyCondition($builder, $method, $colName, '=', $value, $escape);
                 }
             }
             $builder->groupEnd();
@@ -455,10 +455,10 @@ class RDatasetReportGenerator
                     $builder->groupStart();
 
                 if (!empty($f['start'])) {
-                    $builder->where($colName . ' >=', $f['start'], $escape);
+                    $this->applyCondition($builder, 'where', $colName, '>=', $f['start'], $escape);
                 }
                 if (!empty($f['end'])) {
-                    $builder->where($colName . ' <=', $f['end'], $escape);
+                    $this->applyCondition($builder, 'where', $colName, '<=', $f['end'], $escape);
                 }
                 $builder->groupEnd();
             }
@@ -479,10 +479,10 @@ class RDatasetReportGenerator
                     $builder->groupStart();
 
                 if (isset($f['min']) && $f['min'] !== '') {
-                    $builder->where($colName . ' >=', $f['min'], $escape);
+                    $this->applyCondition($builder, 'where', $colName, '>=', $f['min'], $escape);
                 }
                 if (isset($f['max']) && $f['max'] !== '') {
-                    $builder->where($colName . ' <=', $f['max'], $escape);
+                    $this->applyCondition($builder, 'where', $colName, '<=', $f['max'], $escape);
                 }
                 $builder->groupEnd();
             }
@@ -680,6 +680,23 @@ class RDatasetReportGenerator
         $reportCheck->quickSetup($reportTitle, $data, $listFieldsLabels, $groupsConfig, $descFilter);
 
         return $reportCheck->generate(); // Retornamos solo el HTML generado
+    }
+
+    /**
+     * Agrega una condición "columna operador valor" al Query Builder.
+     *
+     * Con $escape === false (campos calculados con 'query') CodeIgniter no
+     * escapa ni la expresión ni el VALOR, así que el valor que llega del
+     * formulario se escapa aquí para evitar inyección SQL.
+     */
+    private function applyCondition($builder, string $method, string $colName, string $operator, $value, ?bool $escape): void
+    {
+        if ($escape === false) {
+            $builder->$method("({$colName}) {$operator} " . $this->model->db->escape($value), null, false);
+            return;
+        }
+
+        $builder->$method($colName . ' ' . $operator, $value, $escape);
     }
 
     private function getFieldLabel(string $field): string

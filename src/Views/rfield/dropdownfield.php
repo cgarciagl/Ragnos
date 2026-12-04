@@ -6,7 +6,7 @@
             $name,
             $options,
             $value,
-            'id="' . $name . '" data-valueant="' . $value . '" class="form-select" placeholder="' . $label . '" ' . $extra_attributes
+            'id="' . $name . '" data-valueant="' . esc((string) $value) . '" class="form-select" placeholder="' . $label . '" ' . $extra_attributes
         ); ?>
         <label for="<?= $name ?>"><?= $label ?></label>
     </div>

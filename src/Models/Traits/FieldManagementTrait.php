@@ -133,7 +133,9 @@ trait FieldManagementTrait
                 $value = $datasetField->getOptions()[$value] ?? $value;
                 break;
             case 'date':
-                $value = date('d/m/Y', strtotime($value));
+                // Una fecha vacía o inválida se muestra vacía (antes salía 01/01/1970).
+                $timestamp = ($value !== '' && $value !== null) ? strtotime((string) $value) : false;
+                $value     = $timestamp !== false ? date('d/m/Y', $timestamp) : '';
                 break;
             case 'switch':
                 /** @var \Ragnos\Models\Fields\RSwitchField $datasetField */
@@ -142,8 +144,9 @@ trait FieldManagementTrait
         }
 
         //si el campo tiene la regla "money" se formatea el valor
-        if (substr_count($datasetField->getRules(), 'money')) {
-            $value = moneyFormat($value);
+        // (un valor vacío o no numérico se deja tal cual: moneyFormat() exige float)
+        if (substr_count((string) $datasetField->getRules(), 'money') && is_numeric($value)) {
+            $value = moneyFormat((float) $value);
         }
 
         helper('text');

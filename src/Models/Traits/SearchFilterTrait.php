@@ -17,7 +17,11 @@ trait SearchFilterTrait
             return $this->buildConditionForField($k, $textForSearch);
         }, $campos);
         $conditions = array_filter($conditions);
-        $this->builder()->where('(' . implode(' OR ', $conditions) . ')', NULL, FALSE);
+        // Si ningún campo produce condición (p. ej. se busca en un dropdown y el
+        // texto no coincide con ninguna opción) no hay resultados; sin esto se
+        // generaba "WHERE ()", que es SQL inválido.
+        $where = $conditions ? implode(' OR ', $conditions) : '1 = 0';
+        $this->builder()->where('(' . $where . ')', NULL, FALSE);
     }
 
     private function buildConditionForField($fieldName, $textForSearch)
@@ -86,7 +90,7 @@ trait SearchFilterTrait
     private function performSearchForJson()
     {
         $request     = request();
-        $searchValue = htmlspecialchars_decode(getInputValue('search[value]'));
+        $searchValue = htmlspecialchars_decode((string) getInputValue('search[value]'));
 
         if ($searchValue) {
             $field = getInputValue('sOnlyField');

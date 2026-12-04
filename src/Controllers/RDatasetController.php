@@ -34,7 +34,7 @@ abstract class RDatasetController extends RDataset
 
     function setEnableAudit($band): void
     {
-        $this->modelo->enableAudit = (bool) $band;
+        $this->modelo->setEnableAudit((bool) $band);
     }
 
     function setSortingField($value, $dir = 'asc')

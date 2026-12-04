@@ -9,6 +9,12 @@ class RFileUploadField extends RField
     protected string $uploadPath = 'assets/uploads';
     protected bool $isImage = false;
 
+    /** Extensiones que nunca se guardan en la carpeta pública. */
+    public const BLOCKED_EXTENSIONS = [
+        'php', 'php3', 'php4', 'php5', 'php7', 'php8', 'phtml', 'phar', 'pht', 'phps',
+        'cgi', 'pl', 'py', 'sh', 'asp', 'aspx', 'jsp', 'htaccess', 'htpasswd', 'shtml',
+    ];
+
     public function setUploadPath(string $path)
     {
         $this->uploadPath = $path;
@@ -51,6 +57,17 @@ class RFileUploadField extends RField
 
         // Caso: subir archivo
         if ($file && $file->isValid() && !$file->hasMoved()) {
+            // Los archivos se guardan dentro de la carpeta pública: nunca se
+            // acepta código ejecutable por el servidor, aunque el campo no
+            // tenga reglas ext_in/mime_in.
+            $extensions = array_filter([
+                strtolower((string) $file->getClientExtension()),
+                strtolower((string) $file->guessExtension()),
+            ]);
+            if (array_intersect($extensions, self::BLOCKED_EXTENSIONS) !== []) {
+                throw new \RuntimeException('Tipo de archivo no permitido.');
+            }
+
             $newName = $file->getRandomName(); // Nombre aleatorio
 
             // Ruta física en public

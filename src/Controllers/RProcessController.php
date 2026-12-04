@@ -23,7 +23,8 @@ class RProcessController extends RController
     {
         $nombre = get_class($this);
         $nombre = str_replace('App\Controllers\\', '', $nombre);
-        $nombre = strtolower($nombre);
+        // Procesos en subcarpetas (App\Controllers\Tienda\Proceso) → tienda/proceso
+        $nombre = strtolower(str_replace('\\', '/', $nombre));
         $url    = $nombre . '/start';
 
         $confirmMsg = $this->confirmationMessage ?? lang('Ragnos.Ragnos_confirm_process_msg');

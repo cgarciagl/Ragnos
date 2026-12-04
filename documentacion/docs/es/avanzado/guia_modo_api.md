@@ -303,8 +303,7 @@ Ejemplo: Token Inválido (401 Unauthorized)
 
 ```json
 {
-  "status": 401,
-  "error": "Token inválido o expirado"
+  "error": "Unauthorized"
 }
 ```
 
