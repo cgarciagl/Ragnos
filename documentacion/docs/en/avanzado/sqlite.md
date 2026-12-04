@@ -255,7 +255,22 @@ sqlite3 writable/ragnos.db ".backup 'backups/ragnos-2026-12-04.db'"
 
     [**PyroStudio**](https://github.com/cgarciagl/PyroStudio), the desktop client by the author of Ragnos, opens **SQLite** databases as well as MariaDB, MySQL and PostgreSQL: one tool for any of Ragnos's engines. On your machine, open `writable/ragnos.db` directly.
 
-    For a SQLite database on a **server**, PyroStudio ships its own HTTP tunnel for this engine: upload `tunnel/pyro_tunnel_sqlite.php` next to your application and manage the file over HTTPS, without downloading it. Follow the tunnel's instructions to tell it where the `.db` is, protect it with its secret token and, as with any tunnel, remove it when you don't need it. Download it from [Releases](https://github.com/cgarciagl/PyroStudio/releases).
+    For a SQLite database on a **server**, PyroStudio ships its own HTTP tunnel for this engine: upload `tunnel/pyro_tunnel_sqlite.php` next to your application and manage the file over HTTPS, without downloading it. Download it from [Releases](https://github.com/cgarciagl/PyroStudio/releases).
+
+```
+PyroStudio ──POST: token + dbfile=/path/writable/ragnos.db──► pyro_tunnel_sqlite.php
+                                                                │
+                              valid token?  is the path inside
+                              PYRO_TUNNEL_SQLITE_DIR (if set)?
+                                                                │
+                                         new SQLite3(path, READWRITE)
+```
+
+- **Extension:** it uses PHP's `sqlite3` extension, the same one Ragnos uses. Unlike the PostgreSQL tunnel, the server needs nothing else. If it's missing, the tunnel answers *The PHP SQLite3 extension is not available on this server.*
+- **File path:** it isn't configured on the server. You type it in the PyroStudio connection, and it travels with every request (the `dbfile` field). Use the file's absolute path on the server, for example `/home/user/my-app/writable/ragnos.db`.
+- **The file must exist:** the tunnel opens it read-write and never creates an empty one. If the path is misspelled, you get an error instead of an empty database.
+- **Restrict the folder:** set the `PYRO_TUNNEL_SQLITE_DIR` environment variable to your application's `writable/` folder. The tunnel then only accepts files inside it (compared with `realpath`), so nobody holding the token can open any other file on the server.
+- **Token:** like the MySQL tunnel, it requires `PYRO_TUNNEL_TOKEN` (or the file's `$tunnelToken` variable) with at least 16 characters. As with any tunnel, remove it from the server when you don't need it.
 
 Other options:
 
@@ -286,6 +301,7 @@ If you write names in backticks and use portable functions from the start, the s
 | *FOREIGN KEY constraint failed* | The record points to one that doesn't exist, or you're deleting one others use | Check the data; with `foreignKeys = true` SQLite prevents it, like MySQL and PostgreSQL. |
 | *no such function: YEAR* (or `MONTH`, `MONTHNAME`, `DATE_FORMAT`, `NOW`) | A MySQL-only function in your SQL | Use the SQLite form or a per-engine branch (section 10). |
 | *Invalid session database handler ... Only "MySQLi" and "Postgre" are supported* | You configured database sessions | Keep `FileHandler` in `app/Config/Session.php` (section 5). |
+| *The PHP SQLite3 extension is not available on this server.* (PyroStudio) | The tunnel can't find the `sqlite3` extension on the server | Enable it, just as for Ragnos (section 2). |
 | *Ya existe ... / Already exists* when running `ragnos:sqlite` | The file is already there | Answer `y` to the prompt or use `--force` (deletes the data). |
 | A date filter returns nothing | Dates stored in another format (`04/12/2026`) | Store them as `YYYY-MM-DD`; Ragnos `date` fields already do. |
 
