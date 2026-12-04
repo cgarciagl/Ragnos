@@ -240,11 +240,11 @@
 </ul>
 <div class="admonition warning">
 <p class="admonition-title">PostgreSQL: experimental support</p>
-<p>The Ragnos core works with PostgreSQL (tested with PostgreSQL 16), and its whole test suite also runs against that engine. It is <strong>experimental</strong>: use it to try things out and report what you find.</p>
+<p>The Ragnos core works with <strong>PostgreSQL 14 or later</strong> (tested with 14 and 16), and its whole test suite also runs against that engine. It is <strong>experimental</strong>: use it to try things out and report what you find.</p>
 <ul>
 <li>Install the <code>pgsql</code> PHP extension and set <code>database.default.DBDriver = Postgre</code> in <code>.env</code>.</li>
 <li>The <code>sampledatabase/</code> scripts are for MySQL/MariaDB; on PostgreSQL you still have to create your tables yourself.</li>
-<li>PostgreSQL lowercases unquoted names. Ragnos quotes names in the SQL it generates, but not in the SQL you write (the <code>'query'</code> option, <code>_filters()</code>, <code>RQueryController</code> queries). There, use lowercase names (<code>customer_name</code>) or wrap them in double quotes (<code>"customerName"</code>).</li>
+<li>PostgreSQL lowercases unquoted names. Ragnos quotes names in the SQL it generates, but not in the SQL you write (the <code>'query'</code> option, <code>_filters()</code>, <code>RQueryController</code> queries). camelCase names are supported: in that SQL, wrap them in double quotes (<code>"customerName"</code>), or use lowercase names (<code>customer_name</code>), which need no quotes.</li>
 <li>In numeric, date or boolean columns, an empty field is saved as <code>NULL</code> (PostgreSQL does not accept <code>''</code> in them).</li>
 </ul>
 </div>
