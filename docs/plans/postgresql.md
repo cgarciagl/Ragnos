@@ -263,4 +263,4 @@ Formato: `AAAA-MM-DD · fase/tarea · qué se hizo · commit`
 | 2026-12-04 | 1.1, 1.11 | Detección única vía `isPostgres()`. Nota "experimental" en README e instalación ES/EN | 6dadcc2 |
 | 2026-12-04 | Verificación | 360/360 en SQLite y en PostgreSQL 16. Demo en MariaDB: listados, búsquedas y reporte avanzado sin errores | 6dadcc2 |
 | 2026-12-04 | Decisiones | D1 = PostgreSQL 14 (CI prueba 14 y 16), D2 = camelCase con comillas, D3 = bloquea al salir de experimental, D4 = `%`/`_` literales en todos los motores. Docs ES/EN actualizadas | ceba7d2 |
-| 2026-12-04 | D1 | Mínimo subido a PostgreSQL 15; CI prueba 15 y 18; docs ES/EN actualizadas | (este commit) |
+| 2026-12-04 | D1 | Mínimo subido a PostgreSQL 15; CI prueba 15 y 18; docs ES/EN actualizadas | 78245e6 |
