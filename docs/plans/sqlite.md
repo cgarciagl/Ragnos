@@ -200,3 +200,4 @@ Formato: `AAAA-MM-DD · fase/tarea · qué se hizo · commit`
 | 2026-12-04 | 2.1-2.4 | Scripts `sampledatabase/sqlite/`, instalador `php spark ragnos:sqlite`, bloque en `.env.example`. Base nueva + `migrate` + login admin verificados | 9ce3cb8 |
 | 2026-12-04 | 3.1-3.3 | Demo completa en SQLite: `demo-smoke.cjs` OK, tablero idéntico a PostgreSQL, alta/edición/baja con auditoría | 9ce3cb8 |
 | 2026-12-04 | Verificación | 383/383 en SQLite y 383/383 en PostgreSQL 16 | 9ce3cb8 |
+| 2026-12-04 | 4.1-4.3 | Job `demo-sqlite` en CI; `ragnos.zip` trae `writable/ragnos.db` (base + demo); texto de la release | 890c410 |
