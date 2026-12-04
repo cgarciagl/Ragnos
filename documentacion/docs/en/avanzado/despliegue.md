@@ -58,6 +58,8 @@ Before opening the system, change the `admin` password from the user menu → *C
 
     Does your application use PostgreSQL? Since version 2.0, PyroStudio includes a tunnel for that engine: upload `tunnel/pyro_tunnel_pgsql.php` instead of `pyro_tunnel.php`. This tunnel uses PHP's **`pdo_pgsql`** extension, so the server needs it enabled in addition to `pgsql`, which is the one Ragnos uses. Another option, if you have SSH access, is an SSH tunnel (`ssh -L 5432:localhost:5432 user@server`). More details in [Ragnos with PostgreSQL](postgresql.md).
 
+    Does your application use SQLite? PyroStudio also includes a tunnel for that engine: upload `tunnel/pyro_tunnel_sqlite.php` and manage the server's `.db` file over HTTPS. Remember that the file must stay outside `public/` (for example in `writable/`) and that the web server user needs write access to the file and its folder. More details in [Ragnos with SQLite](sqlite.md).
+
 ## 4. Public Folder and Web Server
 
 Point the server's *Document Root* to the Ragnos public folder (`public`). If your hosting requires another name (`content`, `public_html`, `www`), rename it and update `$publicDirectory` in `app/Config/Paths.php`; see [Configuration](../fundamentos/configuracion.md#public-folder-public).

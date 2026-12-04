@@ -103,6 +103,8 @@ Ragnos chooses the component according to your DB:
 | `TINYINT(1)` | `checkbox`  | `permit_empty`              |
 | `VARCHAR`    | `text`      | `required \| max_length[n]` |
 
+It works the same with MySQL/MariaDB, PostgreSQL and SQLite: each engine's type names (`character varying`, `int4`, `VARCHAR(50)`, `REAL`...) are translated to this table. On SQLite, the length comes from the declared type (`VARCHAR(50)` → `max_length[50]`).
+
 ---
 
 ## Benefits {#benefits}

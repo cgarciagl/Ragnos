@@ -80,6 +80,8 @@ Choose the method that best fits your workflow:
    ```
    > 🐘 Using PostgreSQL? Load the equivalent scripts from `sampledatabase/postgresql/` with `psql` (see the PostgreSQL guide in the docs).
    >
+   > 🪶 No database server? Use **SQLite**: `php spark ragnos:sqlite --demo` creates `writable/ragnos.db` (the standalone ZIP already includes it); then set `DBDriver = SQLite3` and `database = ragnos.db` in `.env`. Great for learning, demos and small systems ([SQLite guide](https://ragnos.build/docs/avanzado/sqlite/)).
+   >
    > 💡 Prefer a GUI? Try **[PyroStudio](https://github.com/cgarciagl/PyroStudio)**, the native MariaDB/MySQL/SQLite/PostgreSQL client by the author of Ragnos: right-click the database → *Backup / Restore* → *Restore into Existing DB*.
 3. *(Optional)* **Load the demo** — a scale-model store with catalogs, reports and a sales dashboard:
    ```bash
@@ -176,6 +178,7 @@ class Tasks extends RDatasetController
 - **Composer** 2.x
 - **MariaDB 10.2.1+** or **MySQL 8.0+** (`RQueryController` relies on common table expressions, `WITH`)
 - **PostgreSQL 15+** (tested with 15 and 18): needs the `pgsql` extension and `DBDriver = Postgre`. See the [installation guide](https://ragnos.build/docs/) for the details
+- **SQLite 3.35+** (no server; one file in `writable/`): needs the `sqlite3` extension and `DBDriver = SQLite3`. For development, demos and small systems, since writes go one at a time. See the [SQLite guide](https://ragnos.build/docs/avanzado/sqlite/)
 
 ## 🛠️ Available Commands
 
@@ -188,6 +191,9 @@ php spark ragnos:make Modules/Users -table users
 
 # Generate a Query Controller from SQL query
 php spark ragnos:make:query Dashboard/Reports -query "SELECT * FROM users"
+
+# Create the SQLite database (writable/ragnos.db); --demo adds the demo
+php spark ragnos:sqlite --demo
 
 # Validate or export the OpenAPI specification (json or yaml)
 php spark ragnos:openapi --format yaml --output writable/openapi.yaml

@@ -31,6 +31,17 @@ Ragnos está basado en **CodeIgniter 4**, por lo que comparte sus requisitos mí
 
     Todo el detalle en [Ragnos con PostgreSQL](../avanzado/postgresql.md).
 
+!!! tip "¿Sin servidor de base de datos? Usa SQLite"
+
+    Para aprender, hacer demos o sistemas pequeños, Ragnos funciona también con **SQLite**: toda la base es un archivo en `writable/` y no hay que instalar MySQL ni PostgreSQL.
+
+    - Necesitas la extensión PHP `sqlite3`.
+    - Crea la base con `php spark ragnos:sqlite` (agrega `--demo` para la demo). El paquete standalone ya trae `writable/ragnos.db` lista.
+    - En el `.env`: `database.default.DBDriver = SQLite3` y `database.default.database = ragnos.db` (el bloque viene comentado en `.env.example`).
+    - Solo una persona escribe a la vez: no es para muchos usuarios guardando al mismo tiempo.
+
+    Todo el detalle en [Ragnos con SQLite](../avanzado/sqlite.md).
+
 ## Pasos de Instalación
 
 ### 1. Obtener el código

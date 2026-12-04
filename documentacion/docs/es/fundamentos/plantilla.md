@@ -103,6 +103,8 @@ Ragnos elige el componente según tu BD:
 | `TINYINT(1)` | `checkbox`  | `permit_empty`              |
 | `VARCHAR`    | `text`      | `required \| max_length[n]` |
 
+Funciona igual con MySQL/MariaDB, PostgreSQL y SQLite: los nombres de tipo de cada motor (`character varying`, `int4`, `VARCHAR(50)`, `REAL`...) se traducen a esta tabla. En SQLite, la longitud sale del tipo declarado (`VARCHAR(50)` → `max_length[50]`).
+
 ---
 
 ## Beneficios {#beneficios}

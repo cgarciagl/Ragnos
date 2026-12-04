@@ -58,6 +58,8 @@ Antes de abrir el sistema, cambia la contraseña de `admin` desde el menú de us
 
     ¿Tu aplicación usa PostgreSQL? Desde la versión 2.0, PyroStudio trae un túnel para ese motor: sube `tunnel/pyro_tunnel_pgsql.php` en lugar de `pyro_tunnel.php`. Este túnel usa la extensión **`pdo_pgsql`** de PHP, así que el servidor necesita tenerla activa además de `pgsql`, que es la que usa Ragnos. Otra opción, si tienes acceso SSH, es un túnel SSH (`ssh -L 5432:localhost:5432 usuario@servidor`). Más detalles en [Ragnos con PostgreSQL](postgresql.md).
 
+    ¿Tu aplicación usa SQLite? PyroStudio trae también un túnel para ese motor: sube `tunnel/pyro_tunnel_sqlite.php` y administras el archivo `.db` del servidor por HTTPS. Recuerda que el archivo debe quedar fuera de `public/` (por ejemplo en `writable/`) y que el usuario del servidor web necesita permiso de escritura en el archivo y en su carpeta. Más detalles en [Ragnos con SQLite](sqlite.md).
+
 ## 4. Carpeta pública y servidor web
 
 Apunta el *Document Root* del servidor a la carpeta pública de Ragnos (`public`). Si tu hosting exige otro nombre (`content`, `public_html`, `www`), renómbrala y actualiza `$publicDirectory` en `app/Config/Paths.php`; consulta [Configuración](../fundamentos/configuracion.md#carpeta-publica-public).

@@ -163,11 +163,14 @@ Criterios de terminado: en una carpeta nueva, `php spark ragnos:sqlite` +
 
 ### Fase 5: Documentación y libro
 
-- [ ] 5.1 Guía "Ragnos con SQLite" en `documentacion/` ES y EN, al nivel de la de
+- [x] 5.1 Guía "Ragnos con SQLite" en `documentacion/` ES y EN, al nivel de la de
       PostgreSQL: cuándo sí y cuándo no, `.env`, instalador, scripts, diferencias
       de SQL, WAL y concurrencia, respaldos, herramientas (PyroStudio y su túnel
       `pyro_tunnel_sqlite.php`), solución de problemas, límites.
-- [ ] 5.2 Instalación, despliegue, README y `sampledatabase/README.md`.
+      *Hecho: `avanzado/sqlite.md` ES/EN (16 secciones), en el menú; `mkdocs build` sin avisos propios.*
+- [x] 5.2 Instalación, despliegue, README y `sampledatabase/README.md`.
+      *Hecho: nota de SQLite en instalación ES/EN, túnel `pyro_tunnel_sqlite.php` en despliegue ES/EN,
+      `portableSql()` en Helpers ES/EN, tipos de SQLite en el generador ES/EN, README y `sampledatabase/README.md`.*
 - [ ] 5.3 Libro ES/EN: sección en cap2 y anexo de SQLite.
 
 ---

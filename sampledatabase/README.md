@@ -12,6 +12,7 @@ mysql -u root -p ragnos < sampledatabase/demo_classicmodels.sql   # opcional / o
 ```
 
 - **PostgreSQL 15+:** los scripts equivalentes están en `postgresql/` (`psql -h localhost -U ragnos -d ragnos -f sampledatabase/postgresql/ragnos_base.sql`). / The equivalent scripts are in `postgresql/`. Guía / Guide: <https://ragnos.build/docs/avanzado/postgresql/>
+- **SQLite:** los scripts están en `sqlite/`. Lo más fácil es `php spark ragnos:sqlite --demo`, que crea `writable/ragnos.db` sin necesitar el cliente `sqlite3`. / The scripts are in `sqlite/`; `php spark ragnos:sqlite --demo` creates `writable/ragnos.db` without the `sqlite3` client. Guía / Guide: <https://ragnos.build/docs/avanzado/sqlite/>
 - Los scripts no fijan el nombre de la base: se importan en la seleccionada. / The scripts don't hard-code the database name.
 - Ambos eliminan y recrean sus tablas: úsalos solo para instalar. / Both drop and recreate their tables: use them only to install.
 - Ragnos detecta la demo automáticamente (menús, panel y reportes). / Ragnos detects the demo automatically.

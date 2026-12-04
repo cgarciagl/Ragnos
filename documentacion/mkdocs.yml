@@ -53,6 +53,7 @@ plugins:
                 - Reportes Automáticos: avanzado/reportes_automaticos.md
                 - Despliegue: avanzado/despliegue.md
                 - PostgreSQL: avanzado/postgresql.md
+                - SQLite: avanzado/sqlite.md
             - Frontend y Reportes:
                 - Personalización UI: frontend/personalizacion_ui.md
                 - Reportes Simples: frontend/reportes_simples.md
@@ -84,6 +85,7 @@ plugins:
                 - Automatic Reports: avanzado/reportes_automaticos.md
                 - Deployment: avanzado/despliegue.md
                 - PostgreSQL: avanzado/postgresql.md
+                - SQLite: avanzado/sqlite.md
             - Frontend & Reports:
                 - UI Customization: frontend/personalizacion_ui.md
                 - Simple Reports: frontend/reportes_simples.md
