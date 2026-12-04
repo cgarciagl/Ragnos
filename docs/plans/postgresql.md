@@ -233,6 +233,14 @@ Aprobada por Carlos el 2026-12-04 ("haz el 1 y el 2"). El anuncio (release) qued
       `''` en una columna entera. Corregido en `SearchFilterTrait::buildDropdownCondition` (la opción vacía
       busca `IS NULL`; las claves se escapan con el driver). `DropdownSearchPortabilityTest`.*
 
+- [x] 5.3 Guía de PostgreSQL más explícita (pedido de Carlos) y PyroStudio 2.0.
+      *Hecho: `avanzado/postgresql.md` ES/EN reescrita (versiones, instalación por sistema, usuario y base,
+      `.env` clave por clave, scripts, regla de nombres con antes/después, diferencias con MySQL, funciones,
+      índices `pg_trgm`, herramientas, pgloader, tabla de errores, límites). Libro: nuevo Anexo B ES/EN.
+      PyroStudio 2.0 (PostgreSQL + túnel `pyro_tunnel_pgsql.php`, requiere `pdo_pgsql`) en instalación,
+      despliegue, guía, README y libro. Texto de la release standalone menciona `sampledatabase/postgresql/`
+      (el ZIP ya lo incluía).*
+
 ---
 
 ## 4. Decisiones abiertas
@@ -306,3 +314,4 @@ Formato: `AAAA-MM-DD · fase/tarea · qué se hizo · commit`
 | 2026-12-04 | D6 | Demo de PostgreSQL se queda en camelCase entre comillas; sin cambios de código | 0e5fdb0 |
 | 2026-12-04 | 4.3 | Etiqueta "experimental" retirada (README, docs ES/EN, libro ES/EN libro 76d09fb, `.env.example`, scripts); `phpunit-postgres` sin `continue-on-error` | 745efe7 |
 | 2026-12-04 | 5.1, 5.2 | Switch con `boolean` nativo; prueba de la demo en navegador en CI (job `demo-postgres`); corregida la búsqueda en dropdowns con opción vacía (500 en Empleados). 374/374 en SQLite y PostgreSQL | 23fa656 |
+| 2026-12-04 | 5.3 | Guía PostgreSQL ES/EN reescrita a detalle; libro Anexo B ES/EN (libro 3348bdd); PyroStudio 2.0 con PostgreSQL y túnel `pyro_tunnel_pgsql.php`; release standalone menciona los scripts de PostgreSQL | (este commit) |

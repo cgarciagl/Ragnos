@@ -78,7 +78,9 @@ Choose the method that best fits your workflow:
    ```bash
    mysql -u root -p ragnos < sampledatabase/ragnos_base.sql
    ```
-   > 💡 Prefer a GUI? Try **[PyroStudio](https://github.com/cgarciagl/PyroStudio)**, the native MariaDB/MySQL client by the author of Ragnos: right-click the database → *Backup / Restore* → *Restore into Existing DB*.
+   > 🐘 Using PostgreSQL? Load the equivalent scripts from `sampledatabase/postgresql/` with `psql` (see the PostgreSQL guide in the docs).
+   >
+   > 💡 Prefer a GUI? Try **[PyroStudio](https://github.com/cgarciagl/PyroStudio)**, the native MariaDB/MySQL/SQLite/PostgreSQL client by the author of Ragnos: right-click the database → *Backup / Restore* → *Restore into Existing DB*.
 3. *(Optional)* **Load the demo** — a scale-model store with catalogs, reports and a sales dashboard:
    ```bash
    mysql -u root -p ragnos < sampledatabase/demo_classicmodels.sql

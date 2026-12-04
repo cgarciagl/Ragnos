@@ -65,7 +65,8 @@ jobs:
             1. Descomprime el contenido en la raíz de tu proyecto web (ej. `public_html/` o `c:\laragon\www\mi-proyecto`).
             2. Copia `.env.example` como `.env` y configura tus credenciales de base de datos y `app.baseURL`.
             3. Importa `sampledatabase/ragnos_base.sql` en tu base de datos MariaDB/MySQL.
-            4. *(Opcional)* Importa `sampledatabase/demo_classicmodels.sql` si deseas explorar el catálogo y dashboard de ejemplo.
+               ¿Usas **PostgreSQL 15+**? Usa los scripts equivalentes de `sampledatabase/postgresql/` y pon `DBDriver = Postgre` y `charset = utf8` en el `.env` ([guía](https://ragnos.build/docs/avanzado/postgresql/)).
+            4. *(Opcional)* Importa `sampledatabase/demo_classicmodels.sql` (o `sampledatabase/postgresql/demo_classicmodels.sql` en PostgreSQL) si deseas explorar el catálogo y dashboard de ejemplo.
             5. Abre tu navegador e inicia sesión con el usuario `admin` y contraseña `admin`.
           files: ragnos.zip
           make_latest: true

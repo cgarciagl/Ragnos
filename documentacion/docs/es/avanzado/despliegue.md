@@ -56,6 +56,8 @@ Antes de abrir el sistema, cambia la contraseña de `admin` desde el menú de us
 
     En un hosting compartido el puerto de MySQL casi nunca está abierto. [**PyroStudio**](https://github.com/cgarciagl/PyroStudio), el cliente de escritorio del mismo autor de Ragnos, se conecta mediante un **túnel HTTP**: subes `tunnel/pyro_tunnel.php` junto a tu aplicación y administras la base por HTTPS, sin abrir puertos. El túnel exige un token secreto y solo se conecta a bases en `localhost`. Marca la conexión como *Production* para que su Safe Mode pida confirmación ante sentencias destructivas, y usa *Respaldar / Restaurar* para respaldar antes de cada despliegue.
 
+    ¿Tu aplicación usa PostgreSQL? Desde la versión 2.0, PyroStudio trae un túnel para ese motor: sube `tunnel/pyro_tunnel_pgsql.php` en lugar de `pyro_tunnel.php`. Este túnel usa la extensión **`pdo_pgsql`** de PHP, así que el servidor necesita tenerla activa además de `pgsql`, que es la que usa Ragnos. Otra opción, si tienes acceso SSH, es un túnel SSH (`ssh -L 5432:localhost:5432 usuario@servidor`). Más detalles en [Ragnos con PostgreSQL](postgresql.md).
+
 ## 4. Carpeta pública y servidor web
 
 Apunta el *Document Root* del servidor a la carpeta pública de Ragnos (`public`). Si tu hosting exige otro nombre (`content`, `public_html`, `www`), renómbrala y actualiza `$publicDirectory` en `app/Config/Paths.php`; consulta [Configuración](../fundamentos/configuracion.md#carpeta-publica-public).
