@@ -122,7 +122,7 @@ Headers:
 }
 ```
 
-Each row holds the `setTableFields()` columns plus the primary key, with values formatted as in the grid (money, dates, the text of relations), but long texts are not cut. To get a record's original values, use `getRecordByAjax`.
+Each row holds the `setTableFields()` columns plus the primary key, with values formatted as in the grid (money, dates, the text of relations), but long texts are not cut. To get a record's original values, use `getRecordByAjax`, which returns only the declared fields and the primary key (never other table columns or `password` fields).
 
 #### Pagination, Search, and Sorting Parameters
 

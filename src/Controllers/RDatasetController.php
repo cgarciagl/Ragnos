@@ -334,8 +334,27 @@ abstract class RDatasetController extends RDataset
             }
             $this->modelo->completeFieldList();
             $res = $this->modelo->find($id);
+            if (is_array($res)) {
+                $res = $this->recordForClient($res);
+            }
             returnAsJSON($res);
         }
+    }
+
+    /**
+     * Deja en un registro sólo lo que puede ver el navegador: los campos
+     * declarados y la llave primaria. Las columnas internas de la tabla
+     * (tokens, etc.) y los hashes de los campos password no salen.
+     * Requiere completeFieldList().
+     */
+    protected function recordForClient(array $record): array
+    {
+        $visibles = array_filter(
+            $this->modelo->ofieldlist,
+            static fn ($field) => $field->getType() !== 'password'
+        );
+
+        return array_intersect_key($record, $visibles);
     }
 
     public function is_unique_Ragnos($inputString, $field)

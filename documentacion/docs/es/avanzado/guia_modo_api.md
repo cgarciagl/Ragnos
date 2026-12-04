@@ -122,7 +122,7 @@ Headers:
 }
 ```
 
-Cada fila trae las columnas de `setTableFields()` más la llave primaria, con los valores formateados como en la grilla (moneda, fechas, el texto de las relaciones), pero sin recortar los textos largos. Para los valores originales de un registro usa `getRecordByAjax`.
+Cada fila trae las columnas de `setTableFields()` más la llave primaria, con los valores formateados como en la grilla (moneda, fechas, el texto de las relaciones), pero sin recortar los textos largos. Para los valores originales de un registro usa `getRecordByAjax`, que devuelve solo los campos declarados y la llave primaria (nunca otras columnas de la tabla ni los campos `password`).
 
 #### Parámetros de Paginación, Búsqueda y Ordenamiento
 

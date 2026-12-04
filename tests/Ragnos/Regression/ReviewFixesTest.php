@@ -272,4 +272,31 @@ class ReviewFixesTest extends RagnosTestCase
 
         $this->assertSame($largo, $result['data'][0]['nombre']);
     }
+
+    public function testRegistroParaElNavegadorSoloLlevaCamposDeclarados(): void
+    {
+        $controller = new class extends RDatasetController {
+            public function __construct()
+            {
+                parent::__construct();
+                $this->setTableName('productos_review');
+                $this->setIdField('id');
+                $this->addField('nombre', ['label' => 'Nombre']);
+                $this->addField('clave', ['label' => 'Clave', 'type' => 'password']);
+                $this->setTableFields(['nombre']);
+            }
+
+            public function exponer(array $row): array
+            {
+                $this->modelo->completeFieldList();
+                return $this->recordForClient($row);
+            }
+        };
+
+        $row = $controller->exponer([
+            'id' => 7, 'nombre' => 'A', 'clave' => '$2y$10$hash', 'token' => 'secreto',
+        ]);
+
+        $this->assertSame(['id' => 7, 'nombre' => 'A'], $row);
+    }
 }

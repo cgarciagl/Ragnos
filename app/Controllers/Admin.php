@@ -211,7 +211,11 @@ class Admin extends BaseController
         checkAjaxRequest();
         $this->checkLogin();
 
-        return $this->response->setStatusCode(200)->setJSON(session()->get());
+        // El token de la API no se expone al JavaScript del navegador.
+        $datos = session()->get();
+        unset($datos['usu_token']);
+
+        return $this->response->setStatusCode(200)->setJSON($datos);
     }
 
     /**
