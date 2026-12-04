@@ -207,4 +207,34 @@ class ReviewFixesTest extends RagnosTestCase
         $this->assertSame($largo, $this->model->textForTable(['nombre' => $largo], 'nombre', false));
         $this->assertNotSame($largo, $this->model->textForTable(['nombre' => $largo], 'nombre'));
     }
+
+    public function testActualizacionParcialNoExigeCamposRequeridosAusentes(): void
+    {
+        $this->model->addFieldFromArray('nombre', ['rules' => 'required']);
+        $id = $this->insertRow(['nombre' => 'A', 'precio' => 10]);
+        $this->model->completeFieldList();
+        $this->setPost(['id' => (string) $id, 'precio' => '30']);
+
+        $this->model->processFormInput();
+
+        $this->assertSame([], $this->model->errors);
+        $row = $this->rows()[0];
+        $this->assertSame('A', $row['nombre']);
+        $this->assertEquals(30, $row['precio']);
+    }
+
+    public function testFormularioWebSigueValidandoRequeridos(): void
+    {
+        $this->model->addFieldFromArray('nombre', ['rules' => 'required']);
+        $id = $this->insertRow(['nombre' => 'A']);
+        $this->model->completeFieldList();
+        $this->setPost([
+            'id' => (string) $id, 'Ragnos_action' => 'update',
+            'nombre' => '', 'Ragnos_value_ant_nombre' => 'A',
+        ]);
+
+        $this->model->processFormInput();
+
+        $this->assertArrayHasKey('nombre', $this->model->errors);
+    }
 }

@@ -97,6 +97,8 @@ This is the "child". It controls each product line.
 
   In this snippet, `$this->modelo->builder()` allows you to interact directly with the SQL query that the grid will generate. The `$this->master` variable is automatically injected by the framework when it detects that this controller is running as a "child", and contains the ID of the record being viewed in the master (in this case, the order number).
 
+  Because `_filters()` also applies when reading, editing, or deleting a record by ID, API clients must send the master in the `Ragnos_master` parameter (for example, `"Ragnos_master": 10424` in the `save` JSON, or `?Ragnos_master=10424` when listing). Without it, the detail is treated as nonexistent. The web interface sends it automatically.
+
 - **Update Changes:**
   We use special functions (called _hooks_) like `_afterInsert` or `_afterUpdate` to clear the cache. This ensures that if you add a product, the main order total is recalculated correctly.
   👉 **[See Hooks Guide](../avanzado/hooks.md)**

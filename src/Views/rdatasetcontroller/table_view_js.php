@@ -1,4 +1,18 @@
 <script type="text/javascript">
+    // Parámetros de cada petición de este dataset: el token CSRF y, en un
+    // detalle, su propio maestro. Antes se guardaba Ragnos_master en el objeto
+    // global Ragnos_csrf sólo al abrir el formulario, así que borrar un detalle
+    // sin abrirlo (o tras abrir el de otra orden) mandaba un maestro vacío o
+    // equivocado y _filters() ocultaba el registro.
+    function <?= $controllerUniqueID ?>requestParams(extra = {}) {
+        const params = { ...(globalThis.Ragnos_csrf || {}), ...extra };
+        delete params.Ragnos_master;
+        <?php if ($master): ?>
+            params.Ragnos_master = <?= json_encode((string) $master, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+        <?php endif; ?>
+        return params;
+    }
+
     function <?= $controllerUniqueID ?>getDataTable() {
         const table = document.getElementById('<?= $controllerUniqueID ?>_table');
         return table.ragnosDataTable || new DataTable.Api(table);
@@ -38,7 +52,7 @@
         form.querySelectorAll('[data-valueant]').forEach((control) => {
             if (control.name) formData.append(`Ragnos_value_ant_${control.name}`, control.dataset.valueant || '');
         });
-        Object.entries(globalThis.Ragnos_csrf || {}).forEach(([key, value]) => formData.append(key, value));
+        Object.entries(<?= $controllerUniqueID ?>requestParams()).forEach(([key, value]) => formData.append(key, value));
 
         form.querySelectorAll('.ui-state-error').forEach((error) => error.remove());
         widget.querySelectorAll('.has-error').forEach((group) => group.classList.remove('has-error'));
@@ -95,11 +109,7 @@
         formContent.replaceChildren();
         formContent.hidden = true;
 
-        <?php if ($master): ?>
-            Ragnos_csrf.Ragnos_master = <?= json_encode((string) $master, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
-        <?php endif; ?>
-
-        getValue(`<?= $clase ?>/getFormData/${id}`, Ragnos_csrf, (response, error) => {
+        getValue(`<?= $clase ?>/getFormData/${id}`, <?= $controllerUniqueID ?>requestParams(), (response, error) => {
             if (error || response === null) {
                 formContent.hidden = false;
                 console.error('Unable to load form:', error);
@@ -204,7 +214,7 @@
                     return;
                 }
 
-                const request = { id: deleteCell.dataset.idr, ...(globalThis.Ragnos_csrf || {}) };
+                const request = <?= $controllerUniqueID ?>requestParams({ id: deleteCell.dataset.idr });
                 getObject('<?= $clase . '/getRecordByAjax' ?>', request, (record, fetchError) => {
                     if (fetchError || !record) {
                         row.classList.remove('Ragnostodelete');

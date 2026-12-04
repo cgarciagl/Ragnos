@@ -95,6 +95,8 @@ Este es el "hijo". Controla cada línea de producto.
 
   En este fragmento, `$this->modelo->builder()` permite interactuar directamente con la consulta SQL que generará la grilla. La variable `$this->master` es inyectada automáticamente por el framework cuando detecta que este controlador se está ejecutando como "hijo", y contiene el ID del registro que se está visualizando en el maestro (en este caso, el número de orden).
 
+  Como `_filters()` también se aplica al leer, editar o borrar un registro por ID, desde la API debes enviar el maestro en el parámetro `Ragnos_master` (por ejemplo, `"Ragnos_master": 10424` en el JSON de `save`, o `?Ragnos_master=10424` al listar). Sin él, el detalle responde como inexistente. La interfaz web lo envía sola.
+
 - **Actualizar cambios:**
   Usamos funciones especiales (llamadas _hooks_) como `_afterInsert` o `_afterUpdate` para limpiar la memoria caché. Esto asegura que si agregas un producto, el total de la orden principal se recalcule correctamente.
   👉 **[Ver Guía de Hooks](../avanzado/hooks.md)**

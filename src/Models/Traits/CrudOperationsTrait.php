@@ -257,7 +257,13 @@ trait CrudOperationsTrait
 
         $validation = \Config\Services::validation();
         $i          = 0;
+        $isUpdate   = $this->isUpdateRequest();
         foreach ($this->ofieldlist as $k => $fieldItem) {
+            // En una actualización parcial (API) sólo se validan los campos que
+            // llegan; los demás conservan su valor y no deben exigirse.
+            if ($isUpdate && !$fieldItem->isInRequest()) {
+                continue;
+            }
             $rules = $this->completeRules($fieldItem);
             if ($rules != '') {
                 $validation->setRule(
