@@ -127,12 +127,13 @@ class RSearchField extends RFieldDecorator
 
         if ($sql) {
             $this->setSQLforSearch($sql);
-            $db->select("($sql) as {$fieldToShow}_{$this->getFieldName()}", false);
+            $db->select("($sql) as " . $model->qi("{$fieldToShow}_{$this->getFieldName()}"), false);
             $this->setFieldToShow("{$fieldToShow}_{$this->getFieldName()}");
         } else {
             $alias = "{$fieldToShow}_{$this->getFieldName()}";
-            $db->select("{$tablename}.{$fieldToShow} as {$alias}", false);
-            $this->setSQLforSearch("{$tablename}.{$fieldToShow}");
+            // Identificadores citados: PostgreSQL pasa a minúsculas los que no lo están.
+            $db->select($model->qi("{$tablename}.{$fieldToShow}") . ' as ' . $model->qi($alias), false);
+            $this->setSQLforSearch($model->qi("{$tablename}.{$fieldToShow}"));
             $this->setFieldToShow($alias);
         }
     }

@@ -291,7 +291,7 @@ abstract class RDataset extends RController
         $model->builder()->where($model->table . '.' . $model->primaryKey, $id);
 
         if (!empty($model->baseQuerySQL)) {
-            $sql   = " WITH {$model->table} AS ({$model->baseQuerySQL}) " . $model->builder()->limit(1)->getCompiledSelect();
+            $sql   = " WITH {$model->cteName()} AS ({$model->baseQuerySQL}) " . $model->builder()->limit(1)->getCompiledSelect();
             $query = $model->db->query($sql);
             return $query && $query->getNumRows() > 0;
         }

@@ -18,7 +18,7 @@ class RagnosTestCase extends CIUnitTestCase
     {
         parent::setUp();
 
-        // Initialize in-memory SQLite database
+        // SQLite en memoria, o PostgreSQL si RAGNOS_TEST_DB=postgre
         $this->db = $this->initializeDatabase();
 
         // Set default locale
@@ -44,7 +44,8 @@ class RagnosTestCase extends CIUnitTestCase
     }
 
     /**
-     * Initialize in-memory SQLite database for testing.
+     * Initialize the test database: in-memory SQLite by default, or
+     * PostgreSQL when RAGNOS_TEST_DB=postgre.
      *
      * En ENVIRONMENT=='testing', Config\Database::__construct() asigna
      * defaultGroup='tests'. Por eso reconfiguramos el grupo 'tests'
@@ -59,16 +60,63 @@ class RagnosTestCase extends CIUnitTestCase
             self::$originalTestsConfig = $config->tests;
         }
 
-        $config->tests['DBDriver'] = 'SQLite3';
-        $config->tests['database'] = ':memory:';
         $config->tests['DBDebug']  = false;
         $config->tests['DBPrefix'] = '';
+
+        if (self::isPostgresRun()) {
+            // RAGNOS_TEST_DB=postgre: la suite corre contra un servidor
+            // PostgreSQL real (ver docs/plans/postgresql.md, tarea 1.8).
+            $config->tests['DBDriver'] = 'Postgre';
+            $config->tests['hostname'] = getenv('RAGNOS_PG_HOST') ?: '127.0.0.1';
+            $config->tests['port']     = (int) (getenv('RAGNOS_PG_PORT') ?: 5432);
+            $config->tests['database'] = getenv('RAGNOS_PG_DATABASE') ?: 'ragnos_tests';
+            $config->tests['username'] = getenv('RAGNOS_PG_USER') ?: 'ragnos';
+            $config->tests['password'] = getenv('RAGNOS_PG_PASSWORD') ?: 'ragnos';
+            $config->tests['charset']  = 'utf8';
+            $config->tests['schema']   = 'public';
+        } else {
+            $config->tests['DBDriver'] = 'SQLite3';
+            $config->tests['database'] = ':memory:';
+        }
 
         // Resetear conexiones previas para que connect() use la nueva config
         \Config\Database::reset();
 
         // Connect sin grupo => usa defaultGroup (que en testing es 'tests')
-        return \Config\Database::connect();
+        $db = \Config\Database::connect();
+
+        if (self::isPostgresRun()) {
+            // Cada prueba empieza con un esquema vacío, igual que con
+            // SQLite en memoria.
+            $db->query('DROP SCHEMA IF EXISTS public CASCADE');
+            $db->query('CREATE SCHEMA public');
+        }
+
+        return $db;
+    }
+
+    /**
+     * true cuando la suite corre contra PostgreSQL (RAGNOS_TEST_DB=postgre).
+     */
+    protected static function isPostgresRun(): bool
+    {
+        return strtolower((string) getenv('RAGNOS_TEST_DB')) === 'postgre';
+    }
+
+    /**
+     * Traduce un tipo de columna escrito para SQLite al motor en uso.
+     */
+    protected function columnType(string $type): string
+    {
+        if (! self::isPostgresRun()) {
+            return $type;
+        }
+
+        return match (strtoupper($type)) {
+            'DATETIME' => 'TIMESTAMP',
+            'REAL'     => 'DOUBLE PRECISION',
+            default    => $type,
+        };
     }
 
     /**
@@ -87,7 +135,7 @@ class RagnosTestCase extends CIUnitTestCase
 
         // Default columns for SQLite
         $defaultColumns = [
-            'id INTEGER PRIMARY KEY AUTOINCREMENT',
+            self::isPostgresRun() ? 'id SERIAL PRIMARY KEY' : 'id INTEGER PRIMARY KEY AUTOINCREMENT',
         ];
 
         // Build column definitions
@@ -95,7 +143,7 @@ class RagnosTestCase extends CIUnitTestCase
 
         // Add custom columns
         foreach ($columns as $name => $config) {
-            $colDef = "{$name} {$config['type']}";
+            $colDef = $this->db->escapeIdentifiers($name) . ' ' . $this->columnType($config['type']);
 
             // Add constraints (without size for strings in SQLite)
             if (($config['null'] ?? false)) {
@@ -113,13 +161,13 @@ class RagnosTestCase extends CIUnitTestCase
 
         // Add timestamp fields
         if ($timestamps) {
-            $columnDefs[] = "created_at DATETIME NULL";
-            $columnDefs[] = "updated_at DATETIME NULL";
+            $columnDefs[] = 'created_at ' . $this->columnType('DATETIME') . ' NULL';
+            $columnDefs[] = 'updated_at ' . $this->columnType('DATETIME') . ' NULL';
         }
 
         // Add soft delete field
         if ($softDeletes) {
-            $columnDefs[] = "deleted_at DATETIME NULL";
+            $columnDefs[] = 'deleted_at ' . $this->columnType('DATETIME') . ' NULL';
         }
 
         // Create table using raw SQL
@@ -132,11 +180,7 @@ class RagnosTestCase extends CIUnitTestCase
      */
     protected function tableExists(string $tableName): bool
     {
-        $result = $this->db->query(
-            "SELECT name FROM sqlite_master WHERE type='table' AND name=?",
-            [$tableName]
-        );
-        return $result->getNumRows() > 0;
+        return $this->db->tableExists($tableName, false);
     }
 
     /**

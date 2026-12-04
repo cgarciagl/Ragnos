@@ -526,7 +526,7 @@ class RDatasetReportGenerator
             if ($customQ) {
                 // Si es un campo con query, usamos la expresión
                 // $fieldName es el alias deseado (la clave del array ofieldlist)
-                $builder->select("( $customQ ) as $fieldName ", FALSE);
+                $builder->select("( $customQ ) as " . $this->model->qi($fieldName), FALSE);
 
             } else if (is_object($field) && $field instanceof \Ragnos\Models\Fields\RSearchField) {
                 // checkRelation añade el join necesario y el select correspondiente

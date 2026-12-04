@@ -19,6 +19,23 @@ Requisitos: PHP 8.2+ con `intl`, `mbstring` y `sqlite3`. Para la cobertura (`--c
 
 Requirements: PHP 8.2+ with `intl`, `mbstring` and `sqlite3`. Coverage (`--coverage-html`) needs Xdebug or PCOV.
 
+## PostgreSQL (experimental)
+
+La misma suite puede correr contra un servidor PostgreSQL real. Cada prueba borra y vuelve a crear el esquema `public` de esa base, así que usa una base **solo para pruebas**.
+
+The same suite can run against a real PostgreSQL server. Each test drops and recreates the `public` schema of that database, so use a **test-only** database.
+
+```bash
+RAGNOS_TEST_DB=postgre \
+RAGNOS_PG_HOST=127.0.0.1 RAGNOS_PG_PORT=5432 \
+RAGNOS_PG_DATABASE=ragnos_tests RAGNOS_PG_USER=ragnos RAGNOS_PG_PASSWORD=ragnos \
+vendor/bin/phpunit --no-coverage
+```
+
+Los valores mostrados son los predeterminados. Requiere la extensión `pgsql`. En GitHub Actions corre en el job `phpunit-postgres`. Plan y avances: `docs/plans/postgresql.md`.
+
+The values shown are the defaults. Requires the `pgsql` extension. In GitHub Actions it runs in the `phpunit-postgres` job. Plan and progress: `docs/plans/postgresql.md`.
+
 ## Estructura / Layout
 
 | Carpeta / Folder | Contenido / Contents |

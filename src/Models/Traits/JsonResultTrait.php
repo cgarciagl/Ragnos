@@ -25,7 +25,7 @@ trait JsonResultTrait
             $this->setLimitForJsonResult();
             $this->setOrderByForJsonResult();
             $sqlCompiled = $this->builder()->getCompiledSelect();
-            $sqlCompiled = " WITH {$this->table} AS ({$sql})  " . $sqlCompiled;
+            $sqlCompiled = " WITH {$this->cteName()} AS ({$sql})  " . $sqlCompiled;
             $db          = db_connect();
             $query       = $db->query($sqlCompiled);
             return $this->generateJsonResult($query, $count);
@@ -41,7 +41,7 @@ trait JsonResultTrait
                 $this->setLimitForJsonResult();
                 $this->setOrderByForJsonResult();
                 $sqlCompiled = $this->builder()->getCompiledSelect();
-                $sqlCompiled = " WITH {$this->table} AS ({$this->baseQuerySQL})  " . $sqlCompiled;
+                $sqlCompiled = " WITH {$this->cteName()} AS ({$this->baseQuerySQL})  " . $sqlCompiled;
                 $db          = db_connect();
                 $query       = $db->query($sqlCompiled);
             } else {

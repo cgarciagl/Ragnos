@@ -53,3 +53,56 @@ jobs:
         with:
           files: build/logs/clover.xml
           fail_ci_if_error: false
+
+  phpunit-postgres:
+    # Soporte experimental de PostgreSQL (docs/plans/postgresql.md, tarea 1.10).
+    # No bloquea el merge mientras dure la fase 1 (decisión D3).
+    name: PHPUnit PostgreSQL (experimental)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: ragnos
+          POSTGRES_PASSWORD: ragnos
+          POSTGRES_DB: ragnos_tests
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ragnos"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: intl, sqlite3, json, mbstring, pgsql
+          tools: composer
+          coverage: none
+
+      - name: Cache Composer dependencies
+        uses: actions/cache@v5
+        with:
+          path: vendor
+          key: composer-${{ hashFiles('composer.lock') }}
+
+      - name: Install dependencies
+        run: composer install --prefer-dist --no-progress
+
+      - name: Run PHPUnit against PostgreSQL
+        run: vendor/bin/phpunit --no-coverage
+        env:
+          RAGNOS_TEST_DB: postgre
+          RAGNOS_PG_HOST: 127.0.0.1
+          RAGNOS_PG_PORT: 5432
+          RAGNOS_PG_DATABASE: ragnos_tests
+          RAGNOS_PG_USER: ragnos
+          RAGNOS_PG_PASSWORD: ragnos

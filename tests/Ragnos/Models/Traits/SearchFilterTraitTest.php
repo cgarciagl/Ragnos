@@ -65,9 +65,9 @@ class SearchFilterTraitTest extends RagnosTestCase
         parent::tearDown();
     }
 
-    public function testIsPostgresEnSQLiteRetornaFalse(): void
+    public function testIsPostgresDetectaElMotorEnUso(): void
     {
-        $this->assertFalse($this->model->isPostgres());
+        $this->assertSame(self::isPostgresRun(), $this->model->isPostgres());
     }
 
     public function testGetCountForSearchSinFiltrosCuentaTodo(): void

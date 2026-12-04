@@ -15,7 +15,10 @@ trait CrudOperationsTrait
 
         try {
             $inputDataArray = $this->createInputDataArray(false);
-            if ($this->usesAutoIncrement() && isset($inputDataArray[$this->primaryKey])) {
+            if ($this->usesAutoIncrement()) {
+                // Con clave autoincremental la genera el motor. Se quita aunque
+                // venga en null: PostgreSQL rechaza un NULL explícito en una
+                // columna SERIAL/IDENTITY (SQLite y MySQL lo toleran).
                 unset($inputDataArray[$this->primaryKey]);
             }
 
@@ -220,7 +223,7 @@ trait CrudOperationsTrait
 
         if (!empty($this->baseQuerySQL)) {
             $sqlCompiled = $this->builder()->getCompiledSelect();
-            $sqlCompiled = " WITH {$this->table} AS ({$this->baseQuerySQL}) " . $sqlCompiled;
+            $sqlCompiled = " WITH {$this->cteName()} AS ({$this->baseQuerySQL}) " . $sqlCompiled;
             $db          = db_connect();
             $query       = $db->query($sqlCompiled);
         } else {

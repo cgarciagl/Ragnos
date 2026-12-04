@@ -134,7 +134,8 @@ class UtilesHelperTest extends RagnosTestCase
         // Reset para que connect() devuelva una conexión fresca con la nueva config
         \Config\Database::reset();
         $defDb = \Config\Database::connect();
-        $defDb->query('CREATE TABLE prueba_exec (id INTEGER PRIMARY KEY, nombre TEXT)');
+        $idType = $defDb->getPlatform() === 'Postgre' ? 'SERIAL' : 'INTEGER';
+        $defDb->query("CREATE TABLE prueba_exec (id {$idType} PRIMARY KEY, nombre TEXT)");
         $defDb->query("INSERT INTO prueba_exec (nombre) VALUES ('Ana'), ('Bea'), ('Cris')");
 
         $rows = \executeQuery('SELECT nombre FROM prueba_exec ORDER BY id');

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Estado** | Aprobado, sin iniciar |
+| **Estado** | Fase 1 en curso |
 | **Alcance aprobado** | Fase 1 (núcleo "experimental" con pruebas en PostgreSQL) |
 | **Fases opcionales** | 2 a 4, solo si alguien las pide |
 | **Esfuerzo total estimado** | ~2 semanas (fase 1: ~1 semana) |
@@ -101,10 +101,11 @@ Tareas:
 
 - [ ] 1.1 Centralizar la detección de plataforma: un helper/trait único
       (`isPostgres()` hoy vive en `SearchFilterTrait` y abre conexión cada vez).
-- [ ] 1.2 Inventario de todo SQL armado a mano en `src/` (`grep` de
+      *Parcial: ya usa la conexión del modelo; falta moverlo a un lugar común.*
+- [x] 1.2 Inventario de todo SQL armado a mano en `src/` (`grep` de
       `"$table.`, `->where("`, `->select("`, `->groupBy(`, `->orderBy(` con
-      cadenas, `query(`). Dejar la lista en la bitácora.
-- [ ] 1.3 Poner comillas con `$db->protectIdentifiers()` / `escapeIdentifiers()`
+      cadenas, `query(`). Lista en [Inventario](#inventario-del-sql-armado-a-mano-tarea-12).
+- [x] 1.3 Poner comillas con `$db->protectIdentifiers()` / `escapeIdentifiers()`
       en las expresiones `tabla.campo` que arma el núcleo: búsqueda de texto,
       filtros `IN`, `RSearchField::getSqlForSearch()`, orden de columnas.
 - [ ] 1.4 Reporte avanzado: GROUP BY estricto (agrupar por todas las columnas no
@@ -118,12 +119,15 @@ Tareas:
       frente a `boolean`.
 - [ ] 1.7 Autoincrementos: confirmar que `insertID()` funciona con secuencias
       (`SERIAL`/`IDENTITY`) en altas desde formularios y API.
-- [ ] 1.8 Pruebas: permitir elegir el motor de pruebas por variable de entorno
-      (`database.tests.DBDriver = Postgre`) y hacer que el esquema de prueba
+      *Parcial: corregido el envío de `id = NULL` en altas; falta probar altas por API.*
+- [x] 1.8 Pruebas: permitir elegir el motor de pruebas por variable de entorno
+      (`RAGNOS_TEST_DB=postgre`, ver `tests/README.md`) y hacer que el esquema de prueba
       (`tests/_support/`) se cree en los tres motores.
 - [ ] 1.9 Agregar pruebas de regresión específicas: tabla y columnas camelCase,
       búsqueda, filtros, reporte agrupado, alta con autoincremento.
-- [ ] 1.10 CI: nuevo job en `.github/workflows/tests.yml` con
+      *Parcial: `CamelCaseIdentifiersTest` cubre búsqueda, filtro, orden y lectura;
+      faltan reporte agrupado y campos de búsqueda (`addSearch`) con camelCase.*
+- [x] 1.10 CI: nuevo job en `.github/workflows/tests.yml` con
       `services: postgres` (imagen oficial, versión soportada actual) y
       extensión `pgsql`, corriendo la suite completa.
 - [ ] 1.11 Nota mínima en README y en `documentacion/` (ES y EN, según
@@ -200,7 +204,29 @@ Criterios de terminado: documentación y libro coherentes en ambos idiomas.
 |---|---|---|---|
 | D1 | ¿Versión mínima de PostgreSQL? | La más antigua con soporte oficial vigente | — |
 | D2 | ¿Exigir minúsculas o soportar camelCase con comillas en el SQL propio? | Documentar ambas; recomendar minúsculas | — |
-| D3 | ¿El job de PostgreSQL bloquea el merge desde el inicio? | No bloquear hasta terminar F1 | — |
+| D3 | ¿El job de PostgreSQL bloquea el merge desde el inicio? | No bloquear hasta terminar F1 | Aplicado provisionalmente (`continue-on-error`) |
+
+## Inventario del SQL armado a mano (tarea 1.2)
+
+Resultado de revisar `src/` y de correr la suite en PostgreSQL 16 el 2026-12-04.
+Primera corrida: 346 pruebas, 23 fallaban; todas se debían a las tres primeras filas.
+
+| Lugar | Qué armaba a mano | Problema en PostgreSQL | Estado |
+|---|---|---|---|
+| `SearchFilterTrait::buildTextCondition` | `LOWER('%x%' ESCAPE '!')` | Sintaxis inválida: `ESCAPE` quedaba dentro de `LOWER()`; **toda búsqueda de texto fallaba en PostgreSQL** | Corregido |
+| `CrudOperationsTrait::performInsert` | `INSERT ... (id) VALUES (NULL)` | PostgreSQL rechaza `NULL` explícito en `SERIAL` (SQLite y MySQL lo toleran) | Corregido |
+| `SearchFilterTrait` (búsqueda de texto y `IN` de dropdowns) | `tabla.campo` sin comillas | camelCase pasa a minúsculas: "missing FROM-clause entry" | Corregido |
+| `SearchFilterTrait::checkRelations`, `RDatasetReportGenerator` | alias `( query ) as campo` sin comillas | Las claves del resultado llegan en minúsculas | Corregido |
+| `RSearchField::checkRelation` | `tabla.campo as alias` y SQL de búsqueda sin comillas | Igual que arriba | Corregido |
+| `WITH tabla AS (...)` en `JsonResultTrait`, `SearchFilterTrait`, `CrudOperationsTrait`, `RDatasetModel`, `RDataset` | Nombre de la CTE sin comillas | No coincide con el `FROM "tabla"` del Query Builder si la tabla es camelCase | Corregido (`cteName()`) |
+| `RDatasetReportGenerator` (agrupaciones) | GROUP BY | Pendiente de revisar contra GROUP BY estricto | Tarea 1.4 |
+| `RTableModel`, `JsonResultTrait` (`orderBy`, `where`) | Pasan por el Query Builder | Sin problema: el builder pone comillas | OK |
+| Opción `'query'`, `_filters()`, `baseQuerySQL` de `RQueryController` | SQL del desarrollador | El núcleo no lo reescribe; regla de nombres (D2) | Documentar |
+
+Ayudas nuevas en el modelo: `qi()` cita un identificador con el carácter del
+driver y `cteName()` da el nombre de la CTE igual que el `FROM` del builder.
+
+---
 
 ## 5. Fuera de alcance
 
@@ -216,4 +242,9 @@ Formato: `AAAA-MM-DD · fase/tarea · qué se hizo · commit`
 
 | Fecha | Tarea | Avance | Commit |
 |---|---|---|---|
-| 2026-12-04 | — | Plan creado y aprobado el alcance de la fase 1 | (este commit) |
+| 2026-12-04 | — | Plan creado y aprobado el alcance de la fase 1 | a65b0ae |
+| 2026-12-04 | 1.8 | `RagnosTestCase` elige motor con `RAGNOS_TEST_DB=postgre`; esquema limpio por prueba; tipos SQLite traducidos | (este commit) |
+| 2026-12-04 | 1.2 | Inventario hecho (ver sección). Primera corrida en PostgreSQL 16: 23 de 346 pruebas fallaban | (este commit) |
+| 2026-12-04 | 1.3, 1.7 | Corregidos `ESCAPE` del LIKE, `id = NULL` en altas, comillas en `tabla.campo`, alias y CTE. Nueva `CamelCaseIdentifiersTest` | (este commit) |
+| 2026-12-04 | 1.10 | Job `phpunit-postgres` (postgres:16, no bloqueante) en `tests.yml` | (este commit) |
+| 2026-12-04 | Verificación | 351/351 en SQLite y 351/351 en PostgreSQL 16 local. Demo en MariaDB: listados y búsquedas (incluidas las de campos relacionados) sin errores | (este commit) |

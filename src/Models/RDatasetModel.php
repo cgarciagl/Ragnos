@@ -60,7 +60,7 @@ abstract class RDatasetModel extends RTableModel
             $builder->where($this->table . '.' . $this->primaryKey, $id);
             $builder->limit(1);
             $sqlCompiled = $builder->getCompiledSelect();
-            $sqlCompiled = " WITH {$this->table} AS ({$this->baseQuerySQL}) " . $sqlCompiled;
+            $sqlCompiled = " WITH {$this->cteName()} AS ({$this->baseQuerySQL}) " . $sqlCompiled;
             $db          = db_connect();
             $query       = $db->query($sqlCompiled);
             return $query ? $query->getRowArray() : null;

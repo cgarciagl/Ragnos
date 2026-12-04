@@ -46,7 +46,7 @@ trait SearchFilterTrait
         $opciones = implode(',', array_map(function ($key) {
             return "'$key'";
         }, array_keys($options)));
-        return "{$this->table}.{$this->realField($field->getFieldName())} IN ($opciones)";
+        return $this->qi($this->table . '.' . $this->realField($field->getFieldName())) . " IN ($opciones)";
     }
 
     private function buildTextCondition($field, $textForSearch)
@@ -59,8 +59,8 @@ trait SearchFilterTrait
         // además, neutraliza los comodines % y _ que escriba el usuario, para
         // que buscar "50%" encuentre literalmente "50%". La cláusula ESCAPE
         // le indica al motor qué carácter se usó para escaparlos.
-        $escapedText = "'%" . $db->escapeLikeString((string) $textForSearch) . "%'"
-            . sprintf($db->likeEscapeStr, $db->likeEscapeChar);
+        $escapedText  = "'%" . $db->escapeLikeString((string) $textForSearch) . "%'";
+        $escapeClause = sprintf($db->likeEscapeStr, $db->likeEscapeChar);
 
         // 3. Determinar la columna/expresión a buscar (igual que antes)
         $sqlExpression = $field->getQuery() ?: ($field instanceof RSearchField ? $field->getSqlForSearch() : '');
@@ -68,23 +68,45 @@ trait SearchFilterTrait
         if (empty($sqlExpression)) {
             $table         = $field instanceof RSearchField ? $field->tablesearch : $this->table;
             $fieldName     = $this->realField($field->getFieldName());
-            $sqlExpression = "$table.$fieldName";
+            $sqlExpression = $this->qi("$table.$fieldName");
         }
 
         // 4. Construir la condición concatenando el valor **escapado**
         if ($this->isPostgres()) {
             // La función LOWER se aplica solo al valor de búsqueda en el LIKE
-            return "LOWER(CAST(($sqlExpression) AS TEXT)) LIKE LOWER($escapedText)";
+            // La cláusula ESCAPE va después del patrón completo, fuera de LOWER().
+            return "LOWER(CAST(($sqlExpression) AS TEXT)) LIKE LOWER($escapedText)$escapeClause";
         } else {
             // El texto escapado ya incluye las comillas simples
-            return "($sqlExpression) LIKE $escapedText";
+            return "($sqlExpression) LIKE $escapedText$escapeClause";
         }
     }
 
     function isPostgres()
     {
-        $db = db_connect();
+        $db = $this->db ?? db_connect();
         return $db->getPlatform() === 'Postgre';
+    }
+
+    /**
+     * Cita un identificador (o "tabla.campo") con el carácter del driver,
+     * sin agregar DBPrefix. Necesario en PostgreSQL, que pasa a minúsculas
+     * los identificadores sin comillas (customerName -> customername).
+     */
+    public function qi(string $identifier): string
+    {
+        $db = $this->db ?? db_connect();
+        return $db->escapeIdentifiers($identifier);
+    }
+
+    /**
+     * Nombre de la CTE "WITH tabla AS (...)" citado igual que el FROM que
+     * genera el Query Builder (con DBPrefix), para que ambos coincidan.
+     */
+    public function cteName(): string
+    {
+        $db = $this->db ?? db_connect();
+        return $db->protectIdentifiers($this->table, true);
     }
 
     private function performSearchForJson()
@@ -165,7 +187,7 @@ trait SearchFilterTrait
         $this->checkRelations();
         $this->performSearchForJson();
         $sqlCompiled = $this->builder()->getCompiledSelect($reset);
-        $sqlCompiled = " WITH {$this->table} AS ({$sql})  " . $sqlCompiled;
+        $sqlCompiled = " WITH {$this->cteName()} AS ({$sql})  " . $sqlCompiled;
         $db          = db_connect();
         $query       = $db->query($sqlCompiled);
         return $query->getNumRows();
@@ -177,7 +199,7 @@ trait SearchFilterTrait
             if ($f->getQuery() != '') {
                 $sql   = $f->getQuery();
                 $campo = $f->getFieldToShow();
-                $this->builder()->select("( $sql ) as $campo ", FALSE);
+                $this->builder()->select("( $sql ) as " . $this->qi($campo), FALSE);
             } else if ($f instanceof RSearchField) {
                 $f->checkRelation($this, $this->table);
             } else {
