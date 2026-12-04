@@ -299,4 +299,45 @@ class ReviewFixesTest extends RagnosTestCase
 
         $this->assertSame(['id' => 7, 'nombre' => 'A'], $row);
     }
+
+    public function testBorradoUsaLosValoresDeLaBaseYNoLosDelCliente(): void
+    {
+        $id = $this->insertRow(['nombre' => 'A']);
+        $this->model->completeFieldList();
+        $visto = null;
+        $this->controller->onBeforeDelete = static function () use (&$visto) {
+            $visto = [oldValue('id'), oldValue('nombre')];
+        };
+        $this->setPost([
+            'id' => (string) $id,
+            'Ragnos_value_ant_id' => '999', 'Ragnos_value_ant_nombre' => 'falso',
+        ]);
+
+        $this->model->performDelete();
+
+        $this->assertEquals([$id, 'A'], $visto);
+    }
+
+    public function testPasswordNoViajaAlFormularioYVacioNoSeCambia(): void
+    {
+        $this->model->addFieldFromArray('estado', ['type' => 'password', 'rules' => 'required']);
+        $id = $this->insertRow(['nombre' => 'A', 'estado' => '$2y$10$hash']);
+        $this->model->completeFieldList();
+
+        $campo = $this->model->ofieldlist['estado'];
+        $campo->setValue('$2y$10$hash');
+        $this->assertSame('', $campo->loadVars()['value']);
+
+        $this->setPost([
+            'id' => (string) $id, 'Ragnos_action' => 'update',
+            'nombre' => 'B', 'Ragnos_value_ant_nombre' => 'A',
+            'estado' => '', 'Ragnos_value_ant_estado' => '',
+        ]);
+        $this->model->processFormInput();
+
+        $this->assertSame([], $this->model->errors);
+        $row = $this->rows()[0];
+        $this->assertSame('B', $row['nombre']);
+        $this->assertSame('$2y$10$hash', $row['estado']);
+    }
 }

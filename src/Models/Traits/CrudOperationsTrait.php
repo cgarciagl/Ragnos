@@ -122,7 +122,9 @@ trait CrudOperationsTrait
                 if (!$currentRecord) {
                     throw new \RuntimeException("El registro con ID {$id} no existe.");
                 }
-                setOldRecordCache($currentRecord);
+                // En un borrado, oldValue() devuelve lo que hay en la base de
+                // datos y no los Ragnos_value_ant_ que mande el cliente.
+                setOldRecordCache($currentRecord, true);
 
                 $this->db->transBegin();
                 $this->controller->_beforeDelete();
@@ -243,6 +245,7 @@ trait CrudOperationsTrait
     {
         // Cada guardado parte de la petición actual, sin valores de uno previo.
         setInputOverride(null, null, true);
+        setOldRecordCache([]);
         $this->completeFieldList();
 
         // Si es un update y el cliente no envió campos Ragnos_value_ant_ (modo API),

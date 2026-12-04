@@ -269,7 +269,7 @@ public function _beforeInsert(&$userData)
 // On edit, it is hashed ONLY if the user typed a new password
 public function _beforeUpdate(&$userData)
 {
-    if (fieldHasChanged('usu_pword')) {
+    if (isset($userData['usu_pword'])) {
         $userData['usu_pword'] = \App\Libraries\Passwords::hash($userData['usu_pword']);
     }
 }
@@ -278,7 +278,7 @@ public function _beforeUpdate(&$userData)
 **Explanation:**
 
 1. In `_beforeInsert`, the password always arrives as plain text, so it is hashed unconditionally.
-2. In `_beforeUpdate`, we use `fieldHasChanged` to detect whether the user entered a new password. Without this check, the existing hash could be hashed again, corrupting the password.
+2. In `_beforeUpdate`, the password only reaches `$userData` when the user typed a new one: a `password` field never sends the hash to the form, and if it is left empty it is not touched. That is why `isset()` is enough; `fieldHasChanged()` does not fit here, because in a partial API update (without the field) it would report a change and hash an empty password.
 3. `Passwords::hash()` uses PHP's `password_hash()` (bcrypt). Accounts created with earlier versions of Ragnos (md5) keep working, and their hash is upgraded automatically on their next login.
 
 ---

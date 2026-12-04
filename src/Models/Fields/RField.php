@@ -193,9 +193,17 @@ abstract class RField
     // Cargar las variables del campo en un array
     public function loadVars(): array
     {
+        $value = $this->getValue();
+        // Un campo password nunca lleva al navegador lo guardado (normalmente
+        // un hash): en edición aparece vacío y, si se deja así, no se cambia.
+        // En un registro nuevo conserva su valor por defecto.
+        if ($this->getType() === 'password' && $value !== $this->getDefault()) {
+            $value = '';
+        }
+
         return [
             'name'             => $this->getFieldName(),
-            'value'            => $this->getValue(),
+            'value'            => $value,
             'label'            => $this->getLabel(),
             'type'             => $this->getType(),
             'default'          => $this->getDefault(),
@@ -230,6 +238,11 @@ abstract class RField
      */
     public function isInRequest(): bool
     {
+        // Un password vacío en una edición significa "no cambiarlo".
+        if ($this->getType() === 'password' && (string) getInputValue($this->getFieldName()) === '') {
+            return false;
+        }
+
         return getInputValue($this->getFieldName()) !== null
             || getInputValue('Ragnos_value_ant_' . $this->getFieldName()) !== null;
     }

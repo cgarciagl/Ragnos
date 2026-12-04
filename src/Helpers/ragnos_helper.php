@@ -113,21 +113,42 @@ if (!function_exists('_oldRecordCache')) {
     }
 }
 
+if (!function_exists('_oldRecordIsAuthoritative')) {
+    /**
+     * Indica si la caché de registro anterior tiene prioridad sobre los
+     * Ragnos_value_ant_ del cliente (se usa en los borrados).
+     */
+    function _oldRecordIsAuthoritative(?bool $value = null): bool
+    {
+        static $authoritative = false;
+        if ($value !== null) {
+            $authoritative = $value;
+        }
+        return $authoritative;
+    }
+}
+
 if (!function_exists('setOldRecordCache')) {
-    function setOldRecordCache(?array $record): void
+    function setOldRecordCache(?array $record, bool $authoritative = false): void
     {
         _oldRecordCache($record);
+        if ($record !== null) {
+            _oldRecordIsAuthoritative($authoritative);
+        }
     }
 }
 
 if (!function_exists('oldValue')) {
     function oldValue($fieldname)
     {
+        $cached = _oldRecordCache();
+        if (_oldRecordIsAuthoritative() && is_array($cached) && array_key_exists($fieldname, $cached)) {
+            return $cached[$fieldname];
+        }
         $inputVal = getInputValue('Ragnos_value_ant_' . $fieldname);
         if ($inputVal !== null) {
             return $inputVal;
         }
-        $cached = _oldRecordCache();
         return $cached[$fieldname] ?? null;
     }
 }

@@ -79,7 +79,8 @@ class Usuarios extends RDatasetController
         $id = oldValue('usu_id');
         if ($id == 1) {
             raise('No puede modificar al superusuario...');
-        } elseif (fieldHasChanged('usu_pword')) {
+        } elseif (isset($userData['usu_pword'])) {
+            // Sólo llega si se escribió una contraseña nueva.
             $userData['usu_pword'] = \App\Libraries\Passwords::hash((string) $userData['usu_pword']);
         }
     }

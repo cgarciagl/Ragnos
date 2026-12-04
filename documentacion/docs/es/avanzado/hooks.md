@@ -269,7 +269,7 @@ public function _beforeInsert(&$userData)
 // Al editar, SOLO se cifra si el usuario escribió una nueva contraseña
 public function _beforeUpdate(&$userData)
 {
-    if (fieldHasChanged('usu_pword')) {
+    if (isset($userData['usu_pword'])) {
         $userData['usu_pword'] = \App\Libraries\Passwords::hash($userData['usu_pword']);
     }
 }
@@ -278,7 +278,7 @@ public function _beforeUpdate(&$userData)
 **Explicación:**
 
 1. En `_beforeInsert`, la contraseña siempre viene en texto plano, así que se cifra incondicionalmente.
-2. En `_beforeUpdate`, usamos `fieldHasChanged` para detectar si el usuario ingresó una nueva clave. Si no se verifica esto, se podría volver a cifrar el hash existente, corrompiendo la contraseña.
+2. En `_beforeUpdate`, la contraseña solo llega en `$userData` si el usuario escribió una nueva: un campo de tipo `password` nunca envía el hash al formulario y, si se deja vacío, no se toca. Por eso basta con `isset()`; `fieldHasChanged()` no sirve aquí, porque en una actualización parcial por API (sin el campo) lo daría por cambiado y cifraría una clave vacía.
 3. `Passwords::hash()` usa `password_hash()` de PHP (bcrypt). Las cuentas creadas con versiones anteriores de Ragnos (md5) siguen funcionando y su hash se actualiza solo en su siguiente inicio de sesión.
 
 ---
