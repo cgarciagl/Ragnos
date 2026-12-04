@@ -269,6 +269,7 @@
 <a href="#__codelineno-2-4" id="__codelineno-2-4" name="__codelineno-2-4"></a><span class="x">}</span>
 </code></pre></div>
 <p>En este fragmento, <code>$this-&gt;modelo-&gt;builder()</code> permite interactuar directamente con la consulta SQL que generará la grilla. La variable <code>$this-&gt;master</code> es inyectada automáticamente por el framework cuando detecta que este controlador se está ejecutando como "hijo", y contiene el ID del registro que se está visualizando en el maestro (en este caso, el número de orden).</p>
+<p>Como <code>_filters()</code> también se aplica al leer, editar o borrar un registro por ID, desde la API debes enviar el maestro en el parámetro <code>Ragnos_master</code> (por ejemplo, <code>"Ragnos_master": 10424</code> en el JSON de <code>save</code>, o <code>?Ragnos_master=10424</code> al listar). Sin él, el detalle responde como inexistente. La interfaz web lo envía sola.</p>
 <ul>
 <li><strong>Actualizar cambios:</strong>
   Usamos funciones especiales (llamadas <em>hooks</em>) como <code>_afterInsert</code> o <code>_afterUpdate</code> para limpiar la memoria caché. Esto asegura que si agregas un producto, el total de la orden principal se recalcule correctamente.

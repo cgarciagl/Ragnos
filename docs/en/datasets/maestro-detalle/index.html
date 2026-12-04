@@ -270,6 +270,7 @@
 <a href="#__codelineno-2-4" id="__codelineno-2-4" name="__codelineno-2-4"></a><span class="x">}</span>
 </code></pre></div>
 <p>In this snippet, <code>$this-&gt;modelo-&gt;builder()</code> allows you to interact directly with the SQL query that the grid will generate. The <code>$this-&gt;master</code> variable is automatically injected by the framework when it detects that this controller is running as a "child", and contains the ID of the record being viewed in the master (in this case, the order number).</p>
+<p>Because <code>_filters()</code> also applies when reading, editing, or deleting a record by ID, API clients must send the master in the <code>Ragnos_master</code> parameter (for example, <code>"Ragnos_master": 10424</code> in the <code>save</code> JSON, or <code>?Ragnos_master=10424</code> when listing). Without it, the detail is treated as nonexistent. The web interface sends it automatically.</p>
 <ul>
 <li><strong>Update Changes:</strong>
   We use special functions (called <em>hooks</em>) like <code>_afterInsert</code> or <code>_afterUpdate</code> to clear the cache. This ensures that if you add a product, the main order total is recalculated correctly.
