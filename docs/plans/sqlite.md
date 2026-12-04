@@ -204,3 +204,4 @@ Formato: `AAAA-MM-DD · fase/tarea · qué se hizo · commit`
 | 2026-12-04 | 3.1-3.3 | Demo completa en SQLite: `demo-smoke.cjs` OK, tablero idéntico a PostgreSQL, alta/edición/baja con auditoría | 9ce3cb8 |
 | 2026-12-04 | Verificación | 383/383 en SQLite y 383/383 en PostgreSQL 16 | 9ce3cb8 |
 | 2026-12-04 | 4.1-4.3 | Job `demo-sqlite` en CI; `ragnos.zip` trae `writable/ragnos.db` (base + demo); texto de la release | 890c410 |
+| 2026-12-04 | 5.1, 5.2 | Guía "Ragnos con SQLite" ES/EN; instalación, despliegue (túnel `pyro_tunnel_sqlite.php`), Helpers, generador, README | 6304ba7 |
