@@ -279,4 +279,4 @@ Formato: `AAAA-MM-DD · fase/tarea · qué se hizo · commit`
 | 2026-12-04 | 3.1-3.4 | Fase 3 terminada: demo completa en PostgreSQL; `PortableSql` (acentos graves → comillas dobles en PostgreSQL); `Dashboard.php` portable; reportes idénticos en MariaDB y PostgreSQL; demo en MariaDB sin regresiones | f3f3a94 |
 | 2026-12-04 | 4.1 | Guía "Ragnos con PostgreSQL" ES/EN, `portableSql()` en Helpers, instalación actualizada; `mkdocs build` sin avisos | 0bb4eef |
 | 2026-12-04 | 4.2 | Libro ES/EN: cap2 sección PostgreSQL, cap9 `portableSql()` | libro ff33ed4 |
-| 2026-12-04 | D5 | D5 aprobada. Guía ES/EN y libro: snake_case para proyectos nuevos; acentos graves para esquemas camelCase existentes | (este commit) |
+| 2026-12-04 | D5 | D5 aprobada. Guía ES/EN y libro: snake_case para proyectos nuevos; acentos graves para esquemas camelCase existentes | 387d569, libro 343408f |
