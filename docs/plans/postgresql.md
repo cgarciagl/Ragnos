@@ -243,8 +243,8 @@ Formato: `AAAA-MM-DD · fase/tarea · qué se hizo · commit`
 | Fecha | Tarea | Avance | Commit |
 |---|---|---|---|
 | 2026-12-04 | — | Plan creado y aprobado el alcance de la fase 1 | a65b0ae |
-| 2026-12-04 | 1.8 | `RagnosTestCase` elige motor con `RAGNOS_TEST_DB=postgre`; esquema limpio por prueba; tipos SQLite traducidos | d2b205b |
-| 2026-12-04 | 1.2 | Inventario hecho (ver sección). Primera corrida en PostgreSQL 16: 23 de 346 pruebas fallaban | d2b205b |
-| 2026-12-04 | 1.3, 1.7 | Corregidos `ESCAPE` del LIKE, `id = NULL` en altas, comillas en `tabla.campo`, alias y CTE. Nueva `CamelCaseIdentifiersTest` | d2b205b |
-| 2026-12-04 | 1.10 | Job `phpunit-postgres` (postgres:16, no bloqueante) en `tests.yml` | d2b205b |
-| 2026-12-04 | Verificación | 351/351 en SQLite y 351/351 en PostgreSQL 16 local. Demo en MariaDB: listados y búsquedas (incluidas las de campos relacionados) sin errores | d2b205b |
+| 2026-12-04 | 1.8 | `RagnosTestCase` elige motor con `RAGNOS_TEST_DB=postgre`; esquema limpio por prueba; tipos SQLite traducidos | e64e125 |
+| 2026-12-04 | 1.2 | Inventario hecho (ver sección). Primera corrida en PostgreSQL 16: 23 de 346 pruebas fallaban | e64e125 |
+| 2026-12-04 | 1.3, 1.7 | Corregidos `ESCAPE` del LIKE, `id = NULL` en altas, comillas en `tabla.campo`, alias y CTE. Nueva `CamelCaseIdentifiersTest` | e64e125 |
+| 2026-12-04 | 1.10 | Job `phpunit-postgres` (postgres:16, no bloqueante) en `tests.yml` | e64e125 |
+| 2026-12-04 | Verificación | 351/351 en SQLite y 351/351 en PostgreSQL 16 local. Demo en MariaDB: listados y búsquedas (incluidas las de campos relacionados) sin errores | e64e125 |
