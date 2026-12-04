@@ -208,3 +208,4 @@ Formato: `AAAA-MM-DD · fase/tarea · qué se hizo · commit`
 | 2026-12-04 | 4.1-4.3 | Job `demo-sqlite` en CI; `ragnos.zip` trae `writable/ragnos.db` (base + demo); texto de la release | 890c410 |
 | 2026-12-04 | 5.1, 5.2 | Guía "Ragnos con SQLite" ES/EN; instalación, despliegue (túnel `pyro_tunnel_sqlite.php`), Helpers, generador, README | 6304ba7 |
 | 2026-12-04 | 5.3 | Libro ES/EN: Anexo C «Ragnos con SQLite», sección en cap2, cap9 y cap19. Plan terminado | libro 842a2e2 |
+| 2026-12-04 | 5.1-5.3 | Túnel `pyro_tunnel_sqlite.php` a detalle (datos de Carlos): extensión `sqlite3`, ruta en `dbfile`, archivo existente, `PYRO_TUNNEL_SQLITE_DIR`, token; guía y despliegue ES/EN, libro Anexo C y cap19 ES/EN (libro 5c1925c) | d91ac68 |
