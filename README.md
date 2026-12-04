@@ -71,19 +71,19 @@ Choose the method that best fits your workflow:
   Download the ready-to-use **[ragnos.zip](https://github.com/cgarciagl/Ragnos/releases/download/latest/ragnos.zip)** (includes CodeIgniter 4 and all dependencies pre-installed in `vendor/`) and extract it into your web server directory.
 
 ### Configuration & Database
-3. **Configure** the environment:
+1. **Configure** the environment:
    - Copy `.env.example` to `.env` (automatically copied and encryption key generated if installed via `composer create-project`; never commit `.env`)
    - Update database credentials and base URL
-4. **Create** the database (named as in your `.env`, `ragnos` by default) and import the system tables:
+2. **Create** the database (named as in your `.env`, `ragnos` by default) and import the system tables:
    ```bash
    mysql -u root -p ragnos < sampledatabase/ragnos_base.sql
    ```
    > 💡 Prefer a GUI? Try **[PyroStudio](https://github.com/cgarciagl/PyroStudio)**, the native MariaDB/MySQL client by the author of Ragnos: right-click the database → *Backup / Restore* → *Restore into Existing DB*.
-5. *(Optional)* **Load the demo** — a scale-model store with catalogs, reports and a sales dashboard:
+3. *(Optional)* **Load the demo** — a scale-model store with catalogs, reports and a sales dashboard:
    ```bash
    mysql -u root -p ragnos < sampledatabase/demo_classicmodels.sql
    ```
-6. **Access** your application at the configured URL (e.g., `http://localhost/mi-proyecto/public`) and sign in with `admin` / `admin`
+4. **Access** your application at the configured URL (e.g., `http://localhost/mi-proyecto/public`) and sign in with `admin` / `admin`
 
 > For detailed installation instructions, see the [Official Documentation](https://ragnos.build/docs/) or the book [Ragnos from Zero to Pro](https://leanpub.com/ragnosfromzerotopro)
 
@@ -136,7 +136,7 @@ class Tasks extends RDatasetController
 
         $this->addField('status', [
             'label' => 'Status',
-            'type'  => 'select',
+            'type'  => 'dropdown',
             'options' => [
                 'pending' => 'Pending',
                 'in_progress' => 'In Progress',
@@ -170,7 +170,7 @@ class Tasks extends RDatasetController
 
 ## ⚙️ Requirements
 
-- **PHP 8.1** or higher, with the `intl`, `mbstring`, and `mysqli` extensions
+- **PHP 8.2** or higher (required by CodeIgniter 4.7), with the `intl`, `mbstring`, and `mysqli` extensions
 - **Composer** 2.x
 - **MariaDB 10.2.1+** or **MySQL 8.0+** (`RQueryController` relies on common table expressions, `WITH`)
 

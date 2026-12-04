@@ -340,4 +340,18 @@ class ReviewFixesTest extends RagnosTestCase
         $this->assertSame('B', $row['nombre']);
         $this->assertSame('$2y$10$hash', $row['estado']);
     }
+
+    public function testImagenOpcionalNoEsObligatoriaSiNoSeEnvia(): void
+    {
+        $this->model->addFieldFromArray('alta', [
+            'type' => 'imageupload', 'rules' => 'is_image[alta]',
+        ]);
+        $this->model->completeFieldList();
+        $this->setPost(['nombre' => 'Sin imagen']);
+
+        $this->model->processFormInput();
+
+        $this->assertSame([], $this->model->errors);
+        $this->assertCount(1, $this->rows());
+    }
 }

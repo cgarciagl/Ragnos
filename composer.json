@@ -25,7 +25,7 @@
     "docs": "https://ragnos.build/docs/"
   },
   "require": {
-    "php": "^8.1",
+    "php": "^8.2",
     "codeigniter4/framework": "^4.6.3",
     "ext-intl": "*",
     "ext-mbstring": "*",

@@ -370,6 +370,7 @@ $this->addField('documento_adjunto', [
 | ------------ | ---------------------------------------------------------------------------------------------------------------- |
 | `uploadPath` | Ruta relativa a la carpeta pública donde se guardarán los archivos. Por defecto: `assets/uploads`.               |
 | `rules`      | Reglas de validación estándar de CodeIgniter 4 para archivos (`uploaded`, `max_size`, `ext_in`, `mime_in`, etc). |
+| `accept`     | (Opcional) Atributo HTML `accept` del selector de archivos, p. ej. `'.pdf,.docx'`. Solo filtra el diálogo del navegador; la validación real la hacen `ext_in` o `mime_in`. En `imageupload` vale `image/*` por defecto. |
 
 !!! warning "Importante sobre `uploaded`"
 

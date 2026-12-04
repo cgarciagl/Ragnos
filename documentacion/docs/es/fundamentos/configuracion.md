@@ -14,6 +14,8 @@ use CodeIgniter\Config\BaseConfig;
 class RagnosConfig extends BaseConfig
 {
     public $Ragnos_application_title = '🏪 Tienda';
+    public $Ragnos_footer_text = '© Mi Empresa. Todos los derechos reservados.';
+    public $Ragnos_theme_color = 'primary';
     public $Ragnos_all_to_uppercase = false;
 
     public $currency = 'USD';
@@ -28,12 +30,14 @@ class RagnosConfig extends BaseConfig
 | Variable                    | Tipo     | Descripción                                                                                                                                                 |
 | :-------------------------- | :------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `$Ragnos_application_title` | `string` | Define el nombre público de la aplicación. Este texto aparecerá en la barra superior (Topbar), en el menú lateral (Sidebar) y en los encabezados de página. |
+| `$Ragnos_footer_text` | `string` | Texto del pie de página de la plantilla. |
+| `$Ragnos_theme_color` | `string` | Color del tema (por defecto `primary`). Se usa en la etiqueta `<meta name="theme-color">` y queda disponible para el JavaScript de la plantilla. |
 
 ### Comportamiento de Datos
 
 | Variable                   | Tipo   | Descripción                                                                                                                                             |
 | :------------------------- | :----- | :------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `$Ragnos_all_to_uppercase` | `bool` | Si se establece en `true`, fuerza la conversión a mayúsculas de ciertos campos de entrada predeterminados en los formularios generados automáticamente. |
+| `$Ragnos_all_to_uppercase` | `bool` | Si se establece en `true`, convierte a mayúsculas lo que se escribe en los campos de texto de los formularios generados automáticamente (no en los de contraseña). |
 
 ### Regionalización
 
@@ -41,6 +45,13 @@ class RagnosConfig extends BaseConfig
 | :---------- | :------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `$currency` | `string` | Define el código de moneda por defecto (ej. 'USD', 'MXN', 'EUR') utilizado en los helpers de formateo de dinero.                                              |
 | `$locale`   | `string` | Define el locale predeterminado para formatos de fecha y número (ej. 'es_MX', 'en_US'). Nota: Esto es independiente del idioma de la interfaz que maneja CI4. |
+
+### Autenticación y API
+
+| Variable | Tipo | Descripción |
+| :-- | :-- | :-- |
+| `$authDriver` | `string` | Driver de autenticación: `native` (por defecto) o `shield`. Se puede fijar en `.env` con `ragnos.authDriver`. Ver [Autenticación](../avanzado/autenticacion_integrada.md). |
+| `$Ragnos_openapi_*` | varios | Activan y configuran la documentación OpenAPI (`enabled`, `public`, `title`, `version`, `controllers`). Ver [Modo API](../avanzado/guia_modo_api.md#documentacion-openapi). |
 
 ## Enrutamiento (Auto Routing Legacy)
 

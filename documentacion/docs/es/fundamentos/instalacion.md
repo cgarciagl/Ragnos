@@ -6,7 +6,7 @@ Esta guía describe cómo instalar Ragnos Framework para crear aplicaciones. Pue
 
 Ragnos está basado en **CodeIgniter 4**, por lo que comparte sus requisitos mínimos:
 
-- **PHP**: Versión 8.1 o superior.
+- **PHP**: Versión 8.2 o superior (la exige CodeIgniter 4.7).
 - **Composer 2.x** (solo si instalas mediante Composer o planeas gestionar paquetes manualmente).
 - **Extensiones PHP obligatorias**:
   - intl

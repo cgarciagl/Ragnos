@@ -8,6 +8,8 @@ class RFileUploadField extends RField
 {
     protected string $uploadPath = 'assets/uploads';
     protected bool $isImage = false;
+    /** Valor del atributo HTML accept del selector de archivos (opcional). */
+    protected string $accept = '';
 
     /** Extensiones que nunca se guardan en la carpeta pública. */
     public const BLOCKED_EXTENSIONS = [
@@ -26,6 +28,16 @@ class RFileUploadField extends RField
         if (isset($array['uploadPath'])) {
             $this->setUploadPath($array['uploadPath']);
         }
+        if (isset($array['accept'])) {
+            $this->accept = (string) $array['accept'];
+        }
+    }
+
+    public function loadVars(): array
+    {
+        $vars           = parent::loadVars();
+        $vars['accept'] = $this->accept;
+        return $vars;
     }
 
     /** Un archivo se trata sólo cuando se sube uno nuevo o se pide borrarlo. */

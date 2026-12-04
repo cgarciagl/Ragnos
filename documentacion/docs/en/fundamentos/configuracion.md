@@ -14,6 +14,8 @@ use CodeIgniter\Config\BaseConfig;
 class RagnosConfig extends BaseConfig
 {
     public $Ragnos_application_title = '🏪 Store';
+    public $Ragnos_footer_text = '© My Company. All rights reserved.';
+    public $Ragnos_theme_color = 'primary';
     public $Ragnos_all_to_uppercase = false;
 
     public $currency = 'USD';
@@ -28,12 +30,14 @@ class RagnosConfig extends BaseConfig
 | Variable                    | Type     | Description                                                                                                                       |
 | :-------------------------- | :------- | :-------------------------------------------------------------------------------------------------------------------------------- |
 | `$Ragnos_application_title` | `string` | Defines the public name of the application. This text will appear in the top bar (Topbar), side menu (Sidebar), and page headers. |
+| `$Ragnos_footer_text` | `string` | Footer text of the template. |
+| `$Ragnos_theme_color` | `string` | Theme color (default `primary`). It is used in the `<meta name="theme-color">` tag and made available to the template's JavaScript. |
 
 ### Data Behavior
 
 | Variable                   | Type   | Description                                                                                                         |
 | :------------------------- | :----- | :------------------------------------------------------------------------------------------------------------------ |
-| `$Ragnos_all_to_uppercase` | `bool` | If set to `true`, forces conversion to uppercase for certain default input fields in automatically generated forms. |
+| `$Ragnos_all_to_uppercase` | `bool` | If set to `true`, converts what is typed in the text inputs of automatically generated forms to uppercase (not in password fields). |
 
 ### Localization
 
@@ -41,6 +45,13 @@ class RagnosConfig extends BaseConfig
 | :---------- | :------- | :--------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `$currency` | `string` | Defines the default currency code (e.g., 'USD', 'MXN', 'EUR') used in money formatting helpers.                                                      |
 | `$locale`   | `string` | Defines the default locale for date and number formats (e.g., 'es_MX', 'en_US'). Note: This is independent of the interface language handled by CI4. |
+
+### Authentication and API
+
+| Variable | Type | Description |
+| :-- | :-- | :-- |
+| `$authDriver` | `string` | Authentication driver: `native` (default) or `shield`. It can be set in `.env` with `ragnos.authDriver`. See [Authentication](../avanzado/autenticacion_integrada.md). |
+| `$Ragnos_openapi_*` | various | Enable and configure the OpenAPI documentation (`enabled`, `public`, `title`, `version`, `controllers`). See [API Mode](../avanzado/guia_modo_api.md#openapi-documentation). |
 
 ## Routing (Auto Routing Legacy)
 

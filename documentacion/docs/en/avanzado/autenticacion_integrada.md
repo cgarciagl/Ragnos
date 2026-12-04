@@ -8,7 +8,7 @@ The system relies mainly on the `App\Services\Admin_aut` service and the `BaseCo
 
 The system expects a specific database structure:
 
-- **`gen_usuarios`**: The users table (`usu_id`, `usu_nombre`, `usu_login`, `usu_pword`, `usu_activo`, `usu_grupo`).
+- **`gen_usuarios`**: The users table (`usu_id`, `usu_nombre`, `usu_login`, `usu_pword`, `usu_activo`, `usu_grupo`, `usu_token`, `usu_avatar`).
 - **`gen_gruposdeusuarios`**: The roles table (`gru_id`, `gru_nombre`).
 
 ## Controller Protection

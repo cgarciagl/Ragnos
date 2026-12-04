@@ -370,6 +370,7 @@ $this->addField('attached_document', [
 | ------------ | ------------------------------------------------------------------------------------------------ |
 | `uploadPath` | Path relative to the public folder where files will be saved. Default: `assets/uploads`.         |
 | `rules`      | Standard CodeIgniter 4 file validation rules (`uploaded`, `max_size`, `ext_in`, `mime_in`, etc). |
+| `accept`     | (Optional) HTML `accept` attribute of the file picker, e.g. `'.pdf,.docx'`. It only filters the browser dialog; real validation comes from `ext_in` or `mime_in`. For `imageupload` it defaults to `image/*`. |
 
 !!! warning "Important on `uploaded`"
 

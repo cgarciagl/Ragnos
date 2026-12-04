@@ -8,7 +8,7 @@
             ondrop="this.style.borderColor='var(--bs-border-color, #ccc)';">
 
             <input type="file" class="position-absolute top-0 start-0 w-100 h-100 opacity-0" style="cursor: pointer;"
-                id="<?= $name ?>" name="<?= $name ?>" data-valueant="<?= esc($value) ?>" <?= $extra_attributes ?? '' ?>
+                id="<?= $name ?>" name="<?= $name ?>" <?php if (!empty($accept)): ?>accept="<?= esc($accept) ?>" <?php endif; ?>data-valueant="<?= esc($value) ?>" <?= $extra_attributes ?? '' ?>
                 onchange="updateFileBox_<?= $name ?>(this)">
 
             <input type="hidden" name="Ragnos_current_<?= $name ?>" value="<?= esc($value) ?>">

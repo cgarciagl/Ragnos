@@ -8,7 +8,7 @@ El sistema se apoya principalmente en el servicio `App\Services\Admin_aut` y en 
 
 El sistema espera una estructura de base de datos específica:
 
-- **`gen_usuarios`**: Tabla de usuarios (`usu_id`, `usu_nombre`, `usu_login`, `usu_pword`, `usu_activo`, `usu_grupo`).
+- **`gen_usuarios`**: Tabla de usuarios (`usu_id`, `usu_nombre`, `usu_login`, `usu_pword`, `usu_activo`, `usu_grupo`, `usu_token`, `usu_avatar`).
 - **`gen_gruposdeusuarios`**: Tabla de roles (`gru_id`, `gru_nombre`).
 
 ## Protección de Controladores

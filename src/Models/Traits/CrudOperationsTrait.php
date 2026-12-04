@@ -268,6 +268,14 @@ trait CrudOperationsTrait
             if ($isUpdate && !$fieldItem->isInRequest()) {
                 continue;
             }
+            // Un archivo que no se envía (p. ej. por API) sólo se valida si es
+            // obligatorio ('uploaded'); las reglas de CI4 como is_image fallan
+            // cuando el campo ni siquiera viene en la petición.
+            if ($fieldItem instanceof \Ragnos\Models\Fields\RFileUploadField
+                && request()->getFile($fieldItem->getFieldName()) === null
+                && !in_array('uploaded', explode('|', (string) $fieldItem->getRules()), true)) {
+                continue;
+            }
             $rules = $this->completeRules($fieldItem);
             if ($rules != '') {
                 $validation->setRule(

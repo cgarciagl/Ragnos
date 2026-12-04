@@ -8,7 +8,7 @@
             ondrop="this.style.borderColor='var(--bs-border-color, #ccc)';">
 
             <input type="file" class="position-absolute top-0 start-0 w-100 h-100 opacity-0"
-                style="cursor: pointer; z-index: 5;" id="<?= $name ?>" name="<?= $name ?>" accept="image/*"
+                style="cursor: pointer; z-index: 5;" id="<?= $name ?>" name="<?= $name ?>" accept="<?= esc(!empty($accept) ? $accept : 'image/*') ?>"
                 data-valueant="<?= esc($value) ?>" <?= $extra_attributes ?? '' ?>
                 onchange="previewImage_<?= $name ?>(this)">
 
