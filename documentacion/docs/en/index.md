@@ -33,7 +33,7 @@ Ragnos is a modern and lightweight framework for web application development. It
 
 ## Documentation Organization
 
-This documentation is divided into five main sections to facilitate your learning:
+This documentation is divided into four main sections to facilitate your learning:
 
 **🔰 Fundamentals**
 Everything you need to get started. Start with [Installation](fundamentos/instalacion.md), review [Configuration](fundamentos/configuracion.md), and create your first module in [Getting Started](fundamentos/primeros_pasos.md).
@@ -46,9 +46,6 @@ For intermediate users. Dive into [API Mode](avanzado/guia_modo_api.md), [Hooks]
 
 **🎨 Frontend and UI**
 Interface customization. Learn to modify [Menus or Themes](frontend/personalizacion_ui.md) and generate [Reports](frontend/reportes_simples.md).
-
-**🔥 Tools**
-[PyroStudio](herramientas/pyrostudio.md), the desktop database client by the author of Ragnos: load the scripts, manage the production database through an HTTP tunnel and protect your data with its Safe Mode.
 
 !!! info "Live Demo"
 

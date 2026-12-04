@@ -146,15 +146,9 @@ Ragnos splits its tables into two scripts inside `sampledatabase/`:
     mysql -u root -p ragnos < sampledatabase/demo_classicmodels.sql
     ```
 
-!!! success "Recommended: PyroStudio, by the author of Ragnos"
+!!! tip "Using PyroStudio?"
 
-    [**PyroStudio**](https://github.com/cgarciagl/PyroStudio) is the desktop client for **MariaDB, MySQL, SQLite and PostgreSQL** (PostgreSQL since version 2.0) created by the author of Ragnos, designed to work hand in hand with the framework. It's free (MIT), native and ultralight (Tauri + Rust, no Electron or Java) and runs on Windows, macOS and Linux.
-
-    To load the scripts: right-click the `ragnos` database → *Backup / restore* → *Restore database* tab → *Restore into Existing DB*, and choose `ragnos_base.sql` first, then `demo_classicmodels.sql`.
-
-    It also includes a **PHP HTTP tunnel** to manage the database of a shared hosting that doesn't expose the MySQL port (exactly where Ragnos is often deployed), **Safe Mode** that asks for confirmation before destructive statements, and encrypted credentials.
-
-    Download it from [Releases](https://github.com/cgarciagl/PyroStudio/releases). The full guide, with the tunnel step by step, is in [PyroStudio: Ragnos' companion](../herramientas/pyrostudio.md).
+    In [PyroStudio](https://github.com/cgarciagl/PyroStudio), the desktop client by the author of Ragnos, right-click the `ragnos` database → *Backup / restore* → *Restore database* tab → *Restore into Existing DB*, and choose `ragnos_base.sql` first, then `demo_classicmodels.sql`. It works with MariaDB, MySQL and SQLite (PostgreSQL since its version 2.0), and in production it can connect through an HTTP tunnel (see [Deployment](../avanzado/despliegue.md#managing-the-production-database)).
 
 !!! tip "Using HeidiSQL or phpMyAdmin?"
 
