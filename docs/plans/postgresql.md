@@ -223,6 +223,7 @@ Criterios de terminado: documentación y libro coherentes en ambos idiomas.
 | D2 | ¿Exigir minúsculas o soportar camelCase con comillas en el SQL propio? | Documentar ambas; recomendar minúsculas | **Soportar camelCase**: el núcleo cita sus nombres; en SQL propio, comillas dobles (`"customerName"`) o minúsculas (Carlos, 2026-12-04) |
 | D3 | ¿El job de PostgreSQL bloquea el merge desde el inicio? | No bloquear hasta terminar F1 | **No bloquea mientras sea experimental**; pasa a bloquear al quitar la etiqueta (tarea 4.3) (Carlos, 2026-12-04) |
 | D5 | ¿Cómo escribir SQL propio que corra en ambos motores? | — | **Acentos graves** (`` `customerName` ``): Ragnos los cambia por comillas dobles en PostgreSQL (`PortableSql`, `portableSql()`); se aplica solo a la opción `'query'`, `setQuery()` y los helpers `executeQuery`/`queryToAssocArray`/`getCachedData`. En MySQL no cambia nada. Complementa D2. **Aprobada por Carlos (2026-12-04)**; para proyectos nuevos se recomienda snake_case en minúsculas |
+| D6 | ¿La demo de PostgreSQL usa nombres en minúsculas? | Dejar camelCase entre comillas | **Se queda en camelCase** (Carlos, 2026-12-04): Classicmodels es un esquema camelCase existente, muestra la vía de acentos graves (D5) y mantiene demo, libro y docs alineados. Minúsculas/snake_case es la recomendación para proyectos nuevos |
 | D4 | El filtro "contiene" del reporte ahora trata `%` y `_` como texto también en MySQL | — | **Se mantiene** en todos los motores (Carlos, 2026-12-04) |
 
 ## Inventario del SQL armado a mano (tarea 1.2)
@@ -280,3 +281,4 @@ Formato: `AAAA-MM-DD · fase/tarea · qué se hizo · commit`
 | 2026-12-04 | 4.1 | Guía "Ragnos con PostgreSQL" ES/EN, `portableSql()` en Helpers, instalación actualizada; `mkdocs build` sin avisos | 0bb4eef |
 | 2026-12-04 | 4.2 | Libro ES/EN: cap2 sección PostgreSQL, cap9 `portableSql()` | libro ff33ed4 |
 | 2026-12-04 | D5 | D5 aprobada. Guía ES/EN y libro: snake_case para proyectos nuevos; acentos graves para esquemas camelCase existentes | 387d569, libro 343408f |
+| 2026-12-04 | D6 | Demo de PostgreSQL se queda en camelCase entre comillas; sin cambios de código | (este commit) |
