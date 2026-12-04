@@ -1,0 +1,125 @@
+# PyroStudio: Ragnos' companion
+
+[**PyroStudio**](https://github.com/cgarciagl/PyroStudio) is the desktop database client built by the author of Ragnos. Ragnos generates the application; PyroStudio lets you see and look after the database behind it, from your development machine to the production server.
+
+Together they are the beginning of a **development ecosystem** by the same author: Ragnos to build the application and PyroStudio to design, query, protect and deploy its database. Today they are two independent projects used hand in hand, and the plan is for them to integrate more and more.
+
+It is free software (MIT license), native and lightweight: it is built with Tauri v2 (Rust) and React, with no Electron or Java, and runs on Windows, macOS and Linux. Its interface is available in English and Spanish.
+
+![PyroStudio SQL editor with query results](img/sql-editor.png)
+
+## 1. Why it fits Ragnos
+
+```
+   Your computer                             Server (shared hosting)
+
+   PyroStudio ───── HTTPS ─────────────────► public/pyro_tunnel.php
+       │                                          │  localhost only (default)
+       │ direct TCP / SSH                         ▼
+       ▼                                     MariaDB / MySQL of your Ragnos app
+   Local MariaDB (development)
+```
+
+- **The same engines as Ragnos.** MariaDB, MySQL and SQLite today; **PostgreSQL since PyroStudio 2.0**.
+- **Production without opening ports.** On shared hosting the MySQL port is almost never open. PyroStudio connects through a **PHP HTTP tunnel**: you upload one file next to your application and manage the database over HTTPS.
+- **Protects the production database.** Its **Safe Mode** intercepts destructive statements, and connections tagged as *Production* show reinforced alerts.
+- **Two-click backups.** Handy for loading the Ragnos scripts and for backing up before each deployment.
+
+## 2. Engines and connection types
+
+| Engine | Direct connection | SSH tunnel | HTTP tunnel (PHP) |
+| :--- | :--- | :--- | :--- |
+| MariaDB / MySQL | Yes (TCP) | Yes | `tunnel/pyro_tunnel.php` (`mysqli` extension) |
+| SQLite | Yes (local file) | Not applicable | `tunnel/pyro_tunnel_sqlite.php` (`sqlite3` extension) |
+| PostgreSQL (since version 2.0) | Yes (TCP) | Yes | `tunnel/pyro_tunnel_pgsql.php` (`pdo_pgsql` extension) |
+
+- **Direct connection:** host, port, user, password and database. This is what you use in development, against your local MariaDB or against `writable/ragnos.db` if you work with SQLite.
+- **SSH tunnel:** forwards the port through an SSH server using the OpenSSH installed on your system.
+- **HTTP tunnel:** for servers you can only reach over the web. See section 4.
+
+Engine versions PyroStudio declares as supported: MariaDB 10.3 or later, MySQL 5.7 or later, and SQLite 3 files (`.db`, `.sqlite`, `.sqlite3`, `.db3`).
+
+## 3. Installation
+
+Download the installer for your system from [Releases](https://github.com/cgarciagl/PyroStudio/releases):
+
+- **Windows 10 (1809+) and 11:** `.exe` installer, `.msi` installer or portable executable. It needs Microsoft Edge WebView2, which ships with Windows 11 and is almost always present on Windows 10; the installers add it if missing.
+- **macOS 11 or later:** universal `.dmg` (Apple Silicon and Intel).
+- **Linux:** `AppImage` or `.deb` (needs WebKitGTK 4.1).
+
+!!! warning "First run: binaries without a commercial signature"
+
+    The binaries are built on GitHub Actions without a commercial code-signing certificate, so your system may warn you the first time.
+
+    - **macOS:** if it says the app "is damaged", run `xattr -cr "/Applications/Pyro Studio.app"` or use *System Settings → Privacy & Security → Open Anyway*.
+    - **Windows:** in SmartScreen click *More info → Run anyway*.
+    - **Linux:** the AppImage only needs execute permission (`chmod +x`).
+
+Want to look around before connecting your database? On the start screen, the **Try the demo** button creates a sample SQLite database (a shop) in the app's data folder.
+
+## 4. Managing the production database with the HTTP tunnel
+
+The tunnel is a single PHP file that runs on your server, next to your Ragnos application. PyroStudio sends it queries over HTTPS and the script runs them against the server's local database.
+
+```
+PyroStudio ── HTTPS + token ──► https://your-domain/pyro_tunnel.php
+                                    │ valid token? allowed host and port?
+                                    ▼
+                               mysqli ──► MariaDB/MySQL (localhost:3306)
+```
+
+### Step by step (MariaDB / MySQL)
+
+1. **Get the script.** In PyroStudio open *Settings & Preferences* (`Ctrl+,`) → *Database & Tables* → *HTTP tunnel scripts (PHP)* and click *Save pyro_tunnel.php*. It saves the version bundled with your PyroStudio and lets you write the token into the file. It is also in the repository's `tunnel/` folder, and the connection form has a *Save script* button.
+2. **Set the token.** The tunnel rejects everything unless it has a token of at least 16 characters. Click *Generate token* in the connection and put it on the server in one of two ways: inside the file (`$tunnelToken = '...';`, which the previous step does for you) or as the web server's `PYRO_TUNNEL_TOKEN` environment variable.
+3. **Upload it to the public folder** of your application (`public/`, or whatever name your hosting uses). Ragnos' `.htaccess` serves existing files directly, so the URL becomes `https://your-domain/pyro_tunnel.php`.
+4. **Create the connection** in PyroStudio: *HTTP Tunnel* type, the script URL, the token, and your application's MySQL user and password (the same ones as in your `.env`). Tag it with the *Production* environment.
+5. **Test and connect.** The password is stored encrypted (AES-256-GCM) on your computer, never in plain text.
+
+!!! warning "Ragnos' `.env` does not configure the tunnel"
+
+    The tunnel is a standalone script: it does not boot CodeIgniter, so it does not read your application's `.env`. That is why the token goes inside the file or in a real server environment variable (for example, one set in your hosting control panel).
+
+### Secure by default
+
+- **Token required.** Without a valid token no request gets through. After 5 wrong tokens from one IP in 5 minutes, it blocks that IP temporarily (HTTP 429).
+- **Only `localhost` by default**, which is exactly the shared hosting case. If the database lives on another server, add it to `PYRO_TUNNEL_ALLOWED_DB_HOSTS`. Only ports 3306 and 3307 are allowed unless you set `PYRO_TUNNEL_ALLOWED_DB_PORTS`.
+- **Use HTTPS** and **remove the file** from the server when you don't need it.
+
+The full table of `PYRO_TUNNEL_*` variables is in [PyroStudio's SECURITY.md](https://github.com/cgarciagl/PyroStudio/blob/main/SECURITY.md).
+
+### SQLite and PostgreSQL
+
+- **SQLite:** upload `tunnel/pyro_tunnel_sqlite.php`. It uses the same `sqlite3` extension as Ragnos; you type the file's absolute path in the connection, and the file must exist (the tunnel never creates an empty one). `PYRO_TUNNEL_SQLITE_DIR` limits the reachable files to the `writable/` folder. Details in [Ragnos with SQLite](../avanzado/sqlite.md).
+- **PostgreSQL (since version 2.0):** upload `tunnel/pyro_tunnel_pgsql.php`. It uses PHP's `pdo_pgsql` extension, which is different from the `pgsql` extension Ragnos uses, so the server needs both. Details in [Ragnos with PostgreSQL](../avanzado/postgresql.md).
+
+## 5. Safe Mode and the production environment
+
+![PyroStudio Safe Mode stopping a DELETE without WHERE](img/safe-mode.png)
+
+Safe Mode analyzes each statement before sending it. It detects `DELETE` or `UPDATE` without `WHERE`, `DROP`, `TRUNCATE` and destructive statements hidden after a semicolon; it estimates how many rows would be affected and asks for explicit confirmation. On a connection tagged as *Production* the interface reinforces the alerts.
+
+It is a safety net against slips, not a replacement for permissions: your application's database user should have only the privileges it needs (see [Deployment](../avanzado/despliegue.md)).
+
+## 6. Workflows with Ragnos
+
+**Load the Ragnos scripts.** Create the empty database, right-click it → *Backup / restore* → *Restore database* tab → *Restore into Existing DB*, and choose `sampledatabase/ragnos_base.sql` first and then `sampledatabase/demo_classicmodels.sql` (see [Installation](../fundamentos/instalacion.md)).
+
+**Back up before deploying.** With the production connection open, use *Backup / restore* → *Backup database* to get a `.sql` dump before running `php spark migrate`.
+
+**Understand the structure.** The *ER Diagram* draws the database's tables and relationships, useful when choosing search fields and relationships for your datasets.
+
+**Diagnose slow queries.** The visual *EXPLAIN* plan and the *Index advisor* help with large catalogs; the advisor only proposes the `ALTER TABLE`, it never runs it on its own.
+
+**Move data between engines.** The *Migration & transfer* wizard copies tables and data between connections, translating types between MariaDB/MySQL and SQLite.
+
+## 7. Other features
+
+- Data grid with inline editing, filters, and Excel import and export.
+- SQL editor with history, saved queries, autocompletion and charts from results.
+- Table designer with a DDL preview.
+- Command palette (`Ctrl+K`).
+- On MariaDB/MySQL: a dashboard with live server metrics, a locks inspector, a `slow_log` viewer, schema diff and data comparison between tables.
+- Optional AI assistants (Gemini, OpenAI, Anthropic, OpenRouter, Ollama or a compatible endpoint), with a *Private Mode* that restricts them to local models.
+
+Some features depend on the engine: SQLite has no users, routines or process list, and the interface hides what the engine does not support. The full, up-to-date list is in [PyroStudio's README](https://github.com/cgarciagl/PyroStudio/blob/main/README.md).

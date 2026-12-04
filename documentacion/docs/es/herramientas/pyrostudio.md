@@ -1,0 +1,125 @@
+# PyroStudio: el compañero de Ragnos
+
+[**PyroStudio**](https://github.com/cgarciagl/PyroStudio) es el cliente de bases de datos de escritorio creado por el mismo autor de Ragnos. Ragnos genera la aplicación; PyroStudio te deja ver y cuidar la base que hay detrás, desde tu equipo de desarrollo hasta el servidor de producción.
+
+Juntos son el comienzo de un **ecosistema de desarrollo** del mismo autor: Ragnos para construir la aplicación y PyroStudio para diseñar, consultar, proteger y desplegar su base de datos. Hoy son dos proyectos independientes que se usan de la mano, y la idea es que se integren cada vez más.
+
+Es software libre (licencia MIT), nativo y ligero: está hecho con Tauri v2 (Rust) y React, sin Electron ni Java, y funciona en Windows, macOS y Linux. Su interfaz está en español y en inglés.
+
+![Editor SQL de PyroStudio con los resultados de una consulta](img/editor-sql.png)
+
+## 1. Por qué encaja con Ragnos
+
+```
+   Tu equipo                                 Servidor (hosting compartido)
+
+   PyroStudio ───── HTTPS ─────────────────► public/pyro_tunnel.php
+       │                                          │  solo localhost (por defecto)
+       │ TCP directo / SSH                        ▼
+       ▼                                     MariaDB / MySQL de tu app Ragnos
+   MariaDB local (desarrollo)
+```
+
+- **Los mismos motores que Ragnos.** MariaDB, MySQL y SQLite hoy; **PostgreSQL desde la versión 2.0** de PyroStudio.
+- **Producción sin abrir puertos.** En un hosting compartido el puerto de MySQL casi nunca está abierto. PyroStudio se conecta mediante un **túnel HTTP en PHP**: subes un archivo junto a tu aplicación y administras la base por HTTPS.
+- **Cuida la base de producción.** Su **Modo Seguro** intercepta sentencias destructivas, y las conexiones marcadas como *Producción* muestran alertas reforzadas.
+- **Respaldos en dos clics.** Útil para cargar los scripts de Ragnos y para respaldar antes de cada despliegue.
+
+## 2. Motores y formas de conexión
+
+| Motor | Conexión directa | Túnel SSH | Túnel HTTP (PHP) |
+| :--- | :--- | :--- | :--- |
+| MariaDB / MySQL | Sí (TCP) | Sí | `tunnel/pyro_tunnel.php` (extensión `mysqli`) |
+| SQLite | Sí (archivo local) | No aplica | `tunnel/pyro_tunnel_sqlite.php` (extensión `sqlite3`) |
+| PostgreSQL (desde la versión 2.0) | Sí (TCP) | Sí | `tunnel/pyro_tunnel_pgsql.php` (extensión `pdo_pgsql`) |
+
+- **Conexión directa:** host, puerto, usuario, contraseña y base. Es la que usas en desarrollo, contra tu MariaDB local o contra `writable/ragnos.db` si trabajas con SQLite.
+- **Túnel SSH:** reenvía el puerto a través de un servidor SSH usando el OpenSSH instalado en tu sistema.
+- **Túnel HTTP:** para servidores a los que solo llegas por web. Lo vemos en la sección 4.
+
+Versiones de motor que PyroStudio declara compatibles: MariaDB 10.3 o superior, MySQL 5.7 o superior y archivos SQLite 3 (`.db`, `.sqlite`, `.sqlite3`, `.db3`).
+
+## 3. Instalación
+
+Descarga el instalador de tu sistema desde [Releases](https://github.com/cgarciagl/PyroStudio/releases):
+
+- **Windows 10 (1809+) y 11:** instalador `.exe`, instalador `.msi` o ejecutable portable. Requiere Microsoft Edge WebView2, que ya viene en Windows 11 y casi siempre en Windows 10; los instaladores lo agregan si falta.
+- **macOS 11 o superior:** `.dmg` universal (Apple Silicon e Intel).
+- **Linux:** `AppImage` o `.deb` (necesita WebKitGTK 4.1).
+
+!!! warning "Primera ejecución: binarios sin firma comercial"
+
+    Los binarios se generan en GitHub Actions sin certificado comercial de firma, así que el sistema puede advertirte la primera vez.
+
+    - **macOS:** si dice que la app «está dañada», ejecuta `xattr -cr "/Applications/Pyro Studio.app"` o usa *Ajustes del Sistema → Privacidad y seguridad → Abrir de todas formas*.
+    - **Windows:** en SmartScreen pulsa *Más información → Ejecutar de todas formas*.
+    - **Linux:** a la AppImage solo hay que darle permiso de ejecución (`chmod +x`).
+
+¿Quieres verlo antes de conectar tu base? En la pantalla de inicio, el botón **Probar la demo** crea una base SQLite de ejemplo (una tienda) en la carpeta de datos de la app.
+
+## 4. Administrar la base de producción con el túnel HTTP
+
+El túnel es un único archivo PHP que se ejecuta en tu servidor, junto a tu aplicación Ragnos. PyroStudio le envía las consultas por HTTPS y el script las ejecuta contra la base local del servidor.
+
+```
+PyroStudio ── HTTPS + token ──► https://tu-dominio/pyro_tunnel.php
+                                    │ ¿token válido? ¿host y puerto permitidos?
+                                    ▼
+                               mysqli ──► MariaDB/MySQL (localhost:3306)
+```
+
+### Paso a paso (MariaDB / MySQL)
+
+1. **Obtén el script.** En PyroStudio abre *Configuración y Preferencias* (`Ctrl+,`) → *Base de Datos & Tablas* → *Scripts de túnel HTTP (PHP)* y pulsa *Guardar pyro_tunnel.php*. Guarda la versión incluida en tu PyroStudio y te deja escribir el token dentro del archivo. También está en la carpeta `tunnel/` del repositorio, y el formulario de conexión tiene un botón *Guardar script*.
+2. **Define el token.** El túnel rechaza todo si no tiene un token de al menos 16 caracteres. Pulsa *Generar token* en la conexión y ponlo en el servidor de una de dos formas: dentro del archivo (`$tunnelToken = '...';`, lo que hace el paso anterior) o como variable de entorno `PYRO_TUNNEL_TOKEN` del servidor web.
+3. **Súbelo a la carpeta pública** de tu aplicación (`public/`, o el nombre que use tu hosting). El `.htaccess` de Ragnos sirve directamente los archivos que existen, así que la URL queda como `https://tu-dominio/pyro_tunnel.php`.
+4. **Crea la conexión** en PyroStudio: tipo *Túnel HTTP*, la URL del script, el token, y el usuario y la contraseña de MySQL de tu aplicación (los mismos de tu `.env`). Márcala con el entorno *Producción*.
+5. **Prueba y conecta.** La contraseña se guarda cifrada (AES-256-GCM) en tu equipo, nunca en texto plano.
+
+!!! warning "El `.env` de Ragnos no configura el túnel"
+
+    El túnel es un script independiente: no arranca CodeIgniter, así que no lee el `.env` de tu aplicación. Por eso el token va dentro del archivo o en una variable de entorno real del servidor (por ejemplo, la que configures en el panel de tu hosting).
+
+### Seguridad por defecto
+
+- **Token obligatorio.** Sin token válido, ninguna petición pasa. Tras 5 tokens incorrectos desde una IP en 5 minutos, la bloquea temporalmente (HTTP 429).
+- **Solo `localhost` por defecto**, que es justo el caso de un hosting compartido. Si la base está en otro servidor, agrégalo a `PYRO_TUNNEL_ALLOWED_DB_HOSTS`. Solo se permiten los puertos 3306 y 3307 salvo que definas `PYRO_TUNNEL_ALLOWED_DB_PORTS`.
+- **Usa HTTPS** y **retira el archivo** del servidor cuando no lo necesites.
+
+La tabla completa de variables `PYRO_TUNNEL_*` está en el [SECURITY.md de PyroStudio](https://github.com/cgarciagl/PyroStudio/blob/main/SECURITY.md).
+
+### SQLite y PostgreSQL
+
+- **SQLite:** sube `tunnel/pyro_tunnel_sqlite.php`. Usa la misma extensión `sqlite3` que Ragnos; la ruta absoluta del archivo la escribes en la conexión y el archivo debe existir (el túnel nunca crea uno vacío). Con `PYRO_TUNNEL_SQLITE_DIR` limitas los archivos a la carpeta `writable/`. Detalles en [Ragnos con SQLite](../avanzado/sqlite.md).
+- **PostgreSQL (desde la versión 2.0):** sube `tunnel/pyro_tunnel_pgsql.php`. Usa la extensión `pdo_pgsql` de PHP, distinta de la `pgsql` que usa Ragnos, así que el servidor necesita las dos. Detalles en [Ragnos con PostgreSQL](../avanzado/postgresql.md).
+
+## 5. Modo Seguro y entorno de producción
+
+![Modo Seguro de PyroStudio deteniendo un DELETE sin WHERE](img/modo-seguro.png)
+
+El Modo Seguro analiza cada sentencia antes de enviarla. Detecta `DELETE` o `UPDATE` sin `WHERE`, `DROP`, `TRUNCATE` y sentencias destructivas escondidas tras un punto y coma; calcula cuántas filas afectaría y te pide confirmación explícita. En una conexión marcada como *Producción* la interfaz refuerza las alertas.
+
+Es una red de seguridad contra despistes, no un sustituto de los permisos: el usuario de base de datos de tu aplicación debe tener solo los privilegios que necesita (ver [Despliegue](../avanzado/despliegue.md)).
+
+## 6. Flujos de trabajo con Ragnos
+
+**Cargar los scripts de Ragnos.** Crea la base vacía, haz clic derecho sobre ella → *Respaldar / restaurar* → pestaña *Restaurar base de datos* → *Restaurar en BD Existente*, y elige primero `sampledatabase/ragnos_base.sql` y después `sampledatabase/demo_classicmodels.sql` (ver [Instalación](../fundamentos/instalacion.md)).
+
+**Respaldar antes de desplegar.** Con la conexión de producción abierta, usa *Respaldar / restaurar* → *Respaldar base de datos* para obtener un volcado `.sql` antes de ejecutar `php spark migrate`.
+
+**Entender la estructura.** El *Diagrama ER* dibuja las tablas y relaciones de la base, útil para decidir los campos de búsqueda y las relaciones de tus datasets.
+
+**Diagnosticar consultas lentas.** El plan *EXPLAIN* visual y el *Asesor de índices* te ayudan con los catálogos grandes; el asesor solo propone el `ALTER TABLE`, nunca lo ejecuta solo.
+
+**Pasar datos entre motores.** El asistente de *Migración y transferencia* copia tablas y datos entre conexiones, con traducción de tipos entre MariaDB/MySQL y SQLite.
+
+## 7. Otras funciones
+
+- Cuadrícula de datos con edición en línea, filtros y exportación e importación con Excel.
+- Editor SQL con historial, consultas guardadas, autocompletado y gráficas a partir de los resultados.
+- Diseño de tablas con vista previa del DDL.
+- Paleta de comandos (`Ctrl+K`).
+- En MariaDB/MySQL: panel de control con métricas del servidor en vivo, inspector de bloqueos, visor del `slow_log`, diferencias de esquema y comparación de datos entre tablas.
+- Asistentes de IA opcionales (Gemini, OpenAI, Anthropic, OpenRouter, Ollama o un endpoint compatible), con un *Modo Privado* que los restringe a modelos locales.
+
+Algunas funciones dependen del motor: en SQLite no hay usuarios, rutinas ni lista de procesos, y la interfaz oculta lo que el motor no admite. La lista completa y actualizada está en el [README de PyroStudio](https://github.com/cgarciagl/PyroStudio/blob/main/README.es.md).

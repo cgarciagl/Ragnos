@@ -52,25 +52,13 @@ Antes de abrir el sistema, cambia la contraseña de `admin` desde el menú de us
 
     Si tu base viene de una versión de Ragnos que guardaba contraseñas con md5, no hace falta restablecerlas: cada usuario sigue entrando con su clave y Ragnos actualiza su hash a `password_hash()` en ese primer inicio de sesión (requiere haber ejecutado `php spark migrate`).
 
-### Administrar la base en producción
+!!! success "Administra la base de producción con PyroStudio"
 
-En un hosting compartido el puerto de la base casi nunca está abierto a internet. Las opciones habituales son el phpMyAdmin del hosting, un túnel SSH si tienes acceso (`ssh -L 3306:localhost:3306 usuario@servidor`) o un cliente que se conecte por HTTP.
+    En un hosting compartido el puerto de MySQL casi nunca está abierto. [**PyroStudio**](https://github.com/cgarciagl/PyroStudio), el cliente de escritorio del mismo autor de Ragnos, se conecta mediante un **túnel HTTP**: subes `tunnel/pyro_tunnel.php` junto a tu aplicación y administras la base por HTTPS, sin abrir puertos. El túnel exige un token secreto de al menos 16 caracteres y, por defecto, solo se conecta a bases en `localhost`. Como no arranca CodeIgniter, no lee tu `.env`: el token va dentro del archivo (`$tunnelToken`) o en la variable de entorno `PYRO_TUNNEL_TOKEN` del servidor. Marca la conexión con el entorno *Producción* para que su Modo Seguro pida confirmación ante sentencias destructivas, y usa *Respaldar / restaurar* para respaldar antes de cada despliegue. El paso a paso está en [PyroStudio: el compañero de Ragnos](../herramientas/pyrostudio.md#4-administrar-la-base-de-produccion-con-el-tunel-http).
 
-!!! tip "Con PyroStudio, por túnel HTTP"
+    ¿Tu aplicación usa PostgreSQL? Desde la versión 2.0, PyroStudio trae un túnel para ese motor: sube `tunnel/pyro_tunnel_pgsql.php` en lugar de `pyro_tunnel.php`. Este túnel usa la extensión **`pdo_pgsql`** de PHP, así que el servidor necesita tenerla activa además de `pgsql`, que es la que usa Ragnos. Otra opción, si tienes acceso SSH, es un túnel SSH (`ssh -L 5432:localhost:5432 usuario@servidor`). Más detalles en [Ragnos con PostgreSQL](postgresql.md).
 
-    [PyroStudio](https://github.com/cgarciagl/PyroStudio), el cliente de escritorio del autor de Ragnos, se conecta mediante un script PHP que subes junto a tu aplicación:
-
-    1. En PyroStudio, *Configuración y Preferencias* (`Ctrl+,`) → *Base de Datos & Tablas* → *Guardar pyro_tunnel.php*. Puedes escribir el token dentro del archivo al guardarlo.
-    2. El token debe tener al menos 16 caracteres. Va en el archivo (`$tunnelToken`) o en la variable de entorno `PYRO_TUNNEL_TOKEN` del servidor. El túnel no arranca CodeIgniter, así que **no lee tu `.env`**.
-    3. Sube el archivo a `public/`; el `.htaccess` de Ragnos lo sirve directamente (`https://tu-dominio/pyro_tunnel.php`).
-    4. Crea una conexión de tipo *Túnel HTTP* con esa URL, el token y el usuario de MySQL de tu aplicación, y márcala con el entorno *Producción* para que su Modo Seguro pida confirmación ante sentencias destructivas.
-
-    Por defecto el túnel solo se conecta a bases en `localhost` (puertos 3306 y 3307) y bloquea temporalmente las IP que fallan el token. Úsalo con HTTPS y retíralo cuando no lo necesites. Sus variables están en el [SECURITY.md de PyroStudio](https://github.com/cgarciagl/PyroStudio/blob/main/SECURITY.md).
-
-    - **SQLite:** usa `tunnel/pyro_tunnel_sqlite.php`, con la misma extensión `sqlite3` que Ragnos; la ruta absoluta del archivo va en la conexión, el archivo debe existir y `PYRO_TUNNEL_SQLITE_DIR` lo limita a `writable/`. Ver [Ragnos con SQLite](sqlite.md).
-    - **PostgreSQL (PyroStudio 2.0 en adelante):** usa `tunnel/pyro_tunnel_pgsql.php`, que necesita la extensión `pdo_pgsql` además de la `pgsql` de Ragnos. Ver [Ragnos con PostgreSQL](postgresql.md).
-
-Con cualquier herramienta, respalda la base antes de ejecutar `php spark migrate` en producción.
+    ¿Tu aplicación usa SQLite? PyroStudio trae también un túnel para ese motor: sube `tunnel/pyro_tunnel_sqlite.php` y administras el archivo `.db` del servidor por HTTPS. Usa la misma extensión `sqlite3` que Ragnos, exige el mismo token de al menos 16 caracteres y la ruta absoluta del archivo la escribes en la conexión de PyroStudio (el archivo debe existir: el túnel nunca crea uno vacío). Define `PYRO_TUNNEL_SQLITE_DIR` con la carpeta `writable/` para que solo acepte archivos dentro de ella. Recuerda que el archivo debe quedar fuera de `public/` (por ejemplo en `writable/`) y que el usuario del servidor web necesita permiso de escritura en el archivo y en su carpeta. Más detalles en [Ragnos con SQLite](sqlite.md).
 
 ## 4. Carpeta pública y servidor web
 
