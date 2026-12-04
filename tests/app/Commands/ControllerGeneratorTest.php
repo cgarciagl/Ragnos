@@ -67,6 +67,28 @@ final class ControllerGeneratorTest extends CIUnitTestCase
         $this->assertSame('date', $query('date'));
     }
 
+    public function testSqliteTypesMapLikeTheirMysqlEquivalents(): void
+    {
+        // getFieldData() de una tabla en SQLite: tipo declarado, sin max_length
+        $map = fn (array $f) => $this->generator->mapDatasetField((object) ($f + ['name' => 'campo', 'nullable' => true, 'max_length' => null]));
+        $this->assertSame('number', $map(['type' => 'INTEGER'])['type']);
+        $this->assertSame('money', $map(['type' => 'DECIMAL(10,2)'])['type']);
+        $this->assertSame('money', $map(['type' => 'REAL'])['type']);
+        $this->assertSame('date', $map(['type' => 'DATE'])['type']);
+        $this->assertSame('datetime', $map(['type' => 'DATETIME'])['type']);
+        $this->assertSame('textarea', $map(['type' => 'TEXT'])['type']);
+        $varchar = $map(['type' => 'VARCHAR(50)']);
+        $this->assertSame('text', $varchar['type']);
+        $this->assertStringContainsString('max_length[50]', $varchar['rules']);
+
+        // getFieldData() de un resultado en SQLite: clase de almacenamiento
+        $query = fn (string $t) => $this->generator->mapQueryField((object) ['name' => 'x', 'type' => 1, 'type_name' => $t])['type'];
+        $this->assertSame('number', $query('integer'));
+        $this->assertSame('money', $query('float'));
+
+        $this->assertSame('SELECT 1 LIMIT 1', $this->generator->normalizeMetadataQuery('SELECT 1;', 1));
+    }
+
     public function testGeneratedDatasetControllerIsValidPhp(): void
     {
         $fields = [

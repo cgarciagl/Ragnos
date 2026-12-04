@@ -8,29 +8,50 @@ class Dashboard extends Model
 {
 
     /*
-     * Funciones de fecha de MySQL con su equivalente en PostgreSQL, para que
-     * la demo corra en ambos motores. Los nombres camelCase van entre
-     * acentos graves: Ragnos los convierte a comillas dobles en PostgreSQL
-     * (ver portableSql() y Ragnos\Database\PortableSql).
+     * Funciones de fecha de MySQL con su equivalente en PostgreSQL y SQLite,
+     * para que la demo corra en los tres motores. Los nombres camelCase van
+     * entre acentos graves: Ragnos los convierte a comillas dobles en
+     * PostgreSQL (ver portableSql() y Ragnos\Database\PortableSql); SQLite
+     * los acepta tal cual y Ragnos le agrega CONCAT() si su versión no lo trae.
      */
-    private function esPostgres(): bool
+    private function motor(): string
     {
-        return $this->db->getPlatform() === 'Postgre';
+        return $this->db->getPlatform();
     }
 
     private function anio(string $col): string
     {
-        return $this->esPostgres() ? "CAST(EXTRACT(YEAR FROM {$col}) AS INTEGER)" : "YEAR({$col})";
+        return match ($this->motor()) {
+            'Postgre' => "CAST(EXTRACT(YEAR FROM {$col}) AS INTEGER)",
+            'SQLite3' => "CAST(strftime('%Y', {$col}) AS INTEGER)",
+            default   => "YEAR({$col})",
+        };
     }
 
     private function mes(string $col): string
     {
-        return $this->esPostgres() ? "CAST(EXTRACT(MONTH FROM {$col}) AS INTEGER)" : "MONTH({$col})";
+        return match ($this->motor()) {
+            'Postgre' => "CAST(EXTRACT(MONTH FROM {$col}) AS INTEGER)",
+            'SQLite3' => "CAST(strftime('%m', {$col}) AS INTEGER)",
+            default   => "MONTH({$col})",
+        };
     }
 
     private function nombreMes(string $col): string
     {
-        return $this->esPostgres() ? "TO_CHAR({$col}, 'FMMonth')" : "MONTHNAME({$col})";
+        if ($this->motor() === 'SQLite3') {
+            // SQLite no tiene nombres de mes: los mismos que MONTHNAME() de MySQL.
+            $meses = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
+                'August', 'September', 'October', 'November', 'December'];
+            $casos = '';
+            foreach ($meses as $i => $nombre) {
+                $casos .= ' WHEN ' . ($i + 1) . " THEN '{$nombre}'";
+            }
+
+            return "(CASE {$this->mes($col)}{$casos} END)";
+        }
+
+        return $this->motor() === 'Postgre' ? "TO_CHAR({$col}, 'FMMonth')" : "MONTHNAME({$col})";
     }
 
     private function etiquetaMes(string $col): string
@@ -40,10 +61,16 @@ class Dashboard extends Model
 
     private function mesesAntes(string $expr, int $meses): string
     {
-        return $this->esPostgres()
-            ? "({$expr} - INTERVAL '{$meses} months')"
-            : "DATE_SUB({$expr}, INTERVAL {$meses} MONTH)";
+        return match ($this->motor()) {
+            'Postgre' => "({$expr} - INTERVAL '{$meses} months')",
+            // date(x, '-3 months') sobre el 31 de mayo da 3 de marzo; MySQL y
+            // PostgreSQL dan el último día del mes (28 de febrero). Se recorta igual.
+            'SQLite3' => "MIN(date({$expr}, 'start of month', '-{$meses} months', '+' || (CAST(strftime('%d', {$expr}) AS INTEGER) - 1) || ' days'), "
+                . "date({$expr}, 'start of month', '-" . ($meses - 1) . " months', '-1 day'))",
+            default   => "DATE_SUB({$expr}, INTERVAL {$meses} MONTH)",
+        };
     }
+
     /**
      * Obtiene el total de ventas mensuales de los últimos 12 meses registrados.
      */

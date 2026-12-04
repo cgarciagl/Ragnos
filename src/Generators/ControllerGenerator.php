@@ -14,10 +14,18 @@ final class ControllerGenerator
      * con PostgreSQL: getFieldData() de una tabla devuelve "character varying",
      * "timestamp without time zone", etc., y el de un resultado da el OID en
      * type y el nombre corto (int4, varchar, bool...) en type_name.
+     *
+     * En SQLite getFieldData() de una tabla devuelve el tipo tal como se
+     * declaró, con longitud ("VARCHAR(50)", "DECIMAL(10,2)"): se quita la
+     * longitud (ver declaredLength()). El de un resultado da la clase de
+     * almacenamiento del valor: integer, float, text, blob.
      */
     public function normalizeType(object $field): string
     {
         $type = strtolower(trim((string) ($field->type_name ?? $field->type ?? 'varchar')));
+        if (preg_match('/^([a-z][a-z ]*?)\s*\(\s*\d+\s*(?:,\s*\d+\s*)?\)$/', $type, $m)) {
+            $type = $m[1];
+        }
 
         return match (true) {
             in_array($type, ['int2', 'smallserial'], true)                      => 'smallint',
@@ -25,11 +33,25 @@ final class ControllerGenerator
             in_array($type, ['int8', 'bigserial'], true)                        => 'bigint',
             in_array($type, ['character varying'], true)                        => 'varchar',
             in_array($type, ['character', 'bpchar'], true)                      => 'char',
-            in_array($type, ['double precision', 'float8', 'float4'], true)     => 'double',
+            in_array($type, ['double precision', 'float8', 'float4', 'real'], true) => 'double',
             str_starts_with($type, 'timestamp')                                 => 'timestamp',
             in_array($type, ['bool', 'boolean'], true)                          => 'boolean',
             default                                                             => $type,
         };
+    }
+
+    /**
+     * Longitud declarada en el tipo ("VARCHAR(50)" → 50), para SQLite, cuyo
+     * getFieldData() no llena max_length.
+     */
+    private function declaredLength(object $field): int
+    {
+        $max = (int) ($field->max_length ?? 0);
+        if ($max > 0) {
+            return $max;
+        }
+
+        return preg_match('/\(\s*(\d+)\s*\)$/', (string) ($field->type ?? ''), $m) ? (int) $m[1] : 0;
     }
 
     public function mapDatasetField(object $field): array
@@ -76,8 +98,8 @@ final class ControllerGenerator
             $config['type'] = 'textarea';
         }
 
-        if (in_array($rawType, ['varchar', 'char'], true) && (int) ($field->max_length ?? 0) > 0) {
-            $config['rules'] .= '|max_length[' . (int) $field->max_length . ']';
+        if (in_array($rawType, ['varchar', 'char'], true) && $this->declaredLength($field) > 0) {
+            $config['rules'] .= '|max_length[' . $this->declaredLength($field) . ']';
         }
 
         if (str_contains(strtolower($name), 'image') || str_contains(strtolower($name), 'foto')) {
@@ -98,7 +120,7 @@ final class ControllerGenerator
 
         if (in_array($type, ['int', 'tinyint', 'smallint', 'mediumint', 'bigint', 'integer'], true)) {
             $config['type'] = 'number';
-        } elseif (in_array($type, ['decimal', 'float', 'double', 'numeric', 'real'], true)) {
+        } elseif (in_array($type, ['decimal', 'float', 'double', 'numeric'], true)) {
             $config['type'] = 'money';
         } elseif ($type === 'date') {
             $config['type'] = 'date';
@@ -111,7 +133,11 @@ final class ControllerGenerator
         return $config;
     }
 
-    public function normalizeMetadataQuery(string $query): string
+    /**
+     * $limit 0 trae solo el esquema. SQLite no conoce el tipo de una columna
+     * de resultado sin una fila, así que ahí se pide 1.
+     */
+    public function normalizeMetadataQuery(string $query, int $limit = 0): string
     {
         $normalized = rtrim(trim($query), " \t\r\n;");
 
@@ -119,7 +145,7 @@ final class ControllerGenerator
             throw new InvalidArgumentException('La consulta SQL no puede estar vacía.');
         }
 
-        return $normalized . ' LIMIT 0';
+        return $normalized . ' LIMIT ' . max(0, $limit);
     }
 
     public function renderDatasetController(

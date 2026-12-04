@@ -44,6 +44,11 @@ class Database extends Config
         'port'         => 3306,
         'numberNative' => false,
         'foundRows'    => false,
+        // Solo SQLite (los demás drivers los ignoran). Se declaran aquí para
+        // poder fijarlos desde el .env: database.default.foreignKeys = true,
+        // database.default.busyTimeout = 5000 (ms que espera si otro escribe).
+        'foreignKeys'  => false,
+        'busyTimeout'  => 0,
         'dateFormat'   => [
             'date'     => 'Y-m-d',
             'datetime' => 'Y-m-d H:i:s',

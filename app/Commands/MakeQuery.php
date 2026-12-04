@@ -61,8 +61,9 @@ class MakeQuery extends BaseCommand
         $db = \Config\Database::connect();
 
         try {
-            // Ejecutamos con limite 0 para no traer datos pero si el esquema
-            $queryResult = $db->query($generator->normalizeMetadataQuery($sql));
+            // Límite 0: solo el esquema. SQLite necesita una fila para dar los tipos.
+            $limit       = $db->getPlatform() === 'SQLite3' ? 1 : 0;
+            $queryResult = $db->query($generator->normalizeMetadataQuery($sql, $limit));
             $fields      = $queryResult->getFieldData();
         } catch (\Throwable $th) {
             CLI::error("Error ejecutando la consulta: " . $th->getMessage());

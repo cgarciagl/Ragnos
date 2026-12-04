@@ -6,7 +6,7 @@ use Ragnos\Models\Fields\RSearchField;
 
 trait CrudOperationsTrait
 {
-    /** @var array<string, bool>|null columna => ¿es de texto? (solo PostgreSQL) */
+    /** @var array<string, bool>|null columna => ¿es de texto? (PostgreSQL y SQLite) */
     private ?array $textColumnsCache = null;
 
     private function performInsert(): void
@@ -202,12 +202,14 @@ trait CrudOperationsTrait
     /**
      * En PostgreSQL, '' no es un valor válido para columnas numéricas, de
      * fecha o booleanas (MySQL sin modo estricto lo convierte a 0 o a fecha
-     * cero). Ahí un campo vacío se guarda como NULL. En otros motores no
-     * cambia nada.
+     * cero). SQLite sí lo acepta, pero lo guarda como texto: ordena y compara
+     * mal, y con llaves foráneas activas un '' en la columna de la llave no
+     * apunta a nada y la escritura falla. En esos dos motores un campo vacío
+     * se guarda como NULL. En MySQL no cambia nada.
      */
     private function emptyStringsToNullForNonTextColumns(array $data): array
     {
-        if (!$this->isPostgres() || !in_array('', $data, true)) {
+        if (!($this->isPostgres() || $this->isSqlite()) || !in_array('', $data, true)) {
             return $data;
         }
 
@@ -232,7 +234,9 @@ trait CrudOperationsTrait
             $this->textColumnsCache = [];
             foreach ($this->db->getFieldData($this->table) as $field) {
                 $type = strtolower((string) $field->type);
-                $this->textColumnsCache[$field->name] = str_contains($type, 'char') || str_contains($type, 'text');
+                // Sin tipo declarado (posible en SQLite) se trata como texto.
+                $this->textColumnsCache[$field->name] = $type === ''
+                    || str_contains($type, 'char') || str_contains($type, 'text') || str_contains($type, 'clob');
             }
         }
 

@@ -16,3 +16,7 @@ build/*
 public/assets/img/usuarios/*
 vendor/*
 .env
+writable/*.db
+writable/*.db-wal
+writable/*.db-shm
+writable/*.db-journal

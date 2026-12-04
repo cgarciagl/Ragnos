@@ -42,4 +42,34 @@ class PortableSqlTest extends CIUnitTestCase
         $sql = 'SELECT 1';
         $this->assertSame($sql, PortableSql::translate($sql, $this->db('Postgre')));
     }
+
+    public function testEnSqliteNoCambiaElSql(): void
+    {
+        $sql = 'SELECT `customerNumber` AS `Cliente` FROM customers';
+        $this->assertSame($sql, PortableSql::translate($sql, $this->db('SQLite3')));
+    }
+
+    public function testConcatAgregadoParaSqliteViejoIgnoraNulos(): void
+    {
+        $conn = new \SQLite3(':memory:');
+        PortableSql::registerConcat($conn);
+
+        $this->assertSame('Pérez, Ana', $conn->querySingle("SELECT CONCAT('Pérez', ', ', 'Ana')"));
+        $this->assertSame('ab', $conn->querySingle("SELECT CONCAT('a', NULL, 'b')"));
+        $this->assertSame('7/2004', $conn->querySingle("SELECT CONCAT(7, '/', 2004)"));
+        $this->assertSame('a-b', $conn->querySingle("SELECT CONCAT_WS('-', 'a', NULL, 'b')"));
+        $conn->close();
+    }
+
+    public function testConexionSqliteDeRagnosTieneConcat(): void
+    {
+        $db = \Config\Database::connect('tests');
+        if ($db->getPlatform() !== 'SQLite3') {
+            $this->markTestSkipped('Solo con SQLite.');
+        }
+
+        PortableSql::translate('SELECT 1', $db);
+        $row = $db->query("SELECT CONCAT('a', ', ', 'b') AS v")->getRowArray();
+        $this->assertSame('a, b', $row['v']);
+    }
 }

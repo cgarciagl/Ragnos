@@ -96,27 +96,41 @@ así que `PortableSql` no necesita cambios para SQLite.
 
 **Meta:** el núcleo funciona igual con un archivo real que con `:memory:`.
 
-- [ ] 1.1 Revisar lo específico de un archivo: ruta relativa a `writable/`,
+- [x] 1.1 Revisar lo específico de un archivo: ruta relativa a `writable/`,
       `foreignKeys`, `busyTimeout` y modo WAL.
-- [ ] 1.2 Revisar tipos: SQLite guarda `''` tal cual en columnas numéricas o de
+      *Hecho: CI4 resuelve `ragnos.db` contra `writable/`. `foreignKeys` y `busyTimeout` no se podían
+      fijar desde el `.env` (CI4 solo lee del `.env` las claves que ya existen en `app/Config/Database.php`):
+      se agregaron a `$default` con los valores neutros de CI4 (MySQL y PostgreSQL los ignoran). WAL se
+      activa en el script base y queda guardado en el archivo. Las sesiones en base de datos de CI4 no
+      existen para SQLite: se quedan en archivos (lo que Ragnos usa por omisión).*
+- [x] 1.2 Revisar tipos: SQLite guarda `''` tal cual en columnas numéricas o de
       fecha (no da error, pero ordena y compara como texto). Decidir si en SQLite
       se guarda NULL como en PostgreSQL (solo afecta a SQLite).
-- [ ] 1.3 Migración `WidenPasswordColumn` en SQLite (CI4 recrea la tabla).
-- [ ] 1.4 Generadores `ragnos:make` y `ragnos:make:query`: detección de PK y
+      *Hecho: en SQLite un campo vacío en columna no textual se guarda como NULL, igual que en PostgreSQL.
+      Sin esto, el empleado con "Reporta a: Nadie" fallaba con las llaves foráneas activas (`''` no apunta a
+      ningún empleado). Además, `CONCAT()`/`CONCAT_WS()` solo existen en SQLite desde 3.44 y la demo y el
+      libro las usan en la opción `'query'`: `PortableSql` las registra en la conexión si faltan.*
+- [x] 1.3 Migración `WidenPasswordColumn` en SQLite (CI4 recrea la tabla).
+      *Hecho: corre sin error. SQLite no aplica la longitud de `VARCHAR`, así que el hash cabe de todos modos.*
+- [x] 1.4 Generadores `ragnos:make` y `ragnos:make:query`: detección de PK y
       traducción de tipos de SQLite (`INTEGER`, `TEXT`, `REAL`, `NUMERIC`, sin longitud).
+      *Hecho: la PK ya venía marcada; los tipos con longitud (`VARCHAR(50)`) se normalizan y la longitud
+      pasa a `max_length[50]`. `ragnos:make:query` pide 1 fila en SQLite (sin fila no hay tipos).*
 
 ### Fase 2: Scripts, instalador y `.env`
 
 **Meta:** crear una app nueva sobre SQLite sin pasos raros, también en Windows.
 
-- [ ] 2.1 `sampledatabase/sqlite/ragnos_base.sql` (usuarios, grupos, auditoría, sesiones).
-- [ ] 2.2 `sampledatabase/sqlite/demo_classicmodels.sql` (camelCase igual que en
+- [x] 2.1 `sampledatabase/sqlite/ragnos_base.sql` (usuarios, grupos, auditoría; sin `ci_sessions`, ver 1.1).
+- [x] 2.2 `sampledatabase/sqlite/demo_classicmodels.sql` (camelCase igual que en
       PostgreSQL; `idDetail`/`idPayment` como `INTEGER PRIMARY KEY AUTOINCREMENT`
       y la clave natural como `UNIQUE`).
-- [ ] 2.3 Instalador: comando `php spark ragnos:sqlite` que crea
+- [x] 2.3 Instalador: comando `php spark ragnos:sqlite` que crea
       `writable/ragnos.db` desde los scripts (opción `--demo`), solo con la
       extensión `sqlite3` de PHP, sin cliente externo.
-- [ ] 2.4 `.env.example` con el bloque de SQLite comentado.
+- [x] 2.4 `.env.example` con el bloque de SQLite comentado.
+      *Hecho (2.1-2.4): `Ragnos\Database\SqliteInstaller` + comando `ragnos:sqlite` (`--demo`, `--file`,
+      `--force`); `writable/*.db` en `.gitignore`. Verificado: base nueva, `migrate`, login admin.*
 
 Criterios de terminado: en una carpeta nueva, `php spark ragnos:sqlite` +
 `spark serve` permiten iniciar sesión como admin y usar el panel de administración.
@@ -125,12 +139,17 @@ Criterios de terminado: en una carpeta nueva, `php spark ragnos:sqlite` +
 
 **Meta:** la demo completa corre en SQLite.
 
-- [ ] 3.1 `Dashboard.php`: rama SQLite de `anio()`, `mes()`, `nombreMes()`,
+- [x] 3.1 `Dashboard.php`: rama SQLite de `anio()`, `mes()`, `nombreMes()`,
       `mesesAntes()` y concatenación.
-- [ ] 3.2 Revisar el SQL a mano de los controladores de la demo.
-- [ ] 3.3 Recorrido end-to-end con Playwright: tablero, catálogos, búsquedas,
+      *Hecho: `strftime`, nombres de mes con `CASE` y `mesesAntes()` recortado al último día del mes
+      (`date('2005-05-31', '-3 months')` da 3 de marzo en SQLite; MySQL y PostgreSQL dan 28 de febrero).*
+- [x] 3.2 Revisar el SQL a mano de los controladores de la demo.
+- [x] 3.3 Recorrido end-to-end con Playwright: tablero, catálogos, búsquedas,
       reportes, maestro-detalle, altas/ediciones/bajas con auditoría. Comparar los
       reportes con MariaDB/PostgreSQL.
+      *Hecho: `demo-smoke.cjs` pasa completo (tablero, 9 catálogos, 8 reportes). Las 9 consultas del
+      tablero dan exactamente lo mismo que en PostgreSQL. Alta/edición/baja de pagos (con `idPayment`
+      autonumérico) y empleado sin jefe, con 5 entradas de auditoría.*
 
 ### Fase 4: CI y paquete standalone
 
@@ -154,9 +173,10 @@ Criterios de terminado: en una carpeta nueva, `php spark ragnos:sqlite` +
 
 | # | Pregunta | Propuesta | Decisión |
 |---|---|---|---|
-| S1 | ¿Versión mínima de SQLite? | 3.35 (2021): CTE, funciones de ventana, `RETURNING`, `DROP COLUMN`. PHP 8.2 trae una más nueva | Pendiente |
-| S2 | ¿Dónde vive el archivo? | `writable/ragnos.db` (CI4 resuelve un nombre sin ruta contra `writable/`); nunca dentro de `public/` | Pendiente |
-| S3 | ¿Demo en camelCase? | Sí, igual que MySQL y PostgreSQL (SQLite no distingue mayúsculas en identificadores) | Pendiente |
+| S1 | ¿Versión mínima de SQLite? | 3.35 (2021). Ragnos no usa nada más nuevo: `CONCAT()` (3.44) se agrega si falta | **3.35 recomendada**, probado con 3.45 (solo afecta a SQLite) |
+| S2 | ¿Dónde vive el archivo? | `writable/ragnos.db` (CI4 resuelve un nombre sin ruta contra `writable/`); nunca dentro de `public/` | **Aplicada** (solo afecta a SQLite) |
+| S3 | ¿Demo en camelCase? | Sí, igual que MySQL y PostgreSQL (SQLite no distingue mayúsculas en identificadores) | **Aplicada** (solo afecta a SQLite) |
+| S4 | ¿`''` → NULL en columnas no textuales? | Sí, como en PostgreSQL (ver 1.2) | **Aplicada** (solo afecta a SQLite) |
 
 ## 5. Fuera de alcance
 

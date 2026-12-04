@@ -121,6 +121,12 @@ trait SearchFilterTrait
         return $db->getPlatform() === 'Postgre';
     }
 
+    function isSqlite(): bool
+    {
+        $db = $this->db ?? db_connect();
+        return $db->getPlatform() === 'SQLite3';
+    }
+
     /**
      * Cita un identificador (o "tabla.campo") con el carácter del driver,
      * sin agregar DBPrefix. Necesario en PostgreSQL, que pasa a minúsculas

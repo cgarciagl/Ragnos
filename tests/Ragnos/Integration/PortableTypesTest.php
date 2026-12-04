@@ -28,7 +28,8 @@ final class TiposPortablesController extends RDatasetController
  * Valores vacíos en columnas numéricas y de fecha.
  *
  * MySQL sin modo estricto convierte '' a 0 o a fecha cero; PostgreSQL
- * rechaza '' en esas columnas. Ver docs/plans/postgresql.md, tarea 1.6.
+ * rechaza '' en esas columnas y SQLite lo guarda como texto. Ver
+ * docs/plans/postgresql.md (tarea 1.6) y docs/plans/sqlite.md (tarea 1.2).
  */
 class PortableTypesTest extends RagnosTestCase
 {
@@ -69,6 +70,13 @@ class PortableTypesTest extends RagnosTestCase
         $this->assertNotNull($row);
         $this->assertEmpty($row['cantidad']);
         $this->assertEmpty($row['fecha']);
+
+        // PostgreSQL rechaza '' y SQLite lo guardaría como texto: ahí va NULL.
+        if (in_array(db_connect('tests')->getPlatform(), ['Postgre', 'SQLite3'], true)) {
+            $this->assertNull($row['cantidad']);
+            $this->assertNull($row['precio']);
+            $this->assertNull($row['fecha']);
+        }
     }
 
     public function testAltaConValores(): void

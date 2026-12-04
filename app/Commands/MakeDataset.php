@@ -71,7 +71,7 @@ class MakeDataset extends BaseCommand
         $fields          = $db->getFieldData($tableName);
         $primaryKey      = 'id'; // Default
 
-        // MySQL marca la PK en getFieldData(); PostgreSQL no.
+        // MySQL y SQLite marcan la PK en getFieldData(); PostgreSQL no.
         $pkColumns = [];
         foreach ($fields as $field) {
             if (!empty($field->primary_key)) {
