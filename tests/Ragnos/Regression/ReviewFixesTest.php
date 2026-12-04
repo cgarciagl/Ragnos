@@ -237,4 +237,39 @@ class ReviewFixesTest extends RagnosTestCase
 
         $this->assertArrayHasKey('nombre', $this->model->errors);
     }
+
+    public function testGuardarSinCambiosNoEscribeAuditoriaVacia(): void
+    {
+        $this->createAuditLogTable();
+        $this->model->setEnableAudit(true);
+        $id = $this->insertRow(['nombre' => 'A', 'precio' => 10]);
+        $this->model->completeFieldList();
+
+        $this->setPost([
+            'id' => (string) $id, 'Ragnos_action' => 'update',
+            'nombre' => 'A', 'Ragnos_value_ant_nombre' => 'A',
+        ]);
+        $this->model->processFormInput();
+        $this->assertCount(0, $this->getAuditLogs());
+
+        $this->setPost([
+            'id' => (string) $id, 'Ragnos_action' => 'update',
+            'nombre' => 'B', 'Ragnos_value_ant_nombre' => 'A',
+        ]);
+        $this->model->processFormInput();
+        $logs = $this->getAuditLogs();
+        $this->assertCount(1, $logs);
+        $this->assertSame('UPDATE', $logs[0]['action']);
+    }
+
+    public function testListadoDeLaApiNoTruncaTextosLargos(): void
+    {
+        $largo = str_repeat('Distribuidora del Norte ', 3) . 'Sucursal 1';
+        $this->insertRow(['nombre' => $largo]);
+        $this->model->completeFieldList();
+
+        $result = $this->model->getTableForAPI();
+
+        $this->assertSame($largo, $result['data'][0]['nombre']);
+    }
 }

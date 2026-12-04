@@ -114,13 +114,15 @@ Headers:
 {
   "status": 200,
   "data": [
-    { "id": 1, "name": "Laptop", "price": 1500 },
-    { "id": 2, "name": "Mouse", "price": 20 }
+    { "id": 1, "name": "Laptop", "price": "$1,500.00" },
+    { "id": 2, "name": "Mouse", "price": "$20.00" }
   ],
   "count": 2,
   "total": 122
 }
 ```
+
+Each row holds the `setTableFields()` columns plus the primary key, with values formatted as in the grid (money, dates, the text of relations), but long texts are not cut. To get a record's original values, use `getRecordByAjax`.
 
 #### Pagination, Search, and Sorting Parameters
 

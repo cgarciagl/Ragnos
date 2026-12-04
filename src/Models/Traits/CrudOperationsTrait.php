@@ -87,7 +87,8 @@ trait CrudOperationsTrait
                     }
                 }
 
-                if ($this->enableAudit) {
+                // Sin cambios reales no se escribe una fila de auditoría vacía.
+                if ($this->enableAudit && $datosQueCambian !== []) {
                     $this->logAudit('UPDATE', $id, $datosQueCambian);
                 }
 

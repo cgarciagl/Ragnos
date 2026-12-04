@@ -56,7 +56,7 @@ trait JsonResultTrait
             foreach ($datos as $aRow) {
                 $processedRow = [];
                 foreach ($this->tablefields as $f) {
-                    $processedRow[$f] = $this->textForTable($aRow, $f);
+                    $processedRow[$f] = $this->textForTable($aRow, $f, false);
                 }
                 // Asegurar que el ID esté presente
                 $processedRow[$this->primaryKey] = $aRow[$this->primaryKey] ?? null;

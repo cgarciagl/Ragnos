@@ -114,13 +114,15 @@ Headers:
 {
   "status": 200,
   "data": [
-    { "id": 1, "nombre": "Laptop", "precio": 1500 },
-    { "id": 2, "nombre": "Mouse", "precio": 20 }
+    { "id": 1, "nombre": "Laptop", "precio": "$1,500.00" },
+    { "id": 2, "nombre": "Mouse", "precio": "$20.00" }
   ],
   "count": 2,
   "total": 122
 }
 ```
+
+Cada fila trae las columnas de `setTableFields()` más la llave primaria, con los valores formateados como en la grilla (moneda, fechas, el texto de las relaciones), pero sin recortar los textos largos. Para los valores originales de un registro usa `getRecordByAjax`.
 
 #### Parámetros de Paginación, Búsqueda y Ordenamiento
 
