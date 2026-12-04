@@ -19,17 +19,17 @@ Ragnos está basado en **CodeIgniter 4**, por lo que comparte sus requisitos mí
   - gd (solo si usas la clase `Image` de CodeIgniter para manipular imágenes)
 - **Base de Datos**: MariaDB 10.2.1 o superior, o MySQL 8.0 o superior. Los datasets comunes funcionan con versiones anteriores, pero `RQueryController` usa expresiones de tabla comunes (`WITH`), que esas versiones mínimas fueron las primeras en soportar.
 
-!!! warning "PostgreSQL: soporte experimental"
+!!! note "¿Usas PostgreSQL?"
 
-    El núcleo de Ragnos funciona con **PostgreSQL 15 o superior** (se prueba con 15 y 18) y toda su suite de pruebas corre también contra ese motor. Es **experimental**: úsalo para probar y reporta lo que encuentres.
+    El núcleo de Ragnos funciona con **PostgreSQL 15 o superior** (se prueba con 15 y 18) y toda su suite de pruebas corre también contra ese motor.
 
     - Instala la extensión PHP `pgsql` y usa `database.default.DBDriver = Postgre` en el `.env`.
     - Pon `database.default.charset = utf8` (el `utf8mb4` de MySQL no existe en PostgreSQL).
     - Los scripts para PostgreSQL están en `sampledatabase/postgresql/`.
     - PostgreSQL pasa a minúsculas los nombres sin comillas. En tu propio SQL escribe los nombres camelCase entre acentos graves (`` `customerName` ``) y Ragnos los adapta al motor.
+    - En columnas numéricas, de fecha o booleanas, un campo vacío se guarda como `NULL` (PostgreSQL no acepta `''` en ellas).
 
     Todo el detalle en [Ragnos con PostgreSQL](../avanzado/postgresql.md).
-    - En columnas numéricas, de fecha o booleanas, un campo vacío se guarda como `NULL` (PostgreSQL no acepta `''` en ellas).
 
 ## Pasos de Instalación
 

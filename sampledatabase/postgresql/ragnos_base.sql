@@ -1,10 +1,9 @@
 -- =============================================================================
 --  Ragnos Framework · Base de datos del sistema (PostgreSQL)
 -- -----------------------------------------------------------------------------
---  Equivalente de sampledatabase/ragnos_base.sql para PostgreSQL 15+
---  (soporte experimental). Tablas mínimas: usuarios, grupos, bitácora de
---  auditoría y sesiones. PostgreSQL 15+ equivalent of ragnos_base.sql
---  (experimental support).
+--  Equivalente de sampledatabase/ragnos_base.sql para PostgreSQL 15+.
+--  Tablas mínimas: usuarios, grupos, bitácora de auditoría y sesiones.
+--  PostgreSQL 15+ equivalent of ragnos_base.sql.
 --
 --  Uso / Usage:
 --      createdb ragnos

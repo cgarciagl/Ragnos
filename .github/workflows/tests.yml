@@ -55,12 +55,10 @@ jobs:
           fail_ci_if_error: false
 
   phpunit-postgres:
-    # Soporte experimental de PostgreSQL (docs/plans/postgresql.md, tarea 1.10).
-    # No bloquea el merge mientras dure la fase 1 (decisión D3).
-    # Al quitar la etiqueta "experimental" (tarea 4.3) se quita continue-on-error.
-    name: PHPUnit PostgreSQL ${{ matrix.postgres }} (experimental)
+    # Soporte de PostgreSQL (docs/plans/postgresql.md). Bloquea el merge
+    # desde que se quitó la etiqueta "experimental" (tarea 4.3, decisión D3).
+    name: PHPUnit PostgreSQL ${{ matrix.postgres }}
     runs-on: ubuntu-latest
-    continue-on-error: true
     strategy:
       fail-fast: false
       matrix:

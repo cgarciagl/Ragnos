@@ -1,8 +1,8 @@
 -- =============================================================================
 --  Ragnos Framework · Demo "Classicmodels" (PostgreSQL)
 -- -----------------------------------------------------------------------------
---  Equivalente de sampledatabase/demo_classicmodels.sql para PostgreSQL 15+
---  (soporte experimental). Los nombres conservan el camelCase del original,
+--  Equivalente de sampledatabase/demo_classicmodels.sql para PostgreSQL 15+.
+--  Los nombres conservan el camelCase del original,
 --  entre comillas dobles, para que los controladores de la demo funcionen
 --  sin cambios. Names keep the original camelCase, double-quoted, so the
 --  demo controllers work unchanged.

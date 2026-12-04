@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Estado** | Fases 1 a 4 terminadas; solo queda 4.3 (quitar "experimental" tras un tiempo de uso) |
+| **Estado** | Terminado: fases 1 a 4 completas; PostgreSQL 15+ soportado sin etiqueta "experimental" |
 | **Alcance aprobado** | Fase 1 (núcleo "experimental" con pruebas en PostgreSQL) |
 | **Fases 2 a 4** | Aprobadas por Carlos el 2026-12-04 |
 | **Esfuerzo total estimado** | ~2 semanas (fase 1: ~1 semana) |
@@ -207,9 +207,10 @@ en PostgreSQL sin errores en el log.
 - [x] 4.2 Sección en el libro (`libroragnos`) ES y EN: configuración, regla de
       nombres, diferencias de SQL.
       *Hecho: cap2 «¿Y si prefieres PostgreSQL?» y cap9 `portableSql()`, ES y EN (libro ff33ed4).*
-- [ ] 4.3 Quitar la etiqueta "experimental" cuando F1-F3 lleven un tiempo
+- [x] 4.3 Quitar la etiqueta "experimental" cuando F1-F3 lleven un tiempo
       estables (al hacerlo, quitar `continue-on-error` del job `phpunit-postgres`, decisión D3).
-      *Pendiente a propósito: depende de tiempo de uso real.*
+      *Hecho por pedido de Carlos (2026-12-04): sin "experimental" en README, docs ES/EN, libro ES/EN,
+      `.env.example`, scripts y CI. El job `phpunit-postgres` ya falla el run si falla.*
 
 Criterios de terminado: documentación y libro coherentes en ambos idiomas.
 
@@ -221,7 +222,7 @@ Criterios de terminado: documentación y libro coherentes en ambos idiomas.
 |---|---|---|---|
 | D1 | ¿Versión mínima de PostgreSQL? | La más antigua con soporte oficial vigente | **PostgreSQL 15** (Carlos, 2026-12-04; primero 14, subido a 15 porque 14 perdió soporte oficial en nov. 2026). CI prueba 15 y 18 |
 | D2 | ¿Exigir minúsculas o soportar camelCase con comillas en el SQL propio? | Documentar ambas; recomendar minúsculas | **Soportar camelCase**: el núcleo cita sus nombres; en SQL propio, comillas dobles (`"customerName"`) o minúsculas (Carlos, 2026-12-04) |
-| D3 | ¿El job de PostgreSQL bloquea el merge desde el inicio? | No bloquear hasta terminar F1 | **No bloquea mientras sea experimental**; pasa a bloquear al quitar la etiqueta (tarea 4.3) (Carlos, 2026-12-04) |
+| D3 | ¿El job de PostgreSQL bloquea el merge desde el inicio? | No bloquear hasta terminar F1 | **No bloquea mientras sea experimental**; pasa a bloquear al quitar la etiqueta (tarea 4.3) (Carlos, 2026-12-04). **Aplicado** el 2026-12-04: sin `continue-on-error` |
 | D5 | ¿Cómo escribir SQL propio que corra en ambos motores? | — | **Acentos graves** (`` `customerName` ``): Ragnos los cambia por comillas dobles en PostgreSQL (`PortableSql`, `portableSql()`); se aplica solo a la opción `'query'`, `setQuery()` y los helpers `executeQuery`/`queryToAssocArray`/`getCachedData`. En MySQL no cambia nada. Complementa D2. **Aprobada por Carlos (2026-12-04)**; para proyectos nuevos se recomienda snake_case en minúsculas |
 | D6 | ¿La demo de PostgreSQL usa nombres en minúsculas? | Dejar camelCase entre comillas | **Se queda en camelCase** (Carlos, 2026-12-04): Classicmodels es un esquema camelCase existente, muestra la vía de acentos graves (D5) y mantiene demo, libro y docs alineados. Minúsculas/snake_case es la recomendación para proyectos nuevos |
 | D4 | El filtro "contiene" del reporte ahora trata `%` y `_` como texto también en MySQL | — | **Se mantiene** en todos los motores (Carlos, 2026-12-04) |
@@ -282,3 +283,4 @@ Formato: `AAAA-MM-DD · fase/tarea · qué se hizo · commit`
 | 2026-12-04 | 4.2 | Libro ES/EN: cap2 sección PostgreSQL, cap9 `portableSql()` | libro ff33ed4 |
 | 2026-12-04 | D5 | D5 aprobada. Guía ES/EN y libro: snake_case para proyectos nuevos; acentos graves para esquemas camelCase existentes | 387d569, libro 343408f |
 | 2026-12-04 | D6 | Demo de PostgreSQL se queda en camelCase entre comillas; sin cambios de código | 0e5fdb0 |
+| 2026-12-04 | 4.3 | Etiqueta "experimental" retirada (README, docs ES/EN, libro ES/EN libro 76d09fb, `.env.example`, scripts); `phpunit-postgres` sin `continue-on-error` | (este commit) |

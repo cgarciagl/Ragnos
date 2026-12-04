@@ -1,10 +1,8 @@
 # Ragnos with PostgreSQL
 
-!!! warning "Experimental support"
+Ragnos works with **PostgreSQL 15 or later**. The whole test suite runs on every change against PostgreSQL 15 and 18, and the full demo works on that engine.
 
-    Ragnos works with **PostgreSQL 15 or later**. The whole test suite runs on every change against PostgreSQL 15 and 18, and the full demo works on that engine. Even so, the support is **experimental**: use it, test it and report what you find.
-
-MySQL/MariaDB is still the main engine. PostgreSQL uses the same Ragnos code; what changes is how you write **your own SQL**.
+MySQL/MariaDB is still the main engine of the book and the documentation. PostgreSQL uses the same Ragnos code; what changes is how you write **your own SQL**.
 
 ```
               Your application (app/)

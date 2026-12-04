@@ -19,7 +19,7 @@ Requisitos: PHP 8.2+ con `intl`, `mbstring` y `sqlite3`. Para la cobertura (`--c
 
 Requirements: PHP 8.2+ with `intl`, `mbstring` and `sqlite3`. Coverage (`--coverage-html`) needs Xdebug or PCOV.
 
-## PostgreSQL (experimental)
+## PostgreSQL
 
 La misma suite puede correr contra un servidor PostgreSQL real. Cada prueba borra y vuelve a crear el esquema `public` de esa base, así que usa una base **solo para pruebas**.
 

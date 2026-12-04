@@ -173,7 +173,7 @@ class Tasks extends RDatasetController
 - **PHP 8.2** or higher (required by CodeIgniter 4.7), with the `intl`, `mbstring`, and `mysqli` extensions
 - **Composer** 2.x
 - **MariaDB 10.2.1+** or **MySQL 8.0+** (`RQueryController` relies on common table expressions, `WITH`)
-- **PostgreSQL 15+** (experimental, tested with 15 and 18): needs the `pgsql` extension and `DBDriver = Postgre`. See the [installation guide](https://ragnos.build/docs/) for the caveats
+- **PostgreSQL 15+** (tested with 15 and 18): needs the `pgsql` extension and `DBDriver = Postgre`. See the [installation guide](https://ragnos.build/docs/) for the details
 
 ## 🛠️ Available Commands
 
