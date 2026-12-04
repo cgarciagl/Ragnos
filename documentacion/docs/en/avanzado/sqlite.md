@@ -83,12 +83,14 @@ If it is missing:
 
 ## 3. The shortest path: the standalone package
 
-The [`ragnos.zip`](https://github.com/cgarciagl/Ragnos/releases/latest) package already includes `writable/ragnos.db` with the Ragnos tables, the `admin`/`admin` user and the Classicmodels demo. No Composer, Git or database server needed:
+The [`ragnos.zip`](https://github.com/cgarciagl/Ragnos/releases/download/latest/ragnos.zip) package already includes `writable/ragnos.db` with the Ragnos tables, the `admin`/`admin` user and the Classicmodels demo. No Composer, Git or database server needed:
 
-1. Unzip it.
-2. Copy `.env.example` to `.env`.
-3. In `.env`, set your `app.baseURL`, comment out the MySQL `database.default.*` lines and uncomment the SQLite block (section 5).
-4. Open the application and log in with `admin` / `admin`.
+1. Unzip it inside your project folder (for example `C:\laragon\www\my-project`); `app/`, `public/` and `writable/` must end up directly in it.
+2. Copy `.env.example` to `.env` (`cp .env.example .env`; on Windows, `copy .env.example .env`).
+3. In `.env`:
+    - Set `app.baseURL` to the exact address you'll use in the browser: `http://localhost/my-project/public/` with Laragon, XAMPP or Apache, or `http://localhost:8080/` if you'll use `php spark serve`.
+    - Put `#` at the start of the 7 MySQL `database.default.*` lines (option 1) and remove the `#` from the 5 SQLite lines (option 3), as in section 5.
+4. Open the application (section 6) and log in with `admin` / `admin`.
 
 Want a clean start without the demo? Run `php spark ragnos:sqlite --force` (section 4).
 
@@ -99,8 +101,11 @@ The `ragnos:sqlite` command builds the file from the scripts in `sampledatabase/
 ```bash
 php spark ragnos:sqlite              # Ragnos tables and the admin user
 php spark ragnos:sqlite --demo       # plus the Classicmodels demo
-php spark migrate                    # pending Ragnos migrations
 ```
+
+Does the command say *not found*? You installed version 1.1.0 with Composer, which doesn't include SQLite yet: until 1.2.0 is published, create the project with `composer create-project --no-dev cgarciagl/ragnos my-project dev-main` or use the ZIP.
+
+On a new install you need nothing else. `php spark migrate` is only needed when you upgrade Ragnos over a database you already had.
 
 | Option | What it does |
 | :-- | :-- |
@@ -159,7 +164,9 @@ database.default.busyTimeout = 5000
 php spark serve
 ```
 
-Open `http://localhost:8080`, log in with `admin` / `admin` and **change the password**. If you loaded the demo, the dashboard shows the sales charts and the store catalogs.
+Leave that terminal open, go to `http://localhost:8080`, log in with `admin` / `admin` and **change the password**. If you loaded the demo, the dashboard shows the sales charts and the store catalogs.
+
+`php spark serve` requires `app.baseURL = 'http://localhost:8080/'` in `.env`; if you leave it as it comes in `.env.example`, Ragnos redirects you to an address that doesn't exist. With Laragon, XAMPP or Apache you don't need `php spark serve`: open the address you set in `app.baseURL`.
 
 ## 7. Where the file lives and its permissions
 

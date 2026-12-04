@@ -132,7 +132,7 @@ psql -h localhost -U ragnos -d ragnos -c "SELECT version();"
 
 ## 4. Configurar el `.env`
 
-El `.env.example` trae este bloque comentado. Cópialo a tu `.env` y **comenta o borra el bloque de MySQL**, porque solo puede haber una conexión `default`:
+El `.env.example` trae este bloque comentado (opción 2). En tu `.env`, pon `#` al inicio de las 7 líneas de MySQL (opción 1), quita el `#` de las líneas de PostgreSQL y escribe la contraseña del paso 3, porque solo puede haber una conexión `default`:
 
 ```ini
 database.default.hostname = localhost
@@ -159,6 +159,8 @@ database.default.DBCollat =
     Si dejas activas las líneas de MySQL y de PostgreSQL, gana la última que aparece en el archivo. Si algo "no se conecta", revisa primero que solo haya un `DBDriver` sin comentar.
 
 ## 5. Cargar las tablas de Ragnos y la demo
+
+¿No tienes la carpeta `sampledatabase/postgresql/`? Instalaste con Composer la versión 1.1.0, que aún no trae PostgreSQL: mientras se publica la 1.2.0, crea el proyecto con `composer create-project --no-dev cgarciagl/ragnos mi-proyecto dev-main` o usa el [ZIP standalone](https://github.com/cgarciagl/Ragnos/releases/download/latest/ragnos.zip).
 
 Los scripts para PostgreSQL están en `sampledatabase/postgresql/`. Son los equivalentes de los de MySQL que están un nivel arriba:
 
@@ -199,7 +201,7 @@ Debes ver al menos `gen_usuarios`, `gen_gruposdeusuarios`, `gen_audit_logs` y `c
 php spark serve
 ```
 
-Abre `http://localhost:8080`, entra con `admin` / `admin` y **cambia esa contraseña**. Si cargaste la demo, recorre el tablero, los catálogos de la tienda y los reportes: deben verse igual que en MySQL.
+Deja esa terminal abierta y abre `http://localhost:8080` (para esto, `app.baseURL` debe ser `'http://localhost:8080/'`; con Laragon, XAMPP o Apache abre en cambio la dirección que pusiste en `app.baseURL`). Entra con `admin` / `admin` y **cambia esa contraseña**. Si cargaste la demo, recorre el tablero, los catálogos de la tienda y los reportes: deben verse igual que en MySQL.
 
 Los generadores también funcionan contra PostgreSQL: `php spark ragnos:make` lee la tabla (incluida la llave primaria) y `php spark ragnos:make:query` lee las columnas de una consulta. Ver [Primeros pasos](../fundamentos/primeros_pasos.md).
 

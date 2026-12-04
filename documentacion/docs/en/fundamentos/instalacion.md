@@ -1,138 +1,248 @@
 # Installation of Ragnos
 
-This guide describes how to install Ragnos Framework to build applications. You can choose between two official methods: **Composer create-project** (recommended for terminal-based development) or the **direct download of the ready-to-run standalone ZIP package** (no Composer or terminal required).
+This guide takes you from zero to the Ragnos demo running in your browser. It is written so you can follow it step by step even if this is your first time with PHP or CodeIgniter.
 
-## Server Requirements
+Before you start you need to make **two choices**: how you get the code and which database you use. Every combination works; this section helps you choose.
+
+## Choose your path
+
+```
+            Do you already have MariaDB/MySQL or PostgreSQL
+            installed, or will you use it in production?
+                              │
+            ┌── no / not sure ┴────── yes ─────┐
+            ▼                                  ▼
+    SQLite (no server)            MariaDB/MySQL or PostgreSQL
+            │                                  │
+   Do you use Composer?             Do you use Composer?
+            │                                  │
+      ┌─ no ┴── yes ┐                    ┌─ no ┴── yes ┐
+      ▼             ▼                    ▼             ▼
+ ZIP + SQLite   Composer +          ZIP + engine   Composer +
+ (database      SQLite              (create the    engine
+  included)     (1 command           database      (create the
+                 creates it)         and import)    database
+                                                    and import)
+```
+
+| | **SQLite** | **MySQL / MariaDB** | **PostgreSQL 15+** |
+| :-- | :-- | :-- | :-- |
+| Do you need to install a database server? | No: it's a file in `writable/` | Yes (Laragon and XAMPP already include it) | Yes |
+| PHP extension you need | `sqlite3` | `mysqli` | `pgsql` |
+| **Standalone ZIP** | The database with the demo **is already included** | Create the database and import 2 scripts | Create a user and database and import 2 scripts |
+| **Composer** | `php spark ragnos:sqlite --demo` | Create the database and import 2 scripts | Create a user and database and import 2 scripts |
+| Best for | Learning, demos, small systems | Most projects; the book's examples | Organizations that already use PostgreSQL |
+
+!!! tip "First time? ZIP + SQLite"
+
+    It's the shortest path: unzip, copy one configuration file, change four lines and sign in. No database to install, no scripts to run. Later you can move to MySQL/MariaDB or PostgreSQL without changing your code.
+
+The guide has five steps. In steps 3 and 4 you only read the part for **your** engine:
+
+```
+ 1. Check requirements      → PHP 8.2+ and your engine's extension
+ 2. Get the code            → Option A (Composer) or Option B (ZIP)
+ 3. Configure .env          → URL + your engine's block
+ 4. Prepare the database    → 4A MySQL · 4B PostgreSQL · 4C SQLite
+ 5. Open and sign in        → admin / admin
+```
+
+## 1. Requirements
 
 Ragnos is based on **CodeIgniter 4**, so it shares its minimum requirements:
 
-- **PHP**: Version 8.2 or higher (required by CodeIgniter 4.7).
-- **Composer 2.x** (only if installing via Composer or planning to manage packages manually).
-- **Required PHP Extensions**:
-  - intl
-  - mbstring
-  - json (always included in PHP 8)
-  - mysqli (the `MySQLi` driver CodeIgniter uses to connect to MySQL and MariaDB)
-- **Optional PHP Extensions**:
-  - curl (only if you call external services through CodeIgniter's `CURLRequest` class)
-  - fileinfo (recommended if you use file upload fields: it improves MIME type detection)
-  - gd (only if you use CodeIgniter's `Image` class to manipulate images)
-- **Database**: MariaDB 10.2.1 or later, or MySQL 8.0 or later. Regular datasets work with earlier versions, but `RQueryController` uses common table expressions (`WITH`), which those minimum versions were the first to support.
+- **PHP 8.2 or higher** (required by CodeIgniter 4.7).
+- **Always-needed PHP extensions:** `intl` and `mbstring` (`json` is always included in PHP 8).
+- **Your engine's extension** (just one): `mysqli` for MySQL/MariaDB, `pgsql` for PostgreSQL or `sqlite3` for SQLite.
+- **Composer 2.x**, only if you choose Option A.
+- **Your database engine:** MariaDB 10.2.1+ or MySQL 8.0+ (`RQueryController` uses `WITH`, which arrived in those versions), PostgreSQL 15+, or SQLite 3.35+ (bundled with PHP).
+- **Optional extensions:** `curl` (if you call external services with `CURLRequest`), `fileinfo` (recommended if you use file fields) and `gd` (if you use the `Image` class).
 
-!!! note "Using PostgreSQL?"
+Check what you have with:
 
-    The Ragnos core works with **PostgreSQL 15 or later** (tested with 15 and 18), and its whole test suite also runs against that engine.
+```bash
+php -v
+php -m
+```
 
-    - Install the `pgsql` PHP extension and set `database.default.DBDriver = Postgre` in `.env`.
-    - Set `database.default.charset = utf8` (MySQL's `utf8mb4` does not exist in PostgreSQL).
-    - The PostgreSQL scripts live in `sampledatabase/postgresql/`.
-    - PostgreSQL lowercases unquoted names. In your own SQL, wrap camelCase names in backticks (`` `customerName` ``) and Ragnos adapts them to the engine.
-    - In numeric, date or boolean columns, an empty field is saved as `NULL` (PostgreSQL does not accept `''` in them).
+`php -m` lists the active extensions: look for `intl`, `mbstring` and your engine's. On Windows, if one is missing, open `php.ini`, remove the `;` at the start of its line (for example `;extension=intl`) and restart Apache or Laragon. On Ubuntu/Debian install them with `sudo apt install php-intl php-mbstring php-mysql` (or `php-pgsql`, `php-sqlite3`).
 
-    Full details in [Ragnos with PostgreSQL](../avanzado/postgresql.md).
+!!! tip "Using Laragon on Windows?"
 
-!!! tip "No database server? Use SQLite"
+    Laragon ships PHP and MySQL/MariaDB, and the `intl`, `mbstring`, `mysqli` and `sqlite3` extensions are usually already active (check with `php -m`). Open its terminal with the *Terminal* button: `php`, `composer` and `mysql` already work there.
 
-    For learning, demos or small systems, Ragnos also runs on **SQLite**: the whole database is one file in `writable/`, with no MySQL or PostgreSQL to install.
+## 2. Get the Code
 
-    - You need the `sqlite3` PHP extension.
-    - Create the database with `php spark ragnos:sqlite` (add `--demo` for the demo). The standalone package already ships `writable/ragnos.db`.
-    - In `.env`: `database.default.DBDriver = SQLite3` and `database.default.database = ragnos.db` (the block is commented out in `.env.example`).
-    - Only one person writes at a time: it's not meant for many users saving at once.
+### Option A: Composer
 
-    Full details in [Ragnos with SQLite](../avanzado/sqlite.md).
+If you already use Composer, open a terminal in your web server folder (Laragon `C:\laragon\www`, XAMPP `C:\xampp\htdocs`, Linux `/var/www/html`) and run:
 
-## Installation Steps
+```bash
+composer create-project --no-dev cgarciagl/ragnos my-project
+cd my-project
+```
 
-### 1. Get the Code
+Composer downloads the latest stable Ragnos release, installs in `vendor/` only what it needs to run (about 4 MB), **creates `.env`** from `.env.example` and generates an encryption key (`encryption.key`). If you plan to write PHPUnit tests, leave out `--no-dev`.
 
-Choose the option that best fits your needs and work environment:
+!!! warning "Temporary: PostgreSQL or SQLite with Composer"
 
-#### Option A: Via Composer (Recommended for new projects — ultra-lightweight)
-
-The standard and fastest way to start a new application with minimal disk footprint:
-
-1. Run the `create-project` command with `--no-dev` in your terminal within your web server directory (for example, in Laragon `c:\laragon\www` or on Linux `/var/www/html`):
+    Until version 1.2.0 is published, the stable release Composer installs (1.1.0) doesn't include PostgreSQL or SQLite support yet (neither `php spark ragnos:sqlite` nor `sampledatabase/postgresql/`). If you'll use one of those two engines, add `dev-main` at the end of the command:
 
     ```bash
-    composer create-project --no-dev cgarciagl/ragnos my-project
-    cd my-project
+    composer create-project --no-dev cgarciagl/ragnos my-project dev-main
     ```
 
-    This command downloads the latest stable release of Ragnos (automatically excluding internal documentation and website files), installs only essential production runtime dependencies in `vendor/` (occupying just ~3.9 MB), automatically generates the `.env` file from `.env.example`, and creates a unique cryptographic encryption key (`encryption.key`).
+    With MySQL/MariaDB, or with the standalone ZIP, you don't need to do anything.
 
-    *(If you plan to write and run unit tests with PHPUnit in your project, you can omit the `--no-dev` flag).*
+### Option B: Standalone ZIP Package
 
-#### Option B: Standalone ZIP Package (Quick installation without Composer)
+No Composer, no Git and no terminal. Ideal to get started in minutes and for shared hosting (cPanel, Plesk):
 
-Ideal for shared hosting (cPanel, Plesk), quick testing environments, or if you prefer not to use the terminal or Composer:
+1. Download [ragnos.zip](https://github.com/cgarciagl/Ragnos/releases/download/latest/ragnos.zip).
+2. Create a folder for your project inside your web server folder, for example `C:\laragon\www\my-project` or `/var/www/html/my-project`.
+3. Unzip the file **inside** that folder. When done you should see `app/`, `public/`, `vendor/`, `writable/` and the `.env.example` file directly in `my-project/`, not in a subfolder.
 
-1. Download the pre-packaged [ragnos.zip](https://github.com/cgarciagl/Ragnos/releases/download/latest/ragnos.zip) from the latest release on GitHub Releases.
-2. Extract its contents directly into your web server directory (e.g., `c:\laragon\www\my-project` or `/var/www/html/my-project`).
+!!! success "All-inclusive"
 
-!!! success "All-in-one"
-    This ZIP archive already bundles the Ragnos core, CodeIgniter 4, and all required dependencies inside the `vendor/` folder, without documentation or website files. You do not need to run `composer install`.
+    The ZIP already includes the Ragnos core, CodeIgniter 4 and every dependency in `vendor/`, the SQL scripts for all three engines in `sampledatabase/` and a **ready SQLite database with the demo** in `writable/ragnos.db`. You don't need to run `composer install`.
+
+!!! warning "Don't use GitHub's «Code → Download ZIP» button"
+
+    That button downloads only the source code, without the `vendor/` folder, and the application fails with «class not found» errors. Always download `ragnos.zip` from the link above.
 
 !!! note "Where is the Ragnos core?"
 
-    The framework code lives in the `src/` folder under the `Ragnos\` namespace (for example, `Ragnos\Controllers\RDatasetController`). Your application stays in `app/`.
+    The framework code lives in `src/` under the `Ragnos\` namespace (for example, `Ragnos\Controllers\RDatasetController`). Your application lives in `app/`.
 
-### 2. Environment Configuration
+## 3. Configure `.env`
 
-1. If you installed via the **standalone ZIP package**, copy the `.env.example` template in the project root to `.env`:
+The `.env` file tells Ragnos the address your application lives at and which database it talks to.
 
-    ```bash
-    cp .env.example .env
-    ```
+**Create `.env`.** With Composer it already exists: skip to the next instruction. With the ZIP, copy the template from the project folder:
 
-    *(If you used `composer create-project`, this step has already been executed automatically along with the encryption key generation).*
+```bash
+cp .env.example .env          # Linux / macOS / Laragon
+copy .env.example .env        # Windows (cmd)
+```
 
-2. Open the `.env` file and adjust the following variables:
+(You can also copy and rename the file in your file manager; it must be named exactly `.env`, with no `.txt` at the end.)
+
+Open it with any text editor and adjust two things.
 
 !!! warning "Don't commit your `.env`"
 
-    The `.env` file contains credentials and is excluded in `.gitignore`. Only version `.env.example`, without real passwords.
+    It holds credentials and is already excluded in `.gitignore`. Commit only `.env.example`, without real passwords.
 
-**Environment:**
+### 3.1 The base URL
 
-```ini
-CI_ENVIRONMENT = development
-```
+`app.baseURL` must be **exactly the address you type in the browser**, ending in `/`. It depends on how you open the application:
 
-**Base URL:**
-Set the access URL for your application, always ending with a trailing `/`:
+| How you open the application | `app.baseURL` |
+| :-- | :-- |
+| Laragon, XAMPP or Apache, with the `my-project` folder | `'http://localhost/my-project/public/'` |
+| Laragon with its automatic domain | `'http://my-project.test/'` |
+| `php spark serve` (PHP's server, no Apache) | `'http://localhost:8080/'` |
 
 ```ini
 app.baseURL = 'http://localhost/my-project/public/'
 ```
 
-*(Use `'http://my-project.test/'` if you configured a Virtual Host pointing directly to the public folder, or substitute `public` with `content` if you renamed the public directory).*
+!!! danger "The most common first-time mistake"
 
-**Database:**
-Uncomment and configure your database credentials:
+    `.env.example` ships `http://localhost/ragnos/public/`. If your folder has another name, or you use `php spark serve`, and you don't change this line, Ragnos redirects you to an address that doesn't exist (page not found or «this site can't be reached»). Check this line before anything else.
+
+### 3.2 The database
+
+`.env.example` has **three blocks**, one per engine. The MySQL/MariaDB block is active; the PostgreSQL and SQLite blocks are commented out (each line starts with `#`). Leave **only** your engine's block active:
+
+```
+ MySQL/MariaDB  → don't change the blocks; just set user and password
+ PostgreSQL     → put # before the 7 MySQL lines and remove the # from the PostgreSQL ones
+ SQLite         → put # before the 7 MySQL lines and remove the # from the SQLite ones
+```
+
+This is how the section looks for each engine (lines not shown stay with `#`):
+
+**MySQL / MariaDB**
 
 ```ini
 database.default.hostname = localhost
-database.default.database = your_db_name
-database.default.username = your_user
-database.default.password = your_password
+database.default.database = ragnos
+database.default.username = root
+database.default.password =
 database.default.DBDriver = MySQLi
+database.default.DBPrefix =
+database.default.port = 3306
 ```
 
-### 3. Create the Database
+On Laragon and XAMPP, `root` with no password works as is. On Linux, use the user you'll create in step 4A.
 
-Ragnos splits its tables into two scripts inside `sampledatabase/`:
+**PostgreSQL**
+
+```ini
+database.default.hostname = localhost
+database.default.database = ragnos
+database.default.username = ragnos
+database.default.password = change-this-password
+database.default.DBDriver = Postgre
+database.default.DBPrefix =
+database.default.port = 5432
+database.default.charset = utf8
+database.default.DBCollat =
+```
+
+`charset = utf8` is required: with MySQL's `utf8mb4` the connection fails.
+
+**SQLite**
+
+```ini
+database.default.DBDriver = SQLite3
+database.default.database = ragnos.db
+database.default.DBPrefix =
+database.default.foreignKeys = true
+database.default.busyTimeout = 5000
+```
+
+`ragnos.db` with no folder means `writable/ragnos.db`. There is no user or password.
+
+!!! warning "Only one active `DBDriver`"
+
+    If lines from two engines stay active, the last one in the file wins and the connection fails in confusing ways. If something «won't connect», first check that there's a single `database.default.DBDriver` without `#`.
+
+**Encryption key (optional for the demo).** With Composer it's already generated. With the ZIP, you can create it with `php spark key:generate`; the demo works without it, but you should have one before building your own application.
+
+## 4. Prepare the Database
+
+Ragnos splits its tables into two scripts per engine:
 
 | Script | Contents | Required? |
 | :----- | :------- | :-------: |
 | `ragnos_base.sql` | System tables: users, groups, audit log and sessions. Includes the `admin` user. | ✅ |
 | `demo_classicmodels.sql` | Scale-model store demo (**Classicmodels**): catalogs, reports and sales dashboard. | Optional |
 
-1. Create an empty database with the same name you set in `database.default.database` (`ragnos` by default):
+```
+ sampledatabase/
+ ├── ragnos_base.sql            ← MySQL / MariaDB
+ ├── demo_classicmodels.sql     ← MySQL / MariaDB
+ ├── postgresql/                ← the same two scripts for PostgreSQL
+ └── sqlite/                    ← the same two scripts for SQLite
+```
 
-    ```sql
-    CREATE DATABASE ragnos CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+Follow only your engine's section. Run every command **from the project folder** (`my-project/`).
+
+!!! warning "Installation scripts"
+
+    The scripts drop and recreate their tables. Use them to install, never on a database with data you want to keep.
+
+### 4A. MySQL / MariaDB
+
+1. Create an empty database named as in your `.env` (`ragnos`):
+
+    ```bash
+    mysql -u root -p -e "CREATE DATABASE ragnos CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
     ```
+
+    `-p` makes it ask for the `root` password. On Laragon and XAMPP `root` has no password: drop `-p` or just press Enter.
 
 2. Import the system tables:
 
@@ -140,58 +250,119 @@ Ragnos splits its tables into two scripts inside `sampledatabase/`:
     mysql -u root -p ragnos < sampledatabase/ragnos_base.sql
     ```
 
-3. (Optional) Import the demo to explore Ragnos with real data. See [Demo Database](demo_database.md) for its structure.
+3. Import the demo (optional, but recommended to explore):
 
     ```bash
     mysql -u root -p ragnos < sampledatabase/demo_classicmodels.sql
     ```
 
+!!! note "On Linux (Ubuntu, Debian): create a user for Ragnos"
+
+    On these distributions the MariaDB/MySQL `root` user can only sign in from the system's `root` account (`sudo`), so PHP gets *Access denied for user 'root'@'localhost'* even with an empty password. Create your own user:
+
+    ```bash
+    sudo mysql -e "CREATE DATABASE ragnos CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+    sudo mysql -e "CREATE USER 'ragnos'@'localhost' IDENTIFIED BY 'change-this-password'"
+    sudo mysql -e "GRANT ALL PRIVILEGES ON ragnos.* TO 'ragnos'@'localhost'"
+    mysql -u ragnos -p ragnos < sampledatabase/ragnos_base.sql
+    mysql -u ragnos -p ragnos < sampledatabase/demo_classicmodels.sql
+    ```
+
+    And in `.env` set `username = ragnos` and `password = change-this-password`.
+
 !!! success "Recommended: PyroStudio, by the author of Ragnos"
 
-    [**PyroStudio**](https://github.com/cgarciagl/PyroStudio) is the desktop client for **MariaDB, MySQL, SQLite and PostgreSQL** (PostgreSQL since version 2.0) created by the author of Ragnos, designed to work hand in hand with the framework. It's free (MIT), native and ultralight (Tauri + Rust, no Electron or Java) and runs on Windows, macOS and Linux.
+    [**PyroStudio**](https://github.com/cgarciagl/PyroStudio) is the desktop client for **MariaDB, MySQL, SQLite and PostgreSQL** (PostgreSQL since version 2.0) built by the author of Ragnos, designed to work hand in hand with the framework. It's free (MIT), native and ultra-light (Tauri + Rust, no Electron or Java) and runs on Windows, macOS and Linux.
 
-    To load the scripts: right-click the `ragnos` database → *Backup / restore* → *Restore database* tab → *Restore into Existing DB*, and choose `ragnos_base.sql` first, then `demo_classicmodels.sql`.
+    If you'd rather not use the terminal: create the `ragnos` database, right-click it → *Backup / restore* → *Restore database* tab → *Restore into Existing DB*, and pick `ragnos_base.sql` first and then `demo_classicmodels.sql`.
 
-    It also includes a **PHP HTTP tunnel** to manage the database of a shared hosting that doesn't expose the MySQL port (exactly where Ragnos is often deployed), **Safe Mode** that asks for confirmation before destructive statements, and encrypted credentials.
+    It also includes a **PHP HTTP tunnel** to manage the database of a shared host that doesn't expose the MySQL port (exactly where Ragnos is often deployed), **Safe Mode** that asks for confirmation before destructive statements, and encrypted credentials.
 
-    Download it from [Releases](https://github.com/cgarciagl/PyroStudio/releases). The full guide, with the tunnel step by step, is in [PyroStudio: Ragnos' companion](../herramientas/pyrostudio.md).
+    Download it from [Releases](https://github.com/cgarciagl/PyroStudio/releases). The full guide, with the tunnel step by step, is in [PyroStudio: the Ragnos companion](../herramientas/pyrostudio.md).
 
 !!! tip "Using HeidiSQL or phpMyAdmin?"
 
     Select the database and use *File → Load SQL file* (HeidiSQL) or the *Import* tab (phpMyAdmin). The scripts don't hard-code the database name, so they import into whichever one is selected.
 
-!!! tip "Using Laragon on Windows?"
+### 4B. PostgreSQL
 
-    Open the terminal from Laragon's *Terminal* button: it already has `mysql` on the PATH (the `root` user has no password; you can omit `-p`).
+You need PostgreSQL 15 or later installed and the `pgsql` PHP extension enabled. If you don't have them yet, the [PostgreSQL guide](../avanzado/postgresql.md#2-install-postgresql-and-the-php-extension) explains how to install them on Windows, Linux and macOS.
 
-!!! warning "Installation scripts"
+1. Open the PostgreSQL console as superuser: on Linux `sudo -u postgres psql`, on macOS `psql postgres`, on Windows *SQL Shell (psql)* from the Start menu. Create the Ragnos user and database (use the same password you put in `.env`):
 
-    Both scripts drop and recreate their tables. Use them to install, never on a database with data you want to keep.
+    ```sql
+    CREATE ROLE ragnos LOGIN PASSWORD 'change-this-password';
+    CREATE DATABASE ragnos OWNER ragnos ENCODING 'UTF8';
+    \q
+    ```
 
-!!! info "With or without the demo"
+2. Back in your regular terminal, in the project folder, import the system tables and the demo (it asks for the `ragnos` user's password):
 
-    Without the demo, Ragnos starts with a system home panel (users, groups and recent activity) and the menu only shows *Home* and *Administration*. Importing `demo_classicmodels.sql` automatically brings up the *Catalogs*, *Reports* and *Processes* menus and the store's sales dashboard. No configuration change or restart is needed: you can load the demo at any time.
+    ```bash
+    psql -h localhost -U ragnos -d ragnos -f sampledatabase/postgresql/ragnos_base.sql
+    psql -h localhost -U ragnos -d ragnos -f sampledatabase/postgresql/demo_classicmodels.sql
+    ```
 
-### 4. Verify Permissions
+    You'll see lines like `CREATE TABLE` or `INSERT 0 1`: that's normal.
 
-Ensure that the `writable/` folder and its subfolders have write permissions by the web server.
+For the camelCase naming rule and what changes in your own SQL, see [Ragnos with PostgreSQL](../avanzado/postgresql.md).
 
-### 5. Run
+### 4C. SQLite
 
-Access your browser at the configured URL (e.g., `http://localhost/my-project/public` or simply `http://my-project.test` if using Laragon).
+- **With the ZIP:** do nothing. `writable/ragnos.db` already has the Ragnos tables, the `admin` user and the demo.
+- **With Composer:** create the database with one command. You don't need the `sqlite3` program, only the PHP extension:
 
-!!! note "Public folder change"
+    ```bash
+    php spark ragnos:sqlite --demo
+    ```
 
-    The public folder is called `public` by default. If your server requires another name (for example, `content` or `public_html`), you can change it; see [Public Folder](configuracion.md#public-folder-public) for the steps.
+    Without `--demo` it creates only the system tables. If the file already exists, it asks before replacing it.
 
-You should see the login screen. Sign in with the default credentials:
+Details, permissions and backups in [Ragnos with SQLite](../avanzado/sqlite.md).
+
+## 5. Open the Application and Sign In
+
+On Linux, make sure the web server can write to `writable/` and its subfolders (with SQLite, also to `writable/ragnos.db`). On Windows and macOS you usually don't need to do anything.
+
+Open the application the same way you set `app.baseURL`:
+
+- **Laragon, XAMPP or Apache:** make sure it's running and open `http://localhost/my-project/public/` (or `http://my-project.test/`).
+- **Without Apache:** in the project folder run `php spark serve`, leave that terminal open and go to `http://localhost:8080/`.
+
+You should see the login screen. Sign in with:
 
 - **Username:** `admin`
 - **Password:** `admin`
 
-### 6. Access and Demo Data
+Change it as soon as you're in. If you loaded the demo, you'll see the sales dashboard and the *Catalogs*, *Reports* and *Processes* menus.
 
-To learn more about default user permissions and explore the included sample data (**Classicmodels**), please refer to the [Demo Database](demo_database.md) section.
+!!! info "With or without the demo"
+
+    Without the demo, Ragnos starts with a system home dashboard (users, groups and recent activity) and the menu only shows *Home* and *Administration*. Loading the demo automatically adds the *Catalogs*, *Reports* and *Processes* menus and the store's sales dashboard. No configuration change or restart is needed: you can load the demo at any time.
+
+!!! note "Renaming the public folder"
+
+    The public folder is called `public` by default. If your server requires another name (for example, `content` or `public_html`), you can change it; see [Public folder](configuracion.md#public-folder-public) for the steps.
+
+To learn about the default user permissions and explore the sample data (**Classicmodels**), see [Demo Database](demo_database.md).
+
+## If Something Fails
+
+| What you see | Likely cause | Fix |
+| :-- | :-- | :-- |
+| The browser jumps to another address and says «not found» or «can't be reached» | `app.baseURL` doesn't match the address you use | Fix it (step 3.1). With `php spark serve` it's `http://localhost:8080/`. |
+| Blank page or error 500 | A PHP extension is missing (usually `intl`) | `php -m`, enable the missing one and restart (step 1). Check `writable/logs/`. |
+| *Class "…" not found* from the first page | `vendor/` is missing: you downloaded GitHub's source code | Download `ragnos.zip` (step 2) or run `composer install`. |
+| *Access denied for user 'root'@'localhost'* | On Linux, MySQL's `root` can't sign in from PHP; or the `.env` password doesn't match | Create your own user (note in step 4A) or fix the password. |
+| *Unknown database 'ragnos'* | You didn't create the database, or it has another name | Step 4A, or adjust `database` in `.env`. |
+| *Table 'ragnos.gen_usuarios' doesn't exist* / *no such table: gen_usuarios* | You didn't import `ragnos_base.sql`, or `.env` points to another database or file | Step 4 for your engine; check `database` in `.env`. |
+| *invalid value for parameter "client_encoding"* | PostgreSQL with `charset = utf8mb4` | Set `charset = utf8` (step 3.2). |
+| *password authentication failed* / *Peer authentication failed* (PostgreSQL) | Different password or missing `-h localhost` | Use the `CREATE ROLE` password and connect with `-h localhost`. |
+| *Class "SQLite3" not found* | The `sqlite3` extension is missing | Enable it in `php.ini` and restart. |
+| *Command "ragnos:sqlite" not found* | You installed version 1.1.0 with Composer, which doesn't include SQLite or PostgreSQL yet | Create the project again adding `dev-main` (see the note in step 2) or use the standalone ZIP. |
+| Signing in with `admin`/`admin` says the credentials are wrong | The database belongs to another install, or you already changed the password | Re-import `ragnos_base.sql` (deletes the users) or use your password. |
+
+If the error isn't in the table, check the newest file in `writable/logs/`: CodeIgniter saves the full details there.
 
 ## Migrating from Earlier Versions (`app/ThirdParty/Ragnos`)
 
