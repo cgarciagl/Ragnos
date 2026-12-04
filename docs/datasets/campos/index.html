@@ -662,6 +662,10 @@ Simplemente agrega la clave <code>tab</code> al array de configuracion del campo
 <td><code>rules</code></td>
 <td>Reglas de validación estándar de CodeIgniter 4 para archivos (<code>uploaded</code>, <code>max_size</code>, <code>ext_in</code>, <code>mime_in</code>, etc).</td>
 </tr>
+<tr>
+<td><code>accept</code></td>
+<td>(Opcional) Atributo HTML <code>accept</code> del selector de archivos, p. ej. <code>'.pdf,.docx'</code>. Solo filtra el diálogo del navegador; la validación real la hacen <code>ext_in</code> o <code>mime_in</code>. En <code>imageupload</code> vale <code>image/*</code> por defecto.</td>
+</tr>
 </tbody>
 </table>
 <div class="admonition warning">

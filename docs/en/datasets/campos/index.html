@@ -659,6 +659,10 @@ Simply add the <code>tab</code> key to the field configuration array with the de
 <td><code>rules</code></td>
 <td>Standard CodeIgniter 4 file validation rules (<code>uploaded</code>, <code>max_size</code>, <code>ext_in</code>, <code>mime_in</code>, etc).</td>
 </tr>
+<tr>
+<td><code>accept</code></td>
+<td>(Optional) HTML <code>accept</code> attribute of the file picker, e.g. <code>'.pdf,.docx'</code>. It only filters the browser dialog; real validation comes from <code>ext_in</code> or <code>mime_in</code>. For <code>imageupload</code> it defaults to <code>image/*</code>.</td>
+</tr>
 </tbody>
 </table>
 <div class="admonition warning">
