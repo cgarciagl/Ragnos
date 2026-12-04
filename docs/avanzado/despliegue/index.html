@@ -161,6 +161,15 @@
 </li>
                                 </ul>
                             </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Herramientas</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../herramientas/pyrostudio/" class="dropdown-item">PyroStudio</a>
+</li>
+                                </ul>
+                            </li>
                             <li class="nav-item">
                                 <a href="https://ragnos.build" class="nav-link">🏠 Sitio web</a>
                             </li>
@@ -270,24 +279,12 @@
 <p class="admonition-title">Contraseñas de versiones anteriores</p>
 <p>Si tu base viene de una versión de Ragnos que guardaba contraseñas con md5, no hace falta restablecerlas: cada usuario sigue entrando con su clave y Ragnos actualiza su hash a <code>password_hash()</code> en ese primer inicio de sesión (requiere haber ejecutado <code>php spark migrate</code>).</p>
 </div>
-<h3 id="administrar-la-base-en-produccion">Administrar la base en producción</h3>
-<p>En un hosting compartido el puerto de la base casi nunca está abierto a internet. Las opciones habituales son el phpMyAdmin del hosting, un túnel SSH si tienes acceso (<code>ssh -L 3306:localhost:3306 usuario@servidor</code>) o un cliente que se conecte por HTTP.</p>
-<div class="admonition tip">
-<p class="admonition-title">Con PyroStudio, por túnel HTTP</p>
-<p><a href="https://github.com/cgarciagl/PyroStudio">PyroStudio</a>, el cliente de escritorio del autor de Ragnos, se conecta mediante un script PHP que subes junto a tu aplicación:</p>
-<ol>
-<li>En PyroStudio, <em>Configuración y Preferencias</em> (<code>Ctrl+,</code>) → <em>Base de Datos &amp; Tablas</em> → <em>Guardar pyro_tunnel.php</em>. Puedes escribir el token dentro del archivo al guardarlo.</li>
-<li>El token debe tener al menos 16 caracteres. Va en el archivo (<code>$tunnelToken</code>) o en la variable de entorno <code>PYRO_TUNNEL_TOKEN</code> del servidor. El túnel no arranca CodeIgniter, así que <strong>no lee tu <code>.env</code></strong>.</li>
-<li>Sube el archivo a <code>public/</code>; el <code>.htaccess</code> de Ragnos lo sirve directamente (<code>https://tu-dominio/pyro_tunnel.php</code>).</li>
-<li>Crea una conexión de tipo <em>Túnel HTTP</em> con esa URL, el token y el usuario de MySQL de tu aplicación, y márcala con el entorno <em>Producción</em> para que su Modo Seguro pida confirmación ante sentencias destructivas.</li>
-</ol>
-<p>Por defecto el túnel solo se conecta a bases en <code>localhost</code> (puertos 3306 y 3307) y bloquea temporalmente las IP que fallan el token. Úsalo con HTTPS y retíralo cuando no lo necesites. Sus variables están en el <a href="https://github.com/cgarciagl/PyroStudio/blob/main/SECURITY.md">SECURITY.md de PyroStudio</a>.</p>
-<ul>
-<li><strong>SQLite:</strong> usa <code>tunnel/pyro_tunnel_sqlite.php</code>, con la misma extensión <code>sqlite3</code> que Ragnos; la ruta absoluta del archivo va en la conexión, el archivo debe existir y <code>PYRO_TUNNEL_SQLITE_DIR</code> lo limita a <code>writable/</code>. Ver <a href="../sqlite/">Ragnos con SQLite</a>.</li>
-<li><strong>PostgreSQL (PyroStudio 2.0 en adelante):</strong> usa <code>tunnel/pyro_tunnel_pgsql.php</code>, que necesita la extensión <code>pdo_pgsql</code> además de la <code>pgsql</code> de Ragnos. Ver <a href="../postgresql/">Ragnos con PostgreSQL</a>.</li>
-</ul>
+<div class="admonition success">
+<p class="admonition-title">Administra la base de producción con PyroStudio</p>
+<p>En un hosting compartido el puerto de MySQL casi nunca está abierto. <a href="https://github.com/cgarciagl/PyroStudio"><strong>PyroStudio</strong></a>, el cliente de escritorio del mismo autor de Ragnos, se conecta mediante un <strong>túnel HTTP</strong>: subes <code>tunnel/pyro_tunnel.php</code> junto a tu aplicación y administras la base por HTTPS, sin abrir puertos. El túnel exige un token secreto de al menos 16 caracteres y, por defecto, solo se conecta a bases en <code>localhost</code>. Como no arranca CodeIgniter, no lee tu <code>.env</code>: el token va dentro del archivo (<code>$tunnelToken</code>) o en la variable de entorno <code>PYRO_TUNNEL_TOKEN</code> del servidor. Marca la conexión con el entorno <em>Producción</em> para que su Modo Seguro pida confirmación ante sentencias destructivas, y usa <em>Respaldar / restaurar</em> para respaldar antes de cada despliegue. El paso a paso está en <a href="../../herramientas/pyrostudio/#4-administrar-la-base-de-produccion-con-el-tunel-http">PyroStudio: el compañero de Ragnos</a>.</p>
+<p>¿Tu aplicación usa PostgreSQL? Desde la versión 2.0, PyroStudio trae un túnel para ese motor: sube <code>tunnel/pyro_tunnel_pgsql.php</code> en lugar de <code>pyro_tunnel.php</code>. Este túnel usa la extensión <strong><code>pdo_pgsql</code></strong> de PHP, así que el servidor necesita tenerla activa además de <code>pgsql</code>, que es la que usa Ragnos. Otra opción, si tienes acceso SSH, es un túnel SSH (<code>ssh -L 5432:localhost:5432 usuario@servidor</code>). Más detalles en <a href="../postgresql/">Ragnos con PostgreSQL</a>.</p>
+<p>¿Tu aplicación usa SQLite? PyroStudio trae también un túnel para ese motor: sube <code>tunnel/pyro_tunnel_sqlite.php</code> y administras el archivo <code>.db</code> del servidor por HTTPS. Usa la misma extensión <code>sqlite3</code> que Ragnos, exige el mismo token de al menos 16 caracteres y la ruta absoluta del archivo la escribes en la conexión de PyroStudio (el archivo debe existir: el túnel nunca crea uno vacío). Define <code>PYRO_TUNNEL_SQLITE_DIR</code> con la carpeta <code>writable/</code> para que solo acepte archivos dentro de ella. Recuerda que el archivo debe quedar fuera de <code>public/</code> (por ejemplo en <code>writable/</code>) y que el usuario del servidor web necesita permiso de escritura en el archivo y en su carpeta. Más detalles en <a href="../sqlite/">Ragnos con SQLite</a>.</p>
 </div>
-<p>Con cualquier herramienta, respalda la base antes de ejecutar <code>php spark migrate</code> en producción.</p>
 <h2 id="4-carpeta-publica-y-servidor-web">4. Carpeta pública y servidor web</h2>
 <p>Apunta el <em>Document Root</em> del servidor a la carpeta pública de Ragnos (<code>public</code>). Si tu hosting exige otro nombre (<code>content</code>, <code>public_html</code>, <code>www</code>), renómbrala y actualiza <code>$publicDirectory</code> en <code>app/Config/Paths.php</code>; consulta <a href="../../fundamentos/configuracion/#carpeta-publica-public">Configuración</a>.</p>
 <p>Para mayor seguridad puedes desactivar el Auto Routing (<code>$autoRoute = false</code>): Ragnos registrará rutas explícitas solo para sus acciones. Consulta <a href="../../fundamentos/configuracion/#trabajar-sin-auto-routing-rutas-explicitas">Trabajar sin Auto Routing</a>.</p>
