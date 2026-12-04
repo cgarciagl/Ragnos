@@ -192,4 +192,8 @@ Formato: `AAAA-MM-DD · fase/tarea · qué se hizo · commit`
 
 | Fecha | Tarea | Avance | Commit |
 |---|---|---|---|
-| 2026-12-04 | — | Plan creado; alcance completo aprobado por Carlos | (este commit) |
+| 2026-12-04 | — | Plan creado; alcance completo aprobado por Carlos | 99936a9 |
+| 2026-12-04 | 1.1-1.4 | Núcleo sobre archivo `.db`: `foreignKeys`/`busyTimeout` desde el `.env`, `''` → NULL en columnas no textuales, `CONCAT()` para SQLite < 3.44, generadores con tipos de SQLite | 9ce3cb8 |
+| 2026-12-04 | 2.1-2.4 | Scripts `sampledatabase/sqlite/`, instalador `php spark ragnos:sqlite`, bloque en `.env.example`. Base nueva + `migrate` + login admin verificados | 9ce3cb8 |
+| 2026-12-04 | 3.1-3.3 | Demo completa en SQLite: `demo-smoke.cjs` OK, tablero idéntico a PostgreSQL, alta/edición/baja con auditoría | 9ce3cb8 |
+| 2026-12-04 | Verificación | 383/383 en SQLite y 383/383 en PostgreSQL 16 | 9ce3cb8 |
