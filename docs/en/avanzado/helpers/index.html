@@ -138,6 +138,10 @@
 <li>
     <a href="../postgresql/" class="dropdown-item">PostgreSQL</a>
 </li>
+                                    
+<li>
+    <a href="../sqlite/" class="dropdown-item">SQLite</a>
+</li>
                                 </ul>
                             </li>
                             <li class="nav-item dropdown">
@@ -288,14 +292,14 @@
 <li><strong>Development Environment:</strong> Remember that while you develop and change data, you might see old data until the cache is cleared (<code>php spark cache:clear</code>).</li>
 </ol>
 <h3 id="portablesql"><code>portableSql()</code></h3>
-<p>Adapts hand-written SQL to the current engine. Write camelCase names in backticks, as in MySQL; on PostgreSQL they become double quotes, and on MySQL/MariaDB the SQL is left unchanged. Single-quoted strings are never touched.</p>
+<p>Adapts hand-written SQL to the current engine. Write camelCase names in backticks, as in MySQL; on PostgreSQL they become double quotes; on MySQL/MariaDB and SQLite the SQL is left unchanged (on SQLite, Ragnos also adds <code>CONCAT()</code> and <code>CONCAT_WS()</code> if the version lacks them). Single-quoted strings are never touched.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="x">function portableSql(string $sql): string</span>
 </code></pre></div>
 <p><code>executeQuery()</code>, <code>queryToAssocArray()</code>, <code>queryToAssocArrayParams()</code> and <code>getCachedData()</code> already apply it; use it when you run SQL yourself:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="x">$sql = 'SELECT `customerName` AS `Customer` FROM customers WHERE `creditLimit` &gt; ?';</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="x">$rows = $this-&gt;db-&gt;query(portableSql($sql), [50000])-&gt;getResultArray();</span>
 </code></pre></div>
-<p>More details in <a href="../postgresql/">Ragnos with PostgreSQL</a>.</p>
+<p>More details in <a href="../postgresql/">Ragnos with PostgreSQL</a> and <a href="../sqlite/">Ragnos with SQLite</a>.</p>
 <h3 id="querytoassocarray"><code>queryToAssocArray()</code></h3>
 <p>Executes a SQL query and transforms the result directly into an associative array <code>[id =&gt; value]</code>. Extremely useful for populating dropdowns (<code>&lt;select&gt;</code>).</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="x">function queryToAssocArray(string $sql, string $index_key, string $column_key): array</span>

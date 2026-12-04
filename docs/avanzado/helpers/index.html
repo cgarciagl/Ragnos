@@ -138,6 +138,10 @@
 <li>
     <a href="../postgresql/" class="dropdown-item">PostgreSQL</a>
 </li>
+                                    
+<li>
+    <a href="../sqlite/" class="dropdown-item">SQLite</a>
+</li>
                                 </ul>
                             </li>
                             <li class="nav-item dropdown">
@@ -288,14 +292,14 @@
 <li><strong>Entorno de Desarrollo:</strong> Recuerde que si está desarrollando y cambiando datos, es posible que siga viendo los datos antiguos hasta que limpie el caché (<code>php spark cache:clear</code>).</li>
 </ol>
 <h3 id="portablesql"><code>portableSql()</code></h3>
-<p>Adapta SQL escrito a mano al motor en uso. Escribe los nombres camelCase entre acentos graves, como en MySQL; en PostgreSQL se cambian por comillas dobles y en MySQL/MariaDB el SQL queda igual. No toca las cadenas entre comillas simples.</p>
+<p>Adapta SQL escrito a mano al motor en uso. Escribe los nombres camelCase entre acentos graves, como en MySQL; en PostgreSQL se cambian por comillas dobles; en MySQL/MariaDB y SQLite el SQL queda igual (en SQLite, además, Ragnos agrega <code>CONCAT()</code> y <code>CONCAT_WS()</code> si la versión no las trae). No toca las cadenas entre comillas simples.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="x">function portableSql(string $sql): string</span>
 </code></pre></div>
 <p><code>executeQuery()</code>, <code>queryToAssocArray()</code>, <code>queryToAssocArrayParams()</code> y <code>getCachedData()</code> ya lo aplican solos; úsalo cuando ejecutes SQL por tu cuenta:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="x">$sql = 'SELECT `customerName` AS `Cliente` FROM customers WHERE `creditLimit` &gt; ?';</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="x">$rows = $this-&gt;db-&gt;query(portableSql($sql), [50000])-&gt;getResultArray();</span>
 </code></pre></div>
-<p>Más detalles en <a href="../postgresql/">Ragnos con PostgreSQL</a>.</p>
+<p>Más detalles en <a href="../postgresql/">Ragnos con PostgreSQL</a> y <a href="../sqlite/">Ragnos con SQLite</a>.</p>
 <h3 id="querytoassocarray"><code>queryToAssocArray()</code></h3>
 <p>Ejecuta una consulta SQL y transforma el resultado directamente en un array asociativo del tipo <code>[id =&gt; valor]</code>. Es extremadamente útil para poblar listas desplegables (<code>&lt;select&gt;</code>).</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="x">function queryToAssocArray(string $sql, string $index_key, string $column_key): array</span>

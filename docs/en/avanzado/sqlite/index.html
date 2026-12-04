@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        
+        
+        <link rel="canonical" href="https://cgarciagl.github.io/Ragnos/docs/en/avanzado/sqlite/">
+        <link rel="shortcut icon" href="../../../img/favicon.ico">
+        <title>SQLite - Ragnos Docs</title>
+        <link href="../../../css/bootstrap.min.css" rel="stylesheet">
+        <link href="../../../css/fontawesome.min.css" rel="stylesheet">
+        <link href="../../../css/brands.min.css" rel="stylesheet">
+        <link href="../../../css/solid.min.css" rel="stylesheet">
+        <link href="../../../css/v4-font-face.min.css" rel="stylesheet">
+        <link href="../../../css/base.css" rel="stylesheet">
+        <link id="hljs-light" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/panda-syntax-dark.min.css" >
+        <link id="hljs-dark" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github-dark.min.css" disabled>
+        <link href="../../../css/ragnos_style.css" rel="stylesheet">
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+        <script>hljs.highlightAll();</script>
+<!-- Google tag (gtag.js) -->
+<script
+  async
+  src="https://www.googletagmanager.com/gtag/js?id=G-JGEDJD0GZP"
+></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() {
+    dataLayer.push(arguments);
+  }
+  gtag("js", new Date());
+
+  gtag("config", "G-JGEDJD0GZP");
+</script>
+  
+    </head>
+
+    <body>
+        <div class="navbar fixed-top navbar-expand-lg navbar-dark bg-primary">
+            <div class="container">
+                <a class="navbar-brand" href="../../">Ragnos Docs</a>
+                <!-- Expander button -->
+                <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar-collapse" aria-controls="navbar-collapse" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <!-- Expanded navigation -->
+                <div id="navbar-collapse" class="navbar-collapse collapse">
+                        <!-- Main navigation -->
+                        <ul class="nav navbar-nav">
+                            <li class="nav-item">
+                                <a href="../../" class="nav-link">Home</a>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Fundamentals</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../fundamentos/instalacion/" class="dropdown-item">Installation</a>
+</li>
+                                    
+<li>
+    <a href="../../fundamentos/primeros_pasos/" class="dropdown-item">Getting Started</a>
+</li>
+                                    
+<li>
+    <a href="../../fundamentos/demo_database/" class="dropdown-item">Demo Database</a>
+</li>
+                                    
+<li>
+    <a href="../../fundamentos/configuracion/" class="dropdown-item">Configuration</a>
+</li>
+                                    
+<li>
+    <a href="../../fundamentos/plantilla/" class="dropdown-item">CLI Generator</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Datasets & Models</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../datasets/datasets/" class="dropdown-item">Creating Datasets</a>
+</li>
+                                    
+<li>
+    <a href="../../datasets/campos/" class="dropdown-item">Field Reference</a>
+</li>
+                                    
+<li>
+    <a href="../../datasets/guia_RQueryController/" class="dropdown-item">Advanced Queries (RQuery)</a>
+</li>
+                                    
+<li>
+    <a href="../../datasets/maestro-detalle/" class="dropdown-item">Master-Detail</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle active" aria-current="page" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Advanced Backend</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../guia_modo_api/" class="dropdown-item">API Mode</a>
+</li>
+                                    
+<li>
+    <a href="../helpers/" class="dropdown-item">Helpers & Utilities</a>
+</li>
+                                    
+<li>
+    <a href="../hooks/" class="dropdown-item">Hooks & Events</a>
+</li>
+                                    
+<li>
+    <a href="../autenticacion_integrada/" class="dropdown-item">Authentication</a>
+</li>
+                                    
+<li>
+    <a href="../auditlog/" class="dropdown-item">Audit Log</a>
+</li>
+                                    
+<li>
+    <a href="../server_side_events/" class="dropdown-item">Server Side Events</a>
+</li>
+                                    
+<li>
+    <a href="../reportes_automaticos/" class="dropdown-item">Automatic Reports</a>
+</li>
+                                    
+<li>
+    <a href="../despliegue/" class="dropdown-item">Deployment</a>
+</li>
+                                    
+<li>
+    <a href="../postgresql/" class="dropdown-item">PostgreSQL</a>
+</li>
+                                    
+<li>
+    <a href="./" class="dropdown-item active" aria-current="page">SQLite</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Frontend & Reports</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../frontend/personalizacion_ui/" class="dropdown-item">UI Customization</a>
+</li>
+                                    
+<li>
+    <a href="../../frontend/reportes_simples/" class="dropdown-item">Simple Reports</a>
+</li>
+                                    
+<li>
+    <a href="../../frontend/funciones_javascript/" class="dropdown-item">JavaScript Functions</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item">
+                                <a href="https://ragnos.build" class="nav-link">🏠 Website</a>
+                            </li>
+                        </ul>
+
+                    <ul class="nav navbar-nav ms-md-auto">
+                        <li class="nav-item">
+                            <a href="#" class="nav-link" data-bs-toggle="modal" data-bs-target="#mkdocs_search_modal">
+                                <i class="fa fa-search"></i> Search
+                            </a>
+                        </li>
+                            <li class="nav-item">
+                                <a rel="prev" href="../postgresql/" class="nav-link">
+                                    <i class="fa fa-arrow-left"></i> Previous
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a rel="next" href="../../frontend/personalizacion_ui/" class="nav-link">
+                                    Next <i class="fa fa-arrow-right"></i>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="https://github.com/cgarciagl/ragnos" class="nav-link"><i class="fa-brands fa-github"></i> GitHub</a>
+                            </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="row">
+                    <div class="col-md-3"><div class="navbar-expand-md bs-sidebar hidden-print affix" role="complementary">
+    <div class="navbar-header">
+        <button type="button" class="navbar-toggler collapsed" data-bs-toggle="collapse" data-bs-target="#toc-collapse" title="Table of Contents">
+            <span class="fa fa-angle-down"></span>
+        </button>
+    </div>
+
+    
+    <div id="toc-collapse" class="navbar-collapse collapse card bg-body-tertiary">
+        <ul class="nav flex-column">
+            
+            <li class="nav-item" data-bs-level="1"><a href="#ragnos-with-sqlite" class="nav-link">Ragnos with SQLite</a>
+              <ul class="nav flex-column">
+            <li class="nav-item" data-bs-level="2"><a href="#in-short" class="nav-link">In short</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#1-when-to-use-it-and-when-not-to" class="nav-link">1. When to use it, and when not to</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#2-versions-and-php-extension" class="nav-link">2. Versions and PHP extension</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#3-the-shortest-path-the-standalone-package" class="nav-link">3. The shortest path: the standalone package</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#4-create-the-database-with-the-installer" class="nav-link">4. Create the database with the installer</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#5-configure-env" class="nav-link">5. Configure .env</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#6-check-that-everything-works" class="nav-link">6. Check that everything works</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#7-where-the-file-lives-and-its-permissions" class="nav-link">7. Where the file lives and its permissions</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#8-concurrency-wal-and-busytimeout" class="nav-link">8. Concurrency, WAL and busyTimeout</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#9-your-own-sql-what-changes-with-sqlite" class="nav-link">9. Your own SQL: what changes with SQLite</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#10-functions-that-differ-between-engines" class="nav-link">10. Functions that differ between engines</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#11-backups" class="nav-link">11. Backups</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#12-tools-to-manage-the-database" class="nav-link">12. Tools to manage the database</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#13-when-the-application-grows-moving-to-mysql-or-postgresql" class="nav-link">13. When the application grows: moving to MySQL or PostgreSQL</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#14-troubleshooting" class="nav-link">14. Troubleshooting</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#15-tests" class="nav-link">15. Tests</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#16-what-ragnos-doesnt-do-for-you" class="nav-link">16. What Ragnos doesn't do for you</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+              </ul>
+            </li>
+        </ul>
+    </div>
+</div></div>
+                    <div class="col-md-9" role="main">
+
+<h1 id="ragnos-with-sqlite">Ragnos with SQLite</h1>
+<p>Ragnos runs on <strong>SQLite</strong> with exactly the same code it uses with MySQL/MariaDB or PostgreSQL. The difference is that SQLite <strong>is not a server</strong>: the whole database lives in a single file (<code>writable/ragnos.db</code>) that PHP opens directly. There is nothing to install, start or set up with a user and password.</p>
+<p>This guide explains when it makes sense, how to get it running in minutes and what to keep in mind <strong>when you write your own SQL</strong>.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>   MySQL / PostgreSQL                         SQLite
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>   Browser                                    Browser
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>       │                                          │
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>   PHP + Ragnos                               PHP + Ragnos
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>       │  network (port 3306 / 5432)              │  reads and writes the file
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>   Database server                            writable/ragnos.db
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>       │                                      (no server)
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>   Data files
+</code></pre></div>
+<div class="admonition info">
+<p class="admonition-title">Which engine should I pick?</p>
+<p>SQLite is ideal for <strong>learning Ragnos, demos and prototypes, training and small systems</strong> with a few people entering data at the same time. If you expect many users saving at once, or the application will grow a lot, start with MySQL/MariaDB or PostgreSQL (see section 1). Switching engines later is possible, but it takes work (section 13).</p>
+</div>
+<h2 id="in-short">In short</h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a> 1. sqlite3 PHP extension enabled            (section 2)
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a> 2. php spark ragnos:sqlite --demo           (section 4)
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>    → creates writable/ragnos.db
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>    (the standalone package already has it) (section 3)
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a> 3. .env with DBDriver = SQLite3             (section 5)
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>    and database = ragnos.db
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a> 4. php spark serve → admin / admin          (section 6)
+</code></pre></div>
+<h2 id="1-when-to-use-it-and-when-not-to">1. When to use it, and when not to</h2>
+<p>SQLite lets many people <strong>read</strong> at once, but only one <strong>writes</strong> at any moment: while someone saves, the whole file is locked for writing. Each Ragnos save takes milliseconds, so with a few users nobody notices; the others wait their turn (up to 5 seconds with the recommended settings) and carry on.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>  time ───────────────────────────────────────────────►
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>  Ana saves      [██ writes ██]
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>  Bob saves            waits…  [██ writes ██]
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>  Carla reads    [──── reads without waiting (WAL mode) ────]
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Situation</th>
+<th style="text-align: left;">SQLite?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Learning Ragnos or following the book</td>
+<td style="text-align: left;">✅ The fastest way to start</td>
+</tr>
+<tr>
+<td style="text-align: left;">Client demo, prototype, training</td>
+<td style="text-align: left;">✅ Copy the file and you're done</td>
+</tr>
+<tr>
+<td style="text-align: left;">Internal system for an office, a few people entering data</td>
+<td style="text-align: left;">✅ Works well</td>
+</tr>
+<tr>
+<td style="text-align: left;">Application running on a single computer or a USB stick</td>
+<td style="text-align: left;">✅</td>
+</tr>
+<tr>
+<td style="text-align: left;">Dozens of users saving at the same time</td>
+<td style="text-align: left;">❌ Use MySQL/MariaDB or PostgreSQL</td>
+</tr>
+<tr>
+<td style="text-align: left;">The <code>.db</code> file on a network folder (NFS, SMB, Windows shared folder)</td>
+<td style="text-align: left;">❌ File locking over a network is unreliable and the database can get corrupted</td>
+</tr>
+<tr>
+<td style="text-align: left;">Several web servers serving the same application</td>
+<td style="text-align: left;">❌ Each server would see its own file</td>
+</tr>
+<tr>
+<td style="text-align: left;">You need users and permissions inside the database</td>
+<td style="text-align: left;">❌ SQLite has none: whoever can read the file reads everything</td>
+</tr>
+</tbody>
+</table>
+<h2 id="2-versions-and-php-extension">2. Versions and PHP extension</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Component</th>
+<th style="text-align: left;">Version</th>
+<th style="text-align: left;">Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">SQLite</td>
+<td style="text-align: left;"><strong>3.35 or later</strong> recommended</td>
+<td style="text-align: left;">Bundled with PHP; nothing to install separately. Ragnos is tested with 3.45.</td>
+</tr>
+<tr>
+<td style="text-align: left;">PHP</td>
+<td style="text-align: left;">8.2 or later</td>
+<td style="text-align: left;">Same as with the other engines.</td>
+</tr>
+<tr>
+<td style="text-align: left;">PHP extension</td>
+<td style="text-align: left;"><code>sqlite3</code></td>
+<td style="text-align: left;">Used by CodeIgniter's <code>SQLite3</code> driver. <code>pdo_sqlite</code> does <strong>not</strong> replace it.</td>
+</tr>
+<tr>
+<td style="text-align: left;">CodeIgniter</td>
+<td style="text-align: left;">4.7 (included)</td>
+<td style="text-align: left;">The <code>SQLite3</code> driver ships with the framework.</td>
+</tr>
+</tbody>
+</table>
+<p>Check that you have it:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>php<span class="w"> </span>-m<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>sqlite3<span class="w">                          </span><span class="c1"># Windows: php -m | findstr sqlite3</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>php<span class="w"> </span>-r<span class="w"> </span><span class="s2">"echo SQLite3::version()['versionString'];"</span><span class="w">   </span><span class="c1"># SQLite version</span>
+</code></pre></div>
+<p>If it is missing:</p>
+<ul>
+<li><strong>Ubuntu / Debian:</strong> <code>sudo apt install php8.3-sqlite3</code> (adjust the PHP version) and restart the web server.</li>
+<li><strong>macOS (Homebrew):</strong> Homebrew's PHP already includes it.</li>
+<li><strong>Windows (Laragon, XAMPP or plain PHP):</strong> open <code>php.ini</code>, remove the <code>;</code> from the <code>extension=sqlite3</code> line and restart Apache or Laragon. Laragon and XAMPP usually have it enabled.</li>
+</ul>
+<div class="admonition tip">
+<p class="admonition-title">Is your SQLite older than 3.44?</p>
+<p><code>CONCAT()</code> and <code>CONCAT_WS()</code> arrived in SQLite 3.44 (2023), and long-term-support Linux distributions often ship an older version. You don't need to do anything: if they are missing, Ragnos adds them to the connection, so the demo and the book examples that use <code>CONCAT()</code> in the <code>'query'</code> option work the same.</p>
+</div>
+<h2 id="3-the-shortest-path-the-standalone-package">3. The shortest path: the standalone package</h2>
+<p>The <a href="https://github.com/cgarciagl/Ragnos/releases/latest"><code>ragnos.zip</code></a> package already includes <code>writable/ragnos.db</code> with the Ragnos tables, the <code>admin</code>/<code>admin</code> user and the Classicmodels demo. No Composer, Git or database server needed:</p>
+<ol>
+<li>Unzip it.</li>
+<li>Copy <code>.env.example</code> to <code>.env</code>.</li>
+<li>In <code>.env</code>, set your <code>app.baseURL</code>, comment out the MySQL <code>database.default.*</code> lines and uncomment the SQLite block (section 5).</li>
+<li>Open the application and log in with <code>admin</code> / <code>admin</code>.</li>
+</ol>
+<p>Want a clean start without the demo? Run <code>php spark ragnos:sqlite --force</code> (section 4).</p>
+<h2 id="4-create-the-database-with-the-installer">4. Create the database with the installer</h2>
+<p>The <code>ragnos:sqlite</code> command builds the file from the scripts in <code>sampledatabase/sqlite/</code>. It only uses PHP's <code>sqlite3</code> extension: you don't need the <code>sqlite3</code> program, which almost nobody has on Windows.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>php<span class="w"> </span>spark<span class="w"> </span>ragnos:sqlite<span class="w">              </span><span class="c1"># Ragnos tables and the admin user</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>php<span class="w"> </span>spark<span class="w"> </span>ragnos:sqlite<span class="w"> </span>--demo<span class="w">       </span><span class="c1"># plus the Classicmodels demo</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>php<span class="w"> </span>spark<span class="w"> </span>migrate<span class="w">                    </span><span class="c1"># pending Ragnos migrations</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Option</th>
+<th style="text-align: left;">What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>--demo</code></td>
+<td style="text-align: left;">Also loads <code>demo_classicmodels.sql</code> (catalogs, reports and dashboard).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>--file &lt;path&gt;</code></td>
+<td style="text-align: left;">Creates the file somewhere else. A bare name (<code>my_app.db</code>) goes inside <code>writable/</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>--force</code></td>
+<td style="text-align: left;">Replaces the file if it exists, without asking. <strong>Deletes all its data.</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Without <code>--file</code>, the command uses the file named in your <code>.env</code> (if you already set <code>DBDriver = SQLite3</code>) or, otherwise, <code>writable/ragnos.db</code>. When it finishes, it prints the lines to put in <code>.env</code>.</p>
+<p>If you prefer the <code>sqlite3</code> program, the result is the same:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>sqlite3<span class="w"> </span>writable/ragnos.db<span class="w"> </span>&lt;<span class="w"> </span>sampledatabase/sqlite/ragnos_base.sql
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>sqlite3<span class="w"> </span>writable/ragnos.db<span class="w"> </span>&lt;<span class="w"> </span>sampledatabase/sqlite/demo_classicmodels.sql<span class="w">   </span><span class="c1"># optional</span>
+</code></pre></div>
+<div class="admonition warning">
+<p class="admonition-title">The scripts are for installation</p>
+<p><code>ragnos_base.sql</code> and <code>demo_classicmodels.sql</code> drop and recreate their tables. Use them only to install, never on a database with real data.</p>
+</div>
+<h2 id="5-configure-env">5. Configure <code>.env</code></h2>
+<p>Comment out the MySQL lines and uncomment the SQLite ones already present in <code>.env.example</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># database.default.hostname = localhost</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="c1"># database.default.database = ragnos</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="c1"># database.default.username = root</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1"># database.default.password =</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="c1"># database.default.DBDriver = MySQLi</span>
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="c1"># database.default.port = 3306</span>
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>
+<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="na">database.default.DBDriver</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">SQLite3</span>
+<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="na">database.default.database</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">ragnos.db</span>
+<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="na">database.default.DBPrefix</span><span class="w"> </span><span class="o">=</span>
+<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="na">database.default.foreignKeys</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">true</span>
+<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="na">database.default.busyTimeout</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">5000</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Key</th>
+<th style="text-align: left;">Value</th>
+<th style="text-align: left;">Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>DBDriver</code></td>
+<td style="text-align: left;"><code>SQLite3</code></td>
+<td style="text-align: left;">Uses CodeIgniter's SQLite driver.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>database</code></td>
+<td style="text-align: left;"><code>ragnos.db</code></td>
+<td style="text-align: left;">File name. Without a folder, CodeIgniter looks for it in <code>writable/</code>. An absolute path also works (<code>/var/data/ragnos.db</code>, <code>C:\data\ragnos.db</code>).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>foreignKeys</code></td>
+<td style="text-align: left;"><code>true</code></td>
+<td style="text-align: left;">Makes SQLite enforce foreign keys. SQLite leaves them off unless you ask.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>busyTimeout</code></td>
+<td style="text-align: left;"><code>5000</code></td>
+<td style="text-align: left;">Milliseconds a write waits while another one is in progress, before failing with <em>database is locked</em>.</td>
+</tr>
+</tbody>
+</table>
+<p><code>hostname</code>, <code>username</code>, <code>password</code>, <code>port</code>, <code>charset</code> and <code>DBCollat</code> are not used with SQLite.</p>
+<div class="admonition note">
+<p class="admonition-title">Sessions</p>
+<p>Ragnos stores sessions in files (<code>writable/session/</code>), and that is how it should stay with SQLite: CodeIgniter's database session handler only exists for MySQL and PostgreSQL. That is why the SQLite script doesn't create the <code>ci_sessions</code> table.</p>
+</div>
+<h2 id="6-check-that-everything-works">6. Check that everything works</h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>php<span class="w"> </span>spark<span class="w"> </span>serve
+</code></pre></div>
+<p>Open <code>http://localhost:8080</code>, log in with <code>admin</code> / <code>admin</code> and <strong>change the password</strong>. If you loaded the demo, the dashboard shows the sales charts and the store catalogs.</p>
+<h2 id="7-where-the-file-lives-and-its-permissions">7. Where the file lives and its permissions</h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>my-project/
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>├── public/          ← what the browser can see. NEVER put the .db here
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>├── writable/
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>│   ├── ragnos.db        ← the whole database
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>│   ├── ragnos.db-wal    ← recent changes (WAL mode), part of the database
+<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>│   └── ragnos.db-shm    ← shared WAL index
+<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>└── .env
+</code></pre></div>
+<ul>
+<li><strong>Never inside <code>public/</code>.</strong> If the file is there, anyone could download it with all your data, hashed passwords included.</li>
+<li><strong>All three files are the database.</strong> While the application is running, <code>-wal</code> holds changes not yet moved into <code>.db</code>. To copy or back up, follow section 11.</li>
+<li><strong>Permissions on Linux:</strong> the web server user (for example <code>www-data</code>) needs write access <strong>to the file and to the folder</strong> that contains it, because SQLite creates the <code>-wal</code> and <code>-shm</code> files there. <code>writable/</code> already meets that requirement in a normal Ragnos install.</li>
+<li><code>writable/*.db</code> is in Ragnos's <code>.gitignore</code>: your database won't end up in the repository by accident.</li>
+</ul>
+<h2 id="8-concurrency-wal-and-busytimeout">8. Concurrency, WAL and <code>busyTimeout</code></h2>
+<p>Two settings make SQLite behave well with several users:</p>
+<ul>
+<li><strong>WAL mode</strong> (<em>write-ahead log</em>): readers don't wait for the writer. The base script enables it with <code>PRAGMA journal_mode = WAL</code>, and it is stored in the file. Check it with <code>PRAGMA journal_mode;</code>, which should answer <code>wal</code>.</li>
+<li><strong><code>busyTimeout</code></strong>: if two people save at once, the second waits up to that long instead of failing right away.</li>
+</ul>
+<p>If <em>database is locked</em> starts showing up often in <code>writable/logs/</code> even with both settings, the application already has more simultaneous writes than SQLite handles comfortably: time to move to MySQL/MariaDB or PostgreSQL (section 13).</p>
+<h2 id="9-your-own-sql-what-changes-with-sqlite">9. Your own SQL: what changes with SQLite</h2>
+<p>All the SQL Ragnos generates (grids, searches, forms, reports, API, audit log, master-detail) already works on SQLite. This is what you need to know when you write your own:</p>
+<ul>
+<li><strong>Names are case-insensitive.</strong> <code>customerName</code>, <code>customername</code> and <code>CUSTOMERNAME</code> are the same column, as in MySQL. You can write them in backticks (<code>`customerName`</code>) just like for PostgreSQL: SQLite accepts them as they are. That way your SQL works on all three engines.</li>
+<li><strong>Flexible types.</strong> SQLite doesn't stop you from storing text in an <code>INTEGER</code> column and doesn't enforce <code>VARCHAR(50)</code> lengths. Ragnos validations (<code>rules</code>) are your real protection; declare types anyway, because they decide how values sort and compare.</li>
+<li><strong>Empty fields.</strong> In numeric or date columns, Ragnos stores an empty field as <code>NULL</code>, just like on PostgreSQL. Otherwise SQLite would store <code>''</code> as text: it would sort badly and, with foreign keys, a <code>''</code> points to no record and the write fails. In your own SQL use <code>NULL</code>, not <code>''</code>.</li>
+<li><strong>Dates as text.</strong> SQLite stores dates as <code>YYYY-MM-DD</code> text (or <code>YYYY-MM-DD HH:MM:SS</code>). In that format they sort and compare correctly; the date functions change (section 10).</li>
+<li><strong><code>LIKE</code> is case-insensitive only for unaccented letters.</strong> Searching "ana" finds "Ana", but "ángel" doesn't find "Ángel". Ragnos searches behave the same way.</li>
+<li><strong><code>RIGHT JOIN</code> and <code>FULL JOIN</code> only since SQLite 3.39</strong>, and <code>ALTER TABLE ... ALTER COLUMN</code> doesn't exist. To change a column in a migration, CodeIgniter recreates the table for you.</li>
+<li><strong>Decimals.</strong> <code>DECIMAL(10,2)</code> is stored as a floating-point number. That's enough for a small store's amounts; for strict accounting, prefer MySQL or PostgreSQL.</li>
+</ul>
+<h2 id="10-functions-that-differ-between-engines">10. Functions that differ between engines</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">You need</th>
+<th style="text-align: left;">MySQL/MariaDB</th>
+<th style="text-align: left;">PostgreSQL</th>
+<th style="text-align: left;">SQLite</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Year of a date</td>
+<td style="text-align: left;"><code>YEAR(f)</code></td>
+<td style="text-align: left;"><code>EXTRACT(YEAR FROM f)</code></td>
+<td style="text-align: left;"><code>CAST(strftime('%Y', f) AS INTEGER)</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Month (number)</td>
+<td style="text-align: left;"><code>MONTH(f)</code></td>
+<td style="text-align: left;"><code>EXTRACT(MONTH FROM f)</code></td>
+<td style="text-align: left;"><code>CAST(strftime('%m', f) AS INTEGER)</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Month name</td>
+<td style="text-align: left;"><code>MONTHNAME(f)</code></td>
+<td style="text-align: left;"><code>TO_CHAR(f, 'FMMonth')</code></td>
+<td style="text-align: left;">Doesn't exist: a <code>CASE</code> with the 12 names</td>
+</tr>
+<tr>
+<td style="text-align: left;">Subtract months</td>
+<td style="text-align: left;"><code>DATE_SUB(f, INTERVAL 3 MONTH)</code></td>
+<td style="text-align: left;"><code>f - INTERVAL '3 months'</code></td>
+<td style="text-align: left;"><code>date(f, '-3 months')</code> (see note)</td>
+</tr>
+<tr>
+<td style="text-align: left;">Today</td>
+<td style="text-align: left;"><code>CURDATE()</code></td>
+<td style="text-align: left;"><code>CURRENT_DATE</code></td>
+<td style="text-align: left;"><code>date('now')</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Format a date</td>
+<td style="text-align: left;"><code>DATE_FORMAT(f, '%d/%m/%Y')</code></td>
+<td style="text-align: left;"><code>TO_CHAR(f, 'DD/MM/YYYY')</code></td>
+<td style="text-align: left;"><code>strftime('%d/%m/%Y', f)</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Concatenate</td>
+<td style="text-align: left;"><code>CONCAT(a, b)</code></td>
+<td style="text-align: left;"><code>CONCAT(a, b)</code></td>
+<td style="text-align: left;"><code>CONCAT(a, b)</code> (Ragnos adds it if missing) or <code>a \|\| b</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Value if null</td>
+<td style="text-align: left;"><code>IFNULL(a, b)</code></td>
+<td style="text-align: left;"><code>COALESCE(a, b)</code></td>
+<td style="text-align: left;"><code>IFNULL(a, b)</code> or <code>COALESCE(a, b)</code></td>
+</tr>
+</tbody>
+</table>
+<p>The most portable are <code>COALESCE</code>, <code>CONCAT</code>, <code>CASE</code>, <code>ROUND</code>, <code>SUM</code>, <code>COUNT</code> and <code>TRIM</code>, which work on all three.</p>
+<div class="admonition warning">
+<p class="admonition-title">Subtracting months at the end of the month</p>
+<p><code>date('2005-05-31', '-3 months')</code> gives <strong>March 3</strong> on SQLite, because it computes "February 31" and rolls over. MySQL and PostgreSQL give <strong>February 28</strong>. If the result matters, clamp to the last day of the month. The demo dashboard does this in <code>app/Models/Dashboard.php</code> (the <code>mesesAntes()</code> method).</p>
+</div>
+<p>When a query needs a different function on each engine, ask for the engine and build the expression, as the demo dashboard does:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="x">private function anio(string $col): string</span>
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="x">{</span>
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="x">    return match ($this-&gt;db-&gt;getPlatform()) {</span>
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="x">        'Postgre' =&gt; "CAST(EXTRACT(YEAR FROM {$col}) AS INTEGER)",</span>
+<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="x">        'SQLite3' =&gt; "CAST(strftime('%Y', {$col}) AS INTEGER)",</span>
+<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="x">        default   =&gt; "YEAR({$col})",   // MySQL/MariaDB</span>
+<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="x">    };</span>
+<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a><span class="x">}</span>
+</code></pre></div>
+<h2 id="11-backups">11. Backups</h2>
+<p>Backing up a SQLite database means copying a file, with one caveat: <strong>don't copy <code>ragnos.db</code> while someone is writing</strong>, because recent changes may still be in <code>ragnos.db-wal</code>.</p>
+<p>Safe ways:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># 1. From SQL (SQLite 3.27+): writes a complete, consistent copy</span>
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>sqlite3<span class="w"> </span>writable/ragnos.db<span class="w"> </span><span class="s2">"VACUUM INTO 'backups/ragnos-2026-12-04.db'"</span>
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>
+<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="c1"># 2. With the sqlite3 client's backup command</span>
+<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>sqlite3<span class="w"> </span>writable/ragnos.db<span class="w"> </span><span class="s2">".backup 'backups/ragnos-2026-12-04.db'"</span>
+<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>
+<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a><span class="c1"># 3. With the application stopped: copy the .db (and the -wal, if present)</span>
+</code></pre></div>
+<p><code>VACUUM INTO</code> also works from PHP or from any tool that runs SQL on the file. Keep backups <strong>outside <code>public/</code></strong>. To restore, stop the application and replace the file.</p>
+<h2 id="12-tools-to-manage-the-database">12. Tools to manage the database</h2>
+<div class="admonition success">
+<p class="admonition-title">Recommended: PyroStudio, by the author of Ragnos</p>
+<p><a href="https://github.com/cgarciagl/PyroStudio"><strong>PyroStudio</strong></a>, the desktop client by the author of Ragnos, opens <strong>SQLite</strong> databases as well as MariaDB, MySQL and PostgreSQL: one tool for any of Ragnos's engines. On your machine, open <code>writable/ragnos.db</code> directly.</p>
+<p>For a SQLite database on a <strong>server</strong>, PyroStudio ships its own HTTP tunnel for this engine: upload <code>tunnel/pyro_tunnel_sqlite.php</code> next to your application and manage the file over HTTPS, without downloading it. Follow the tunnel's instructions to tell it where the <code>.db</code> is, protect it with its secret token and, as with any tunnel, remove it when you don't need it. Download it from <a href="https://github.com/cgarciagl/PyroStudio/releases">Releases</a>.</p>
+</div>
+<p>Other options:</p>
+<ul>
+<li><strong>DB Browser for SQLite</strong>: free and cross-platform, built just for SQLite.</li>
+<li><strong>sqlite3</strong>: the official console; handy for scripts and servers.</li>
+<li><strong>DBeaver</strong>: free, works with all three engines.</li>
+</ul>
+<h2 id="13-when-the-application-grows-moving-to-mysql-or-postgresql">13. When the application grows: moving to MySQL or PostgreSQL</h2>
+<p>Ragnos doesn't migrate data between engines, but your code barely changes: the same application runs on all three. The path:</p>
+<ol>
+<li>Create the new database with that engine's scripts (<code>sampledatabase/ragnos_base.sql</code> or <code>sampledatabase/postgresql/ragnos_base.sql</code>) and your system's tables.</li>
+<li>Copy the data. For PostgreSQL, <a href="https://pgloader.io/">pgloader</a> reads SQLite directly (<code>pgloader sqlite:///path/ragnos.db postgresql://...</code>). For MySQL, export each table to CSV (PyroStudio, DB Browser or <code>sqlite3 -csv</code>) and import it.</li>
+<li>Switch <code>.env</code> to the new engine.</li>
+<li>Review your own SQL: date functions (section 10) and, on PostgreSQL, the <a href="../postgresql/#7-the-naming-rule">naming rule</a>.</li>
+</ol>
+<p>If you write names in backticks and use portable functions from the start, the switch comes down to steps 1 to 3.</p>
+<h2 id="14-troubleshooting">14. Troubleshooting</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Message</th>
+<th style="text-align: left;">Cause</th>
+<th style="text-align: left;">Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><em>Class "SQLite3" not found</em></td>
+<td style="text-align: left;">The <code>sqlite3</code> extension is not enabled</td>
+<td style="text-align: left;">Enable it (section 2) and restart the web server.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><em>unable to open database file</em></td>
+<td style="text-align: left;">The folder doesn't exist or the web server can't write to it</td>
+<td style="text-align: left;">Check the <code>database</code> path and the permissions of <code>writable/</code> (section 7).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><em>attempt to write a readonly database</em></td>
+<td style="text-align: left;">The file or its folder belongs to another user</td>
+<td style="text-align: left;">Give the web server user write access to the file <strong>and</strong> the folder.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><em>no such table: gen_usuarios</em></td>
+<td style="text-align: left;">You didn't create the database, or <code>.env</code> points to another file (SQLite creates an empty one if it doesn't exist)</td>
+<td style="text-align: left;"><code>php spark ragnos:sqlite</code> and check <code>database</code> in <code>.env</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><em>database is locked</em></td>
+<td style="text-align: left;">Another write took longer than <code>busyTimeout</code>, or a program holds the file with an open transaction</td>
+<td style="text-align: left;">Set <code>busyTimeout = 5000</code> and finish the transaction in the other tool. If it's frequent, see section 8.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><em>FOREIGN KEY constraint failed</em></td>
+<td style="text-align: left;">The record points to one that doesn't exist, or you're deleting one others use</td>
+<td style="text-align: left;">Check the data; with <code>foreignKeys = true</code> SQLite prevents it, like MySQL and PostgreSQL.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><em>no such function: YEAR</em> (or <code>MONTH</code>, <code>MONTHNAME</code>, <code>DATE_FORMAT</code>, <code>NOW</code>)</td>
+<td style="text-align: left;">A MySQL-only function in your SQL</td>
+<td style="text-align: left;">Use the SQLite form or a per-engine branch (section 10).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><em>Invalid session database handler ... Only "MySQLi" and "Postgre" are supported</em></td>
+<td style="text-align: left;">You configured database sessions</td>
+<td style="text-align: left;">Keep <code>FileHandler</code> in <code>app/Config/Session.php</code> (section 5).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><em>Ya existe ... / Already exists</em> when running <code>ragnos:sqlite</code></td>
+<td style="text-align: left;">The file is already there</td>
+<td style="text-align: left;">Answer <code>y</code> to the prompt or use <code>--force</code> (deletes the data).</td>
+</tr>
+<tr>
+<td style="text-align: left;">A date filter returns nothing</td>
+<td style="text-align: left;">Dates stored in another format (<code>04/12/2026</code>)</td>
+<td style="text-align: left;">Store them as <code>YYYY-MM-DD</code>; Ragnos <code>date</code> fields already do.</td>
+</tr>
+</tbody>
+</table>
+<p>If the error isn't in the table, check <code>writable/logs/</code>: CodeIgniter writes the full failing query there.</p>
+<h2 id="15-tests">15. Tests</h2>
+<p>The Ragnos test suite runs on <strong>in-memory SQLite</strong> by default, so every change to the framework is already tested on this engine:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>vendor/bin/phpunit<span class="w"> </span>--no-coverage
+</code></pre></div>
+<p>In addition, Ragnos CI creates the database with <code>php spark ragnos:sqlite --demo</code> on every change and walks through the demo in the browser on SQLite (dashboard, catalogs, searches, forms and reports).</p>
+<h2 id="16-what-ragnos-doesnt-do-for-you">16. What Ragnos doesn't do for you</h2>
+<p>So there are no surprises:</p>
+<ul>
+<li><strong>It doesn't turn SQLite into a server:</strong> writes still go one at a time (section 1).</li>
+<li><strong>It doesn't translate functions</strong> from MySQL to SQLite, except <code>CONCAT()</code>/<code>CONCAT_WS()</code> when missing (section 10).</li>
+<li><strong>It doesn't migrate data</strong> between engines (section 13).</li>
+<li><strong>It doesn't encrypt the file:</strong> protect it with system permissions and keep it outside <code>public/</code>.</li>
+<li><strong>It doesn't back up for you</strong> (section 11).</li>
+</ul>
+<p>Everything else (grids, searches, forms, validations, reports, API, audit log, master-detail and the <code>ragnos:make</code> generators) works the same as with the other engines.</p></div>
+            </div>
+        </div>
+
+        <footer class="col-md-12">
+            <hr>
+            <p>Documentation built with <a href="https://www.mkdocs.org/">MkDocs</a>.</p>
+        </footer>
+        <script src="../../../js/bootstrap.bundle.min.js"></script>
+        <script>
+            var base_url = "../../..",
+                shortcuts = {"help": 191, "next": 78, "previous": 80, "search": 83};
+        </script>
+        <script src="../../../js/base.js"></script>
+        <script src="../../../back_particles.js"></script>
+        <script src="../../../search/main.js"></script>
+
+        <div class="modal" id="mkdocs_search_modal" tabindex="-1" role="dialog" aria-labelledby="searchModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="searchModalLabel">Search</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>From here you can search these documents. Enter your search terms below.</p>
+                <form>
+                    <div class="form-group">
+                        <input type="search" class="form-control" placeholder="Search..." id="mkdocs-search-query" title="Type search term here">
+                    </div>
+                </form>
+                <div id="mkdocs-search-results" data-no-results-text="No results found"></div>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div><div class="modal" id="mkdocs_keyboard_modal" tabindex="-1" role="dialog" aria-labelledby="keyboardModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="keyboardModalLabel">Keyboard Shortcuts</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th style="width: 20%;">Keys</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="help shortcut"><kbd>?</kbd></td>
+                    <td>Open this help</td>
+                  </tr>
+                  <tr>
+                    <td class="next shortcut"><kbd>n</kbd></td>
+                    <td>Next page</td>
+                  </tr>
+                  <tr>
+                    <td class="prev shortcut"><kbd>p</kbd></td>
+                    <td>Previous page</td>
+                  </tr>
+                  <tr>
+                    <td class="search shortcut"><kbd>s</kbd></td>
+                    <td>Search</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div>
+
+    </body>
+</html>

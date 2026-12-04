@@ -138,6 +138,10 @@
 <li>
     <a href="../../avanzado/postgresql/" class="dropdown-item">PostgreSQL</a>
 </li>
+                                    
+<li>
+    <a href="../../avanzado/sqlite/" class="dropdown-item">SQLite</a>
+</li>
                                 </ul>
                             </li>
                             <li class="nav-item dropdown">
@@ -383,6 +387,7 @@
 </tr>
 </tbody>
 </table>
+<p>Funciona igual con MySQL/MariaDB, PostgreSQL y SQLite: los nombres de tipo de cada motor (<code>character varying</code>, <code>int4</code>, <code>VARCHAR(50)</code>, <code>REAL</code>...) se traducen a esta tabla. En SQLite, la longitud sale del tipo declarado (<code>VARCHAR(50)</code> → <code>max_length[50]</code>).</p>
 <hr />
 <h2 id="beneficios">Beneficios</h2>
 <ol>

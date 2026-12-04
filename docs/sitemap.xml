@@ -71,6 +71,13 @@
         <xhtml:link rel="alternate" hreflang="en" href="https://cgarciagl.github.io/Ragnos/docs/en/avanzado/server_side_events/"/>
     </url>
     <url>
+        <loc>https://cgarciagl.github.io/Ragnos/docs/avanzado/sqlite/</loc>
+        <lastmod>2026-12-04</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="es" href="https://cgarciagl.github.io/Ragnos/docs/avanzado/sqlite/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://cgarciagl.github.io/Ragnos/docs/en/avanzado/sqlite/"/>
+    </url>
+    <url>
         <loc>https://cgarciagl.github.io/Ragnos/docs/datasets/campos/</loc>
         <lastmod>2026-12-04</lastmod>
         <changefreq>daily</changefreq>
@@ -223,6 +230,13 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="en" href="https://cgarciagl.github.io/Ragnos/docs/en/avanzado/server_side_events/"/>
         <xhtml:link rel="alternate" hreflang="es" href="https://cgarciagl.github.io/Ragnos/docs/avanzado/server_side_events/"/>
+    </url>
+    <url>
+        <loc>https://cgarciagl.github.io/Ragnos/docs/en/avanzado/sqlite/</loc>
+        <lastmod>2026-12-04</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://cgarciagl.github.io/Ragnos/docs/en/avanzado/sqlite/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://cgarciagl.github.io/Ragnos/docs/avanzado/sqlite/"/>
     </url>
     <url>
         <loc>https://cgarciagl.github.io/Ragnos/docs/en/datasets/campos/</loc>

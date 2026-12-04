@@ -138,6 +138,10 @@
 <li>
     <a href="../../avanzado/postgresql/" class="dropdown-item">PostgreSQL</a>
 </li>
+                                    
+<li>
+    <a href="../../avanzado/sqlite/" class="dropdown-item">SQLite</a>
+</li>
                                 </ul>
                             </li>
                             <li class="nav-item dropdown">
@@ -253,6 +257,17 @@
 <li>In numeric, date or boolean columns, an empty field is saved as <code>NULL</code> (PostgreSQL does not accept <code>''</code> in them).</li>
 </ul>
 <p>Full details in <a href="../../avanzado/postgresql/">Ragnos with PostgreSQL</a>.</p>
+</div>
+<div class="admonition tip">
+<p class="admonition-title">No database server? Use SQLite</p>
+<p>For learning, demos or small systems, Ragnos also runs on <strong>SQLite</strong>: the whole database is one file in <code>writable/</code>, with no MySQL or PostgreSQL to install.</p>
+<ul>
+<li>You need the <code>sqlite3</code> PHP extension.</li>
+<li>Create the database with <code>php spark ragnos:sqlite</code> (add <code>--demo</code> for the demo). The standalone package already ships <code>writable/ragnos.db</code>.</li>
+<li>In <code>.env</code>: <code>database.default.DBDriver = SQLite3</code> and <code>database.default.database = ragnos.db</code> (the block is commented out in <code>.env.example</code>).</li>
+<li>Only one person writes at a time: it's not meant for many users saving at once.</li>
+</ul>
+<p>Full details in <a href="../../avanzado/sqlite/">Ragnos with SQLite</a>.</p>
 </div>
 <h2 id="installation-steps">Installation Steps</h2>
 <h3 id="1-get-the-code">1. Get the Code</h3>

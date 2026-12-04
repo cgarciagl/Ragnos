@@ -138,6 +138,10 @@
 <li>
     <a href="../../avanzado/postgresql/" class="dropdown-item">PostgreSQL</a>
 </li>
+                                    
+<li>
+    <a href="../../avanzado/sqlite/" class="dropdown-item">SQLite</a>
+</li>
                                 </ul>
                             </li>
                             <li class="nav-item dropdown">
@@ -383,6 +387,7 @@
 </tr>
 </tbody>
 </table>
+<p>It works the same with MySQL/MariaDB, PostgreSQL and SQLite: each engine's type names (<code>character varying</code>, <code>int4</code>, <code>VARCHAR(50)</code>, <code>REAL</code>...) are translated to this table. On SQLite, the length comes from the declared type (<code>VARCHAR(50)</code> → <code>max_length[50]</code>).</p>
 <hr />
 <h2 id="benefits">Benefits</h2>
 <ol>

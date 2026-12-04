@@ -138,6 +138,10 @@
 <li>
     <a href="../postgresql/" class="dropdown-item">PostgreSQL</a>
 </li>
+                                    
+<li>
+    <a href="../sqlite/" class="dropdown-item">SQLite</a>
+</li>
                                 </ul>
                             </li>
                             <li class="nav-item dropdown">
@@ -270,6 +274,7 @@
 <p class="admonition-title">Administra la base de producción con PyroStudio</p>
 <p>En un hosting compartido el puerto de MySQL casi nunca está abierto. <a href="https://github.com/cgarciagl/PyroStudio"><strong>PyroStudio</strong></a>, el cliente de escritorio del mismo autor de Ragnos, se conecta mediante un <strong>túnel HTTP</strong>: subes <code>tunnel/pyro_tunnel.php</code> junto a tu aplicación y administras la base por HTTPS, sin abrir puertos. El túnel exige un token secreto y solo se conecta a bases en <code>localhost</code>. Marca la conexión como <em>Production</em> para que su Safe Mode pida confirmación ante sentencias destructivas, y usa <em>Respaldar / Restaurar</em> para respaldar antes de cada despliegue.</p>
 <p>¿Tu aplicación usa PostgreSQL? Desde la versión 2.0, PyroStudio trae un túnel para ese motor: sube <code>tunnel/pyro_tunnel_pgsql.php</code> en lugar de <code>pyro_tunnel.php</code>. Este túnel usa la extensión <strong><code>pdo_pgsql</code></strong> de PHP, así que el servidor necesita tenerla activa además de <code>pgsql</code>, que es la que usa Ragnos. Otra opción, si tienes acceso SSH, es un túnel SSH (<code>ssh -L 5432:localhost:5432 usuario@servidor</code>). Más detalles en <a href="../postgresql/">Ragnos con PostgreSQL</a>.</p>
+<p>¿Tu aplicación usa SQLite? PyroStudio trae también un túnel para ese motor: sube <code>tunnel/pyro_tunnel_sqlite.php</code> y administras el archivo <code>.db</code> del servidor por HTTPS. Recuerda que el archivo debe quedar fuera de <code>public/</code> (por ejemplo en <code>writable/</code>) y que el usuario del servidor web necesita permiso de escritura en el archivo y en su carpeta. Más detalles en <a href="../sqlite/">Ragnos con SQLite</a>.</p>
 </div>
 <h2 id="4-carpeta-publica-y-servidor-web">4. Carpeta pública y servidor web</h2>
 <p>Apunta el <em>Document Root</em> del servidor a la carpeta pública de Ragnos (<code>public</code>). Si tu hosting exige otro nombre (<code>content</code>, <code>public_html</code>, <code>www</code>), renómbrala y actualiza <code>$publicDirectory</code> en <code>app/Config/Paths.php</code>; consulta <a href="../../fundamentos/configuracion/#carpeta-publica-public">Configuración</a>.</p>
