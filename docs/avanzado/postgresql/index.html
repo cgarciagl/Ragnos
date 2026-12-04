@@ -379,7 +379,7 @@
 <li><strong>Mayúsculas en búsquedas</strong>: la búsqueda de la grilla y el filtro "contiene" del reporte no distinguen mayúsculas en ningún motor.</li>
 <li><strong>Campos vacíos</strong>: en columnas numéricas, de fecha o booleanas, un campo vacío se guarda como <code>NULL</code> (PostgreSQL no acepta <code>''</code> en ellas).</li>
 <li><strong>Espacios al final</strong>: MySQL considera iguales <code>'Norway'</code> y <code>'Norway  '</code>; PostgreSQL no. Si agrupas por texto, usa <code>TRIM()</code>.</li>
-<li><strong>Booleanos</strong>: para campos <code>switch</code> usa columnas <code>SMALLINT</code> o <code>CHAR(1)</code>; el filtro sí/no del reporte compara con <code>1</code>/<code>0</code> y falla con el tipo <code>boolean</code> nativo.</li>
+<li><strong>Booleanos</strong>: un campo <code>switch</code> funciona con el tipo <code>boolean</code> nativo. PostgreSQL entrega esas columnas como <code>t</code>/<code>f</code> y Ragnos las traduce al <code>onValue</code>/<code>offValue</code> del campo, así que la grilla, el formulario, la auditoría y el filtro sí/no del reporte se comportan igual que con <code>SMALLINT</code> o <code>CHAR(1)</code>.</li>
 <li><strong>Orden de los nombres en el GROUP BY</strong>: PostgreSQL exige agrupar por toda columna que no esté dentro de una función de agregado.</li>
 </ul>
 <h2 id="6-correr-las-pruebas-contra-postgresql">6. Correr las pruebas contra PostgreSQL</h2>
