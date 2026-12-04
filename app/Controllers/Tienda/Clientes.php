@@ -21,7 +21,7 @@ class Clientes extends RDatasetController
         $this->addField('Contacto', [
             'label' => 'Contacto',
             'rules' => 'readonly',
-            'query' => "concat(contactLastName, ', ', contactFirstName)",
+            'query' => "concat(`contactLastName`, ', ', `contactFirstName`)",
             'type'  => 'hidden'
         ]);
 

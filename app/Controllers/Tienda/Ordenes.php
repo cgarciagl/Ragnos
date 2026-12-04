@@ -47,7 +47,7 @@ class Ordenes extends RDatasetController
             [
                 'label' => 'Total',
                 'rules' => 'disabled|money',
-                'query' => "select sum(od.quantityOrdered * od.priceEach) from orderdetails od where od.orderNumber = orders.orderNumber",
+                'query' => 'select sum(od.`quantityOrdered` * od.`priceEach`) from orderdetails od where od.`orderNumber` = orders.`orderNumber`',
             ]
         );
 
@@ -73,7 +73,7 @@ class Ordenes extends RDatasetController
 
         try {
             $builder = $this->db->table('orderdetails');
-            $result  = $builder->select('SUM(quantityOrdered * priceEach) AS total')
+            $result  = $builder->select(portableSql('SUM(`quantityOrdered` * `priceEach`) AS total'), false)
                 ->where('orderNumber', $orderNumber)
                 ->get()
                 ->getRow();

@@ -130,7 +130,10 @@ abstract class RField
 
     public function getQuery(): ?string
     {
-        return $this->query;
+        // `identificadores` con acentos graves funcionan también en PostgreSQL.
+        return $this->query === null || $this->query === ''
+            ? $this->query
+            : \Ragnos\Database\PortableSql::translate($this->query);
     }
 
     public function setQuery(string $query): void

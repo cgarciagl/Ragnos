@@ -11,7 +11,7 @@ class Searchusuarios extends RQueryController
         parent::__construct();
         $this->checkUserInGroup('Administrador');
         $this->setTitle('🔎 Usuarios');
-        $this->setQuery("SELECT usu_id, usu_nombre as 'Nombre', usu_login as 'Login', usu_activo as Activo, usu_grupo FROM gen_usuarios");
+        $this->setQuery('SELECT usu_id, usu_nombre as `Nombre`, usu_login as `Login`, usu_activo as `Activo`, usu_grupo FROM gen_usuarios');
         $this->setIdField('usu_id');
         $this->addField('Activo', [
             'label'   => 'Activo',

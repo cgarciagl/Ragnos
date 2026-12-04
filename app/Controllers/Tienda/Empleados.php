@@ -27,7 +27,7 @@ class Empleados extends RDatasetController
             [
                 'label' => 'Nombre completo',
                 'rules' => 'readonly',
-                'query' => "concat(lastName, ', ', firstName)",
+                'query' => "concat(`lastName`, ', ', `firstName`)",
                 'type'  => 'hidden'
             ]
         );
@@ -50,7 +50,7 @@ class Empleados extends RDatasetController
     private function initializeDropdown()
     {
         $empleados = queryToAssocArray(
-            'SELECT employeeNumber, CONCAT(lastName, ", ", firstName) as name FROM employees ORDER BY lastName, firstName',
+            "SELECT `employeeNumber`, CONCAT(`lastName`, ', ', `firstName`) as name FROM employees ORDER BY `lastName`, `firstName`",
             'employeeNumber',
             'name'
         );

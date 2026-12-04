@@ -29,6 +29,8 @@ class RQueryController extends RDatasetController
      */
     public function setQuery($query)
     {
+        // `identificadores` con acentos graves funcionan también en PostgreSQL.
+        $query           = \Ragnos\Database\PortableSql::translate((string) $query);
         $this->baseQuery = $query;
 
         // Alias CTE único por clase concreta para evitar duplicados cuando

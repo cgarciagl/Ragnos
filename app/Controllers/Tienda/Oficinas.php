@@ -27,11 +27,11 @@ class Oficinas extends RDatasetController
         $this->addField('city', ['label' => 'Ciudad', 'rules' => 'required|is_unique']);
         $this->addField('officeCode', ['label' => 'Código', 'rules' => 'required|is_unique']);
         $this->addField('phone', ['label' => 'Teléfono', 'rules' => 'required']);
-        $this->addField('addressline1', ['label' => 'Dirección 1', 'rules' => 'required']);
-        $this->addField('addressline2', ['label' => 'Dirección 2', 'rules' => '']);
+        $this->addField('addressLine1', ['label' => 'Dirección 1', 'rules' => 'required']);
+        $this->addField('addressLine2', ['label' => 'Dirección 2', 'rules' => '']);
         $this->addField('state', ['label' => 'Estado', 'rules' => '', 'type' => 'pillbox']);
         $this->addField('country', ['label' => 'País', 'rules' => 'required']);
-        $this->addField('postalcode', ['label' => 'Código postal', 'rules' => 'required']);
+        $this->addField('postalCode', ['label' => 'Código postal', 'rules' => 'required']);
         $this->addField('territory', ['label' => 'Territorio', 'rules' => 'required']);
 
         $this->setTableFields(['nombreCiudad', 'state', 'territory']);

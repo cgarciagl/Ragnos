@@ -182,13 +182,18 @@ administración.
 
 **Meta:** la demo completa corre en PostgreSQL.
 
-- [ ] 3.1 Convertir `demo_classicmodels.sql` a PostgreSQL (decidir: nombres en
+- [x] 3.1 Convertir `demo_classicmodels.sql` a PostgreSQL (decidir: nombres en
       minúsculas o conservar camelCase con comillas).
-- [ ] 3.2 `app/Models/Dashboard.php`: sustituir `MONTHNAME/YEAR/MONTH/CONCAT`
+      *Hecho: `sampledatabase/postgresql/demo_classicmodels.sql`, conserva el camelCase entre comillas.*
+- [x] 3.2 `app/Models/Dashboard.php`: sustituir `MONTHNAME/YEAR/MONTH/CONCAT`
       por expresiones portables o ramas por plataforma (`EXTRACT`, `TO_CHAR`).
-- [ ] 3.3 Revisar el SQL a mano de los controladores de la demo (`'query'`,
+      *Hecho: funciones de fecha por motor (`anio()`, `mes()`, `nombreMes()`, `mesesAntes()`); `TRIM(country)` para que "Norway" y "Norway  " agrupen igual en ambos motores.*
+- [x] 3.3 Revisar el SQL a mano de los controladores de la demo (`'query'`,
       `_filters()`, consultas de `RQueryController`).
-- [ ] 3.4 Recorrido end-to-end con Playwright (mismo guion que en MariaDB).
+      *Hecho: identificadores camelCase entre acentos graves (ver D5); `Oficinas` usaba `addressline1`/`postalcode` (MySQL ignora mayúsculas, PostgreSQL no).*
+- [x] 3.4 Recorrido end-to-end con Playwright (mismo guion que en MariaDB).
+      *Hecho: dashboard, 9 catálogos con búsqueda, 7 reportes, maestro-detalle, alta/edición/borrado
+      con auditoría. Los 7 reportes dan exactamente lo mismo en MariaDB y PostgreSQL.*
 
 Criterios de terminado: todas las pantallas de la demo y el dashboard funcionan
 en PostgreSQL sin errores en el log.
@@ -215,6 +220,7 @@ Criterios de terminado: documentación y libro coherentes en ambos idiomas.
 | D1 | ¿Versión mínima de PostgreSQL? | La más antigua con soporte oficial vigente | **PostgreSQL 15** (Carlos, 2026-12-04; primero 14, subido a 15 porque 14 perdió soporte oficial en nov. 2026). CI prueba 15 y 18 |
 | D2 | ¿Exigir minúsculas o soportar camelCase con comillas en el SQL propio? | Documentar ambas; recomendar minúsculas | **Soportar camelCase**: el núcleo cita sus nombres; en SQL propio, comillas dobles (`"customerName"`) o minúsculas (Carlos, 2026-12-04) |
 | D3 | ¿El job de PostgreSQL bloquea el merge desde el inicio? | No bloquear hasta terminar F1 | **No bloquea mientras sea experimental**; pasa a bloquear al quitar la etiqueta (tarea 4.3) (Carlos, 2026-12-04) |
+| D5 | ¿Cómo escribir SQL propio que corra en ambos motores? | — | **Acentos graves** (`` `customerName` ``): Ragnos los cambia por comillas dobles en PostgreSQL (`PortableSql`, `portableSql()`); se aplica solo a la opción `'query'`, `setQuery()` y los helpers `executeQuery`/`queryToAssocArray`/`getCachedData`. En MySQL no cambia nada. Complementa D2 |
 | D4 | El filtro "contiene" del reporte ahora trata `%` y `_` como texto también en MySQL | — | **Se mantiene** en todos los motores (Carlos, 2026-12-04) |
 
 ## Inventario del SQL armado a mano (tarea 1.2)
@@ -268,3 +274,4 @@ Formato: `AAAA-MM-DD · fase/tarea · qué se hizo · commit`
 | 2026-12-04 | Decisiones | D1 = PostgreSQL 14 (CI prueba 14 y 16), D2 = camelCase con comillas, D3 = bloquea al salir de experimental, D4 = `%`/`_` literales en todos los motores. Docs ES/EN actualizadas | ceba7d2 |
 | 2026-12-04 | D1 | Mínimo subido a PostgreSQL 15; CI prueba 15 y 18; docs ES/EN actualizadas | 78245e6 |
 | 2026-12-04 | 2.1-2.4 | Fase 2 terminada: scripts `sampledatabase/postgresql/`, migración portable, `ragnos:make`/`ragnos:make:query` con PostgreSQL, bloque en `.env.example`. Verificado: base nueva + `spark serve`, login admin y panel de usuarios en PostgreSQL | b4265ed |
+| 2026-12-04 | 3.1-3.4 | Fase 3 terminada: demo completa en PostgreSQL; `PortableSql` (acentos graves → comillas dobles en PostgreSQL); `Dashboard.php` portable; reportes idénticos en MariaDB y PostgreSQL; demo en MariaDB sin regresiones | (este commit) |

@@ -436,7 +436,8 @@ if (!function_exists('executeQuery')) {
     {
         try {
             $db    = \Config\Database::connect();
-            $query = $db->query($sql, $params);
+            // `identificadores` con acentos graves funcionan también en PostgreSQL.
+            $query = $db->query(\Ragnos\Database\PortableSql::translate($sql, $db), $params);
 
             if (!$query) {
                 log_message('error', 'Database query failed for SQL: ' . $sql);
@@ -448,6 +449,18 @@ if (!function_exists('executeQuery')) {
             log_message('error', "Database query error: " . $e->getMessage() . " SQL: " . $sql);
             throw $e;
         }
+    }
+}
+
+if (!function_exists('portableSql')) {
+    /**
+     * Adapta SQL escrito con `identificadores` entre acentos graves (estilo
+     * MySQL) al motor en uso: en PostgreSQL los cambia por comillas dobles.
+     * En MySQL/MariaDB devuelve el SQL sin cambios.
+     */
+    function portableSql(string $sql): string
+    {
+        return \Ragnos\Database\PortableSql::translate($sql);
     }
 }
 
