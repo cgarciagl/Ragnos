@@ -21,7 +21,7 @@ Ragnos is based on **CodeIgniter 4**, so it shares its minimum requirements:
 
 !!! warning "PostgreSQL: experimental support"
 
-    The Ragnos core works with **PostgreSQL 14 or later** (tested with 14 and 16), and its whole test suite also runs against that engine. It is **experimental**: use it to try things out and report what you find.
+    The Ragnos core works with **PostgreSQL 15 or later** (tested with 15 and 18), and its whole test suite also runs against that engine. It is **experimental**: use it to try things out and report what you find.
 
     - Install the `pgsql` PHP extension and set `database.default.DBDriver = Postgre` in `.env`.
     - The `sampledatabase/` scripts are for MySQL/MariaDB; on PostgreSQL you still have to create your tables yourself.

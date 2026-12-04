@@ -64,8 +64,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # 14 es la versión mínima soportada (decisión D1).
-        postgres: ["14", "16"]
+        # 15 es la versión mínima soportada (decisión D1); 18 es la estable más reciente.
+        postgres: ["15", "18"]
 
     services:
       postgres:
