@@ -13,6 +13,7 @@ class Oficinas extends RDatasetController
         $this->setTitle('Oficinas');
         $this->setTableName('offices');
         $this->setIdField('officeCode');
+        $this->setAutoIncrement(false);
 
         $this->addField(
             'nombreCiudad',

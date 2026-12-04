@@ -111,9 +111,11 @@ The following function has been added to the custom.js file:
 // with every change in the order details table
 // recalculate the order total
 function _OrdenesdetallesOnChange(table) {
-  const order = document.querySelector("input[name='orderNumber']").value;
+  const order = document.querySelector("input[name='orderNumber']")?.value;
+  if (!order) return;
   getObject("tienda/ordenes/calculatotal", { orden: order }, function (data) {
-    document.querySelector('input[name="total"]').value = data.total;
+    const total = document.querySelector('input[name="total"]');
+    if (total && data) total.value = data.total;
   });
 }
 ```

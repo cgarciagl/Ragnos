@@ -112,9 +112,10 @@ jobs:
           RAGNOS_PG_PASSWORD: ragnos
 
   demo-postgres:
-    # Recorrido de la demo en el navegador sobre PostgreSQL: tablero, cada
-    # catálogo (grilla, búsqueda, formulario) y cada reporte. Cubre lo que las
-    # pruebas unitarias no ven: el SQL de app/ y de las vistas de la demo.
+    # Recorrido de la demo en el navegador sobre PostgreSQL: demo-smoke (todas
+    # las pantallas) y demo-full (altas, ediciones, borrados, maestro-detalle,
+    # reportes, API, contraseñas). Cubre lo que las pruebas unitarias no ven:
+    # el SQL de app/, las vistas y el JavaScript de la demo.
     name: Demo en PostgreSQL (navegador)
     runs-on: ubuntu-latest
 
@@ -192,6 +193,101 @@ jobs:
 
       - name: Run demo smoke test
         run: node tests/e2e/demo-smoke.cjs
+        env:
+          RAGNOS_BASE_URL: http://localhost:8080/
+
+      - name: Run full demo walkthrough (altas, ediciones, borrados, API)
+        run: node tests/e2e/demo-full.cjs
+        env:
+          RAGNOS_BASE_URL: http://localhost:8080/
+
+      - name: Show logs on failure
+        if: failure()
+        run: |
+          tail -n 100 /tmp/serve.log || true
+          tail -n 200 writable/logs/*.log || true
+
+  demo-mariadb:
+    # El mismo recorrido de la demo sobre MariaDB, el motor principal.
+    name: Demo en MariaDB (navegador)
+    runs-on: ubuntu-latest
+
+    services:
+      mariadb:
+        image: mariadb:11
+        env:
+          MARIADB_USER: ragnos
+          MARIADB_PASSWORD: ragnos
+          MARIADB_DATABASE: ragnos
+          MARIADB_ROOT_PASSWORD: root
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd "healthcheck.sh --connect --innodb_initialized"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: intl, json, mbstring, mysqli
+          tools: composer
+          coverage: none
+
+      - name: Cache Composer dependencies
+        uses: actions/cache@v5
+        with:
+          path: vendor
+          key: composer-${{ hashFiles('composer.lock') }}
+
+      - name: Install dependencies
+        run: composer install --prefer-dist --no-progress
+
+      - name: Load demo database
+        run: |
+          for f in ragnos_base demo_classicmodels; do
+            mysql -h 127.0.0.1 -u ragnos -pragnos ragnos < sampledatabase/$f.sql
+          done
+
+      - name: Configure and start the demo
+        run: |
+          cat > .env <<'ENV'
+          CI_ENVIRONMENT = development
+          app.baseURL = 'http://localhost:8080/'
+          database.default.hostname = 127.0.0.1
+          database.default.database = ragnos
+          database.default.username = ragnos
+          database.default.password = ragnos
+          database.default.DBDriver = MySQLi
+          database.default.DBPrefix =
+          database.default.port = 3306
+          ENV
+          php spark serve --port 8080 > /tmp/serve.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf -o /dev/null http://localhost:8080/admin/login && break; sleep 1; done
+
+      - name: Setup Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+
+      - name: Install Playwright
+        run: |
+          npm install --no-save --no-package-lock playwright
+          npx playwright install --with-deps chromium
+
+      - name: Run demo smoke test
+        run: node tests/e2e/demo-smoke.cjs
+        env:
+          RAGNOS_BASE_URL: http://localhost:8080/
+
+      - name: Run full demo walkthrough (altas, ediciones, borrados, API)
+        run: node tests/e2e/demo-full.cjs
         env:
           RAGNOS_BASE_URL: http://localhost:8080/
 

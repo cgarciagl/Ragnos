@@ -41,6 +41,18 @@ class Clientes extends RDatasetController
         $this->setTableFields(['customerName', 'Contacto', 'salesRepEmployeeNumber']);
     }
 
+    /**
+     * customers.customerNumber no es autoincremental en Classicmodels y el
+     * formulario no lo pide: al dar de alta se asigna el siguiente número.
+     */
+    function _beforeInsert(&$data)
+    {
+        if (empty($data['customerNumber'])) {
+            $max = $this->db->table('customers')->selectMax('customerNumber', 'maximo')->get()->getRow();
+            $data['customerNumber'] = ((int) ($max->maximo ?? 0)) + 1;
+        }
+    }
+
     function _afterUpdate()
     {
         if (fieldHasChanged('creditLimit')) {
@@ -56,6 +68,11 @@ class Clientes extends RDatasetController
 
     function _customFormDataFooter($idCliente)
     {
+        // En un alta el id es 'new': todavía no hay historial que mostrar.
+        if (!ctype_digit((string) $idCliente)) {
+            return '';
+        }
+
         //cargamos el modelo Dashboard para usar en la vista
         $dashboardModel = new \App\Models\Dashboard();
         $data           = [

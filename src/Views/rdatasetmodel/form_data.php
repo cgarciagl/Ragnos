@@ -178,7 +178,10 @@
     <script>
         onReady(() => {
             let primaryKeyValue = '<?php echo $primaryKeyValue; ?>';
-            if (primaryKeyValue == '') {
+            // En un alta ('new') todavía no hay maestro: el detalle se muestra al
+            // guardar. Antes se cargaba con maestro 'new' y PostgreSQL fallaba
+            // con WHERE "orderNumber" = 'new' en una columna entera.
+            if (primaryKeyValue === '' || primaryKeyValue === 'new') {
                 document.getElementById("panel<?= $primaryKey ?>_<?php echo $primaryKeyValue; ?>")?.remove();
             } else {
                 <?php foreach ($detailsControllers as $index => $dc): ?>

@@ -1,0 +1,513 @@
+/**
+ * Recorrido completo de la demo, con escrituras.
+ *
+ * A diferencia de demo-smoke.cjs (solo lectura), este guion da de alta, edita,
+ * busca y borra registros en los catálogos desde la interfaz, prueba el
+ * maestro-detalle, los reportes y su exportación, la API con token, la
+ * auditoría y el cambio de contraseña. Todo lo que crea lleva el prefijo ZZ y
+ * se borra al final, salvo las líneas de producto: la demo prohíbe borrarlas
+ * (hook _beforeDelete), así que quedan "ZZ Linea ..." y "ZZ API ..." con un
+ * sufijo distinto en cada corrida.
+ *
+ * Necesita la demo cargada en una base desechable:
+ *
+ *   php spark serve --port 8080 &
+ *   RAGNOS_BASE_URL=http://localhost:8080/ node tests/e2e/demo-full.cjs
+ */
+const { chromium } = require('playwright');
+
+// Una espera de respuesta que queda pendiente tras un fallo no debe tumbar el guion.
+process.on('unhandledRejection', () => {});
+
+const RUN = String(Date.now() % 100000);
+const ORDER = String(900000 + Number(RUN));
+const BASE = (process.env.RAGNOS_BASE_URL || 'http://localhost:8080/').replace(/\/?$/, '/');
+const ERROR_TEXT = /(DatabaseException|ErrorException|TypeError|Fatal error|SQLSTATE|pg_query|Undefined (index|array key|variable)|Whoops!)/;
+
+const problems = [];
+const passed = [];
+let current = 'inicio';
+let page;
+
+const fail = (msg) => problems.push(`[${current}] ${msg}`);
+const ok = (msg) => passed.push(`[${current}] ${msg}`);
+
+async function step(name, fn) {
+  current = name;
+  try {
+    await fn();
+  } catch (e) {
+    fail(`excepción: ${String(e.message || e).split('\n')[0]}`);
+    // Cierra cualquier modal o alerta que haya quedado abierta.
+    await page.keyboard.press('Escape').catch(() => {});
+  }
+}
+
+async function checkText() {
+  const text = await page.locator('body').innerText().catch(() => '');
+  const m = text.match(ERROR_TEXT);
+  if (m) fail(`error en pantalla: ${m[0]}`);
+}
+
+async function login(p, user, pass) {
+  await p.goto(BASE + 'admin/login');
+  await p.fill('#usuario', user);
+  await p.fill('#pword', pass);
+  await Promise.all([p.waitForLoadState('networkidle'), p.click('button[type=submit]')]);
+  return !p.url().includes('admin/login');
+}
+
+// ---------- Ayudas para los catálogos ----------
+
+async function openCatalog(url) {
+  await page.goto(BASE + url, { waitUntil: 'networkidle' });
+  const widget = page.locator('.Ragnos-widget').first();
+  await widget.locator('table tbody tr td').first().waitFor({ timeout: 15000 });
+  return await widget.getAttribute('id');
+}
+
+async function search(id, text) {
+  const box = page.locator(`#${id}_Tablediv input[type=search]`).first();
+  const resp = page.waitForResponse((r) => r.url().includes('getAjaxGridData'), { timeout: 15000 }).catch(() => null);
+  await box.fill(text);
+  await resp;
+  await page.waitForTimeout(400);
+}
+
+async function rowCount(id) {
+  const rows = page.locator(`#${id}_table tbody tr`);
+  const n = await rows.count();
+  if (n === 1 && (await rows.first().locator('td.dt-empty').count())) return 0;
+  return n;
+}
+
+async function openNew(id) {
+  const resp = page.waitForResponse((r) => r.url().includes('/getFormData/new'), { timeout: 15000 });
+  await page.click(`#btn_${id}_New`);
+  const r = await resp;
+  if (r.status() >= 400) throw new Error(`getFormData/new HTTP ${r.status()}`);
+  await page.locator(`#${id}_FormContent form`).waitFor({ timeout: 10000 });
+}
+
+async function openFirstRow(id) {
+  const resp = page.waitForResponse((r) => r.url().includes('/getFormData/'), { timeout: 15000 });
+  await page.locator(`#${id}_table tbody tr`).first().dblclick();
+  const r = await resp;
+  if (r.status() >= 400) throw new Error(`getFormData HTTP ${r.status()}`);
+  await page.locator(`#${id}_FormContent form`).waitFor({ timeout: 10000 });
+}
+
+function field(id, name) {
+  return page.locator(`#${id}_FormContent [name="${name}"]:not([type=hidden])`).first();
+}
+
+async function fillForm(id, values) {
+  for (const [name, value] of Object.entries(values)) {
+    const el = field(id, name);
+    const tag = await el.evaluate((e) => e.tagName.toLowerCase());
+    const type = await el.getAttribute('type');
+    if (tag === 'select') {
+      await el.evaluate((e, v) => {
+        if (e.tomselect) e.tomselect.setValue(v);
+        else { e.value = v; e.dispatchEvent(new Event('change', { bubbles: true })); }
+      }, value);
+    } else if (type === 'checkbox') {
+      await el.setChecked(Boolean(value));
+    } else if (await el.evaluate((e) => e.classList.contains('Ragnosffied'))) {
+      await pickSearch(id, name, value);
+    } else {
+      await el.fill(String(value));
+    }
+  }
+}
+
+// Campo de búsqueda (addSearch): escribe; si hay una sola coincidencia
+// Ragnos la elige sola, si hay varias abre un modal y se elige la primera fila.
+async function pickSearch(id, name, text) {
+  const el = field(id, name);
+  const hidden = page.locator(`#${id}_FormContent [name="Ragnos_id_${name}"]`);
+  await el.fill(String(text));
+  const deadline = Date.now() + 10000;
+  while (Date.now() < deadline) {
+    if (await hidden.inputValue()) return;
+    const modal = page.locator('.modal.show');
+    if (await modal.count()) {
+      const row = modal.locator('table tbody tr').first();
+      await row.locator('td').first().waitFor({ timeout: 10000 });
+      await row.dblclick();
+      await page.locator('.modal.show').waitFor({ state: 'hidden', timeout: 10000 }).catch(() => {});
+    }
+    await page.waitForTimeout(300);
+  }
+  if (!(await hidden.inputValue())) throw new Error(`el buscador de ${name} no dejó valor`);
+}
+
+async function save(id) {
+  const resp = page.waitForResponse((r) => r.url().includes('/formProcess'), { timeout: 15000 });
+  await page.click(`#${id}btn_ok`);
+  const r = await resp;
+  const body = await r.json().catch(() => null);
+  if (!body || body.result !== 'ok') {
+    throw new Error(`guardar falló (HTTP ${r.status()}): ${JSON.stringify(body && body.errors)}`);
+  }
+  await page.waitForLoadState('networkidle');
+  return body;
+}
+
+async function deleteFirstRow(id) {
+  const resp = page.waitForResponse((r) => r.url().includes('/ajaxdelete'), { timeout: 15000 });
+  await page.locator(`#${id}_table tbody tr`).first().locator(`.${id}deleteme`).click();
+  await page.locator('.swal2-confirm').click();
+  const reload = page.waitForResponse((x) => x.url().includes('getAjaxGridData'), { timeout: 15000 }).catch(() => null);
+  const r = await resp;
+  const body = await r.json().catch(() => null);
+  if (!body || body.result !== 'ok') throw new Error(`borrar falló: ${JSON.stringify(body)}`);
+  await reload; // la grilla se recarga después de borrar
+  await page.waitForTimeout(300);
+}
+
+// Alta, búsqueda, edición y borrado de un catálogo desde la interfaz.
+async function crud(url, { create, key, edit, check, deleteBlocked, cleanup }) {
+  const id = await openCatalog(url);
+  await openNew(id);
+  await fillForm(id, create);
+  await save(id);
+  ok('alta');
+
+  await search(id, key);
+  if ((await rowCount(id)) < 1) throw new Error(`no se encontró "${key}" después del alta`);
+  ok('búsqueda');
+
+  if (edit) {
+    await openFirstRow(id);
+    await fillForm(id, edit);
+    await save(id);
+    await search(id, key);
+    if (check) {
+      await openFirstRow(id);
+      for (const [name, expected] of Object.entries(check)) {
+        const v = await field(id, name).inputValue();
+        if (String(v) !== String(expected)) fail(`${name} = "${v}", esperaba "${expected}"`);
+      }
+      await page.click(`#${id}btn_cancel`);
+      await page.waitForLoadState('networkidle');
+      await search(id, key);
+    }
+    ok('edición');
+  }
+
+  if (deleteBlocked) {
+    // La demo prohíbe este borrado con un hook (_beforeDelete): debe avisar y no borrar.
+    try {
+      await deleteFirstRow(id);
+      fail('se pudo borrar algo que la demo prohíbe borrar');
+    } catch (e) {
+      if (!String(e.message).includes(deleteBlocked)) throw e;
+      await page.locator('.swal2-confirm').click().catch(() => {});
+      ok('borrado bloqueado con su mensaje');
+    }
+    if (cleanup) await cleanup();
+  } else {
+    await deleteFirstRow(id);
+    await search(id, key);
+    if ((await rowCount(id)) !== 0) throw new Error('el registro sigue después de borrar');
+    ok('borrado');
+  }
+  await checkText();
+}
+
+// ---------- Recorrido ----------
+
+(async () => {
+  const browser = await chromium.launch();
+  const context = await browser.newContext();
+  page = await context.newPage();
+
+  page.on('response', (r) => { if (r.status() >= 500) fail(`HTTP ${r.status()} ${r.url()}`); });
+  page.on('pageerror', (e) => fail(`JS: ${e.message}`));
+  page.on('dialog', (d) => d.dismiss());
+
+  await step('login', async () => {
+    if (await login(page, 'admin', 'mala')) fail('entró con contraseña incorrecta');
+    else ok('rechaza contraseña incorrecta');
+    if (!(await login(page, 'admin', 'admin'))) throw new Error('no entra admin/admin');
+    ok('admin/admin');
+  });
+
+  await step('tablero', async () => {
+    await page.goto(BASE + 'admin/index', { waitUntil: 'networkidle' });
+    const charts = await page.locator('canvas, .apexcharts-canvas, svg.highcharts-root').count();
+    if (charts === 0) fail('el tablero no dibujó gráficas');
+    await checkText();
+    ok(`${charts} gráficas`);
+  });
+
+  await step('perfil', async () => {
+    const r = await page.goto(BASE + 'admin/perfil', { waitUntil: 'networkidle' });
+    if (r.status() >= 400) throw new Error(`HTTP ${r.status()}`);
+    await checkText();
+    ok('carga');
+  });
+
+  await step('líneas (texto como llave)', () => crud('tienda/lineas', {
+    create: { productLine: `ZZ Linea ${RUN}`, textDescription: 'Creada por la prueba' },
+    key: `ZZ Linea ${RUN}`,
+    edit: { textDescription: 'Editada por la prueba' },
+    check: { textDescription: 'Editada por la prueba' },
+    deleteBlocked: 'No se pueden eliminar líneas de productos',
+  }));
+
+  await step('productos (buscador y dinero)', () => crud('tienda/productos', {
+    create: {
+      productName: 'ZZ Producto Prueba', productCode: 'ZZ_0001', productLine: 'Motorcycles',
+      productScale: '1:10', productVendor: 'Prueba', productDescription: 'Producto de prueba',
+      quantityInStock: '5', buyPrice: '10.50', MSRP: '20.75',
+    },
+    key: 'ZZ Producto',
+    edit: { quantityInStock: '7' },
+    check: { quantityInStock: '7' },
+  }));
+
+  await step('clientes (llave numérica sin autoincremento)', () => crud('tienda/clientes', {
+    create: {
+      customerName: 'ZZ Cliente Prueba', contactLastName: 'Prueba', contactFirstName: 'Ana',
+      phone: '555-0000', addressLine1: 'Calle 1', city: 'Morelia', postalCode: '58000',
+      country: 'Mexico', salesRepEmployeeNumber: 'Jennings', creditLimit: '1000',
+    },
+    key: 'ZZ Cliente',
+    edit: { city: 'Uruapan' },
+    check: { city: 'Uruapan' },
+  }));
+
+  await step('oficinas (pillbox)', () => crud('tienda/oficinas', {
+    create: {
+      city: 'ZZ Ciudad', officeCode: '99', phone: '555', addressLine1: 'Calle 2',
+      country: 'Mexico', postalCode: '58000', territory: 'NA',
+    },
+    key: 'ZZ Ciudad',
+    edit: { phone: '556' },
+    check: { phone: '556' },
+  }));
+
+  await step('pagos (autoincremento y fecha)', () => crud('tienda/pagos', {
+    create: { customerNumber: 'Atelier', checkNumber: 'ZZ-CHK-1', paymentDate: '2026-12-04', amount: '123.45' },
+    key: 'ZZ-CHK',
+    edit: { paymentDate: '2026-12-05' },
+    check: { paymentDate: '2026-12-05' },
+  }));
+
+  await step('grupos de usuarios', () => crud('gruposdeusuarios', {
+    create: { gru_nombre: 'ZZ Grupo' },
+    key: 'ZZ Grupo',
+  }));
+
+  await step('usuarios (contraseña y switch)', async () => {
+    const id = await openCatalog('usuarios');
+    await openNew(id);
+    await fillForm(id, { usu_nombre: 'ZZ Usuario', usu_login: 'ZZUSER', usu_pword: 'clave123', usu_activo: true, usu_grupo: 'ADMINISTRADOR' });
+    await save(id);
+    ok('alta');
+
+    const other = await browser.newContext();
+    const p2 = await other.newPage();
+    if (!(await login(p2, 'zzuser', 'clave123'))) fail('el usuario nuevo no puede entrar');
+    else ok('el usuario nuevo entra');
+
+    // Cambio de contraseña del propio usuario (mínimo 8 caracteres).
+    const change = (actual, nueva) => p2.request.post(BASE + 'admin/cambiar_password', {
+      headers: { 'X-Requested-With': 'XMLHttpRequest' }, form: { actual, password: nueva },
+    }).then((r) => r.json());
+    if ((await change('clave123', 'corta')).result === 'ok') fail('aceptó una contraseña de menos de 8 caracteres');
+    if ((await change('equivocada', 'otraclave456')).result === 'ok') fail('aceptó una contraseña actual equivocada');
+    if ((await change('clave123', 'otraclave456')).result !== 'ok') fail('no cambió la contraseña');
+    else if (!(await login(p2, 'zzuser', 'otraclave456'))) fail('no entra con la contraseña nueva');
+    else ok('cambio de contraseña');
+
+    // Desactivarlo: ya no debe poder entrar.
+    await search(id, 'ZZ Usuario');
+    await openFirstRow(id);
+    if (!(await field(id, 'usu_activo').isChecked())) fail('el switch "activo" se ve apagado');
+    if ((await field(id, 'usu_pword').inputValue()) !== '') fail('la contraseña se muestra en el formulario');
+    await fillForm(id, { usu_activo: false });
+    await save(id);
+    if (await login(p2, 'zzuser', 'otraclave456')) fail('un usuario inactivo puede entrar');
+    else ok('inactivo no entra');
+    await other.close();
+
+    await search(id, 'ZZ Usuario');
+    await deleteFirstRow(id);
+    ok('borrado');
+  });
+
+  await step('maestro-detalle (orden y renglones)', async () => {
+    const id = await openCatalog('tienda/ordenes');
+    await openNew(id);
+    await fillForm(id, { orderNumber: ORDER, orderDate: '2026-12-04', requiredDate: '2026-12-11', status: 'In Process', customerNumber: 'Atelier', comments: 'ZZ orden de prueba' });
+    await save(id);
+    ok('alta de la orden');
+
+    // Con detalles, tras el alta se vuelve a abrir el formulario con el detalle.
+    const detail = page.locator(`#${id}_FormContent .Ragnos-widget`).first();
+    await detail.waitFor({ timeout: 15000 });
+    const did = await detail.getAttribute('id');
+    await openNew(did);
+    await fillForm(did, { productCode: '1969 Harley', quantityOrdered: '2', priceEach: '50' });
+    await save(did);
+    await page.waitForTimeout(800);
+    if ((await rowCount(did)) !== 1) fail(`el detalle tiene ${await rowCount(did)} renglones, esperaba 1`);
+    else ok('alta del renglón');
+
+    // El total de la orden (campo calculado) debe ser 100.
+    await page.click(`#${id}btn_cancel`);
+    await page.waitForLoadState('networkidle');
+    await search(id, ORDER);
+    const text = await page.locator(`#${id}_table tbody tr`).first().innerText();
+    if (!/100/.test(text)) fail(`la grilla no muestra el total 100: "${text.replace(/\s+/g, ' ')}"`);
+    else ok('total calculado');
+
+    // Borrar el renglón y luego la orden.
+    await openFirstRow(id);
+    const detail2 = page.locator(`#${id}_FormContent .Ragnos-widget`).first();
+    await detail2.locator('table tbody tr td').first().waitFor({ timeout: 15000 });
+    const did2 = await detail2.getAttribute('id');
+    await deleteFirstRow(did2);
+    if ((await rowCount(did2)) !== 0) fail('el renglón sigue después de borrar');
+    else ok('borrado del renglón');
+    await page.click(`#${id}btn_cancel`);
+    await page.waitForLoadState('networkidle');
+    await search(id, ORDER);
+    await deleteFirstRow(id);
+    ok('borrado de la orden');
+  });
+
+  await step('empleados (dropdown "Reporta a")', async () => {
+    const id = await openCatalog('tienda/empleados');
+    await search(id, 'nadie');
+    if ((await rowCount(id)) < 1) fail('buscar "nadie" no encuentra al director');
+    await search(id, '');
+    await openFirstRow(id);
+    await save(id);
+    ok('guardar sin cambios');
+  });
+
+  for (const url of ['tienda/reportes/ventaspormes', 'tienda/reportes/estadosdecuenta', 'tienda/reportes/ventasporlinea',
+    'tienda/reportes/mejoresempleados', 'tienda/reportes/menorrotacion', 'tienda/reportes/margenporlinea',
+    'tienda/reportes/ventasporpais']) {
+    await step(url, async () => {
+      const r = await page.goto(BASE + url, { waitUntil: 'networkidle' });
+      if (r.status() >= 400) throw new Error(`HTTP ${r.status()}`);
+      await checkText();
+      const cells = await page.locator('table td, canvas').count();
+      if (cells === 0) fail('el reporte no muestra datos');
+      else ok('con datos');
+    });
+  }
+
+  await step('reporte avanzado', async () => {
+    const r = await page.goto(BASE + 'tienda/reportes/reporte_avanzado', { waitUntil: 'networkidle' });
+    if (r.status() >= 400) throw new Error(`HTTP ${r.status()}`);
+    await checkText();
+    // Desde un catálogo: configurar y generar agrupando.
+    await page.goto(BASE + 'tienda/productos/genericAdvancedReport', { waitUntil: 'networkidle' });
+    await checkText();
+    await page.locator('select[name=grouping_0]').selectOption({ index: 1 }).catch(() => {});
+    const submit = page.locator('#btnSubmitReport');
+    if (await submit.count()) {
+      // force: el botón tiene una animación infinita y nunca queda "estable".
+      await Promise.all([page.waitForLoadState('networkidle'), submit.click({ force: true })]);
+      await checkText();
+      if ((await page.locator('table td').count()) === 0) fail('el reporte generado no tiene filas');
+      else ok('generado');
+    } else {
+      fail('no encontré el botón para generar el reporte');
+    }
+  });
+
+  await step('exportar a Excel', async () => {
+    const r = await page.request.post(BASE + 'ragnos/export-xlsx', {
+      form: { html: '<table><tr><th>A</th></tr><tr><td>1</td></tr></table>', filename: 'prueba' },
+    });
+    const type = r.headers()['content-type'] || '';
+    if (r.status() !== 200 || !type.includes('spreadsheet')) fail(`HTTP ${r.status()} ${type}`);
+    else ok('xlsx');
+  });
+
+  await step('API con token', async () => {
+    const api = page.request;
+    const loginR = await api.post(BASE + 'admin/login', {
+      headers: { Accept: 'application/json' }, form: { usuario: 'admin', pword: 'admin' },
+    });
+    const token = (await loginR.json()).token;
+    if (!token) throw new Error('el login por API no devolvió token');
+    const h = { Accept: 'application/json', Authorization: `Bearer ${token}` };
+
+    const list = await (await api.get(BASE + 'tienda/lineas', { headers: h })).json();
+    if (!(list.total > 0)) fail(`listado sin datos: ${JSON.stringify(list).slice(0, 120)}`);
+    else ok(`listado (${list.total})`);
+
+    const created = await api.post(BASE + 'tienda/lineas/save', {
+      headers: h, data: { productLine: `ZZ API ${RUN}`, textDescription: 'Desde la API' },
+    });
+    if (created.status() !== 201) fail(`alta HTTP ${created.status()}: ${(await created.text()).slice(0, 160)}`);
+    else ok('alta');
+
+    const updated = await api.post(BASE + 'tienda/lineas/save', {
+      headers: h, data: { productLine: `ZZ API ${RUN}`, textDescription: 'Editada desde la API' },
+    });
+    if (updated.status() !== 200) fail(`edición HTTP ${updated.status()}: ${(await updated.text()).slice(0, 160)}`);
+    else ok('edición');
+
+    // Lineas prohíbe borrar (hook): la API debe responder 4xx con el mensaje del hook.
+    const blocked = await api.post(BASE + 'tienda/lineas/delete', { headers: h, data: { id: `ZZ API ${RUN}` } });
+    const blockedText = await blocked.text();
+    if (blocked.status() >= 500 || !blockedText.includes('No se pueden eliminar')) fail(`borrado bloqueado: HTTP ${blocked.status()} ${blockedText.slice(0, 160)}`);
+    else ok('borrado bloqueado con su mensaje');
+
+    // Alta, edición parcial, lectura y borrado de un pago (autoincremento).
+    const pay = await api.post(BASE + 'tienda/pagos/save', {
+      headers: h, data: { customerNumber: 103, checkNumber: 'ZZ-API-1', paymentDate: '2026-12-04', amount: 10 },
+    });
+    const payBody = await pay.json().catch(() => ({}));
+    const payId = payBody.data && payBody.data.id;
+    if (pay.status() !== 201 || !payId) fail(`alta de pago HTTP ${pay.status()}: ${JSON.stringify(payBody).slice(0, 160)}`);
+    else {
+      ok(`alta de pago (id ${payId})`);
+      const upd = await api.post(BASE + 'tienda/pagos/save', { headers: h, data: { idPayment: payId, amount: 20 } });
+      if (upd.status() !== 200) fail(`edición parcial HTTP ${upd.status()}: ${(await upd.text()).slice(0, 160)}`);
+      const hist = await api.get(BASE + `tienda/pagos/history/${payId}`, { headers: h });
+      const histText = await hist.text();
+      if (hist.status() !== 200 || !histText.includes('ZZ-API-1')) fail(`historial HTTP ${hist.status()}: ${histText.slice(0, 160)}`);
+      else ok('historial de auditoría');
+      const del = await api.post(BASE + `tienda/pagos/delete/${payId}`, { headers: h });
+      if (del.status() !== 200) fail(`borrado de pago HTTP ${del.status()}: ${(await del.text()).slice(0, 160)}`);
+      else ok('borrado de pago');
+    }
+
+    const noToken = await api.get(BASE + 'tienda/lineas', { headers: { Accept: 'application/json', Authorization: 'Bearer malo' } });
+    if (noToken.status() < 400) fail(`token inválido aceptado (HTTP ${noToken.status()})`);
+    else ok('token inválido rechazado');
+
+    const spec = await api.get(BASE + 'api/openapi.json');
+    if (spec.status() !== 200) fail(`openapi.json HTTP ${spec.status()}`);
+    else ok('openapi.json');
+
+    // La sesión web se rehace: el login por API regeneró la sesión del navegador.
+    await login(page, 'admin', 'admin');
+  });
+
+  await step('cerrar sesión', async () => {
+    await page.goto(BASE + 'admin/logout', { waitUntil: 'networkidle' });
+    await page.goto(BASE + 'tienda/clientes', { waitUntil: 'networkidle' });
+    if (!page.url().includes('login')) fail('después de salir, un catálogo sigue abierto');
+    else ok('redirige al login');
+  });
+
+  await browser.close();
+
+  console.log(passed.map((p) => 'ok  ' + p).join('\n'));
+  if (problems.length) {
+    console.error('\nProblemas encontrados (' + problems.length + '):\n' + problems.join('\n'));
+    process.exit(1);
+  }
+  console.log('\nDemo completa OK');
+})().catch((e) => { console.error(e); process.exit(1); });

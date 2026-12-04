@@ -245,8 +245,8 @@ function _productCodeOnSearch(control) {
   const datos = control.ragnosSearchData;
 
   // Actualizamos otro campo (Precio Unitario) con el valor MSRP del producto
-  document.querySelector('#detalleorden input[name="priceEach"]').value =
-    datos.MSRP;
+  const precio = control.closest("form")?.querySelector('input[name="priceEach"]');
+  if (precio && datos) precio.value = datos.MSRP;
 }
 ```
 
@@ -265,12 +265,14 @@ Cada vez que cambia algo en la tabla de detalles de órdenes (`Ordenesdetalles`)
 // Se activa al modificar la tabla <table id="Ordenesdetalles" ...>
 function _OrdenesdetallesOnChange(tabla) {
   // Obtenemos el ID de la orden actual
-  const orden = document.querySelector("input[name='orderNumber']").value;
+  const orden = document.querySelector("input[name='orderNumber']")?.value;
+  if (!orden) return;
 
   // Llamamos al servidor para recalcular el total
   getObject("tienda/ordenes/calculatotal", { orden: orden }, function (data) {
-    // Actualizamos el campo visual de Total
-    document.querySelector('input[name="total"]').value = data.total;
+    // Actualizamos el campo visual de Total (si la respuesta llegó)
+    const total = document.querySelector('input[name="total"]');
+    if (total && data) total.value = data.total;
   });
 }
 ```

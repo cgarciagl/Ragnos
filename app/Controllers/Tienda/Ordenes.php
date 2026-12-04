@@ -26,7 +26,9 @@ class Ordenes extends RDatasetController
 
         $this->addField('orderNumber', ['label' => 'Número de orden', 'rules' => 'required|is_unique']);
         $this->addField('orderDate', ['label' => 'Fecha de orden', 'rules' => 'required', 'type' => 'date']);
-        $this->addField('requiredDate', ['label' => 'Fecha requerida', 'rules' => '', 'type' => 'date']);
+        // requiredDate es NOT NULL en la tabla: sin 'required', MySQL guardaba una
+        // fecha cero y PostgreSQL rechazaba el alta.
+        $this->addField('requiredDate', ['label' => 'Fecha requerida', 'rules' => 'required', 'type' => 'date']);
         $this->addField('shippedDate', ['label' => 'Fecha de envío', 'rules' => '', 'type' => 'date']);
 
         $this->addField('status', [
@@ -78,14 +80,14 @@ class Ordenes extends RDatasetController
                 ->get()
                 ->getRow();
 
-            if (!$result || $result->total === null) {
-                return $this->respondWithError(404, 'Orden no encontrada o sin detalles');
-            }
+            // Una orden sin renglones (por ejemplo, tras borrar el último) vale 0;
+            // antes respondía 404 y la pantalla se quedaba con el total viejo.
+            $total = (float) ($result->total ?? 0);
 
             return $this->response->setJSON([
                 'success'  => true,
-                'total'    => moneyFormat($result->total),
-                'rawTotal' => (float) $result->total
+                'total'    => moneyFormat($total),
+                'rawTotal' => $total
             ]);
         } catch (\Exception $e) {
             log_message('error', 'Error al calcular el total de la orden: ' . $e->getMessage());

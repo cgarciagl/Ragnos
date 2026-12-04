@@ -453,7 +453,15 @@ abstract class RDatasetController extends RDataset
             $deleted = $this->modelo->performDelete($id);
 
             if (!$deleted) {
-                throw new \Exception("No se pudo eliminar el registro o no existe.");
+                // El modelo deja el motivo en general_error (registro inexistente,
+                // sin permiso o un raise() de _beforeDelete). Es un rechazo del
+                // borrado, no una falla del servidor: la API responde 400 con ese
+                // mensaje en lugar de un 500 genérico.
+                $motivo = $this->modelo->errors['general_error'] ?? 'No se pudo eliminar el registro o no existe.';
+                if (isApiCall()) {
+                    return $this->fail($motivo, 400);
+                }
+                throw new \Exception($motivo);
             }
 
             // Respuesta
