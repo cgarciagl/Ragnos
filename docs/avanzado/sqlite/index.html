@@ -628,8 +628,22 @@
 <div class="admonition success">
 <p class="admonition-title">Recomendado: PyroStudio, del mismo autor de Ragnos</p>
 <p><a href="https://github.com/cgarciagl/PyroStudio"><strong>PyroStudio</strong></a>, el cliente de escritorio del autor de Ragnos, abre bases <strong>SQLite</strong> además de MariaDB, MySQL y PostgreSQL: usas la misma herramienta con cualquiera de los motores de Ragnos. En tu equipo, abre directamente <code>writable/ragnos.db</code>.</p>
-<p>Para una base SQLite que está en un <strong>servidor</strong>, PyroStudio trae un túnel HTTP propio para este motor: sube <code>tunnel/pyro_tunnel_sqlite.php</code> junto a tu aplicación y administras el archivo por HTTPS, sin descargarlo. Sigue las instrucciones del túnel para indicarle dónde está el <code>.db</code>, protégelo con su token secreto y, como con cualquier túnel, retíralo si no lo usas. Descárgalo desde <a href="https://github.com/cgarciagl/PyroStudio/releases">Releases</a>.</p>
+<p>Para una base SQLite que está en un <strong>servidor</strong>, PyroStudio trae un túnel HTTP propio para este motor: sube <code>tunnel/pyro_tunnel_sqlite.php</code> junto a tu aplicación y administras el archivo por HTTPS, sin descargarlo. Descárgalo desde <a href="https://github.com/cgarciagl/PyroStudio/releases">Releases</a>.</p>
 </div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>PyroStudio ──POST: token + dbfile=/ruta/writable/ragnos.db──► pyro_tunnel_sqlite.php
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>                                                                │
+<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>                              ¿token válido?  ¿la ruta está dentro de
+<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>                              PYRO_TUNNEL_SQLITE_DIR (si se definió)?
+<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>                                                                │
+<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>                                         new SQLite3(ruta, READWRITE)
+</code></pre></div>
+<ul>
+<li><strong>Extensión:</strong> usa la extensión <code>sqlite3</code> de PHP, la misma que usa Ragnos. A diferencia del túnel de PostgreSQL, no necesitas nada más en el servidor. Si falta, el túnel responde <em>The PHP SQLite3 extension is not available on this server.</em></li>
+<li><strong>Ruta del archivo:</strong> no se configura en el servidor. La escribes en PyroStudio, en la conexión, y viaja en cada petición (campo <code>dbfile</code>). Usa la ruta absoluta del archivo en el servidor, por ejemplo <code>/home/usuario/mi-app/writable/ragnos.db</code>.</li>
+<li><strong>El archivo debe existir:</strong> el túnel lo abre en modo lectura y escritura y nunca crea uno vacío. Si la ruta está mal escrita, recibes un error en lugar de una base vacía.</li>
+<li><strong>Limita la carpeta:</strong> define la variable de entorno <code>PYRO_TUNNEL_SQLITE_DIR</code> con la carpeta <code>writable/</code> de tu aplicación. Así el túnel solo acepta archivos dentro de ella (se compara con <code>realpath</code>) y nadie con el token puede abrir otro archivo del servidor.</li>
+<li><strong>Token:</strong> igual que el túnel de MySQL, exige <code>PYRO_TUNNEL_TOKEN</code> (o la variable <code>$tunnelToken</code> del archivo) de al menos 16 caracteres. Como con cualquier túnel, retíralo del servidor cuando no lo uses.</li>
+</ul>
 <p>Otras opciones:</p>
 <ul>
 <li><strong>DB Browser for SQLite</strong>: gratuito y multiplataforma, pensado solo para SQLite.</li>
@@ -696,6 +710,11 @@
 <td style="text-align: left;">Deja <code>FileHandler</code> en <code>app/Config/Session.php</code> (sección 5).</td>
 </tr>
 <tr>
+<td style="text-align: left;"><em>The PHP SQLite3 extension is not available on this server.</em> (PyroStudio)</td>
+<td style="text-align: left;">El túnel no encuentra la extensión <code>sqlite3</code> en el servidor</td>
+<td style="text-align: left;">Actívala, igual que para Ragnos (sección 2).</td>
+</tr>
+<tr>
 <td style="text-align: left;"><em>Ya existe ... / Already exists</em> al correr <code>ragnos:sqlite</code></td>
 <td style="text-align: left;">El archivo ya está creado</td>
 <td style="text-align: left;">Contesta <code>s</code> a la pregunta o usa <code>--force</code> (borra los datos).</td>
@@ -710,7 +729,7 @@
 <p>Si el error no está en la tabla, revisa <code>writable/logs/</code>: CodeIgniter guarda ahí la consulta completa que falló.</p>
 <h2 id="15-pruebas">15. Pruebas</h2>
 <p>La suite de Ragnos corre por defecto con <strong>SQLite en memoria</strong>, así que cada cambio al framework ya se prueba en este motor:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>vendor/bin/phpunit<span class="w"> </span>--no-coverage
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>vendor/bin/phpunit<span class="w"> </span>--no-coverage
 </code></pre></div>
 <p>Además, en el CI de Ragnos cada cambio crea la base con <code>php spark ragnos:sqlite --demo</code> y recorre la demo en el navegador sobre SQLite (tablero, catálogos, búsquedas, formularios y reportes).</p>
 <h2 id="16-lo-que-ragnos-no-hace-por-ti">16. Lo que Ragnos no hace por ti</h2>

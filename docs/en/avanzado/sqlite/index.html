@@ -628,8 +628,22 @@
 <div class="admonition success">
 <p class="admonition-title">Recommended: PyroStudio, by the author of Ragnos</p>
 <p><a href="https://github.com/cgarciagl/PyroStudio"><strong>PyroStudio</strong></a>, the desktop client by the author of Ragnos, opens <strong>SQLite</strong> databases as well as MariaDB, MySQL and PostgreSQL: one tool for any of Ragnos's engines. On your machine, open <code>writable/ragnos.db</code> directly.</p>
-<p>For a SQLite database on a <strong>server</strong>, PyroStudio ships its own HTTP tunnel for this engine: upload <code>tunnel/pyro_tunnel_sqlite.php</code> next to your application and manage the file over HTTPS, without downloading it. Follow the tunnel's instructions to tell it where the <code>.db</code> is, protect it with its secret token and, as with any tunnel, remove it when you don't need it. Download it from <a href="https://github.com/cgarciagl/PyroStudio/releases">Releases</a>.</p>
+<p>For a SQLite database on a <strong>server</strong>, PyroStudio ships its own HTTP tunnel for this engine: upload <code>tunnel/pyro_tunnel_sqlite.php</code> next to your application and manage the file over HTTPS, without downloading it. Download it from <a href="https://github.com/cgarciagl/PyroStudio/releases">Releases</a>.</p>
 </div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>PyroStudio ──POST: token + dbfile=/path/writable/ragnos.db──► pyro_tunnel_sqlite.php
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>                                                                │
+<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>                              valid token?  is the path inside
+<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>                              PYRO_TUNNEL_SQLITE_DIR (if set)?
+<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>                                                                │
+<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>                                         new SQLite3(path, READWRITE)
+</code></pre></div>
+<ul>
+<li><strong>Extension:</strong> it uses PHP's <code>sqlite3</code> extension, the same one Ragnos uses. Unlike the PostgreSQL tunnel, the server needs nothing else. If it's missing, the tunnel answers <em>The PHP SQLite3 extension is not available on this server.</em></li>
+<li><strong>File path:</strong> it isn't configured on the server. You type it in the PyroStudio connection, and it travels with every request (the <code>dbfile</code> field). Use the file's absolute path on the server, for example <code>/home/user/my-app/writable/ragnos.db</code>.</li>
+<li><strong>The file must exist:</strong> the tunnel opens it read-write and never creates an empty one. If the path is misspelled, you get an error instead of an empty database.</li>
+<li><strong>Restrict the folder:</strong> set the <code>PYRO_TUNNEL_SQLITE_DIR</code> environment variable to your application's <code>writable/</code> folder. The tunnel then only accepts files inside it (compared with <code>realpath</code>), so nobody holding the token can open any other file on the server.</li>
+<li><strong>Token:</strong> like the MySQL tunnel, it requires <code>PYRO_TUNNEL_TOKEN</code> (or the file's <code>$tunnelToken</code> variable) with at least 16 characters. As with any tunnel, remove it from the server when you don't need it.</li>
+</ul>
 <p>Other options:</p>
 <ul>
 <li><strong>DB Browser for SQLite</strong>: free and cross-platform, built just for SQLite.</li>
@@ -696,6 +710,11 @@
 <td style="text-align: left;">Keep <code>FileHandler</code> in <code>app/Config/Session.php</code> (section 5).</td>
 </tr>
 <tr>
+<td style="text-align: left;"><em>The PHP SQLite3 extension is not available on this server.</em> (PyroStudio)</td>
+<td style="text-align: left;">The tunnel can't find the <code>sqlite3</code> extension on the server</td>
+<td style="text-align: left;">Enable it, just as for Ragnos (section 2).</td>
+</tr>
+<tr>
 <td style="text-align: left;"><em>Ya existe ... / Already exists</em> when running <code>ragnos:sqlite</code></td>
 <td style="text-align: left;">The file is already there</td>
 <td style="text-align: left;">Answer <code>y</code> to the prompt or use <code>--force</code> (deletes the data).</td>
@@ -710,7 +729,7 @@
 <p>If the error isn't in the table, check <code>writable/logs/</code>: CodeIgniter writes the full failing query there.</p>
 <h2 id="15-tests">15. Tests</h2>
 <p>The Ragnos test suite runs on <strong>in-memory SQLite</strong> by default, so every change to the framework is already tested on this engine:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>vendor/bin/phpunit<span class="w"> </span>--no-coverage
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>vendor/bin/phpunit<span class="w"> </span>--no-coverage
 </code></pre></div>
 <p>In addition, Ragnos CI creates the database with <code>php spark ragnos:sqlite --demo</code> on every change and walks through the demo in the browser on SQLite (dashboard, catalogs, searches, forms and reports).</p>
 <h2 id="16-what-ragnos-doesnt-do-for-you">16. What Ragnos doesn't do for you</h2>
