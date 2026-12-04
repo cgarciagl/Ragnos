@@ -287,6 +287,13 @@
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a> PostgreSQL lee:    SELECT customername FROM customers   → ERROR
 </code></pre></div>
 <p>Ragnos cita todos los nombres en el SQL que genera, así que <code>addField('customerName')</code> funciona sin hacer nada. Para el SQL que escribes tú tienes tres opciones:</p>
+<div class="admonition tip">
+<p class="admonition-title">¿Proyecto nuevo o esquema existente?</p>
+<ul>
+<li><strong>Proyecto nuevo:</strong> lo más portable es nombrar tablas y columnas en minúsculas con guion bajo (<code>customer_name</code>). Así no necesitas comillas en ningún motor.</li>
+<li><strong>Esquema existente en camelCase</strong> (como Classicmodels): escribe los nombres entre acentos graves y Ragnos los adapta al motor.</li>
+</ul>
+</div>
 <table>
 <thead>
 <tr>
@@ -297,12 +304,12 @@
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;"><strong>Acentos graves</strong> (recomendada)</td>
+<td style="text-align: left;">Acentos graves (esquemas camelCase existentes)</td>
 <td style="text-align: left;"><code>concat(`lastName`, ', ', `firstName`)</code></td>
 <td style="text-align: left;">MySQL y PostgreSQL</td>
 </tr>
 <tr>
-<td style="text-align: left;">Nombres en minúsculas</td>
+<td style="text-align: left;"><strong>Nombres en minúsculas</strong> (recomendada en proyectos nuevos)</td>
 <td style="text-align: left;"><code>concat(last_name, ', ', first_name)</code></td>
 <td style="text-align: left;">MySQL y PostgreSQL</td>
 </tr>

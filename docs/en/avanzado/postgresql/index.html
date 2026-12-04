@@ -287,6 +287,13 @@
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a> PostgreSQL reads:  SELECT customername FROM customers   → ERROR
 </code></pre></div>
 <p>Ragnos quotes every name in the SQL it generates, so <code>addField('customerName')</code> works with no extra work. For the SQL you write yourself you have three options:</p>
+<div class="admonition tip">
+<p class="admonition-title">New project or existing schema?</p>
+<ul>
+<li><strong>New project:</strong> the most portable choice is to name tables and columns in lowercase with underscores (<code>customer_name</code>). Then no engine needs quotes.</li>
+<li><strong>Existing camelCase schema</strong> (like Classicmodels): write the names in backticks and Ragnos adapts them to the engine.</li>
+</ul>
+</div>
 <table>
 <thead>
 <tr>
@@ -297,12 +304,12 @@
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;"><strong>Backticks</strong> (recommended)</td>
+<td style="text-align: left;">Backticks (existing camelCase schemas)</td>
 <td style="text-align: left;"><code>concat(`lastName`, ', ', `firstName`)</code></td>
 <td style="text-align: left;">MySQL and PostgreSQL</td>
 </tr>
 <tr>
-<td style="text-align: left;">Lowercase names</td>
+<td style="text-align: left;"><strong>Lowercase names</strong> (recommended for new projects)</td>
 <td style="text-align: left;"><code>concat(last_name, ', ', first_name)</code></td>
 <td style="text-align: left;">MySQL and PostgreSQL</td>
 </tr>
