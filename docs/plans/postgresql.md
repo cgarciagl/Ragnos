@@ -256,7 +256,7 @@ Formato: `AAAA-MM-DD · fase/tarea · qué se hizo · commit`
 | 2026-12-04 | 1.3, 1.7 | Corregidos `ESCAPE` del LIKE, `id = NULL` en altas, comillas en `tabla.campo`, alias y CTE. Nueva `CamelCaseIdentifiersTest` | e64e125 |
 | 2026-12-04 | 1.10 | Job `phpunit-postgres` (postgres:16, no bloqueante) en `tests.yml` | e64e125 |
 | 2026-12-04 | Verificación | 351/351 en SQLite y 351/351 en PostgreSQL 16 local. Demo en MariaDB: listados y búsquedas (incluidas las de campos relacionados) sin errores | e64e125 |
-| 2026-12-04 | 1.4, 1.9 | Filtro "contiene" del reporte: escapa `%`/`_` (todos los motores) y no distingue mayúsculas en PostgreSQL. `ReportPortabilityTest`, `CamelCaseSearchFieldTest` | (este commit) |
-| 2026-12-04 | 1.5, 1.6, 1.7 | `src/` sin funciones de MySQL. `''` → NULL en columnas no textuales (solo PostgreSQL). `insertedId` verificado. `PortableTypesTest` | (este commit) |
-| 2026-12-04 | 1.1, 1.11 | Detección única vía `isPostgres()`. Nota "experimental" en README e instalación ES/EN | (este commit) |
-| 2026-12-04 | Verificación | 360/360 en SQLite y en PostgreSQL 16. Demo en MariaDB: listados, búsquedas y reporte avanzado sin errores | (este commit) |
+| 2026-12-04 | 1.4, 1.9 | Filtro "contiene" del reporte: escapa `%`/`_` (todos los motores) y no distingue mayúsculas en PostgreSQL. `ReportPortabilityTest`, `CamelCaseSearchFieldTest` | 6dadcc2 |
+| 2026-12-04 | 1.5, 1.6, 1.7 | `src/` sin funciones de MySQL. `''` → NULL en columnas no textuales (solo PostgreSQL). `insertedId` verificado. `PortableTypesTest` | 6dadcc2 |
+| 2026-12-04 | 1.1, 1.11 | Detección única vía `isPostgres()`. Nota "experimental" en README e instalación ES/EN | 6dadcc2 |
+| 2026-12-04 | Verificación | 360/360 en SQLite y en PostgreSQL 16. Demo en MariaDB: listados, búsquedas y reporte avanzado sin errores | 6dadcc2 |
