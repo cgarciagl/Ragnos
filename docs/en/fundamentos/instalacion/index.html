@@ -161,6 +161,15 @@
 </li>
                                 </ul>
                             </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Tools</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../herramientas/pyrostudio/" class="dropdown-item">PyroStudio</a>
+</li>
+                                </ul>
+                            </li>
                             <li class="nav-item">
                                 <a href="https://ragnos.build" class="nav-link">🏠 Website</a>
                             </li>
@@ -373,9 +382,9 @@ Uncomment and configure your database credentials:</p>
 <div class="admonition success">
 <p class="admonition-title">Recommended: PyroStudio, by the author of Ragnos</p>
 <p><a href="https://github.com/cgarciagl/PyroStudio"><strong>PyroStudio</strong></a> is the desktop client for <strong>MariaDB, MySQL, SQLite and PostgreSQL</strong> (PostgreSQL since version 2.0) created by the author of Ragnos, designed to work hand in hand with the framework. It's free (MIT), native and ultralight (Tauri + Rust, no Electron or Java) and runs on Windows, macOS and Linux.</p>
-<p>To load the scripts: right-click the <code>ragnos</code> database → <em>Backup / Restore</em> → <em>Restore</em> tab → <em>Restore into Existing DB</em>, and choose <code>ragnos_base.sql</code> first, then <code>demo_classicmodels.sql</code>.</p>
+<p>To load the scripts: right-click the <code>ragnos</code> database → <em>Backup / restore</em> → <em>Restore database</em> tab → <em>Restore into Existing DB</em>, and choose <code>ragnos_base.sql</code> first, then <code>demo_classicmodels.sql</code>.</p>
 <p>It also includes a <strong>PHP HTTP tunnel</strong> to manage the database of a shared hosting that doesn't expose the MySQL port (exactly where Ragnos is often deployed), <strong>Safe Mode</strong> that asks for confirmation before destructive statements, and encrypted credentials.</p>
-<p>Download it from <a href="https://github.com/cgarciagl/PyroStudio/releases">Releases</a>.</p>
+<p>Download it from <a href="https://github.com/cgarciagl/PyroStudio/releases">Releases</a>. The full guide, with the tunnel step by step, is in <a href="../../herramientas/pyrostudio/">PyroStudio: Ragnos' companion</a>.</p>
 </div>
 <div class="admonition tip">
 <p class="admonition-title">Using HeidiSQL or phpMyAdmin?</p>

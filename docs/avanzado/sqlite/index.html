@@ -161,6 +161,15 @@
 </li>
                                 </ul>
                             </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Herramientas</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../herramientas/pyrostudio/" class="dropdown-item">PyroStudio</a>
+</li>
+                                </ul>
+                            </li>
                             <li class="nav-item">
                                 <a href="https://ragnos.build" class="nav-link">🏠 Sitio web</a>
                             </li>
@@ -628,7 +637,7 @@
 <div class="admonition success">
 <p class="admonition-title">Recomendado: PyroStudio, del mismo autor de Ragnos</p>
 <p><a href="https://github.com/cgarciagl/PyroStudio"><strong>PyroStudio</strong></a>, el cliente de escritorio del autor de Ragnos, abre bases <strong>SQLite</strong> además de MariaDB, MySQL y PostgreSQL: usas la misma herramienta con cualquiera de los motores de Ragnos. En tu equipo, abre directamente <code>writable/ragnos.db</code>.</p>
-<p>Para una base SQLite que está en un <strong>servidor</strong>, PyroStudio trae un túnel HTTP propio para este motor: sube <code>tunnel/pyro_tunnel_sqlite.php</code> junto a tu aplicación y administras el archivo por HTTPS, sin descargarlo. Descárgalo desde <a href="https://github.com/cgarciagl/PyroStudio/releases">Releases</a>.</p>
+<p>Para una base SQLite que está en un <strong>servidor</strong>, PyroStudio trae un túnel HTTP propio para este motor: sube <code>tunnel/pyro_tunnel_sqlite.php</code> junto a tu aplicación y administras el archivo por HTTPS, sin descargarlo. Descárgalo desde <a href="https://github.com/cgarciagl/PyroStudio/releases">Releases</a> y consulta la <a href="../../herramientas/pyrostudio/">guía de PyroStudio</a>.</p>
 </div>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>PyroStudio ──POST: token + dbfile=/ruta/writable/ragnos.db──► pyro_tunnel_sqlite.php
 <a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>                                                                │

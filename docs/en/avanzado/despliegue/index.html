@@ -161,6 +161,15 @@
 </li>
                                 </ul>
                             </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Tools</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../herramientas/pyrostudio/" class="dropdown-item">PyroStudio</a>
+</li>
+                                </ul>
+                            </li>
                             <li class="nav-item">
                                 <a href="https://ragnos.build" class="nav-link">🏠 Website</a>
                             </li>
@@ -272,7 +281,7 @@
 </div>
 <div class="admonition success">
 <p class="admonition-title">Manage the production database with PyroStudio</p>
-<p>On shared hosting, the MySQL port is almost never open. <a href="https://github.com/cgarciagl/PyroStudio"><strong>PyroStudio</strong></a>, the desktop client by the author of Ragnos, connects through an <strong>HTTP tunnel</strong>: upload <code>tunnel/pyro_tunnel.php</code> next to your application and manage the database over HTTPS, without opening ports. The tunnel requires a secret token and only connects to databases on <code>localhost</code>. Mark the connection as <em>Production</em> so its Safe Mode asks for confirmation before destructive statements, and use <em>Backup / Restore</em> to back up before each deployment.</p>
+<p>On shared hosting, the MySQL port is almost never open. <a href="https://github.com/cgarciagl/PyroStudio"><strong>PyroStudio</strong></a>, the desktop client by the author of Ragnos, connects through an <strong>HTTP tunnel</strong>: upload <code>tunnel/pyro_tunnel.php</code> next to your application and manage the database over HTTPS, without opening ports. The tunnel requires a secret token of at least 16 characters and, by default, only connects to databases on <code>localhost</code>. Since it does not boot CodeIgniter, it does not read your <code>.env</code>: the token goes inside the file (<code>$tunnelToken</code>) or in the server's <code>PYRO_TUNNEL_TOKEN</code> environment variable. Tag the connection with the <em>Production</em> environment so its Safe Mode asks for confirmation before destructive statements, and use <em>Backup / restore</em> to back up before each deployment. The step by step is in <a href="../../herramientas/pyrostudio/#4-managing-the-production-database-with-the-http-tunnel">PyroStudio: Ragnos' companion</a>.</p>
 <p>Does your application use PostgreSQL? Since version 2.0, PyroStudio includes a tunnel for that engine: upload <code>tunnel/pyro_tunnel_pgsql.php</code> instead of <code>pyro_tunnel.php</code>. This tunnel uses PHP's <strong><code>pdo_pgsql</code></strong> extension, so the server needs it enabled in addition to <code>pgsql</code>, which is the one Ragnos uses. Another option, if you have SSH access, is an SSH tunnel (<code>ssh -L 5432:localhost:5432 user@server</code>). More details in <a href="../postgresql/">Ragnos with PostgreSQL</a>.</p>
 <p>Does your application use SQLite? PyroStudio also includes a tunnel for that engine: upload <code>tunnel/pyro_tunnel_sqlite.php</code> and manage the server's <code>.db</code> file over HTTPS. It uses the same <code>sqlite3</code> extension as Ragnos, requires the same token of at least 16 characters, and you type the file's absolute path in the PyroStudio connection (the file must exist: the tunnel never creates an empty one). Set <code>PYRO_TUNNEL_SQLITE_DIR</code> to the <code>writable/</code> folder so it only accepts files inside it. Remember that the file must stay outside <code>public/</code> (for example in <code>writable/</code>) and that the web server user needs write access to the file and its folder. More details in <a href="../sqlite/">Ragnos with SQLite</a>.</p>
 </div>

@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="light">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        
+        
+        <link rel="canonical" href="https://cgarciagl.github.io/Ragnos/docs/herramientas/pyrostudio/">
+        <link rel="shortcut icon" href="../../img/favicon.ico">
+        <title>PyroStudio - Ragnos Docs</title>
+        <link href="../../css/bootstrap.min.css" rel="stylesheet">
+        <link href="../../css/fontawesome.min.css" rel="stylesheet">
+        <link href="../../css/brands.min.css" rel="stylesheet">
+        <link href="../../css/solid.min.css" rel="stylesheet">
+        <link href="../../css/v4-font-face.min.css" rel="stylesheet">
+        <link href="../../css/base.css" rel="stylesheet">
+        <link id="hljs-light" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/panda-syntax-dark.min.css" >
+        <link id="hljs-dark" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github-dark.min.css" disabled>
+        <link href="../../css/ragnos_style.css" rel="stylesheet">
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+        <script>hljs.highlightAll();</script>
+<!-- Google tag (gtag.js) -->
+<script
+  async
+  src="https://www.googletagmanager.com/gtag/js?id=G-JGEDJD0GZP"
+></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() {
+    dataLayer.push(arguments);
+  }
+  gtag("js", new Date());
+
+  gtag("config", "G-JGEDJD0GZP");
+</script>
+  
+    </head>
+
+    <body>
+        <div class="navbar fixed-top navbar-expand-lg navbar-dark bg-primary">
+            <div class="container">
+                <a class="navbar-brand" href="../..">Ragnos Docs</a>
+                <!-- Expander button -->
+                <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar-collapse" aria-controls="navbar-collapse" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <!-- Expanded navigation -->
+                <div id="navbar-collapse" class="navbar-collapse collapse">
+                        <!-- Main navigation -->
+                        <ul class="nav navbar-nav">
+                            <li class="nav-item">
+                                <a href="../.." class="nav-link">Inicio</a>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Fundamentos</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../fundamentos/instalacion/" class="dropdown-item">Instalación</a>
+</li>
+                                    
+<li>
+    <a href="../../fundamentos/primeros_pasos/" class="dropdown-item">Primeros Pasos</a>
+</li>
+                                    
+<li>
+    <a href="../../fundamentos/base_de_datos_demo/" class="dropdown-item">Base de Datos Demo</a>
+</li>
+                                    
+<li>
+    <a href="../../fundamentos/configuracion/" class="dropdown-item">Configuración</a>
+</li>
+                                    
+<li>
+    <a href="../../fundamentos/plantilla/" class="dropdown-item">Generador CLI</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Datasets y Modelos</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../datasets/datasets/" class="dropdown-item">Creando Datasets</a>
+</li>
+                                    
+<li>
+    <a href="../../datasets/campos/" class="dropdown-item">Referencia de Campos</a>
+</li>
+                                    
+<li>
+    <a href="../../datasets/guia_RQueryController/" class="dropdown-item">Consultas Avanzadas (RQuery)</a>
+</li>
+                                    
+<li>
+    <a href="../../datasets/maestro-detalle/" class="dropdown-item">Maestro-Detalle</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Backend Avanzado</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../avanzado/guia_modo_api/" class="dropdown-item">Modo API</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/helpers/" class="dropdown-item">Helpers y Utilidades</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/hooks/" class="dropdown-item">Hooks y eventos</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/autenticacion_integrada/" class="dropdown-item">Autenticación</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/auditlog/" class="dropdown-item">Audit Log</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/server_side_events/" class="dropdown-item">Server Side Events</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/reportes_automaticos/" class="dropdown-item">Reportes Automáticos</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/despliegue/" class="dropdown-item">Despliegue</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/postgresql/" class="dropdown-item">PostgreSQL</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/sqlite/" class="dropdown-item">SQLite</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Frontend y Reportes</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../frontend/personalizacion_ui/" class="dropdown-item">Personalización UI</a>
+</li>
+                                    
+<li>
+    <a href="../../frontend/reportes_simples/" class="dropdown-item">Reportes Simples</a>
+</li>
+                                    
+<li>
+    <a href="../../frontend/funciones_javascript/" class="dropdown-item">Funciones JavaScript</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle active" aria-current="page" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Herramientas</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="./" class="dropdown-item active" aria-current="page">PyroStudio</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item">
+                                <a href="https://ragnos.build" class="nav-link">🏠 Sitio web</a>
+                            </li>
+                        </ul>
+
+                    <ul class="nav navbar-nav ms-md-auto">
+                        <li class="nav-item">
+                            <a href="#" class="nav-link" data-bs-toggle="modal" data-bs-target="#mkdocs_search_modal">
+                                <i class="fa fa-search"></i> Buscar
+                            </a>
+                        </li>
+                            <li class="nav-item">
+                                <a rel="prev" href="../../frontend/funciones_javascript/" class="nav-link">
+                                    <i class="fa fa-arrow-left"></i> Anterior
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a rel="next" class="nav-link disabled">
+                                    Siguiente <i class="fa fa-arrow-right"></i>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="https://github.com/cgarciagl/ragnos" class="nav-link"><i class="fa-brands fa-github"></i> GitHub</a>
+                            </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="row">
+                    <div class="col-md-3"><div class="navbar-expand-md bs-sidebar hidden-print affix" role="complementary">
+    <div class="navbar-header">
+        <button type="button" class="navbar-toggler collapsed" data-bs-toggle="collapse" data-bs-target="#toc-collapse" title="Tabla de contenidos">
+            <span class="fa fa-angle-down"></span>
+        </button>
+    </div>
+
+    
+    <div id="toc-collapse" class="navbar-collapse collapse card bg-body-tertiary">
+        <ul class="nav flex-column">
+            
+            <li class="nav-item" data-bs-level="1"><a href="#pyrostudio-el-companero-de-ragnos" class="nav-link">PyroStudio: el compañero de Ragnos</a>
+              <ul class="nav flex-column">
+            <li class="nav-item" data-bs-level="2"><a href="#1-por-que-encaja-con-ragnos" class="nav-link">1. Por qué encaja con Ragnos</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#2-motores-y-formas-de-conexion" class="nav-link">2. Motores y formas de conexión</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#3-instalacion" class="nav-link">3. Instalación</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#4-administrar-la-base-de-produccion-con-el-tunel-http" class="nav-link">4. Administrar la base de producción con el túnel HTTP</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#5-modo-seguro-y-entorno-de-produccion" class="nav-link">5. Modo Seguro y entorno de producción</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#6-flujos-de-trabajo-con-ragnos" class="nav-link">6. Flujos de trabajo con Ragnos</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#7-otras-funciones" class="nav-link">7. Otras funciones</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+              </ul>
+            </li>
+        </ul>
+    </div>
+</div></div>
+                    <div class="col-md-9" role="main">
+
+<h1 id="pyrostudio-el-companero-de-ragnos">PyroStudio: el compañero de Ragnos</h1>
+<p><a href="https://github.com/cgarciagl/PyroStudio"><strong>PyroStudio</strong></a> es el cliente de bases de datos de escritorio creado por el mismo autor de Ragnos. Ragnos genera la aplicación; PyroStudio te deja ver y cuidar la base que hay detrás, desde tu equipo de desarrollo hasta el servidor de producción.</p>
+<p>Es software libre (licencia MIT), nativo y ligero: está hecho con Tauri v2 (Rust) y React, sin Electron ni Java, y funciona en Windows, macOS y Linux. Su interfaz está en español y en inglés.</p>
+<p><img alt="Editor SQL de PyroStudio con los resultados de una consulta" src="../img/editor-sql.png" /></p>
+<h2 id="1-por-que-encaja-con-ragnos">1. Por qué encaja con Ragnos</h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>   Tu equipo                                 Servidor (hosting compartido)
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>   PyroStudio ───── HTTPS ─────────────────► public/pyro_tunnel.php
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>       │                                          │  solo localhost (por defecto)
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>       │ TCP directo / SSH                        ▼
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>       ▼                                     MariaDB / MySQL de tu app Ragnos
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>   MariaDB local (desarrollo)
+</code></pre></div>
+<ul>
+<li><strong>Los mismos motores que Ragnos.</strong> MariaDB, MySQL y SQLite hoy; <strong>PostgreSQL desde la versión 2.0</strong> de PyroStudio.</li>
+<li><strong>Producción sin abrir puertos.</strong> En un hosting compartido el puerto de MySQL casi nunca está abierto. PyroStudio se conecta mediante un <strong>túnel HTTP en PHP</strong>: subes un archivo junto a tu aplicación y administras la base por HTTPS.</li>
+<li><strong>Cuida la base de producción.</strong> Su <strong>Modo Seguro</strong> intercepta sentencias destructivas, y las conexiones marcadas como <em>Producción</em> muestran alertas reforzadas.</li>
+<li><strong>Respaldos en dos clics.</strong> Útil para cargar los scripts de Ragnos y para respaldar antes de cada despliegue.</li>
+</ul>
+<h2 id="2-motores-y-formas-de-conexion">2. Motores y formas de conexión</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Motor</th>
+<th style="text-align: left;">Conexión directa</th>
+<th style="text-align: left;">Túnel SSH</th>
+<th style="text-align: left;">Túnel HTTP (PHP)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">MariaDB / MySQL</td>
+<td style="text-align: left;">Sí (TCP)</td>
+<td style="text-align: left;">Sí</td>
+<td style="text-align: left;"><code>tunnel/pyro_tunnel.php</code> (extensión <code>mysqli</code>)</td>
+</tr>
+<tr>
+<td style="text-align: left;">SQLite</td>
+<td style="text-align: left;">Sí (archivo local)</td>
+<td style="text-align: left;">No aplica</td>
+<td style="text-align: left;"><code>tunnel/pyro_tunnel_sqlite.php</code> (extensión <code>sqlite3</code>)</td>
+</tr>
+<tr>
+<td style="text-align: left;">PostgreSQL (desde la versión 2.0)</td>
+<td style="text-align: left;">Sí (TCP)</td>
+<td style="text-align: left;">Sí</td>
+<td style="text-align: left;"><code>tunnel/pyro_tunnel_pgsql.php</code> (extensión <code>pdo_pgsql</code>)</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Conexión directa:</strong> host, puerto, usuario, contraseña y base. Es la que usas en desarrollo, contra tu MariaDB local o contra <code>writable/ragnos.db</code> si trabajas con SQLite.</li>
+<li><strong>Túnel SSH:</strong> reenvía el puerto a través de un servidor SSH usando el OpenSSH instalado en tu sistema.</li>
+<li><strong>Túnel HTTP:</strong> para servidores a los que solo llegas por web. Lo vemos en la sección 4.</li>
+</ul>
+<p>Versiones de motor que PyroStudio declara compatibles: MariaDB 10.3 o superior, MySQL 5.7 o superior y archivos SQLite 3 (<code>.db</code>, <code>.sqlite</code>, <code>.sqlite3</code>, <code>.db3</code>).</p>
+<h2 id="3-instalacion">3. Instalación</h2>
+<p>Descarga el instalador de tu sistema desde <a href="https://github.com/cgarciagl/PyroStudio/releases">Releases</a>:</p>
+<ul>
+<li><strong>Windows 10 (1809+) y 11:</strong> instalador <code>.exe</code>, instalador <code>.msi</code> o ejecutable portable. Requiere Microsoft Edge WebView2, que ya viene en Windows 11 y casi siempre en Windows 10; los instaladores lo agregan si falta.</li>
+<li><strong>macOS 11 o superior:</strong> <code>.dmg</code> universal (Apple Silicon e Intel).</li>
+<li><strong>Linux:</strong> <code>AppImage</code> o <code>.deb</code> (necesita WebKitGTK 4.1).</li>
+</ul>
+<div class="admonition warning">
+<p class="admonition-title">Primera ejecución: binarios sin firma comercial</p>
+<p>Los binarios se generan en GitHub Actions sin certificado comercial de firma, así que el sistema puede advertirte la primera vez.</p>
+<ul>
+<li><strong>macOS:</strong> si dice que la app «está dañada», ejecuta <code>xattr -cr "/Applications/Pyro Studio.app"</code> o usa <em>Ajustes del Sistema → Privacidad y seguridad → Abrir de todas formas</em>.</li>
+<li><strong>Windows:</strong> en SmartScreen pulsa <em>Más información → Ejecutar de todas formas</em>.</li>
+<li><strong>Linux:</strong> a la AppImage solo hay que darle permiso de ejecución (<code>chmod +x</code>).</li>
+</ul>
+</div>
+<p>¿Quieres verlo antes de conectar tu base? En la pantalla de inicio, el botón <strong>Probar la demo</strong> crea una base SQLite de ejemplo (una tienda) en la carpeta de datos de la app.</p>
+<h2 id="4-administrar-la-base-de-produccion-con-el-tunel-http">4. Administrar la base de producción con el túnel HTTP</h2>
+<p>El túnel es un único archivo PHP que se ejecuta en tu servidor, junto a tu aplicación Ragnos. PyroStudio le envía las consultas por HTTPS y el script las ejecuta contra la base local del servidor.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>PyroStudio ── HTTPS + token ──► https://tu-dominio/pyro_tunnel.php
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>                                    │ ¿token válido? ¿host y puerto permitidos?
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>                                    ▼
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>                               mysqli ──► MariaDB/MySQL (localhost:3306)
+</code></pre></div>
+<h3 id="paso-a-paso-mariadb-mysql">Paso a paso (MariaDB / MySQL)</h3>
+<ol>
+<li><strong>Obtén el script.</strong> En PyroStudio abre <em>Configuración y Preferencias</em> (<code>Ctrl+,</code>) → <em>Base de Datos &amp; Tablas</em> → <em>Scripts de túnel HTTP (PHP)</em> y pulsa <em>Guardar pyro_tunnel.php</em>. Guarda la versión incluida en tu PyroStudio y te deja escribir el token dentro del archivo. También está en la carpeta <code>tunnel/</code> del repositorio, y el formulario de conexión tiene un botón <em>Guardar script</em>.</li>
+<li><strong>Define el token.</strong> El túnel rechaza todo si no tiene un token de al menos 16 caracteres. Pulsa <em>Generar token</em> en la conexión y ponlo en el servidor de una de dos formas: dentro del archivo (<code>$tunnelToken = '...';</code>, lo que hace el paso anterior) o como variable de entorno <code>PYRO_TUNNEL_TOKEN</code> del servidor web.</li>
+<li><strong>Súbelo a la carpeta pública</strong> de tu aplicación (<code>public/</code>, o el nombre que use tu hosting). El <code>.htaccess</code> de Ragnos sirve directamente los archivos que existen, así que la URL queda como <code>https://tu-dominio/pyro_tunnel.php</code>.</li>
+<li><strong>Crea la conexión</strong> en PyroStudio: tipo <em>Túnel HTTP</em>, la URL del script, el token, y el usuario y la contraseña de MySQL de tu aplicación (los mismos de tu <code>.env</code>). Márcala con el entorno <em>Producción</em>.</li>
+<li><strong>Prueba y conecta.</strong> La contraseña se guarda cifrada (AES-256-GCM) en tu equipo, nunca en texto plano.</li>
+</ol>
+<div class="admonition warning">
+<p class="admonition-title">El <code>.env</code> de Ragnos no configura el túnel</p>
+<p>El túnel es un script independiente: no arranca CodeIgniter, así que no lee el <code>.env</code> de tu aplicación. Por eso el token va dentro del archivo o en una variable de entorno real del servidor (por ejemplo, la que configures en el panel de tu hosting).</p>
+</div>
+<h3 id="seguridad-por-defecto">Seguridad por defecto</h3>
+<ul>
+<li><strong>Token obligatorio.</strong> Sin token válido, ninguna petición pasa. Tras 5 tokens incorrectos desde una IP en 5 minutos, la bloquea temporalmente (HTTP 429).</li>
+<li><strong>Solo <code>localhost</code> por defecto</strong>, que es justo el caso de un hosting compartido. Si la base está en otro servidor, agrégalo a <code>PYRO_TUNNEL_ALLOWED_DB_HOSTS</code>. Solo se permiten los puertos 3306 y 3307 salvo que definas <code>PYRO_TUNNEL_ALLOWED_DB_PORTS</code>.</li>
+<li><strong>Usa HTTPS</strong> y <strong>retira el archivo</strong> del servidor cuando no lo necesites.</li>
+</ul>
+<p>La tabla completa de variables <code>PYRO_TUNNEL_*</code> está en el <a href="https://github.com/cgarciagl/PyroStudio/blob/main/SECURITY.md">SECURITY.md de PyroStudio</a>.</p>
+<h3 id="sqlite-y-postgresql">SQLite y PostgreSQL</h3>
+<ul>
+<li><strong>SQLite:</strong> sube <code>tunnel/pyro_tunnel_sqlite.php</code>. Usa la misma extensión <code>sqlite3</code> que Ragnos; la ruta absoluta del archivo la escribes en la conexión y el archivo debe existir (el túnel nunca crea uno vacío). Con <code>PYRO_TUNNEL_SQLITE_DIR</code> limitas los archivos a la carpeta <code>writable/</code>. Detalles en <a href="../../avanzado/sqlite/">Ragnos con SQLite</a>.</li>
+<li><strong>PostgreSQL (desde la versión 2.0):</strong> sube <code>tunnel/pyro_tunnel_pgsql.php</code>. Usa la extensión <code>pdo_pgsql</code> de PHP, distinta de la <code>pgsql</code> que usa Ragnos, así que el servidor necesita las dos. Detalles en <a href="../../avanzado/postgresql/">Ragnos con PostgreSQL</a>.</li>
+</ul>
+<h2 id="5-modo-seguro-y-entorno-de-produccion">5. Modo Seguro y entorno de producción</h2>
+<p><img alt="Modo Seguro de PyroStudio deteniendo un DELETE sin WHERE" src="../img/modo-seguro.png" /></p>
+<p>El Modo Seguro analiza cada sentencia antes de enviarla. Detecta <code>DELETE</code> o <code>UPDATE</code> sin <code>WHERE</code>, <code>DROP</code>, <code>TRUNCATE</code> y sentencias destructivas escondidas tras un punto y coma; calcula cuántas filas afectaría y te pide confirmación explícita. En una conexión marcada como <em>Producción</em> la interfaz refuerza las alertas.</p>
+<p>Es una red de seguridad contra despistes, no un sustituto de los permisos: el usuario de base de datos de tu aplicación debe tener solo los privilegios que necesita (ver <a href="../../avanzado/despliegue/">Despliegue</a>).</p>
+<h2 id="6-flujos-de-trabajo-con-ragnos">6. Flujos de trabajo con Ragnos</h2>
+<p><strong>Cargar los scripts de Ragnos.</strong> Crea la base vacía, haz clic derecho sobre ella → <em>Respaldar / restaurar</em> → pestaña <em>Restaurar base de datos</em> → <em>Restaurar en BD Existente</em>, y elige primero <code>sampledatabase/ragnos_base.sql</code> y después <code>sampledatabase/demo_classicmodels.sql</code> (ver <a href="../../fundamentos/instalacion/">Instalación</a>).</p>
+<p><strong>Respaldar antes de desplegar.</strong> Con la conexión de producción abierta, usa <em>Respaldar / restaurar</em> → <em>Respaldar base de datos</em> para obtener un volcado <code>.sql</code> antes de ejecutar <code>php spark migrate</code>.</p>
+<p><strong>Entender la estructura.</strong> El <em>Diagrama ER</em> dibuja las tablas y relaciones de la base, útil para decidir los campos de búsqueda y las relaciones de tus datasets.</p>
+<p><strong>Diagnosticar consultas lentas.</strong> El plan <em>EXPLAIN</em> visual y el <em>Asesor de índices</em> te ayudan con los catálogos grandes; el asesor solo propone el <code>ALTER TABLE</code>, nunca lo ejecuta solo.</p>
+<p><strong>Pasar datos entre motores.</strong> El asistente de <em>Migración y transferencia</em> copia tablas y datos entre conexiones, con traducción de tipos entre MariaDB/MySQL y SQLite.</p>
+<h2 id="7-otras-funciones">7. Otras funciones</h2>
+<ul>
+<li>Cuadrícula de datos con edición en línea, filtros y exportación e importación con Excel.</li>
+<li>Editor SQL con historial, consultas guardadas, autocompletado y gráficas a partir de los resultados.</li>
+<li>Diseño de tablas con vista previa del DDL.</li>
+<li>Paleta de comandos (<code>Ctrl+K</code>).</li>
+<li>Asistentes de IA opcionales (Gemini, OpenAI, Anthropic, OpenRouter, Ollama o un endpoint compatible), con un <em>Modo Privado</em> que los restringe a modelos locales.</li>
+</ul>
+<p>Algunas funciones dependen del motor: en SQLite no hay usuarios, rutinas ni lista de procesos, y la interfaz oculta lo que el motor no admite. La lista completa y actualizada está en el <a href="https://github.com/cgarciagl/PyroStudio/blob/main/README.es.md">README de PyroStudio</a>.</p></div>
+            </div>
+        </div>
+
+        <footer class="col-md-12">
+            <hr>
+            <p>Documentación construida con <a href="https://www.mkdocs.org/">MkDocs</a>.</p>
+        </footer>
+        <script src="../../js/bootstrap.bundle.min.js"></script>
+        <script>
+            var base_url = "../..",
+                shortcuts = {"help": 191, "next": 78, "previous": 80, "search": 83};
+        </script>
+        <script src="../../js/base.js"></script>
+        <script src="../../back_particles.js"></script>
+        <script src="../../search/main.js"></script>
+
+        <div class="modal" id="mkdocs_search_modal" tabindex="-1" role="dialog" aria-labelledby="searchModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="searchModalLabel">Buscar</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                <p>Desde aquí puede buscar estos documentos. Ingrese sus términos de búsqueda a continuación.</p>
+                <form>
+                    <div class="form-group">
+                        <input type="search" class="form-control" placeholder="Buscando..." id="mkdocs-search-query" title="Escriba el término de búsqueda aquí">
+                    </div>
+                </form>
+                <div id="mkdocs-search-results" data-no-results-text="No se encontraron resultados"></div>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div><div class="modal" id="mkdocs_keyboard_modal" tabindex="-1" role="dialog" aria-labelledby="keyboardModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="keyboardModalLabel">Atajos de teclado</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th style="width: 20%;">Teclas</th>
+                    <th>Acción</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="help shortcut"><kbd>?</kbd></td>
+                    <td>Abrir esta ayuda</td>
+                  </tr>
+                  <tr>
+                    <td class="next shortcut"><kbd>n</kbd></td>
+                    <td>Página siguiente</td>
+                  </tr>
+                  <tr>
+                    <td class="prev shortcut"><kbd>p</kbd></td>
+                    <td>Página anterior</td>
+                  </tr>
+                  <tr>
+                    <td class="search shortcut"><kbd>s</kbd></td>
+                    <td>Buscar</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div>
+
+    </body>
+</html>
