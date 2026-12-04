@@ -412,7 +412,7 @@
 <p>PostgreSQL decide quién puede entrar con el archivo <code>pg_hba.conf</code>. Las instalaciones de Linux suelen usar <code>peer</code> para conexiones locales por socket, pero <code>scram-sha-256</code> (contraseña) para <code>localhost</code>. Por eso conviene conectarse siempre con <code>-h localhost</code>, igual que hará PHP. Revisa también que la contraseña sea la del <code>CREATE ROLE</code>.</p>
 </div>
 <h2 id="4-configurar-el-env">4. Configurar el <code>.env</code></h2>
-<p>El <code>.env.example</code> trae este bloque comentado. Cópialo a tu <code>.env</code> y <strong>comenta o borra el bloque de MySQL</strong>, porque solo puede haber una conexión <code>default</code>:</p>
+<p>El <code>.env.example</code> trae este bloque comentado (opción 2). En tu <code>.env</code>, pon <code>#</code> al inicio de las 7 líneas de MySQL (opción 1), quita el <code>#</code> de las líneas de PostgreSQL y escribe la contraseña del paso 3, porque solo puede haber una conexión <code>default</code>:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="na">database.default.hostname</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">localhost</span>
 <a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="na">database.default.database</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">ragnos</span>
 <a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="na">database.default.username</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">ragnos</span>
@@ -464,6 +464,7 @@
 <p>Si dejas activas las líneas de MySQL y de PostgreSQL, gana la última que aparece en el archivo. Si algo "no se conecta", revisa primero que solo haya un <code>DBDriver</code> sin comentar.</p>
 </div>
 <h2 id="5-cargar-las-tablas-de-ragnos-y-la-demo">5. Cargar las tablas de Ragnos y la demo</h2>
+<p>¿No tienes la carpeta <code>sampledatabase/postgresql/</code>? Instalaste con Composer la versión 1.1.0, que aún no trae PostgreSQL: mientras se publica la 1.2.0, crea el proyecto con <code>composer create-project --no-dev cgarciagl/ragnos mi-proyecto dev-main</code> o usa el <a href="https://github.com/cgarciagl/Ragnos/releases/download/latest/ragnos.zip">ZIP standalone</a>.</p>
 <p>Los scripts para PostgreSQL están en <code>sampledatabase/postgresql/</code>. Son los equivalentes de los de MySQL que están un nivel arriba:</p>
 <table>
 <thead>
@@ -507,7 +508,7 @@
 <h2 id="6-comprobar-que-todo-funciona">6. Comprobar que todo funciona</h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>php<span class="w"> </span>spark<span class="w"> </span>serve
 </code></pre></div>
-<p>Abre <code>http://localhost:8080</code>, entra con <code>admin</code> / <code>admin</code> y <strong>cambia esa contraseña</strong>. Si cargaste la demo, recorre el tablero, los catálogos de la tienda y los reportes: deben verse igual que en MySQL.</p>
+<p>Deja esa terminal abierta y abre <code>http://localhost:8080</code> (para esto, <code>app.baseURL</code> debe ser <code>'http://localhost:8080/'</code>; con Laragon, XAMPP o Apache abre en cambio la dirección que pusiste en <code>app.baseURL</code>). Entra con <code>admin</code> / <code>admin</code> y <strong>cambia esa contraseña</strong>. Si cargaste la demo, recorre el tablero, los catálogos de la tienda y los reportes: deben verse igual que en MySQL.</p>
 <p>Los generadores también funcionan contra PostgreSQL: <code>php spark ragnos:make</code> lee la tabla (incluida la llave primaria) y <code>php spark ragnos:make:query</code> lee las columnas de una consulta. Ver <a href="../../fundamentos/primeros_pasos/">Primeros pasos</a>.</p>
 <h2 id="7-la-regla-de-los-nombres">7. La regla de los nombres</h2>
 <p>Esta es <strong>la diferencia más importante</strong> y la que más errores causa.</p>

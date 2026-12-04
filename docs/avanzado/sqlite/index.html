@@ -412,20 +412,25 @@
 <p>Las funciones <code>CONCAT()</code> y <code>CONCAT_WS()</code> llegaron a SQLite en la versión 3.44 (2023), y las distribuciones de Linux con soporte largo suelen traer una versión anterior. No tienes que hacer nada: si faltan, Ragnos las agrega a la conexión, así que la demo y los ejemplos del libro que usan <code>CONCAT()</code> en la opción <code>'query'</code> funcionan igual.</p>
 </div>
 <h2 id="3-el-camino-mas-corto-el-paquete-standalone">3. El camino más corto: el paquete standalone</h2>
-<p>El paquete <a href="https://github.com/cgarciagl/Ragnos/releases/latest"><code>ragnos.zip</code></a> ya trae <code>writable/ragnos.db</code> con las tablas de Ragnos, el usuario <code>admin</code>/<code>admin</code> y la demo Classicmodels. No necesitas Composer, Git ni base de datos:</p>
+<p>El paquete <a href="https://github.com/cgarciagl/Ragnos/releases/download/latest/ragnos.zip"><code>ragnos.zip</code></a> ya trae <code>writable/ragnos.db</code> con las tablas de Ragnos, el usuario <code>admin</code>/<code>admin</code> y la demo Classicmodels. No necesitas Composer, Git ni base de datos:</p>
 <ol>
-<li>Descomprime el ZIP.</li>
-<li>Copia <code>.env.example</code> como <code>.env</code>.</li>
-<li>En el <code>.env</code>, pon tu <code>app.baseURL</code>, comenta las líneas <code>database.default.*</code> de MySQL y descomenta el bloque de SQLite (sección 5).</li>
-<li>Abre la aplicación e inicia sesión con <code>admin</code> / <code>admin</code>.</li>
+<li>Descomprime el ZIP dentro de la carpeta de tu proyecto (por ejemplo <code>C:\laragon\www\mi-proyecto</code>); <code>app/</code>, <code>public/</code> y <code>writable/</code> deben quedar directamente en ella.</li>
+<li>Copia <code>.env.example</code> como <code>.env</code> (<code>cp .env.example .env</code>; en Windows, <code>copy .env.example .env</code>).</li>
+<li>En el <code>.env</code>:<ul>
+<li>Pon en <code>app.baseURL</code> la dirección exacta que usarás en el navegador: <code>http://localhost/mi-proyecto/public/</code> con Laragon, XAMPP o Apache, o <code>http://localhost:8080/</code> si usarás <code>php spark serve</code>.</li>
+<li>Pon <code>#</code> al inicio de las 7 líneas <code>database.default.*</code> de MySQL (opción 1) y quita el <code>#</code> de las 5 líneas de SQLite (opción 3), como en la sección 5.</li>
+</ul>
+</li>
+<li>Abre la aplicación (sección 6) e inicia sesión con <code>admin</code> / <code>admin</code>.</li>
 </ol>
 <p>¿Quieres empezar en limpio, sin la demo? Ejecuta <code>php spark ragnos:sqlite --force</code> (sección 4).</p>
 <h2 id="4-crear-la-base-con-el-instalador">4. Crear la base con el instalador</h2>
 <p>El comando <code>ragnos:sqlite</code> crea el archivo con los scripts de <code>sampledatabase/sqlite/</code>. Solo usa la extensión <code>sqlite3</code> de PHP: no necesitas el programa <code>sqlite3</code>, que casi nadie tiene instalado en Windows.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>php<span class="w"> </span>spark<span class="w"> </span>ragnos:sqlite<span class="w">              </span><span class="c1"># tablas de Ragnos y usuario admin</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>php<span class="w"> </span>spark<span class="w"> </span>ragnos:sqlite<span class="w"> </span>--demo<span class="w">       </span><span class="c1"># además, la demo Classicmodels</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>php<span class="w"> </span>spark<span class="w"> </span>migrate<span class="w">                    </span><span class="c1"># migraciones pendientes de Ragnos</span>
 </code></pre></div>
+<p>¿El comando dice <em>no encontrado</em>? Instalaste con Composer la versión 1.1.0, que aún no trae SQLite: mientras se publica la 1.2.0, crea el proyecto con <code>composer create-project --no-dev cgarciagl/ragnos mi-proyecto dev-main</code> o usa el ZIP.</p>
+<p>En una instalación nueva no necesitas nada más. <code>php spark migrate</code> solo hace falta al actualizar Ragnos sobre una base que ya tenías.</p>
 <table>
 <thead>
 <tr>
@@ -511,7 +516,8 @@
 <h2 id="6-comprobar-que-todo-funciona">6. Comprobar que todo funciona</h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>php<span class="w"> </span>spark<span class="w"> </span>serve
 </code></pre></div>
-<p>Abre <code>http://localhost:8080</code>, entra con <code>admin</code> / <code>admin</code> y <strong>cambia la contraseña</strong>. Si cargaste la demo, el tablero debe mostrar las gráficas de ventas y los catálogos de la tienda.</p>
+<p>Deja esa terminal abierta, abre <code>http://localhost:8080</code>, entra con <code>admin</code> / <code>admin</code> y <strong>cambia la contraseña</strong>. Si cargaste la demo, el tablero debe mostrar las gráficas de ventas y los catálogos de la tienda.</p>
+<p><code>php spark serve</code> exige <code>app.baseURL = 'http://localhost:8080/'</code> en el <code>.env</code>; si lo dejas como viene en <code>.env.example</code>, Ragnos te redirige a una dirección que no existe. Con Laragon, XAMPP o Apache no necesitas <code>php spark serve</code>: abre la dirección que pusiste en <code>app.baseURL</code>.</p>
 <h2 id="7-donde-vive-el-archivo-y-sus-permisos">7. Dónde vive el archivo y sus permisos</h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>mi-proyecto/
 <a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>├── public/          ← lo que el navegador puede ver. NUNCA pongas aquí el .db

@@ -214,11 +214,31 @@
             
             <li class="nav-item" data-bs-level="1"><a href="#installation-of-ragnos" class="nav-link">Installation of Ragnos</a>
               <ul class="nav flex-column">
-            <li class="nav-item" data-bs-level="2"><a href="#server-requirements" class="nav-link">Server Requirements</a>
+            <li class="nav-item" data-bs-level="2"><a href="#choose-your-path" class="nav-link">Choose your path</a>
               <ul class="nav flex-column">
               </ul>
             </li>
-            <li class="nav-item" data-bs-level="2"><a href="#installation-steps" class="nav-link">Installation Steps</a>
+            <li class="nav-item" data-bs-level="2"><a href="#1-requirements" class="nav-link">1. Requirements</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#2-get-the-code" class="nav-link">2. Get the Code</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#3-configure-env" class="nav-link">3. Configure .env</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#4-prepare-the-database" class="nav-link">4. Prepare the Database</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#5-open-the-application-and-sign-in" class="nav-link">5. Open the Application and Sign In</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#if-something-fails" class="nav-link">If Something Fails</a>
               <ul class="nav flex-column">
               </ul>
             </li>
@@ -238,109 +258,217 @@
                     <div class="col-md-9" role="main">
 
 <h1 id="installation-of-ragnos">Installation of Ragnos</h1>
-<p>This guide describes how to install Ragnos Framework to build applications. You can choose between two official methods: <strong>Composer create-project</strong> (recommended for terminal-based development) or the <strong>direct download of the ready-to-run standalone ZIP package</strong> (no Composer or terminal required).</p>
-<h2 id="server-requirements">Server Requirements</h2>
+<p>This guide takes you from zero to the Ragnos demo running in your browser. It is written so you can follow it step by step even if this is your first time with PHP or CodeIgniter.</p>
+<p>Before you start you need to make <strong>two choices</strong>: how you get the code and which database you use. Every combination works; this section helps you choose.</p>
+<h2 id="choose-your-path">Choose your path</h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>            Do you already have MariaDB/MySQL or PostgreSQL
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>            installed, or will you use it in production?
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>                              │
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>            ┌── no / not sure ┴────── yes ─────┐
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>            ▼                                  ▼
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    SQLite (no server)            MariaDB/MySQL or PostgreSQL
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>            │                                  │
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>   Do you use Composer?             Do you use Composer?
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>            │                                  │
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>      ┌─ no ┴── yes ┐                    ┌─ no ┴── yes ┐
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>      ▼             ▼                    ▼             ▼
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a> ZIP + SQLite   Composer +          ZIP + engine   Composer +
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a> (database      SQLite              (create the    engine
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>  included)     (1 command           database      (create the
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>                 creates it)         and import)    database
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>                                                    and import)
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;"></th>
+<th style="text-align: left;"><strong>SQLite</strong></th>
+<th style="text-align: left;"><strong>MySQL / MariaDB</strong></th>
+<th style="text-align: left;"><strong>PostgreSQL 15+</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Do you need to install a database server?</td>
+<td style="text-align: left;">No: it's a file in <code>writable/</code></td>
+<td style="text-align: left;">Yes (Laragon and XAMPP already include it)</td>
+<td style="text-align: left;">Yes</td>
+</tr>
+<tr>
+<td style="text-align: left;">PHP extension you need</td>
+<td style="text-align: left;"><code>sqlite3</code></td>
+<td style="text-align: left;"><code>mysqli</code></td>
+<td style="text-align: left;"><code>pgsql</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Standalone ZIP</strong></td>
+<td style="text-align: left;">The database with the demo <strong>is already included</strong></td>
+<td style="text-align: left;">Create the database and import 2 scripts</td>
+<td style="text-align: left;">Create a user and database and import 2 scripts</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Composer</strong></td>
+<td style="text-align: left;"><code>php spark ragnos:sqlite --demo</code></td>
+<td style="text-align: left;">Create the database and import 2 scripts</td>
+<td style="text-align: left;">Create a user and database and import 2 scripts</td>
+</tr>
+<tr>
+<td style="text-align: left;">Best for</td>
+<td style="text-align: left;">Learning, demos, small systems</td>
+<td style="text-align: left;">Most projects; the book's examples</td>
+<td style="text-align: left;">Organizations that already use PostgreSQL</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition tip">
+<p class="admonition-title">First time? ZIP + SQLite</p>
+<p>It's the shortest path: unzip, copy one configuration file, change four lines and sign in. No database to install, no scripts to run. Later you can move to MySQL/MariaDB or PostgreSQL without changing your code.</p>
+</div>
+<p>The guide has five steps. In steps 3 and 4 you only read the part for <strong>your</strong> engine:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a> 1. Check requirements      → PHP 8.2+ and your engine's extension
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a> 2. Get the code            → Option A (Composer) or Option B (ZIP)
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a> 3. Configure .env          → URL + your engine's block
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a> 4. Prepare the database    → 4A MySQL · 4B PostgreSQL · 4C SQLite
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a> 5. Open and sign in        → admin / admin
+</code></pre></div>
+<h2 id="1-requirements">1. Requirements</h2>
 <p>Ragnos is based on <strong>CodeIgniter 4</strong>, so it shares its minimum requirements:</p>
 <ul>
-<li><strong>PHP</strong>: Version 8.2 or higher (required by CodeIgniter 4.7).</li>
-<li><strong>Composer 2.x</strong> (only if installing via Composer or planning to manage packages manually).</li>
-<li><strong>Required PHP Extensions</strong>:</li>
-<li>intl</li>
-<li>mbstring</li>
-<li>json (always included in PHP 8)</li>
-<li>mysqli (the <code>MySQLi</code> driver CodeIgniter uses to connect to MySQL and MariaDB)</li>
-<li><strong>Optional PHP Extensions</strong>:</li>
-<li>curl (only if you call external services through CodeIgniter's <code>CURLRequest</code> class)</li>
-<li>fileinfo (recommended if you use file upload fields: it improves MIME type detection)</li>
-<li>gd (only if you use CodeIgniter's <code>Image</code> class to manipulate images)</li>
-<li><strong>Database</strong>: MariaDB 10.2.1 or later, or MySQL 8.0 or later. Regular datasets work with earlier versions, but <code>RQueryController</code> uses common table expressions (<code>WITH</code>), which those minimum versions were the first to support.</li>
+<li><strong>PHP 8.2 or higher</strong> (required by CodeIgniter 4.7).</li>
+<li><strong>Always-needed PHP extensions:</strong> <code>intl</code> and <code>mbstring</code> (<code>json</code> is always included in PHP 8).</li>
+<li><strong>Your engine's extension</strong> (just one): <code>mysqli</code> for MySQL/MariaDB, <code>pgsql</code> for PostgreSQL or <code>sqlite3</code> for SQLite.</li>
+<li><strong>Composer 2.x</strong>, only if you choose Option A.</li>
+<li><strong>Your database engine:</strong> MariaDB 10.2.1+ or MySQL 8.0+ (<code>RQueryController</code> uses <code>WITH</code>, which arrived in those versions), PostgreSQL 15+, or SQLite 3.35+ (bundled with PHP).</li>
+<li><strong>Optional extensions:</strong> <code>curl</code> (if you call external services with <code>CURLRequest</code>), <code>fileinfo</code> (recommended if you use file fields) and <code>gd</code> (if you use the <code>Image</code> class).</li>
 </ul>
-<div class="admonition note">
-<p class="admonition-title">Using PostgreSQL?</p>
-<p>The Ragnos core works with <strong>PostgreSQL 15 or later</strong> (tested with 15 and 18), and its whole test suite also runs against that engine.</p>
-<ul>
-<li>Install the <code>pgsql</code> PHP extension and set <code>database.default.DBDriver = Postgre</code> in <code>.env</code>.</li>
-<li>Set <code>database.default.charset = utf8</code> (MySQL's <code>utf8mb4</code> does not exist in PostgreSQL).</li>
-<li>The PostgreSQL scripts live in <code>sampledatabase/postgresql/</code>.</li>
-<li>PostgreSQL lowercases unquoted names. In your own SQL, wrap camelCase names in backticks (<code>`customerName`</code>) and Ragnos adapts them to the engine.</li>
-<li>In numeric, date or boolean columns, an empty field is saved as <code>NULL</code> (PostgreSQL does not accept <code>''</code> in them).</li>
-</ul>
-<p>Full details in <a href="../../avanzado/postgresql/">Ragnos with PostgreSQL</a>.</p>
-</div>
-<div class="admonition tip">
-<p class="admonition-title">No database server? Use SQLite</p>
-<p>For learning, demos or small systems, Ragnos also runs on <strong>SQLite</strong>: the whole database is one file in <code>writable/</code>, with no MySQL or PostgreSQL to install.</p>
-<ul>
-<li>You need the <code>sqlite3</code> PHP extension.</li>
-<li>Create the database with <code>php spark ragnos:sqlite</code> (add <code>--demo</code> for the demo). The standalone package already ships <code>writable/ragnos.db</code>.</li>
-<li>In <code>.env</code>: <code>database.default.DBDriver = SQLite3</code> and <code>database.default.database = ragnos.db</code> (the block is commented out in <code>.env.example</code>).</li>
-<li>Only one person writes at a time: it's not meant for many users saving at once.</li>
-</ul>
-<p>Full details in <a href="../../avanzado/sqlite/">Ragnos with SQLite</a>.</p>
-</div>
-<h2 id="installation-steps">Installation Steps</h2>
-<h3 id="1-get-the-code">1. Get the Code</h3>
-<p>Choose the option that best fits your needs and work environment:</p>
-<h4 id="option-a-via-composer-recommended-for-new-projects-ultra-lightweight">Option A: Via Composer (Recommended for new projects — ultra-lightweight)</h4>
-<p>The standard and fastest way to start a new application with minimal disk footprint:</p>
-<ol>
-<li>
-<p>Run the <code>create-project</code> command with <code>--no-dev</code> in your terminal within your web server directory (for example, in Laragon <code>c:\laragon\www</code> or on Linux <code>/var/www/html</code>):</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>composer<span class="w"> </span>create-project<span class="w"> </span>--no-dev<span class="w"> </span>cgarciagl/ragnos<span class="w"> </span>my-project
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">cd</span><span class="w"> </span>my-project
+<p>Check what you have with:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>php<span class="w"> </span>-v
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>php<span class="w"> </span>-m
 </code></pre></div>
-<p>This command downloads the latest stable release of Ragnos (automatically excluding internal documentation and website files), installs only essential production runtime dependencies in <code>vendor/</code> (occupying just ~3.9 MB), automatically generates the <code>.env</code> file from <code>.env.example</code>, and creates a unique cryptographic encryption key (<code>encryption.key</code>).</p>
-<p><em>(If you plan to write and run unit tests with PHPUnit in your project, you can omit the <code>--no-dev</code> flag).</em></p>
-</li>
-</ol>
-<h4 id="option-b-standalone-zip-package-quick-installation-without-composer">Option B: Standalone ZIP Package (Quick installation without Composer)</h4>
-<p>Ideal for shared hosting (cPanel, Plesk), quick testing environments, or if you prefer not to use the terminal or Composer:</p>
+<p><code>php -m</code> lists the active extensions: look for <code>intl</code>, <code>mbstring</code> and your engine's. On Windows, if one is missing, open <code>php.ini</code>, remove the <code>;</code> at the start of its line (for example <code>;extension=intl</code>) and restart Apache or Laragon. On Ubuntu/Debian install them with <code>sudo apt install php-intl php-mbstring php-mysql</code> (or <code>php-pgsql</code>, <code>php-sqlite3</code>).</p>
+<div class="admonition tip">
+<p class="admonition-title">Using Laragon on Windows?</p>
+<p>Laragon ships PHP and MySQL/MariaDB, and the <code>intl</code>, <code>mbstring</code>, <code>mysqli</code> and <code>sqlite3</code> extensions are usually already active (check with <code>php -m</code>). Open its terminal with the <em>Terminal</em> button: <code>php</code>, <code>composer</code> and <code>mysql</code> already work there.</p>
+</div>
+<h2 id="2-get-the-code">2. Get the Code</h2>
+<h3 id="option-a-composer">Option A: Composer</h3>
+<p>If you already use Composer, open a terminal in your web server folder (Laragon <code>C:\laragon\www</code>, XAMPP <code>C:\xampp\htdocs</code>, Linux <code>/var/www/html</code>) and run:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>composer<span class="w"> </span>create-project<span class="w"> </span>--no-dev<span class="w"> </span>cgarciagl/ragnos<span class="w"> </span>my-project
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nb">cd</span><span class="w"> </span>my-project
+</code></pre></div>
+<p>Composer downloads the latest stable Ragnos release, installs in <code>vendor/</code> only what it needs to run (about 4 MB), <strong>creates <code>.env</code></strong> from <code>.env.example</code> and generates an encryption key (<code>encryption.key</code>). If you plan to write PHPUnit tests, leave out <code>--no-dev</code>.</p>
+<div class="admonition warning">
+<p class="admonition-title">Temporary: PostgreSQL or SQLite with Composer</p>
+<p>Until version 1.2.0 is published, the stable release Composer installs (1.1.0) doesn't include PostgreSQL or SQLite support yet (neither <code>php spark ragnos:sqlite</code> nor <code>sampledatabase/postgresql/</code>). If you'll use one of those two engines, add <code>dev-main</code> at the end of the command:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>composer<span class="w"> </span>create-project<span class="w"> </span>--no-dev<span class="w"> </span>cgarciagl/ragnos<span class="w"> </span>my-project<span class="w"> </span>dev-main
+</code></pre></div>
+<p>With MySQL/MariaDB, or with the standalone ZIP, you don't need to do anything.</p>
+</div>
+<h3 id="option-b-standalone-zip-package">Option B: Standalone ZIP Package</h3>
+<p>No Composer, no Git and no terminal. Ideal to get started in minutes and for shared hosting (cPanel, Plesk):</p>
 <ol>
-<li>Download the pre-packaged <a href="https://github.com/cgarciagl/Ragnos/releases/download/latest/ragnos.zip">ragnos.zip</a> from the latest release on GitHub Releases.</li>
-<li>Extract its contents directly into your web server directory (e.g., <code>c:\laragon\www\my-project</code> or <code>/var/www/html/my-project</code>).</li>
+<li>Download <a href="https://github.com/cgarciagl/Ragnos/releases/download/latest/ragnos.zip">ragnos.zip</a>.</li>
+<li>Create a folder for your project inside your web server folder, for example <code>C:\laragon\www\my-project</code> or <code>/var/www/html/my-project</code>.</li>
+<li>Unzip the file <strong>inside</strong> that folder. When done you should see <code>app/</code>, <code>public/</code>, <code>vendor/</code>, <code>writable/</code> and the <code>.env.example</code> file directly in <code>my-project/</code>, not in a subfolder.</li>
 </ol>
 <div class="admonition success">
-<p class="admonition-title">All-in-one</p>
-<p>This ZIP archive already bundles the Ragnos core, CodeIgniter 4, and all required dependencies inside the <code>vendor/</code> folder, without documentation or website files. You do not need to run <code>composer install</code>.</p>
+<p class="admonition-title">All-inclusive</p>
+<p>The ZIP already includes the Ragnos core, CodeIgniter 4 and every dependency in <code>vendor/</code>, the SQL scripts for all three engines in <code>sampledatabase/</code> and a <strong>ready SQLite database with the demo</strong> in <code>writable/ragnos.db</code>. You don't need to run <code>composer install</code>.</p>
+</div>
+<div class="admonition warning">
+<p class="admonition-title">Don't use GitHub's «Code → Download ZIP» button</p>
+<p>That button downloads only the source code, without the <code>vendor/</code> folder, and the application fails with «class not found» errors. Always download <code>ragnos.zip</code> from the link above.</p>
 </div>
 <div class="admonition note">
 <p class="admonition-title">Where is the Ragnos core?</p>
-<p>The framework code lives in the <code>src/</code> folder under the <code>Ragnos\</code> namespace (for example, <code>Ragnos\Controllers\RDatasetController</code>). Your application stays in <code>app/</code>.</p>
+<p>The framework code lives in <code>src/</code> under the <code>Ragnos\</code> namespace (for example, <code>Ragnos\Controllers\RDatasetController</code>). Your application lives in <code>app/</code>.</p>
 </div>
-<h3 id="2-environment-configuration">2. Environment Configuration</h3>
-<ol>
-<li>
-<p>If you installed via the <strong>standalone ZIP package</strong>, copy the <code>.env.example</code> template in the project root to <code>.env</code>:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>cp<span class="w"> </span>.env.example<span class="w"> </span>.env
+<h2 id="3-configure-env">3. Configure <code>.env</code></h2>
+<p>The <code>.env</code> file tells Ragnos the address your application lives at and which database it talks to.</p>
+<p><strong>Create <code>.env</code>.</strong> With Composer it already exists: skip to the next instruction. With the ZIP, copy the template from the project folder:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>cp<span class="w"> </span>.env.example<span class="w"> </span>.env<span class="w">          </span><span class="c1"># Linux / macOS / Laragon</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>copy<span class="w"> </span>.env.example<span class="w"> </span>.env<span class="w">        </span><span class="c1"># Windows (cmd)</span>
 </code></pre></div>
-<p><em>(If you used <code>composer create-project</code>, this step has already been executed automatically along with the encryption key generation).</em></p>
-</li>
-<li>
-<p>Open the <code>.env</code> file and adjust the following variables:</p>
-</li>
-</ol>
+<p>(You can also copy and rename the file in your file manager; it must be named exactly <code>.env</code>, with no <code>.txt</code> at the end.)</p>
+<p>Open it with any text editor and adjust two things.</p>
 <div class="admonition warning">
 <p class="admonition-title">Don't commit your <code>.env</code></p>
-<p>The <code>.env</code> file contains credentials and is excluded in <code>.gitignore</code>. Only version <code>.env.example</code>, without real passwords.</p>
+<p>It holds credentials and is already excluded in <code>.gitignore</code>. Commit only <code>.env.example</code>, without real passwords.</p>
 </div>
-<p><strong>Environment:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="na">CI_ENVIRONMENT</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">development</span>
+<h3 id="31-the-base-url">3.1 The base URL</h3>
+<p><code>app.baseURL</code> must be <strong>exactly the address you type in the browser</strong>, ending in <code>/</code>. It depends on how you open the application:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">How you open the application</th>
+<th style="text-align: left;"><code>app.baseURL</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Laragon, XAMPP or Apache, with the <code>my-project</code> folder</td>
+<td style="text-align: left;"><code>'http://localhost/my-project/public/'</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Laragon with its automatic domain</td>
+<td style="text-align: left;"><code>'http://my-project.test/'</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>php spark serve</code> (PHP's server, no Apache)</td>
+<td style="text-align: left;"><code>'http://localhost:8080/'</code></td>
+</tr>
+</tbody>
+</table>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="na">app.baseURL</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">'http://localhost/my-project/public/'</span>
 </code></pre></div>
-<p><strong>Base URL:</strong>
-Set the access URL for your application, always ending with a trailing <code>/</code>:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="na">app.baseURL</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">'http://localhost/my-project/public/'</span>
+<div class="admonition danger">
+<p class="admonition-title">The most common first-time mistake</p>
+<p><code>.env.example</code> ships <code>http://localhost/ragnos/public/</code>. If your folder has another name, or you use <code>php spark serve</code>, and you don't change this line, Ragnos redirects you to an address that doesn't exist (page not found or «this site can't be reached»). Check this line before anything else.</p>
+</div>
+<h3 id="32-the-database">3.2 The database</h3>
+<p><code>.env.example</code> has <strong>three blocks</strong>, one per engine. The MySQL/MariaDB block is active; the PostgreSQL and SQLite blocks are commented out (each line starts with <code>#</code>). Leave <strong>only</strong> your engine's block active:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a> MySQL/MariaDB  → don't change the blocks; just set user and password
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a> PostgreSQL     → put # before the 7 MySQL lines and remove the # from the PostgreSQL ones
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a> SQLite         → put # before the 7 MySQL lines and remove the # from the SQLite ones
 </code></pre></div>
-<p><em>(Use <code>'http://my-project.test/'</code> if you configured a Virtual Host pointing directly to the public folder, or substitute <code>public</code> with <code>content</code> if you renamed the public directory).</em></p>
-<p><strong>Database:</strong>
-Uncomment and configure your database credentials:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="na">database.default.hostname</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">localhost</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="na">database.default.database</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">your_db_name</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="na">database.default.username</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">your_user</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="na">database.default.password</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">your_password</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="na">database.default.DBDriver</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">MySQLi</span>
+<p>This is how the section looks for each engine (lines not shown stay with <code>#</code>):</p>
+<p><strong>MySQL / MariaDB</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="na">database.default.hostname</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">localhost</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="na">database.default.database</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">ragnos</span>
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="na">database.default.username</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">root</span>
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="na">database.default.password</span><span class="w"> </span><span class="o">=</span>
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="na">database.default.DBDriver</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">MySQLi</span>
+<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="na">database.default.DBPrefix</span><span class="w"> </span><span class="o">=</span>
+<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="na">database.default.port</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">3306</span>
 </code></pre></div>
-<h3 id="3-create-the-database">3. Create the Database</h3>
-<p>Ragnos splits its tables into two scripts inside <code>sampledatabase/</code>:</p>
+<p>On Laragon and XAMPP, <code>root</code> with no password works as is. On Linux, use the user you'll create in step 4A.</p>
+<p><strong>PostgreSQL</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="na">database.default.hostname</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">localhost</span>
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="na">database.default.database</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">ragnos</span>
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="na">database.default.username</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">ragnos</span>
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="na">database.default.password</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">change-this-password</span>
+<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="na">database.default.DBDriver</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">Postgre</span>
+<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="na">database.default.DBPrefix</span><span class="w"> </span><span class="o">=</span>
+<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="na">database.default.port</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">5432</span>
+<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a><span class="na">database.default.charset</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">utf8</span>
+<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a><span class="na">database.default.DBCollat</span><span class="w"> </span><span class="o">=</span>
+</code></pre></div>
+<p><code>charset = utf8</code> is required: with MySQL's <code>utf8mb4</code> the connection fails.</p>
+<p><strong>SQLite</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="na">database.default.DBDriver</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">SQLite3</span>
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="na">database.default.database</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">ragnos.db</span>
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="na">database.default.DBPrefix</span><span class="w"> </span><span class="o">=</span>
+<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="na">database.default.foreignKeys</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">true</span>
+<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="na">database.default.busyTimeout</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">5000</span>
+</code></pre></div>
+<p><code>ragnos.db</code> with no folder means <code>writable/ragnos.db</code>. There is no user or password.</p>
+<div class="admonition warning">
+<p class="admonition-title">Only one active <code>DBDriver</code></p>
+<p>If lines from two engines stay active, the last one in the file wins and the connection fails in confusing ways. If something «won't connect», first check that there's a single <code>database.default.DBDriver</code> without <code>#</code>.</p>
+</div>
+<p><strong>Encryption key (optional for the demo).</strong> With Composer it's already generated. With the ZIP, you can create it with <code>php spark key:generate</code>; the demo works without it, but you should have one before building your own application.</p>
+<h2 id="4-prepare-the-database">4. Prepare the Database</h2>
+<p>Ragnos splits its tables into two scripts per engine:</p>
 <table>
 <thead>
 <tr>
@@ -362,61 +490,178 @@ Uncomment and configure your database credentials:</p>
 </tr>
 </tbody>
 </table>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a> sampledatabase/
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a> ├── ragnos_base.sql            ← MySQL / MariaDB
+<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a> ├── demo_classicmodels.sql     ← MySQL / MariaDB
+<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a> ├── postgresql/                ← the same two scripts for PostgreSQL
+<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a> └── sqlite/                    ← the same two scripts for SQLite
+</code></pre></div>
+<p>Follow only your engine's section. Run every command <strong>from the project folder</strong> (<code>my-project/</code>).</p>
+<div class="admonition warning">
+<p class="admonition-title">Installation scripts</p>
+<p>The scripts drop and recreate their tables. Use them to install, never on a database with data you want to keep.</p>
+</div>
+<h3 id="4a-mysql-mariadb">4A. MySQL / MariaDB</h3>
 <ol>
 <li>
-<p>Create an empty database with the same name you set in <code>database.default.database</code> (<code>ragnos</code> by default):</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="k">CREATE</span><span class="w"> </span><span class="k">DATABASE</span><span class="w"> </span><span class="n">ragnos</span><span class="w"> </span><span class="nb">CHARACTER</span><span class="w"> </span><span class="k">SET</span><span class="w"> </span><span class="n">utf8mb4</span><span class="w"> </span><span class="k">COLLATE</span><span class="w"> </span><span class="n">utf8mb4_unicode_ci</span><span class="p">;</span>
+<p>Create an empty database named as in your <code>.env</code> (<code>ragnos</code>):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>mysql<span class="w"> </span>-u<span class="w"> </span>root<span class="w"> </span>-p<span class="w"> </span>-e<span class="w"> </span><span class="s2">"CREATE DATABASE ragnos CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"</span>
 </code></pre></div>
+<p><code>-p</code> makes it ask for the <code>root</code> password. On Laragon and XAMPP <code>root</code> has no password: drop <code>-p</code> or just press Enter.</p>
 </li>
 <li>
 <p>Import the system tables:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>mysql<span class="w"> </span>-u<span class="w"> </span>root<span class="w"> </span>-p<span class="w"> </span>ragnos<span class="w"> </span>&lt;<span class="w"> </span>sampledatabase/ragnos_base.sql
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>mysql<span class="w"> </span>-u<span class="w"> </span>root<span class="w"> </span>-p<span class="w"> </span>ragnos<span class="w"> </span>&lt;<span class="w"> </span>sampledatabase/ragnos_base.sql
 </code></pre></div>
 </li>
 <li>
-<p>(Optional) Import the demo to explore Ragnos with real data. See <a href="../demo_database/">Demo Database</a> for its structure.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>mysql<span class="w"> </span>-u<span class="w"> </span>root<span class="w"> </span>-p<span class="w"> </span>ragnos<span class="w"> </span>&lt;<span class="w"> </span>sampledatabase/demo_classicmodels.sql
+<p>Import the demo (optional, but recommended to explore):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>mysql<span class="w"> </span>-u<span class="w"> </span>root<span class="w"> </span>-p<span class="w"> </span>ragnos<span class="w"> </span>&lt;<span class="w"> </span>sampledatabase/demo_classicmodels.sql
 </code></pre></div>
 </li>
 </ol>
+<div class="admonition note">
+<p class="admonition-title">On Linux (Ubuntu, Debian): create a user for Ragnos</p>
+<p>On these distributions the MariaDB/MySQL <code>root</code> user can only sign in from the system's <code>root</code> account (<code>sudo</code>), so PHP gets <em>Access denied for user 'root'@'localhost'</em> even with an empty password. Create your own user:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>sudo<span class="w"> </span>mysql<span class="w"> </span>-e<span class="w"> </span><span class="s2">"CREATE DATABASE ragnos CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"</span>
+<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>sudo<span class="w"> </span>mysql<span class="w"> </span>-e<span class="w"> </span><span class="s2">"CREATE USER 'ragnos'@'localhost' IDENTIFIED BY 'change-this-password'"</span>
+<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>sudo<span class="w"> </span>mysql<span class="w"> </span>-e<span class="w"> </span><span class="s2">"GRANT ALL PRIVILEGES ON ragnos.* TO 'ragnos'@'localhost'"</span>
+<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a>mysql<span class="w"> </span>-u<span class="w"> </span>ragnos<span class="w"> </span>-p<span class="w"> </span>ragnos<span class="w"> </span>&lt;<span class="w"> </span>sampledatabase/ragnos_base.sql
+<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a>mysql<span class="w"> </span>-u<span class="w"> </span>ragnos<span class="w"> </span>-p<span class="w"> </span>ragnos<span class="w"> </span>&lt;<span class="w"> </span>sampledatabase/demo_classicmodels.sql
+</code></pre></div>
+<p>And in <code>.env</code> set <code>username = ragnos</code> and <code>password = change-this-password</code>.</p>
+</div>
 <div class="admonition success">
 <p class="admonition-title">Recommended: PyroStudio, by the author of Ragnos</p>
-<p><a href="https://github.com/cgarciagl/PyroStudio"><strong>PyroStudio</strong></a> is the desktop client for <strong>MariaDB, MySQL, SQLite and PostgreSQL</strong> (PostgreSQL since version 2.0) created by the author of Ragnos, designed to work hand in hand with the framework. It's free (MIT), native and ultralight (Tauri + Rust, no Electron or Java) and runs on Windows, macOS and Linux.</p>
-<p>To load the scripts: right-click the <code>ragnos</code> database → <em>Backup / restore</em> → <em>Restore database</em> tab → <em>Restore into Existing DB</em>, and choose <code>ragnos_base.sql</code> first, then <code>demo_classicmodels.sql</code>.</p>
-<p>It also includes a <strong>PHP HTTP tunnel</strong> to manage the database of a shared hosting that doesn't expose the MySQL port (exactly where Ragnos is often deployed), <strong>Safe Mode</strong> that asks for confirmation before destructive statements, and encrypted credentials.</p>
-<p>Download it from <a href="https://github.com/cgarciagl/PyroStudio/releases">Releases</a>. The full guide, with the tunnel step by step, is in <a href="../../herramientas/pyrostudio/">PyroStudio: Ragnos' companion</a>.</p>
+<p><a href="https://github.com/cgarciagl/PyroStudio"><strong>PyroStudio</strong></a> is the desktop client for <strong>MariaDB, MySQL, SQLite and PostgreSQL</strong> (PostgreSQL since version 2.0) built by the author of Ragnos, designed to work hand in hand with the framework. It's free (MIT), native and ultra-light (Tauri + Rust, no Electron or Java) and runs on Windows, macOS and Linux.</p>
+<p>If you'd rather not use the terminal: create the <code>ragnos</code> database, right-click it → <em>Backup / restore</em> → <em>Restore database</em> tab → <em>Restore into Existing DB</em>, and pick <code>ragnos_base.sql</code> first and then <code>demo_classicmodels.sql</code>.</p>
+<p>It also includes a <strong>PHP HTTP tunnel</strong> to manage the database of a shared host that doesn't expose the MySQL port (exactly where Ragnos is often deployed), <strong>Safe Mode</strong> that asks for confirmation before destructive statements, and encrypted credentials.</p>
+<p>Download it from <a href="https://github.com/cgarciagl/PyroStudio/releases">Releases</a>. The full guide, with the tunnel step by step, is in <a href="../../herramientas/pyrostudio/">PyroStudio: the Ragnos companion</a>.</p>
 </div>
 <div class="admonition tip">
 <p class="admonition-title">Using HeidiSQL or phpMyAdmin?</p>
 <p>Select the database and use <em>File → Load SQL file</em> (HeidiSQL) or the <em>Import</em> tab (phpMyAdmin). The scripts don't hard-code the database name, so they import into whichever one is selected.</p>
 </div>
-<div class="admonition tip">
-<p class="admonition-title">Using Laragon on Windows?</p>
-<p>Open the terminal from Laragon's <em>Terminal</em> button: it already has <code>mysql</code> on the PATH (the <code>root</code> user has no password; you can omit <code>-p</code>).</p>
-</div>
-<div class="admonition warning">
-<p class="admonition-title">Installation scripts</p>
-<p>Both scripts drop and recreate their tables. Use them to install, never on a database with data you want to keep.</p>
-</div>
-<div class="admonition info">
-<p class="admonition-title">With or without the demo</p>
-<p>Without the demo, Ragnos starts with a system home panel (users, groups and recent activity) and the menu only shows <em>Home</em> and <em>Administration</em>. Importing <code>demo_classicmodels.sql</code> automatically brings up the <em>Catalogs</em>, <em>Reports</em> and <em>Processes</em> menus and the store's sales dashboard. No configuration change or restart is needed: you can load the demo at any time.</p>
-</div>
-<h3 id="4-verify-permissions">4. Verify Permissions</h3>
-<p>Ensure that the <code>writable/</code> folder and its subfolders have write permissions by the web server.</p>
-<h3 id="5-run">5. Run</h3>
-<p>Access your browser at the configured URL (e.g., <code>http://localhost/my-project/public</code> or simply <code>http://my-project.test</code> if using Laragon).</p>
-<div class="admonition note">
-<p class="admonition-title">Public folder change</p>
-<p>The public folder is called <code>public</code> by default. If your server requires another name (for example, <code>content</code> or <code>public_html</code>), you can change it; see <a href="../configuracion/#public-folder-public">Public Folder</a> for the steps.</p>
-</div>
-<p>You should see the login screen. Sign in with the default credentials:</p>
+<h3 id="4b-postgresql">4B. PostgreSQL</h3>
+<p>You need PostgreSQL 15 or later installed and the <code>pgsql</code> PHP extension enabled. If you don't have them yet, the <a href="../../avanzado/postgresql/#2-install-postgresql-and-the-php-extension">PostgreSQL guide</a> explains how to install them on Windows, Linux and macOS.</p>
+<ol>
+<li>
+<p>Open the PostgreSQL console as superuser: on Linux <code>sudo -u postgres psql</code>, on macOS <code>psql postgres</code>, on Windows <em>SQL Shell (psql)</em> from the Start menu. Create the Ragnos user and database (use the same password you put in <code>.env</code>):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="k">CREATE</span><span class="w"> </span><span class="k">ROLE</span><span class="w"> </span><span class="n">ragnos</span><span class="w"> </span><span class="n">LOGIN</span><span class="w"> </span><span class="n">PASSWORD</span><span class="w"> </span><span class="s1">'change-this-password'</span><span class="p">;</span>
+<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a><span class="k">CREATE</span><span class="w"> </span><span class="k">DATABASE</span><span class="w"> </span><span class="n">ragnos</span><span class="w"> </span><span class="k">OWNER</span><span class="w"> </span><span class="n">ragnos</span><span class="w"> </span><span class="k">ENCODING</span><span class="w"> </span><span class="s1">'UTF8'</span><span class="p">;</span>
+<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a><span class="err">\</span><span class="n">q</span>
+</code></pre></div>
+</li>
+<li>
+<p>Back in your regular terminal, in the project folder, import the system tables and the demo (it asks for the <code>ragnos</code> user's password):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>psql<span class="w"> </span>-h<span class="w"> </span>localhost<span class="w"> </span>-U<span class="w"> </span>ragnos<span class="w"> </span>-d<span class="w"> </span>ragnos<span class="w"> </span>-f<span class="w"> </span>sampledatabase/postgresql/ragnos_base.sql
+<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>psql<span class="w"> </span>-h<span class="w"> </span>localhost<span class="w"> </span>-U<span class="w"> </span>ragnos<span class="w"> </span>-d<span class="w"> </span>ragnos<span class="w"> </span>-f<span class="w"> </span>sampledatabase/postgresql/demo_classicmodels.sql
+</code></pre></div>
+<p>You'll see lines like <code>CREATE TABLE</code> or <code>INSERT 0 1</code>: that's normal.</p>
+</li>
+</ol>
+<p>For the camelCase naming rule and what changes in your own SQL, see <a href="../../avanzado/postgresql/">Ragnos with PostgreSQL</a>.</p>
+<h3 id="4c-sqlite">4C. SQLite</h3>
+<ul>
+<li><strong>With the ZIP:</strong> do nothing. <code>writable/ragnos.db</code> already has the Ragnos tables, the <code>admin</code> user and the demo.</li>
+<li>
+<p><strong>With Composer:</strong> create the database with one command. You don't need the <code>sqlite3</code> program, only the PHP extension:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>php<span class="w"> </span>spark<span class="w"> </span>ragnos:sqlite<span class="w"> </span>--demo
+</code></pre></div>
+<p>Without <code>--demo</code> it creates only the system tables. If the file already exists, it asks before replacing it.</p>
+</li>
+</ul>
+<p>Details, permissions and backups in <a href="../../avanzado/sqlite/">Ragnos with SQLite</a>.</p>
+<h2 id="5-open-the-application-and-sign-in">5. Open the Application and Sign In</h2>
+<p>On Linux, make sure the web server can write to <code>writable/</code> and its subfolders (with SQLite, also to <code>writable/ragnos.db</code>). On Windows and macOS you usually don't need to do anything.</p>
+<p>Open the application the same way you set <code>app.baseURL</code>:</p>
+<ul>
+<li><strong>Laragon, XAMPP or Apache:</strong> make sure it's running and open <code>http://localhost/my-project/public/</code> (or <code>http://my-project.test/</code>).</li>
+<li><strong>Without Apache:</strong> in the project folder run <code>php spark serve</code>, leave that terminal open and go to <code>http://localhost:8080/</code>.</li>
+</ul>
+<p>You should see the login screen. Sign in with:</p>
 <ul>
 <li><strong>Username:</strong> <code>admin</code></li>
 <li><strong>Password:</strong> <code>admin</code></li>
 </ul>
-<h3 id="6-access-and-demo-data">6. Access and Demo Data</h3>
-<p>To learn more about default user permissions and explore the included sample data (<strong>Classicmodels</strong>), please refer to the <a href="../demo_database/">Demo Database</a> section.</p>
+<p>Change it as soon as you're in. If you loaded the demo, you'll see the sales dashboard and the <em>Catalogs</em>, <em>Reports</em> and <em>Processes</em> menus.</p>
+<div class="admonition info">
+<p class="admonition-title">With or without the demo</p>
+<p>Without the demo, Ragnos starts with a system home dashboard (users, groups and recent activity) and the menu only shows <em>Home</em> and <em>Administration</em>. Loading the demo automatically adds the <em>Catalogs</em>, <em>Reports</em> and <em>Processes</em> menus and the store's sales dashboard. No configuration change or restart is needed: you can load the demo at any time.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Renaming the public folder</p>
+<p>The public folder is called <code>public</code> by default. If your server requires another name (for example, <code>content</code> or <code>public_html</code>), you can change it; see <a href="../configuracion/#public-folder-public">Public folder</a> for the steps.</p>
+</div>
+<p>To learn about the default user permissions and explore the sample data (<strong>Classicmodels</strong>), see <a href="../demo_database/">Demo Database</a>.</p>
+<h2 id="if-something-fails">If Something Fails</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">What you see</th>
+<th style="text-align: left;">Likely cause</th>
+<th style="text-align: left;">Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">The browser jumps to another address and says «not found» or «can't be reached»</td>
+<td style="text-align: left;"><code>app.baseURL</code> doesn't match the address you use</td>
+<td style="text-align: left;">Fix it (step 3.1). With <code>php spark serve</code> it's <code>http://localhost:8080/</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Blank page or error 500</td>
+<td style="text-align: left;">A PHP extension is missing (usually <code>intl</code>)</td>
+<td style="text-align: left;"><code>php -m</code>, enable the missing one and restart (step 1). Check <code>writable/logs/</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><em>Class "…" not found</em> from the first page</td>
+<td style="text-align: left;"><code>vendor/</code> is missing: you downloaded GitHub's source code</td>
+<td style="text-align: left;">Download <code>ragnos.zip</code> (step 2) or run <code>composer install</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><em>Access denied for user 'root'@'localhost'</em></td>
+<td style="text-align: left;">On Linux, MySQL's <code>root</code> can't sign in from PHP; or the <code>.env</code> password doesn't match</td>
+<td style="text-align: left;">Create your own user (note in step 4A) or fix the password.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><em>Unknown database 'ragnos'</em></td>
+<td style="text-align: left;">You didn't create the database, or it has another name</td>
+<td style="text-align: left;">Step 4A, or adjust <code>database</code> in <code>.env</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><em>Table 'ragnos.gen_usuarios' doesn't exist</em> / <em>no such table: gen_usuarios</em></td>
+<td style="text-align: left;">You didn't import <code>ragnos_base.sql</code>, or <code>.env</code> points to another database or file</td>
+<td style="text-align: left;">Step 4 for your engine; check <code>database</code> in <code>.env</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><em>invalid value for parameter "client_encoding"</em></td>
+<td style="text-align: left;">PostgreSQL with <code>charset = utf8mb4</code></td>
+<td style="text-align: left;">Set <code>charset = utf8</code> (step 3.2).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><em>password authentication failed</em> / <em>Peer authentication failed</em> (PostgreSQL)</td>
+<td style="text-align: left;">Different password or missing <code>-h localhost</code></td>
+<td style="text-align: left;">Use the <code>CREATE ROLE</code> password and connect with <code>-h localhost</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><em>Class "SQLite3" not found</em></td>
+<td style="text-align: left;">The <code>sqlite3</code> extension is missing</td>
+<td style="text-align: left;">Enable it in <code>php.ini</code> and restart.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><em>Command "ragnos:sqlite" not found</em></td>
+<td style="text-align: left;">You installed version 1.1.0 with Composer, which doesn't include SQLite or PostgreSQL yet</td>
+<td style="text-align: left;">Create the project again adding <code>dev-main</code> (see the note in step 2) or use the standalone ZIP.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Signing in with <code>admin</code>/<code>admin</code> says the credentials are wrong</td>
+<td style="text-align: left;">The database belongs to another install, or you already changed the password</td>
+<td style="text-align: left;">Re-import <code>ragnos_base.sql</code> (deletes the users) or use your password.</td>
+</tr>
+</tbody>
+</table>
+<p>If the error isn't in the table, check the newest file in <code>writable/logs/</code>: CodeIgniter saves the full details there.</p>
 <h2 id="migrating-from-earlier-versions-appthirdpartyragnos">Migrating from Earlier Versions (<code>app/ThirdParty/Ragnos</code>)</h2>
 <p>If your project was created with an earlier Ragnos version, the core lived in <code>app/ThirdParty/Ragnos</code> under the <code>App\ThirdParty\Ragnos</code> namespace, and CodeIgniter was copied into <code>system/</code>. To upgrade:</p>
 <ol>
@@ -433,9 +678,9 @@ Uncomment and configure your database credentials:</p>
 <hr />
 <h2 id="contributing-to-ragnos">Contributing to Ragnos</h2>
 <p>If your goal is not building an application but contributing to the framework core, improving the documentation, or updating the official website, clone the full repository from GitHub:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/cgarciagl/Ragnos.git
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="nb">cd</span><span class="w"> </span>Ragnos
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>composer<span class="w"> </span>install
+<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/cgarciagl/Ragnos.git
+<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a><span class="nb">cd</span><span class="w"> </span>Ragnos
+<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a>composer<span class="w"> </span>install
 </code></pre></div>
 <p><em>(Note: Cloning via Git downloads the entire repository, including internal documentation, the official website, and test suites).</em></p></div>
             </div>

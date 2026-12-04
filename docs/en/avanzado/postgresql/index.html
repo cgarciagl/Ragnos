@@ -412,7 +412,7 @@
 <p>PostgreSQL decides who may connect through the <code>pg_hba.conf</code> file. Linux installations usually use <code>peer</code> for local socket connections but <code>scram-sha-256</code> (password) for <code>localhost</code>. That is why you should always connect with <code>-h localhost</code>, just as PHP will. Also check that the password is the one from <code>CREATE ROLE</code>.</p>
 </div>
 <h2 id="4-configure-env">4. Configure <code>.env</code></h2>
-<p><code>.env.example</code> includes this block, commented out. Copy it into your <code>.env</code> and <strong>comment out or delete the MySQL block</strong>, because there can only be one <code>default</code> connection:</p>
+<p><code>.env.example</code> includes this block, commented out (option 2). In your <code>.env</code>, put <code>#</code> at the start of the 7 MySQL lines (option 1), remove the <code>#</code> from the PostgreSQL lines and type the password from step 3, because there can only be one <code>default</code> connection:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="na">database.default.hostname</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">localhost</span>
 <a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="na">database.default.database</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">ragnos</span>
 <a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="na">database.default.username</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">ragnos</span>
@@ -464,6 +464,7 @@
 <p>If you leave both the MySQL and the PostgreSQL lines active, the last one in the file wins. If something "does not connect", first check that there is only one uncommented <code>DBDriver</code>.</p>
 </div>
 <h2 id="5-load-the-ragnos-tables-and-the-demo">5. Load the Ragnos tables and the demo</h2>
+<p>Don't have the <code>sampledatabase/postgresql/</code> folder? You installed version 1.1.0 with Composer, which doesn't include PostgreSQL yet: until 1.2.0 is published, create the project with <code>composer create-project --no-dev cgarciagl/ragnos my-project dev-main</code> or use the <a href="https://github.com/cgarciagl/Ragnos/releases/download/latest/ragnos.zip">standalone ZIP</a>.</p>
 <p>The PostgreSQL scripts are in <code>sampledatabase/postgresql/</code>. They are the equivalents of the MySQL scripts one level up:</p>
 <table>
 <thead>
@@ -507,7 +508,7 @@
 <h2 id="6-check-that-everything-works">6. Check that everything works</h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>php<span class="w"> </span>spark<span class="w"> </span>serve
 </code></pre></div>
-<p>Open <code>http://localhost:8080</code>, log in with <code>admin</code> / <code>admin</code> and <strong>change that password</strong>. If you loaded the demo, go through the dashboard, the store catalogs and the reports: they should look the same as on MySQL.</p>
+<p>Leave that terminal open and go to <code>http://localhost:8080</code> (for this, <code>app.baseURL</code> must be <code>'http://localhost:8080/'</code>; with Laragon, XAMPP or Apache open the address you set in <code>app.baseURL</code> instead). Log in with <code>admin</code> / <code>admin</code> and <strong>change that password</strong>. If you loaded the demo, go through the dashboard, the store catalogs and the reports: they should look the same as on MySQL.</p>
 <p>The generators also work against PostgreSQL: <code>php spark ragnos:make</code> reads the table (including the primary key) and <code>php spark ragnos:make:query</code> reads the columns of a query. See <a href="../../fundamentos/primeros_pasos/">Getting Started</a>.</p>
 <h2 id="7-the-naming-rule">7. The naming rule</h2>
 <p>This is <strong>the most important difference</strong> and the one that causes the most errors.</p>
