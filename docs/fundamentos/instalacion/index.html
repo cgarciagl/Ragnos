@@ -136,7 +136,7 @@
 </li>
                                     
 <li>
-    <a href="../../avanzado/postgresql/" class="dropdown-item">PostgreSQL (experimental)</a>
+    <a href="../../avanzado/postgresql/" class="dropdown-item">PostgreSQL</a>
 </li>
                                 </ul>
                             </li>
@@ -242,17 +242,17 @@
 <li>gd (solo si usas la clase <code>Image</code> de CodeIgniter para manipular imágenes)</li>
 <li><strong>Base de Datos</strong>: MariaDB 10.2.1 o superior, o MySQL 8.0 o superior. Los datasets comunes funcionan con versiones anteriores, pero <code>RQueryController</code> usa expresiones de tabla comunes (<code>WITH</code>), que esas versiones mínimas fueron las primeras en soportar.</li>
 </ul>
-<div class="admonition warning">
-<p class="admonition-title">PostgreSQL: soporte experimental</p>
-<p>El núcleo de Ragnos funciona con <strong>PostgreSQL 15 o superior</strong> (se prueba con 15 y 18) y toda su suite de pruebas corre también contra ese motor. Es <strong>experimental</strong>: úsalo para probar y reporta lo que encuentres.</p>
+<div class="admonition note">
+<p class="admonition-title">¿Usas PostgreSQL?</p>
+<p>El núcleo de Ragnos funciona con <strong>PostgreSQL 15 o superior</strong> (se prueba con 15 y 18) y toda su suite de pruebas corre también contra ese motor.</p>
 <ul>
 <li>Instala la extensión PHP <code>pgsql</code> y usa <code>database.default.DBDriver = Postgre</code> en el <code>.env</code>.</li>
 <li>Pon <code>database.default.charset = utf8</code> (el <code>utf8mb4</code> de MySQL no existe en PostgreSQL).</li>
 <li>Los scripts para PostgreSQL están en <code>sampledatabase/postgresql/</code>.</li>
 <li>PostgreSQL pasa a minúsculas los nombres sin comillas. En tu propio SQL escribe los nombres camelCase entre acentos graves (<code>`customerName`</code>) y Ragnos los adapta al motor.</li>
+<li>En columnas numéricas, de fecha o booleanas, un campo vacío se guarda como <code>NULL</code> (PostgreSQL no acepta <code>''</code> en ellas).</li>
 </ul>
-<p>Todo el detalle en <a href="../../avanzado/postgresql/">Ragnos con PostgreSQL</a>.
-- En columnas numéricas, de fecha o booleanas, un campo vacío se guarda como <code>NULL</code> (PostgreSQL no acepta <code>''</code> en ellas).</p>
+<p>Todo el detalle en <a href="../../avanzado/postgresql/">Ragnos con PostgreSQL</a>.</p>
 </div>
 <h2 id="pasos-de-instalacion">Pasos de Instalación</h2>
 <h3 id="1-obtener-el-codigo">1. Obtener el código</h3>
