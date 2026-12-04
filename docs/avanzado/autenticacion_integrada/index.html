@@ -301,7 +301,7 @@ Se recomienda llamarlo al inicio de cualquier función que requiera autenticaci�
 </code></pre></div>
 <hr/>
 <h2 id="arquitectura-de-drivers-ragnosauthinterface">Arquitectura de Drivers (<code>RagnosAuthInterface</code>)</h2>
-<p>A partir de Ragnos Framework v1.1+, el sistema de autenticación está desacoplado bajo el patrón <strong>Adapter/Driver</strong>. Esto permite intercambiar la capa de autenticación sin alterar la API pública documentada (<code>service('Admin_aut')</code>, <code>$this-&gt;checkLogin()</code>, <code>$this-&gt;checkUserInGroup()</code>, bitácoras de auditoría, etc.).</p>
+<p>En Ragnos Framework, el sistema de autenticación está desacoplado bajo el patrón <strong>Adapter/Driver</strong>. Esto permite intercambiar la capa de autenticación sin alterar la API pública documentada (<code>service('Admin_aut')</code>, <code>$this-&gt;checkLogin()</code>, <code>$this-&gt;checkUserInGroup()</code>, bitácoras de auditoría, etc.).</p>
 <h3 id="drivers-disponibles">Drivers Disponibles</h3>
 <ol>
 <li><strong><code>native</code> (Por defecto)</strong>:</li>

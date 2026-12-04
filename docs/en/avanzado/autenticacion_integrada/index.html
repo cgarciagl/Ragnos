@@ -301,7 +301,7 @@ Call it at the start of any function that requires authentication, or in the con
 </code></pre></div>
 <hr/>
 <h2 id="driver-architecture-ragnosauthinterface">Driver Architecture (<code>RagnosAuthInterface</code>)</h2>
-<p>Starting with Ragnos Framework v1.1+, the authentication subsystem is decoupled under an <strong>Adapter/Driver</strong> pattern. This allows swapping the underlying authentication provider without breaking the documented public API (<code>service('Admin_aut')</code>, <code>$this-&gt;checkLogin()</code>, <code>$this-&gt;checkUserInGroup()</code>, audit logs, etc.).</p>
+<p>In Ragnos Framework, the authentication subsystem is decoupled under an <strong>Adapter/Driver</strong> pattern. This allows swapping the underlying authentication provider without breaking the documented public API (<code>service('Admin_aut')</code>, <code>$this-&gt;checkLogin()</code>, <code>$this-&gt;checkUserInGroup()</code>, audit logs, etc.).</p>
 <h3 id="available-drivers">Available Drivers</h3>
 <ol>
 <li><strong><code>native</code> (Default)</strong>:</li>
