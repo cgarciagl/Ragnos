@@ -462,7 +462,7 @@ They are the main mechanism for <strong>extending behavior</strong> without brea
 <a href="#__codelineno-9-7" id="__codelineno-9-7" name="__codelineno-9-7"></a><span class="x">// On edit, it is hashed ONLY if the user typed a new password</span>
 <a href="#__codelineno-9-8" id="__codelineno-9-8" name="__codelineno-9-8"></a><span class="x">public function _beforeUpdate(&amp;$userData)</span>
 <a href="#__codelineno-9-9" id="__codelineno-9-9" name="__codelineno-9-9"></a><span class="x">{</span>
-<a href="#__codelineno-9-10" id="__codelineno-9-10" name="__codelineno-9-10"></a><span class="x">    if (fieldHasChanged('usu_pword')) {</span>
+<a href="#__codelineno-9-10" id="__codelineno-9-10" name="__codelineno-9-10"></a><span class="x">    if (isset($userData['usu_pword'])) {</span>
 <a href="#__codelineno-9-11" id="__codelineno-9-11" name="__codelineno-9-11"></a><span class="x">        $userData['usu_pword'] = \App\Libraries\Passwords::hash($userData['usu_pword']);</span>
 <a href="#__codelineno-9-12" id="__codelineno-9-12" name="__codelineno-9-12"></a><span class="x">    }</span>
 <a href="#__codelineno-9-13" id="__codelineno-9-13" name="__codelineno-9-13"></a><span class="x">}</span>
@@ -470,7 +470,7 @@ They are the main mechanism for <strong>extending behavior</strong> without brea
 <p><strong>Explanation:</strong></p>
 <ol>
 <li>In <code>_beforeInsert</code>, the password always arrives as plain text, so it is hashed unconditionally.</li>
-<li>In <code>_beforeUpdate</code>, we use <code>fieldHasChanged</code> to detect whether the user entered a new password. Without this check, the existing hash could be hashed again, corrupting the password.</li>
+<li>In <code>_beforeUpdate</code>, the password only reaches <code>$userData</code> when the user typed a new one: a <code>password</code> field never sends the hash to the form, and if it is left empty it is not touched. That is why <code>isset()</code> is enough; <code>fieldHasChanged()</code> does not fit here, because in a partial API update (without the field) it would report a change and hash an empty password.</li>
 <li><code>Passwords::hash()</code> uses PHP's <code>password_hash()</code> (bcrypt). Accounts created with earlier versions of Ragnos (md5) keep working, and their hash is upgraded automatically on their next login.</li>
 </ol>
 <hr/>
