@@ -23,11 +23,16 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: '8.3'
-          extensions: intl, json, mbstring
+          extensions: intl, json, mbstring, sqlite3
           tools: composer
 
       - name: Instalar dependencias de producción
         run: composer install --no-dev --optimize-autoloader --prefer-dist --no-progress
+
+      - name: Base SQLite lista para usar (base + demo)
+        # Para principiantes: writable/ragnos.db con admin/admin y la demo.
+        # Solo se usa si el .env dice DBDriver = SQLite3.
+        run: php spark ragnos:sqlite --demo --force
 
       - name: Preparar archivos y empaquetar ZIP
         run: |
@@ -61,7 +66,13 @@ jobs:
             
             **No requiere Composer ni Git.** Ideal para hosting compartido (cPanel, Plesk) o para iniciar rápidamente en entornos locales.
 
-            #### Pasos rápidos de instalación:
+            #### ¿Primera vez? Sin instalar base de datos (SQLite)
+            El ZIP trae `writable/ragnos.db`, una base **SQLite** lista con el usuario `admin`/`admin` y la demo.
+            1. Descomprime, copia `.env.example` como `.env`, pon tu `app.baseURL`, comenta las líneas `database.default.*` de MySQL y descomenta el bloque de SQLite.
+            2. Requiere la extensión `sqlite3` de PHP. Ideal para aprender, demos y sistemas pequeños ([guía](https://ragnos.build/docs/avanzado/sqlite/)).
+            3. ¿Quieres empezar en limpio, sin la demo? `php spark ragnos:sqlite --force`
+
+            #### Pasos rápidos de instalación (MariaDB/MySQL o PostgreSQL):
             1. Descomprime el contenido en la raíz de tu proyecto web (ej. `public_html/` o `c:\laragon\www\mi-proyecto`).
             2. Copia `.env.example` como `.env` y configura tus credenciales de base de datos y `app.baseURL`.
             3. Importa `sampledatabase/ragnos_base.sql` en tu base de datos MariaDB/MySQL.

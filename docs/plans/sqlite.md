@@ -153,10 +153,13 @@ Criterios de terminado: en una carpeta nueva, `php spark ragnos:sqlite` +
 
 ### Fase 4: CI y paquete standalone
 
-- [ ] 4.1 Job `demo-sqlite` en `tests.yml` con `tests/e2e/demo-smoke.cjs`.
-- [ ] 4.2 Paquete standalone (`ragnos.zip`): incluir `sampledatabase/sqlite/` y un
+- [x] 4.1 Job `demo-sqlite` en `tests.yml` con `tests/e2e/demo-smoke.cjs`.
+- [x] 4.2 Paquete standalone (`ragnos.zip`): incluir `sampledatabase/sqlite/` y un
       `writable/ragnos.db` listo (base + demo), para principiantes.
-- [ ] 4.3 Texto de la release con el camino de SQLite.
+- [x] 4.3 Texto de la release con el camino de SQLite.
+      *Hecho (4.1-4.3): `demo-sqlite` crea la base con `ragnos:sqlite --demo`, corre `migrate` y el
+      recorrido del navegador. `package-release.yml` genera `writable/ragnos.db` (base + demo) dentro del
+      ZIP y el texto de la release explica el camino sin servidor.*
 
 ### Fase 5: Documentación y libro
 

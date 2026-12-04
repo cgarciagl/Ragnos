@@ -6,7 +6,8 @@
  * da 500 o más, si la página lanza un error de JavaScript o si aparece un
  * error de PHP/SQL en pantalla.
  *
- * Lo corre CI contra PostgreSQL (job demo-postgres en .github/workflows/tests.yml),
+ * Lo corre CI contra PostgreSQL y SQLite (jobs demo-postgres y demo-sqlite en
+ * .github/workflows/tests.yml),
  * pero sirve con cualquier motor:
  *
  *   php spark serve --port 8080 &

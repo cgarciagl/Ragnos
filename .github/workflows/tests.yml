@@ -200,3 +200,68 @@ jobs:
         run: |
           tail -n 100 /tmp/serve.log || true
           tail -n 200 writable/logs/*.log || true
+
+  demo-sqlite:
+    # El mismo recorrido de la demo en el navegador, sobre un archivo SQLite
+    # creado con el instalador (php spark ragnos:sqlite --demo). No necesita
+    # servicio de base de datos.
+    name: Demo en SQLite (navegador)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: intl, json, mbstring, sqlite3
+          tools: composer
+          coverage: none
+
+      - name: Cache Composer dependencies
+        uses: actions/cache@v5
+        with:
+          path: vendor
+          key: composer-${{ hashFiles('composer.lock') }}
+
+      - name: Install dependencies
+        run: composer install --prefer-dist --no-progress
+
+      - name: Configure, create the database and start the demo
+        run: |
+          cat > .env <<'ENV'
+          CI_ENVIRONMENT = development
+          app.baseURL = 'http://localhost:8080/'
+          database.default.DBDriver = SQLite3
+          database.default.database = ragnos.db
+          database.default.DBPrefix =
+          database.default.foreignKeys = true
+          database.default.busyTimeout = 5000
+          ENV
+          php spark ragnos:sqlite --demo --force
+          php spark migrate
+          php spark serve --port 8080 > /tmp/serve.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf -o /dev/null http://localhost:8080/admin/login && break; sleep 1; done
+
+      - name: Setup Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+
+      - name: Install Playwright
+        run: |
+          npm install --no-save --no-package-lock playwright
+          npx playwright install --with-deps chromium
+
+      - name: Run demo smoke test
+        run: node tests/e2e/demo-smoke.cjs
+        env:
+          RAGNOS_BASE_URL: http://localhost:8080/
+
+      - name: Show logs on failure
+        if: failure()
+        run: |
+          tail -n 100 /tmp/serve.log || true
+          tail -n 200 writable/logs/*.log || true
