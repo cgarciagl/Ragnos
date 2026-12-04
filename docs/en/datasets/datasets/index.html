@@ -407,7 +407,7 @@
 </ul>
 <div class="admonition note">
 <p class="admonition-title">Searches and reports</p>
-<p>The automatic filter applies to the grid and the API listing. If a soft-deleted dataset is used as the source of an <code>addSearch</code> or in your own queries, add the <code>deleted_at IS NULL</code> condition in <code>_filters()</code> or in your SQL.</p>
+<p>The automatic filter applies to the grid, the API listing, operations by ID (read, edit, delete, history), and the advanced report. If a soft-deleted dataset is used as the source of an <code>addSearch</code> or in your own queries, add the <code>deleted_at IS NULL</code> condition in <code>_filters()</code> or in your SQL.</p>
 </div>
 <h2 id="removing-inherited-fields-removefield">Removing Inherited Fields (<code>removeField</code>)</h2>
 <p><code>removeField('field')</code> removes a field from the dataset definition. It is useful when a controller <strong>inherits</strong> from another one (for example, a simplified version of a catalog for a certain role) and must not show or edit some column:</p>
@@ -507,7 +507,7 @@ If in the <strong>Customers</strong> dataset (<code>Tienda/Clientes</code>) you 
 <li><code>setSortingField('field', 'desc')</code> sets the initial sorting.</li>
 </ul>
 <h2 id="lifecycle-hooks">Lifecycle (Hooks)</h2>
-<p>You can step into the data and interface lifecycle through hooks: public methods such as <code>_beforeInsert()</code>, <code>_afterUpdate()</code>, or <code>_filters()</code> that you define in your dataset.</p>
+<p>You can step into the data and interface lifecycle through hooks: public methods such as <code>_beforeInsert()</code>, <code>_afterUpdate()</code>, or <code>_filters()</code> that you define in your dataset. The conditions in <code>_filters()</code> limit the grid and the API listing, and also operations by ID (read, edit, delete, and history) and the advanced report: a record that does not pass the filter is treated as nonexistent.</p>
 <p>👉 <strong><a href="../../avanzado/hooks/">See the Complete Hooks and Events Guide</a></strong></p>
 <h2 id="supported-field-types-summary">Supported Field Types (Summary)</h2>
 <ul>

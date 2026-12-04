@@ -428,7 +428,7 @@
 </code></pre></div>
 <hr />
 <h3 id="3-actualizar-un-registro-postput">3. Actualizar un Registro (POST/PUT)</h3>
-<p>En Ragnos, la actualización se maneja en el mismo endpoint <code>save</code>. La diferencia es que <strong>debes incluir el ID</strong> (clave primaria).</p>
+<p>En Ragnos, la actualización se maneja en el mismo endpoint <code>save</code>. La diferencia es que <strong>debes incluir el ID</strong> (clave primaria): si el registro existe, se actualiza. Sólo se modifican los campos que envías; los demás conservan su valor.</p>
 <p><strong>Request:</strong></p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="err">POST /tienda/productos/save</span>
 <a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="err">Headers: ... (mismos de arriba)</span>

@@ -359,7 +359,7 @@ Call it at the start of any function that requires authentication, or in the con
 <tr>
 <td><code>logout()</code></td>
 <td><code>void</code></td>
-<td>Terminates the active session and credentials.</td>
+<td>Terminates the active session and, with the <code>native</code> driver, revokes the user's API token.</td>
 </tr>
 <tr>
 <td><code>checkApiToken(string $token)</code></td>

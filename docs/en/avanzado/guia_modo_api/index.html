@@ -428,7 +428,7 @@
 </code></pre></div>
 <hr />
 <h3 id="3-update-record-postput">3. Update Record (POST/PUT)</h3>
-<p>In Ragnos, update handled in same <code>save</code> endpoint. Difference is <strong>must include ID</strong> (primary key).</p>
+<p>In Ragnos, updates are handled by the same <code>save</code> endpoint. The difference is that you <strong>must include the ID</strong> (primary key): if the record exists, it is updated. Only the fields you send are changed; the rest keep their values.</p>
 <p><strong>Request:</strong></p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="err">POST /tienda/productos/save</span>
 <a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="err">Headers: ...</span>

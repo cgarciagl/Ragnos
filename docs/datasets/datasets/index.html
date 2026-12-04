@@ -407,7 +407,7 @@
 </ul>
 <div class="admonition note">
 <p class="admonition-title">Búsquedas y reportes</p>
-<p>El filtro automático se aplica a la grilla y al listado de la API. Si un dataset con borrado lógico se usa como origen de un <code>addSearch</code> o en consultas propias, añade la condición <code>deleted_at IS NULL</code> en <code>_filters()</code> o en tu SQL.</p>
+<p>El filtro automático se aplica a la grilla, al listado de la API, a las operaciones por ID (leer, editar, borrar, historial) y al reporte avanzado. Si un dataset con borrado lógico se usa como origen de un <code>addSearch</code> o en consultas propias, añade la condición <code>deleted_at IS NULL</code> en <code>_filters()</code> o en tu SQL.</p>
 </div>
 <h2 id="quitar-campos-heredados-removefield">Quitar campos heredados (<code>removeField</code>)</h2>
 <p><code>removeField('campo')</code> elimina un campo de la definición del dataset. Es útil cuando un controlador <strong>hereda</strong> de otro (por ejemplo, una versión simplificada de un catálogo para cierto rol) y no debe mostrar o editar alguna columna:</p>
@@ -507,7 +507,7 @@ Si en el dataset de <strong>Clientes</strong> (<code>Tienda/Clientes</code>) def
 <li><code>setSortingField('campo', 'desc')</code> define el ordenamiento inicial.</li>
 </ul>
 <h2 id="ciclo-de-vida-hooks">Ciclo de vida (Hooks)</h2>
-<p>Puedes intervenir en el ciclo de vida de los datos y de la interfaz mediante hooks: métodos públicos como <code>_beforeInsert()</code>, <code>_afterUpdate()</code> o <code>_filters()</code> que defines en tu dataset.</p>
+<p>Puedes intervenir en el ciclo de vida de los datos y de la interfaz mediante hooks: métodos públicos como <code>_beforeInsert()</code>, <code>_afterUpdate()</code> o <code>_filters()</code> que defines en tu dataset. Las condiciones de <code>_filters()</code> limitan la grilla y el listado de la API, y también las operaciones por ID (leer, editar, borrar e historial) y el reporte avanzado: un registro que no pasa el filtro responde como inexistente.</p>
 <p>👉 <strong><a href="../../avanzado/hooks/">Ver la Guía Completa de Hooks y Eventos</a></strong></p>
 <h2 id="tipos-de-campo-soportados-resumen">Tipos de campo soportados (resumen)</h2>
 <ul>
