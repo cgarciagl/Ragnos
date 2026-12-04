@@ -30,6 +30,28 @@ class RSwitchField extends RField
         $this->offValue = $value;
     }
 
+    /**
+     * Traduce el valor leído de la base al onValue/offValue del campo.
+     *
+     * En PostgreSQL una columna boolean nativa llega a PHP como 't'/'f'
+     * (y como true/false en otros drivers). Sin esta traducción el switch
+     * salía siempre apagado, la grilla mostraba ❌ y cada guardado contaba
+     * como cambio. Cualquier otro valor se devuelve igual.
+     */
+    public function normalizeValue(mixed $value): mixed
+    {
+        if ($value === null || $value === $this->onValue || $value === $this->offValue) {
+            return $value;
+        }
+        if ($value === true || $value === 't') {
+            return $this->onValue;
+        }
+        if ($value === false || $value === 'f') {
+            return $this->offValue;
+        }
+        return $value;
+    }
+
     public function loadFromArray(array $array): void
     {
         parent::loadFromArray($array);

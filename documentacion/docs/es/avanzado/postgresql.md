@@ -128,7 +128,7 @@ El modelo `app/Models/Dashboard.php` de la demo es un ejemplo completo.
 - **Mayúsculas en búsquedas**: la búsqueda de la grilla y el filtro "contiene" del reporte no distinguen mayúsculas en ningún motor.
 - **Campos vacíos**: en columnas numéricas, de fecha o booleanas, un campo vacío se guarda como `NULL` (PostgreSQL no acepta `''` en ellas).
 - **Espacios al final**: MySQL considera iguales `'Norway'` y `'Norway  '`; PostgreSQL no. Si agrupas por texto, usa `TRIM()`.
-- **Booleanos**: para campos `switch` usa columnas `SMALLINT` o `CHAR(1)`; el filtro sí/no del reporte compara con `1`/`0` y falla con el tipo `boolean` nativo.
+- **Booleanos**: un campo `switch` funciona con el tipo `boolean` nativo. PostgreSQL entrega esas columnas como `t`/`f` y Ragnos las traduce al `onValue`/`offValue` del campo, así que la grilla, el formulario, la auditoría y el filtro sí/no del reporte se comportan igual que con `SMALLINT` o `CHAR(1)`.
 - **Orden de los nombres en el GROUP BY**: PostgreSQL exige agrupar por toda columna que no esté dentro de una función de agregado.
 
 ## 6. Correr las pruebas contra PostgreSQL

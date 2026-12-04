@@ -144,7 +144,7 @@ trait FieldManagementTrait
                 break;
             case 'switch':
                 /** @var \Ragnos\Models\Fields\RSwitchField $datasetField */
-                $value = ($value == $datasetField->getOnValue()) ? '✅' : '❌';
+                $value = ($datasetField->normalizeValue($value) == $datasetField->getOnValue()) ? '✅' : '❌';
                 break;
         }
 

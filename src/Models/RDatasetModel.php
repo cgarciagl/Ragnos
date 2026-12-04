@@ -63,10 +63,30 @@ abstract class RDatasetModel extends RTableModel
             $sqlCompiled = " WITH {$this->cteName()} AS ({$this->baseQuerySQL}) " . $sqlCompiled;
             $db          = db_connect();
             $query       = $db->query($sqlCompiled);
-            return $query ? $query->getRowArray() : null;
+            $row         = $query ? $query->getRowArray() : null;
+            return is_array($row) ? $this->normalizeSwitchValues($row) : $row;
         }
 
-        return parent::find($id);
+        $row = parent::find($id);
+        return is_array($row) && $id !== null && !is_array($id) ? $this->normalizeSwitchValues($row) : $row;
+    }
+
+    /**
+     * Pasa los campos switch de una fila leída de la base a su
+     * onValue/offValue (ver RSwitchField::normalizeValue()).
+     */
+    public function normalizeSwitchValues(array $row): array
+    {
+        foreach ($this->ofieldlist ?? [] as $field) {
+            if (!$field instanceof \Ragnos\Models\Fields\RSwitchField) {
+                continue;
+            }
+            $col = $this->realField($field->getFieldName());
+            if (array_key_exists($col, $row)) {
+                $row[$col] = $field->normalizeValue($row[$col]);
+            }
+        }
+        return $row;
     }
 
     use FieldManagementTrait;

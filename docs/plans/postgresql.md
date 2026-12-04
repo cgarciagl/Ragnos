@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Estado** | Terminado: fases 1 a 4 completas; PostgreSQL 15+ soportado sin etiqueta "experimental" |
+| **Estado** | Terminado: fases 1 a 5 completas; PostgreSQL 15+ soportado sin etiqueta "experimental" |
 | **Alcance aprobado** | Fase 1 (núcleo "experimental" con pruebas en PostgreSQL) |
 | **Fases 2 a 4** | Aprobadas por Carlos el 2026-12-04 |
 | **Esfuerzo total estimado** | ~2 semanas (fase 1: ~1 semana) |
@@ -216,6 +216,25 @@ Criterios de terminado: documentación y libro coherentes en ambos idiomas.
 
 ---
 
+### Fase 5: Cierre de huecos (después de quitar "experimental")
+
+Aprobada por Carlos el 2026-12-04 ("haz el 1 y el 2"). El anuncio (release) queda para después.
+
+- [x] 5.1 Campo `switch` sobre columna `boolean` nativa.
+      *Hecho: PostgreSQL entrega `t`/`f`; `RSwitchField::normalizeValue()` los traduce a `onValue`/`offValue`
+      al leer (`find()`, formulario, grilla), y el filtro sí/no del reporte compara como texto (`'1'`), que
+      PostgreSQL acepta en `boolean`. Antes: switch siempre apagado, grilla con ❌, cada guardado contaba como
+      cambio, y el filtro fallaba si `onValue` era entero. `NativeBooleanSwitchTest`.*
+- [x] 5.2 Prueba de la demo en el navegador sobre PostgreSQL en CI.
+      *Hecho: `tests/e2e/demo-smoke.cjs` (Playwright: login, tablero, 9 catálogos con grilla, búsqueda y
+      formulario, 8 reportes; falla con HTTP 5xx, error JS o error PHP/SQL en pantalla) y job `demo-postgres`
+      en `tests.yml` (postgres:18). En su primera corrida encontró un error real: buscar en la grilla de
+      Empleados daba 500 porque el dropdown "Reporta a" tiene la opción vacía "Nadie" y PostgreSQL rechaza
+      `''` en una columna entera. Corregido en `SearchFilterTrait::buildDropdownCondition` (la opción vacía
+      busca `IS NULL`; las claves se escapan con el driver). `DropdownSearchPortabilityTest`.*
+
+---
+
 ## 4. Decisiones abiertas
 
 | # | Pregunta | Propuesta | Decisión |
@@ -245,6 +264,8 @@ Primera corrida: 346 pruebas, 23 fallaban; todas se debían a las tres primeras 
 | `CrudOperationsTrait::createInputDataArray` | `''` en columnas numéricas/fecha | PostgreSQL rechaza `''` en esas columnas | Corregido (NULL, solo PostgreSQL) |
 | `RTableModel`, `JsonResultTrait` (`orderBy`, `where`) | Pasan por el Query Builder | Sin problema: el builder pone comillas | OK |
 | Opción `'query'`, `_filters()`, `baseQuerySQL` de `RQueryController` | SQL del desarrollador | El núcleo no lo reescribe; regla de nombres (D2) | Documentar |
+| `SearchFilterTrait::buildDropdownCondition` | `campo IN ('', ...)` con la opción vacía | PostgreSQL rechaza `''` en columnas numéricas (500 al buscar en Empleados) | Corregido (5.2) |
+| `RSwitchField` / filtro sí/no | Compara con `1`/`0` y lee `t`/`f` | `boolean = 1` no existe en PostgreSQL; `t` ≠ `1` en PHP | Corregido (5.1) |
 
 Ayudas nuevas en el modelo: `qi()` cita un identificador con el carácter del
 driver y `cteName()` da el nombre de la CTE igual que el `FROM` del builder.
@@ -284,3 +305,4 @@ Formato: `AAAA-MM-DD · fase/tarea · qué se hizo · commit`
 | 2026-12-04 | D5 | D5 aprobada. Guía ES/EN y libro: snake_case para proyectos nuevos; acentos graves para esquemas camelCase existentes | 387d569, libro 343408f |
 | 2026-12-04 | D6 | Demo de PostgreSQL se queda en camelCase entre comillas; sin cambios de código | 0e5fdb0 |
 | 2026-12-04 | 4.3 | Etiqueta "experimental" retirada (README, docs ES/EN, libro ES/EN libro 76d09fb, `.env.example`, scripts); `phpunit-postgres` sin `continue-on-error` | 745efe7 |
+| 2026-12-04 | 5.1, 5.2 | Switch con `boolean` nativo; prueba de la demo en navegador en CI (job `demo-postgres`); corregida la búsqueda en dropdowns con opción vacía (500 en Empleados). 374/374 en SQLite y PostgreSQL | (este commit) |

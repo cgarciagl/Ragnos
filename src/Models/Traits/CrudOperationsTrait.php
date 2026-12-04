@@ -275,6 +275,7 @@ trait CrudOperationsTrait
 
         $b     = $query ? $query->getRowArray() : null;
         if (!empty($b)) {
+            $b = $this->normalizeSwitchValues($b);
             foreach ($this->ofieldlist as $k => $fieldItem) {
                 $fieldName = $this->realField($fieldItem->getFieldName());
                 if (isset($b[$fieldName])) {

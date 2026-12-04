@@ -128,7 +128,7 @@ The demo's `app/Models/Dashboard.php` model is a complete example.
 - **Case in searches**: the grid search and the report's "contains" filter are case-insensitive on both engines.
 - **Empty fields**: in numeric, date or boolean columns, an empty field is saved as `NULL` (PostgreSQL does not accept `''` in them).
 - **Trailing spaces**: MySQL treats `'Norway'` and `'Norway  '` as equal; PostgreSQL does not. If you group by text, use `TRIM()`.
-- **Booleans**: for `switch` fields use `SMALLINT` or `CHAR(1)` columns; the report's yes/no filter compares against `1`/`0` and fails with the native `boolean` type.
+- **Booleans**: a `switch` field works with the native `boolean` type. PostgreSQL returns those columns as `t`/`f`, and Ragnos maps them to the field's `onValue`/`offValue`, so the grid, the form, the audit log and the report's yes/no filter behave the same as with `SMALLINT` or `CHAR(1)`.
 - **GROUP BY**: PostgreSQL requires grouping by every column that is not inside an aggregate function.
 
 ## 6. Running the tests against PostgreSQL

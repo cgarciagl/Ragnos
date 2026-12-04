@@ -421,8 +421,11 @@ class RDatasetReportGenerator
                 $method     = ($idx === 0) ? 'where' : 'orWhere';
 
                 if ($type === 'boolean') {
-                    $targetOn  = $fConfig['onValue'] ?? 1;
-                    $targetOff = $fConfig['offValue'] ?? 0;
+                    // Como texto ('1'/'0'): PostgreSQL rechaza "boolean = 1" pero
+                    // acepta "boolean = '1'", y en columnas numéricas o de texto
+                    // '1' sigue funcionando en todos los motores.
+                    $targetOn  = $this->boolFilterValue($fConfig['onValue'] ?? 1);
+                    $targetOff = $this->boolFilterValue($fConfig['offValue'] ?? 0);
 
                     if ($value == 0) {
                         $this->applyCondition($builder, $method, $colName, '=', $targetOff, $escape);
@@ -722,6 +725,14 @@ class RDatasetReportGenerator
         }
 
         return "{$column} LIKE {$pattern}{$escape}";
+    }
+
+    private function boolFilterValue(mixed $value): string
+    {
+        if (is_bool($value)) {
+            return $value ? '1' : '0';
+        }
+        return (string) $value;
     }
 
     private function getFieldLabel(string $field): string

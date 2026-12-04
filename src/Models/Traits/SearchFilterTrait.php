@@ -36,17 +36,50 @@ trait SearchFilterTrait
 
     private function buildDropdownCondition($field, $textForSearch)
     {
-        $textForSearch = str_replace("'", "''", $textForSearch); // Escape single quotes
-        $options       = array_filter($field->getOptions(), function ($v) use ($textForSearch) {
-            return strpos(strtolower($v), strtolower($textForSearch)) !== false;
+        $options = array_filter($field->getOptions(), function ($v) use ($textForSearch) {
+            return strpos(strtolower((string) $v), strtolower((string) $textForSearch)) !== false;
         });
         if (empty($options)) {
             return '';
         }
-        $opciones = implode(',', array_map(function ($key) {
-            return "'$key'";
-        }, array_keys($options)));
-        return $this->qi($this->table . '.' . $this->realField($field->getFieldName())) . " IN ($opciones)";
+
+        $column = $this->qi($this->table . '.' . $this->realField($field->getFieldName()));
+        $keys   = array_map('strval', array_keys($options));
+        $parts  = [];
+
+        // La opción de clave vacía ("Nadie", "Sin asignar"...) representa un
+        // valor nulo. PostgreSQL rechaza '' en columnas numéricas o de fecha
+        // ("invalid input syntax for type integer"), así que ahí solo se busca
+        // con IS NULL; en columnas de texto y en MySQL/SQLite se busca también ''.
+        if (in_array('', $keys, true)) {
+            $keys    = array_values(array_filter($keys, static fn ($k) => $k !== ''));
+            $parts[] = $column . ' IS NULL';
+            if ($this->emptyStringFitsColumn($this->realField($field->getFieldName()))) {
+                $keys[] = '';
+            }
+        }
+
+        if ($keys) {
+            $parts[] = $column . ' IN (' . implode(',', array_map(fn ($k) => $this->db->escape($k), $keys)) . ')';
+        }
+
+        return '(' . implode(' OR ', $parts) . ')';
+    }
+
+    /**
+     * ¿Se puede comparar la columna con ''? Siempre fuera de PostgreSQL; en
+     * PostgreSQL solo si es de texto (o si no se pudo leer el tipo).
+     */
+    private function emptyStringFitsColumn(string $column): bool
+    {
+        if (!$this->isPostgres()) {
+            return true;
+        }
+        try {
+            return $this->textColumnsOfTable()[$column] ?? true;
+        } catch (\Throwable) {
+            return true;
+        }
     }
 
     private function buildTextCondition($field, $textForSearch)
