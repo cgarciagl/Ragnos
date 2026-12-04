@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Estado** | En curso |
+| **Estado** | Terminado: fases 1 a 5 completas (2026-12-04) |
 | **Alcance aprobado** | Completo (fases 1 a 5), aprobado por Carlos el 2026-12-04 |
 | **Esfuerzo total estimado** | 3 a 5 días |
 | **Creado** | 2026-12-04 |
@@ -171,7 +171,9 @@ Criterios de terminado: en una carpeta nueva, `php spark ragnos:sqlite` +
 - [x] 5.2 Instalación, despliegue, README y `sampledatabase/README.md`.
       *Hecho: nota de SQLite en instalación ES/EN, túnel `pyro_tunnel_sqlite.php` en despliegue ES/EN,
       `portableSql()` en Helpers ES/EN, tipos de SQLite en el generador ES/EN, README y `sampledatabase/README.md`.*
-- [ ] 5.3 Libro ES/EN: sección en cap2 y anexo de SQLite.
+- [x] 5.3 Libro ES/EN: sección en cap2 y anexo de SQLite.
+      *Hecho: Anexo C `anexo_sqlite.qmd` ES/EN; cap2 «¿Sin servidor de base de datos? SQLite»
+      (`@sec-instalacion-sqlite`); cap9 `portableSql()` y cap19 túnel `pyro_tunnel_sqlite.php` (libro 842a2e2).*
 
 ---
 
@@ -205,3 +207,4 @@ Formato: `AAAA-MM-DD · fase/tarea · qué se hizo · commit`
 | 2026-12-04 | Verificación | 383/383 en SQLite y 383/383 en PostgreSQL 16 | 9ce3cb8 |
 | 2026-12-04 | 4.1-4.3 | Job `demo-sqlite` en CI; `ragnos.zip` trae `writable/ragnos.db` (base + demo); texto de la release | 890c410 |
 | 2026-12-04 | 5.1, 5.2 | Guía "Ragnos con SQLite" ES/EN; instalación, despliegue (túnel `pyro_tunnel_sqlite.php`), Helpers, generador, README | 6304ba7 |
+| 2026-12-04 | 5.3 | Libro ES/EN: Anexo C «Ragnos con SQLite», sección en cap2, cap9 y cap19. Plan terminado | libro 842a2e2 |
