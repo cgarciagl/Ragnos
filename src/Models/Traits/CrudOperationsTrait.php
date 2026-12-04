@@ -6,6 +6,9 @@ use Ragnos\Models\Fields\RSearchField;
 
 trait CrudOperationsTrait
 {
+    /** @var array<string, bool>|null columna => ¿es de texto? (solo PostgreSQL) */
+    private ?array $textColumnsCache = null;
+
     private function performInsert(): void
     {
         if (!$this->canInsert) {
@@ -193,7 +196,47 @@ trait CrudOperationsTrait
             $responseArray[$fieldItem->getFieldName()] = $fieldValue;
         }
 
-        return $responseArray;
+        return $this->emptyStringsToNullForNonTextColumns($responseArray);
+    }
+
+    /**
+     * En PostgreSQL, '' no es un valor válido para columnas numéricas, de
+     * fecha o booleanas (MySQL sin modo estricto lo convierte a 0 o a fecha
+     * cero). Ahí un campo vacío se guarda como NULL. En otros motores no
+     * cambia nada.
+     */
+    private function emptyStringsToNullForNonTextColumns(array $data): array
+    {
+        if (!$this->isPostgres() || !in_array('', $data, true)) {
+            return $data;
+        }
+
+        $textColumns = $this->textColumnsOfTable();
+        foreach ($data as $column => $value) {
+            if ($value === '' && isset($textColumns[$column]) && $textColumns[$column] === false) {
+                $data[$column] = null;
+            }
+        }
+
+        return $data;
+    }
+
+    /**
+     * Mapa columna => ¿es de texto?, leído una vez por modelo.
+     *
+     * @return array<string, bool>
+     */
+    private function textColumnsOfTable(): array
+    {
+        if ($this->textColumnsCache === null) {
+            $this->textColumnsCache = [];
+            foreach ($this->db->getFieldData($this->table) as $field) {
+                $type = strtolower((string) $field->type);
+                $this->textColumnsCache[$field->name] = str_contains($type, 'char') || str_contains($type, 'text');
+            }
+        }
+
+        return $this->textColumnsCache;
     }
 
     function getFormData($id = '')

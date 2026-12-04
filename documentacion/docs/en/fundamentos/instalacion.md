@@ -19,6 +19,15 @@ Ragnos is based on **CodeIgniter 4**, so it shares its minimum requirements:
   - gd (only if you use CodeIgniter's `Image` class to manipulate images)
 - **Database**: MariaDB 10.2.1 or later, or MySQL 8.0 or later. Regular datasets work with earlier versions, but `RQueryController` uses common table expressions (`WITH`), which those minimum versions were the first to support.
 
+!!! warning "PostgreSQL: experimental support"
+
+    The Ragnos core works with PostgreSQL (tested with PostgreSQL 16), and its whole test suite also runs against that engine. It is **experimental**: use it to try things out and report what you find.
+
+    - Install the `pgsql` PHP extension and set `database.default.DBDriver = Postgre` in `.env`.
+    - The `sampledatabase/` scripts are for MySQL/MariaDB; on PostgreSQL you still have to create your tables yourself.
+    - PostgreSQL lowercases unquoted names. Ragnos quotes names in the SQL it generates, but not in the SQL you write (the `'query'` option, `_filters()`, `RQueryController` queries). There, use lowercase names (`customer_name`) or wrap them in double quotes (`"customerName"`).
+    - In numeric, date or boolean columns, an empty field is saved as `NULL` (PostgreSQL does not accept `''` in them).
+
 ## Installation Steps
 
 ### 1. Get the Code

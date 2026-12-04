@@ -130,7 +130,7 @@ class RagnosTestCase extends CIUnitTestCase
     ): void {
         // Check if table already exists
         if ($this->tableExists($tableName)) {
-            $this->db->query("DROP TABLE {$tableName}");
+            $this->db->query('DROP TABLE ' . $this->db->escapeIdentifiers($tableName));
         }
 
         // Default columns for SQLite
@@ -171,7 +171,7 @@ class RagnosTestCase extends CIUnitTestCase
         }
 
         // Create table using raw SQL
-        $sql = "CREATE TABLE {$tableName} (" . implode(", ", $columnDefs) . ")";
+        $sql = 'CREATE TABLE ' . $this->db->escapeIdentifiers($tableName) . ' (' . implode(', ', $columnDefs) . ')';
         $this->db->query($sql);
     }
 

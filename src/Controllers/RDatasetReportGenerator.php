@@ -419,7 +419,6 @@ class RDatasetReportGenerator
                 $filterType = $entry['type'] ?? 'exact';
 
                 $method     = ($idx === 0) ? 'where' : 'orWhere';
-                $likeMethod = ($idx === 0) ? 'like' : 'orLike';
 
                 if ($type === 'boolean') {
                     $targetOn  = $fConfig['onValue'] ?? 1;
@@ -432,14 +431,11 @@ class RDatasetReportGenerator
                         $this->applyCondition($builder, $method, $colName, '=', $targetOn, $escape);
                     }
                 } elseif ($filterType === 'partial') {
-                    if ($escape === false) {
-                        // Construcción manual para campos calculados (evita error de sintaxis en LIKE con escape=false)
-                        $safeVal = $this->model->db->escapeLikeString($value);
-                        $str     = "$colName LIKE '%$safeVal%'";
-                        $builder->$method($str, null, false);
-                    } else {
-                        $builder->$likeMethod($colName, $value, 'both', $escape);
-                    }
+                    // Construcción manual en todos los motores: el like() del
+                    // Query Builder dejaba "%" y "_" como comodines, en
+                    // PostgreSQL LIKE distingue mayúsculas, y con campos
+                    // calculados (escape=false) daba error de sintaxis.
+                    $builder->$method($this->partialMatchSql($colName, $escape === false, (string) $value), null, false);
                 } else {
                     $this->applyCondition($builder, $method, $colName, '=', $value, $escape);
                 }
@@ -703,6 +699,29 @@ class RDatasetReportGenerator
         }
 
         $builder->$method($colName . ' ' . $operator, $value, $escape);
+    }
+
+    /**
+     * Condición "contiene" escrita a mano.
+     *
+     * Lleva la cláusula ESCAPE del driver para que "%" y "_" escritos por el
+     * usuario se busquen literalmente. En PostgreSQL compara en minúsculas y
+     * convierte a texto, como hace la búsqueda de la grilla.
+     */
+    private function partialMatchSql(string $colName, bool $isExpression, string $value): string
+    {
+        $db      = $this->model->db;
+        $pattern = "'%" . $db->escapeLikeString($value) . "%'";
+        $escape  = sprintf($db->likeEscapeStr, $db->likeEscapeChar);
+        // protectIdentifiers() cita y agrega DBPrefix a la tabla, igual que el
+        // like() del Query Builder que se usaba antes.
+        $column  = $isExpression ? "({$colName})" : $db->protectIdentifiers($colName);
+
+        if ($this->model->isPostgres()) {
+            return "LOWER(CAST({$column} AS TEXT)) LIKE LOWER({$pattern}){$escape}";
+        }
+
+        return "{$column} LIKE {$pattern}{$escape}";
     }
 
     private function getFieldLabel(string $field): string

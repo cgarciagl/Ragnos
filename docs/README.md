@@ -8,4 +8,4 @@ excluye de los paquetes (`export-ignore` en `.gitattributes`).
 
 | Documento | Estado |
 |---|---|
-| [plans/postgresql.md](plans/postgresql.md) | Fase 1 en curso |
+| [plans/postgresql.md](plans/postgresql.md) | Fase 1 terminada |

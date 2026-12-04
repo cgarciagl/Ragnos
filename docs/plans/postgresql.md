@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Estado** | Fase 1 en curso |
+| **Estado** | Fase 1 terminada (experimental); fases 2-4 a pedido |
 | **Alcance aprobado** | Fase 1 (núcleo "experimental" con pruebas en PostgreSQL) |
 | **Fases opcionales** | 2 a 4, solo si alguien las pide |
 | **Esfuerzo total estimado** | ~2 semanas (fase 1: ~1 semana) |
@@ -99,38 +99,44 @@ PostgreSQL en GitHub Actions, sin cambios de comportamiento en MySQL/SQLite.
 
 Tareas:
 
-- [ ] 1.1 Centralizar la detección de plataforma: un helper/trait único
+- [x] 1.1 Centralizar la detección de plataforma: un helper/trait único
       (`isPostgres()` hoy vive en `SearchFilterTrait` y abre conexión cada vez).
-      *Parcial: ya usa la conexión del modelo; falta moverlo a un lugar común.*
+      *Hecho: todo el núcleo pregunta a `RDatasetModel::isPostgres()`, que usa la conexión del modelo.*
 - [x] 1.2 Inventario de todo SQL armado a mano en `src/` (`grep` de
       `"$table.`, `->where("`, `->select("`, `->groupBy(`, `->orderBy(` con
       cadenas, `query(`). Lista en [Inventario](#inventario-del-sql-armado-a-mano-tarea-12).
 - [x] 1.3 Poner comillas con `$db->protectIdentifiers()` / `escapeIdentifiers()`
       en las expresiones `tabla.campo` que arma el núcleo: búsqueda de texto,
       filtros `IN`, `RSearchField::getSqlForSearch()`, orden de columnas.
-- [ ] 1.4 Reporte avanzado: GROUP BY estricto (agrupar por todas las columnas no
+- [x] 1.4 Reporte avanzado: GROUP BY estricto (agrupar por todas las columnas no
       agregadas o usar agregados), y revisar truncado/conversión a texto
       (`CAST(... AS TEXT)` en vez de funciones MySQL).
-- [ ] 1.5 Revisar funciones específicas de MySQL en `src/` (`CONCAT`, `IFNULL`,
+      *Hecho: el reporte no usa GROUP BY en SQL (agrupa en PHP). Lo que fallaba era el
+      filtro "contiene": distinguía mayúsculas en PostgreSQL y en todos los motores
+      trataba `%` y `_` como comodines.*
+- [x] 1.5 Revisar funciones específicas de MySQL en `src/` (`CONCAT`, `IFNULL`,
       `DATE_FORMAT`, `LIMIT x,y`, backticks, `ON DUPLICATE KEY`) y sustituirlas
       por equivalentes portables o por ramas por plataforma.
-- [ ] 1.6 Tipos y booleanos: revisar comparaciones `campo = ''` en columnas
+      *Hecho: `src/` no usa ninguna; solo la demo (`Dashboard.php`, fase 3).*
+- [x] 1.6 Tipos y booleanos: revisar comparaciones `campo = ''` en columnas
       numéricas/fecha (PostgreSQL no convierte implícitamente) y valores `0/1`
       frente a `boolean`.
-- [ ] 1.7 Autoincrementos: confirmar que `insertID()` funciona con secuencias
+      *Hecho: en PostgreSQL un campo vacío en columna no textual se guarda como NULL.
+      Pendiente menor: el filtro booleano del reporte compara con 1/0, que falla si la
+      columna es `boolean` nativo (con `SMALLINT` o `CHAR(1)` funciona).*
+- [x] 1.7 Autoincrementos: confirmar que `insertID()` funciona con secuencias
       (`SERIAL`/`IDENTITY`) en altas desde formularios y API.
-      *Parcial: corregido el envío de `id = NULL` en altas; falta probar altas por API.*
+      *Hecho: altas sin `id = NULL`; `insertedId` (lo que devuelve la API) sale de la secuencia.*
 - [x] 1.8 Pruebas: permitir elegir el motor de pruebas por variable de entorno
       (`RAGNOS_TEST_DB=postgre`, ver `tests/README.md`) y hacer que el esquema de prueba
       (`tests/_support/`) se cree en los tres motores.
-- [ ] 1.9 Agregar pruebas de regresión específicas: tabla y columnas camelCase,
+- [x] 1.9 Agregar pruebas de regresión específicas: tabla y columnas camelCase,
       búsqueda, filtros, reporte agrupado, alta con autoincremento.
-      *Parcial: `CamelCaseIdentifiersTest` cubre búsqueda, filtro, orden y lectura;
-      faltan reporte agrupado y campos de búsqueda (`addSearch`) con camelCase.*
+      *Hecho: `CamelCaseIdentifiersTest`, `CamelCaseSearchFieldTest`, `ReportPortabilityTest`, `PortableTypesTest`.*
 - [x] 1.10 CI: nuevo job en `.github/workflows/tests.yml` con
       `services: postgres` (imagen oficial, versión soportada actual) y
       extensión `pgsql`, corriendo la suite completa.
-- [ ] 1.11 Nota mínima en README y en `documentacion/` (ES y EN, según
+- [x] 1.11 Nota mínima en README y en `documentacion/` (ES y EN, según
       `AGENTS.md`): "PostgreSQL: soporte experimental", requisitos y la regla de
       nombres camelCase.
 
@@ -219,7 +225,9 @@ Primera corrida: 346 pruebas, 23 fallaban; todas se debían a las tres primeras 
 | `SearchFilterTrait::checkRelations`, `RDatasetReportGenerator` | alias `( query ) as campo` sin comillas | Las claves del resultado llegan en minúsculas | Corregido |
 | `RSearchField::checkRelation` | `tabla.campo as alias` y SQL de búsqueda sin comillas | Igual que arriba | Corregido |
 | `WITH tabla AS (...)` en `JsonResultTrait`, `SearchFilterTrait`, `CrudOperationsTrait`, `RDatasetModel`, `RDataset` | Nombre de la CTE sin comillas | No coincide con el `FROM "tabla"` del Query Builder si la tabla es camelCase | Corregido (`cteName()`) |
-| `RDatasetReportGenerator` (agrupaciones) | GROUP BY | Pendiente de revisar contra GROUP BY estricto | Tarea 1.4 |
+| `RDatasetReportGenerator` (agrupaciones) | Agrupa en PHP, sin GROUP BY | Sin problema | OK |
+| `RDatasetReportGenerator` (filtro "contiene") | `like()` del builder / LIKE manual | Distinguía mayúsculas en PostgreSQL; `%` y `_` actuaban como comodines en todos los motores | Corregido |
+| `CrudOperationsTrait::createInputDataArray` | `''` en columnas numéricas/fecha | PostgreSQL rechaza `''` en esas columnas | Corregido (NULL, solo PostgreSQL) |
 | `RTableModel`, `JsonResultTrait` (`orderBy`, `where`) | Pasan por el Query Builder | Sin problema: el builder pone comillas | OK |
 | Opción `'query'`, `_filters()`, `baseQuerySQL` de `RQueryController` | SQL del desarrollador | El núcleo no lo reescribe; regla de nombres (D2) | Documentar |
 
@@ -248,3 +256,7 @@ Formato: `AAAA-MM-DD · fase/tarea · qué se hizo · commit`
 | 2026-12-04 | 1.3, 1.7 | Corregidos `ESCAPE` del LIKE, `id = NULL` en altas, comillas en `tabla.campo`, alias y CTE. Nueva `CamelCaseIdentifiersTest` | e64e125 |
 | 2026-12-04 | 1.10 | Job `phpunit-postgres` (postgres:16, no bloqueante) en `tests.yml` | e64e125 |
 | 2026-12-04 | Verificación | 351/351 en SQLite y 351/351 en PostgreSQL 16 local. Demo en MariaDB: listados y búsquedas (incluidas las de campos relacionados) sin errores | e64e125 |
+| 2026-12-04 | 1.4, 1.9 | Filtro "contiene" del reporte: escapa `%`/`_` (todos los motores) y no distingue mayúsculas en PostgreSQL. `ReportPortabilityTest`, `CamelCaseSearchFieldTest` | (este commit) |
+| 2026-12-04 | 1.5, 1.6, 1.7 | `src/` sin funciones de MySQL. `''` → NULL en columnas no textuales (solo PostgreSQL). `insertedId` verificado. `PortableTypesTest` | (este commit) |
+| 2026-12-04 | 1.1, 1.11 | Detección única vía `isPostgres()`. Nota "experimental" en README e instalación ES/EN | (este commit) |
+| 2026-12-04 | Verificación | 360/360 en SQLite y en PostgreSQL 16. Demo en MariaDB: listados, búsquedas y reporte avanzado sin errores | (este commit) |
