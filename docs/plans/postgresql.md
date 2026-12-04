@@ -305,4 +305,4 @@ Formato: `AAAA-MM-DD · fase/tarea · qué se hizo · commit`
 | 2026-12-04 | D5 | D5 aprobada. Guía ES/EN y libro: snake_case para proyectos nuevos; acentos graves para esquemas camelCase existentes | 387d569, libro 343408f |
 | 2026-12-04 | D6 | Demo de PostgreSQL se queda en camelCase entre comillas; sin cambios de código | 0e5fdb0 |
 | 2026-12-04 | 4.3 | Etiqueta "experimental" retirada (README, docs ES/EN, libro ES/EN libro 76d09fb, `.env.example`, scripts); `phpunit-postgres` sin `continue-on-error` | 745efe7 |
-| 2026-12-04 | 5.1, 5.2 | Switch con `boolean` nativo; prueba de la demo en navegador en CI (job `demo-postgres`); corregida la búsqueda en dropdowns con opción vacía (500 en Empleados). 374/374 en SQLite y PostgreSQL | (este commit) |
+| 2026-12-04 | 5.1, 5.2 | Switch con `boolean` nativo; prueba de la demo en navegador en CI (job `demo-postgres`); corregida la búsqueda en dropdowns con opción vacía (500 en Empleados). 374/374 en SQLite y PostgreSQL | 23fa656 |
