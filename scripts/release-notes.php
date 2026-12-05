@@ -23,7 +23,7 @@ $root = dirname(__DIR__);
 $tag  = trim($argv[1] ?? '');
 
 if (! preg_match('/^v?((\d+)\.(\d+)\.(\d+)(?:[-+][0-9A-Za-z.\-+]+)?)$/', $tag, $m)) {
-    fwrite(STDERR, "release-notes: '{$tag}' no es un tag vX.Y.Z; sin notas.\n");
+    fwrite(STDERR, "release-notes: '{$tag}' is not a vX.Y.Z tag; no notes.\n");
 
     exit(0);
 }
@@ -41,7 +41,7 @@ foreach ($candidates as $relative) {
     if (is_file($path)) {
         $notes = stripTitle(file_get_contents($path));
         if ($notes !== '') {
-            fwrite(STDERR, "release-notes: usando {$relative}\n");
+            fwrite(STDERR, "release-notes: using {$relative}\n");
             echo $notes, "\n";
 
             exit(0);
@@ -53,14 +53,14 @@ $changelog = "{$root}/CHANGELOG.md";
 if (is_file($changelog)) {
     $notes = changelogSection(file_get_contents($changelog), $version);
     if ($notes !== '') {
-        fwrite(STDERR, "release-notes: usando la sección [{$version}] de CHANGELOG.md\n");
+        fwrite(STDERR, "release-notes: using the [{$version}] section of CHANGELOG.md\n");
         echo $notes, "\n";
 
         exit(0);
     }
 }
 
-fwrite(STDERR, "release-notes: no hay notas para {$version}; se usarán las de GitHub.\n");
+fwrite(STDERR, "release-notes: no notes for {$version}; GitHub will generate them.\n");
 
 exit(0);
 

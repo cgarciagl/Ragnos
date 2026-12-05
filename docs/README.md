@@ -20,3 +20,6 @@ título `# …` se quita. Si no existe, se busca la sección `## [X.Y.Z]` de
 `CHANGELOG.md`, y si tampoco, GitHub genera las notas. Lo resuelve
 `scripts/release-notes.php` dentro de `.github/workflows/package-release.yml`.
 Pruébalo con `php scripts/release-notes.php v1.1.0`.
+
+**Las notas de release se escriben en inglés**, igual que el texto de la
+release `latest`. Usa `docs/RELEASE_NOTES_1.1.0.md` como plantilla.
