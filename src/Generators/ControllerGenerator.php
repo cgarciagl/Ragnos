@@ -192,7 +192,7 @@ final class ControllerGenerator
         ];
 
         if (str_starts_with($rawType, 'enum')) {
-            $config['type'] = 'select';
+            $config['type'] = 'dropdown';
             preg_match_all("/'([^']+)'/", $rawType, $matches);
             if (!empty($matches[1])) {
                 $options = [];
@@ -200,17 +200,17 @@ final class ControllerGenerator
                     $options[$opt] = ucfirst($opt);
                 }
                 $config['options'] = $options;
+                $config['rules']  .= '|in_list[' . implode(',', $matches[1]) . ']';
             }
         } elseif ($rawType === 'boolean' || ($rawType === 'tinyint' && (int) ($field->max_length ?? 0) === 1)) {
             $config['type']  = 'switch';
             $config['rules'] = 'permit_empty';
         } elseif (in_array($rawType, ['int', 'smallint', 'mediumint', 'bigint', 'integer'], true)) {
-            if ((preg_match('/^(.*)_id$/i', $name) || preg_match('/^id_(.*)$/i', $name)) && $name !== 'id') {
-                $config['type'] = 'search';
-            } else {
-                $config['type']   = 'number';
-                $config['rules'] .= '|integer';
-            }
+            // Antes, un nombre como cliente_id generaba 'type' => 'search' sin
+            // addSearch(), y el campo no funcionaba. Ahora las relaciones salen
+            // de las llaves foráneas (foreignKeys() + renderSearchStatement()).
+            $config['type']   = 'number';
+            $config['rules'] .= '|integer';
         } elseif (in_array($rawType, ['decimal', 'float', 'double', 'numeric'], true)) {
             $config['type']   = 'money';
             $config['rules'] .= '|decimal';
@@ -227,7 +227,7 @@ final class ControllerGenerator
         }
 
         if (str_contains(strtolower($name), 'image') || str_contains(strtolower($name), 'foto')) {
-            $config['type']  = 'image';
+            $config['type']  = 'imageupload';
             $config['rules'] = 'permit_empty';
         }
 
@@ -330,7 +330,9 @@ final class ControllerGenerator
     {
         $options = [];
         foreach ($config as $key => $value) {
-            $options[] = '            ' . var_export((string) $key, true) . ' => ' . var_export((string) $value, true) . ',';
+            // 'options' de un dropdown es un arreglo; antes salía como 'Array'.
+            $rendered  = is_array($value) ? $this->renderArray($value, '            ') : var_export((string) $value, true);
+            $options[] = '            ' . var_export((string) $key, true) . ' => ' . $rendered . ',';
         }
 
         return "        \$this->addField(" . var_export($fieldName, true) . ", [\n"
@@ -363,6 +365,209 @@ final class ControllerGenerator
         }
 
         return implode("\n\n", $statements);
+    }
+
+    private function renderArray(array $values, string $indent): string
+    {
+        $lines = [];
+        foreach ($values as $key => $value) {
+            $lines[] = $indent . '    ' . var_export((string) $key, true) . ' => ' . var_export((string) $value, true) . ',';
+        }
+
+        return "[\n" . implode("\n", $lines) . "\n" . $indent . ']';
+    }
+
+    // ── Relaciones (llaves foráneas → addSearch) ─────────────────────────
+
+    /**
+     * Campos y columnas de grilla de un dataset a partir de la tabla: tipos,
+     * reglas y, para cada llave foránea, su addSearch() (o la sugerencia
+     * comentada si el dataset de la tabla referida aún no existe).
+     *
+     * @param list<object>                                $fields getFieldData() de la tabla.
+     * @param array{name: string, autoIncrement: ?bool}   $pkInfo detectPrimaryKey().
+     *
+     * @return array{fields: list<array{name: string, config: array}|string>, grid: list<string>, searches: array<string, ?string>}
+     */
+    public function buildDatasetFields(
+        \CodeIgniter\Database\ConnectionInterface $db,
+        string $table,
+        array $fields,
+        array $pkInfo,
+        string $controllersPath,
+        string $namespaceSuffix = '',
+    ): array {
+        $foreignKeys = $this->foreignKeys($db, $table);
+        $generated   = [];
+        $grid        = [];
+        $searches    = [];
+
+        foreach ($fields as $field) {
+            // La clave no va en el formulario si se numera sola; si no, el
+            // usuario la escribe (o la asigna _beforeInsert()).
+            if ($field->name === $pkInfo['name'] && $pkInfo['autoIncrement'] !== false) {
+                continue;
+            }
+
+            $config = $this->mapDatasetField($field);
+
+            if (isset($foreignKeys[$field->name])) {
+                // El campo relacionado muestra la descripción del otro dataset:
+                // ni tipo numérico ni regla integer.
+                unset($config['type']);
+                $config['rules'] = str_replace('|integer', '', $config['rules']);
+                $foreignTable    = $foreignKeys[$field->name];
+                $controller      = $this->findDatasetForTable($foreignTable, $controllersPath);
+
+                // addField() y su addSearch() juntos, sin línea en blanco.
+                $generated[] = $this->renderFieldStatement($field->name, $config) . "\n"
+                    . $this->renderSearchStatement(
+                        $field->name,
+                        $foreignTable,
+                        $controller,
+                        $this->suggestDatasetName($foreignTable, $namespaceSuffix),
+                    );
+                $searches[$field->name] = $controller;
+            } else {
+                $generated[] = ['name' => $field->name, 'config' => $config];
+            }
+
+            // Primeras 5 columnas en la grilla, para no saturarla.
+            if (count($grid) < 5) {
+                $grid[] = $field->name;
+            }
+        }
+
+        return ['fields' => $generated, 'grid' => $grid, 'searches' => $searches];
+    }
+
+    /**
+     * Agrega una entrada al menú declarativo (app/Config/RagnosMenu.php), justo
+     * arriba de la línea marcadora. No duplica una URL que ya esté.
+     *
+     * @param array{title: string, url: string, icon?: string, parent?: string} $entry
+     *
+     * @return string 'added', 'exists' o 'no-marker'
+     */
+    public function addMenuEntry(string $configFile, array $entry): string
+    {
+        $code = is_file($configFile) ? (string) file_get_contents($configFile) : '';
+        if (!preg_match('/^([ \t]*)\/\/ ragnos:make agrega[^\n]*$/m', $code, $marker, PREG_OFFSET_CAPTURE)) {
+            return 'no-marker';
+        }
+        $active = preg_replace('/^[ \t]*\/\/.*$/m', '', $code); // sin los ejemplos comentados
+        if (preg_match("/'url'\s*=>\s*" . preg_quote(var_export($entry['url'], true), '/') . '/', (string) $active)) {
+            return 'exists';
+        }
+
+        $parts = [];
+        foreach (['title', 'url', 'icon', 'parent'] as $key) {
+            if (isset($entry[$key]) && $entry[$key] !== '') {
+                $parts[] = var_export($key, true) . ' => ' . var_export((string) $entry[$key], true);
+            }
+        }
+
+        $line = $marker[1][0] . '[' . implode(', ', $parts) . "],\n";
+        $code = substr_replace($code, $line, $marker[0][1], 0);
+
+        return file_put_contents($configFile, $code) !== false ? 'added' : 'no-marker';
+    }
+
+    /**
+     * Llaves foráneas de una sola columna: columna => tabla referida.
+     * Las compuestas se omiten (addSearch relaciona una sola columna).
+     *
+     * @return array<string, string>
+     */
+    public function foreignKeys(\CodeIgniter\Database\ConnectionInterface $db, string $table): array
+    {
+        $result = [];
+
+        try {
+            foreach ($db->getForeignKeyData($table) as $fk) {
+                $columns = (array) ($fk->column_name ?? []);
+                if (count($columns) === 1) {
+                    $result[(string) $columns[0]] = (string) $fk->foreign_table_name;
+                }
+            }
+        } catch (\Throwable) {
+            // Sin metadatos (motor o permisos): se genera sin relaciones.
+        }
+
+        // CodeIgniter no lee las llaves de SQLite si foreignKeys está apagado
+        // en el .env, pero el PRAGMA las conoce igual.
+        if ($result === [] && $db->getPlatform() === 'SQLite3') {
+            try {
+                $rows    = $db->query('PRAGMA foreign_key_list(' . $db->escapeIdentifiers($table) . ')')->getResult();
+                $byId    = [];
+                foreach ($rows as $row) {
+                    $byId[$row->id][] = $row;
+                }
+                foreach ($byId as $parts) {
+                    if (count($parts) === 1) {
+                        $result[(string) $parts[0]->from] = (string) $parts[0]->table;
+                    }
+                }
+            } catch (\Throwable) {
+            }
+        }
+
+        return $result;
+    }
+
+    /**
+     * Busca en app/Controllers un dataset que use esa tabla y devuelve su clase
+     * relativa a App\Controllers ('Tienda\Clientes'), o null.
+     */
+    public function findDatasetForTable(string $table, string $controllersPath): ?string
+    {
+        if (!is_dir($controllersPath)) {
+            return null;
+        }
+
+        $root     = rtrim(str_replace('\\', '/', $controllersPath), '/') . '/';
+        $pattern  = '/setTableName\(\s*([\'"])' . preg_quote($table, '/') . '\1\s*\)/i';
+        $iterator = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($controllersPath, \FilesystemIterator::SKIP_DOTS));
+        $matches  = [];
+
+        foreach ($iterator as $file) {
+            if ($file->getExtension() !== 'php') {
+                continue;
+            }
+            $code = (string) file_get_contents($file->getPathname());
+            if (preg_match('/extends\s+(?:\\\\?Ragnos\\\\Controllers\\\\)?RDatasetController\b/', $code) && preg_match($pattern, $code)) {
+                $relative  = substr(str_replace('\\', '/', $file->getPathname()), strlen($root), -4);
+                $matches[] = str_replace('/', '\\', $relative);
+            }
+        }
+
+        sort($matches);
+
+        return $matches[0] ?? null;
+    }
+
+    /** Nombre sugerido para el dataset de una tabla: 'product_lines' → 'Tienda\ProductLines'. */
+    public function suggestDatasetName(string $table, string $namespaceSuffix = ''): string
+    {
+        $class = str_replace(' ', '', ucwords(str_replace(['_', '-'], ' ', $table)));
+        $class = preg_replace('/[^A-Za-z0-9_]/', '', $class) ?: 'Catalogo';
+
+        return ($namespaceSuffix !== '' ? $namespaceSuffix . '\\' : '') . ucfirst($class);
+    }
+
+    /**
+     * addSearch() de una columna relacionada. Si el dataset de la tabla referida
+     * aún no existe, deja la línea comentada con el comando para crearlo.
+     */
+    public function renderSearchStatement(string $column, string $foreignTable, ?string $controller, string $suggested): string
+    {
+        if ($controller !== null) {
+            return '        $this->addSearch(' . var_export($column, true) . ', ' . var_export($controller, true) . ');';
+        }
+
+        return "        // TODO: crea el dataset de la tabla '{$foreignTable}' y descomenta la búsqueda:\n"
+            . '        //   php spark ragnos:make ' . str_replace('\\', '/', $suggested) . ' --table ' . $foreignTable . "\n"
+            . '        // $this->addSearch(' . var_export($column, true) . ', ' . var_export($suggested, true) . ');';
     }
 
     private function renderStringList(array $values): string

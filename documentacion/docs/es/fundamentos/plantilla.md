@@ -49,6 +49,7 @@ php spark ragnos:make [NombreControlador] [Opciones]
 | Opción   | Descripción                      |
 | :------- | :------------------------------- |
 | `-table` | Nombre exacto de la tabla en BD. |
+| `-menu`  | Agrega el dataset al menú ([`app/Config/RagnosMenu.php`](../frontend/personalizacion_ui.md#menu-declarativo-ragnosmenu)). Con un valor (`--menu="Catálogos"`) lo pone dentro de ese desplegable; sin valor, en la barra. |
 
 ---
 
@@ -88,6 +89,34 @@ php spark ragnos:make Tienda/Productos
 php spark ragnos:make Admin/Usuarios -table app_users_tbl
 ```
 
+### 3. Con relaciones y entrada en el menú
+
+```bash
+php spark ragnos:make Escuela/Alumnos --table alumnos --menu="Escuela"
+```
+
+Si `alumnos.grupo_id` es una llave foránea hacia `grupos` y ya tienes un dataset con `setTableName('grupos')` (por ejemplo, `Escuela/Grupos`), el generador escribe la relación:
+
+```php
+$this->addField('grupo_id', [
+    'label' => 'Grupo id',
+    'rules' => 'required',
+]);
+$this->addSearch('grupo_id', 'Escuela\\Grupos');
+```
+
+Si todavía no existe ese dataset, la deja comentada con el comando para crearlo:
+
+```php
+// TODO: crea el dataset de la tabla 'grupos' y descomenta la búsqueda:
+//   php spark ragnos:make Escuela/Grupos --table grupos
+// $this->addSearch('grupo_id', 'Escuela\\Grupos');
+```
+
+!!! tip "Genera primero los catálogos"
+
+    Crea los datasets en el orden de las relaciones: primero los catálogos (`grupos`), después las tablas que los usan (`alumnos`). Así cada `addSearch()` sale listo. Las llaves foráneas se leen igual en MySQL/MariaDB (InnoDB), PostgreSQL y SQLite; las de varias columnas se omiten.
+
 ---
 
 ## Mapeo Inteligente de Tipos {#mapeo-inteligente-de-tipos}
@@ -97,11 +126,14 @@ Ragnos elige el componente según tu BD:
 | Tipo BD      | Tipo Ragnos | Reglas Auto-generadas       |
 | :----------- | :---------- | :-------------------------- |
 | `INT`        | `number`    | `required \| integer`       |
+| `INT` con llave foránea | `addSearch()` hacia el dataset de la otra tabla | `required` |
 | `DECIMAL`    | `money`     | `required \| decimal`       |
 | `DATE`       | `date`      | `required`                  |
 | `TEXT`       | `textarea`  | `required`                  |
-| `TINYINT(1)` | `checkbox`  | `permit_empty`              |
+| `TINYINT(1)` / `BOOLEAN` | `switch` | `permit_empty`     |
+| `ENUM('a','b')` | `dropdown` con sus opciones | `required \| in_list[a,b]` |
 | `VARCHAR`    | `text`      | `required \| max_length[n]` |
+| Nombre con `image` o `foto` | `imageupload` | `permit_empty` |
 
 Funciona igual con MySQL/MariaDB, PostgreSQL y SQLite: los nombres de tipo de cada motor (`character varying`, `int4`, `VARCHAR(50)`, `REAL`...) se traducen a esta tabla. En SQLite, la longitud sale del tipo declarado (`VARCHAR(50)` → `max_length[50]`).
 

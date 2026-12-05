@@ -8,15 +8,18 @@ class MenuBuilder
 {
     private ?object $authorization;
     private ?bool $demoInstalled;
+    private ?object $menuConfig;
 
     /**
      * @param object|null $authorization Servicio de autorización (por defecto Admin_aut).
      * @param bool|null   $demoInstalled Fuerza si la demo está instalada; null la detecta.
+     * @param object|null $menuConfig    Menú declarativo (por defecto config('RagnosMenu')).
      */
-    public function __construct(?object $authorization = null, ?bool $demoInstalled = null)
+    public function __construct(?object $authorization = null, ?bool $demoInstalled = null, ?object $menuConfig = null)
     {
         $this->authorization = $authorization;
         $this->demoInstalled = $demoInstalled;
+        $this->menuConfig    = $menuConfig;
     }
 
     private function isDemoInstalled(): bool
@@ -150,7 +153,10 @@ class MenuBuilder
             ];
         }
 
-        // 5. Administración (Solo para grupo administrador)
+        // 5. Entradas de tu aplicación (app/Config/RagnosMenu.php)
+        $menu = $this->appendConfiguredItems($menu, $auth);
+
+        // 6. Administración (Solo para grupo administrador)
         if ($auth->isUserInGroup('administrador')) {
             $menu[] = [
                 'title'    => 'Administración',
@@ -177,6 +183,66 @@ class MenuBuilder
         }
 
         return $menu;
+    }
+
+    /**
+     * Agrega las entradas de app/Config/RagnosMenu.php: en la barra o dentro del
+     * desplegable `parent` (el existente con ese título, o uno nuevo).
+     */
+    private function appendConfiguredItems(array $menu, object $auth): array
+    {
+        $config = $this->menuConfig ?? config('RagnosMenu');
+        $items  = is_object($config) && isset($config->items) && is_array($config->items) ? $config->items : [];
+
+        foreach ($items as $item) {
+            if (! is_array($item) || empty($item['title']) || empty($item['url'])) {
+                continue;
+            }
+
+            $groups = (array) ($item['groups'] ?? []);
+            if ($groups !== [] && ! $this->userInAnyGroup($auth, $groups)) {
+                continue;
+            }
+
+            $url   = (string) $item['url'];
+            $entry = [
+                'title' => (string) $item['title'],
+                'url'   => preg_match('#^https?://#i', $url) ? $url : site_url($url),
+                'icon'  => (string) ($item['icon'] ?? 'bi-table'),
+            ];
+
+            $parent = isset($item['parent']) ? (string) $item['parent'] : '';
+            if ($parent === '') {
+                $menu[] = $entry;
+                continue;
+            }
+
+            foreach ($menu as $i => $existing) {
+                if (($existing['title'] ?? null) === $parent && isset($existing['children'])) {
+                    $menu[$i]['children'][] = $entry;
+                    continue 2;
+                }
+            }
+
+            $menu[] = [
+                'title'    => $parent,
+                'icon'     => (string) ($item['parentIcon'] ?? 'bi-folder'),
+                'children' => [$entry],
+            ];
+        }
+
+        return $menu;
+    }
+
+    private function userInAnyGroup(object $auth, array $groups): bool
+    {
+        foreach ($groups as $group) {
+            if ($auth->isUserInGroup((string) $group)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

@@ -36,7 +36,7 @@ final class ControllerGeneratorTest extends CIUnitTestCase
         $this->assertSame('switch', $boolean['type']);
         $this->assertSame('permit_empty', $boolean['rules']);
         $this->assertStringContainsString('|max_length[80]', $varchar['rules']);
-        $this->assertSame('image', $image['type']);
+        $this->assertSame('imageupload', $image['type']);
         $this->assertSame('permit_empty', $image['rules']);
     }
 
@@ -120,6 +120,79 @@ final class ControllerGeneratorTest extends CIUnitTestCase
         $this->assertGeneratedPhp($source);
         $this->assertStringContainsString("setTableName('tasks')", $source);
         $this->assertStringContainsString("setTableFields(['title', 'active'])", $source);
+    }
+
+    public function testEnumBecomesDropdownWithOptionsThatRenderAsPhp(): void
+    {
+        $config = $this->generator->mapDatasetField((object) ['name' => 'estado', 'type' => "enum('activo','baja')"]);
+        $this->assertSame('dropdown', $config['type']);
+        $this->assertSame(['activo' => 'Activo', 'baja' => 'Baja'], $config['options']);
+        $this->assertStringContainsString('in_list[activo,baja]', $config['rules']);
+
+        // Antes las opciones salían como 'Array' en el controlador generado.
+        $statement = $this->generator->renderFieldStatement('estado', $config);
+        $this->assertStringNotContainsString('Array', $statement);
+        $this->assertStringContainsString("'baja' => 'Baja'", $statement);
+        $this->assertGeneratedPhp($this->generator->renderDatasetController('App\\Controllers', 'Altas', 'altas', 'id', [['name' => 'estado', 'config' => $config]], ['estado']));
+    }
+
+    public function testIdSuffixWithoutForeignKeyIsANumberNotABrokenSearch(): void
+    {
+        $this->assertSame('number', $this->generator->mapDatasetField((object) ['name' => 'cliente_id', 'type' => 'int'])['type']);
+    }
+
+    public function testSearchStatementWithAndWithoutDataset(): void
+    {
+        $this->assertSame(
+            "        \$this->addSearch('cliente', 'Tienda\\\\Clientes');",
+            $this->generator->renderSearchStatement('cliente', 'customers', 'Tienda\\Clientes', 'Tienda\\Customers')
+        );
+
+        $todo = $this->generator->renderSearchStatement('linea', 'product_lines', null, 'Tienda\\ProductLines');
+        $this->assertStringContainsString('php spark ragnos:make Tienda/ProductLines --table product_lines', $todo);
+        $this->assertStringContainsString("// \$this->addSearch('linea', 'Tienda\\\\ProductLines');", $todo);
+        $this->assertSame('Tienda\\ProductLines', $this->generator->suggestDatasetName('product_lines', 'Tienda'));
+        $this->assertSame('Grupos', $this->generator->suggestDatasetName('grupos'));
+    }
+
+    public function testFindDatasetForTableScansControllers(): void
+    {
+        $dir = sys_get_temp_dir() . '/ragnos-gen-' . bin2hex(random_bytes(4));
+        mkdir($dir . '/Escuela', 0777, true);
+        file_put_contents($dir . '/Escuela/Grupos.php', "<?php\nclass Grupos extends RDatasetController {\n function __construct() { \$this->setTableName('grupos'); }\n}\n");
+        file_put_contents($dir . '/Reporte.php', "<?php\nclass Reporte extends RQueryController {\n function __construct() { \$this->setTableName('alumnos'); }\n}\n");
+
+        try {
+            $this->assertSame('Escuela\\Grupos', $this->generator->findDatasetForTable('grupos', $dir));
+            $this->assertNull($this->generator->findDatasetForTable('alumnos', $dir), 'Solo cuenta un RDatasetController');
+            $this->assertNull($this->generator->findDatasetForTable('nada', $dir));
+        } finally {
+            exec('rm -rf ' . escapeshellarg($dir));
+        }
+    }
+
+    public function testAddMenuEntryInsertsAboveTheMarkerOnce(): void
+    {
+        $file = tempnam(sys_get_temp_dir(), 'menu') . '.php';
+        copy(APPPATH . 'Config/RagnosMenu.php', $file);
+
+        try {
+            $entry = ['title' => 'Alumnos', 'url' => 'escuela/alumnos', 'icon' => 'bi-table', 'parent' => 'Escuela'];
+            $this->assertSame('added', $this->generator->addMenuEntry($file, $entry));
+            $this->assertSame('exists', $this->generator->addMenuEntry($file, $entry));
+            $this->assertSame('added', $this->generator->addMenuEntry($file, ['title' => 'Grupos', 'url' => 'escuela/grupos', 'parent' => '']));
+
+            $code = (string) file_get_contents($file);
+            $this->assertStringContainsString("['title' => 'Alumnos', 'url' => 'escuela/alumnos', 'icon' => 'bi-table', 'parent' => 'Escuela'],", $code);
+            $this->assertStringNotContainsString("'parent' => ''", $code);
+            $this->assertLessThan(strpos($code, '// ragnos:make agrega'), strpos($code, 'escuela/grupos'));
+            $this->assertGeneratedPhp($code);
+
+            file_put_contents($file, "<?php\n// sin marcador\n");
+            $this->assertSame('no-marker', $this->generator->addMenuEntry($file, $entry));
+        } finally {
+            unlink($file);
+        }
     }
 
     public function testGeneratedQueryEscapesComplexSqlAndIsValidPhp(): void

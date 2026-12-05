@@ -52,6 +52,11 @@ trait FieldManagementTrait
             $isMoney = ($type === 'money');
             if ($isMoney) {
                 $type = 'text';
+            } elseif (($case = \Ragnos\Models\Fields\RFieldType::tryFrom($type)) !== null) {
+                // Los valores del enum escritos como texto ('select', 'image',
+                // 'file', 'checkbox') valen lo mismo que el enum: antes 'select'
+                // se mostraba como caja de texto en lugar de lista.
+                $type = $case->fieldType();
             }
         }
 

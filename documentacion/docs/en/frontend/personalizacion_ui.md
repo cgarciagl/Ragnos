@@ -92,6 +92,35 @@ To render the menu, the `topbar.php` view uses the `menu` service:
 
 This allows adding new navigation options simply by editing `MenuBuilder` without modifying the template HTML.
 
+## Declarative Menu (`RagnosMenu`) {#declarative-menu-ragnosmenu}
+
+To add your modules to the menu you don't need to touch `MenuBuilder`: declare them in
+📂 `app/Config/RagnosMenu.php`. Each entry appears after the demo menus and before *Administración*:
+
+```php
+public array $items = [
+    ['title' => 'Students', 'url' => 'school/students', 'icon' => 'bi-people', 'parent' => 'School'],
+    ['title' => 'Groups',   'url' => 'school/groups',   'parent' => 'School'],
+    ['title' => 'Payroll',  'url' => 'hr/payroll', 'parent' => 'Human resources', 'groups' => ['Administrador', 'HR']],
+    ['title' => 'Help',     'url' => 'https://ragnos.build/docs/en/'],
+    // ragnos:make agrega las entradas nuevas arriba de esta línea (no la borres).
+];
+```
+
+| Key | Use |
+| :-- | :-- |
+| `title`, `url` | Required. `url` is a relative route (`school/students`) or a full address. |
+| `icon` | [Bootstrap Icons](https://icons.getbootstrap.com) icon (default `bi-table`). |
+| `parent` | Dropdown it goes into. If one with that title already exists (for example, the demo's *Catálogos*), it is added there; otherwise it is created. Without `parent`, it goes straight on the bar. |
+| `parentIcon` | Icon of the dropdown when it is created (default `bi-folder`). |
+| `groups` | Groups that see the entry. Empty: every signed-in user. |
+
+`php spark ragnos:make ... --menu="School"` adds the entry for you ([CLI generator](../fundamentos/plantilla.md)). Keep the marker comment line: the generator inserts new entries above it.
+
+!!! warning "Hiding is not protecting"
+
+    `groups` only decides who sees the link. To block access to the module, use `checkUserInGroup()` in its controller.
+
 ## Logo and Title Customization
 
 ### Application Title

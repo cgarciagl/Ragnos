@@ -92,6 +92,35 @@ Para renderizar el menú, la vista `topbar.php` utiliza el servicio `menu`:
 
 Esto permite agregar nuevas opciones de navegación simplemente editando `MenuBuilder` sin necesidad de modificar el HTML de la plantilla.
 
+## Menú declarativo (`RagnosMenu`) {#menu-declarativo-ragnosmenu}
+
+Para agregar tus módulos al menú no necesitas tocar `MenuBuilder`: decláralos en
+📂 `app/Config/RagnosMenu.php`. Cada entrada aparece después de los menús de la demo y antes de *Administración*:
+
+```php
+public array $items = [
+    ['title' => 'Alumnos', 'url' => 'escuela/alumnos', 'icon' => 'bi-people', 'parent' => 'Escuela'],
+    ['title' => 'Grupos',  'url' => 'escuela/grupos',  'parent' => 'Escuela'],
+    ['title' => 'Nómina',  'url' => 'rh/nomina', 'parent' => 'Recursos humanos', 'groups' => ['Administrador', 'RH']],
+    ['title' => 'Ayuda',   'url' => 'https://ragnos.build/docs/'],
+    // ragnos:make agrega las entradas nuevas arriba de esta línea (no la borres).
+];
+```
+
+| Clave | Uso |
+| :-- | :-- |
+| `title`, `url` | Obligatorias. `url` es una ruta relativa (`escuela/alumnos`) o una dirección completa. |
+| `icon` | Ícono de [Bootstrap Icons](https://icons.getbootstrap.com) (por defecto `bi-table`). |
+| `parent` | Desplegable donde va. Si ya existe uno con ese título (por ejemplo, *Catálogos* de la demo), se agrega ahí; si no, se crea. Sin `parent`, va directo en la barra. |
+| `parentIcon` | Ícono del desplegable cuando se crea (por defecto `bi-folder`). |
+| `groups` | Grupos que ven la entrada. Vacío: todos los usuarios con sesión. |
+
+`php spark ragnos:make ... --menu="Escuela"` agrega la entrada por ti ([Generador CLI](../fundamentos/plantilla.md)). No borres la línea del comentario marcador: el generador inserta arriba de ella.
+
+!!! warning "Ocultar no es proteger"
+
+    `groups` solo decide quién ve el enlace. Para impedir el acceso al módulo usa `checkUserInGroup()` en su controlador.
+
 ## Personalización del Logotipo y Título
 
 ### Título de la Aplicación

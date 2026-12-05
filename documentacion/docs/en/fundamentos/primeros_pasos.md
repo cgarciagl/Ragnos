@@ -96,5 +96,5 @@ Ready! You should see:
 
 ## Next Steps
 
-- Add this new module to the side menu (see [UI Customization](../frontend/personalizacion_ui.md)).
+- Add this new module to the menu in `app/Config/RagnosMenu.php` (see [Declarative menu](../frontend/personalizacion_ui.md#declarative-menu-ragnosmenu)), or generate it with `--menu` next time.
 - Learn about more field types in [Field Reference](../datasets/campos.md).

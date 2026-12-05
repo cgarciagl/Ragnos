@@ -10,7 +10,7 @@ The Ragnos core travels **inside your project** (`src/` and `public/assets/`), n
 | `public/assets/` (except `js/custom.js` and `css/custom.css`) | Ragnos | Replaced |
 | `public/assets/js/custom.js` and `css/custom.css` | You | Left alone |
 | Your controllers, views, and models in `app/` | You | Left alone |
-| `app/Config/` (`Filters.php`, `Security.php`, `Routes.php`, `RagnosConfig.php`...), `app/Libraries/Passwords.php`, `app/Services/Admin_aut.php`, `app/Controllers/Admin.php`, `Usuarios.php`, `Gruposdeusuarios.php`, `app/Views/template/`, `app/Views/admin/login.php`, `app/Commands/`, `app/Language/*/Ragnos.php` | Shipped with Ragnos but living in your `app/` | Compared, and new changes are brought over by hand |
+| `app/Config/` (`Filters.php`, `Security.php`, `Routes.php`, `RagnosConfig.php`, `RagnosMenu.php`...), `app/Libraries/Passwords.php`, `app/Libraries/MenuBuilder.php`, `app/Services/Admin_aut.php`, `app/Controllers/Admin.php`, `Usuarios.php`, `Gruposdeusuarios.php`, `app/Views/template/`, `app/Views/admin/login.php`, `app/Commands/`, `app/Language/*/Ragnos.php` | Shipped with Ragnos but living in your `app/` | Compared, and new changes are brought over by hand |
 | `app/Database/Migrations/` | Ragnos | New ones are copied and run |
 | `ai/ragnos-guide.md`, `.cursor/rules/ragnos.mdc`, `.github/copilot-instructions.md` ([AI assistants](../herramientas/asistentes_ia.md)) | Ragnos | Replaced |
 | `AGENTS.md`, `CLAUDE.md` | Both | Replaced; if you added your own rules, add them back at the end |

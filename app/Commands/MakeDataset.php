@@ -32,7 +32,47 @@ class MakeDataset extends BaseCommand
     ];
     protected $options = [
         '-table' => 'El nombre de la tabla en la BD (si es diferente al nombre del controlador)',
+        '-menu'  => 'Agrega el dataset al menú (app/Config/RagnosMenu.php); con valor, dentro de ese desplegable: --menu "Catálogos"',
     ];
+
+    /** Valor de --menu: null si no se pidió, '' si va en la barra, o el título del desplegable. */
+    private function menuOption(): ?string
+    {
+        foreach ($_SERVER['argv'] ?? [] as $arg) {
+            if (preg_match('/^--?menu=(.*)$/u', (string) $arg, $m)) {
+                return trim($m[1], " \"'");
+            }
+        }
+
+        $value = CLI::getOption('menu');
+        if ($value === null && !array_key_exists('menu', CLI::getOptions())) {
+            return null;
+        }
+
+        return is_string($value) ? trim($value) : '';
+    }
+
+    private function addToMenu(ControllerGenerator $generator, string $className, string $namespaceSuffix): void
+    {
+        $parent = $this->menuOption();
+        if ($parent === null) {
+            return;
+        }
+
+        $url    = strtolower(str_replace('\\', '/', ($namespaceSuffix !== '' ? $namespaceSuffix . '\\' : '') . $className));
+        $result = $generator->addMenuEntry(APPPATH . 'Config/RagnosMenu.php', [
+            'title'  => $className,
+            'url'    => $url,
+            'icon'   => 'bi-table',
+            'parent' => $parent,
+        ]);
+
+        match ($result) {
+            'added'  => CLI::write("Menú: '{$className}' agregado en app/Config/RagnosMenu.php" . ($parent !== '' ? " (dentro de '{$parent}')" : ''), 'green'),
+            'exists' => CLI::write("Menú: ya había una entrada para {$url}.", 'yellow'),
+            default  => CLI::write('Menú: no encontré app/Config/RagnosMenu.php o su línea "// ragnos:make agrega..."; agrega la entrada a mano.', 'yellow'),
+        };
+    }
 
     public function run(array $params)
     {
@@ -74,28 +114,15 @@ class MakeDataset extends BaseCommand
         if ($pkInfo['warning'] !== null) {
             CLI::write($pkInfo['warning'], 'yellow');
         }
-        $generatedFields = [];
-        $gridFields      = [];
+        // 4. Campos, grilla y relaciones (llaves foráneas → addSearch)
+        $built           = $generator->buildDatasetFields($db, $tableName, $fields, $pkInfo, APPPATH . 'Controllers', $namespaceSuffix);
+        $generatedFields = $built['fields'];
+        $gridFields      = $built['grid'];
 
-        // 4. Lógica de Mapeo (Intelligence Logic)
-        foreach ($fields as $field) {
-
-            // Detectar PK
-            // La clave no va en el formulario si se numera sola; si no, el
-            // usuario la escribe (o la asigna _beforeInsert()).
-            if ($field->name === $primaryKey && $pkInfo['autoIncrement'] !== false) {
-                continue;
-            }
-
-            $generatedFields[] = [
-                'name'   => $field->name,
-                'config' => $generator->mapDatasetField($field),
-            ];
-
-            // Agregar a la grilla por defecto (limitar a los primeros 5 para no saturar)
-            if (count($gridFields) < 5) {
-                $gridFields[] = $field->name;
-            }
+        foreach ($built['searches'] as $column => $controller) {
+            CLI::write($controller !== null
+                ? "Relación: {$column} → addSearch('{$column}', '{$controller}')"
+                : "Relación: {$column} apunta a una tabla sin dataset; quedó comentada con el comando para crearlo.", 'light_gray');
         }
 
         // 5. Generar el contenido del archivo
@@ -128,6 +155,7 @@ class MakeDataset extends BaseCommand
             CLI::write('¡Éxito! Dataset creado en:', 'green');
             CLI::write($filePath);
             CLI::write('Recuerda ajustar las etiquetas y reglas según sea necesario.', 'white');
+            $this->addToMenu($generator, $className, $namespaceSuffix);
         } else {
             CLI::error("Error al escribir el archivo.");
         }

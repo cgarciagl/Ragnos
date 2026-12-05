@@ -49,6 +49,7 @@ php spark ragnos:make [ControllerName] [Options]
 | Option   | Description                    |
 | :------- | :----------------------------- |
 | `-table` | Exact name of the table in DB. |
+| `-menu`  | Adds the dataset to the menu ([`app/Config/RagnosMenu.php`](../frontend/personalizacion_ui.md#declarative-menu-ragnosmenu)). With a value (`--menu="Catalogs"`) it goes inside that dropdown; without one, on the bar. |
 
 ---
 
@@ -88,6 +89,34 @@ php spark ragnos:make Store/Products
 php spark ragnos:make Admin/Users -table app_users_tbl
 ```
 
+### 3. With Relations and a Menu Entry
+
+```bash
+php spark ragnos:make School/Students --table students --menu="School"
+```
+
+If `students.group_id` is a foreign key to `groups` and you already have a dataset with `setTableName('groups')` (for example, `School/Groups`), the generator writes the relation:
+
+```php
+$this->addField('group_id', [
+    'label' => 'Group id',
+    'rules' => 'required',
+]);
+$this->addSearch('group_id', 'School\\Groups');
+```
+
+If that dataset doesn't exist yet, it leaves the relation commented out with the command to create it:
+
+```php
+// TODO: crea el dataset de la tabla 'groups' y descomenta la búsqueda:
+//   php spark ragnos:make School/Groups --table groups
+// $this->addSearch('group_id', 'School\\Groups');
+```
+
+!!! tip "Generate the catalogs first"
+
+    Create datasets following the relations: first the catalogs (`groups`), then the tables that use them (`students`). That way every `addSearch()` comes out ready. Foreign keys are read the same way on MySQL/MariaDB (InnoDB), PostgreSQL and SQLite; multi-column keys are skipped.
+
 ---
 
 ## Intelligent Type Mapping {#intelligent-type-mapping}
@@ -97,11 +126,14 @@ Ragnos chooses the component according to your DB:
 | DB Type      | Ragnos Type | Auto-generated Rules        |
 | :----------- | :---------- | :-------------------------- |
 | `INT`        | `number`    | `required \| integer`       |
+| `INT` with a foreign key | `addSearch()` to the other table's dataset | `required` |
 | `DECIMAL`    | `money`     | `required \| decimal`       |
 | `DATE`       | `date`      | `required`                  |
 | `TEXT`       | `textarea`  | `required`                  |
-| `TINYINT(1)` | `checkbox`  | `permit_empty`              |
+| `TINYINT(1)` / `BOOLEAN` | `switch` | `permit_empty`     |
+| `ENUM('a','b')` | `dropdown` with its options | `required \| in_list[a,b]` |
 | `VARCHAR`    | `text`      | `required \| max_length[n]` |
+| Name containing `image` or `foto` | `imageupload` | `permit_empty` |
 
 It works the same with MySQL/MariaDB, PostgreSQL and SQLite: each engine's type names (`character varying`, `int4`, `VARCHAR(50)`, `REAL`...) are translated to this table. On SQLite, the length comes from the declared type (`VARCHAR(50)` → `max_length[50]`).
 

@@ -150,4 +150,52 @@ class MenuBuilderTest extends CIUnitTestCase
         $menu = (new MenuBuilder($this->authorization(true), false))->getTopMenu();
         $this->assertSame(['Inicio', 'Administración'], array_column($menu, 'title'));
     }
+
+    private function configured(array $items, bool $administrator = false, bool $demo = true): array
+    {
+        $config = new class ($items) {
+            public function __construct(public array $items) {}
+        };
+
+        return (new MenuBuilder($this->authorization($administrator), $demo, $config))->getTopMenu();
+    }
+
+    public function testRagnosMenuAgregaAUnDesplegableExistente(): void
+    {
+        $menu      = $this->configured([['title' => 'Proveedores', 'url' => 'tienda/proveedores', 'parent' => 'Catálogos']]);
+        $catalogos = $menu[array_search('Catálogos', array_column($menu, 'title'), true)];
+
+        $this->assertSame('Proveedores', end($catalogos['children'])['title']);
+        $this->assertStringEndsWith('tienda/proveedores', end($catalogos['children'])['url']);
+        $this->assertSame('bi-table', end($catalogos['children'])['icon']);
+    }
+
+    public function testRagnosMenuCreaDesplegableYEntradaSueltaAntesDeAdministracion(): void
+    {
+        $menu = $this->configured([
+            ['title' => 'Alumnos', 'url' => 'escuela/alumnos', 'icon' => 'bi-people', 'parent' => 'Escuela', 'parentIcon' => 'bi-mortarboard'],
+            ['title' => 'Grupos', 'url' => 'escuela/grupos', 'parent' => 'Escuela'],
+            ['title' => 'Ayuda', 'url' => 'https://ragnos.build/docs/'],
+        ], true, false);
+        $titles = array_column($menu, 'title');
+
+        $escuela = $menu[array_search('Escuela', $titles, true)];
+        $this->assertSame('bi-mortarboard', $escuela['icon']);
+        $this->assertSame(['Alumnos', 'Grupos'], array_column($escuela['children'], 'title'));
+        $this->assertSame('https://ragnos.build/docs/', $menu[array_search('Ayuda', $titles, true)]['url']);
+        $this->assertSame('Administración', end($titles));
+    }
+
+    public function testRagnosMenuRespetaGruposYEntradasIncompletas(): void
+    {
+        $items = [
+            ['title' => 'Nómina', 'url' => 'rh/nomina', 'groups' => ['Administrador', 'RH']],
+            ['title' => 'Sin url'],
+            'basura',
+        ];
+
+        $this->assertNotContains('Nómina', array_column($this->configured($items), 'title'));
+        $this->assertContains('Nómina', array_column($this->configured($items, true), 'title'));
+        $this->assertNotContains('Sin url', array_column($this->configured($items, true), 'title'));
+    }
 }
