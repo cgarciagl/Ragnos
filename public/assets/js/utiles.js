@@ -176,6 +176,18 @@ Ragnos.DOM = {
    2. Ragnos.Http: Networking, Ajax, URLs, and Redirects
    ========================================================================== */
 Ragnos.Http = {
+  /**
+   * Agrega la cabecera del token CSRF (X-CSRF-TOKEN) a las cabeceras dadas.
+   * Úsalo en tus propios fetch() con POST, PUT, PATCH o DELETE.
+   */
+  csrfHeaders(headers = {}) {
+    const csrf = globalThis.Ragnos_csrf_token;
+    if (csrf && csrf.header && csrf.hash) {
+      return { ...headers, [csrf.header]: csrf.hash };
+    }
+    return headers;
+  },
+
   fixUrl(relativeUrl) {
     try {
       if (typeof relativeUrl !== "string" || !relativeUrl.trim()) {
@@ -220,11 +232,12 @@ Ragnos.Http = {
       form.method = "post";
       form.action = url;
       if (inNewTab) form.target = "_blank";
-      if (typeof csrfToken !== "undefined") {
+      const csrf = globalThis.Ragnos_csrf_token;
+      if (csrf && csrf.name && !(csrf.name in parameters)) {
         const input = document.createElement("input");
         input.type = "hidden";
-        input.name = "csrf_token";
-        input.value = csrfToken;
+        input.name = csrf.name;
+        input.value = csrf.hash;
         form.appendChild(input);
       }
       Object.entries(parameters).forEach(([key, value]) => {
@@ -269,10 +282,10 @@ Ragnos.Http = {
         try {
           const resPromise = fetch(Ragnos.Http.fixUrl(url), {
             method: "POST",
-            headers: {
+            headers: Ragnos.Http.csrfHeaders({
               "Content-Type": "application/x-www-form-urlencoded",
               "X-Requested-With": "XMLHttpRequest",
-            },
+            }),
             body: body,
           });
           const response = await Promise.race([
@@ -365,9 +378,9 @@ Ragnos.Http = {
         try {
           const resPromise = fetch(Ragnos.Http.fixUrl(url), {
             method: "POST",
-            headers: {
+            headers: Ragnos.Http.csrfHeaders({
               "X-Requested-With": "XMLHttpRequest",
-            },
+            }),
             body: formData,
           });
           const response = await resPromise;
@@ -698,6 +711,7 @@ Ragnos.Table = {
 
       const response = await fetch(url, {
         method: "POST",
+        headers: Ragnos.Http.csrfHeaders(),
         body: formData,
       });
 

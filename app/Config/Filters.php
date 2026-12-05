@@ -4,7 +4,6 @@ namespace Config;
 
 use CodeIgniter\Config\Filters as BaseFilters;
 use CodeIgniter\Filters\Cors;
-use CodeIgniter\Filters\CSRF;
 use CodeIgniter\Filters\DebugToolbar;
 use CodeIgniter\Filters\ForceHTTPS;
 use CodeIgniter\Filters\Honeypot;
@@ -25,7 +24,7 @@ class Filters extends BaseFilters
      * or [filter_name => [classname1, classname2, ...]]
      */
     public array $aliases = [
-        'csrf'          => CSRF::class,
+        'csrf'          => \Ragnos\Filters\RagnosCsrf::class,
         'toolbar'       => DebugToolbar::class,
         'honeypot'      => Honeypot::class,
         'invalidchars'  => InvalidChars::class,
@@ -74,12 +73,17 @@ class Filters extends BaseFilters
     public array $globals = [
         'before' => [
             // 'honeypot',
-            // 'csrf',
+            // Protección CSRF de Ragnos (ver src/Filters/RagnosCsrf.php).
+            // Las llamadas del modo API con "Authorization: Bearer" no se
+            // revisan; admin/login queda fuera para que un cliente API pueda
+            // obtener su token.
+            'csrf' => ['except' => ['admin/login']],
             // 'invalidchars',
         ],
         'after' => [
             // 'honeypot',
-            // 'secureheaders',
+            // Cabeceras de seguridad (X-Frame-Options, nosniff, etc.).
+            'secureheaders',
         ],
     ];
 

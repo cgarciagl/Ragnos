@@ -17,6 +17,7 @@ enum RFieldType: string
     case IMAGE        = 'image';
     case FILE         = 'file';
     case PILLBOX      = 'pillbox';
+    case MULTISELECT  = 'multiselect';
     case SEARCH       = 'search';
     case HIDDEN       = 'hidden';
 

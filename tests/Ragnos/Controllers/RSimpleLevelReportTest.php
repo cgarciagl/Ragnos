@@ -87,7 +87,7 @@ class RSimpleLevelReportTest extends RagnosTestCase
         $result = $this->call('post', 'ragnos/export-xlsx', [
             'html'     => $html,
             'filename' => 'reporte_test.xlsx',
-        ]);
+        ] + $this->csrfFields());
 
         $result->assertStatus(200);
         $result->assertHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');

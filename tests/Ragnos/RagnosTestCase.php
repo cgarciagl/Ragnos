@@ -25,6 +25,23 @@ class RagnosTestCase extends CIUnitTestCase
         Services::request()->setLocale('es');
     }
 
+    /**
+     * Campos para un POST que debe pasar la protección CSRF en una prueba
+     * con FeatureTestTrait: pone la cookie del token y devuelve el campo
+     * que la acompaña. Uso: $this->call('post', $uri, $datos + $this->csrfFields()).
+     */
+    protected function csrfFields(): array
+    {
+        $config = config(\Config\Security::class);
+        $hash   = bin2hex(random_bytes(16));
+
+        $_COOKIE[$config->cookieName] = $hash;
+        service('superglobals')->setCookie($config->cookieName, $hash);
+        Services::resetSingle('security');
+
+        return [$config->tokenName => $hash];
+    }
+
     protected function tearDown(): void
     {
         parent::tearDown();

@@ -61,8 +61,11 @@ class Security extends BaseConfig
      * Expiration time for Cross Site Request Forgery protection cookie.
      *
      * Defaults to two hours (in seconds).
+     *
+     * Ragnos: 0 = dura lo que la sesión del navegador. Con un plazo fijo, una
+     * pantalla abierta más de ese tiempo enviaría un token vencido (403).
      */
-    public int $expires = 7200;
+    public int $expires = 0;
 
     /**
      * --------------------------------------------------------------------------
@@ -70,8 +73,12 @@ class Security extends BaseConfig
      * --------------------------------------------------------------------------
      *
      * Regenerate CSRF Token on every submission.
+     *
+     * Ragnos: false. Las pantallas de Ragnos hacen muchas peticiones AJAX con
+     * el mismo token; si se regenerara en cada envío, la segunda petición de
+     * una misma página fallaría con 403.
      */
-    public bool $regenerate = true;
+    public bool $regenerate = false;
 
     /**
      * --------------------------------------------------------------------------

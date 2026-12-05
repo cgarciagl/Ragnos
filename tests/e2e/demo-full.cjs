@@ -22,6 +22,13 @@ process.on('unhandledRejection', () => {});
 const RUN = String(Date.now() % 100000);
 const ORDER = String(900000 + Number(RUN));
 const BASE = (process.env.RAGNOS_BASE_URL || 'http://localhost:8080/').replace(/\/?$/, '/');
+
+// Cabecera con el token CSRF de la página (la protección CSRF está activa:
+// los POST hechos fuera de las pantallas de Ragnos deben enviarlo).
+const csrfHeaders = (pg) => pg.evaluate(() => {
+  const c = globalThis.Ragnos_csrf_token;
+  return c ? { [c.header]: c.hash } : {};
+});
 const ERROR_TEXT = /(DatabaseException|ErrorException|TypeError|Fatal error|SQLSTATE|pg_query|Undefined (index|array key|variable)|Whoops!)/;
 
 const problems = [];
@@ -314,8 +321,8 @@ async function crud(url, { create, key, edit, check, deleteBlocked, cleanup }) {
     else ok('el usuario nuevo entra');
 
     // Cambio de contraseña del propio usuario (mínimo 8 caracteres).
-    const change = (actual, nueva) => p2.request.post(BASE + 'admin/cambiar_password', {
-      headers: { 'X-Requested-With': 'XMLHttpRequest' }, form: { actual, password: nueva },
+    const change = async (actual, nueva) => p2.request.post(BASE + 'admin/cambiar_password', {
+      headers: { 'X-Requested-With': 'XMLHttpRequest', ...(await csrfHeaders(p2)) }, form: { actual, password: nueva },
     }).then((r) => r.json());
     if ((await change('clave123', 'corta')).result === 'ok') fail('aceptó una contraseña de menos de 8 caracteres');
     if ((await change('equivocada', 'otraclave456')).result === 'ok') fail('aceptó una contraseña actual equivocada');
@@ -424,9 +431,12 @@ async function crud(url, { create, key, edit, check, deleteBlocked, cleanup }) {
   });
 
   await step('exportar a Excel', async () => {
-    const r = await page.request.post(BASE + 'ragnos/export-xlsx', {
-      form: { html: '<table><tr><th>A</th></tr><tr><td>1</td></tr></table>', filename: 'prueba' },
-    });
+    const form = { html: '<table><tr><th>A</th></tr><tr><td>1</td></tr></table>', filename: 'prueba' };
+    // Sin token CSRF, el POST se rechaza; con el token de la página, pasa.
+    const sinToken = await page.request.post(BASE + 'ragnos/export-xlsx', { form });
+    if (sinToken.status() !== 403) fail(`POST sin token CSRF respondió ${sinToken.status()} (se esperaba 403)`);
+    else ok('POST sin token CSRF rechazado');
+    const r = await page.request.post(BASE + 'ragnos/export-xlsx', { form, headers: await csrfHeaders(page) });
     const type = r.headers()['content-type'] || '';
     if (r.status() !== 200 || !type.includes('spreadsheet')) fail(`HTTP ${r.status()} ${type}`);
     else ok('xlsx');

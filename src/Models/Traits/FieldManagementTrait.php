@@ -131,8 +131,11 @@ trait FieldManagementTrait
 
         switch ($datasetField->getType()) {
             case 'multiselect':
-                $values = array_map(fn($v) => $datasetField->getOptions()[$v] ?? $v, explode(',', $value));
-                $value  = implode(',', $values);
+                // Se guarda como claves separadas por coma ("WEB,TEL"); se
+                // muestra con sus etiquetas ("Tienda en línea, Teléfono").
+                $keys   = array_filter(array_map('trim', explode(',', (string) $value)), fn($v) => $v !== '');
+                $values = array_map(fn($v) => $datasetField->getOptions()[$v] ?? $v, $keys);
+                $value  = implode(', ', $values);
                 break;
             case 'dropdown':
                 $value = $datasetField->getOptions()[$value] ?? $value;

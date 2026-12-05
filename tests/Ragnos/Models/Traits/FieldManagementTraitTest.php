@@ -133,6 +133,18 @@ class FieldManagementTraitTest extends RagnosTestCase
         $this->assertSame('Activo', $resultado);
     }
 
+    public function testTextForTableMultiselectMuestraEtiquetas(): void
+    {
+        $this->model->addFieldFromArray('canales', [
+            'type'    => \Ragnos\Models\Fields\RFieldType::MULTISELECT,
+            'options' => ['WEB' => 'Tienda en línea', 'TEL' => 'Teléfono'],
+        ]);
+        $this->assertSame('multiselect', $this->model->fieldByName('canales')->getType());
+        $this->assertSame('Tienda en línea, Teléfono', $this->model->textForTable(['canales' => 'WEB,TEL'], 'canales'));
+        $this->assertSame('Teléfono, X', $this->model->textForTable(['canales' => 'TEL,X'], 'canales'));
+        $this->assertSame('', $this->model->textForTable(['canales' => ''], 'canales'));
+    }
+
     public function testTextForTableDropdownConValorNoEnOptionsDevuelveValor(): void
     {
         $this->model->addFieldFromArray('estado', [
