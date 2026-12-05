@@ -570,6 +570,84 @@ final class ControllerGenerator
             . '        // $this->addSearch(' . var_export($column, true) . ', ' . var_export($suggested, true) . ');';
     }
 
+    // ── Desde una spec JSON (docs/spec/dataset-spec.md) ──────────────────
+
+    /**
+     * Código del controlador descrito por una spec. No toca la base de datos.
+     *
+     * @return array{source: string, searches: array<string, ?string>}
+     */
+    public function renderFromSpec(DatasetSpec $spec, string $controllersPath): array
+    {
+        $d = $spec->data;
+        $this->assertPhpIdentifier($d['className'], 'class name');
+        $namespace = 'App\\Controllers' . ($d['namespaceSuffix'] !== '' ? '\\' . $d['namespaceSuffix'] : '');
+        $this->assertNamespace($namespace);
+
+        $statements = [];
+        $searches   = [];
+        foreach ($d['fields'] as $field) {
+            $config = array_diff_key($field, ['name' => true, 'search' => true]);
+            $config = array_map(static fn ($v) => is_bool($v) ? ($v ? '1' : '0') : $v, $config);
+            $line   = $this->renderFieldStatement($field['name'], $config);
+
+            if (isset($field['search'])) {
+                $controller = null;
+                if (isset($field['search']['controller'])) {
+                    $relative = str_replace('/', '\\', $field['search']['controller']);
+                    if (is_file(rtrim($controllersPath, '/\\') . '/' . $field['search']['controller'] . '.php')) {
+                        $controller = $relative;
+                    }
+                }
+                $controller ??= $this->findDatasetForTable($field['search']['table'], $controllersPath);
+                $suggested    = isset($relative) ? $relative : $this->suggestDatasetName($field['search']['table'], $d['namespaceSuffix']);
+                $line        .= "\n" . $this->renderSearchStatement($field['name'], $field['search']['table'], $controller, $suggested);
+                $searches[$field['name']] = $controller;
+                unset($relative);
+            }
+            $statements[] = $line;
+        }
+
+        $access = $d['groups'] !== []
+            ? '        $this->checkUserInGroup(' . (count($d['groups']) === 1 ? var_export($d['groups'][0], true) : $this->renderStringList($d['groups'])) . ");\n"
+            : "        \$this->checkLogin();\n";
+
+        $autoIncrement = $d['autoIncrement']
+            ? "        \$this->setAutoIncrement(true);\n\n"
+            : "        // La clave no es autonumérica: se escribe en el formulario o en _beforeInsert().\n        \$this->setAutoIncrement(false);\n\n";
+
+        $operations = '';
+        foreach (['canInsert' => 'setCanInsert', 'canUpdate' => 'setCanUpdate', 'canDelete' => 'setCanDelete'] as $flag => $method) {
+            if ($d[$flag] === false) {
+                $operations .= "        \$this->{$method}(false);\n";
+            }
+        }
+        if ($d['canImport']) {
+            $operations .= "        \$this->setCanImport(true);\n";
+        }
+
+        $source = "<?php\n\nnamespace {$namespace};\n\n"
+            . "use Ragnos\\Controllers\\RDatasetController;\n\n"
+            . ($d['generator'] !== null ? '// Generado con ragnos:make desde una spec de ' . str_replace(["\n", '*/'], ' ', $d['generator']) . ".\n" : '')
+            . "class {$d['className']} extends RDatasetController\n{\n"
+            . "    public function __construct()\n    {\n"
+            . "        parent::__construct();\n\n"
+            . "        // Configuración General\n"
+            . $access
+            . '        $this->setTitle(' . var_export($d['title'], true) . ");\n\n"
+            . '        $this->setTableName(' . var_export($d['table'], true) . ");\n"
+            . '        $this->setIdField(' . var_export($d['primaryKey'], true) . ");\n"
+            . $autoIncrement
+            . ($operations !== '' ? $operations . "\n" : '')
+            . implode("\n\n", $statements) . "\n"
+            . "\n        // Configuración de la Grilla (DataTables)\n"
+            . '        $this->setTableFields(' . $this->renderStringList($d['grid']) . ");\n"
+            . ($d['sorting'] !== null ? '        $this->setSortingField(' . var_export($d['sorting']['field'], true) . ', ' . var_export($d['sorting']['direction'], true) . ");\n" : '')
+            . "    }\n}\n";
+
+        return ['source' => $source, 'searches' => $searches];
+    }
+
     private function renderStringList(array $values): string
     {
         return '[' . implode(', ', array_map(static fn($value): string => var_export((string) $value, true), $values)) . ']';

@@ -234,6 +234,7 @@ declares.
 
 ```bash
 php spark ragnos:make Ns/Name --table t      # dataset from a table
+php spark ragnos:make --from-spec=x.json      # dataset from a JSON spec (docs/spec/dataset-spec.md); --dry-run prints it
 php spark ragnos:make:query Ns/Name          # RQueryController from a query
 php spark ragnos:openapi                     # OpenAPI document
 php spark ragnos:sqlite --demo               # SQLite database with the demo

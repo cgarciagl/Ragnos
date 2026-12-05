@@ -50,6 +50,8 @@ php spark ragnos:make [ControllerName] [Options]
 | :------- | :----------------------------- |
 | `-table` | Exact name of the table in DB. |
 | `-menu`  | Adds the dataset to the menu ([`app/Config/RagnosMenu.php`](../frontend/personalizacion_ui.md#declarative-menu-ragnosmenu)). With a value (`--menu="Catalogs"`) it goes inside that dropdown; without one, on the bar. |
+| `-from-spec` | Generates the dataset from a JSON spec instead of reading the table (see example 4). |
+| `-dry-run` | With `--from-spec`: validates the spec and prints the PHP without writing anything. |
 
 ---
 
@@ -116,6 +118,35 @@ If that dataset doesn't exist yet, it leaves the relation commented out with the
 !!! tip "Generate the catalogs first"
 
     Create datasets following the relations: first the catalogs (`groups`), then the tables that use them (`students`). That way every `addSearch()` comes out ready. Foreign keys are read the same way on MySQL/MariaDB (InnoDB), PostgreSQL and SQLite; multi-column keys are skipped.
+
+### 4. From a JSON spec (`--from-spec`)
+
+A tool can describe the dataset in a JSON file (the *dataset spec*) and let Ragnos write the controller. The code then always follows the conventions of your Ragnos version, and no database connection is needed.
+
+```bash
+php spark ragnos:make --from-spec=products.json --dry-run   # validates and prints the PHP
+php spark ragnos:make --from-spec=products.json             # creates the controller and, if the spec has "menu", the menu entry
+php spark ragnos:make Catalog/Products --from-spec=products.json   # another path for the controller
+```
+
+```json
+{
+  "ragnosSpec": 1,
+  "controller": "School/Students",
+  "table": "students",
+  "primaryKey": { "name": "id", "autoIncrement": true },
+  "fields": [
+    { "name": "name", "label": "Name", "rules": "required|max_length[80]" },
+    { "name": "group_id", "label": "Group", "rules": "required", "search": { "table": "groups", "controller": "School/Groups" } },
+    { "name": "active", "label": "Active", "type": "switch" }
+  ],
+  "grid": ["name", "group_id"],
+  "access": { "groups": ["Administrador"], "canImport": true },
+  "menu": { "title": "Students", "icon": "bi-people", "parent": "School" }
+}
+```
+
+If the spec has errors, the command prints one per line with its path (`fields[2].type: valor "combo" no válido`) and writes nothing. It never overwrites an existing controller. The full format reference, for anyone generating specs from their own tool, lives in the repository: [spec guide](https://github.com/cgarciagl/Ragnos/blob/main/docs/spec/dataset-spec.md), [JSON Schema](https://github.com/cgarciagl/Ragnos/blob/main/docs/spec/ragnos-dataset-spec-1.schema.json) and [example](https://github.com/cgarciagl/Ragnos/blob/main/docs/spec/ejemplos/productos.json).
 
 ---
 

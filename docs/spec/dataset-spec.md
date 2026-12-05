@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Estado** | Formato v1 definido (2026-12-05). `ragnos:make --from-spec` en desarrollo (plan v2, tarea 10.2) |
+| **Estado** | Formato v1 estable (2026-12-05). `ragnos:make --from-spec` y `--dry-run` disponibles en main (plan v2, tarea 10.2) |
 | **Esquema** | [`ragnos-dataset-spec-1.schema.json`](ragnos-dataset-spec-1.schema.json) (JSON Schema 2020-12) |
 | **Ejemplo** | [`ejemplos/productos.json`](ejemplos/productos.json) (dataset `Tienda/Productos` de la demo) |
 | **Quién la produce** | PyroStudio 2.0 ("Generar dataset Ragnos" sobre una tabla), o cualquier herramienta |
@@ -102,6 +102,9 @@ php spark ragnos:make Catalogo/Productos --from-spec=productos.json   # cambia l
 - No sobrescribe un controlador que ya existe (error, como `ragnos:make`).
 - No necesita conexión a la base de datos: todo sale de la spec. Si hay conexión y
   la tabla no existe, avisa.
+- Una ruta relativa en `--from-spec` se busca desde la carpeta donde se escribió el
+  comando y, si no está ahí, desde la raíz del proyecto.
+- `--dry-run` sale con código 1 si el controlador ya existe (no se podría crear).
 - Errores de la spec: un mensaje por problema con su ruta JSON (`fields[3].type: valor
   'combo' no válido`) y código de salida distinto de 0.
 
