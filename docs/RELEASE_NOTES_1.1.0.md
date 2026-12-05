@@ -54,4 +54,4 @@ Maintenance release with the fixes from the December 2026 general review. It inc
 - **Composer:** `composer create-project --no-dev cgarciagl/ragnos my-project`
 - **Standalone ZIP:** `ragnos.zip`, attached to this release.
 
-Documentation: https://ragnos.build/docs/
+Documentation: https://ragnos.build/docs/en/

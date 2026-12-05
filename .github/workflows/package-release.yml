@@ -60,31 +60,31 @@ jobs:
         id: notes
         # Tag vX.Y.Z: docs/RELEASE_NOTES_X.Y.Z.md → docs/RELEASE_NOTES_X.Y.md (solo X.Y.0)
         # → sección [X.Y.Z] de CHANGELOG.md → si no hay nada, notas que genera GitHub.
-        # Push a main (release "latest"): el texto fijo de instalación de siempre.
+        # Push a main (release "latest"): el texto fijo de instalación (en inglés).
         run: |
           if [[ "${{ github.ref_type }}" == "tag" ]]; then
             php scripts/release-notes.php "${{ github.ref_name }}" > release-body.md
           else
             cat > release-body.md <<'RAGNOS_LATEST'
-          ### 🚀 Ragnos Framework — Paquete Standalone Listo para Usar
+          ### 🚀 Ragnos Framework — Ready-to-Use Standalone Package
 
-          Este paquete ZIP incluye **Ragnos Framework**, **CodeIgniter 4** y todas las dependencias necesarias en la carpeta `vendor/`.
-          
-          **No requiere Composer ni Git.** Ideal para hosting compartido (cPanel, Plesk) o para iniciar rápidamente en entornos locales.
+          This ZIP package includes **Ragnos Framework**, **CodeIgniter 4** and every dependency it needs in the `vendor/` folder.
 
-          #### ¿Primera vez? Sin instalar base de datos (SQLite)
-          El ZIP trae `writable/ragnos.db`, una base **SQLite** lista con el usuario `admin`/`admin` y la demo.
-          1. Descomprime, copia `.env.example` como `.env`, pon tu `app.baseURL`, comenta las líneas `database.default.*` de MySQL y descomenta el bloque de SQLite.
-          2. Requiere la extensión `sqlite3` de PHP. Ideal para aprender, demos y sistemas pequeños ([guía](https://ragnos.build/docs/avanzado/sqlite/)).
-          3. ¿Quieres empezar en limpio, sin la demo? `php spark ragnos:sqlite --force`
+          **No Composer or Git required.** Ideal for shared hosting (cPanel, Plesk) or for a quick start on your local machine.
 
-          #### Pasos rápidos de instalación (MariaDB/MySQL o PostgreSQL):
-          1. Descomprime el contenido en la raíz de tu proyecto web (ej. `public_html/` o `c:\laragon\www\mi-proyecto`).
-          2. Copia `.env.example` como `.env` y configura tus credenciales de base de datos y `app.baseURL`.
-          3. Importa `sampledatabase/ragnos_base.sql` en tu base de datos MariaDB/MySQL.
-             ¿Usas **PostgreSQL 15+**? Usa los scripts equivalentes de `sampledatabase/postgresql/` y pon `DBDriver = Postgre` y `charset = utf8` en el `.env` ([guía](https://ragnos.build/docs/avanzado/postgresql/)).
-          4. *(Opcional)* Importa `sampledatabase/demo_classicmodels.sql` (o `sampledatabase/postgresql/demo_classicmodels.sql` en PostgreSQL) si deseas explorar el catálogo y dashboard de ejemplo.
-          5. Abre tu navegador e inicia sesión con el usuario `admin` y contraseña `admin`.
+          #### First time? No database server needed (SQLite)
+          The ZIP ships `writable/ragnos.db`, a ready **SQLite** database with the `admin`/`admin` user and the demo.
+          1. Unzip, copy `.env.example` to `.env`, set your `app.baseURL`, comment out the MySQL `database.default.*` lines and uncomment the SQLite block.
+          2. Requires PHP's `sqlite3` extension. Ideal for learning, demos and small systems ([guide](https://ragnos.build/docs/en/avanzado/sqlite/)).
+          3. Want a clean start without the demo? `php spark ragnos:sqlite --force`
+
+          #### Quick install steps (MariaDB/MySQL or PostgreSQL):
+          1. Unzip the contents into your web project's root (e.g. `public_html/` or `c:\laragon\www\my-project`).
+          2. Copy `.env.example` to `.env` and set your database credentials and `app.baseURL`.
+          3. Import `sampledatabase/ragnos_base.sql` into your MariaDB/MySQL database.
+             Using **PostgreSQL 15+**? Use the equivalent scripts in `sampledatabase/postgresql/` and set `DBDriver = Postgre` and `charset = utf8` in `.env` ([guide](https://ragnos.build/docs/en/avanzado/postgresql/)).
+          4. *(Optional)* Import `sampledatabase/demo_classicmodels.sql` (or `sampledatabase/postgresql/demo_classicmodels.sql` on PostgreSQL) to explore the sample catalog and dashboard.
+          5. Open your browser and log in with user `admin` and password `admin`.
           RAGNOS_LATEST
           fi
           if [[ -s release-body.md ]]; then

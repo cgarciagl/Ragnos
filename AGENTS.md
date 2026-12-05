@@ -39,6 +39,12 @@ When the framework's API changes, update `ai/ragnos-guide.md` too: it is what AI
 assistants read in every Ragnos project (and it is published as
 `https://ragnos.build/llms-full.txt`).
 
+### Release notes
+
+The text of each GitHub release comes from `docs/RELEASE_NOTES_X.Y.Z.md`
+(see `docs/README.md`). Write every release notes file **in English**, using
+`docs/RELEASE_NOTES_1.1.0.md` as the template. Add it before pushing the tag.
+
 ### Technical standards
 
 - Framework: Ragnos (CodeIgniter 4 based).
