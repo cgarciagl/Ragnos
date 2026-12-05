@@ -64,6 +64,9 @@
 <li>
 <a class="dropdown-item" href="../../fundamentos/plantilla/">Generador CLI</a>
 </li>
+<li>
+<a class="dropdown-item" href="../../fundamentos/actualizacion/">Actualizar Ragnos</a>
+</li>
 </ul>
 </li>
 <li class="nav-item dropdown">
@@ -248,8 +251,11 @@ Son el mecanismo principal para <strong>extender comportamiento</strong> sin rom
     F -- No --&gt; Z
     F -- Sí --&gt; G{"¿Existe Hook _after*?"}
     G -- Sí --&gt; H["Ejecutar _after*( )"]
-    G -- No --&gt; I["Respuesta Exitosa"]
-    H --&gt; I
+    G -- No --&gt; J["COMMIT"]
+    H -- Éxito --&gt; J
+    H -- "raise( ) o error" --&gt; R["ROLLBACK de todo"]
+    R --&gt; Z
+    J --&gt; I["Respuesta Exitosa"]
 </div>
 <hr/>
 <h2 id="hooks-disponibles">Hooks disponibles</h2>
@@ -288,6 +294,16 @@ Son el mecanismo principal para <strong>extender comportamiento</strong> sin rom
 </tr>
 </tbody>
 </table>
+<div class="admonition warning">
+<p class="admonition-title">Los hooks corren dentro de la transacción</p>
+<p>Ragnos abre una transacción, ejecuta <code>_before*</code>, escribe el registro y su auditoría, ejecuta <code>_after*</code> y solo entonces confirma (COMMIT). Por eso:</p>
+<ul>
+<li>Lo que escribas en la base dentro de un hook se deshace si algo falla después: no quedan datos a medias.</li>
+<li>Un <code>raise()</code> (o una excepción, o una consulta que falla) en <code>_after*</code> también deshace el registro recién escrito.</li>
+<li>Lo que sale de la base (correos, llamadas a otras APIs, archivos) <strong>no</strong> se deshace. Hazlo al final de <code>_after*</code>, cuando todas tus escrituras terminaron bien, o déjalo en una cola.</li>
+</ul>
+<p>Si una consulta falla, Ragnos muestra un mensaje claro en lugar del error técnico, igual en MySQL/MariaDB, PostgreSQL y SQLite: llave foránea ("No se puede eliminar: hay otros registros que dependen de este." / "Uno de los valores relacionados no existe en su catálogo."), valor duplicado, <code>NOT NULL</code>, texto demasiado largo, número fuera de rango o formato inválido. El detalle queda en <code>writable/logs/</code>.</p>
+</div>
 <hr/>
 <h2 id="herramientas-y-conceptos-fundamentales">Herramientas y conceptos fundamentales</h2>
 <p>Antes de escribir funciones específicas, es importante conocer las herramientas que Ragnos proporciona dentro de los hooks para interactuar con los datos y el flujo de la aplicación.</p>
@@ -376,11 +392,11 @@ Son el mecanismo principal para <strong>extender comportamiento</strong> sin rom
 <a href="#__codelineno-3-10" id="__codelineno-3-10" name="__codelineno-3-10"></a><span class="x">}</span>
 </code></pre></div>
 <h3 id="_afterinsert"><code>_afterInsert()</code></h3>
-<p>Se ejecuta <strong>después</strong> de un INSERT exitoso.</p>
+<p>Se ejecuta <strong>después</strong> de un INSERT exitoso, todavía dentro de la transacción.</p>
 <p><strong>Usos comunes:</strong></p>
 <ul>
-<li>Logs de auditoría.</li>
-<li>Envío de notificaciones de bienvenida.</li>
+<li>Escribir registros relacionados (con el ID recién generado).</li>
+<li>Envío de notificaciones de bienvenida (al final del hook: no se pueden deshacer).</li>
 </ul>
 <div class="highlight"><pre><span></span><code><a href="#__codelineno-4-1" id="__codelineno-4-1" name="__codelineno-4-1"></a><span class="x">public function _afterInsert()</span>
 <a href="#__codelineno-4-2" id="__codelineno-4-2" name="__codelineno-4-2"></a><span class="x">{</span>
@@ -411,7 +427,7 @@ Son el mecanismo principal para <strong>extender comportamiento</strong> sin rom
 <a href="#__codelineno-5-10" id="__codelineno-5-10" name="__codelineno-5-10"></a><span class="x">}</span>
 </code></pre></div>
 <h3 id="_afterupdate"><code>_afterUpdate()</code></h3>
-<p>Se ejecuta <strong>después</strong> de un UPDATE exitoso.</p>
+<p>Se ejecuta <strong>después</strong> de un UPDATE exitoso, todavía dentro de la transacción.</p>
 <p><strong>Usos comunes:</strong></p>
 <ul>
 <li>Invalidar cache.</li>
@@ -453,10 +469,10 @@ Son el mecanismo principal para <strong>extender comportamiento</strong> sin rom
 <a href="#__codelineno-7-16" id="__codelineno-7-16" name="__codelineno-7-16"></a><span class="x">}</span>
 </code></pre></div>
 <h3 id="_afterdelete"><code>_afterDelete()</code></h3>
-<p>Se ejecuta <strong>después</strong> del DELETE.</p>
+<p>Se ejecuta <strong>después</strong> del DELETE, todavía dentro de la transacción.</p>
 <p><strong>Usos comunes:</strong></p>
 <ul>
-<li>Limpieza de archivos adjuntos (imágenes, documentos).</li>
+<li>Limpieza de archivos adjuntos (imágenes, documentos), al final del hook: un archivo borrado no regresa si la transacción falla.</li>
 <li>Logs de actividad.</li>
 </ul>
 <div class="highlight"><pre><span></span><code><a href="#__codelineno-8-1" id="__codelineno-8-1" name="__codelineno-8-1"></a><span class="x">public function _afterDelete()</span>

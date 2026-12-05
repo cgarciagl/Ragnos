@@ -76,6 +76,10 @@
 <li>
     <a href="../plantilla/" class="dropdown-item">CLI Generator</a>
 </li>
+                                    
+<li>
+    <a href="../actualizacion/" class="dropdown-item">Upgrading Ragnos</a>
+</li>
                                 </ul>
                             </li>
                             <li class="nav-item dropdown">
@@ -227,6 +231,14 @@
               </ul>
             </li>
             <li class="nav-item" data-bs-level="2"><a href="#public-folder-public" class="nav-link">Public Folder (public)</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#security-csrf-and-secure-headers" class="nav-link">Security: CSRF and Secure Headers</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#interface-language" class="nav-link">Interface Language</a>
               <ul class="nav flex-column">
               </ul>
             </li>
@@ -411,6 +423,40 @@
 <p class="admonition-title">Folder names in this documentation</p>
 <p>Every example in this documentation uses <code>public</code> as the public folder name (for example, <code>public/assets/js/custom.js</code>). If you renamed it, mentally replace <code>public</code> with the name you chose.</p>
 </div>
+<h2 id="security-csrf-and-secure-headers">Security: CSRF and Secure Headers</h2>
+<p>Since version 1.2, CodeIgniter's <strong>CSRF</strong> protection and <strong>secure headers</strong> are enabled in <code>app/Config/Filters.php</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="x">public array $aliases = [</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="x">    'csrf' =&gt; \Ragnos\Filters\RagnosCsrf::class,</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="x">    // ...</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="x">];</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="x">public array $globals = [</span>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="x">    'before' =&gt; [</span>
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="x">        'csrf' =&gt; ['except' =&gt; ['admin/login']],</span>
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="x">    ],</span>
+<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="x">    'after' =&gt; [</span>
+<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="x">        'secureheaders',</span>
+<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="x">    ],</span>
+<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="x">];</span>
+</code></pre></div>
+<ul>
+<li><code>Ragnos\Filters\RagnosCsrf</code> is CI4's CSRF filter that <strong>skips requests with <code>Authorization: Bearer</code></strong> (API mode): those are authenticated with the token, not the session cookie. <code>admin/login</code> is excluded so an API client can get its token.</li>
+<li>Any browser <code>POST</code>, <code>PUT</code>, <code>PATCH</code>, or <code>DELETE</code> without a token gets <strong>403</strong>. Ragnos screens (grid, forms, searches, reports, <code>getValue()</code>, <code>getObject()</code>, <code>exportToExcel()</code>) send the token on their own.</li>
+<li>In your own <code>fetch()</code> calls use <code>Ragnos.Http.csrfHeaders()</code>; in your HTML forms, <code>&lt;?= csrf_field() ?&gt;</code>.</li>
+<li>In <code>app/Config/Security.php</code>, Ragnos uses <code>$regenerate = false</code> (screens make many AJAX requests with the same token) and <code>$expires = 0</code> (the token lasts for the browser session).</li>
+<li>In tests with <code>FeatureTestTrait</code>, add <code>$this-&gt;csrfFields()</code> to a <code>POST</code>'s data.</li>
+</ul>
+<div class="admonition warning">
+<p class="admonition-title">Projects created with version 1.1 or earlier</p>
+<p><code>app/Config/Filters.php</code> and <code>Security.php</code> belong to you, and an upgrade does not change them. Copy the changes above to enable the protection. See <a href="../actualizacion/">Upgrading Ragnos</a>.</p>
+</div>
+<p>For a frontend on another domain that consumes the API, configure <strong>CORS</strong> as explained in the <a href="../../avanzado/guia_modo_api/#cors-frontends-on-another-domain">API mode guide</a>.</p>
+<h2 id="interface-language">Interface Language</h2>
+<p>Framework texts (tabs, search box, buttons, messages, login screen) come from <code>app/Language/{es,en}/Ragnos.php</code> and <code>Admin.php</code>. To change the language:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># .env</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="na">app.defaultLocale</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">en</span>
+</code></pre></div>
+<p>(or <code>$defaultLocale</code> in <code>app/Config/App.php</code>; <code>$supportedLocales = ['es', 'en']</code>). Your titles, labels, menu, and <code>raise()</code> messages don't change by themselves: use <code>lang('File.key')</code> with your own files in <code>app/Language/</code> if your application must be bilingual. For another language, copy <code>app/Language/en</code> under the new code and add it to <code>$supportedLocales</code>.</p>
 <h2 id="other-configurations-codeigniter">Other Configurations (CodeIgniter)</h2>
 <p>Remember that Ragnos respects the native CI4 configuration. Important files in <code>app/Config/</code>:</p>
 <ul>

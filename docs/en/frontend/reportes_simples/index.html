@@ -76,6 +76,10 @@
 <li>
     <a href="../../fundamentos/plantilla/" class="dropdown-item">CLI Generator</a>
 </li>
+                                    
+<li>
+    <a href="../../fundamentos/actualizacion/" class="dropdown-item">Upgrading Ragnos</a>
+</li>
                                 </ul>
                             </li>
                             <li class="nav-item dropdown">
@@ -279,6 +283,11 @@
 <li><strong><code>$fields</code></strong> (array): The names (labels) of the fields that contain numeric values.</li>
 <li><em>Note:</em> If you do not call this method, the class tries to detect summable fields by comparing the exact name of each column (case-sensitive) against a fixed list, for example <code>Total</code>, <code>Monto</code>, <code>Precio</code>, <code>Saldo</code>, <code>Deuda</code>, <code>amount</code>, or <code>MSRP</code>. If your columns have other names, list them with this method.</li>
 </ul>
+<h3 id="setfieldformatstring-field-stringcallable-format-setfieldformatsarray-formats"><code>setFieldFormat(string $field, string|callable $format)</code> / <code>setFieldFormats(array $formats)</code></h3>
+<p>Defines how a column's subtotals and grand total are written: <code>'money'</code>, <code>'integer'</code>, <code>'decimal'</code>, or a function that receives the number and returns the text. Without it, Ragnos infers it from the column name (<code>total</code>, <code>price</code>, <code>amount</code>... → currency; <code>quantity</code>, <code>stock</code>... → integer).</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="x">$report-&gt;setFieldFormat('margin', fn ($v) =&gt; number_format($v, 1) . ' %');</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="x">$report-&gt;setFieldFormats(['pieces' =&gt; 'integer', 'weight' =&gt; 'decimal']);</span>
+</code></pre></div>
 <h3 id="renderreturnroute-adminindex"><code>render($returnRoute = 'admin/index')</code></h3>
 <p>Returns the rendered report HTML inside the standard report view. Useful for embedding it in existing layouts.</p>
 <h3 id="generate"><code>generate()</code></h3>
@@ -287,45 +296,6 @@
 <h2 id="implementation-examples">Implementation Examples</h2>
 <h3 id="1-simple-report-flat-list">1. Simple Report (Flat List)</h3>
 <p>An example that shows a list of monthly sales without grouping.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="cp">&lt;?php</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="k">namespace</span> <span class="nx">App\Controllers\Tienda</span><span class="p">;</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="k">use</span> <span class="nx">Ragnos\Controllers\BaseController</span><span class="p">;</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="k">use</span> <span class="nx">Ragnos\Controllers\RSimpleLevelReport</span><span class="p">;</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="k">class</span> <span class="nc">Reportes</span> <span class="k">extends</span> <span class="nx">BaseController</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="p">{</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>    <span class="k">public</span> <span class="k">function</span> <span class="nf">ventaspormes</span><span class="p">()</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>    <span class="p">{</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>        <span class="c1">// 1. Get data</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>        <span class="nv">$model</span> <span class="o">=</span> <span class="k">new</span> <span class="nx">\App\Models\Dashboard</span><span class="p">();</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>        <span class="nv">$datos</span> <span class="o">=</span> <span class="nv">$model</span><span class="o">-&gt;</span><span class="na">ventasultimos12meses</span><span class="p">();</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>        <span class="c1">// Expected structure of $datos:</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>        <span class="c1">// [['Mes' =&gt; 'Enero', 'Total' =&gt; 1000], ['Mes' =&gt; 'Febrero', 'Total' =&gt; 1500], ...]</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>        <span class="c1">// 2. Format data (optional but recommended)</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>        <span class="k">foreach</span> <span class="p">(</span><span class="nv">$datos</span> <span class="k">as</span> <span class="nv">$key</span> <span class="o">=&gt;</span> <span class="nv">$value</span><span class="p">)</span> <span class="p">{</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>            <span class="nv">$datos</span><span class="p">[</span><span class="nv">$key</span><span class="p">][</span><span class="s1">'Total'</span><span class="p">]</span> <span class="o">=</span> <span class="s1">'$ '</span> <span class="o">.</span> <span class="nb">number_format</span><span class="p">(</span><span class="nv">$value</span><span class="p">[</span><span class="s1">'Total'</span><span class="p">],</span> <span class="mi">2</span><span class="p">);</span>
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>        <span class="p">}</span>
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>        <span class="c1">// 3. Configure Report</span>
-<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>        <span class="nv">$reporte</span> <span class="o">=</span> <span class="k">new</span> <span class="nx">RSimpleLevelReport</span><span class="p">();</span>
-<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>        <span class="nv">$reporte</span><span class="o">-&gt;</span><span class="na">setShowTotals</span><span class="p">(</span><span class="k">false</span><span class="p">);</span> <span class="c1">// Hide the record count, since it is irrelevant here</span>
-<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a>
-<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a>        <span class="c1">// quickSetup(Title, Data, Columns to show)</span>
-<a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a>        <span class="nv">$reporte</span><span class="o">-&gt;</span><span class="na">quickSetup</span><span class="p">(</span><span class="s1">'Ventas por Mes'</span><span class="p">,</span> <span class="nv">$datos</span><span class="p">,</span> <span class="p">[</span><span class="s1">'Mes'</span><span class="p">,</span> <span class="s1">'Total'</span><span class="p">]);</span>
-<a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a>
-<a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a>        <span class="c1">// 4. Render</span>
-<a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a>        <span class="nv">$contenido</span> <span class="o">=</span> <span class="nv">$reporte</span><span class="o">-&gt;</span><span class="na">render</span><span class="p">();</span>
-<a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a>        <span class="k">return</span> <span class="nx">view</span><span class="p">(</span><span class="s1">'admin/reporte_view'</span><span class="p">,</span> <span class="p">[</span><span class="s1">'contenido'</span> <span class="o">=&gt;</span> <span class="nv">$contenido</span><span class="p">]);</span>
-<a id="__codelineno-0-33" name="__codelineno-0-33" href="#__codelineno-0-33"></a>    <span class="p">}</span>
-<a id="__codelineno-0-34" name="__codelineno-0-34" href="#__codelineno-0-34"></a><span class="p">}</span>
-</code></pre></div>
-<p>This example follows the real <code>Tienda\Reportes</code> controller of the demo store, so its methods, columns, and view keep their original Spanish names.</p>
-<h3 id="2-grouped-report-control-break">2. Grouped Report (Control Break)</h3>
-<p>This example generates a list of products grouped by <strong>Category</strong>. Every time the category changes, a new header is generated.</p>
-<p><strong>Important Requirement</strong>: For grouping to work correctly, <strong>the input data must be sorted</strong> by the grouping field.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="cp">&lt;?php</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="k">namespace</span> <span class="nx">App\Controllers\Tienda</span><span class="p">;</span>
@@ -333,71 +303,110 @@
 <a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="k">use</span> <span class="nx">Ragnos\Controllers\BaseController</span><span class="p">;</span>
 <a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="k">use</span> <span class="nx">Ragnos\Controllers\RSimpleLevelReport</span><span class="p">;</span>
 <a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="k">class</span> <span class="nc">Products</span> <span class="k">extends</span> <span class="nx">BaseController</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="k">class</span> <span class="nc">Reportes</span> <span class="k">extends</span> <span class="nx">BaseController</span>
 <a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="p">{</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>    <span class="k">public</span> <span class="k">function</span> <span class="nf">listByCategory</span><span class="p">()</span>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>    <span class="k">public</span> <span class="k">function</span> <span class="nf">ventaspormes</span><span class="p">()</span>
 <a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>    <span class="p">{</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>        <span class="c1">// 1. Get data (Sorted by category!)</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>        <span class="nv">$data</span> <span class="o">=</span> <span class="p">[</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>            <span class="p">[</span><span class="s1">'category'</span> <span class="o">=&gt;</span> <span class="s1">'Electronics'</span><span class="p">,</span> <span class="s1">'product'</span> <span class="o">=&gt;</span> <span class="s1">'TV'</span><span class="p">,</span> <span class="s1">'price'</span> <span class="o">=&gt;</span> <span class="mi">500</span><span class="p">],</span>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>            <span class="p">[</span><span class="s1">'category'</span> <span class="o">=&gt;</span> <span class="s1">'Electronics'</span><span class="p">,</span> <span class="s1">'product'</span> <span class="o">=&gt;</span> <span class="s1">'Radio'</span><span class="p">,</span> <span class="s1">'price'</span> <span class="o">=&gt;</span> <span class="mi">50</span><span class="p">],</span>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>            <span class="p">[</span><span class="s1">'category'</span> <span class="o">=&gt;</span> <span class="s1">'Home'</span><span class="p">,</span> <span class="s1">'product'</span> <span class="o">=&gt;</span> <span class="s1">'Chair'</span><span class="p">,</span> <span class="s1">'price'</span> <span class="o">=&gt;</span> <span class="mi">25</span><span class="p">],</span>
-<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>            <span class="p">[</span><span class="s1">'category'</span> <span class="o">=&gt;</span> <span class="s1">'Home'</span><span class="p">,</span> <span class="s1">'product'</span> <span class="o">=&gt;</span> <span class="s1">'Table'</span><span class="p">,</span> <span class="s1">'price'</span> <span class="o">=&gt;</span> <span class="mi">100</span><span class="p">],</span>
-<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>        <span class="p">];</span>
-<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>
-<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>        <span class="nv">$report</span> <span class="o">=</span> <span class="k">new</span> <span class="nx">RSimpleLevelReport</span><span class="p">();</span>
-<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>
-<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>        <span class="c1">// 2. Define Grouping</span>
-<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>        <span class="c1">// Key 'category' must exist in $data.</span>
-<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>        <span class="nv">$groups</span> <span class="o">=</span> <span class="p">[</span>
-<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>            <span class="s1">'category'</span> <span class="o">=&gt;</span> <span class="p">[</span><span class="s1">'label'</span> <span class="o">=&gt;</span> <span class="s1">'Product Category'</span><span class="p">]</span>
-<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>        <span class="p">];</span>
-<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a>
-<a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a>        <span class="c1">// 3. Configure</span>
-<a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a>        <span class="nv">$report</span><span class="o">-&gt;</span><span class="na">quickSetup</span><span class="p">(</span>
-<a id="__codelineno-1-30" name="__codelineno-1-30" href="#__codelineno-1-30"></a>            <span class="s1">'Product List'</span><span class="p">,</span>
-<a id="__codelineno-1-31" name="__codelineno-1-31" href="#__codelineno-1-31"></a>            <span class="nv">$data</span><span class="p">,</span>
-<a id="__codelineno-1-32" name="__codelineno-1-32" href="#__codelineno-1-32"></a>            <span class="p">[</span><span class="s1">'product'</span><span class="p">,</span> <span class="s1">'price'</span><span class="p">],</span> <span class="c1">// Fields to show in columns</span>
-<a id="__codelineno-1-33" name="__codelineno-1-33" href="#__codelineno-1-33"></a>            <span class="nv">$groups</span><span class="p">,</span>              <span class="c1">// Groups config</span>
-<a id="__codelineno-1-34" name="__codelineno-1-34" href="#__codelineno-1-34"></a>            <span class="s1">'Filter: All active products'</span> <span class="c1">// Optional subtitle</span>
-<a id="__codelineno-1-35" name="__codelineno-1-35" href="#__codelineno-1-35"></a>        <span class="p">);</span>
-<a id="__codelineno-1-36" name="__codelineno-1-36" href="#__codelineno-1-36"></a>
-<a id="__codelineno-1-37" name="__codelineno-1-37" href="#__codelineno-1-37"></a>        <span class="k">return</span> <span class="nx">view</span><span class="p">(</span><span class="s1">'admin/report_view'</span><span class="p">,</span> <span class="p">[</span><span class="s1">'content'</span> <span class="o">=&gt;</span> <span class="nv">$report</span><span class="o">-&gt;</span><span class="na">render</span><span class="p">()]);</span>
-<a id="__codelineno-1-38" name="__codelineno-1-38" href="#__codelineno-1-38"></a>    <span class="p">}</span>
-<a id="__codelineno-1-39" name="__codelineno-1-39" href="#__codelineno-1-39"></a><span class="p">}</span>
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>        <span class="c1">// 1. Get data</span>
+<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>        <span class="nv">$model</span> <span class="o">=</span> <span class="k">new</span> <span class="nx">\App\Models\Dashboard</span><span class="p">();</span>
+<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>        <span class="nv">$datos</span> <span class="o">=</span> <span class="nv">$model</span><span class="o">-&gt;</span><span class="na">ventasultimos12meses</span><span class="p">();</span>
+<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>        <span class="c1">// Expected structure of $datos:</span>
+<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>        <span class="c1">// [['Mes' =&gt; 'Enero', 'Total' =&gt; 1000], ['Mes' =&gt; 'Febrero', 'Total' =&gt; 1500], ...]</span>
+<a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>
+<a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>        <span class="c1">// 2. Format data (optional but recommended)</span>
+<a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>        <span class="k">foreach</span> <span class="p">(</span><span class="nv">$datos</span> <span class="k">as</span> <span class="nv">$key</span> <span class="o">=&gt;</span> <span class="nv">$value</span><span class="p">)</span> <span class="p">{</span>
+<a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>            <span class="nv">$datos</span><span class="p">[</span><span class="nv">$key</span><span class="p">][</span><span class="s1">'Total'</span><span class="p">]</span> <span class="o">=</span> <span class="s1">'$ '</span> <span class="o">.</span> <span class="nb">number_format</span><span class="p">(</span><span class="nv">$value</span><span class="p">[</span><span class="s1">'Total'</span><span class="p">],</span> <span class="mi">2</span><span class="p">);</span>
+<a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>        <span class="p">}</span>
+<a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>
+<a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>        <span class="c1">// 3. Configure Report</span>
+<a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>        <span class="nv">$reporte</span> <span class="o">=</span> <span class="k">new</span> <span class="nx">RSimpleLevelReport</span><span class="p">();</span>
+<a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>        <span class="nv">$reporte</span><span class="o">-&gt;</span><span class="na">setShowTotals</span><span class="p">(</span><span class="k">false</span><span class="p">);</span> <span class="c1">// Hide the record count, since it is irrelevant here</span>
+<a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a>
+<a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a>        <span class="c1">// quickSetup(Title, Data, Columns to show)</span>
+<a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a>        <span class="nv">$reporte</span><span class="o">-&gt;</span><span class="na">quickSetup</span><span class="p">(</span><span class="s1">'Ventas por Mes'</span><span class="p">,</span> <span class="nv">$datos</span><span class="p">,</span> <span class="p">[</span><span class="s1">'Mes'</span><span class="p">,</span> <span class="s1">'Total'</span><span class="p">]);</span>
+<a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a>
+<a id="__codelineno-1-30" name="__codelineno-1-30" href="#__codelineno-1-30"></a>        <span class="c1">// 4. Render</span>
+<a id="__codelineno-1-31" name="__codelineno-1-31" href="#__codelineno-1-31"></a>        <span class="nv">$contenido</span> <span class="o">=</span> <span class="nv">$reporte</span><span class="o">-&gt;</span><span class="na">render</span><span class="p">();</span>
+<a id="__codelineno-1-32" name="__codelineno-1-32" href="#__codelineno-1-32"></a>        <span class="k">return</span> <span class="nx">view</span><span class="p">(</span><span class="s1">'admin/reporte_view'</span><span class="p">,</span> <span class="p">[</span><span class="s1">'contenido'</span> <span class="o">=&gt;</span> <span class="nv">$contenido</span><span class="p">]);</span>
+<a id="__codelineno-1-33" name="__codelineno-1-33" href="#__codelineno-1-33"></a>    <span class="p">}</span>
+<a id="__codelineno-1-34" name="__codelineno-1-34" href="#__codelineno-1-34"></a><span class="p">}</span>
+</code></pre></div>
+<p>This example follows the real <code>Tienda\Reportes</code> controller of the demo store, so its methods, columns, and view keep their original Spanish names.</p>
+<h3 id="2-grouped-report-control-break">2. Grouped Report (Control Break)</h3>
+<p>This example generates a list of products grouped by <strong>Category</strong>. Every time the category changes, a new header is generated.</p>
+<p><strong>Important Requirement</strong>: For grouping to work correctly, <strong>the input data must be sorted</strong> by the grouping field.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="cp">&lt;?php</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="k">namespace</span> <span class="nx">App\Controllers\Tienda</span><span class="p">;</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="k">use</span> <span class="nx">Ragnos\Controllers\BaseController</span><span class="p">;</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="k">use</span> <span class="nx">Ragnos\Controllers\RSimpleLevelReport</span><span class="p">;</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="k">class</span> <span class="nc">Products</span> <span class="k">extends</span> <span class="nx">BaseController</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="p">{</span>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>    <span class="k">public</span> <span class="k">function</span> <span class="nf">listByCategory</span><span class="p">()</span>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>    <span class="p">{</span>
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>        <span class="c1">// 1. Get data (Sorted by category!)</span>
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>        <span class="nv">$data</span> <span class="o">=</span> <span class="p">[</span>
+<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>            <span class="p">[</span><span class="s1">'category'</span> <span class="o">=&gt;</span> <span class="s1">'Electronics'</span><span class="p">,</span> <span class="s1">'product'</span> <span class="o">=&gt;</span> <span class="s1">'TV'</span><span class="p">,</span> <span class="s1">'price'</span> <span class="o">=&gt;</span> <span class="mi">500</span><span class="p">],</span>
+<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>            <span class="p">[</span><span class="s1">'category'</span> <span class="o">=&gt;</span> <span class="s1">'Electronics'</span><span class="p">,</span> <span class="s1">'product'</span> <span class="o">=&gt;</span> <span class="s1">'Radio'</span><span class="p">,</span> <span class="s1">'price'</span> <span class="o">=&gt;</span> <span class="mi">50</span><span class="p">],</span>
+<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>            <span class="p">[</span><span class="s1">'category'</span> <span class="o">=&gt;</span> <span class="s1">'Home'</span><span class="p">,</span> <span class="s1">'product'</span> <span class="o">=&gt;</span> <span class="s1">'Chair'</span><span class="p">,</span> <span class="s1">'price'</span> <span class="o">=&gt;</span> <span class="mi">25</span><span class="p">],</span>
+<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>            <span class="p">[</span><span class="s1">'category'</span> <span class="o">=&gt;</span> <span class="s1">'Home'</span><span class="p">,</span> <span class="s1">'product'</span> <span class="o">=&gt;</span> <span class="s1">'Table'</span><span class="p">,</span> <span class="s1">'price'</span> <span class="o">=&gt;</span> <span class="mi">100</span><span class="p">],</span>
+<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>        <span class="p">];</span>
+<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>
+<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a>        <span class="nv">$report</span> <span class="o">=</span> <span class="k">new</span> <span class="nx">RSimpleLevelReport</span><span class="p">();</span>
+<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a>
+<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a>        <span class="c1">// 2. Define Grouping</span>
+<a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a>        <span class="c1">// Key 'category' must exist in $data.</span>
+<a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a>        <span class="nv">$groups</span> <span class="o">=</span> <span class="p">[</span>
+<a id="__codelineno-2-25" name="__codelineno-2-25" href="#__codelineno-2-25"></a>            <span class="s1">'category'</span> <span class="o">=&gt;</span> <span class="p">[</span><span class="s1">'label'</span> <span class="o">=&gt;</span> <span class="s1">'Product Category'</span><span class="p">]</span>
+<a id="__codelineno-2-26" name="__codelineno-2-26" href="#__codelineno-2-26"></a>        <span class="p">];</span>
+<a id="__codelineno-2-27" name="__codelineno-2-27" href="#__codelineno-2-27"></a>
+<a id="__codelineno-2-28" name="__codelineno-2-28" href="#__codelineno-2-28"></a>        <span class="c1">// 3. Configure</span>
+<a id="__codelineno-2-29" name="__codelineno-2-29" href="#__codelineno-2-29"></a>        <span class="nv">$report</span><span class="o">-&gt;</span><span class="na">quickSetup</span><span class="p">(</span>
+<a id="__codelineno-2-30" name="__codelineno-2-30" href="#__codelineno-2-30"></a>            <span class="s1">'Product List'</span><span class="p">,</span>
+<a id="__codelineno-2-31" name="__codelineno-2-31" href="#__codelineno-2-31"></a>            <span class="nv">$data</span><span class="p">,</span>
+<a id="__codelineno-2-32" name="__codelineno-2-32" href="#__codelineno-2-32"></a>            <span class="p">[</span><span class="s1">'product'</span><span class="p">,</span> <span class="s1">'price'</span><span class="p">],</span> <span class="c1">// Fields to show in columns</span>
+<a id="__codelineno-2-33" name="__codelineno-2-33" href="#__codelineno-2-33"></a>            <span class="nv">$groups</span><span class="p">,</span>              <span class="c1">// Groups config</span>
+<a id="__codelineno-2-34" name="__codelineno-2-34" href="#__codelineno-2-34"></a>            <span class="s1">'Filter: All active products'</span> <span class="c1">// Optional subtitle</span>
+<a id="__codelineno-2-35" name="__codelineno-2-35" href="#__codelineno-2-35"></a>        <span class="p">);</span>
+<a id="__codelineno-2-36" name="__codelineno-2-36" href="#__codelineno-2-36"></a>
+<a id="__codelineno-2-37" name="__codelineno-2-37" href="#__codelineno-2-37"></a>        <span class="k">return</span> <span class="nx">view</span><span class="p">(</span><span class="s1">'admin/report_view'</span><span class="p">,</span> <span class="p">[</span><span class="s1">'content'</span> <span class="o">=&gt;</span> <span class="nv">$report</span><span class="o">-&gt;</span><span class="na">render</span><span class="p">()]);</span>
+<a id="__codelineno-2-38" name="__codelineno-2-38" href="#__codelineno-2-38"></a>    <span class="p">}</span>
+<a id="__codelineno-2-39" name="__codelineno-2-39" href="#__codelineno-2-39"></a><span class="p">}</span>
 </code></pre></div>
 <h3 id="3-multi-level-report">3. Multi-Level Report</h3>
 <p>You can group by multiple levels (e.g. Country -&gt; State -&gt; City).</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="x">$groups = [</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="x">    'country' =&gt; ['label' =&gt; 'Country'],</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="x">    'state'   =&gt; ['label' =&gt; 'State/Province']</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="x">];</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="x">// Data must come sorted by country then state</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="x">$report-&gt;quickSetup('Geographic Report', $data, ['city', 'population'], $groups);</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="x">$groups = [</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="x">    'country' =&gt; ['label' =&gt; 'Country'],</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="x">    'state'   =&gt; ['label' =&gt; 'State/Province']</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="x">];</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="x">// Data must come sorted by country then state</span>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="x">$report-&gt;quickSetup('Geographic Report', $data, ['city', 'population'], $groups);</span>
 </code></pre></div>
 <h3 id="4-financial-report-with-totals">4. Financial Report with Totals</h3>
 <p>This example shows how the class automatically handles sums and grand totals.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="x">// Sales data</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="x">$data = [</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="x">    ['salesperson' =&gt; 'John', 'sale' =&gt; 100.50, 'commission' =&gt; 10],</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="x">    ['salesperson' =&gt; 'Mary', 'sale' =&gt; 200.00, 'commission' =&gt; 20],</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="x">    ['salesperson' =&gt; 'Pete', 'sale' =&gt; 150.00, 'commission' =&gt; 15],</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="x">];</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="x">$report = new RSimpleLevelReport();</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="x">$report-&gt;quickSetup('Commission Report', $data, ['salesperson', 'sale', 'commission']);</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="x">// 'sale' and 'commission' are not among the names detected automatically,</span>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="x">// so they are listed explicitly</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="x">$report-&gt;setSummableFields(['sale', 'commission']);</span>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a><span class="x">// Rendering will generate:</span>
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a><span class="x">// - A table with the data.</span>
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a><span class="x">// - A "GRAND TOTAL" footer aligned correctly.</span>
-<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a><span class="x">// - The 'sale' column will sum to 450.50</span>
-<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a><span class="x">// - The 'commission' column will sum to 45</span>
-<a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a><span class="x">return $report-&gt;render();</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="x">// Sales data</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="x">$data = [</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="x">    ['salesperson' =&gt; 'John', 'sale' =&gt; 100.50, 'commission' =&gt; 10],</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="x">    ['salesperson' =&gt; 'Mary', 'sale' =&gt; 200.00, 'commission' =&gt; 20],</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="x">    ['salesperson' =&gt; 'Pete', 'sale' =&gt; 150.00, 'commission' =&gt; 15],</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="x">];</span>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="x">$report = new RSimpleLevelReport();</span>
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="x">$report-&gt;quickSetup('Commission Report', $data, ['salesperson', 'sale', 'commission']);</span>
+<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>
+<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="x">// 'sale' and 'commission' are not among the names detected automatically,</span>
+<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="x">// so they are listed explicitly</span>
+<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="x">$report-&gt;setSummableFields(['sale', 'commission']);</span>
+<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>
+<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="x">// Rendering will generate:</span>
+<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a><span class="x">// - A table with the data.</span>
+<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a><span class="x">// - A "GRAND TOTAL" footer aligned correctly.</span>
+<a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a><span class="x">// - The 'sale' column will sum to 450.50</span>
+<a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a><span class="x">// - The 'commission' column will sum to 45</span>
+<a id="__codelineno-4-20" name="__codelineno-4-20" href="#__codelineno-4-20"></a><span class="x">return $report-&gt;render();</span>
 </code></pre></div>
 <h2 id="common-applications">Common Applications</h2>
 <ul>

@@ -76,6 +76,10 @@
 <li>
     <a href="../../fundamentos/plantilla/" class="dropdown-item">CLI Generator</a>
 </li>
+                                    
+<li>
+    <a href="../../fundamentos/actualizacion/" class="dropdown-item">Upgrading Ragnos</a>
+</li>
                                 </ul>
                             </li>
                             <li class="nav-item dropdown">
@@ -239,6 +243,10 @@
               </ul>
             </li>
             <li class="nav-item" data-bs-level="2"><a href="#client-examples" class="nav-link">💻 Client Examples</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#cors-frontends-on-another-domain" class="nav-link">CORS: Frontends on Another Domain</a>
               <ul class="nav flex-column">
               </ul>
             </li>
@@ -538,6 +546,26 @@
 <h3 id="curl-terminal">cURL (Terminal)</h3>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>curl<span class="w"> </span>-X<span class="w"> </span>GET<span class="w"> </span>https://yoursite.com/tienda/productos<span class="w">   </span>-H<span class="w"> </span><span class="s2">"Accept: application/json"</span><span class="w">   </span>-H<span class="w"> </span><span class="s2">"Authorization: Bearer YOUR_API_TOKEN"</span>
 </code></pre></div>
+<h2 id="cors-frontends-on-another-domain">CORS: Frontends on Another Domain</h2>
+<p>If your client runs on another origin (for example, Vue at <code>http://localhost:5173</code>), the browser first sends an <code>OPTIONS</code> (<em>preflight</em>) request and blocks the call if Ragnos does not answer with CORS headers. Ragnos ships CodeIgniter's <code>cors</code> filter ready but switched off. To enable it:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="x">// app/Config/Cors.php</span>
+<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a><span class="x">public array $default = [</span>
+<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a><span class="x">    'allowedOrigins'         =&gt; ['http://localhost:5173', 'https://app.mycompany.com'],</span>
+<a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a><span class="x">    'allowedOriginsPatterns' =&gt; [],</span>
+<a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a><span class="x">    'supportsCredentials'    =&gt; false,</span>
+<a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a><span class="x">    'allowedHeaders'         =&gt; ['Authorization', 'Content-Type', 'Accept'],</span>
+<a id="__codelineno-17-7" name="__codelineno-17-7" href="#__codelineno-17-7"></a><span class="x">    'exposedHeaders'         =&gt; [],</span>
+<a id="__codelineno-17-8" name="__codelineno-17-8" href="#__codelineno-17-8"></a><span class="x">    'allowedMethods'         =&gt; ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],</span>
+<a id="__codelineno-17-9" name="__codelineno-17-9" href="#__codelineno-17-9"></a><span class="x">    'maxAge'                 =&gt; 7200,</span>
+<a id="__codelineno-17-10" name="__codelineno-17-10" href="#__codelineno-17-10"></a><span class="x">];</span>
+<a id="__codelineno-17-11" name="__codelineno-17-11" href="#__codelineno-17-11"></a>
+<a id="__codelineno-17-12" name="__codelineno-17-12" href="#__codelineno-17-12"></a><span class="x">// app/Config/Filters.php</span>
+<a id="__codelineno-17-13" name="__codelineno-17-13" href="#__codelineno-17-13"></a><span class="x">public array $globals = [</span>
+<a id="__codelineno-17-14" name="__codelineno-17-14" href="#__codelineno-17-14"></a><span class="x">    'before' =&gt; ['cors', 'csrf' =&gt; ['except' =&gt; ['admin/login']]],</span>
+<a id="__codelineno-17-15" name="__codelineno-17-15" href="#__codelineno-17-15"></a><span class="x">    'after'  =&gt; ['secureheaders', 'cors'],</span>
+<a id="__codelineno-17-16" name="__codelineno-17-16" href="#__codelineno-17-16"></a><span class="x">];</span>
+</code></pre></div>
+<p>The preflight gets <code>204</code> with <code>Access-Control-Allow-Origin</code>, and normal responses carry the same header. Don't use <code>'*'</code> for an API with private data, and keep <code>supportsCredentials</code> set to <code>false</code>: the API authenticates with the token, not cookies. Requests with <code>Authorization: Bearer</code> don't need a CSRF token (see <a href="../../fundamentos/configuracion/#security-csrf-and-secure-headers">Configuration</a>).</p>
 <h2 id="openapi-documentation">OpenAPI documentation</h2>
 <p>Ragnos generates an OpenAPI 3.1 specification from the controllers registered in <code>RagnosConfig</code>:</p>
 <ul>
@@ -547,22 +575,22 @@
 </ul>
 <p>The documentation is public by default in development. In production it requires an administrator session unless <code>Ragnos_openapi_public</code> is explicitly enabled. Business endpoints continue to require <code>Authorization: Bearer YOUR_API_TOKEN</code>.</p>
 <p>To include a controller, add its class, path and tag to <code>Ragnos_openapi_controllers</code>. Fields, rules, types, CRUD operations and pagination parameters are inferred automatically. Exceptions can be added from the controller:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="x">public function getOpenApiDefinition(): array</span>
-<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a><span class="x">{</span>
-<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a><span class="x">    return [</span>
-<a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a><span class="x">        'paths' =&gt; [</span>
-<a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a><span class="x">            '/tienda/productos' =&gt; [</span>
-<a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a><span class="x">                'get' =&gt; [</span>
-<a id="__codelineno-17-7" name="__codelineno-17-7" href="#__codelineno-17-7"></a><span class="x">                    'description' =&gt; 'List of available products.',</span>
-<a id="__codelineno-17-8" name="__codelineno-17-8" href="#__codelineno-17-8"></a><span class="x">                ],</span>
-<a id="__codelineno-17-9" name="__codelineno-17-9" href="#__codelineno-17-9"></a><span class="x">            ],</span>
-<a id="__codelineno-17-10" name="__codelineno-17-10" href="#__codelineno-17-10"></a><span class="x">        ],</span>
-<a id="__codelineno-17-11" name="__codelineno-17-11" href="#__codelineno-17-11"></a><span class="x">    ];</span>
-<a id="__codelineno-17-12" name="__codelineno-17-12" href="#__codelineno-17-12"></a><span class="x">}</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="x">public function getOpenApiDefinition(): array</span>
+<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a><span class="x">{</span>
+<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a><span class="x">    return [</span>
+<a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a><span class="x">        'paths' =&gt; [</span>
+<a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a><span class="x">            '/tienda/productos' =&gt; [</span>
+<a id="__codelineno-18-6" name="__codelineno-18-6" href="#__codelineno-18-6"></a><span class="x">                'get' =&gt; [</span>
+<a id="__codelineno-18-7" name="__codelineno-18-7" href="#__codelineno-18-7"></a><span class="x">                    'description' =&gt; 'List of available products.',</span>
+<a id="__codelineno-18-8" name="__codelineno-18-8" href="#__codelineno-18-8"></a><span class="x">                ],</span>
+<a id="__codelineno-18-9" name="__codelineno-18-9" href="#__codelineno-18-9"></a><span class="x">            ],</span>
+<a id="__codelineno-18-10" name="__codelineno-18-10" href="#__codelineno-18-10"></a><span class="x">        ],</span>
+<a id="__codelineno-18-11" name="__codelineno-18-11" href="#__codelineno-18-11"></a><span class="x">    ];</span>
+<a id="__codelineno-18-12" name="__codelineno-18-12" href="#__codelineno-18-12"></a><span class="x">}</span>
 </code></pre></div>
 <p>You can also validate or export the specification from the CLI:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>php<span class="w"> </span>spark<span class="w"> </span>ragnos:openapi<span class="w"> </span>--format<span class="w"> </span>json<span class="w"> </span>--output<span class="w"> </span>writable/openapi.json
-<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>php<span class="w"> </span>spark<span class="w"> </span>ragnos:openapi<span class="w"> </span>--format<span class="w"> </span>yaml<span class="w"> </span>--output<span class="w"> </span>writable/openapi.yaml
+<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>php<span class="w"> </span>spark<span class="w"> </span>ragnos:openapi<span class="w"> </span>--format<span class="w"> </span>json<span class="w"> </span>--output<span class="w"> </span>writable/openapi.json
+<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>php<span class="w"> </span>spark<span class="w"> </span>ragnos:openapi<span class="w"> </span>--format<span class="w"> </span>yaml<span class="w"> </span>--output<span class="w"> </span>writable/openapi.yaml
 </code></pre></div>
 <h2 id="bundled-test-client-apitest">Bundled Test Client (<code>apitest/</code>)</h2>
 <p>The repository includes, in the <code>apitest/</code> folder, a small web app (HTML + JavaScript, no build step) for testing API mode without installing Postman or writing code:</p>
@@ -573,7 +601,7 @@
 <li>Keeps the latest requests so you can review them.</li>
 </ul>
 <p>Open it in the browser at <code>http://localhost/your-project/apitest/</code>. By default it points to <code>../public/index.php</code>; if your API lives at another URL, edit <code>apitest/config.js</code> or define <code>window.RAGNOS_API_BASE</code> before loading it:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a><span class="p">&lt;</span><span class="nt">script</span><span class="p">&gt;</span><span class="nb">window</span><span class="p">.</span><span class="nx">RAGNOS_API_BASE</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'https://api.my-domain.com'</span><span class="p">;&lt;/</span><span class="nt">script</span><span class="p">&gt;</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="p">&lt;</span><span class="nt">script</span><span class="p">&gt;</span><span class="nb">window</span><span class="p">.</span><span class="nx">RAGNOS_API_BASE</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'https://api.my-domain.com'</span><span class="p">;&lt;/</span><span class="nt">script</span><span class="p">&gt;</span>
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Production</p>

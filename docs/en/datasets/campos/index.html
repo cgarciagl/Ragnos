@@ -76,6 +76,10 @@
 <li>
     <a href="../../fundamentos/plantilla/" class="dropdown-item">CLI Generator</a>
 </li>
+                                    
+<li>
+    <a href="../../fundamentos/actualizacion/" class="dropdown-item">Upgrading Ragnos</a>
+</li>
                                 </ul>
                             </li>
                             <li class="nav-item dropdown">
@@ -270,19 +274,23 @@
               <ul class="nav flex-column">
               </ul>
             </li>
-            <li class="nav-item" data-bs-level="2"><a href="#15-file-upload-fileupload" class="nav-link">15. File Upload (fileupload)</a>
+            <li class="nav-item" data-bs-level="2"><a href="#15-multiselect-field-several-options-from-a-fixed-list" class="nav-link">15. Multiselect Field (several options from a fixed list)</a>
               <ul class="nav flex-column">
               </ul>
             </li>
-            <li class="nav-item" data-bs-level="2"><a href="#16-image-upload-imageupload" class="nav-link">16. Image Upload (imageupload)</a>
+            <li class="nav-item" data-bs-level="2"><a href="#16-file-upload-fileupload" class="nav-link">16. File Upload (fileupload)</a>
               <ul class="nav flex-column">
               </ul>
             </li>
-            <li class="nav-item" data-bs-level="2"><a href="#17-custom-validation-rules" class="nav-link">17. Custom Validation Rules</a>
+            <li class="nav-item" data-bs-level="2"><a href="#17-image-upload-imageupload" class="nav-link">17. Image Upload (imageupload)</a>
               <ul class="nav flex-column">
               </ul>
             </li>
-            <li class="nav-item" data-bs-level="2"><a href="#18-summary" class="nav-link">18. Summary</a>
+            <li class="nav-item" data-bs-level="2"><a href="#18-custom-validation-rules" class="nav-link">18. Custom Validation Rules</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#19-summary" class="nav-link">19. Summary</a>
               <ul class="nav flex-column">
               </ul>
             </li>
@@ -643,7 +651,24 @@ Simply add the <code>tab</code> key to the field configuration array with the de
 <li><strong>Usage:</strong> Simple categorization, keywords.</li>
 </ul>
 <hr />
-<h2 id="15-file-upload-fileupload">15. File Upload (<code>fileupload</code>)</h2>
+<h2 id="15-multiselect-field-several-options-from-a-fixed-list">15. Multiselect Field (several options from a fixed list)</h2>
+<p>Like <code>dropdown</code>, but the user picks <strong>one or more</strong> options (with a search box and an "x" to remove each one).</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="x">$this-&gt;addField('channels', [</span>
+<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a><span class="x">    'label'   =&gt; 'Service channels',</span>
+<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a><span class="x">    'type'    =&gt; 'multiselect', // or RFieldType::MULTISELECT</span>
+<a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a><span class="x">    'options' =&gt; [</span>
+<a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a><span class="x">        'WEB' =&gt; 'Online store',</span>
+<a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a><span class="x">        'TEL' =&gt; 'Phone',</span>
+<a id="__codelineno-17-7" name="__codelineno-17-7" href="#__codelineno-17-7"></a><span class="x">        'WHO' =&gt; 'Wholesale',</span>
+<a id="__codelineno-17-8" name="__codelineno-17-8" href="#__codelineno-17-8"></a><span class="x">    ],</span>
+<a id="__codelineno-17-9" name="__codelineno-17-9" href="#__codelineno-17-9"></a><span class="x">]);</span>
+</code></pre></div>
+<ul>
+<li>The <strong>keys</strong> are stored separated by commas (<code>WEB,TEL</code>) in a text column (<code>VARCHAR</code>/<code>TEXT</code>).</li>
+<li>The grid and reports show the <strong>labels</strong> (<code>Online store, Phone</code>).</li>
+<li>If you need to query or count per option with SQL, or relate the options to another table, use a join table with <a href="../maestro-detalle/">master-detail</a>.</li>
+</ul>
+<h2 id="16-file-upload-fileupload">16. File Upload (<code>fileupload</code>)</h2>
 <p>Lets you upload general files to the server.</p>
 <ul>
 <li><strong>Persistence:</strong> Saves the <strong>relative path</strong> of the file in the database (e.g., <code>assets/uploads/document.pdf</code>).</li>
@@ -652,12 +677,12 @@ Simply add the <code>tab</code> key to the field configuration array with the de
 <li>If the field has file-specific rules (e.g., <code>max_size</code>, <code>ext_in</code>), they are automatically ignored if no new file is uploaded during an update, preventing validation errors.</li>
 <li><strong>Automatic Folder Creation:</strong> If the destination path does not exist, the system attempts to create it recursively.</li>
 </ul>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="x">$this-&gt;addField('attached_document', [</span>
-<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a><span class="x">    'label'      =&gt; 'PDF Document',</span>
-<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a><span class="x">    'type'       =&gt; 'fileupload',</span>
-<a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a><span class="x">    'uploadPath' =&gt; 'assets/docs/contracts',  // Destination folder (relative to public/)</span>
-<a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a><span class="x">    'rules'      =&gt; 'uploaded[attached_document]|ext_in[attached_document,pdf,docx]|max_size[attached_document,4096]'</span>
-<a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a><span class="x">]);</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="x">$this-&gt;addField('attached_document', [</span>
+<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a><span class="x">    'label'      =&gt; 'PDF Document',</span>
+<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a><span class="x">    'type'       =&gt; 'fileupload',</span>
+<a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a><span class="x">    'uploadPath' =&gt; 'assets/docs/contracts',  // Destination folder (relative to public/)</span>
+<a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a><span class="x">    'rules'      =&gt; 'uploaded[attached_document]|ext_in[attached_document,pdf,docx]|max_size[attached_document,4096]'</span>
+<a id="__codelineno-18-6" name="__codelineno-18-6" href="#__codelineno-18-6"></a><span class="x">]);</span>
 </code></pre></div>
 <h3 id="specific-parameters">Specific Parameters</h3>
 <table>
@@ -687,65 +712,65 @@ Simply add the <code>tab</code> key to the field configuration array with the de
 <p>Although Ragnos handles optionality during editing, if you want the file to be <strong>mandatory upon creation</strong>, you must include the <code>uploaded[field]</code> rule. Ragnos will automatically remove it only when it is safe to do so (editing while keeping the previous file).</p>
 </div>
 <hr />
-<h2 id="16-image-upload-imageupload">16. Image Upload (<code>imageupload</code>)</h2>
+<h2 id="17-image-upload-imageupload">17. Image Upload (<code>imageupload</code>)</h2>
 <p>A specialization of <code>fileupload</code> optimized for images.</p>
 <ul>
 <li><strong>Preview:</strong> Shows an immediate preview of the selected image before saving.</li>
 <li><strong>Visualization:</strong> Displays the currently stored image if it exists.</li>
 <li><strong>Validation:</strong> Identical to <code>fileupload</code>, compatible with <code>is_image</code>, <code>max_dims</code>, etc.</li>
 </ul>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="x">$this-&gt;addField('profile_photo', [</span>
-<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a><span class="x">    'label'      =&gt; 'Avatar',</span>
-<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a><span class="x">    'type'       =&gt; 'imageupload',</span>
-<a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a><span class="x">    'uploadPath' =&gt; 'assets/img/users',</span>
-<a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a><span class="x">    'rules'      =&gt; 'is_image[profile_photo]|max_size[profile_photo,2048]',</span>
-<a id="__codelineno-18-6" name="__codelineno-18-6" href="#__codelineno-18-6"></a><span class="x">    'accept'     =&gt; 'image/*' // HTML attribute for input file</span>
-<a id="__codelineno-18-7" name="__codelineno-18-7" href="#__codelineno-18-7"></a><span class="x">]);</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a><span class="x">$this-&gt;addField('profile_photo', [</span>
+<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a><span class="x">    'label'      =&gt; 'Avatar',</span>
+<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a><span class="x">    'type'       =&gt; 'imageupload',</span>
+<a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a><span class="x">    'uploadPath' =&gt; 'assets/img/users',</span>
+<a id="__codelineno-19-5" name="__codelineno-19-5" href="#__codelineno-19-5"></a><span class="x">    'rules'      =&gt; 'is_image[profile_photo]|max_size[profile_photo,2048]',</span>
+<a id="__codelineno-19-6" name="__codelineno-19-6" href="#__codelineno-19-6"></a><span class="x">    'accept'     =&gt; 'image/*' // HTML attribute for input file</span>
+<a id="__codelineno-19-7" name="__codelineno-19-7" href="#__codelineno-19-7"></a><span class="x">]);</span>
 </code></pre></div>
 <div class="admonition tip">
 <p class="admonition-title">Making the image optional</p>
 <p>If you want the image to be optional even when creating the record, simply <strong>omit</strong> the <code>uploaded</code> rule.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a><span class="x">'rules' =&gt; 'is_image[profile_photo]' // Optional, but if something is uploaded, it must be an image</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="x">'rules' =&gt; 'is_image[profile_photo]' // Optional, but if something is uploaded, it must be an image</span>
 </code></pre></div>
 </div>
 <hr />
-<h2 id="17-custom-validation-rules">17. Custom Validation Rules</h2>
+<h2 id="18-custom-validation-rules">18. Custom Validation Rules</h2>
 <p>Ragnos inherits CodeIgniter 4's ability to define custom validation rules. If you need a validation that doesn't exist by default (for example, validating a specific ID format or checking against an external service), follow these steps:</p>
 <h3 id="1-create-the-rule-class">1. Create the rule class</h3>
 <p>Create a file in the <code>app/Validation/MyCustomRules.php</code> directory (you will need to create the folder if it doesn't exist):</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="x">namespace App\Validation;</span>
-<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a>
-<a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a><span class="x">class MyCustomRules</span>
-<a id="__codelineno-20-4" name="__codelineno-20-4" href="#__codelineno-20-4"></a><span class="x">{</span>
-<a id="__codelineno-20-5" name="__codelineno-20-5" href="#__codelineno-20-5"></a><span class="x">    public function even_number(string $str, string &amp;$error = null): bool</span>
-<a id="__codelineno-20-6" name="__codelineno-20-6" href="#__codelineno-20-6"></a><span class="x">    {</span>
-<a id="__codelineno-20-7" name="__codelineno-20-7" href="#__codelineno-20-7"></a><span class="x">        if ((int)$str % 2 !== 0) {</span>
-<a id="__codelineno-20-8" name="__codelineno-20-8" href="#__codelineno-20-8"></a><span class="x">            $error = "The {field} field must be an even number.";</span>
-<a id="__codelineno-20-9" name="__codelineno-20-9" href="#__codelineno-20-9"></a><span class="x">            return false;</span>
-<a id="__codelineno-20-10" name="__codelineno-20-10" href="#__codelineno-20-10"></a><span class="x">        }</span>
-<a id="__codelineno-20-11" name="__codelineno-20-11" href="#__codelineno-20-11"></a><span class="x">        return true;</span>
-<a id="__codelineno-20-12" name="__codelineno-20-12" href="#__codelineno-20-12"></a><span class="x">    }</span>
-<a id="__codelineno-20-13" name="__codelineno-20-13" href="#__codelineno-20-13"></a><span class="x">}</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a><span class="x">namespace App\Validation;</span>
+<a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a>
+<a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a><span class="x">class MyCustomRules</span>
+<a id="__codelineno-21-4" name="__codelineno-21-4" href="#__codelineno-21-4"></a><span class="x">{</span>
+<a id="__codelineno-21-5" name="__codelineno-21-5" href="#__codelineno-21-5"></a><span class="x">    public function even_number(string $str, string &amp;$error = null): bool</span>
+<a id="__codelineno-21-6" name="__codelineno-21-6" href="#__codelineno-21-6"></a><span class="x">    {</span>
+<a id="__codelineno-21-7" name="__codelineno-21-7" href="#__codelineno-21-7"></a><span class="x">        if ((int)$str % 2 !== 0) {</span>
+<a id="__codelineno-21-8" name="__codelineno-21-8" href="#__codelineno-21-8"></a><span class="x">            $error = "The {field} field must be an even number.";</span>
+<a id="__codelineno-21-9" name="__codelineno-21-9" href="#__codelineno-21-9"></a><span class="x">            return false;</span>
+<a id="__codelineno-21-10" name="__codelineno-21-10" href="#__codelineno-21-10"></a><span class="x">        }</span>
+<a id="__codelineno-21-11" name="__codelineno-21-11" href="#__codelineno-21-11"></a><span class="x">        return true;</span>
+<a id="__codelineno-21-12" name="__codelineno-21-12" href="#__codelineno-21-12"></a><span class="x">    }</span>
+<a id="__codelineno-21-13" name="__codelineno-21-13" href="#__codelineno-21-13"></a><span class="x">}</span>
 </code></pre></div>
 <h3 id="2-register-the-rule">2. Register the rule</h3>
 <p>Edit <code>app/Config/Validation.php</code> to include your new class in the <code>$ruleSets</code> array:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a><span class="x">public array $ruleSets = [</span>
-<a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a><span class="x">    // ... existing CodeIgniter rules</span>
-<a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a><span class="x">    \Ragnos\Controllers\RagnosRules::class, // Keep it: implements 'readonly'</span>
-<a id="__codelineno-21-4" name="__codelineno-21-4" href="#__codelineno-21-4"></a><span class="x">    \App\Validation\MyCustomRules::class,</span>
-<a id="__codelineno-21-5" name="__codelineno-21-5" href="#__codelineno-21-5"></a><span class="x">];</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a><span class="x">public array $ruleSets = [</span>
+<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a><span class="x">    // ... existing CodeIgniter rules</span>
+<a id="__codelineno-22-3" name="__codelineno-22-3" href="#__codelineno-22-3"></a><span class="x">    \Ragnos\Controllers\RagnosRules::class, // Keep it: implements 'readonly'</span>
+<a id="__codelineno-22-4" name="__codelineno-22-4" href="#__codelineno-22-4"></a><span class="x">    \App\Validation\MyCustomRules::class,</span>
+<a id="__codelineno-22-5" name="__codelineno-22-5" href="#__codelineno-22-5"></a><span class="x">];</span>
 </code></pre></div>
 <h3 id="3-use-the-rule-in-the-dataset">3. Use the rule in the Dataset</h3>
 <p>Now you can use your custom rule in the <code>addField()</code> method of your controller:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a><span class="x">$this-&gt;addField('quantity', [</span>
-<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a><span class="x">    'label' =&gt; 'Even Quantity',</span>
-<a id="__codelineno-22-3" name="__codelineno-22-3" href="#__codelineno-22-3"></a><span class="x">    'rules' =&gt; 'required|even_number'</span>
-<a id="__codelineno-22-4" name="__codelineno-22-4" href="#__codelineno-22-4"></a><span class="x">]);</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a><span class="x">$this-&gt;addField('quantity', [</span>
+<a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a><span class="x">    'label' =&gt; 'Even Quantity',</span>
+<a id="__codelineno-23-3" name="__codelineno-23-3" href="#__codelineno-23-3"></a><span class="x">    'rules' =&gt; 'required|even_number'</span>
+<a id="__codelineno-23-4" name="__codelineno-23-4" href="#__codelineno-23-4"></a><span class="x">]);</span>
 </code></pre></div>
 <hr />
 <p><strong>In Ragnos, fields are domain declarations, not simple inputs.</strong></p>
 <hr />
-<h2 id="18-summary">18. Summary</h2>
+<h2 id="19-summary">19. Summary</h2>
 <table>
 <thead>
 <tr>
@@ -788,6 +813,11 @@ Simply add the <code>tab</code> key to the field configuration array with the de
 <tr>
 <td>Pillbox (Tags)</td>
 <td>Yes (JSON)</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Multiselect</td>
+<td>Yes (keys)</td>
 <td>Yes</td>
 </tr>
 <tr>

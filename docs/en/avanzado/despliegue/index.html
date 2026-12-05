@@ -76,6 +76,10 @@
 <li>
     <a href="../../fundamentos/plantilla/" class="dropdown-item">CLI Generator</a>
 </li>
+                                    
+<li>
+    <a href="../../fundamentos/actualizacion/" class="dropdown-item">Upgrading Ragnos</a>
+</li>
                                 </ul>
                             </li>
                             <li class="nav-item dropdown">
@@ -234,6 +238,10 @@
               <ul class="nav flex-column">
               </ul>
             </li>
+            <li class="nav-item" data-bs-level="2"><a href="#6-upgrading-ragnos-later" class="nav-link">6. Upgrading Ragnos Later</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
             <li class="nav-item" data-bs-level="2"><a href="#common-troubleshooting" class="nav-link">Common Troubleshooting</a>
               <ul class="nav flex-column">
               </ul>
@@ -296,6 +304,8 @@
 <li>Internal documentation (<code>documentacion/</code>)</li>
 <li>SQL sample files (<code>sampledatabase/</code>)</li>
 </ul>
+<h2 id="6-upgrading-ragnos-later">6. Upgrading Ragnos Later</h2>
+<p>The Ragnos core lives in your project (<code>src/</code>), so <code>composer update</code> does not upgrade it. Follow the <a href="../../fundamentos/actualizacion/">Upgrading Ragnos</a> guide. Before going to production, also confirm that the <code>csrf</code> and <code>secureheaders</code> filters are enabled in <code>app/Config/Filters.php</code> (<a href="../../fundamentos/configuracion/#security-csrf-and-secure-headers">Configuration</a>).</p>
 <h2 id="common-troubleshooting">Common Troubleshooting</h2>
 <p><strong>404 Error on all pages except Home:</strong>
 This is usually because the web server (Apache/Nginx) is not routing requests to <code>index.php</code>.

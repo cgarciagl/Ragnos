@@ -64,6 +64,9 @@
 <li>
 <a class="dropdown-item" href="../../fundamentos/plantilla/">CLI Generator</a>
 </li>
+<li>
+<a class="dropdown-item" href="../../fundamentos/actualizacion/">Upgrading Ragnos</a>
+</li>
 </ul>
 </li>
 <li class="nav-item dropdown">
@@ -248,8 +251,11 @@ They are the main mechanism for <strong>extending behavior</strong> without brea
     F -- No --&gt; Z
     F -- Yes --&gt; G{"Does an _after* hook exist?"}
     G -- Yes --&gt; H["Run _after*( )"]
-    G -- No --&gt; I["Success Response"]
-    H --&gt; I
+    G -- No --&gt; J["COMMIT"]
+    H -- Success --&gt; J
+    H -- "raise( ) or error" --&gt; R["ROLLBACK everything"]
+    R --&gt; Z
+    J --&gt; I["Success Response"]
 </div>
 <hr/>
 <h2 id="available-hooks">Available Hooks</h2>
@@ -288,6 +294,16 @@ They are the main mechanism for <strong>extending behavior</strong> without brea
 </tr>
 </tbody>
 </table>
+<div class="admonition warning">
+<p class="admonition-title">Hooks run inside the transaction</p>
+<p>Ragnos opens a transaction, runs <code>_before*</code>, writes the record and its audit entry, runs <code>_after*</code>, and only then commits. Therefore:</p>
+<ul>
+<li>Whatever you write to the database inside a hook is rolled back if something fails later: no half-saved data is left behind.</li>
+<li>A <code>raise()</code> (or an exception, or a failing query) in <code>_after*</code> also rolls back the record that was just written.</li>
+<li>Whatever leaves the database (emails, calls to other APIs, files) is <strong>not</strong> rolled back. Do it at the end of <code>_after*</code>, once all your writes have succeeded, or put it in a queue.</li>
+</ul>
+<p>If a query fails, Ragnos shows a clear message instead of the technical error, the same in MySQL/MariaDB, PostgreSQL, and SQLite: foreign key ("No se puede eliminar: hay otros registros que dependen de este." / "Uno de los valores relacionados no existe en su catálogo."), duplicate value, <code>NOT NULL</code>, text too long, number out of range, or invalid format. The details go to <code>writable/logs/</code>.</p>
+</div>
 <hr/>
 <h2 id="fundamental-tools-and-concepts">Fundamental Tools and Concepts</h2>
 <p>Before writing specific functions, it is important to know the tools Ragnos provides inside hooks to work with the data and the application flow.</p>
@@ -376,11 +392,11 @@ They are the main mechanism for <strong>extending behavior</strong> without brea
 <a href="#__codelineno-3-10" id="__codelineno-3-10" name="__codelineno-3-10"></a><span class="x">}</span>
 </code></pre></div>
 <h3 id="_afterinsert"><code>_afterInsert()</code></h3>
-<p>Runs <strong>after</strong> a successful INSERT.</p>
+<p>Runs <strong>after</strong> a successful INSERT, still inside the transaction.</p>
 <p><strong>Common uses:</strong></p>
 <ul>
-<li>Audit logs.</li>
-<li>Sending welcome notifications.</li>
+<li>Writing related records (with the newly generated ID).</li>
+<li>Sending welcome notifications (at the end of the hook: they cannot be undone).</li>
 </ul>
 <div class="highlight"><pre><span></span><code><a href="#__codelineno-4-1" id="__codelineno-4-1" name="__codelineno-4-1"></a><span class="x">public function _afterInsert()</span>
 <a href="#__codelineno-4-2" id="__codelineno-4-2" name="__codelineno-4-2"></a><span class="x">{</span>
@@ -411,7 +427,7 @@ They are the main mechanism for <strong>extending behavior</strong> without brea
 <a href="#__codelineno-5-10" id="__codelineno-5-10" name="__codelineno-5-10"></a><span class="x">}</span>
 </code></pre></div>
 <h3 id="_afterupdate"><code>_afterUpdate()</code></h3>
-<p>Runs <strong>after</strong> a successful UPDATE.</p>
+<p>Runs <strong>after</strong> a successful UPDATE, still inside the transaction.</p>
 <p><strong>Common uses:</strong></p>
 <ul>
 <li>Invalidating caches.</li>
@@ -453,10 +469,10 @@ They are the main mechanism for <strong>extending behavior</strong> without brea
 <a href="#__codelineno-7-16" id="__codelineno-7-16" name="__codelineno-7-16"></a><span class="x">}</span>
 </code></pre></div>
 <h3 id="_afterdelete"><code>_afterDelete()</code></h3>
-<p>Runs <strong>after</strong> the DELETE.</p>
+<p>Runs <strong>after</strong> the DELETE, still inside the transaction.</p>
 <p><strong>Common uses:</strong></p>
 <ul>
-<li>Cleaning up attachments (images, documents).</li>
+<li>Cleaning up attachments (images, documents), at the end of the hook: a deleted file does not come back if the transaction fails.</li>
 <li>Activity logs.</li>
 </ul>
 <div class="highlight"><pre><span></span><code><a href="#__codelineno-8-1" id="__codelineno-8-1" name="__codelineno-8-1"></a><span class="x">public function _afterDelete()</span>

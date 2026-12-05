@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="light">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        
+        
+        <link rel="canonical" href="https://cgarciagl.github.io/Ragnos/docs/fundamentos/actualizacion/">
+        <link rel="shortcut icon" href="../../img/favicon.ico">
+        <title>Actualizar Ragnos - Ragnos Docs</title>
+        <link href="../../css/bootstrap.min.css" rel="stylesheet">
+        <link href="../../css/fontawesome.min.css" rel="stylesheet">
+        <link href="../../css/brands.min.css" rel="stylesheet">
+        <link href="../../css/solid.min.css" rel="stylesheet">
+        <link href="../../css/v4-font-face.min.css" rel="stylesheet">
+        <link href="../../css/base.css" rel="stylesheet">
+        <link id="hljs-light" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/panda-syntax-dark.min.css" >
+        <link id="hljs-dark" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github-dark.min.css" disabled>
+        <link href="../../css/ragnos_style.css" rel="stylesheet">
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+        <script>hljs.highlightAll();</script>
+<!-- Google tag (gtag.js) -->
+<script
+  async
+  src="https://www.googletagmanager.com/gtag/js?id=G-JGEDJD0GZP"
+></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() {
+    dataLayer.push(arguments);
+  }
+  gtag("js", new Date());
+
+  gtag("config", "G-JGEDJD0GZP");
+</script>
+  
+    </head>
+
+    <body>
+        <div class="navbar fixed-top navbar-expand-lg navbar-dark bg-primary">
+            <div class="container">
+                <a class="navbar-brand" href="../..">Ragnos Docs</a>
+                <!-- Expander button -->
+                <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar-collapse" aria-controls="navbar-collapse" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <!-- Expanded navigation -->
+                <div id="navbar-collapse" class="navbar-collapse collapse">
+                        <!-- Main navigation -->
+                        <ul class="nav navbar-nav">
+                            <li class="nav-item">
+                                <a href="../.." class="nav-link">Inicio</a>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle active" aria-current="page" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Fundamentos</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../instalacion/" class="dropdown-item">Instalación</a>
+</li>
+                                    
+<li>
+    <a href="../primeros_pasos/" class="dropdown-item">Primeros Pasos</a>
+</li>
+                                    
+<li>
+    <a href="../base_de_datos_demo/" class="dropdown-item">Base de Datos Demo</a>
+</li>
+                                    
+<li>
+    <a href="../configuracion/" class="dropdown-item">Configuración</a>
+</li>
+                                    
+<li>
+    <a href="../plantilla/" class="dropdown-item">Generador CLI</a>
+</li>
+                                    
+<li>
+    <a href="./" class="dropdown-item active" aria-current="page">Actualizar Ragnos</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Datasets y Modelos</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../datasets/datasets/" class="dropdown-item">Creando Datasets</a>
+</li>
+                                    
+<li>
+    <a href="../../datasets/campos/" class="dropdown-item">Referencia de Campos</a>
+</li>
+                                    
+<li>
+    <a href="../../datasets/guia_RQueryController/" class="dropdown-item">Consultas Avanzadas (RQuery)</a>
+</li>
+                                    
+<li>
+    <a href="../../datasets/maestro-detalle/" class="dropdown-item">Maestro-Detalle</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Backend Avanzado</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../avanzado/guia_modo_api/" class="dropdown-item">Modo API</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/helpers/" class="dropdown-item">Helpers y Utilidades</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/hooks/" class="dropdown-item">Hooks y eventos</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/autenticacion_integrada/" class="dropdown-item">Autenticación</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/auditlog/" class="dropdown-item">Audit Log</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/server_side_events/" class="dropdown-item">Server Side Events</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/reportes_automaticos/" class="dropdown-item">Reportes Automáticos</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/despliegue/" class="dropdown-item">Despliegue</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/postgresql/" class="dropdown-item">PostgreSQL</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/sqlite/" class="dropdown-item">SQLite</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Frontend y Reportes</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../frontend/personalizacion_ui/" class="dropdown-item">Personalización UI</a>
+</li>
+                                    
+<li>
+    <a href="../../frontend/reportes_simples/" class="dropdown-item">Reportes Simples</a>
+</li>
+                                    
+<li>
+    <a href="../../frontend/funciones_javascript/" class="dropdown-item">Funciones JavaScript</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Herramientas</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../herramientas/pyrostudio/" class="dropdown-item">PyroStudio</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item">
+                                <a href="https://ragnos.build" class="nav-link">🏠 Sitio web</a>
+                            </li>
+                        </ul>
+
+                    <ul class="nav navbar-nav ms-md-auto">
+                        <li class="nav-item">
+                            <a href="#" class="nav-link" data-bs-toggle="modal" data-bs-target="#mkdocs_search_modal">
+                                <i class="fa fa-search"></i> Buscar
+                            </a>
+                        </li>
+                            <li class="nav-item">
+                                <a rel="prev" href="../plantilla/" class="nav-link">
+                                    <i class="fa fa-arrow-left"></i> Anterior
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a rel="next" href="../../datasets/datasets/" class="nav-link">
+                                    Siguiente <i class="fa fa-arrow-right"></i>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="https://github.com/cgarciagl/ragnos" class="nav-link"><i class="fa-brands fa-github"></i> GitHub</a>
+                            </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="row">
+                    <div class="col-md-3"><div class="navbar-expand-md bs-sidebar hidden-print affix" role="complementary">
+    <div class="navbar-header">
+        <button type="button" class="navbar-toggler collapsed" data-bs-toggle="collapse" data-bs-target="#toc-collapse" title="Tabla de contenidos">
+            <span class="fa fa-angle-down"></span>
+        </button>
+    </div>
+
+    
+    <div id="toc-collapse" class="navbar-collapse collapse card bg-body-tertiary">
+        <ul class="nav flex-column">
+            
+            <li class="nav-item" data-bs-level="1"><a href="#actualizar-ragnos-a-una-version-nueva" class="nav-link">Actualizar Ragnos a una versión nueva</a>
+              <ul class="nav flex-column">
+            <li class="nav-item" data-bs-level="2"><a href="#que-es-de-ragnos-y-que-es-tuyo" class="nav-link">Qué es de Ragnos y qué es tuyo</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#procedimiento" class="nav-link">Procedimiento</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#notas-por-version" class="nav-link">Notas por versión</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+              </ul>
+            </li>
+        </ul>
+    </div>
+</div></div>
+                    <div class="col-md-9" role="main">
+
+<h1 id="actualizar-ragnos-a-una-version-nueva">Actualizar Ragnos a una versión nueva</h1>
+<p>El núcleo de Ragnos viaja <strong>dentro de tu proyecto</strong> (<code>src/</code> y <code>public/assets/</code>), no en <code>vendor/</code>. Por eso <code>composer update</code> actualiza CodeIgniter y las demás dependencias, pero <strong>no</strong> Ragnos. Actualizar Ragnos es un paso deliberado, y esta guía lo describe.</p>
+<h2 id="que-es-de-ragnos-y-que-es-tuyo">Qué es de Ragnos y qué es tuyo</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Archivos</th>
+<th style="text-align: left;">De quién son</th>
+<th style="text-align: left;">Al actualizar</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>src/</code></td>
+<td style="text-align: left;">Ragnos</td>
+<td style="text-align: left;">Se reemplaza completa</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>public/assets/</code> (salvo <code>js/custom.js</code> y <code>css/custom.css</code>)</td>
+<td style="text-align: left;">Ragnos</td>
+<td style="text-align: left;">Se reemplaza</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>public/assets/js/custom.js</code> y <code>css/custom.css</code></td>
+<td style="text-align: left;">Tuyos</td>
+<td style="text-align: left;">No se tocan</td>
+</tr>
+<tr>
+<td style="text-align: left;">Tus controladores, vistas y modelos en <code>app/</code></td>
+<td style="text-align: left;">Tuyos</td>
+<td style="text-align: left;">No se tocan</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>app/Config/</code> (<code>Filters.php</code>, <code>Security.php</code>, <code>Routes.php</code>, <code>RagnosConfig.php</code>...), <code>app/Libraries/Passwords.php</code>, <code>app/Services/Admin_aut.php</code>, <code>app/Controllers/Admin.php</code>, <code>Usuarios.php</code>, <code>Gruposdeusuarios.php</code>, <code>app/Views/template/</code>, <code>app/Views/admin/login.php</code>, <code>app/Commands/</code>, <code>app/Language/*/Ragnos.php</code></td>
+<td style="text-align: left;">Vienen con Ragnos pero viven en tu <code>app/</code></td>
+<td style="text-align: left;">Se comparan y los cambios nuevos se llevan a mano</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>app/Database/Migrations/</code></td>
+<td style="text-align: left;">Ragnos</td>
+<td style="text-align: left;">Se copian las nuevas y se ejecutan</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>composer.json</code></td>
+<td style="text-align: left;">Ambos</td>
+<td style="text-align: left;">Se compara la sección <code>require</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="procedimiento">Procedimiento</h2>
+<ol>
+<li><strong>Respalda</strong>: <em>commit</em> de todo el proyecto en Git y copia de la base de datos.</li>
+<li><strong>Lee las notas de la versión</strong> en <a href="https://github.com/cgarciagl/Ragnos/releases">GitHub Releases</a>: indican qué archivos de <code>app/</code> cambiaron y si hay migraciones.</li>
+<li>
+<p><strong>Descarga la versión nueva en otra carpeta</strong> (nunca encima de tu proyecto):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>composer<span class="w"> </span>create-project<span class="w"> </span>--no-dev<span class="w"> </span>cgarciagl/ragnos<span class="w"> </span>/tmp/ragnos-nuevo
+</code></pre></div>
+<p>O descomprime el ZIP de la versión en otra carpeta.</p>
+</li>
+<li>
+<p><strong>Reemplaza el núcleo</strong> desde la raíz de tu proyecto:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>rsync<span class="w"> </span>-a<span class="w"> </span>--delete<span class="w"> </span>/tmp/ragnos-nuevo/src/<span class="w"> </span>src/
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>rsync<span class="w"> </span>-a<span class="w"> </span>--exclude<span class="w"> </span>js/custom.js<span class="w"> </span>--exclude<span class="w"> </span>css/custom.css<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">      </span>/tmp/ragnos-nuevo/public/assets/<span class="w"> </span>public/assets/
+</code></pre></div>
+<p>En Windows, copia las carpetas con el Explorador sin sobrescribir <code>custom.js</code> ni <code>custom.css</code>.</p>
+</li>
+<li>
+<p><strong>Compara los archivos compartidos</strong> y lleva solo los cambios nuevos:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>git<span class="w"> </span>diff<span class="w"> </span>--no-index<span class="w"> </span>app/Config<span class="w"> </span>/tmp/ragnos-nuevo/app/Config
+</code></pre></div>
+<p>Repite con el resto de la tabla y copia las migraciones que no tengas.</p>
+</li>
+<li>
+<p><strong>Dependencias</strong>: si cambió la sección <code>require</code> del <code>composer.json</code>, cópiala y ejecuta <code>composer update</code>.</p>
+</li>
+<li><strong>Base de datos</strong>: <code>php spark migrate</code>.</li>
+<li><strong>Prueba</strong>: <code>vendor/bin/phpunit</code> y un recorrido por las pantallas críticas. Después, <em>commit</em> y despliegue (<a href="../../avanzado/despliegue/">Despliegue</a>).</li>
+</ol>
+<h2 id="notas-por-version">Notas por versión</h2>
+<h3 id="de-11-a-12">De 1.1 a 1.2</h3>
+<ul>
+<li><strong>CSRF y cabeceras seguras activos por defecto.</strong> Lleva a tu <code>app/Config/Filters.php</code> el alias <code>'csrf' =&gt; \Ragnos\Filters\RagnosCsrf::class</code>, <code>'csrf' =&gt; ['except' =&gt; ['admin/login']]</code> en <code>globals['before']</code> y <code>'secureheaders'</code> en <code>globals['after']</code>; en <code>app/Config/Security.php</code>, <code>$regenerate = false</code> y <code>$expires = 0</code>. Si tienes <code>fetch()</code> propios con <code>POST</code>, agrega <code>Ragnos.Http.csrfHeaders()</code>. Detalles en <a href="../configuracion/#seguridad-csrf-y-cabeceras-seguras">Configuración</a>.</li>
+<li>Soporte para PostgreSQL y SQLite (comando <code>ragnos:sqlite</code>, en <code>app/Commands/</code>).</li>
+<li>Nuevo tipo de campo <code>multiselect</code>.</li>
+</ul></div>
+            </div>
+        </div>
+
+        <footer class="col-md-12">
+            <hr>
+            <p>Documentación construida con <a href="https://www.mkdocs.org/">MkDocs</a>.</p>
+        </footer>
+        <script src="../../js/bootstrap.bundle.min.js"></script>
+        <script>
+            var base_url = "../..",
+                shortcuts = {"help": 191, "next": 78, "previous": 80, "search": 83};
+        </script>
+        <script src="../../js/base.js"></script>
+        <script src="../../back_particles.js"></script>
+        <script src="../../search/main.js"></script>
+
+        <div class="modal" id="mkdocs_search_modal" tabindex="-1" role="dialog" aria-labelledby="searchModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="searchModalLabel">Buscar</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                <p>Desde aquí puede buscar estos documentos. Ingrese sus términos de búsqueda a continuación.</p>
+                <form>
+                    <div class="form-group">
+                        <input type="search" class="form-control" placeholder="Buscando..." id="mkdocs-search-query" title="Escriba el término de búsqueda aquí">
+                    </div>
+                </form>
+                <div id="mkdocs-search-results" data-no-results-text="No se encontraron resultados"></div>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div><div class="modal" id="mkdocs_keyboard_modal" tabindex="-1" role="dialog" aria-labelledby="keyboardModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="keyboardModalLabel">Atajos de teclado</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th style="width: 20%;">Teclas</th>
+                    <th>Acción</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="help shortcut"><kbd>?</kbd></td>
+                    <td>Abrir esta ayuda</td>
+                  </tr>
+                  <tr>
+                    <td class="next shortcut"><kbd>n</kbd></td>
+                    <td>Página siguiente</td>
+                  </tr>
+                  <tr>
+                    <td class="prev shortcut"><kbd>p</kbd></td>
+                    <td>Página anterior</td>
+                  </tr>
+                  <tr>
+                    <td class="search shortcut"><kbd>s</kbd></td>
+                    <td>Buscar</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div>
+
+    </body>
+</html>
