@@ -70,6 +70,45 @@ trait JsonResultTrait
         }
     }
 
+    /**
+     * Filas de los registros indicados, con las columnas de la grilla y los
+     * mismos textos que muestra (descripciones de búsquedas, montos...), para
+     * exportarlas. El llamador ya aplicó los filtros del dataset.
+     *
+     * @param list<string|int> $ids
+     *
+     * @return list<array<string, mixed>> [etiqueta de columna => valor]
+     */
+    public function rowsForExport(array $ids): array
+    {
+        if ($ids === []) {
+            return [];
+        }
+        $this->completeFieldList();
+        $this->checkRelations();
+        $this->builder()->whereIn($this->table . '.' . $this->primaryKey, $ids);
+        $this->setOrderByForJsonResult();
+
+        if (!empty($this->baseQuerySQL)) {
+            $sql   = " WITH {$this->cteName()} AS ({$this->baseQuerySQL}) " . $this->builder()->getCompiledSelect();
+            $query = $this->db->query($sql);
+        } else {
+            $query = $this->builder()->get();
+        }
+
+        $rows = [];
+        foreach (($query ? $query->getResultArray() : []) as $aRow) {
+            $aRow = $this->portableRow($aRow);
+            $row  = [];
+            foreach ($this->tablefields as $f) {
+                $row[(string) $this->ofieldlist[$f]->getLabel()] = $this->textForTable($aRow, $f, false);
+            }
+            $rows[] = $row;
+        }
+
+        return $rows;
+    }
+
     public function generateJsonResult($query, $count)
     {
         $request = request();

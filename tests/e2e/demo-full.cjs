@@ -163,7 +163,7 @@ async function save(id) {
 
 async function deleteFirstRow(id) {
   const resp = page.waitForResponse((r) => r.url().includes('/ajaxdelete'), { timeout: 15000 });
-  await page.locator(`#${id}_table tbody tr`).first().locator(`.${id}deleteme`).click();
+  await page.locator(`#${id}_table tbody tr`).first().locator(`.${id}deleteme .ybtndelete`).click();
   await page.locator('.swal2-confirm').click();
   const reload = page.waitForResponse((x) => x.url().includes('getAjaxGridData'), { timeout: 15000 }).catch(() => null);
   const r = await resp;
@@ -471,6 +471,24 @@ async function crud(url, { create, key, edit, check, deleteBlocked, cleanup }) {
     await page.waitForSelector('.modal.show', { state: 'detached', timeout: 10000 });
     ok('importación terminada');
     fs.rmSync(dir, { recursive: true, force: true });
+  });
+
+  await step('acciones masivas (seleccionar y exportar)', async () => {
+    await page.goto(BASE + 'tienda/productos', { waitUntil: 'networkidle' });
+    await page.fill('.dt-search input', `ZZ-IMP-${RUN}`);
+    await page.press('.dt-search input', 'Enter');
+    await page.waitForFunction((code) => document.querySelector(`tbody [data-role="bulk-row"][value="${code}"]`), `ZZ-IMP-${RUN}`, { timeout: 10000 });
+    await page.check(`tbody [data-role="bulk-row"][value="ZZ-IMP-${RUN}"]`);
+    const count = await page.textContent('[data-role="bulk-count"]');
+    if (count.trim() !== '1') fail(`contador de seleccionados: ${count}`);
+    else ok('selección con casilla');
+    await page.click('[id$="_bulk"] .dropdown-toggle');
+    const [download] = await Promise.all([
+      page.waitForEvent('download', { timeout: 10000 }),
+      page.click('[data-bulk-action="export"]'),
+    ]);
+    if (!download.suggestedFilename().endsWith('.xlsx')) fail(`exportación: ${download.suggestedFilename()}`);
+    else ok('exportar seleccionados a Excel');
   });
 
   await step('API con token', async () => {

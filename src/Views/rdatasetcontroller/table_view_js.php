@@ -193,6 +193,7 @@
         });
 
         tbody.addEventListener('click', (event) => {
+            if (event.target.closest('[data-role="bulk-row"]')) return;
             const deleteCell = event.target.closest('.<?= $controllerUniqueID ?>deleteme');
             if (!deleteCell) return;
             event.preventDefault();
@@ -267,6 +268,125 @@
         });
     })();
 
+    <?php if (!empty($bulkActions)): ?>
+    // Acciones masivas: la selección (ids) se conserva al cambiar de página.
+    const <?= $controllerUniqueID ?>bulkSelection = new Set();
+
+    function <?= $controllerUniqueID ?>bulkRefresh() {
+        const table = document.getElementById('<?= $controllerUniqueID ?>_table');
+        const menu = document.getElementById('<?= $controllerUniqueID ?>_bulk');
+        const checks = Array.from(table.querySelectorAll('tbody [data-role="bulk-row"]'));
+        const all = table.querySelector('thead [data-role="bulk-all"]');
+        const onPage = checks.filter((check) => check.checked).length;
+        all.checked = checks.length > 0 && onPage === checks.length;
+        all.indeterminate = onPage > 0 && onPage < checks.length;
+        menu.querySelector('[data-role="bulk-count"]').textContent = <?= $controllerUniqueID ?>bulkSelection.size;
+        menu.querySelector('.dropdown-toggle').disabled = <?= $controllerUniqueID ?>bulkSelection.size === 0;
+    }
+
+    (() => {
+        const table = document.getElementById('<?= $controllerUniqueID ?>_table');
+        const menu = document.getElementById('<?= $controllerUniqueID ?>_bulk');
+        const selection = <?= $controllerUniqueID ?>bulkSelection;
+        const texts = <?= json_encode([
+            'done'      => lang('Ragnos.Ragnos_bulk_done'),
+            'rowErrors' => lang('Ragnos.Ragnos_bulk_row_errors'),
+            'confirm'   => lang('Ragnos.Ragnos_bulk_confirm'),
+            'yes'       => lang('Ragnos.Ragnos_yes'),
+            'no'        => lang('Ragnos.Ragnos_no'),
+            'error'     => lang('Ragnos.Ragnos_server_error'),
+        ], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+        const format = (text, ...values) => values.reduce((result, value, i) => result.replaceAll(`{${i}}`, value), text);
+
+        table.querySelector('thead [data-role="bulk-all"]').addEventListener('click', (event) => {
+            event.stopPropagation();
+            table.querySelectorAll('tbody [data-role="bulk-row"]').forEach((check) => {
+                check.checked = event.target.checked;
+                if (check.checked) selection.add(check.value); else selection.delete(check.value);
+            });
+            <?= $controllerUniqueID ?>bulkRefresh();
+        });
+        table.tBodies[0].addEventListener('change', (event) => {
+            const check = event.target.closest('[data-role="bulk-row"]');
+            if (!check) return;
+            if (check.checked) selection.add(check.value); else selection.delete(check.value);
+            <?= $controllerUniqueID ?>bulkRefresh();
+        });
+        // Que la casilla no seleccione la fila ni abra el formulario.
+        ['mousedown', 'click', 'dblclick'].forEach((type) => table.tBodies[0].addEventListener(type, (event) => {
+            if (event.target.closest('[data-role="bulk-row"]')) event.stopPropagation();
+        }, true));
+
+        const exportSelected = () => {
+            const form = document.createElement('form');
+            form.method = 'post';
+            form.action = '<?= site_url($clase . '/bulk') ?>';
+            form.hidden = true;
+            const add = (name, value) => {
+                const input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = name;
+                input.value = value;
+                form.append(input);
+            };
+            Object.entries(<?= $controllerUniqueID ?>requestParams({ Ragnos_bulk_action: 'export' })).forEach(([key, value]) => add(key, value));
+            selection.forEach((id) => add('ids[]', id));
+            document.body.append(form);
+            form.submit();
+            form.remove();
+        };
+
+        const run = (action, label) => {
+            const params = <?= $controllerUniqueID ?>requestParams({ Ragnos_bulk_action: action, ids: JSON.stringify(Array.from(selection)) });
+            getObject('<?= $clase ?>/bulk', params, (response, error) => {
+                if (error || !response) {
+                    Swal.fire({ icon: 'error', text: texts.error });
+                    return;
+                }
+                if (response.errors?.general_error) {
+                    Swal.fire({ icon: 'error', text: response.errors.general_error });
+                    return;
+                }
+                const failed = new Set((response.errors || []).map((item) => String(item.id)));
+                selection.forEach((id) => { if (!failed.has(id)) selection.delete(id); });
+                <?= $controllerUniqueID ?>refreshAjax();
+                const summary = format(texts.done, response.done, response.total);
+                if (!response.errors?.length) {
+                    showToast(`${label}: ${summary}`, 'success');
+                    return;
+                }
+                const list = response.errors.map((item) => `<li><strong>${escapeHtml(String(item.id))}</strong>: ${escapeHtml(String(item.message))}</li>`).join('');
+                Swal.fire({
+                    icon: response.done > 0 ? 'warning' : 'error',
+                    title: escapeHtml(label),
+                    html: `<p>${escapeHtml(summary)}</p><p class="mb-1">${escapeHtml(texts.rowErrors)}</p><ul class="text-start small" style="max-height: 40vh; overflow:auto">${list}</ul>`,
+                });
+            });
+        };
+
+        menu.addEventListener('click', (event) => {
+            const item = event.target.closest('[data-bulk-action]');
+            if (!item || selection.size === 0) return;
+            const { bulkAction: action, label } = item.dataset;
+            if (action === 'export') {
+                exportSelected();
+                return;
+            }
+            const question = item.dataset.confirm ? format(item.dataset.confirm, selection.size) : format(texts.confirm, label, selection.size);
+            Swal.fire({
+                text: question,
+                icon: action === 'delete' ? 'warning' : 'question',
+                showCancelButton: true,
+                confirmButtonColor: action === 'delete' ? '#d33' : '#3085d6',
+                confirmButtonText: texts.yes,
+                cancelButtonText: texts.no,
+            }).then((result) => {
+                if (result.isConfirmed) run(action, label);
+            });
+        });
+    })();
+    <?php endif; ?>
+
     function fnData2<?= $controllerUniqueID ?>(data, callback) {
         const widget = document.getElementById('<?= $controllerUniqueID ?>');
         const selectedField = document.getElementById('<?= $controllerUniqueID ?>_sel').value;
@@ -287,18 +407,32 @@
                 const lastCell = row.querySelector('td:last-child');
                 const recordId = lastCell.textContent;
                 lastCell.dataset.idr = recordId;
+                const cellParts = [];
+                <?php if (!empty($bulkActions)): ?>
+                    const check = document.createElement('input');
+                    check.type = 'checkbox';
+                    check.className = 'form-check-input me-2';
+                    check.dataset.role = 'bulk-row';
+                    check.value = recordId;
+                    check.checked = <?= $controllerUniqueID ?>bulkSelection.has(recordId);
+                    check.ariaLabel = <?= json_encode(lang('Ragnos.Ragnos_bulk_select_row')) ?>;
+                    cellParts.push(check);
+                <?php endif; ?>
                 <?php if ($modelo->canDelete): ?>
                     const deleteButton = document.createElement('button');
                     deleteButton.type = 'button';
                     deleteButton.className = 'btn btn-sm btn-link p-0 ybtndelete';
                     deleteButton.ariaLabel = <?= json_encode(lang('Ragnos.Ragnos_delete_message')) ?>;
                     deleteButton.innerHTML = '<i class="bi bi-trash" aria-hidden="true"></i>';
-                    lastCell.replaceChildren(deleteButton);
+                    cellParts.push(deleteButton);
                     lastCell.classList.add('<?= $controllerUniqueID ?>deleteme');
-                <?php else: ?>
-                    lastCell.replaceChildren();
                 <?php endif; ?>
+                lastCell.replaceChildren(...cellParts);
+                lastCell.classList.add('text-nowrap');
             });
+            <?php if (!empty($bulkActions)): ?>
+                <?= $controllerUniqueID ?>bulkRefresh();
+            <?php endif; ?>
 
             const searchTitle = document.getElementById('<?= $controllerUniqueID ?>_searching_title');
             const searchValue = response.sSearch?.value || '';

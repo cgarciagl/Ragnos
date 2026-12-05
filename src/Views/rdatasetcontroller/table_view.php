@@ -102,6 +102,28 @@ $clase              = mapClassToURL($controller_class);
                             </button>
                         <?php endif; ?>
 
+                        <?php if (!empty($bulkActions)): ?>
+                            <div class="dropdown" id="<?= $controllerUniqueID ?>_bulk">
+                                <button type="button" class="btn btn-outline-secondary shadow-sm dropdown-toggle d-inline-flex align-items-center gap-1" data-bs-toggle="dropdown"
+                                    aria-expanded="false" disabled title="<?= lang('Ragnos.Ragnos_bulk_selected') ?>">
+                                    <i class="bi bi-check2-square"></i>
+                                    <span class="badge text-bg-primary" data-role="bulk-count">0</span>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end shadow">
+                                    <?php foreach ($bulkActions as $name => $action): ?>
+                                        <li>
+                                            <button type="button" class="dropdown-item<?= $name === 'delete' ? ' text-danger' : '' ?>"
+                                                data-bulk-action="<?= esc($name, 'attr') ?>"
+                                                data-label="<?= esc($action['label'], 'attr') ?>"
+                                                data-confirm="<?= esc((string) $action['confirm'], 'attr') ?>">
+                                                <i class="bi <?= esc($action['icon'], 'attr') ?> me-2"></i><?= esc($action['label']) ?>
+                                            </button>
+                                        </li>
+                                    <?php endforeach; ?>
+                                </ul>
+                            </div>
+                        <?php endif; ?>
+
                         <button id="btn_<?= $controllerUniqueID ?>_Refresh"
                             class="toolbtn btn btn-outline-secondary shadow-sm"
                             title="<?= lang('Ragnos.Ragnos_refresh_data_tooltip') ?>">
@@ -129,7 +151,12 @@ $clase              = mapClassToURL($controller_class);
                                             <?= $fieldlist[$fieldItem]->getLabel(); ?>
                                         </th>
                                 <?php endforeach; ?>
-                                <th width="30px" class="border-bottom-0"></th>
+                                <th width="30px" class="border-bottom-0">
+                                    <?php if (!empty($bulkActions)): ?>
+                                        <input type="checkbox" class="form-check-input" data-role="bulk-all"
+                                            aria-label="<?= lang('Ragnos.Ragnos_bulk_select_all') ?>" title="<?= lang('Ragnos.Ragnos_bulk_select_all') ?>">
+                                    <?php endif; ?>
+                                </th>
                             </tr>
                         </thead>
                         <tbody>
@@ -165,7 +192,8 @@ $clase              = mapClassToURL($controller_class);
         'hasdetails'         => $hasdetails,
         'master'             => $master,
         'sortingField'       => $sortingField,
-        'sortingDir'         => $sortingDir
+        'sortingDir'         => $sortingDir,
+        'bulkActions'        => $bulkActions ?? [],
     ]
 );
 ?>

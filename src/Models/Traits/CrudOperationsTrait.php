@@ -183,6 +183,48 @@ trait CrudOperationsTrait
     }
 
     /**
+     * Ejecuta una acción masiva propia sobre un registro, en su propia
+     * transacción. Solo sobre registros visibles con los filtros del dataset.
+     * $handler recibe ($id, $registro); raise(), una excepción, false o un
+     * texto marcan la fila con error y deshacen lo que hizo.
+     *
+     * @return string|null null si salió bien; si no, el mensaje para el usuario.
+     */
+    public function runBulkRow(string $name, $id, callable $handler): ?string
+    {
+        $this->errors = [];
+        try {
+            $this->assertRecordVisible($id);
+            $record = $this->find($id);
+            if (!$record) {
+                throw new \RuntimeException("El registro con ID {$id} no existe.");
+            }
+            setOldRecordCache($record, true);
+
+            $this->beginWriteTransaction();
+            $result = $handler($id, $record);
+            if ($result === false || (is_string($result) && $result !== '')) {
+                throw new \RuntimeException(is_string($result) ? $result : lang('Ragnos.Ragnos_bulk_row_failed'));
+            }
+            if ($this->enableAudit) {
+                $this->logAudit('UPDATE', $id, ['bulk_action' => $name]);
+            }
+            $this->commitWriteTransaction(DbErrorMessage::SAVE, lang('Ragnos.Ragnos_bulk_row_failed'));
+
+            return null;
+        } catch (\Throwable $e) {
+            if ((int) $this->db->transDepth > 0) {
+                $this->db->transRollback();
+            }
+            log_message('error', '[CrudOperationsTrait::runBulkRow] ' . $e->getMessage());
+
+            return $this->messageForUser($e, DbErrorMessage::SAVE);
+        } finally {
+            $this->endWriteTransaction();
+        }
+    }
+
+    /**
      * Abre la transacción de un guardado o borrado. Si es la transacción
      * exterior, limpia transStatus(): CodeIgniter no lo reinicia en
      * transBegin() y un fallo anterior de la misma petición la marcaría.

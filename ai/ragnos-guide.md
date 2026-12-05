@@ -104,6 +104,7 @@ class Products extends RDatasetController
 | `setDetailsController('Ns\Detail')` or `[...]` | Master-detail (tabs if an array) |
 | `setCanInsert/Update/Delete(bool)` | Allowed operations |
 | `setCanImport(bool)` / `setImportLimit(int)` | CSV/XLSX import wizard + `POST <dataset>/import` (needs canInsert; rows go through validation and insert hooks, all-or-nothing) |
+| `setBulkActions()` / `addBulkAction($name, $label, $methodOrCallable, ['icon'=>..., 'confirm'=>...])` | Row checkboxes + "Selected" menu (delete, export, custom) and `POST <dataset>/bulk`; the handler gets `($id, $record)` once per row in its own transaction; return a string/false or `raise()` to flag that row |
 | `setUseTimeStamps(true)` + `setCreatedField/UpdatedField` | Automatic timestamps |
 | `setUseSoftDeletes(true)` + `setDeletedField('deleted_at')` | Logical delete |
 | `setEnableAudit(bool)` | Audit log on/off (on by default) |

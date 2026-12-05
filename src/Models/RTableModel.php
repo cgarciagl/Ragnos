@@ -18,6 +18,10 @@ abstract class RTableModel extends Model
     public $canImport = FALSE;
     /** Máximo de filas por archivo importado. */
     public $importLimit = 5000;
+    /** Acciones masivas (setBulkActions / addBulkAction del dataset). */
+    public $bulkActions = FALSE;
+    /** @var array<string, array{label: string, handler: callable, icon: string, confirm: ?string}> */
+    public $customBulkActions = [];
     public $canUpdate = TRUE;
     public $canDelete = TRUE;
 

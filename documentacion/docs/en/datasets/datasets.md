@@ -222,6 +222,39 @@ An empty cell or an unmapped column uses the field's default value. File fields,
 
 Import is also available through the API: see [Import records](../avanzado/guia_modo_api.md#5-import-records-post-multipart).
 
+## Bulk Actions
+
+With bulk actions, the grid shows a checkbox on each row (plus one in the header to select the whole page) and a **Selected** button with the available actions. The selection is kept when changing pages.
+
+```php
+$this->setBulkActions();   // Delete selected (while setCanDelete stays true) and Export selected (Excel)
+```
+
+You can also declare your own actions. Each one runs **once per selected row**, inside its own transaction:
+
+```php
+$this->addBulkAction('markShipped', 'Mark as shipped', 'markOneShipped', ['icon' => 'bi-truck']);
+
+public function markOneShipped($id, array $order)
+{
+    if ($order['status'] === 'Cancelled') {
+        return 'It is cancelled; it cannot be shipped.';   // this row is flagged
+    }
+    $this->db->table('orders')->where('orderNumber', $id)
+        ->update(['status' => 'Shipped', 'shippedDate' => date('Y-m-d')]);
+}
+```
+
+- The third parameter is the name of a public method of the dataset or any *callable*. It receives the primary key and the full record.
+- Returning a string or `false`, or calling `raise()`, flags that row with an error and rolls back what was done to it. The other rows go on.
+- `addBulkAction()` turns bulk actions on by itself. Options: `icon` (Bootstrap Icons) and `confirm` (confirmation text; `{0}` is the number of records).
+- Only records visible with the dataset filters are processed (`_filters()`, master-detail, soft delete).
+- **Delete selected** runs `_beforeDelete` and `_afterDelete` on each row, like the delete button; if a hook rejects a row, the others are still deleted.
+- When it finishes it shows the summary ("8 of 10 records processed") and the list of rows that were not processed, with the reason. Those rows stay selected.
+- At most 1000 records per operation.
+
+The same action is available through the API: see [Bulk actions](../avanzado/guia_modo_api.md#6-bulk-actions-post).
+
 ## Field Definition
 
 Use `addField(name, options)` to describe validation, presentation, and persistence.

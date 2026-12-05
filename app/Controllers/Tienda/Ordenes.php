@@ -57,6 +57,29 @@ class Ordenes extends RDatasetController
 
         $this->setSortingField('orderDate', 'desc');
         $this->setDetailsController('Tienda\Ordenesdetalles');
+
+        // Acciones masivas: casillas en la grilla y el menú "Seleccionados"
+        // (Borrar, Exportar y esta acción propia).
+        $this->addBulkAction('marcarEnviadas', 'Marcar como enviadas', 'marcarEnviada', ['icon' => 'bi-truck']);
+    }
+
+    /**
+     * Acción masiva: se llama una vez por orden seleccionada, cada una en su
+     * propia transacción. Devolver un texto (o raise()) marca esa orden con
+     * error sin detener a las demás.
+     */
+    public function marcarEnviada($id, array $orden)
+    {
+        if ($orden['status'] === 'Cancelled') {
+            return 'Está cancelada; no se puede enviar.';
+        }
+        if ($orden['status'] !== 'Shipped') {
+            $this->db->table('orders')
+                ->where('orderNumber', $id)
+                ->update(['status' => 'Shipped', 'shippedDate' => date('Y-m-d')]);
+        }
+
+        return null;
     }
 
     /**

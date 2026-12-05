@@ -222,6 +222,39 @@ Una celda vacía o una columna sin relacionar usa el valor por defecto del campo
 
 La importación también está disponible por API: ver [Importar registros](../avanzado/guia_modo_api.md#5-importar-registros-post-multipart).
 
+## Acciones masivas
+
+Con acciones masivas, la grilla muestra una casilla en cada fila (y una en el encabezado para seleccionar toda la página) y el botón **Seleccionados** con las acciones disponibles. La selección se conserva al cambiar de página.
+
+```php
+$this->setBulkActions();   // Borrar seleccionados (si setCanDelete sigue en true) y Exportar seleccionados (Excel)
+```
+
+También puedes declarar acciones propias. Cada una se ejecuta **una vez por fila seleccionada**, dentro de su propia transacción:
+
+```php
+$this->addBulkAction('marcarEnviadas', 'Marcar como enviadas', 'marcarEnviada', ['icon' => 'bi-truck']);
+
+public function marcarEnviada($id, array $orden)
+{
+    if ($orden['status'] === 'Cancelled') {
+        return 'Está cancelada; no se puede enviar.';   // esta fila queda con error
+    }
+    $this->db->table('orders')->where('orderNumber', $id)
+        ->update(['status' => 'Shipped', 'shippedDate' => date('Y-m-d')]);
+}
+```
+
+- El tercer parámetro es el nombre de un método público del dataset o cualquier *callable*. Recibe la llave primaria y el registro completo.
+- Devolver un texto o `false`, o llamar a `raise()`, marca esa fila con error y deshace lo que se hizo en ella. Las demás filas siguen.
+- `addBulkAction()` activa por sí sola las acciones masivas. Opciones: `icon` (Bootstrap Icons) y `confirm` (texto de confirmación; `{0}` es el número de registros).
+- Solo se procesan registros visibles con los filtros del dataset (`_filters()`, maestro-detalle, borrado lógico).
+- **Borrar seleccionados** pasa por `_beforeDelete` y `_afterDelete` en cada fila, como el botón de borrar; si un hook rechaza una fila, las demás se borran igual.
+- Al terminar se muestra el resumen ("8 de 10 registros procesados") y la lista de filas que no se procesaron con su motivo. Esas filas siguen seleccionadas.
+- Máximo 1000 registros por operación.
+
+La misma acción está disponible por API: ver [Acciones masivas](../avanzado/guia_modo_api.md#6-acciones-masivas-post).
+
 ## Definición de campos
 
 Use `addField(name, options)` para describir validación, presentación y persistencia.

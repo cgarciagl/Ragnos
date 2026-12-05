@@ -46,6 +46,7 @@ echo <<<EOT
         deferRender: true,
         select:      { style: 'single', selector: 'tbody tr' },
         order: $aaSorting,
+        columnDefs: [{ targets: -1, orderable: false }],
         ajax: $fnServerData2,
         search: {
             return: true,

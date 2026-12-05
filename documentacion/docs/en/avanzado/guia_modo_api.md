@@ -307,6 +307,33 @@ curl -X POST https://your-domain.com/tienda/productos/import \
 
 ---
 
+### 6. Bulk Actions (POST)
+
+If the dataset has `setBulkActions()` or `addBulkAction()`, it accepts `POST /<dataset>/bulk`:
+
+| Field | Value |
+|---|---|
+| `Ragnos_bulk_action` | `delete`, `export` or the name of a custom action. |
+| `ids` | List of primary keys (JSON array, or `ids[]` in a form). 1000 max. |
+
+```bash
+curl -X POST https://your-domain.com/tienda/ordenes/bulk \
+  -H "Accept: application/json" -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"Ragnos_bulk_action": "marcarEnviadas", "ids": [10420, 10421]}'
+```
+
+Each record is processed in its own transaction. The answer is **200** with the summary:
+
+```json
+{ "result": "error", "action": "marcarEnviadas", "total": 2, "done": 1,
+  "errors": [{ "id": "10421", "message": "Está cancelada; no se puede enviar." }] }
+```
+
+`result` is `ok` when there were no errors. With `export`, the answer has the rows in `data`, with the grid columns. An action the dataset does not have answers **400** (or **403** if it has no bulk actions); with no `ids`, **400**.
+
+---
+
 ## ⚠️ Error Handling
 
 If something fails (validation or server), Ragnos returns appropriate HTTP status and error JSON.

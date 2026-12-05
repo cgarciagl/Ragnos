@@ -27,6 +27,8 @@ class Productos extends RDatasetController
 
         // Botón "Importar": carga productos desde CSV o Excel (la línea puede venir por nombre).
         $this->setCanImport(true);
+        // Casillas de selección y menú "Seleccionados" (borrar y exportar).
+        $this->setBulkActions();
 
         $this->setTableFields(['productName', 'productCode', 'productLine', 'productVendor', 'quantityInStock', 'MSRP']);
     }

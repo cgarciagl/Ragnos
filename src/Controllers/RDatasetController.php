@@ -166,6 +166,7 @@ abstract class RDatasetController extends RDataset
         $data               = $this->getCommonData();
         $data['hasdetails'] = $this->hasDetails();
         $data['master']     = $this->master;
+        $data['bulkActions'] = $this->bulkActions();
         return $data;
     }
 
@@ -269,6 +270,102 @@ abstract class RDatasetController extends RDataset
         $report = $importer->run($table['rows'], $mapping, $mode);
 
         return $this->respond(['result' => $report['ok'] ? 'ok' : 'error'] + $report, $report['ok'] ? 200 : $status(422));
+    }
+
+    /**
+     * Acciones masivas sobre los registros seleccionados (setBulkActions /
+     * addBulkAction). POST:
+     * - Ragnos_bulk_action: 'delete', 'export' o el nombre de una acción propia.
+     * - ids: lista de llaves primarias (ids[] en un formulario, arreglo en JSON).
+     *
+     * Cada fila va en su propia transacción: las que fallan no detienen a las
+     * demás, y la respuesta trae el resumen {total, done, errors: [{id, message}]}.
+     * 'export' descarga un .xlsx con las columnas de la grilla (en modo API,
+     * devuelve las filas en JSON).
+     */
+    public function bulk()
+    {
+        $status  = static fn (int $code): int => isApiCall() ? $code : 200;
+        $actions = $this->bulkActions();
+        $action  = (string) (getInputValue('Ragnos_bulk_action') ?? '');
+
+        if (!isset($actions[$action])) {
+            $code = $actions === [] ? 403 : 400;
+
+            return $this->respond(['result' => 'error', 'errors' => ['general_error' => lang($code === 403 ? 'Ragnos.Ragnos_bulk_not_allowed' : 'Ragnos.Ragnos_bulk_unknown')]], $status($code));
+        }
+
+        $ids = getInputValue('ids');
+        if (is_string($ids)) {
+            $decoded = json_decode($ids, true);
+            $ids     = is_array($decoded) ? $decoded : explode(',', $ids);
+        }
+        $ids = array_values(array_unique(array_filter(
+            array_map(static fn ($id) => is_scalar($id) ? trim((string) $id) : '', is_array($ids) ? $ids : []),
+            static fn (string $id) => $id !== ''
+        )));
+        if ($ids === []) {
+            return $this->respond(['result' => 'error', 'errors' => ['general_error' => lang('Ragnos.Ragnos_bulk_no_selection')]], $status(400));
+        }
+        if (count($ids) > 1000) {
+            return $this->respond(['result' => 'error', 'errors' => ['general_error' => lang('Ragnos.Ragnos_bulk_too_many', [1000])]], $status(400));
+        }
+
+        if ($action === 'export') {
+            return $this->bulkExport($ids);
+        }
+
+        $errors = [];
+        foreach ($ids as $id) {
+            if ($action === 'delete') {
+                $this->modelo->errors = [];
+                $message = $this->modelo->performDelete($id) ? null : ($this->modelo->errors['general_error'] ?? lang('Ragnos.Ragnos_bulk_row_failed'));
+            } else {
+                $message = $this->modelo->runBulkRow($action, $id, $this->modelo->customBulkActions[$action]['handler']);
+            }
+            if ($message !== null) {
+                $errors[] = ['id' => $id, 'message' => $message];
+            }
+        }
+
+        return $this->respond([
+            'result' => $errors === [] ? 'ok' : 'error',
+            'action' => $action,
+            'total'  => count($ids),
+            'done'   => count($ids) - count($errors),
+            'errors' => $errors,
+        ]);
+    }
+
+    /** @param list<string> $ids */
+    private function bulkExport(array $ids)
+    {
+        $this->modelo->builder()->resetQuery();
+        $this->applyFilters();
+        $rows = $this->modelo->rowsForExport($ids);
+
+        if (isApiCall()) {
+            return $this->respond(['result' => 'ok', 'total' => count($rows), 'data' => $rows]);
+        }
+        if ($rows === []) {
+            return $this->respond(['result' => 'error', 'errors' => ['general_error' => lang('Ragnos.Ragnos_no_records_found')]]);
+        }
+
+        helper('xlsxfiles');
+        $name = preg_replace('/[^A-Za-z0-9_-]+/', '_', (string) ($this->getTitle() ?: 'datos')) ?: 'datos';
+        $base = (string) tempnam(sys_get_temp_dir(), 'ragnos-bulk');
+        $file = $base . '.xlsx';
+        if (!arrayToXLSXFile($rows, $file, false, mb_substr((string) ($this->getTitle() ?: 'Datos'), 0, 31))) {
+            return $this->respond(['result' => 'error', 'errors' => ['general_error' => lang('Ragnos.Ragnos_server_error')]]);
+        }
+        $content = (string) file_get_contents($file);
+        @unlink($file);
+        @unlink($base);
+
+        return $this->response
+            ->setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+            ->setHeader('Content-Disposition', 'attachment; filename="' . $name . '.xlsx"')
+            ->setBody($content);
     }
 
     /**

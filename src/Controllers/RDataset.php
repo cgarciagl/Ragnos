@@ -234,6 +234,66 @@ abstract class RDataset extends RController
         return (bool) $this->modelo->canImport && (bool) $this->modelo->canInsert;
     }
 
+    /**
+     * Acciones masivas: casillas de selección en la grilla y el menú
+     * "Seleccionados" con Borrar (si se puede borrar), Exportar y las acciones
+     * de addBulkAction().
+     */
+    function setBulkActions(bool $value = true): void
+    {
+        $this->modelo->bulkActions = $value;
+    }
+
+    /**
+     * Acción masiva propia. $handler recibe ($id, $registro) por cada fila
+     * seleccionada, dentro de su propia transacción: raise() o devolver false
+     * o un texto marca esa fila con error (y deshace lo que hizo en ella).
+     * $handler puede ser un callable o el nombre de un método público del
+     * dataset. Opciones: 'icon' (bi-*), 'confirm' (texto de confirmación).
+     */
+    function addBulkAction(string $name, string $label, callable|string $handler, array $options = []): void
+    {
+        if (preg_match('/^[A-Za-z][A-Za-z0-9_]*$/', $name) !== 1 || in_array($name, ['delete', 'export'], true)) {
+            throw new \InvalidArgumentException("Nombre de acción masiva no válido: {$name}");
+        }
+        if (is_string($handler) && !is_callable($handler)) {
+            if (!method_exists($this, $handler)) {
+                throw new \InvalidArgumentException("El dataset no tiene el método {$handler}() para la acción masiva {$name}.");
+            }
+            $handler = [$this, $handler];
+        }
+
+        $this->modelo->bulkActions          = true;
+        $this->modelo->customBulkActions[$name] = [
+            'label'   => $label,
+            'handler' => $handler,
+            'icon'    => (string) ($options['icon'] ?? 'bi-lightning'),
+            'confirm' => isset($options['confirm']) ? (string) $options['confirm'] : null,
+        ];
+    }
+
+    /**
+     * Acciones masivas disponibles, en orden: [nombre => [label, icon, confirm]].
+     *
+     * @return array<string, array{label: string, icon: string, confirm: ?string}>
+     */
+    function bulkActions(): array
+    {
+        if (!$this->modelo->bulkActions) {
+            return [];
+        }
+        $actions = [];
+        if ($this->modelo->canDelete) {
+            $actions['delete'] = ['label' => lang('Ragnos.Ragnos_bulk_delete'), 'icon' => 'bi-trash', 'confirm' => lang('Ragnos.Ragnos_bulk_delete_confirm')];
+        }
+        $actions['export'] = ['label' => lang('Ragnos.Ragnos_bulk_export'), 'icon' => 'bi-file-earmark-spreadsheet', 'confirm' => null];
+        foreach ($this->modelo->customBulkActions as $name => $action) {
+            $actions[$name] = ['label' => $action['label'], 'icon' => $action['icon'], 'confirm' => $action['confirm']];
+        }
+
+        return $actions;
+    }
+
     /** Máximo de filas por archivo importado (5000 por defecto). */
     function setImportLimit(int $rows): void
     {
