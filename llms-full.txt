@@ -32,9 +32,14 @@ Book: "Ragnos from Zero to Pro" / "Ragnos de Cero a Pro".
    ```bash
    php spark ragnos:make Store/Products --table products
    ```
-   It detects the primary key, auto-increment, enums (dropdown) and dates.
+   It detects the primary key, auto-increment, enums (dropdown), booleans (switch),
+   dates and foreign keys (`addSearch` to the dataset that uses the referenced table;
+   generate catalogs first). `--menu="Parent"` also adds the menu entry.
 3. Refine the generated declaration (labels, rules, `addSearch`, grid columns).
-4. Add the menu entry in `app/Libraries/MenuBuilder.php`.
+4. Menu entries live in `app/Config/RagnosMenu.php`:
+   `['title' => 'Products', 'url' => 'store/products', 'icon' => 'bi-box', 'parent' => 'Catalogs', 'groups' => []]`.
+   Keep its marker comment line. `groups` only hides the link; protect the module
+   with `checkUserInGroup()`.
 5. If something fails (connection, `.env`, permissions), run `php spark ragnos:doctor --lang en`.
 
 URL of a dataset: `app/Controllers/Store/Products.php` → `/store/products`.
