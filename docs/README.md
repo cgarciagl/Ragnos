@@ -11,3 +11,12 @@ excluye de los paquetes (`export-ignore` en `.gitattributes`).
 | [plans/postgresql.md](plans/postgresql.md) | Terminado |
 | [plans/sqlite.md](plans/sqlite.md) | Terminado |
 | [plans/v2.md](plans/v2.md) | En curso |
+
+## Notas de release
+
+`docs/RELEASE_NOTES_X.Y.Z.md` (o `docs/RELEASE_NOTES_X.Y.md` para toda una
+serie X.Y.0) es el texto de la release de GitHub del tag `vX.Y.Z`. El primer
+título `# …` se quita. Si no existe, se busca la sección `## [X.Y.Z]` de
+`CHANGELOG.md`, y si tampoco, GitHub genera las notas. Lo resuelve
+`scripts/release-notes.php` dentro de `.github/workflows/package-release.yml`.
+Pruébalo con `php scripts/release-notes.php v1.1.0`.

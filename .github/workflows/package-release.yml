@@ -56,31 +56,50 @@ jobs:
             echo "release_name=Ragnos Standalone (Última versión)" >> $GITHUB_OUTPUT
           fi
 
+      - name: Preparar las notas de la release
+        id: notes
+        # Tag vX.Y.Z: docs/RELEASE_NOTES_X.Y.Z.md → docs/RELEASE_NOTES_X.Y.md (solo X.Y.0)
+        # → sección [X.Y.Z] de CHANGELOG.md → si no hay nada, notas que genera GitHub.
+        # Push a main (release "latest"): el texto fijo de instalación de siempre.
+        run: |
+          if [[ "${{ github.ref_type }}" == "tag" ]]; then
+            php scripts/release-notes.php "${{ github.ref_name }}" > release-body.md
+          else
+            cat > release-body.md <<'RAGNOS_LATEST'
+          ### 🚀 Ragnos Framework — Paquete Standalone Listo para Usar
+
+          Este paquete ZIP incluye **Ragnos Framework**, **CodeIgniter 4** y todas las dependencias necesarias en la carpeta `vendor/`.
+          
+          **No requiere Composer ni Git.** Ideal para hosting compartido (cPanel, Plesk) o para iniciar rápidamente en entornos locales.
+
+          #### ¿Primera vez? Sin instalar base de datos (SQLite)
+          El ZIP trae `writable/ragnos.db`, una base **SQLite** lista con el usuario `admin`/`admin` y la demo.
+          1. Descomprime, copia `.env.example` como `.env`, pon tu `app.baseURL`, comenta las líneas `database.default.*` de MySQL y descomenta el bloque de SQLite.
+          2. Requiere la extensión `sqlite3` de PHP. Ideal para aprender, demos y sistemas pequeños ([guía](https://ragnos.build/docs/avanzado/sqlite/)).
+          3. ¿Quieres empezar en limpio, sin la demo? `php spark ragnos:sqlite --force`
+
+          #### Pasos rápidos de instalación (MariaDB/MySQL o PostgreSQL):
+          1. Descomprime el contenido en la raíz de tu proyecto web (ej. `public_html/` o `c:\laragon\www\mi-proyecto`).
+          2. Copia `.env.example` como `.env` y configura tus credenciales de base de datos y `app.baseURL`.
+          3. Importa `sampledatabase/ragnos_base.sql` en tu base de datos MariaDB/MySQL.
+             ¿Usas **PostgreSQL 15+**? Usa los scripts equivalentes de `sampledatabase/postgresql/` y pon `DBDriver = Postgre` y `charset = utf8` en el `.env` ([guía](https://ragnos.build/docs/avanzado/postgresql/)).
+          4. *(Opcional)* Importa `sampledatabase/demo_classicmodels.sql` (o `sampledatabase/postgresql/demo_classicmodels.sql` en PostgreSQL) si deseas explorar el catálogo y dashboard de ejemplo.
+          5. Abre tu navegador e inicia sesión con el usuario `admin` y contraseña `admin`.
+          RAGNOS_LATEST
+          fi
+          if [[ -s release-body.md ]]; then
+            echo "generate=false" >> $GITHUB_OUTPUT
+          else
+            echo "generate=true" >> $GITHUB_OUTPUT
+          fi
+
       - name: Publicar o actualizar Release en GitHub
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.vars.outputs.tag_name }}
           name: ${{ steps.vars.outputs.release_name }}
-          body: |
-            ### 🚀 Ragnos Framework — Paquete Standalone Listo para Usar
-
-            Este paquete ZIP incluye **Ragnos Framework**, **CodeIgniter 4** y todas las dependencias necesarias en la carpeta `vendor/`.
-            
-            **No requiere Composer ni Git.** Ideal para hosting compartido (cPanel, Plesk) o para iniciar rápidamente en entornos locales.
-
-            #### ¿Primera vez? Sin instalar base de datos (SQLite)
-            El ZIP trae `writable/ragnos.db`, una base **SQLite** lista con el usuario `admin`/`admin` y la demo.
-            1. Descomprime, copia `.env.example` como `.env`, pon tu `app.baseURL`, comenta las líneas `database.default.*` de MySQL y descomenta el bloque de SQLite.
-            2. Requiere la extensión `sqlite3` de PHP. Ideal para aprender, demos y sistemas pequeños ([guía](https://ragnos.build/docs/avanzado/sqlite/)).
-            3. ¿Quieres empezar en limpio, sin la demo? `php spark ragnos:sqlite --force`
-
-            #### Pasos rápidos de instalación (MariaDB/MySQL o PostgreSQL):
-            1. Descomprime el contenido en la raíz de tu proyecto web (ej. `public_html/` o `c:\laragon\www\mi-proyecto`).
-            2. Copia `.env.example` como `.env` y configura tus credenciales de base de datos y `app.baseURL`.
-            3. Importa `sampledatabase/ragnos_base.sql` en tu base de datos MariaDB/MySQL.
-               ¿Usas **PostgreSQL 15+**? Usa los scripts equivalentes de `sampledatabase/postgresql/` y pon `DBDriver = Postgre` y `charset = utf8` en el `.env` ([guía](https://ragnos.build/docs/avanzado/postgresql/)).
-            4. *(Opcional)* Importa `sampledatabase/demo_classicmodels.sql` (o `sampledatabase/postgresql/demo_classicmodels.sql` en PostgreSQL) si deseas explorar el catálogo y dashboard de ejemplo.
-            5. Abre tu navegador e inicia sesión con el usuario `admin` y contraseña `admin`.
+          body_path: release-body.md
+          generate_release_notes: ${{ steps.notes.outputs.generate == 'true' }}
           files: ragnos.zip
           make_latest: true
         env:
