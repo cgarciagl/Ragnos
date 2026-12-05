@@ -201,6 +201,10 @@
 <ul class="nav flex-column">
 </ul>
 </li>
+<li class="nav-item" data-bs-level="2"><a class="nav-link" href="#verificacion-en-dos-pasos-totp">Verificación en dos pasos (TOTP)</a>
+<ul class="nav flex-column">
+</ul>
+</li>
 <li class="nav-item" data-bs-level="2"><a class="nav-link" href="#autenticacion-via-api">Autenticación vía API</a>
 <ul class="nav flex-column">
 </ul>
@@ -390,6 +394,17 @@ Se recomienda llamarlo al inicio de cualquier función que requiera autenticaci�
 </table>
 <p>Para mantener 100% de retrocompatibilidad, los drivers y el servicio <code>Admin_aut</code> también exponen los métodos clásicos <code>$auth-&gt;isLoggedIn()</code>, <code>$auth-&gt;id()</code>, <code>$auth-&gt;name()</code>, <code>$auth-&gt;getField($field)</code> y <code>$auth-&gt;checkUserInGroup($grupos)</code>.</p>
 <hr/>
+<h2 id="verificacion-en-dos-pasos-totp">Verificación en dos pasos (TOTP)</h2>
+<p>Cada usuario puede activar la verificación en dos pasos desde <strong>Mi perfil</strong>: escanea el código QR con su app autenticadora (Google Authenticator, Microsoft Authenticator, Authy, 1Password...), confirma con un código y recibe 10 <strong>códigos de respaldo</strong> de un solo uso. Desde entonces, al entrar se le pide el código de 6 dígitos después de la contraseña.</p>
+<ul>
+<li>Es el estándar TOTP (RFC 6238), implementado en Ragnos sin dependencias (<code>Ragnos\Auth\Totp</code>); el QR se dibuja en el navegador con <code>public/assets/js/qrcode.js</code> (MIT).</li>
+<li>Un código no se puede usar dos veces, y los códigos de respaldo se guardan como hash.</li>
+<li>Para desactivarla, el usuario escribe su contraseña y un código vigente.</li>
+<li>Si alguien pierde el teléfono y sus códigos, un administrador la quita desde <strong>Usuarios</strong> con la acción masiva <em>Quitar verificación en dos pasos</em>.</li>
+<li><strong>Obligatoria por grupo</strong>: en <code>app/Config/RagnosConfig.php</code>, <code>public array $twoFactorRequiredGroups = ['Administrador'];</code>. Un usuario de esos grupos que aún no la activa solo puede usar su perfil hasta hacerlo, y no puede desactivarla.</li>
+<li><strong>Modo API</strong>: si la cuenta tiene la verificación activa, <code>POST admin/login</code> también pide el campo <code>codigo</code> (código de la app o de respaldo); sin él responde 400. El token que devuelve se usa igual que siempre.</li>
+<li>Necesita tres columnas en <code>gen_usuarios</code> (<code>usu_totp_secret</code>, <code>usu_totp_last</code>, <code>usu_totp_recovery</code>). Los scripts de instalación de la 2.0 ya las traen; en una base anterior, ejecuta <code>php spark migrate</code>. <code>php spark ragnos:doctor</code> avisa si faltan.</li>
+</ul>
 <h2 id="autenticacion-via-api">Autenticación vía API</h2>
 <p>El sistema soporta autenticación para APIs REST de forma transparente.</p>
 <ol>

@@ -331,6 +331,12 @@
 <li><strong>Test</strong>: <code>vendor/bin/phpunit</code> and a walk through the critical screens. Then commit and deploy (<a href="../../avanzado/despliegue/">Deployment</a>).</li>
 </ol>
 <h2 id="version-notes">Version Notes</h2>
+<h3 id="from-12-to-20">From 1.2 to 2.0</h3>
+<ul>
+<li><strong>Database</strong>: <code>php spark migrate</code> adds the two-step verification columns (the migration does not fail if they already exist).</li>
+<li><strong>Two-step verification</strong>: if you want the screen and the two-step login, bring into your <code>app/</code> the changes in <code>Controllers/Admin.php</code> (login, <code>verificar()</code> and <code>tfa_*()</code>), <code>Views/admin/verificar.php</code>, the card in <code>Views/admin/perfil.php</code>, the <code>tfa_*</code> keys in <code>Language/{es,en}/Admin.php</code>, <code>$twoFactorRequiredGroups</code> in <code>Config/RagnosConfig.php</code> and, if you want the action to remove it, <code>Controllers/Usuarios.php</code>. Also copy <code>public/assets/js/qrcode.js</code>.</li>
+<li>New features that need no changes: CSV/Excel import (<code>setCanImport</code>), bulk actions (<code>setBulkActions</code>, <code>addBulkAction</code>), permissions by group and action (<code>setPermissions</code>), <code>ragnos:make --from-spec</code>, <code>ragnos:doctor</code> and the AI assistant kit.</li>
+</ul>
 <h3 id="from-11-to-12">From 1.1 to 1.2</h3>
 <ul>
 <li><strong>CSRF and secure headers enabled by default.</strong> Bring into your <code>app/Config/Filters.php</code> the alias <code>'csrf' =&gt; \Ragnos\Filters\RagnosCsrf::class</code>, <code>'csrf' =&gt; ['except' =&gt; ['admin/login']]</code> in <code>globals['before']</code>, and <code>'secureheaders'</code> in <code>globals['after']</code>; in <code>app/Config/Security.php</code>, <code>$regenerate = false</code> and <code>$expires = 0</code>. If you have your own <code>fetch()</code> calls with <code>POST</code>, add <code>Ragnos.Http.csrfHeaders()</code>. Details in <a href="../configuracion/#security-csrf-and-secure-headers">Configuration</a>.</li>

@@ -201,6 +201,10 @@
 <ul class="nav flex-column">
 </ul>
 </li>
+<li class="nav-item" data-bs-level="2"><a class="nav-link" href="#two-step-verification-totp">Two-Step Verification (TOTP)</a>
+<ul class="nav flex-column">
+</ul>
+</li>
 <li class="nav-item" data-bs-level="2"><a class="nav-link" href="#api-authentication">API Authentication</a>
 <ul class="nav flex-column">
 </ul>
@@ -390,6 +394,17 @@ Call it at the start of any function that requires authentication, or in the con
 </table>
 <p>To guarantee 100% backward compatibility, both drivers and the <code>Admin_aut</code> service also support legacy methods: <code>$auth-&gt;isLoggedIn()</code>, <code>$auth-&gt;id()</code>, <code>$auth-&gt;name()</code>, <code>$auth-&gt;getField($field)</code>, and <code>$auth-&gt;checkUserInGroup($grupos)</code>.</p>
 <hr/>
+<h2 id="two-step-verification-totp">Two-Step Verification (TOTP)</h2>
+<p>Each user can turn on two-step verification from <strong>My profile</strong>: they scan the QR code with their authenticator app (Google Authenticator, Microsoft Authenticator, Authy, 1Password...), confirm with a code and get 10 single-use <strong>recovery codes</strong>. From then on, signing in asks for the 6-digit code after the password.</p>
+<ul>
+<li>It is the TOTP standard (RFC 6238), implemented in Ragnos with no dependencies (<code>Ragnos\Auth\Totp</code>); the QR is drawn in the browser with <code>public/assets/js/qrcode.js</code> (MIT).</li>
+<li>A code cannot be used twice, and recovery codes are stored as hashes.</li>
+<li>To turn it off, the user enters their password and a current code.</li>
+<li>If someone loses their phone and their codes, an administrator removes it from <strong>Users</strong> with the <em>Remove two-step verification</em> bulk action.</li>
+<li><strong>Required per group</strong>: in <code>app/Config/RagnosConfig.php</code>, <code>public array $twoFactorRequiredGroups = ['Administrador'];</code>. A user in those groups who has not turned it on can only use their profile until they do, and cannot turn it off.</li>
+<li><strong>API mode</strong>: if the account has it on, <code>POST admin/login</code> also needs the <code>codigo</code> field (app code or recovery code); without it the answer is 400. The returned token is used as always.</li>
+<li>It needs three columns in <code>gen_usuarios</code> (<code>usu_totp_secret</code>, <code>usu_totp_last</code>, <code>usu_totp_recovery</code>). The 2.0 install scripts already include them; on an older database, run <code>php spark migrate</code>. <code>php spark ragnos:doctor</code> warns if they are missing.</li>
+</ul>
 <h2 id="api-authentication">API Authentication</h2>
 <p>The system supports REST API authentication transparently.</p>
 <ol>
