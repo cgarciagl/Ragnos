@@ -296,7 +296,7 @@
 <td style="text-align: left;">PostgreSQL (since version 2.0)</td>
 <td style="text-align: left;">Yes (TCP)</td>
 <td style="text-align: left;">Yes</td>
-<td style="text-align: left;"><code>tunnel/pyro_tunnel_pgsql.php</code> (<code>pdo_pgsql</code> extension)</td>
+<td style="text-align: left;"><code>tunnel/pyro_tunnel_pgsql.php</code> (<code>pgsql</code> extension)</td>
 </tr>
 </tbody>
 </table>
@@ -352,7 +352,7 @@
 <h3 id="sqlite-and-postgresql">SQLite and PostgreSQL</h3>
 <ul>
 <li><strong>SQLite:</strong> upload <code>tunnel/pyro_tunnel_sqlite.php</code>. It uses the same <code>sqlite3</code> extension as Ragnos; you type the file's absolute path in the connection, and the file must exist (the tunnel never creates an empty one). <code>PYRO_TUNNEL_SQLITE_DIR</code> limits the reachable files to the <code>writable/</code> folder. Details in <a href="../../avanzado/sqlite/">Ragnos with SQLite</a>.</li>
-<li><strong>PostgreSQL (since version 2.0):</strong> upload <code>tunnel/pyro_tunnel_pgsql.php</code>. It uses PHP's <code>pdo_pgsql</code> extension, which is different from the <code>pgsql</code> extension Ragnos uses, so the server needs both. Details in <a href="../../avanzado/postgresql/">Ragnos with PostgreSQL</a>.</li>
+<li><strong>PostgreSQL (since version 2.0):</strong> upload <code>tunnel/pyro_tunnel_pgsql.php</code>. It uses PHP's native <code>pgsql</code> extension, the same one Ragnos uses, so nothing else needs to be enabled. Details in <a href="../../avanzado/postgresql/">Ragnos with PostgreSQL</a>.</li>
 </ul>
 <h2 id="5-safe-mode-and-the-production-environment">5. Safe Mode and the production environment</h2>
 <p><img alt="PyroStudio Safe Mode stopping a DELETE without WHERE" src="../img/safe-mode.png" /></p>
