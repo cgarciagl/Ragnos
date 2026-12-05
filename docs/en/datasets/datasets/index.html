@@ -262,6 +262,10 @@
               <ul class="nav flex-column">
               </ul>
             </li>
+            <li class="nav-item" data-bs-level="2"><a href="#bulk-actions" class="nav-link">Bulk Actions</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
             <li class="nav-item" data-bs-level="2"><a href="#field-definition" class="nav-link">Field Definition</a>
               <ul class="nav flex-column">
               </ul>
@@ -514,6 +518,32 @@
 </table>
 <p>An empty cell or an unmapped column uses the field's default value. File fields, computed fields and the auto-increment key are not imported.</p>
 <p>Import is also available through the API: see <a href="../../avanzado/guia_modo_api/#5-import-records-post-multipart">Import records</a>.</p>
+<h2 id="bulk-actions">Bulk Actions</h2>
+<p>With bulk actions, the grid shows a checkbox on each row (plus one in the header to select the whole page) and a <strong>Selected</strong> button with the available actions. The selection is kept when changing pages.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="x">$this-&gt;setBulkActions();   // Delete selected (while setCanDelete stays true) and Export selected (Excel)</span>
+</code></pre></div>
+<p>You can also declare your own actions. Each one runs <strong>once per selected row</strong>, inside its own transaction:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="x">$this-&gt;addBulkAction('markShipped', 'Mark as shipped', 'markOneShipped', ['icon' =&gt; 'bi-truck']);</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="x">public function markOneShipped($id, array $order)</span>
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="x">{</span>
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="x">    if ($order['status'] === 'Cancelled') {</span>
+<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="x">        return 'It is cancelled; it cannot be shipped.';   // this row is flagged</span>
+<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="x">    }</span>
+<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="x">    $this-&gt;db-&gt;table('orders')-&gt;where('orderNumber', $id)</span>
+<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a><span class="x">        -&gt;update(['status' =&gt; 'Shipped', 'shippedDate' =&gt; date('Y-m-d')]);</span>
+<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a><span class="x">}</span>
+</code></pre></div>
+<ul>
+<li>The third parameter is the name of a public method of the dataset or any <em>callable</em>. It receives the primary key and the full record.</li>
+<li>Returning a string or <code>false</code>, or calling <code>raise()</code>, flags that row with an error and rolls back what was done to it. The other rows go on.</li>
+<li><code>addBulkAction()</code> turns bulk actions on by itself. Options: <code>icon</code> (Bootstrap Icons) and <code>confirm</code> (confirmation text; <code>{0}</code> is the number of records).</li>
+<li>Only records visible with the dataset filters are processed (<code>_filters()</code>, master-detail, soft delete).</li>
+<li><strong>Delete selected</strong> runs <code>_beforeDelete</code> and <code>_afterDelete</code> on each row, like the delete button; if a hook rejects a row, the others are still deleted.</li>
+<li>When it finishes it shows the summary ("8 of 10 records processed") and the list of rows that were not processed, with the reason. Those rows stay selected.</li>
+<li>At most 1000 records per operation.</li>
+</ul>
+<p>The same action is available through the API: see <a href="../../avanzado/guia_modo_api/#6-bulk-actions-post">Bulk actions</a>.</p>
 <h2 id="field-definition">Field Definition</h2>
 <p>Use <code>addField(name, options)</code> to describe validation, presentation, and persistence.
 For a complete reference of all options and field types, consult the <a href="../campos/">Field Guide</a>.</p>
@@ -542,11 +572,11 @@ For a complete reference of all options and field types, consult the <a href="..
 <p><strong>Example:</strong>
 Imagine you are in the <strong>Payments</strong> module (<code>Tienda/Pagos</code>) and need to select a <strong>Customer</strong>.
 If in the <strong>Customers</strong> dataset (<code>Tienda/Clientes</code>) you defined:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="x">$this-&gt;setTableFields([</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="x">    'customerName',</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="x">    'Contacto', // Calculated field: concat(contactLastName, ', ', contactFirstName)</span>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="x">    'salesRepEmployeeNumber' // Sales Rep</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="x">]);</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="x">$this-&gt;setTableFields([</span>
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="x">    'customerName',</span>
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="x">    'Contacto', // Calculated field: concat(contactLastName, ', ', contactFirstName)</span>
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="x">    'salesRepEmployeeNumber' // Sales Rep</span>
+<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="x">]);</span>
 </code></pre></div>
 <p>When searching for a customer from the Payments form, you can type:</p>
 <ul>
