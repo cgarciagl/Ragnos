@@ -64,11 +64,11 @@ abstract class RDatasetModel extends RTableModel
             $db          = db_connect();
             $query       = $db->query($sqlCompiled);
             $row         = $query ? $query->getRowArray() : null;
-            return is_array($row) ? $this->normalizeSwitchValues($row) : $row;
+            return is_array($row) ? $this->normalizeSwitchValues($this->portableRow($row)) : $row;
         }
 
         $row = parent::find($id);
-        return is_array($row) && $id !== null && !is_array($id) ? $this->normalizeSwitchValues($row) : $row;
+        return is_array($row) && $id !== null && !is_array($id) ? $this->normalizeSwitchValues($this->portableRow($row)) : $row;
     }
 
     /**

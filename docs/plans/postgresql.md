@@ -237,7 +237,7 @@ Aprobada por Carlos el 2026-12-04 ("haz el 1 y el 2"). El anuncio (release) qued
       *Hecho: `avanzado/postgresql.md` ES/EN reescrita (versiones, instalación por sistema, usuario y base,
       `.env` clave por clave, scripts, regla de nombres con antes/después, diferencias con MySQL, funciones,
       índices `pg_trgm`, herramientas, pgloader, tabla de errores, límites). Libro: nuevo Anexo B ES/EN.
-      PyroStudio 2.0 (PostgreSQL + túnel `pyro_tunnel_pgsql.php`, requiere `pdo_pgsql`) en instalación,
+      PyroStudio 2.0 (PostgreSQL + túnel `pyro_tunnel_pgsql.php`, que usa la extensión `pgsql`; corregido el 2026-12-05, antes decía `pdo_pgsql`) en instalación,
       despliegue, guía, README y libro. Texto de la release standalone menciona `sampledatabase/postgresql/`
       (el ZIP ya lo incluía).*
 
@@ -270,7 +270,21 @@ de SQLite está en `docs/plans/sqlite.md` (fase 7).
       *Hecho: `RAGNOS_TEST_DB=mysql` (variables `RAGNOS_MYSQL_*`) y job `phpunit-mariadb` en CI. Encontró que
       en MySQL un campo numérico o de fecha vacío se guardaba como 0 o 0000-00-00 (la grilla mostraba
       30/11/-0001): ahora va NULL si la columna lo admite, como en PostgreSQL y SQLite.*
-- [ ] 6.5 Orden y valores NULL en las grillas.
+- [x] 6.5 Orden, búsqueda y valores en las grillas y la API.
+      *Hecho, comparando 297 consultas de grilla (9 catálogos × columnas × dirección × búsqueda) y 13 de la API
+      en los tres motores a la vez; quedan 2 distintas (ver límites):*
+      - *NULL al principio en orden ascendente y al final en descendente, como MySQL (`NULLS FIRST/LAST`).*
+      - *Desempate por la clave primaria: con valores repetidos, cada motor y cada página de LIMIT/OFFSET
+        podía devolver otro orden (al paginar, una fila salía dos veces y otra ninguna).*
+      - *Texto sin distinguir mayúsculas al ordenar: `LOWER()` en columnas de texto conocidas (PostgreSQL),
+        `COLLATE NOCASE` en SQLite.*
+      - *Búsqueda sin distinguir mayúsculas ni acentos, como las collations `_ci` de MySQL ("queretaro"
+        encuentra "Querétaro"): `lower()` + `translate()` en PostgreSQL (sin extensiones) y la función
+        `RAGNOS_FOLD` en SQLite (`PortableSql::fold()`). También en las opciones de un dropdown.*
+      - *Relación vacía: con un campo calculado como `CONCAT(apellido, ', ', nombre)`, la grilla mostraba
+        ", " en PostgreSQL y SQLite (su `CONCAT` ignora NULL); ahora queda vacía en los tres.*
+      - *Datos de la demo: 21 textos con doble codificación ("QuÃ©bec") corregidos en los tres scripts.*
+      - *`GridParityTest`.*
 - [ ] 6.6 Generadores (`ragnos:make`, `ragnos:make:query`) con tipos y casos borde.
 - [ ] 6.7 Hooks, API y reportes con agrupaciones.
 - [ ] 6.8 Regresión completa en MariaDB: suite y `demo-full`.
@@ -351,3 +365,4 @@ Formato: `AAAA-MM-DD · fase/tarea · qué se hizo · commit`
 | 2026-12-04 | 5.3 | Guía PostgreSQL ES/EN reescrita a detalle; libro Anexo B ES/EN (libro 3348bdd); PyroStudio 2.0 con PostgreSQL y túnel `pyro_tunnel_pgsql.php`; release standalone menciona los scripts de PostgreSQL | b4f550f |
 | 2026-12-04 | Revisión | Recorrido completo de la demo en navegador (`tests/e2e/demo-full.cjs`, 57 comprobaciones) en MariaDB y PostgreSQL, ahora también en CI (jobs `demo-postgres` y `demo-mariadb`). Corregidos: alta de cliente (500 y número), oficinas sin código, órdenes sin fecha requerida, renglón sin número, detalle cargado con maestro 'new', precio sugerido y total en `custom.js`, API de borrado bloqueado (500 → 400). Libro af43356 | 8e6045f |
 | 2026-12-05 | 6.1-6.4 | Afinado: transacciones que perdían el registro en PostgreSQL, mensajes de error claros e iguales en los tres motores, fechas y montos validados, suite en MariaDB (job `phpunit-mariadb`). 416/416 en SQLite, PostgreSQL y MariaDB; `demo-full` verde en los tres | a0cdb7f |
+| 2026-12-05 | 6.5 | Grillas y API iguales en los tres motores: NULL como MySQL, desempate por clave, orden y búsqueda sin mayúsculas ni acentos, relación vacía sin ", ", textos de la demo sin doble codificación | (este commit) |

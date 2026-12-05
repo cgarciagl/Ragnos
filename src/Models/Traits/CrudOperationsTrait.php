@@ -14,6 +14,9 @@ trait CrudOperationsTrait
     /** @var array<string, bool> columna => ¿admite NULL? (se llena con textColumnsOfTable()) */
     private array $nullableColumns = [];
 
+    /** @var array<string, int> columna DECIMAL/NUMERIC => decimales (se llena con textColumnsOfTable()) */
+    private array $decimalScales = [];
+
     /** Verbosidad de errores de PostgreSQL antes de un guardado (ver DbErrorMessage::prepare()). */
     private ?int $pgErrorVerbosity = null;
 
@@ -380,12 +383,46 @@ trait CrudOperationsTrait
                 $type = strtolower((string) $field->type);
                 // Sin tipo declarado (posible en SQLite) se trata como texto.
                 $this->nullableColumns[$field->name] = (bool) ($field->nullable ?? true);
+                if (preg_match('/(?:decimal|numeric)\s*\(\s*\d+\s*,\s*(\d+)\s*\)/i', (string) $field->type, $m)) {
+                    $this->decimalScales[$field->name] = (int) $m[1];
+                }
                 $this->textColumnsCache[$field->name] = $type === ''
                     || str_contains($type, 'char') || str_contains($type, 'text') || str_contains($type, 'clob');
             }
         }
 
         return $this->textColumnsCache;
+    }
+
+    /**
+     * En SQLite los números llegan como int/float de PHP; MySQL y PostgreSQL
+     * los entregan como texto ("103", "21000.00"). Para que la API, el
+     * formulario y los hooks vean lo mismo en los tres motores, en SQLite se
+     * pasan a texto, con los decimales de su columna DECIMAL(p,s). Además,
+     * oldValue() comparaba 112 (int) con "112" del formulario y todo campo
+     * numérico contaba como cambiado en una edición por API.
+     */
+    public function portableRow(array $row): array
+    {
+        if (!$this->isSqlite()) {
+            return $row;
+        }
+        try {
+            $this->textColumnsOfTable();
+        } catch (\Throwable) {
+            // Sin tabla física (RQueryController): sin decimales declarados.
+        }
+        foreach ($row as $column => $value) {
+            if (!is_int($value) && !is_float($value)) {
+                continue;
+            }
+            if (isset($this->decimalScales[$column])) {
+                $row[$column] = number_format((float) $value, $this->decimalScales[$column], '.', '');
+            } else {
+                $row[$column] = (string) $value;
+            }
+        }
+        return $row;
     }
 
     function getFormData($id = '')
@@ -424,7 +461,7 @@ trait CrudOperationsTrait
 
         $b     = $query ? $query->getRowArray() : null;
         if (!empty($b)) {
-            $b = $this->normalizeSwitchValues($b);
+            $b = $this->normalizeSwitchValues($this->portableRow($b));
             foreach ($this->ofieldlist as $k => $fieldItem) {
                 $fieldName = $this->realField($fieldItem->getFieldName());
                 if (isset($b[$fieldName])) {

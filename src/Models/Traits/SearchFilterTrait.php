@@ -36,8 +36,10 @@ trait SearchFilterTrait
 
     private function buildDropdownCondition($field, $textForSearch)
     {
-        $options = array_filter($field->getOptions(), function ($v) use ($textForSearch) {
-            return strpos(strtolower((string) $v), strtolower((string) $textForSearch)) !== false;
+        // Sin distinguir mayúsculas ni acentos, como la búsqueda de texto.
+        $needle  = \Ragnos\Database\PortableSql::fold((string) $textForSearch);
+        $options = array_filter($field->getOptions(), function ($v) use ($needle) {
+            return str_contains(\Ragnos\Database\PortableSql::fold((string) $v), $needle);
         });
         if (empty($options)) {
             return '';
@@ -104,15 +106,21 @@ trait SearchFilterTrait
             $sqlExpression = $this->qi("$table.$fieldName");
         }
 
-        // 4. Construir la condición concatenando el valor **escapado**
-        if ($this->isPostgres()) {
-            // La función LOWER se aplica solo al valor de búsqueda en el LIKE
-            // La cláusula ESCAPE va después del patrón completo, fuera de LOWER().
-            return "LOWER(CAST(($sqlExpression) AS TEXT)) LIKE LOWER($escapedText)$escapeClause";
-        } else {
-            // El texto escapado ya incluye las comillas simples
-            return "($sqlExpression) LIKE $escapedText$escapeClause";
+        // 4. Construir la condición. Se busca sin distinguir mayúsculas ni
+        // acentos en los tres motores, como hacen las collations _ci de MySQL
+        // ("jose" encuentra "José"): en PostgreSQL con lower() + translate()
+        // y en SQLite con la función RAGNOS_FOLD (su LIKE solo ignora
+        // mayúsculas en ASCII). La cláusula ESCAPE va después del patrón.
+        if ($this->isPostgres() || $this->isSqlite()) {
+            if ($this->isSqlite()) {
+                \Ragnos\Database\PortableSql::prepareSqlite($db);
+            }
+            $pattern = "'%" . $db->escapeLikeString(\Ragnos\Database\PortableSql::fold((string) $textForSearch)) . "%'";
+            return \Ragnos\Database\PortableSql::foldExpression($sqlExpression, $db) . " LIKE {$pattern}{$escapeClause}";
         }
+
+        // El texto escapado ya incluye las comillas simples
+        return "($sqlExpression) LIKE $escapedText$escapeClause";
     }
 
     function isPostgres()

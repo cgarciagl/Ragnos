@@ -21,6 +21,9 @@ class RSearchField extends RFieldDecorator
 
     public $tablesearch;
 
+    /** El texto que muestra es una columna de texto de la otra tabla (lo llena checkRelation()). */
+    public bool $displayIsText = false;
+
     public function getIdValue()
     {
         return $this->idvalue;
@@ -110,9 +113,14 @@ class RSearchField extends RFieldDecorator
         $mock->completeFieldList();
         $fieldToShow = $mock->tablefields[0];
         $this->setFieldToShow($fieldToShow);
+        // Para ordenar sin distinguir mayúsculas (ver JsonResultTrait::addPortableOrderBy()).
+        $this->displayIsText = method_exists($mock, 'isTextColumn')
+            && $mock->fieldByName($fieldToShow)->getQuery() == ''
+            && $mock->isTextColumn($fieldToShow);
 
         $sql     = $mock->fieldByName($fieldToShow)->getQuery();
         $baseSQL = $mock->baseQuerySQL ?? null;
+        $primaryKey = $mock->primaryKey;
         unset($mock);
 
         $db = $model->builder();
@@ -126,6 +134,10 @@ class RSearchField extends RFieldDecorator
         }
 
         if ($sql) {
+            // Sin registro relacionado (LEFT JOIN vacío) el texto es NULL en
+            // todos los motores: CONCAT(NULL, ', ', NULL) da NULL en MySQL,
+            // pero ', ' en PostgreSQL y SQLite, y la grilla mostraba ", ".
+            $sql = 'CASE WHEN ' . $model->qi("{$tablename}.{$primaryKey}") . " IS NULL THEN NULL ELSE ({$sql}) END";
             $this->setSQLforSearch($sql);
             $db->select("($sql) as " . $model->qi("{$fieldToShow}_{$this->getFieldName()}"), false);
             $this->setFieldToShow("{$fieldToShow}_{$this->getFieldName()}");

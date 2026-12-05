@@ -54,6 +54,7 @@ trait JsonResultTrait
 
             $processedData = [];
             foreach ($datos as $aRow) {
+                $aRow         = $this->portableRow($aRow);
                 $processedRow = [];
                 foreach ($this->tablefields as $f) {
                     $processedRow[$f] = $this->textForTable($aRow, $f, false);
@@ -83,6 +84,7 @@ trait JsonResultTrait
 
         $i = 0;
         foreach ($datos as $aRow) {
+            $aRow = $this->portableRow($aRow);
             foreach ($this->tablefields as $f) {
                 $responseData['data'][$i][] = $this->textForTable($aRow, $f);
             }
@@ -101,15 +103,101 @@ trait JsonResultTrait
             ? strtolower((string) $orderDir)
             : 'asc';
 
+        $column = null;
         if ($orderName !== null && in_array($orderName, $this->tablefields, true)) {
-            $this->builder()->orderBy($this->realField($orderName), $orderDir);
+            $column = $this->realField($orderName);
         } elseif ($orderColumn !== null) {
             $orderColumn = (int) $orderColumn;
             if ($orderColumn >= 0 && $orderColumn < count($this->tablefields)) {
-                $this->builder()->orderBy($this->realField($this->tablefields[$orderColumn]), $orderDir);
+                $column = $this->realField($this->tablefields[$orderColumn]);
             }
         } elseif (!empty($this->defaultSortingField)) {
-            $this->builder()->orderBy($this->realField($this->defaultSortingField), $this->defaultSortingDir);
+            $column   = $this->realField($this->defaultSortingField);
+            $orderDir = strtolower((string) $this->defaultSortingDir) === 'desc' ? 'desc' : 'asc';
+        }
+
+        if ($column !== null) {
+            $this->addPortableOrderBy($column, $orderDir);
+        }
+
+        // Desempate por la clave primaria: con valores repetidos en la
+        // columna de orden, cada motor (y cada página de LIMIT/OFFSET) podía
+        // devolverlos en otro orden, y al paginar una fila salía dos veces y
+        // otra ninguna.
+        if ($column !== $this->primaryKey) {
+            $this->builder()->orderBy($this->qi($this->table . '.' . $this->primaryKey), 'asc', false);
+        }
+    }
+
+    /**
+     * ORDER BY que da el mismo orden que MySQL en PostgreSQL y SQLite.
+     *
+     * - NULL: PostgreSQL los pone al final en orden ascendente y al principio
+     *   en descendente; MySQL y SQLite, al revés. Se pide el orden de MySQL.
+     * - Texto: las collations _ci de MySQL ordenan sin distinguir mayúsculas;
+     *   SQLite (BINARY) ponía "Zeta" antes que "alfa", y PostgreSQL también
+     *   con una base en locale C. SQLite ordena con COLLATE NOCASE y
+     *   PostgreSQL por LOWER() en las columnas que se sabe que son texto.
+     */
+    private function addPortableOrderBy(string $column, string $orderDir): void
+    {
+        if (!$this->isPostgres() && !$this->isSqlite()) {
+            $this->builder()->orderBy($column, $orderDir);
+            return;
+        }
+
+        $expression = $this->qi($column);
+        if ($this->isSqlite()) {
+            // NOCASE solo afecta a valores de texto: los números siguen
+            // ordenando como números, así que sirve para cualquier columna.
+            $expression .= ' COLLATE NOCASE';
+        } elseif (($textExpression = $this->textExpressionForOrder($column)) !== null) {
+            // En PostgreSQL un alias del SELECT no se puede usar dentro de una
+            // expresión del ORDER BY: se usa la columna de origen.
+            $expression = "LOWER({$textExpression})";
+        }
+        $direction = strtoupper($orderDir);
+        if ($this->isPostgres()) {
+            $direction .= $orderDir === 'asc' ? ' NULLS FIRST' : ' NULLS LAST';
+        }
+        $this->builder()->orderBy("{$expression} {$direction}", '', false);
+    }
+
+    /**
+     * Expresión de texto por la cual ordenar, o null si no se sabe que la
+     * columna sea texto. Columnas de texto de la tabla y el texto de una
+     * relación cuando es una columna de texto de la otra tabla. Un campo
+     * calculado ('query') no: su tipo no se conoce y LOWER() de un número
+     * falla en PostgreSQL.
+     */
+    private function textExpressionForOrder(string $column): ?string
+    {
+        foreach ($this->ofieldlist as $field) {
+            if ($field->getFieldToShow() !== $column) {
+                continue;
+            }
+            if ($field instanceof \Ragnos\Models\Fields\RSearchField) {
+                return $field->displayIsText ? $field->getSQLforSearch() : null;
+            }
+            if ($field->getQuery() != '') {
+                return null;
+            }
+        }
+        return $this->isTextColumn($column) ? $this->qi($this->table . '.' . $column) : null;
+    }
+
+    /**
+     * ¿Es una columna de texto de la tabla del dataset?
+     */
+    public function isTextColumn(string $column): bool
+    {
+        if (!empty($this->baseQuerySQL)) {
+            return false;
+        }
+        try {
+            return ($this->textColumnsOfTable()[$column] ?? false) === true;
+        } catch (\Throwable) {
+            return false;
         }
     }
 

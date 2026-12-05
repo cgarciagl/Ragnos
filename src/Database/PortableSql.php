@@ -102,11 +102,56 @@ final class PortableSql
         }
         self::$prepared[$conn] = true;
 
+        self::registerFold($conn);
+
         if (version_compare(\SQLite3::version()['versionString'], self::SQLITE_CONCAT_VERSION, '>=')) {
             return;
         }
 
         self::registerConcat($conn);
+    }
+
+    /** Acentos y eñe que la búsqueda trata como su letra base (como las collations _ci de MySQL). */
+    public const FOLD_FROM = 'áéíóúüñàèìòùâêîôûäëïöçÁÉÍÓÚÜÑÀÈÌÒÙÂÊÎÔÛÄËÏÖÇ';
+    public const FOLD_TO   = 'aeiouunaeiouaeiouaeiocaeiouunaeiouaeiouaeioc';
+
+    /**
+     * Texto en minúsculas y sin acentos, para buscar como MySQL ("jose"
+     * encuentra "José", "NUÑEZ" encuentra "Núñez"). Los comodines % y _ y
+     * el carácter de escape no cambian.
+     */
+    public static function fold(?string $text): ?string
+    {
+        if ($text === null) {
+            return null;
+        }
+        static $map = null;
+        $map ??= array_combine(mb_str_split(self::FOLD_FROM), mb_str_split(self::FOLD_TO));
+
+        return strtr(mb_strtolower($text, 'UTF-8'), $map);
+    }
+
+    /**
+     * Expresión SQL que aplica fold() en el motor: en SQLite, la función
+     * RAGNOS_FOLD (registrada por prepareSqlite(); el LIKE y lower() de
+     * SQLite solo ignoran mayúsculas en ASCII); en PostgreSQL, lower() más
+     * translate(), sin extensiones; en MySQL, la expresión tal cual (su
+     * collation ya ignora mayúsculas y acentos).
+     */
+    public static function foldExpression(string $expression, BaseConnection $db): string
+    {
+        return match ($db->getPlatform()) {
+            'SQLite3' => "RAGNOS_FOLD(({$expression}))",
+            'Postgre' => "TRANSLATE(LOWER(CAST(({$expression}) AS TEXT)), '" . self::FOLD_FROM . "', '" . self::FOLD_TO . "')",
+            default   => $expression,
+        };
+    }
+
+    /** @internal */
+    public static function registerFold(\SQLite3 $conn): void
+    {
+        $flags = defined('SQLITE3_DETERMINISTIC') ? SQLITE3_DETERMINISTIC : 0;
+        $conn->createFunction('RAGNOS_FOLD', static fn ($v) => $v === null ? null : self::fold((string) $v), 1, $flags);
     }
 
     /** @internal Público para poder probarlo en cualquier versión de SQLite. */

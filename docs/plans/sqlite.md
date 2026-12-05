@@ -200,7 +200,13 @@ Detalle común con PostgreSQL en `docs/plans/postgresql.md` (fase 6). Lo propio 
 - [x] 7.2 Tipos: SQLite guardaba cualquier texto en columnas de fecha o número ("mañana", "12abc",
       "2024-02-30"). Ahora la validación implícita de `date`/`datetime`/`money` lo detiene y las fechas se
       guardan en ISO, para que ordenen y comparen bien ("2024-1-5" quedaba después de "2024-01-31").
-- [ ] 7.3 Orden y NULL en grillas, reportes con agrupaciones y montos con decimales (REAL).
+- [x] 7.3 Grillas y API: SQLite entregaba los números como int/float de PHP (`103`, `21000`) y MySQL y
+      PostgreSQL como texto (`"103"`, `"21000.00"`). Ahora `portableRow()` los pasa a texto, con los decimales
+      de su columna `DECIMAL(p,s)`, en `find()`, el formulario, la grilla y la API. Además, en una edición por
+      API `oldValue()` comparaba `112` con `"112"` y todo campo numérico contaba como cambiado. Orden con
+      `COLLATE NOCASE` y búsqueda sin acentos con la función `RAGNOS_FOLD` (su `LIKE` solo ignora mayúsculas
+      en ASCII: "ÁNGEL" no encontraba "ángel").
+- [ ] 7.4 Reportes con agrupaciones y montos con decimales (REAL).
 
 ## 4. Decisiones
 
@@ -236,3 +242,4 @@ Formato: `AAAA-MM-DD · fase/tarea · qué se hizo · commit`
 | 2026-12-04 | 5.1-5.3 | Túnel `pyro_tunnel_sqlite.php` a detalle (datos de Carlos): extensión `sqlite3`, ruta en `dbfile`, archivo existente, `PYRO_TUNNEL_SQLITE_DIR`, token; guía y despliegue ES/EN, libro Anexo C y cap19 ES/EN (libro 5c1925c) | d91ac68 |
 | 2026-12-05 | 6.1-6.4 | Revisión de la demo en SQLite: 4 errores corregidos (contraseña, login en minúsculas, login duplicado, hora de auditoría); `demo-full` en el job `demo-sqlite`; CI verde en los 7 jobs | f49e0db |
 | 2026-12-05 | 7.1, 7.2 | Afinado: mensajes de error claros (antes siempre el genérico), fechas y montos validados y fechas en ISO; transacciones y auditoría (ver plan de PostgreSQL, 6.1) | a0cdb7f |
+| 2026-12-05 | 7.3 | Números como texto igual que MySQL/PostgreSQL (`portableRow()`), orden NOCASE y búsqueda sin acentos (`RAGNOS_FOLD`) | (este commit) |
