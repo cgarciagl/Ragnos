@@ -74,12 +74,34 @@ class Usuarios extends RDatasetController
         }
     }
 
+    /**
+     * El inicio de sesión no distingue mayúsculas. En MySQL is_unique ya
+     * rechaza "ana" si existe "ANA", pero en PostgreSQL y SQLite la
+     * comparación sí distingue y quedarían dos cuentas con el mismo login.
+     */
+    private function assertLoginLibre(array $userData, $id = null): void
+    {
+        if (!isset($userData['usu_login'])) {
+            return;
+        }
+        $builder = db_connect()->table('gen_usuarios')
+            ->where('UPPER(usu_login) = ' . db_connect()->escape(mb_strtoupper(trim((string) $userData['usu_login']))), null, false);
+        if ($id !== null && $id !== '') {
+            $builder->where('usu_id <>', $id);
+        }
+        if ($builder->countAllResults() > 0) {
+            raise('Ya existe un usuario con ese login');
+        }
+    }
+
     public function _beforeUpdate(&$userData)
     {
         $id = oldValue('usu_id');
         if ($id == 1) {
             raise('No puede modificar al superusuario...');
-        } elseif (isset($userData['usu_pword'])) {
+        }
+        $this->assertLoginLibre($userData, $id);
+        if (isset($userData['usu_pword'])) {
             // Sólo llega si se escribió una contraseña nueva.
             $userData['usu_pword'] = \App\Libraries\Passwords::hash((string) $userData['usu_pword']);
         }
@@ -87,6 +109,7 @@ class Usuarios extends RDatasetController
 
     public function _beforeInsert(&$userData)
     {
+        $this->assertLoginLibre($userData);
         $userData['usu_pword'] = \App\Libraries\Passwords::hash((string) $userData['usu_pword']);
     }
 

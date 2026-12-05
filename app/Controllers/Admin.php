@@ -111,7 +111,11 @@ class Admin extends BaseController
                     $query    = $db->table('gen_usuarios')
                         ->select('usu_id, usu_nombre, usu_pword, gru_nombre')
                         ->join('gen_gruposdeusuarios', 'usu_grupo=gru_id', 'inner')
-                        ->where(['usu_login' => $usuario, 'usu_activo' => 'S'])
+                        // UPPER(): en MySQL la comparación ya ignora mayúsculas, pero en
+                        // PostgreSQL y SQLite no, y un login guardado como "ana" no
+                        // coincidía nunca con "ANA".
+                        ->where('UPPER(usu_login) = ' . $db->escape($usuario), null, false)
+                        ->where('usu_activo', 'S')
                         ->get();
                     $cuenta = $query->getFirstRow('array');
 

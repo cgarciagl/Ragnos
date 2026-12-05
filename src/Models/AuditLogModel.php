@@ -14,7 +14,8 @@ class AuditLogModel extends Model
         'action',
         'changes',
         'ip_address',
-        'user_agent'
+        'user_agent',
+        'created_at', // solo se envía en SQLite (ver CrudOperationsTrait::logAudit)
     ];
     protected $useTimestamps = false; // Lo maneja la BD
 }

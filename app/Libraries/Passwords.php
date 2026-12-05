@@ -58,7 +58,14 @@ final class Passwords
         }
 
         try {
-            foreach (db_connect()->getFieldData('gen_usuarios') as $field) {
+            $db = db_connect();
+            // SQLite no aplica la longitud de VARCHAR (y su getFieldData() no
+            // la informa): cualquier hash cabe.
+            if ($db->getPlatform() === 'SQLite3') {
+                return $supports = true;
+            }
+
+            foreach ($db->getFieldData('gen_usuarios') as $field) {
                 if ($field->name === 'usu_pword') {
                     return $supports = ((int) ($field->max_length ?? 0)) >= 255;
                 }

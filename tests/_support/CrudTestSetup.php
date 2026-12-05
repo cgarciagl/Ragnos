@@ -75,6 +75,8 @@ trait CrudTestSetup
                 'changes'    => ['type' => 'TEXT', 'null' => true],
                 'ip_address' => ['type' => 'TEXT', 'null' => true],
                 'user_agent' => ['type' => 'TEXT', 'null' => true],
+                // Como en ragnos_base.sql de los tres motores.
+                'created_at' => ['type' => 'DATETIME', 'null' => true],
             ]);
         }
     }

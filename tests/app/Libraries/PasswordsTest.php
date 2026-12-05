@@ -26,4 +26,15 @@ final class PasswordsTest extends CIUnitTestCase
         $this->assertFalse(Passwords::verify('otra', $legacy));
         $this->assertTrue(Passwords::needsRehash($legacy));
     }
+
+    public function testEnSqliteSiempreAdmiteHashesModernos(): void
+    {
+        // SQLite no informa ni aplica la longitud de VARCHAR: antes esto daba
+        // false y el cambio de contraseña pedía "php spark migrate" para siempre.
+        if (db_connect()->getPlatform() !== 'SQLite3') {
+            $this->markTestSkipped('Solo con SQLite.');
+        }
+
+        $this->assertTrue(Passwords::storageSupportsModernHashes());
+    }
 }

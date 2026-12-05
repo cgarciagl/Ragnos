@@ -70,6 +70,23 @@ class AuditLogTest extends RagnosTestCase
         $this->assertSame('Laptop', $changes['new']['nombre']);
     }
 
+    public function testEnSqliteLaHoraEsLaDeLaAplicacionNoUtc(): void
+    {
+        if ($this->db->getPlatform() !== 'SQLite3') {
+            $this->markTestSkipped('Solo con SQLite.');
+        }
+        $tz = date_default_timezone_get();
+        date_default_timezone_set('America/Mexico_City');
+        try {
+            $this->setPost(['nombre' => 'Reloj', 'precio' => '10']);
+            $this->model->processFormInput();
+            $created = (string) $this->getAuditLogs()[0]['created_at'];
+            $this->assertLessThan(5, abs(strtotime($created) - time()), "created_at = {$created}");
+        } finally {
+            date_default_timezone_set($tz);
+        }
+    }
+
     public function testUpdateGeneraEntradaConDiff(): void
     {
         // Insert directo en BD sin auditoría

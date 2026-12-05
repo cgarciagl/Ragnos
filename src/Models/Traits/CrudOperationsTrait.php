@@ -448,7 +448,7 @@ trait CrudOperationsTrait
 
             $auditModel = new \Ragnos\Models\AuditLogModel($this->db ?? null);
 
-            $auditModel->insert([
+            $row = [
                 'user_id'    => $userId,
                 'table_name' => $this->table,
                 'record_id'  => $recordId,
@@ -457,7 +457,15 @@ trait CrudOperationsTrait
                 'changes'    => $changes ? json_encode($changes, JSON_UNESCAPED_UNICODE) : null,
                 'ip_address' => request()->getIPAddress(),
                 'user_agent' => (string) request()->getUserAgent()
-            ]);
+            ];
+            // En SQLite CURRENT_TIMESTAMP siempre es UTC: la bitácora quedaba
+            // desfasada de la hora de la aplicación (app.appTimezone) y de los
+            // filtros "últimos 7 días" que se calculan en PHP. Ahí se manda la
+            // hora desde PHP; MySQL y PostgreSQL siguen usando el valor de la BD.
+            if ($this->isSqlite()) {
+                $row['created_at'] = date('Y-m-d H:i:s');
+            }
+            $auditModel->insert($row);
         } catch (\Throwable $e) {
             log_message('error', '[CrudOperationsTrait::logAudit] ' . $e->getMessage());
         }

@@ -298,9 +298,9 @@ jobs:
           tail -n 200 writable/logs/*.log || true
 
   demo-sqlite:
-    # El mismo recorrido de la demo en el navegador, sobre un archivo SQLite
-    # creado con el instalador (php spark ragnos:sqlite --demo). No necesita
-    # servicio de base de datos.
+    # Los mismos recorridos de la demo en el navegador (demo-smoke y
+    # demo-full), sobre un archivo SQLite creado con el instalador
+    # (php spark ragnos:sqlite --demo). No necesita servicio de base de datos.
     name: Demo en SQLite (navegador)
     runs-on: ubuntu-latest
 
@@ -353,6 +353,11 @@ jobs:
 
       - name: Run demo smoke test
         run: node tests/e2e/demo-smoke.cjs
+        env:
+          RAGNOS_BASE_URL: http://localhost:8080/
+
+      - name: Run full demo walkthrough (altas, ediciones, borrados, API)
+        run: node tests/e2e/demo-full.cjs
         env:
           RAGNOS_BASE_URL: http://localhost:8080/
 
