@@ -202,7 +202,8 @@ All the SQL Ragnos generates (grids, searches, forms, reports, API, audit log, m
 - **Flexible types.** SQLite doesn't stop you from storing text in an `INTEGER` column and doesn't enforce `VARCHAR(50)` lengths. Ragnos validations (`rules`) are your real protection; declare types anyway, because they decide how values sort and compare.
 - **Empty fields.** In numeric or date columns, Ragnos stores an empty field as `NULL`, just like on PostgreSQL. Otherwise SQLite would store `''` as text: it would sort badly and, with foreign keys, a `''` points to no record and the write fails. In your own SQL use `NULL`, not `''`.
 - **Dates as text.** SQLite stores dates as `YYYY-MM-DD` text (or `YYYY-MM-DD HH:MM:SS`). In that format they sort and compare correctly; the date functions change (section 10).
-- **`LIKE` is case-insensitive only for unaccented letters.** Searching "ana" finds "Ana", but "ángel" doesn't find "Ángel". Ragnos searches behave the same way.
+- **`LIKE` is case-insensitive only for unaccented letters.** In your SQL, searching "ana" finds "Ana", but "ángel" doesn't find "Ángel". Ragnos searches (grid, reports, `sFilter`) do ignore case and accents, through the `RAGNOS_FOLD()` function Ragnos registers on the connection; you can use it in your SQL: `RAGNOS_FOLD(name) LIKE '%angel%'`.
+- **Same result as MySQL and PostgreSQL.** Sorting, empty values, numbers, dates, money and error messages behave the same on all three engines; details in [What Ragnos makes the same on all three engines](postgresql.md#what-ragnos-makes-the-same-on-all-three-engines).
 - **`RIGHT JOIN` and `FULL JOIN` only since SQLite 3.39**, and `ALTER TABLE ... ALTER COLUMN` doesn't exist. To change a column in a migration, CodeIgniter recreates the table for you.
 - **Decimals.** `DECIMAL(10,2)` is stored as a floating-point number. That's enough for a small store's amounts; for strict accounting, prefer MySQL or PostgreSQL.
 

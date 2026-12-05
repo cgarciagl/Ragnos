@@ -375,6 +375,26 @@ Ragnos se encarga de estas diferencias en el SQL que genera. **En tu propio SQL*
 | **`ENUM`** | Tipo de columna | No existe como en MySQL | Usa `VARCHAR` con una restricción `CHECK`, o un dropdown de Ragnos con sus opciones. |
 | **Errores en una transacción** | La transacción sigue | Tras un error, todo lo demás falla con *current transaction is aborted* hasta el `ROLLBACK` | Busca el **primer** error en el log: los siguientes son consecuencia. |
 
+### Lo que Ragnos iguala en los tres motores
+
+En las pantallas que genera Ragnos (grilla, formulario, API y reportes) el resultado es el mismo en MySQL/MariaDB, PostgreSQL y SQLite:
+
+| Tema | Comportamiento en los tres motores |
+| :-- | :-- |
+| **Búsqueda** | La grilla, el filtro "contiene" del reporte y `sFilter` con `like` no distinguen mayúsculas **ni acentos**: "angel" encuentra "Ángel". |
+| **Orden** | Las columnas de texto se ordenan sin distinguir mayúsculas. Los vacíos (`NULL`) van primero al ordenar de menor a mayor y al final de mayor a menor, como en MySQL. Si dos filas empatan, desempata la llave primaria, así que las páginas no repiten ni saltan filas. |
+| **Relaciones vacías** | Un campo de búsqueda sin valor se muestra vacío (antes PostgreSQL y SQLite mostraban restos como `", "`). |
+| **Números** | Llegan como texto, con los decimales de su columna (`21000.00`), igual que en MySQL. |
+| **Fechas y montos** | Un campo `date`/`datetime` solo acepta fechas reales y las guarda como `AAAA-MM-DD`; un campo de dinero solo acepta números. Un vacío se guarda como `NULL` si la columna lo admite. |
+| **Errores de la base** | El usuario ve un mensaje claro ("Ya existe un registro con ese valor; debe ser único", "No se puede eliminar: hay otros registros que dependen de este", "Falta un valor obligatorio"...). El detalle técnico queda en `writable/logs/`. |
+| **Transacciones** | Si falla un hook o la auditoría, el guardado se deshace o se conserva igual en los tres motores (antes PostgreSQL podía perder el registro sin avisar). |
+
+!!! note "Cambios que también notarás en MySQL"
+    Para igualar los motores, en MySQL un campo vacío en una columna de número o fecha que admite `NULL` ahora se guarda como `NULL` (antes `0` o fecha cero), y los campos de fecha y dinero se validan aunque no les pongas reglas.
+
+!!! tip "Orden de campos calculados"
+    El orden de un campo calculado con tu propio SQL (`setQuery()`, `'query'`) lo decide la intercalación de la base. Si creaste la base con `LC_COLLATE = 'C'`, las mayúsculas van antes que las minúsculas. Para un orden natural crea la base con una intercalación de idioma, por ejemplo `CREATE DATABASE ragnos ... LC_COLLATE 'es_MX.UTF-8' LC_CTYPE 'es_MX.UTF-8' TEMPLATE template0;`.
+
 ## 9. Funciones que cambian entre motores
 
 Ragnos **no traduce funciones**, solo los nombres entre acentos graves. Si tu SQL usa funciones propias de MySQL, tienes dos caminos: usar la forma estándar que sirve en ambos, o hacer una rama por motor.
@@ -412,10 +432,10 @@ El modelo `app/Models/Dashboard.php` de la demo es un ejemplo completo: todas la
 
 ## 10. Rendimiento e índices
 
-Para que la búsqueda de la grilla no distinga mayúsculas, en PostgreSQL Ragnos busca así:
+Para que la búsqueda de la grilla no distinga mayúsculas ni acentos, en PostgreSQL Ragnos busca así:
 
 ```sql
-LOWER(CAST("customers"."customerName" AS TEXT)) LIKE LOWER('%texto%')
+TRANSLATE(LOWER(CAST(("customers"."customerName") AS TEXT)), 'áéíóúüñàèìòùâêîôûäëïöçÁÉÍÓÚÜÑÀÈÌÒÙÂÊÎÔÛÄËÏÖÇ', 'aeiouunaeiouaeiouaeiocaeiouunaeiouaeiouaeioc') LIKE '%texto%'
 ```
 
 Un índice normal no ayuda a un `LIKE '%texto%'` (en MySQL tampoco). En tablas pequeñas y medianas no se nota. Si tienes una tabla con cientos de miles de filas y la búsqueda se vuelve lenta, PostgreSQL ofrece índices de trigramas, que sí aceleran ese tipo de búsqueda:
@@ -424,7 +444,8 @@ Un índice normal no ayuda a un `LIKE '%texto%'` (en MySQL tampoco). En tablas p
 CREATE EXTENSION IF NOT EXISTS pg_trgm;
 
 CREATE INDEX customers_name_trgm
-    ON customers USING gin (LOWER(CAST("customerName" AS TEXT)) gin_trgm_ops);
+    ON customers USING gin (TRANSLATE(LOWER(CAST(("customerName") AS TEXT)),
+        'áéíóúüñàèìòùâêîôûäëïöçÁÉÍÓÚÜÑÀÈÌÒÙÂÊÎÔÛÄËÏÖÇ', 'aeiouunaeiouaeiouaeiocaeiouunaeiouaeiouaeioc') gin_trgm_ops);
 ```
 
 Crea uno por cada columna en la que busques a menudo, y comprueba con `EXPLAIN ANALYZE` que la consulta lo usa.

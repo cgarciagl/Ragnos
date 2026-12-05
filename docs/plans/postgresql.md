@@ -295,7 +295,9 @@ de SQLite está en `docs/plans/sqlite.md` (fase 7).
       orden del dataset más la clave dentro de cada grupo (PostgreSQL y SQLite devolvían otro orden), filtro
       "contiene" sin mayúsculas ni acentos, números como texto (`portableRow()`); `sFilter` con `like` también
       sin mayúsculas ni acentos.
-- [ ] 6.8 Regresión completa en MariaDB: suite y `demo-full`.
+- [x] 6.8 Regresión completa en MariaDB: suite y `demo-full`. 428/428 en MariaDB, PostgreSQL y SQLite;
+      `demo-smoke` y `demo-full` verdes en los tres. Guías PostgreSQL y SQLite ES/EN: sección "Lo que Ragnos
+      iguala en los tres motores", cambios visibles en MySQL e intercalación recomendada.
 
 ---
 
@@ -375,3 +377,4 @@ Formato: `AAAA-MM-DD · fase/tarea · qué se hizo · commit`
 | 2026-12-05 | 6.1-6.4 | Afinado: transacciones que perdían el registro en PostgreSQL, mensajes de error claros e iguales en los tres motores, fechas y montos validados, suite en MariaDB (job `phpunit-mariadb`). 416/416 en SQLite, PostgreSQL y MariaDB; `demo-full` verde en los tres | a0cdb7f |
 | 2026-12-05 | 6.5 | Grillas y API iguales en los tres motores: NULL como MySQL, desempate por clave, orden y búsqueda sin mayúsculas ni acentos, relación vacía sin ", ", textos de la demo sin doble codificación | d2f726f |
 | 2026-12-05 | 6.6, 6.7 | Generadores: clave compuesta, autoincremento, tipos de MySQL/SQLite, `make:query` en PostgreSQL. Reportes en el orden del dataset + clave, filtro parcial y `sFilter` like sin acentos. 428/428 en los tres motores | 9e4e37a |
+| 2026-12-05 | 6.8 | Regresión final: 428/428 en MariaDB, PostgreSQL y SQLite; `demo-smoke` y `demo-full` verdes en los tres. Guías ES/EN actualizadas (búsqueda sin acentos, orden, errores, cambios en MySQL) | HASH |

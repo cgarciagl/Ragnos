@@ -375,6 +375,26 @@ Ragnos handles these differences in the SQL it generates. **In your own SQL** yo
 | **`ENUM`** | Column type | Does not exist as in MySQL | Use `VARCHAR` with a `CHECK` constraint, or a Ragnos dropdown with its options. |
 | **Errors in a transaction** | The transaction goes on | After an error, everything else fails with *current transaction is aborted* until `ROLLBACK` | Look for the **first** error in the log: the rest are consequences. |
 
+### What Ragnos makes the same on all three engines
+
+On the screens Ragnos generates (grid, form, API and reports) the result is the same on MySQL/MariaDB, PostgreSQL and SQLite:
+
+| Topic | Behaviour on all three engines |
+| :-- | :-- |
+| **Search** | The grid, the report's "contains" filter and `sFilter` with `like` ignore case **and accents**: "angel" finds "Ángel". |
+| **Sorting** | Text columns sort case-insensitively. Empty values (`NULL`) come first in ascending order and last in descending order, as in MySQL. When two rows tie, the primary key breaks the tie, so pages never repeat or skip rows. |
+| **Empty relations** | A search field with no value shows as empty (PostgreSQL and SQLite used to show leftovers like `", "`). |
+| **Numbers** | They arrive as text, with their column's decimals (`21000.00`), as in MySQL. |
+| **Dates and money** | A `date`/`datetime` field only accepts real dates and stores them as `YYYY-MM-DD`; a money field only accepts numbers. An empty value is stored as `NULL` if the column allows it. |
+| **Database errors** | The user sees a clear message (a duplicate value, a record other records depend on, a missing required value...). The technical detail goes to `writable/logs/`. |
+| **Transactions** | If a hook or the audit fails, the save is rolled back or kept the same way on all three engines (PostgreSQL could lose the record silently before). |
+
+!!! note "Changes you will also notice on MySQL"
+    To make the engines match, on MySQL an empty field in a nullable number or date column is now stored as `NULL` (before: `0` or a zero date), and date and money fields are validated even if you give them no rules.
+
+!!! tip "Sorting computed fields"
+    The order of a field computed with your own SQL (`setQuery()`, `'query'`) is decided by the database collation. If you created the database with `LC_COLLATE = 'C'`, uppercase letters come before lowercase ones. For a natural order, create the database with a language collation, for example `CREATE DATABASE ragnos ... LC_COLLATE 'en_US.UTF-8' LC_CTYPE 'en_US.UTF-8' TEMPLATE template0;`.
+
 ## 9. Functions that differ between engines
 
 Ragnos **does not translate functions**, only names in backticks. If your SQL uses MySQL-specific functions, you have two options: use the standard form that works on both, or branch per engine.
@@ -412,10 +432,10 @@ The demo's `app/Models/Dashboard.php` model is a complete example: every dashboa
 
 ## 10. Performance and indexes
 
-So that the grid search is case-insensitive, on PostgreSQL Ragnos searches like this:
+So that the grid search ignores case and accents, on PostgreSQL Ragnos searches like this:
 
 ```sql
-LOWER(CAST("customers"."customerName" AS TEXT)) LIKE LOWER('%text%')
+TRANSLATE(LOWER(CAST(("customers"."customerName") AS TEXT)), 'áéíóúüñàèìòùâêîôûäëïöçÁÉÍÓÚÜÑÀÈÌÒÙÂÊÎÔÛÄËÏÖÇ', 'aeiouunaeiouaeiouaeiocaeiouunaeiouaeiouaeioc') LIKE '%text%'
 ```
 
 A regular index does not help a `LIKE '%text%'` (in MySQL it does not either). On small and medium tables you will not notice. If you have a table with hundreds of thousands of rows and searching gets slow, PostgreSQL offers trigram indexes, which do speed up that kind of search:
@@ -424,7 +444,8 @@ A regular index does not help a `LIKE '%text%'` (in MySQL it does not either). O
 CREATE EXTENSION IF NOT EXISTS pg_trgm;
 
 CREATE INDEX customers_name_trgm
-    ON customers USING gin (LOWER(CAST("customerName" AS TEXT)) gin_trgm_ops);
+    ON customers USING gin (TRANSLATE(LOWER(CAST(("customerName") AS TEXT)),
+        'áéíóúüñàèìòùâêîôûäëïöçÁÉÍÓÚÜÑÀÈÌÒÙÂÊÎÔÛÄËÏÖÇ', 'aeiouunaeiouaeiouaeiocaeiouunaeiouaeiouaeioc') gin_trgm_ops);
 ```
 
 Create one for each column you search often, and check with `EXPLAIN ANALYZE` that the query uses it.
