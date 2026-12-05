@@ -89,7 +89,8 @@ class ReviewFixesTest extends RagnosTestCase
         $method->invoke($generator, $builder, 'where', 'UPPER(nombre)', '=', "x' OR '1'='1", false);
 
         $sql = $builder->getCompiledSelect();
-        $this->assertStringContainsString("(UPPER(nombre)) = 'x'' OR ''1''=''1'", $sql);
+        // El valor va escapado como literal (cada motor escapa a su modo).
+        $this->assertStringContainsString('(UPPER(nombre)) = ' . $this->db->escape("x' OR '1'='1"), $sql);
     }
 
     private function insertRow(array $data): int

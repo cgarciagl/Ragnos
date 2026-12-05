@@ -36,6 +36,23 @@ Los valores mostrados son los predeterminados. Requiere la extensión `pgsql`. E
 
 The values shown are the defaults. Requires the `pgsql` extension. In GitHub Actions it runs in the `phpunit-postgres` job. Plan and progress: `docs/plans/postgresql.md`.
 
+## MySQL / MariaDB
+
+También puede correr contra MySQL o MariaDB. La base debe existir y ser **solo para pruebas**: cada prueba borra todas sus tablas.
+
+It can also run against MySQL or MariaDB. The database must exist and be **test-only**: each test drops all of its tables.
+
+```bash
+RAGNOS_TEST_DB=mysql \
+RAGNOS_MYSQL_HOST=127.0.0.1 RAGNOS_MYSQL_PORT=3306 \
+RAGNOS_MYSQL_DATABASE=ragnos_tests RAGNOS_MYSQL_USER=root RAGNOS_MYSQL_PASSWORD=root \
+vendor/bin/phpunit --no-coverage
+```
+
+Los valores mostrados son los predeterminados. Requiere la extensión `mysqli`. En GitHub Actions corre en el job `phpunit-mariadb`.
+
+The values shown are the defaults. Requires the `mysqli` extension. In GitHub Actions it runs in the `phpunit-mariadb` job.
+
 ## Estructura / Layout
 
 | Carpeta / Folder | Contenido / Contents |

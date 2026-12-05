@@ -74,6 +74,17 @@ class RagnosTestCase extends CIUnitTestCase
             $config->tests['password'] = getenv('RAGNOS_PG_PASSWORD') ?: 'ragnos';
             $config->tests['charset']  = 'utf8';
             $config->tests['schema']   = 'public';
+        } elseif (self::isMysqlRun()) {
+            // RAGNOS_TEST_DB=mysql: MySQL/MariaDB real, para comprobar que
+            // los cambios de portabilidad no rompen el motor original.
+            $config->tests['DBDriver'] = 'MySQLi';
+            $config->tests['hostname'] = getenv('RAGNOS_MYSQL_HOST') ?: '127.0.0.1';
+            $config->tests['port']     = (int) (getenv('RAGNOS_MYSQL_PORT') ?: 3306);
+            $config->tests['database'] = getenv('RAGNOS_MYSQL_DATABASE') ?: 'ragnos_tests';
+            $config->tests['username'] = getenv('RAGNOS_MYSQL_USER') ?: 'root';
+            $config->tests['password'] = getenv('RAGNOS_MYSQL_PASSWORD') ?: 'root';
+            $config->tests['charset']  = 'utf8mb4';
+            $config->tests['DBCollat'] = 'utf8mb4_general_ci';
         } else {
             $config->tests['DBDriver'] = 'SQLite3';
             $config->tests['database'] = ':memory:';
@@ -90,6 +101,13 @@ class RagnosTestCase extends CIUnitTestCase
             // SQLite en memoria.
             $db->query('DROP SCHEMA IF EXISTS public CASCADE');
             $db->query('CREATE SCHEMA public');
+        } elseif (self::isMysqlRun()) {
+            // Base vacía en cada prueba: se borran todas sus tablas.
+            $db->query('SET FOREIGN_KEY_CHECKS = 0');
+            foreach ($db->listTables() as $table) {
+                $db->query('DROP TABLE ' . $db->escapeIdentifiers($table));
+            }
+            $db->query('SET FOREIGN_KEY_CHECKS = 1');
         }
 
         return $db;
@@ -101,6 +119,26 @@ class RagnosTestCase extends CIUnitTestCase
     protected static function isPostgresRun(): bool
     {
         return strtolower((string) getenv('RAGNOS_TEST_DB')) === 'postgre';
+    }
+
+    /**
+     * true cuando la suite corre contra MySQL/MariaDB (RAGNOS_TEST_DB=mysql).
+     */
+    protected static function isMysqlRun(): bool
+    {
+        return strtolower((string) getenv('RAGNOS_TEST_DB')) === 'mysql';
+    }
+
+    /**
+     * Definición de una clave primaria autonumérica para el motor en uso.
+     */
+    protected static function autoIncrementPk(string $quotedName = 'id'): string
+    {
+        return match (true) {
+            self::isPostgresRun() => "{$quotedName} SERIAL PRIMARY KEY",
+            self::isMysqlRun()    => "{$quotedName} INT AUTO_INCREMENT PRIMARY KEY",
+            default               => "{$quotedName} INTEGER PRIMARY KEY AUTOINCREMENT",
+        };
     }
 
     /**
@@ -135,7 +173,7 @@ class RagnosTestCase extends CIUnitTestCase
 
         // Default columns for SQLite
         $defaultColumns = [
-            self::isPostgresRun() ? 'id SERIAL PRIMARY KEY' : 'id INTEGER PRIMARY KEY AUTOINCREMENT',
+            self::autoIncrementPk(),
         ];
 
         // Build column definitions

@@ -190,6 +190,18 @@ Criterios de terminado: en una carpeta nueva, `php spark ragnos:sqlite` +
       login guardado en minúsculas (SQLite y PostgreSQL), login duplicado con otras mayúsculas, hora de la
       auditoría en UTC (solo SQLite). CI: `demo-full.cjs` también en el job `demo-sqlite`.
 
+### Fase 7: Afinado antes de la v1.2.0 (pedido de Carlos, 2026-12-05)
+
+Detalle común con PostgreSQL en `docs/plans/postgresql.md` (fase 6). Lo propio de SQLite:
+
+- [x] 7.1 Mensajes de error: SQLite3 borra el error de `lastErrorMsg()` antes de que `error()` lo lea, así
+      que solo salía el mensaje genérico. El INSERT/UPDATE/DELETE de Ragnos corre con `transException` y el
+      mensaje se toma de la excepción: llave foránea, duplicado, NOT NULL y CHECK dan el texto claro.
+- [x] 7.2 Tipos: SQLite guardaba cualquier texto en columnas de fecha o número ("mañana", "12abc",
+      "2024-02-30"). Ahora la validación implícita de `date`/`datetime`/`money` lo detiene y las fechas se
+      guardan en ISO, para que ordenen y comparen bien ("2024-1-5" quedaba después de "2024-01-31").
+- [ ] 7.3 Orden y NULL en grillas, reportes con agrupaciones y montos con decimales (REAL).
+
 ## 4. Decisiones
 
 | # | Pregunta | Propuesta | Decisión |
@@ -223,3 +235,4 @@ Formato: `AAAA-MM-DD · fase/tarea · qué se hizo · commit`
 | 2026-12-04 | 5.3 | Libro ES/EN: Anexo C «Ragnos con SQLite», sección en cap2, cap9 y cap19. Plan terminado | libro 842a2e2 |
 | 2026-12-04 | 5.1-5.3 | Túnel `pyro_tunnel_sqlite.php` a detalle (datos de Carlos): extensión `sqlite3`, ruta en `dbfile`, archivo existente, `PYRO_TUNNEL_SQLITE_DIR`, token; guía y despliegue ES/EN, libro Anexo C y cap19 ES/EN (libro 5c1925c) | d91ac68 |
 | 2026-12-05 | 6.1-6.4 | Revisión de la demo en SQLite: 4 errores corregidos (contraseña, login en minúsculas, login duplicado, hora de auditoría); `demo-full` en el job `demo-sqlite`; CI verde en los 7 jobs | f49e0db |
+| 2026-12-05 | 7.1, 7.2 | Afinado: mensajes de error claros (antes siempre el genérico), fechas y montos validados y fechas en ISO; transacciones y auditoría (ver plan de PostgreSQL, 6.1) | (este commit) |

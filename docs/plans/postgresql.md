@@ -241,6 +241,40 @@ Aprobada por Carlos el 2026-12-04 ("haz el 1 y el 2"). El anuncio (release) qued
       despliegue, guía, README y libro. Texto de la release standalone menciona `sampledatabase/postgresql/`
       (el ZIP ya lo incluía).*
 
+### Fase 6: Afinado antes de la v1.2.0 (pedido de Carlos, 2026-12-05)
+
+Pasada profunda sobre PostgreSQL y SQLite, comparando lado a lado con MariaDB (la misma demo en los tres
+motores a la vez y la suite de PHPUnit en los tres). La release v1.2.0 espera a que termine. El registro
+de SQLite está en `docs/plans/sqlite.md` (fase 7).
+
+- [x] 6.1 Transacciones: una consulta que falla dentro de un guardado o borrado.
+      *Hecho: dentro de una transacción CodeIgniter no lanza excepción, devuelve false. En PostgreSQL la
+      transacción queda abortada y el COMMIT se vuelve ROLLBACK sin error: si fallaba la auditoría o una
+      consulta de un hook, el usuario veía "registro creado" y no se guardaba nada. En MySQL y SQLite se
+      guardaba a medias. Ahora: se confirma solo si ninguna consulta falló (si no, se deshace todo y se
+      informa), y la auditoría va en un SAVEPOINT, así que si falla no impide el guardado (como antes en
+      MySQL). `TransactionIntegrityTest`.*
+- [x] 6.2 Mensajes de error de la base para el usuario.
+      *Hecho: antes, todo fallo de la base decía "No se pudo insertar/eliminar el registro." Nueva
+      `Ragnos\Database\DbErrorMessage`: llave foránea al borrar ("hay otros registros que dependen de
+      este"), valor relacionado inexistente, duplicado, dato obligatorio, valor largo, número fuera de rango,
+      formato, CHECK. Mismo texto en los tres motores; en PostgreSQL se lee el SQLSTATE (no depende del
+      idioma del servidor). El texto del motor queda en el log. `DbErrorMessageTest`.*
+- [x] 6.3 Fechas y montos.
+      *Hecho: un campo `date`/`datetime` lleva la regla `valid_date_Ragnos` (fecha real AAAA-MM-DD, hora
+      opcional) y uno `money`, `numeric`, salvo que ya traigan su regla. Antes "2024-02-30" o "12abc" daban
+      error de base en PostgreSQL, en MySQL se guardaban como 0000-00-00 o 12 y en SQLite tal cual. Las
+      fechas se guardan en ISO ("2024-1-5" → "2024-01-05"; datetime con segundos). Mensaje en
+      `src/Language/{es,en}/Validation.php`.*
+- [x] 6.4 Suite de PHPUnit también sobre MariaDB.
+      *Hecho: `RAGNOS_TEST_DB=mysql` (variables `RAGNOS_MYSQL_*`) y job `phpunit-mariadb` en CI. Encontró que
+      en MySQL un campo numérico o de fecha vacío se guardaba como 0 o 0000-00-00 (la grilla mostraba
+      30/11/-0001): ahora va NULL si la columna lo admite, como en PostgreSQL y SQLite.*
+- [ ] 6.5 Orden y valores NULL en las grillas.
+- [ ] 6.6 Generadores (`ragnos:make`, `ragnos:make:query`) con tipos y casos borde.
+- [ ] 6.7 Hooks, API y reportes con agrupaciones.
+- [ ] 6.8 Regresión completa en MariaDB: suite y `demo-full`.
+
 ---
 
 ## 4. Decisiones abiertas
@@ -316,3 +350,4 @@ Formato: `AAAA-MM-DD · fase/tarea · qué se hizo · commit`
 | 2026-12-04 | 5.1, 5.2 | Switch con `boolean` nativo; prueba de la demo en navegador en CI (job `demo-postgres`); corregida la búsqueda en dropdowns con opción vacía (500 en Empleados). 374/374 en SQLite y PostgreSQL | 23fa656 |
 | 2026-12-04 | 5.3 | Guía PostgreSQL ES/EN reescrita a detalle; libro Anexo B ES/EN (libro 3348bdd); PyroStudio 2.0 con PostgreSQL y túnel `pyro_tunnel_pgsql.php`; release standalone menciona los scripts de PostgreSQL | b4f550f |
 | 2026-12-04 | Revisión | Recorrido completo de la demo en navegador (`tests/e2e/demo-full.cjs`, 57 comprobaciones) en MariaDB y PostgreSQL, ahora también en CI (jobs `demo-postgres` y `demo-mariadb`). Corregidos: alta de cliente (500 y número), oficinas sin código, órdenes sin fecha requerida, renglón sin número, detalle cargado con maestro 'new', precio sugerido y total en `custom.js`, API de borrado bloqueado (500 → 400). Libro af43356 | 8e6045f |
+| 2026-12-05 | 6.1-6.4 | Afinado: transacciones que perdían el registro en PostgreSQL, mensajes de error claros e iguales en los tres motores, fechas y montos validados, suite en MariaDB (job `phpunit-mariadb`). 416/416 en SQLite, PostgreSQL y MariaDB; `demo-full` verde en los tres | (este commit) |

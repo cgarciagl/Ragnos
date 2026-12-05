@@ -42,9 +42,7 @@ class CamelCaseIdentifiersTest extends RagnosTestCase
         $this->resetRequest();
 
         $q = fn (string $id) => $this->db->escapeIdentifiers($id);
-        $pk = self::isPostgresRun()
-            ? $q('customerNumber') . ' SERIAL PRIMARY KEY'
-            : $q('customerNumber') . ' INTEGER PRIMARY KEY AUTOINCREMENT';
+        $pk = self::autoIncrementPk($q('customerNumber'));
         $this->db->query('CREATE TABLE ' . $q('clientesCamel') . " ({$pk}, "
             . $q('customerName') . ' TEXT NOT NULL, '
             . $q('creditLimit') . ' ' . $this->columnType('REAL') . ' NULL)');

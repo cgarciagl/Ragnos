@@ -186,7 +186,7 @@ class CrudOperationsTraitTest extends RagnosTestCase
     public function testInsertaLlavePrimariaNaturalCuandoNoEsAutoincremental(): void
     {
         $this->dropTestTable('productos_crud');
-        $this->db->query('CREATE TABLE productos_crud (codigo TEXT PRIMARY KEY, nombre TEXT NOT NULL)');
+        $this->db->query('CREATE TABLE productos_crud (codigo VARCHAR(50) PRIMARY KEY, nombre TEXT NOT NULL)');
 
         $this->model->table      = 'productos_crud';
         $this->model->primaryKey = 'codigo';

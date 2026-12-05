@@ -71,12 +71,12 @@ class PortableTypesTest extends RagnosTestCase
         $this->assertEmpty($row['cantidad']);
         $this->assertEmpty($row['fecha']);
 
-        // PostgreSQL rechaza '' y SQLite lo guardaría como texto: ahí va NULL.
-        if (in_array(db_connect('tests')->getPlatform(), ['Postgre', 'SQLite3'], true)) {
-            $this->assertNull($row['cantidad']);
-            $this->assertNull($row['precio']);
-            $this->assertNull($row['fecha']);
-        }
+        // PostgreSQL rechaza '' y SQLite lo guardaría como texto; MySQL sin
+        // modo estricto lo guardaba como 0 o 0000-00-00. En los tres: NULL
+        // (en MySQL, porque las columnas admiten NULL).
+        $this->assertNull($row['cantidad']);
+        $this->assertNull($row['precio']);
+        $this->assertNull($row['fecha']);
     }
 
     public function testAltaConValores(): void
@@ -98,5 +98,38 @@ class PortableTypesTest extends RagnosTestCase
         $this->setGet(['search' => ['value' => '2026-01']]);
 
         $this->assertSame(1, $this->controller->modelo->getCountForSearch());
+    }
+
+    public function testFechaInexistenteSeRechazaEnLosTresMotores(): void
+    {
+        // PostgreSQL la rechazaba con un error de base, MySQL la guardaba como
+        // 0000-00-00 y SQLite como texto: ahora la validación la detiene.
+        foreach (['2026-02-30', 'mañana', '31/01/2026'] as $fecha) {
+            $this->controller->modelo->errors = [];
+            $this->setPost(['nombre' => 'Mala ' . $fecha, 'fecha' => $fecha, 'activo' => '0']);
+            $this->controller->modelo->processFormInput();
+            $this->assertArrayHasKey('fecha', $this->controller->modelo->errors, $fecha);
+            $this->assertStringContainsString('AAAA-MM-DD', $this->controller->modelo->errors['fecha']);
+        }
+        $this->assertTableCount('tipos_portables', 0);
+    }
+
+    public function testFechaSinCerosSeGuardaEnIso(): void
+    {
+        $this->setPost(['nombre' => 'Corta', 'fecha' => '2026-1-5', 'activo' => '0']);
+        $this->controller->modelo->processFormInput();
+
+        $this->assertSame([], $this->controller->modelo->errors);
+        $row = $this->getTableRecord('tipos_portables', ['nombre' => 'Corta']);
+        $this->assertSame('2026-01-05', substr((string) $row['fecha'], 0, 10));
+    }
+
+    public function testMontoNoNumericoSeRechaza(): void
+    {
+        $this->setPost(['nombre' => 'Monto', 'precio' => '12abc', 'activo' => '0']);
+        $this->controller->modelo->processFormInput();
+
+        $this->assertArrayHasKey('precio', $this->controller->modelo->errors);
+        $this->assertTableCount('tipos_portables', 0);
     }
 }

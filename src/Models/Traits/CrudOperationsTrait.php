@@ -2,12 +2,23 @@
 
 namespace Ragnos\Models\Traits;
 
+use CodeIgniter\Database\Exceptions\DatabaseException;
+use Ragnos\Database\DbErrorMessage;
 use Ragnos\Models\Fields\RSearchField;
 
 trait CrudOperationsTrait
 {
     /** @var array<string, bool>|null columna => ¿es de texto? (PostgreSQL y SQLite) */
     private ?array $textColumnsCache = null;
+
+    /** @var array<string, bool> columna => ¿admite NULL? (se llena con textColumnsOfTable()) */
+    private array $nullableColumns = [];
+
+    /** Verbosidad de errores de PostgreSQL antes de un guardado (ver DbErrorMessage::prepare()). */
+    private ?int $pgErrorVerbosity = null;
+
+    /** Error de la última sentencia propia que falló (ver runWriteStatement()). */
+    private ?array $lastWriteError = null;
 
     private function performInsert(): void
     {
@@ -25,11 +36,11 @@ trait CrudOperationsTrait
                 unset($inputDataArray[$this->primaryKey]);
             }
 
-            $this->db->transBegin();
+            $this->beginWriteTransaction();
             $this->controller->_beforeInsert($inputDataArray);
-            $primaryKey = $this->insert($inputDataArray);
+            $primaryKey = $this->runWriteStatement(fn () => $this->insert($inputDataArray));
             if ($primaryKey === false) {
-                throw new \RuntimeException('No se pudo insertar el registro.');
+                throw $this->dbFailure(DbErrorMessage::SAVE, 'No se pudo insertar el registro.');
             }
 
             setInputOverride($this->primaryKey, $primaryKey);
@@ -37,14 +48,14 @@ trait CrudOperationsTrait
             $this->logAudit('INSERT', $primaryKey, ['new' => $inputDataArray]);
             $this->controller->_afterInsert();
 
-            if (!$this->db->transCommit()) {
-                throw new \RuntimeException('No se pudo confirmar la inserción.');
-            }
+            $this->commitWriteTransaction(DbErrorMessage::SAVE, 'No se pudo confirmar la inserción.');
         } catch (\Throwable $e) {
             $this->db->transRollback();
             $this->insertedId = null;
             log_message('error', '[CrudOperationsTrait::performInsert] ' . $e->getMessage());
-            $this->errors['general_error'] = $e->getMessage();
+            $this->errors['general_error'] = $this->messageForUser($e, DbErrorMessage::SAVE);
+        } finally {
+            $this->endWriteTransaction();
         }
     }
 
@@ -70,7 +81,7 @@ trait CrudOperationsTrait
 
             $inputDataArray = $this->createInputDataArray(true);
             if (sizeof($inputDataArray) > 0) {
-                $this->db->transBegin();
+                $this->beginWriteTransaction();
                 $this->controller->_beforeUpdate($inputDataArray);
 
                 if ($pkChanged) {
@@ -78,8 +89,8 @@ trait CrudOperationsTrait
                     $inputDataArray[$this->primaryKey] = newValue($this->primaryKey);
                 }
 
-                if (!$this->update($id, $inputDataArray)) {
-                    throw new \RuntimeException('No se pudo actualizar el registro.');
+                if (!$this->runWriteStatement(fn () => $this->update($id, $inputDataArray))) {
+                    throw $this->dbFailure(DbErrorMessage::SAVE, 'No se pudo actualizar el registro.');
                 }
 
                 $datosQueCambian = [];
@@ -100,14 +111,14 @@ trait CrudOperationsTrait
 
                 $this->controller->_afterUpdate();
 
-                if (!$this->db->transCommit()) {
-                    throw new \RuntimeException('No se pudo confirmar la actualización.');
-                }
+                $this->commitWriteTransaction(DbErrorMessage::SAVE, 'No se pudo confirmar la actualización.');
             }
         } catch (\Throwable $e) {
             $this->db->transRollback();
             log_message('error', '[CrudOperationsTrait::performUpdate] ' . $e->getMessage());
-            $this->errors['general_error'] = $e->getMessage();
+            $this->errors['general_error'] = $this->messageForUser($e, DbErrorMessage::SAVE);
+        } finally {
+            $this->endWriteTransaction();
         }
     }
 
@@ -132,31 +143,127 @@ trait CrudOperationsTrait
                 // datos y no los Ragnos_value_ant_ que mande el cliente.
                 setOldRecordCache($currentRecord, true);
 
-                $this->db->transBegin();
+                $this->beginWriteTransaction();
                 $this->controller->_beforeDelete();
                 if ($this->enableAudit) {
                     $this->logAudit('DELETE', $id, ['deleted_data' => $currentRecord]);
                 }
 
-                $band = $this->where($this->primaryKey, $id)->delete();
+                $band = $this->runWriteStatement(fn () => $this->where($this->primaryKey, $id)->delete());
                 if (!$band) {
-                    throw new \RuntimeException('No se pudo eliminar el registro.');
+                    throw $this->dbFailure(DbErrorMessage::DELETE, 'No se pudo eliminar el registro.');
                 }
 
                 $this->controller->_afterDelete();
-                if (!$this->db->transCommit()) {
-                    throw new \RuntimeException('No se pudo confirmar la eliminación.');
-                }
+                $this->commitWriteTransaction(DbErrorMessage::DELETE, 'No se pudo confirmar la eliminación.');
             } catch (\Throwable $e) {
                 $this->db->transRollback();
                 $band = false;
                 log_message('error', '[CrudOperationsTrait::performDelete] ' . $e->getMessage());
-                $this->errors['general_error'] = $e->getMessage();
+                $this->errors['general_error'] = $this->messageForUser($e, DbErrorMessage::DELETE);
+            } finally {
+                $this->endWriteTransaction();
             }
         } else {
             $this->errors['general_error'] = 'No tiene permisos para eliminar registros.';
         }
         return $band;
+    }
+
+    /**
+     * Abre la transacción de un guardado o borrado. Si es la transacción
+     * exterior, limpia transStatus(): CodeIgniter no lo reinicia en
+     * transBegin() y un fallo anterior de la misma petición la marcaría.
+     */
+    private function beginWriteTransaction(): void
+    {
+        $this->pgErrorVerbosity = DbErrorMessage::prepare($this->db);
+        $this->db->transBegin();
+        if ((int) $this->db->transDepth === 1) {
+            $this->db->resetTransStatus();
+        }
+    }
+
+    /**
+     * Confirma la transacción solo si ninguna consulta falló dentro de ella.
+     *
+     * Dentro de una transacción, una consulta que falla (por ejemplo, en un
+     * hook) no lanza excepción: devuelve false. En MySQL y SQLite el COMMIT
+     * guardaba el resto a medias; en PostgreSQL la transacción queda abortada
+     * y el COMMIT se convierte en ROLLBACK sin error, así que el usuario veía
+     * "registro guardado" y no se guardaba nada. Ahora, en los tres motores,
+     * se deshace todo y se informa.
+     */
+    private function commitWriteTransaction(string $operation, string $fallback): void
+    {
+        if (!$this->db->transStatus()) {
+            throw $this->dbFailure($operation, $fallback);
+        }
+        if (!$this->db->transCommit()) {
+            throw $this->dbFailure($operation, $fallback);
+        }
+    }
+
+    /**
+     * Ejecuta el INSERT/UPDATE/DELETE propio de Ragnos guardando el error si
+     * falla. Con transException el driver entrega el error en la excepción:
+     * SQLite3 lo borra de lastErrorMsg() antes de que se pueda leer con
+     * error(), así que sin esto en SQLite solo quedaba el mensaje genérico.
+     * Si la sentencia falla, CodeIgniter deshace la transacción.
+     */
+    private function runWriteStatement(callable $statement): mixed
+    {
+        $this->lastWriteError = null;
+        $previous             = (bool) $this->db->transException;
+        $this->db->transException(true);
+        try {
+            return $statement();
+        } catch (DatabaseException $e) {
+            $this->lastWriteError = ['code' => $e->getCode(), 'message' => $e->getMessage()];
+            return false;
+        } finally {
+            $this->db->transException($previous);
+        }
+    }
+
+    private function endWriteTransaction(): void
+    {
+        DbErrorMessage::restore($this->db, $this->pgErrorVerbosity);
+        $this->pgErrorVerbosity = null;
+    }
+
+    /**
+     * Excepción con el mensaje para el usuario del último error de la base
+     * (llave foránea, duplicado, valor muy largo...); el texto original del
+     * motor queda en el log.
+     */
+    private function dbFailure(string $operation, string $fallback): \RuntimeException
+    {
+        $error                = $this->lastWriteError ?? DbErrorMessage::capture($this->db);
+        $this->lastWriteError = null;
+        if ($error['message'] !== '') {
+            log_message('error', '[Ragnos] Error de base de datos: ' . $error['message']);
+        }
+
+        return new \RuntimeException(DbErrorMessage::friendly($error, $operation, $fallback));
+    }
+
+    /**
+     * Mensaje de una excepción para general_error. Los mensajes de los hooks
+     * (raise()) pasan tal cual; una DatabaseException se traduce si se
+     * reconoce el error.
+     */
+    private function messageForUser(\Throwable $e, string $operation): string
+    {
+        if ($e instanceof DatabaseException) {
+            return DbErrorMessage::friendly(
+                ['code' => $e->getCode(), 'message' => $e->getMessage()],
+                $operation,
+                $e->getMessage(),
+            );
+        }
+
+        return $e->getMessage();
     }
 
     /**
@@ -186,7 +293,7 @@ trait CrudOperationsTrait
                 continue;
             }
 
-            $fieldValue = $fieldItem->getDataFromInput($request);
+            $fieldValue = $this->normalizeDateValue($fieldItem, $fieldItem->getDataFromInput($request));
 
             // Set NULL for empty RSearchField values
             if ($fieldItem instanceof RSearchField && $fieldValue === '') {
@@ -200,6 +307,33 @@ trait CrudOperationsTrait
     }
 
     /**
+     * Fechas en formato ISO: 'Y-m-d' (campo date) y 'Y-m-d H:i:s' (datetime).
+     * MySQL y PostgreSQL convierten solos "2024-1-5" o "2024-01-05 10:30",
+     * pero SQLite guarda el texto tal cual y luego ordena y compara mal
+     * ("2024-1-5" > "2024-01-31"). Lo que no es una fecha se deja igual
+     * (la validación valid_date ya lo rechazó).
+     */
+    private function normalizeDateValue($field, mixed $value): mixed
+    {
+        $type = $field->getType();
+        if (!is_string($value) || trim($value) === '' || !in_array($type, ['date', 'datetime'], true)) {
+            return $value;
+        }
+
+        $value = trim($value);
+        if ($type === 'date' && preg_match('/^(\d{4})-(\d{1,2})-(\d{1,2})$/', $value, $m)
+            && checkdate((int) $m[2], (int) $m[3], (int) $m[1])) {
+            return sprintf('%04d-%02d-%02d', $m[1], $m[2], $m[3]);
+        }
+        if ($type === 'datetime' && preg_match('/^(\d{4})-(\d{1,2})-(\d{1,2})[ T](\d{1,2}):(\d{2})(?::(\d{2}))?$/', $value, $m)
+            && checkdate((int) $m[2], (int) $m[3], (int) $m[1])) {
+            return sprintf('%04d-%02d-%02d %02d:%02d:%02d', $m[1], $m[2], $m[3], $m[4], $m[5], $m[6] ?? 0);
+        }
+
+        return $value;
+    }
+
+    /**
      * En PostgreSQL, '' no es un valor válido para columnas numéricas, de
      * fecha o booleanas (MySQL sin modo estricto lo convierte a 0 o a fecha
      * cero). SQLite sí lo acepta, pero lo guarda como texto: ordena y compara
@@ -209,15 +343,25 @@ trait CrudOperationsTrait
      */
     private function emptyStringsToNullForNonTextColumns(array $data): array
     {
-        if (!($this->isPostgres() || $this->isSqlite()) || !in_array('', $data, true)) {
+        if (!in_array('', $data, true)) {
             return $data;
         }
 
+        // En MySQL solo en columnas que admiten NULL: sin modo estricto un ''
+        // se guardaba como 0 o como fecha 0000-00-00 (que la grilla mostraba
+        // como 30/11/-0001) y, en una llave foránea, el 0 no apunta a nada.
+        // En una columna NOT NULL se deja el comportamiento de siempre.
+        $onlyNullable = !($this->isPostgres() || $this->isSqlite());
+
         $textColumns = $this->textColumnsOfTable();
         foreach ($data as $column => $value) {
-            if ($value === '' && isset($textColumns[$column]) && $textColumns[$column] === false) {
-                $data[$column] = null;
+            if ($value !== '' || !isset($textColumns[$column]) || $textColumns[$column] !== false) {
+                continue;
             }
+            if ($onlyNullable && !($this->nullableColumns[$column] ?? false)) {
+                continue;
+            }
+            $data[$column] = null;
         }
 
         return $data;
@@ -235,6 +379,7 @@ trait CrudOperationsTrait
             foreach ($this->db->getFieldData($this->table) as $field) {
                 $type = strtolower((string) $field->type);
                 // Sin tipo declarado (posible en SQLite) se trata como texto.
+                $this->nullableColumns[$field->name] = (bool) ($field->nullable ?? true);
                 $this->textColumnsCache[$field->name] = $type === ''
                     || str_contains($type, 'char') || str_contains($type, 'text') || str_contains($type, 'clob');
             }
@@ -355,11 +500,51 @@ trait CrudOperationsTrait
             'money'     => ''
         ];
 
+        $isMoney = in_array('money', explode('|', (string) $validationRules), true);
+
         foreach ($replacements as $search => $replace) {
             $validationRules = str_replace($search, $replace, $validationRules);
         }
 
-        return trim($validationRules);
+        return $this->addImplicitTypeRules($field, trim($validationRules, " |"), $isMoney);
+    }
+
+    /**
+     * Reglas que se deducen del tipo del campo, para que un valor inválido se
+     * rechace igual en los tres motores. Sin ellas, una fecha "2024-02-30" o
+     * un monto "12abc" daban error en PostgreSQL, en MySQL (sin modo estricto)
+     * se guardaban como 0000-00-00 o 12, y en SQLite se guardaban tal cual
+     * como texto. No se agregan si el campo ya trae su propia regla.
+     */
+    private function addImplicitTypeRules($field, string $rules, bool $isMoney): string
+    {
+        $list = $rules === '' ? [] : explode('|', $rules);
+        $has  = static function (array $names) use ($list): bool {
+            foreach ($list as $rule) {
+                if (in_array(strtok($rule, '['), $names, true)) {
+                    return true;
+                }
+            }
+            return false;
+        };
+
+        $extra = [];
+        if (in_array($field->getType(), ['date', 'datetime'], true) && !$has(['valid_date', 'valid_date_Ragnos'])) {
+            $extra[] = 'valid_date_Ragnos';
+        }
+        if ($isMoney && !$has(['numeric', 'decimal', 'integer', 'is_natural', 'is_natural_no_zero'])) {
+            $extra[] = 'numeric';
+        }
+        if ($extra === []) {
+            return $rules;
+        }
+
+        // Un campo opcional vacío no debe fallar por estas reglas.
+        if (!$has(['required', 'permit_empty']) && !str_starts_with($rules, 'required')) {
+            array_unshift($extra, 'permit_empty');
+        }
+
+        return implode('|', array_merge($list, $extra));
     }
 
     private function checkValidations($mustApplyValidations)
@@ -465,9 +650,45 @@ trait CrudOperationsTrait
             if ($this->isSqlite()) {
                 $row['created_at'] = date('Y-m-d H:i:s');
             }
-            $auditModel->insert($row);
+            $this->insertAuditRow($auditModel, $row);
         } catch (\Throwable $e) {
             log_message('error', '[CrudOperationsTrait::logAudit] ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Inserta la fila de auditoría sin poner en riesgo el guardado.
+     *
+     * Una bitácora que falla (tabla ausente, record_id demasiado largo...) no
+     * debe impedir el guardado, igual que antes en MySQL. Dentro de la
+     * transacción se usa un SAVEPOINT: en PostgreSQL un error sin él aborta la
+     * transacción entera y el registro se perdía en silencio.
+     */
+    private function insertAuditRow(\Ragnos\Models\AuditLogModel $auditModel, array $row): void
+    {
+        $inTransaction = (int) $this->db->transDepth > 0;
+        if (!$inTransaction) {
+            $auditModel->insert($row);
+            return;
+        }
+
+        $statusBefore = $this->db->transStatus();
+        $this->db->simpleQuery('SAVEPOINT ragnos_audit');
+        $ok = false;
+        try {
+            $ok = $auditModel->insert($row) !== false;
+        } finally {
+            if ($ok) {
+                $this->db->simpleQuery('RELEASE SAVEPOINT ragnos_audit');
+            } else {
+                $error = DbErrorMessage::capture($this->db);
+                $this->db->simpleQuery('ROLLBACK TO SAVEPOINT ragnos_audit');
+                $this->db->simpleQuery('RELEASE SAVEPOINT ragnos_audit');
+                if ($statusBefore) {
+                    $this->db->resetTransStatus();
+                }
+                log_message('error', '[CrudOperationsTrait::logAudit] No se guardó la auditoría: ' . $error['message']);
+            }
         }
     }
 

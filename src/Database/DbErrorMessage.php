@@ -1,0 +1,145 @@
+<?php
+
+namespace Ragnos\Database;
+
+use CodeIgniter\Database\ConnectionInterface;
+
+/**
+ * Traduce los errores de la base de datos a un mensaje para el usuario, igual
+ * en MySQL/MariaDB, PostgreSQL y SQLite.
+ *
+ * Dentro de una transacción, CodeIgniter no lanza excepción cuando una
+ * consulta falla: devuelve false. Ragnos mostraba entonces "No se pudo
+ * insertar el registro." sin decir por qué. Con esta clase, una llave foránea,
+ * un valor duplicado o un dato demasiado largo dan el mismo mensaje claro en
+ * los tres motores. Lo que no se reconoce conserva el mensaje genérico.
+ *
+ * Se reconoce por código (MySQL), por SQLSTATE (PostgreSQL, ver prepare()) y
+ * por el texto en inglés del motor (SQLite y PostgreSQL sin SQLSTATE).
+ */
+final class DbErrorMessage
+{
+    public const SAVE   = 'save';
+    public const DELETE = 'delete';
+
+    /**
+     * En PostgreSQL pide errores detallados: el texto incluye el SQLSTATE
+     * ("ERROR:  23503: ..."), que no cambia con el idioma del servidor.
+     * Devuelve la verbosidad anterior para restore(), o null si no aplica.
+     */
+    public static function prepare(ConnectionInterface $db): ?int
+    {
+        if ($db->getPlatform() !== 'Postgre' || !function_exists('pg_set_error_verbosity')) {
+            return null;
+        }
+        try {
+            if ($db->connID === false) {
+                $db->initialize();
+            }
+            return pg_set_error_verbosity($db->connID, PGSQL_ERRORS_VERBOSE);
+        } catch (\Throwable) {
+            return null;
+        }
+    }
+
+    public static function restore(ConnectionInterface $db, ?int $previous): void
+    {
+        if ($previous === null) {
+            return;
+        }
+        try {
+            pg_set_error_verbosity($db->connID, $previous);
+        } catch (\Throwable) {
+            // Sin conexión no hay nada que restaurar.
+        }
+    }
+
+    /**
+     * Último error de la conexión: ['code' => ..., 'message' => ...].
+     */
+    public static function capture(ConnectionInterface $db): array
+    {
+        try {
+            $error = $db->error();
+        } catch (\Throwable) {
+            $error = [];
+        }
+
+        return [
+            'code'    => $error['code'] ?? 0,
+            'message' => (string) ($error['message'] ?? ''),
+        ];
+    }
+
+    /**
+     * Mensaje para el usuario. $operation es SAVE (alta o edición) o DELETE.
+     */
+    public static function friendly(array $error, string $operation, string $fallback): string
+    {
+        $kind = self::classify($error, $operation);
+
+        return match ($kind) {
+            'referenced'  => $operation === self::DELETE
+                ? 'No se puede eliminar: hay otros registros que dependen de este.'
+                : 'No se puede cambiar la clave: hay otros registros que dependen de este.',
+            'missing_ref' => 'Uno de los valores relacionados no existe en su catálogo.',
+            'unique'      => 'Ya existe un registro con ese valor; debe ser único.',
+            'not_null'    => 'Falta un valor obligatorio.',
+            'too_long'    => 'Un valor es más largo de lo que admite su campo.',
+            'range'       => 'Un número está fuera del rango que admite su campo.',
+            'format'      => 'Un valor no tiene el formato esperado (por ejemplo, una fecha o un número).',
+            'check'       => 'Un valor no cumple una regla de la base de datos.',
+            default       => $fallback,
+        };
+    }
+
+    /**
+     * Tipo de error, o null si no se reconoce.
+     */
+    public static function classify(array $error, string $operation = self::SAVE): ?string
+    {
+        $code    = (string) ($error['code'] ?? '');
+        $message = (string) ($error['message'] ?? '');
+        $lower   = strtolower($message);
+
+        // SQLSTATE que PostgreSQL pone en el texto con prepare().
+        $state = preg_match('/\b(23503|23505|23502|23514|22001|22003|22007|22008|22P02)\b/', $message, $m) ? $m[1] : '';
+
+        // Llave foránea: MySQL distingue los dos casos por código, PostgreSQL
+        // por el texto; SQLite da el mismo mensaje para ambos, así que se
+        // decide por la operación (al borrar, otro registro depende de este).
+        if ($code === '1451' || str_contains($lower, 'is still referenced')) {
+            return 'referenced';
+        }
+        if ($code === '1452' || str_contains($lower, 'is not present in table')) {
+            return 'missing_ref';
+        }
+        if ($state === '23503' || str_contains($lower, 'foreign key constraint')) {
+            return $operation === self::DELETE ? 'referenced' : 'missing_ref';
+        }
+
+        $byState = [
+            '23505' => 'unique', '23502' => 'not_null', '22001' => 'too_long', '22003' => 'range',
+            '22007' => 'format', '22008' => 'format', '22P02' => 'format', '23514' => 'check',
+        ];
+        if (isset($byState[$state])) {
+            return $byState[$state];
+        }
+
+        return match (true) {
+            str_contains($lower, 'date/time field value') => 'format',
+            in_array($code, ['1062', '1586'], true) || $state === '23505'
+                || str_contains($lower, 'unique constraint failed') || str_contains($lower, 'duplicate key') => 'unique',
+            in_array($code, ['1048', '1364'], true) || $state === '23502'
+                || str_contains($lower, 'not null constraint failed') || str_contains($lower, 'not-null constraint') => 'not_null',
+            $code === '1406' || $state === '22001' || str_contains($lower, 'value too long') => 'too_long',
+            in_array($code, ['1264', '1690'], true) || $state === '22003'
+                || str_contains($lower, 'out of range') || str_contains($lower, 'numeric field overflow') => 'range',
+            in_array($code, ['1292', '1366'], true) || in_array($state, ['22007', '22008', '22P02'], true)
+                || str_contains($lower, 'invalid input syntax') || str_contains($lower, 'invalid input value') => 'format',
+            in_array($code, ['3819', '4025'], true) || $state === '23514'
+                || str_contains($lower, 'check constraint') => 'check',
+            default => null,
+        };
+    }
+}
