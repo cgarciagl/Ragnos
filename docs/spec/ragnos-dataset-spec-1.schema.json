@@ -1,0 +1,119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/cgarciagl/Ragnos/blob/main/docs/spec/ragnos-dataset-spec-1.schema.json",
+  "title": "Ragnos dataset spec, version 1",
+  "description": "Describe un RDatasetController de Ragnos. La lee `php spark ragnos:make --from-spec=archivo.json`. Ver docs/spec/dataset-spec.md.",
+  "type": "object",
+  "required": ["ragnosSpec", "controller", "table", "primaryKey", "fields"],
+  "additionalProperties": false,
+  "patternProperties": { "^x-": {} },
+  "properties": {
+    "$schema": { "type": "string" },
+    "ragnosSpec": { "const": 1, "description": "Versión del formato. Ragnos rechaza versiones que no conoce." },
+    "generator": {
+      "type": "object",
+      "description": "Quién generó la spec (informativo; se copia como comentario en el controlador).",
+      "properties": {
+        "name": { "type": "string" },
+        "version": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "controller": {
+      "type": "string",
+      "pattern": "^([A-Z][A-Za-z0-9_]*/)*[A-Z][A-Za-z0-9_]*$",
+      "description": "Ruta del controlador bajo app/Controllers, con '/'. Ej. 'Tienda/Productos' → App\\Controllers\\Tienda\\Productos, URL tienda/productos."
+    },
+    "title": { "type": "string", "minLength": 1, "description": "Título del módulo. Por defecto, el nombre de la clase." },
+    "table": { "type": "string", "minLength": 1, "description": "Nombre físico exacto de la tabla." },
+    "primaryKey": {
+      "type": "object",
+      "required": ["name"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "autoIncrement": { "type": "boolean", "default": true, "description": "false si el usuario escribe la clave (entonces la clave debe estar en fields)." }
+      }
+    },
+    "fields": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/field" }
+    },
+    "grid": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Columnas de la grilla, en orden. La primera es la descripción del registro (la que muestran los addSearch de otros datasets). Por defecto, los primeros 5 campos."
+    },
+    "sorting": {
+      "type": "object",
+      "required": ["field"],
+      "additionalProperties": false,
+      "properties": {
+        "field": { "type": "string" },
+        "direction": { "enum": ["asc", "desc"], "default": "asc" }
+      }
+    },
+    "access": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "groups": { "type": "array", "items": { "type": "string" }, "description": "Si se da, checkUserInGroup([...]); si no, checkLogin()." },
+        "canInsert": { "type": "boolean", "default": true },
+        "canUpdate": { "type": "boolean", "default": true },
+        "canDelete": { "type": "boolean", "default": true },
+        "canImport": { "type": "boolean", "default": false }
+      }
+    },
+    "menu": {
+      "type": "object",
+      "description": "Entrada en app/Config/RagnosMenu.php. Si falta, no se toca el menú (salvo que se pase --menu).",
+      "required": ["title"],
+      "additionalProperties": false,
+      "properties": {
+        "title": { "type": "string" },
+        "icon": { "type": "string", "pattern": "^bi-[a-z0-9-]+$", "default": "bi-table" },
+        "parent": { "type": "string", "description": "Título del desplegable. Vacío o ausente: en la barra." }
+      }
+    }
+  },
+  "$defs": {
+    "field": {
+      "type": "object",
+      "required": ["name"],
+      "additionalProperties": false,
+      "patternProperties": { "^x-": {} },
+      "properties": {
+        "name": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$", "description": "Columna física." },
+        "label": { "type": "string" },
+        "type": {
+          "enum": ["text", "number", "money", "textarea", "htmltextarea", "date", "datetime", "dropdown", "multiselect", "switch", "pillbox", "fileupload", "imageupload", "hidden"],
+          "default": "text",
+          "description": "Se ignora si el campo tiene search."
+        },
+        "rules": { "type": "string", "description": "Reglas de CodeIgniter 4 más las de Ragnos (money, readonly, disabled, is_unique). Ej. 'required|max_length[70]'." },
+        "default": { "type": ["string", "number", "boolean"] },
+        "options": {
+          "type": "object",
+          "additionalProperties": { "type": "string" },
+          "description": "{clave: etiqueta} para dropdown y multiselect."
+        },
+        "onValue": { "type": ["string", "number"] },
+        "offValue": { "type": ["string", "number"] },
+        "tab": { "type": "string" },
+        "uploadPath": { "type": "string" },
+        "accept": { "type": "string" },
+        "search": {
+          "type": "object",
+          "description": "Relación (llave foránea) → addSearch(). El campo muestra la descripción del otro dataset.",
+          "required": ["table"],
+          "additionalProperties": false,
+          "properties": {
+            "table": { "type": "string", "description": "Tabla referida." },
+            "controller": { "type": "string", "pattern": "^([A-Z][A-Za-z0-9_]*/)*[A-Z][A-Za-z0-9_]*$", "description": "Dataset de la tabla referida, si se conoce (ej. 'Tienda/Lineas'). Si falta o no existe, Ragnos busca uno para esa tabla y, si no lo hay, deja el addSearch comentado con el comando para crearlo." }
+          }
+        }
+      }
+    }
+  }
+}

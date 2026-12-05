@@ -1,0 +1,25 @@
+{
+  "$schema": "../ragnos-dataset-spec-1.schema.json",
+  "ragnosSpec": 1,
+  "generator": { "name": "PyroStudio", "version": "2.0.0" },
+  "controller": "Tienda/Productos",
+  "title": "Productos",
+  "table": "products",
+  "primaryKey": { "name": "productCode", "autoIncrement": false },
+  "fields": [
+    { "name": "productCode", "label": "Código", "rules": "required|max_length[15]" },
+    { "name": "productName", "label": "Nombre", "rules": "required|max_length[70]" },
+    { "name": "productLine", "label": "Línea", "rules": "required", "search": { "table": "productlines", "controller": "Tienda/Lineas" } },
+    { "name": "productScale", "label": "Escala", "type": "dropdown", "rules": "required|in_list[1:10,1:12,1:18,1:24,1:32,1:50,1:72,1:700]",
+      "options": { "1:10": "1:10", "1:12": "1:12", "1:18": "1:18", "1:24": "1:24", "1:32": "1:32", "1:50": "1:50", "1:72": "1:72", "1:700": "1:700" } },
+    { "name": "productVendor", "label": "Proveedor", "rules": "required|max_length[50]" },
+    { "name": "productDescription", "label": "Descripción", "type": "textarea", "rules": "required" },
+    { "name": "quantityInStock", "label": "Cantidad en stock", "type": "number", "rules": "required|integer", "default": 0 },
+    { "name": "buyPrice", "label": "Precio de compra", "type": "money", "rules": "required|decimal" },
+    { "name": "MSRP", "label": "Precio de venta sugerido", "type": "money", "rules": "required|decimal" }
+  ],
+  "grid": ["productName", "productCode", "productLine", "quantityInStock", "MSRP"],
+  "sorting": { "field": "productName", "direction": "asc" },
+  "access": { "canImport": true },
+  "menu": { "title": "Productos", "icon": "bi-box-seam", "parent": "Tienda" }
+}
