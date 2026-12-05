@@ -258,6 +258,10 @@
               <ul class="nav flex-column">
               </ul>
             </li>
+            <li class="nav-item" data-bs-level="2"><a href="#importing-from-csv-or-excel" class="nav-link">Importing from CSV or Excel</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
             <li class="nav-item" data-bs-level="2"><a href="#field-definition" class="nav-link">Field Definition</a>
               <ul class="nav flex-column">
               </ul>
@@ -466,6 +470,50 @@
 <a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="x">$this-&gt;setCanUpdate(false);</span>
 <a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="x">$this-&gt;setCanDelete(false);</span>
 </code></pre></div>
+<h2 id="importing-from-csv-or-excel">Importing from CSV or Excel</h2>
+<p>A dataset can accept bulk inserts from a <code>.csv</code> or <code>.xlsx</code> file. Turn it on with one line:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="x">$this-&gt;setCanImport(true);      // requires setCanInsert to stay true</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="x">$this-&gt;setImportLimit(2000);    // optional, 5000 rows by default</span>
+</code></pre></div>
+<p>An <strong>Import</strong> button then appears next to <strong>Add</strong> in the grid. The wizard has three steps:</p>
+<ol>
+<li><strong>Choose a file.</strong> CSV (the separator <code>,</code> <code>;</code> tab or <code>|</code> is detected, and files in UTF-8 or Windows-1252 are accepted) or Excel <code>.xlsx</code> (first sheet). The first row holds the headers. Maximum size 10 MB.</li>
+<li><strong>Map columns.</strong> Ragnos suggests a mapping by comparing each header with each field's name and label (ignoring accents and case). You can change it or ignore columns.</li>
+<li><strong>Validate and import.</strong> First <em>every</em> row is validated with the same rules as the form; if any fails you get the list of errors by row and field, and can download it as CSV. When everything is valid, <strong>Import</strong> saves the rows in a single transaction: either all of them go in or none does.</li>
+</ol>
+<p>Each row follows the same path as an insert from the form, so <code>_beforeInsert</code>, <code>_afterInsert</code> and the audit log run. Conversion details:</p>
+<table>
+<thead>
+<tr>
+<th>Field type</th>
+<th>What the cell accepts</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>addSearch</code> (relation)</td>
+<td>The related record's key or its description text (first field of the related dataset's <code>setTableFields</code>). If the text matches more than one record, the row is flagged as ambiguous.</td>
+</tr>
+<tr>
+<td><code>switch</code></td>
+<td><code>1/0</code>, <code>sí/no</code>, <code>si/no</code>, <code>yes/no</code>, <code>true/false</code>, <code>verdadero/falso</code>.</td>
+</tr>
+<tr>
+<td><code>dropdown</code> / <code>multiselect</code></td>
+<td>The option key or its label.</td>
+</tr>
+<tr>
+<td><code>date</code></td>
+<td><code>YYYY-MM-DD</code>, <code>DD/MM/YYYY</code> or an Excel date.</td>
+</tr>
+<tr>
+<td><code>money</code></td>
+<td>Numbers with or without a symbol and thousands separators (<code>$1,234.50</code> or <code>1.234,50</code>).</td>
+</tr>
+</tbody>
+</table>
+<p>An empty cell or an unmapped column uses the field's default value. File fields, computed fields and the auto-increment key are not imported.</p>
+<p>Import is also available through the API: see <a href="../../avanzado/guia_modo_api/#5-import-records-post-multipart">Import records</a>.</p>
 <h2 id="field-definition">Field Definition</h2>
 <p>Use <code>addField(name, options)</code> to describe validation, presentation, and persistence.
 For a complete reference of all options and field types, consult the <a href="../campos/">Field Guide</a>.</p>
@@ -494,11 +542,11 @@ For a complete reference of all options and field types, consult the <a href="..
 <p><strong>Example:</strong>
 Imagine you are in the <strong>Payments</strong> module (<code>Tienda/Pagos</code>) and need to select a <strong>Customer</strong>.
 If in the <strong>Customers</strong> dataset (<code>Tienda/Clientes</code>) you defined:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="x">$this-&gt;setTableFields([</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="x">    'customerName',</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="x">    'Contacto', // Calculated field: concat(contactLastName, ', ', contactFirstName)</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="x">    'salesRepEmployeeNumber' // Sales Rep</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="x">]);</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="x">$this-&gt;setTableFields([</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="x">    'customerName',</span>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="x">    'Contacto', // Calculated field: concat(contactLastName, ', ', contactFirstName)</span>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="x">    'salesRepEmployeeNumber' // Sales Rep</span>
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="x">]);</span>
 </code></pre></div>
 <p>When searching for a customer from the Payments form, you can type:</p>
 <ul>
