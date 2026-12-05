@@ -9,3 +9,5 @@ excluye de los paquetes (`export-ignore` en `.gitattributes`).
 | Documento | Estado |
 |---|---|
 | [plans/postgresql.md](plans/postgresql.md) | Terminado |
+| [plans/sqlite.md](plans/sqlite.md) | Terminado |
+| [plans/v2.md](plans/v2.md) | En curso |
