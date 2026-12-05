@@ -348,6 +348,21 @@ To learn about the default user permissions and explore the sample data (**Class
 
 ## If Something Fails
 
+First run the Ragnos doctor in the project folder. It checks the PHP version and extensions, the `.env` (including that **only one** database block is active), `app.baseURL`, `writable/` permissions, the connection, the base tables, migrations, and whether `admin` still has the sample password. Every problem comes with how to fix it:
+
+```bash
+php spark ragnos:doctor --lang en   # Spanish by default
+```
+
+```
+ ✔ PHP 8.3.6
+ ✔ PHP extensions: intl, mbstring, json, sqlite3
+ ✘ More than one database.default.DBDriver is active in .env: MySQLi (line 40), SQLite3 (line 63). Only the last one counts.
+     → Keep only your engine's block active and put # in front of the other blocks' lines.
+```
+
+If the doctor finds nothing, look for the symptom in this table:
+
 | What you see | Likely cause | Fix |
 | :-- | :-- | :-- |
 | The browser jumps to another address and says «not found» or «can't be reached» | `app.baseURL` doesn't match the address you use | Fix it (step 3.1). With `php spark serve` it's `http://localhost:8080/`. |

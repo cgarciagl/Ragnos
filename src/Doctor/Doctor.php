@@ -1,0 +1,425 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Ragnos\Doctor;
+
+use CodeIgniter\Database\ConnectionInterface;
+use Throwable;
+
+/**
+ * Revisa que una instalación de Ragnos esté lista y explica cada problema en
+ * lenguaje simple, con una sugerencia para resolverlo. Lo usa
+ * `php spark ragnos:doctor`; cada revisión es un método público para poder
+ * probarla por separado.
+ *
+ * Cada resultado es un DoctorResult con estado ok, warn o fail.
+ */
+final class Doctor
+{
+    public const MIN_PHP = '8.2.0';
+
+    /** Extensión de PHP que necesita cada driver de CodeIgniter. */
+    public const DRIVER_EXTENSIONS = [
+        'MySQLi'  => 'mysqli',
+        'Postgre' => 'pgsql',
+        'SQLite3' => 'sqlite3',
+    ];
+
+    /** Tablas que crea ragnos_base.sql en los tres motores. */
+    public const BASE_TABLES = ['gen_usuarios', 'gen_gruposdeusuarios', 'gen_audit_logs'];
+
+    /** @var (callable(): ConnectionInterface)|null */
+    private $connectionFactory;
+
+    private ?ConnectionInterface $connection = null;
+    private ?string $connectionError         = null;
+    private bool $connectionTried            = false;
+
+    /**
+     * @param string                                  $rootPath     Raíz del proyecto (donde va .env).
+     * @param string                                  $writablePath Carpeta writable/.
+     * @param string                                  $publicPath   Carpeta pública (public/ o la que uses).
+     * @param array<string, mixed>|null               $dbConfig     Grupo de base de datos; null = config('Database')->default.
+     * @param (callable(): ConnectionInterface)|null  $connectionFactory Conexión; null = db_connect().
+     */
+    public function __construct(
+        private string $rootPath = ROOTPATH,
+        private string $writablePath = WRITEPATH,
+        private string $publicPath = FCPATH,
+        private ?array $dbConfig = null,
+        ?callable $connectionFactory = null,
+        private string $phpVersion = PHP_VERSION,
+    ) {
+        $this->rootPath          = rtrim($this->rootPath, '/\\') . DIRECTORY_SEPARATOR;
+        $this->writablePath      = rtrim($this->writablePath, '/\\') . DIRECTORY_SEPARATOR;
+        $this->publicPath        = rtrim($this->publicPath, '/\\') . DIRECTORY_SEPARATOR;
+        $this->connectionFactory = $connectionFactory;
+    }
+
+    /**
+     * Ejecuta todas las revisiones en orden. Las que dependen de la conexión se
+     * omiten (con un aviso) si no se pudo conectar.
+     *
+     * @return list<DoctorResult>
+     */
+    public function run(): array
+    {
+        $results = [
+            $this->checkPhpVersion(),
+            ...$this->checkExtensions(),
+            $this->checkEnvFile(),
+            $this->checkSingleDatabaseBlock(),
+            $this->checkBaseUrl(),
+            $this->checkEnvironment(),
+            ...$this->checkWritable(),
+        ];
+
+        if ($this->driver() === 'SQLite3') {
+            $results[] = $this->checkSqliteFile();
+        }
+
+        $results[] = $this->checkConnection();
+
+        if ($this->connection() !== null) {
+            $results[] = $this->checkBaseTables();
+            $results[] = $this->checkPendingMigrations();
+            $results[] = $this->checkDefaultAdminPassword();
+        }
+
+        return array_values(array_filter($results));
+    }
+
+    // ── PHP ───────────────────────────────────────────────────────────────
+
+    public function checkPhpVersion(): DoctorResult
+    {
+        if (version_compare($this->phpVersion, self::MIN_PHP, '>=')) {
+            return DoctorResult::ok('php', lang('Doctor.phpOk', [$this->phpVersion]));
+        }
+
+        return DoctorResult::fail('php', lang('Doctor.phpOld', [$this->phpVersion, self::MIN_PHP]), lang('Doctor.phpOldHint'));
+    }
+
+    /**
+     * @param list<string>|null $loaded Extensiones cargadas (para pruebas); null = las reales.
+     *
+     * @return list<DoctorResult>
+     */
+    public function checkExtensions(?array $loaded = null): array
+    {
+        $loaded   = array_map('strtolower', $loaded ?? get_loaded_extensions());
+        $required = ['intl', 'mbstring', 'json'];
+        $driver   = $this->driver();
+        if (isset(self::DRIVER_EXTENSIONS[$driver])) {
+            $required[] = self::DRIVER_EXTENSIONS[$driver];
+        }
+
+        $missing = array_values(array_diff($required, $loaded));
+        if ($missing === []) {
+            return [DoctorResult::ok('extensions', lang('Doctor.extensionsOk', [implode(', ', $required)]))];
+        }
+
+        return [DoctorResult::fail(
+            'extensions',
+            lang('Doctor.extensionsMissing', [implode(', ', $missing)]),
+            lang('Doctor.extensionsMissingHint', [php_ini_loaded_file() ?: 'php.ini'])
+        )];
+    }
+
+    // ── .env ──────────────────────────────────────────────────────────────
+
+    public function checkEnvFile(): DoctorResult
+    {
+        if (is_file($this->rootPath . '.env')) {
+            return DoctorResult::ok('env', lang('Doctor.envOk'));
+        }
+
+        return DoctorResult::fail('env', lang('Doctor.envMissing'), lang('Doctor.envMissingHint'));
+    }
+
+    /**
+     * Con dos bloques de base de datos activos, el último gana en silencio y la
+     * aplicación se conecta a otro motor del que crees: el error más común al
+     * cambiar de MySQL a SQLite o PostgreSQL.
+     */
+    public function checkSingleDatabaseBlock(): ?DoctorResult
+    {
+        $lines = $this->envLines();
+        if ($lines === null) {
+            return null;
+        }
+
+        $drivers = [];
+        foreach ($lines as $number => $line) {
+            if (preg_match('/^database\.default\.DBDriver\s*=\s*(\S+)/', $line, $m)) {
+                $drivers[] = trim($m[1], "'\"") . ' (' . lang('Doctor.line') . ' ' . ($number + 1) . ')';
+            }
+        }
+
+        if (count($drivers) <= 1) {
+            return DoctorResult::ok('env-db', lang('Doctor.envDbOk', [$this->driver()]));
+        }
+
+        return DoctorResult::fail('env-db', lang('Doctor.envDbMany', [implode(', ', $drivers)]), lang('Doctor.envDbManyHint'));
+    }
+
+    public function checkBaseUrl(?string $baseUrl = null): DoctorResult
+    {
+        $baseUrl ??= (string) config('App')->baseURL;
+
+        if (! preg_match('#^https?://[^/]+#i', $baseUrl)) {
+            return DoctorResult::fail('baseurl', lang('Doctor.baseUrlInvalid', [$baseUrl]), lang('Doctor.baseUrlHint'));
+        }
+        if (! str_ends_with($baseUrl, '/')) {
+            return DoctorResult::warn('baseurl', lang('Doctor.baseUrlSlash', [$baseUrl]), lang('Doctor.baseUrlSlashHint', [$baseUrl . '/']));
+        }
+
+        return DoctorResult::ok('baseurl', lang('Doctor.baseUrlOk', [$baseUrl]));
+    }
+
+    public function checkEnvironment(?string $environment = null): DoctorResult
+    {
+        $environment ??= ENVIRONMENT;
+
+        if ($environment === 'production') {
+            return DoctorResult::ok('environment', lang('Doctor.envProduction'));
+        }
+
+        return DoctorResult::warn('environment', lang('Doctor.envNotProduction', [$environment]), lang('Doctor.envNotProductionHint'));
+    }
+
+    // ── Carpetas ──────────────────────────────────────────────────────────
+
+    /** @return list<DoctorResult> */
+    public function checkWritable(): array
+    {
+        $dirs = [
+            $this->writablePath,
+            $this->writablePath . 'cache',
+            $this->writablePath . 'logs',
+            $this->writablePath . 'session',
+            $this->writablePath . 'uploads',
+        ];
+
+        $bad = [];
+        foreach ($dirs as $dir) {
+            if (! is_dir($dir) || ! is_writable($dir)) {
+                $bad[] = $this->relative($dir);
+            }
+        }
+
+        $results = [];
+        $results[] = $bad === []
+            ? DoctorResult::ok('writable', lang('Doctor.writableOk'))
+            : DoctorResult::fail('writable', lang('Doctor.writableBad', [implode(', ', $bad)]), lang('Doctor.writableHint'));
+
+        // Destino por defecto de fileupload / imageupload (relativo a la carpeta pública).
+        $uploads = $this->publicPath . 'assets' . DIRECTORY_SEPARATOR . 'uploads';
+        $parent  = is_dir($uploads) ? $uploads : $this->publicPath . 'assets';
+        if (is_dir($parent) && ! is_writable($parent)) {
+            $results[] = DoctorResult::warn('uploads', lang('Doctor.uploadsBad', [$this->relative($parent)]), lang('Doctor.uploadsHint'));
+        }
+
+        return $results;
+    }
+
+    public function checkSqliteFile(): DoctorResult
+    {
+        $database = (string) ($this->dbConfig()['database'] ?? '');
+        if ($database === '' || $database === ':memory:') {
+            return DoctorResult::ok('sqlite', lang('Doctor.sqliteMemory'));
+        }
+
+        $path = str_contains($database, DIRECTORY_SEPARATOR) || str_contains($database, '/')
+            ? $database
+            : $this->writablePath . $database;
+
+        if (! is_file($path)) {
+            return DoctorResult::fail('sqlite', lang('Doctor.sqliteMissing', [$this->relative($path)]), lang('Doctor.sqliteMissingHint'));
+        }
+        // SQLite escribe archivos -journal / -wal junto a la base: la carpeta también debe ser escribible.
+        if (! is_writable($path) || ! is_writable(dirname($path))) {
+            return DoctorResult::fail('sqlite', lang('Doctor.sqliteReadonly', [$this->relative($path)]), lang('Doctor.sqliteReadonlyHint'));
+        }
+
+        return DoctorResult::ok('sqlite', lang('Doctor.sqliteOk', [$this->relative($path)]));
+    }
+
+    // ── Base de datos ─────────────────────────────────────────────────────
+
+    public function checkConnection(): DoctorResult
+    {
+        if ($this->connection() !== null) {
+            return DoctorResult::ok('connection', lang('Doctor.connectionOk', [$this->driver(), (string) ($this->dbConfig()['database'] ?? '')]));
+        }
+
+        $hint = match ($this->driver()) {
+            'Postgre' => lang('Doctor.connectionHintPostgre'),
+            'SQLite3' => lang('Doctor.connectionHintSqlite'),
+            default   => lang('Doctor.connectionHintMysql'),
+        };
+
+        return DoctorResult::fail('connection', lang('Doctor.connectionFail', [$this->connectionError ?? '?']), $hint);
+    }
+
+    public function checkBaseTables(): DoctorResult
+    {
+        $db      = $this->connection();
+        $missing = [];
+        foreach (self::BASE_TABLES as $table) {
+            if (! $db->tableExists($table, false)) {
+                $missing[] = $table;
+            }
+        }
+
+        if ($missing === []) {
+            return DoctorResult::ok('tables', lang('Doctor.tablesOk'));
+        }
+
+        return DoctorResult::fail('tables', lang('Doctor.tablesMissing', [implode(', ', $missing)]), lang('Doctor.tablesMissingHint'));
+    }
+
+    public function checkPendingMigrations(): DoctorResult
+    {
+        $db = $this->connection();
+
+        // Base recién instalada desde los scripts SQL: aún no hay tabla de
+        // migraciones, pero los scripts ya traen lo que hace cada migración.
+        // Solo importa si la columna de contraseñas sigue siendo angosta.
+        // (Se revisa antes de usar el MigrationRunner porque getHistory() crea la
+        // tabla si no existe, y el doctor no debe cambiar nada.)
+        if (! $db->tableExists('migrations', false) || $db->table('migrations')->countAllResults() === 0) {
+            return $this->passwordColumnIsWide($db)
+                ? DoctorResult::ok('migrations', lang('Doctor.migrationsFresh'))
+                : DoctorResult::warn('migrations', lang('Doctor.migrationsNarrow'), lang('Doctor.migrationsHint'));
+        }
+
+        try {
+            $runner  = service('migrations', null, $db, false);
+            $runner->setNamespace(null);
+            $applied = array_map(static fn ($row) => (string) $row->version, $runner->getHistory());
+            $pending = [];
+            foreach ($runner->findMigrations() as $migration) {
+                if (! in_array((string) $migration->version, $applied, true)) {
+                    $pending[] = $migration->name;
+                }
+            }
+        } catch (Throwable $e) {
+            return DoctorResult::warn('migrations', lang('Doctor.migrationsUnknown', [$e->getMessage()]), lang('Doctor.migrationsHint'));
+        }
+
+        if ($pending === []) {
+            return DoctorResult::ok('migrations', lang('Doctor.migrationsOk'));
+        }
+
+        return DoctorResult::warn('migrations', lang('Doctor.migrationsPending', [implode(', ', $pending)]), lang('Doctor.migrationsHint'));
+    }
+
+    /** Misma regla que App\Libraries\Passwords::storageSupportsModernHashes(). */
+    private function passwordColumnIsWide(ConnectionInterface $db): bool
+    {
+        if ($db->getPlatform() === 'SQLite3') {
+            return true; // SQLite no aplica la longitud de VARCHAR
+        }
+
+        try {
+            foreach ($db->getFieldData('gen_usuarios') as $field) {
+                if ($field->name === 'usu_pword') {
+                    return (int) ($field->max_length ?? 0) >= 255;
+                }
+            }
+        } catch (Throwable) {
+        }
+
+        return false;
+    }
+
+    /** La base de ejemplo trae ADMIN / admin: en un servidor real es una puerta abierta. */
+    public function checkDefaultAdminPassword(): ?DoctorResult
+    {
+        try {
+            $db  = $this->connection();
+            $row = $db->table('gen_usuarios')
+                ->select('usu_pword')
+                ->where('UPPER(usu_login) = ' . $db->escape('ADMIN'), null, false)
+                ->where('usu_activo', 'S')
+                ->get()->getFirstRow('array');
+        } catch (Throwable) {
+            return null;
+        }
+
+        if ($row !== null && self::isPassword('admin', (string) $row['usu_pword'])) {
+            return DoctorResult::warn('admin', lang('Doctor.adminDefault'), lang('Doctor.adminDefaultHint'));
+        }
+
+        return DoctorResult::ok('admin', lang('Doctor.adminOk'));
+    }
+
+    // ── Apoyo ─────────────────────────────────────────────────────────────
+
+    /** Igual que App\Libraries\Passwords::verify(): bcrypt/argon o el md5 anterior en mayúsculas. */
+    private static function isPassword(string $plain, string $stored): bool
+    {
+        if (preg_match('/^[a-f0-9]{32}$/i', $stored)) {
+            return hash_equals(strtolower($stored), md5(strtoupper($plain)));
+        }
+
+        return password_verify($plain, $stored);
+    }
+
+    /** @return array<string, mixed> */
+    private function dbConfig(): array
+    {
+        return $this->dbConfig ??= config('Database')->default;
+    }
+
+    public function driver(): string
+    {
+        return (string) ($this->dbConfig()['DBDriver'] ?? '');
+    }
+
+    private function connection(): ?ConnectionInterface
+    {
+        if (! $this->connectionTried) {
+            $this->connectionTried = true;
+            try {
+                $db = $this->connectionFactory !== null
+                    ? ($this->connectionFactory)()
+                    : db_connect($this->dbConfig(), false);
+                $db->initialize();
+                $this->connection = $db;
+            } catch (Throwable $e) {
+                $this->connectionError = trim((string) preg_replace('/\s+/', ' ', $e->getMessage()));
+            }
+        }
+
+        return $this->connection;
+    }
+
+    /** @return array<int, string>|null Líneas activas del .env (sin comentarios), indexadas por número de línea - 1. */
+    private function envLines(): ?array
+    {
+        $file = $this->rootPath . '.env';
+        if (! is_file($file)) {
+            return null;
+        }
+
+        $lines = [];
+        foreach ((array) file($file, FILE_IGNORE_NEW_LINES) as $i => $line) {
+            $line = trim((string) $line);
+            if ($line !== '' && ! str_starts_with($line, '#')) {
+                $lines[$i] = $line;
+            }
+        }
+
+        return $lines;
+    }
+
+    private function relative(string $path): string
+    {
+        $root = rtrim($this->rootPath, '/\\') . DIRECTORY_SEPARATOR;
+
+        return str_starts_with($path, $root) ? substr($path, strlen($root)) : $path;
+    }
+}

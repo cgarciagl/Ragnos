@@ -79,6 +79,10 @@ We recommend not uploading files that are unnecessary in production:
 
 The Ragnos core lives in your project (`src/`), so `composer update` does not upgrade it. Follow the [Upgrading Ragnos](../fundamentos/actualizacion.md) guide. Before going to production, also confirm that the `csrf` and `secureheaders` filters are enabled in `app/Config/Filters.php` ([Configuration](../fundamentos/configuracion.md#security-csrf-and-secure-headers)).
 
+!!! tip "Final check with `ragnos:doctor`"
+
+    On the server, run `php spark ragnos:doctor --lang en`. In production there should be no ✘ and no warning about `admin`'s sample password. The command exits with code 1 when there are errors, so you can use it in your deployment script or in CI; `--json` prints the result as JSON.
+
 ## Common Troubleshooting
 
 **404 Error on all pages except Home:**

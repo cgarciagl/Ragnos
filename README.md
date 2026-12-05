@@ -112,6 +112,8 @@ Never commit `.env`.
 
 Open the address you set in `app.baseURL` (or run `php spark serve` and go to `http://localhost:8080/`) and sign in with `admin` / `admin`. Change the password right away.
 
+> 🩺 Something not working? Run `php spark ragnos:doctor --lang en`: it checks PHP, `.env`, the database, permissions and the sample password, and tells you how to fix each problem.
+
 > Step by step for each engine, with a troubleshooting table: [Installation guide](https://ragnos.build/docs/en/fundamentos/instalacion/) · Book: [Ragnos from Zero to Pro](https://leanpub.com/ragnosfromzerotopro)
 
 ### Create Your First Dataset

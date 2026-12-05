@@ -348,6 +348,21 @@ Para conocer los permisos de usuario predeterminados y explorar los datos de eje
 
 ## Si algo falla
 
+Primero ejecuta el doctor de Ragnos en la carpeta del proyecto. Revisa la versión de PHP y sus extensiones, el `.env` (incluido que haya **un solo** bloque de base de datos activo), `app.baseURL`, los permisos de `writable/`, la conexión, las tablas base, las migraciones y si `admin` sigue con la contraseña de ejemplo. Cada problema viene con la forma de resolverlo:
+
+```bash
+php spark ragnos:doctor            # en inglés: php spark ragnos:doctor --lang en
+```
+
+```
+ ✔ PHP 8.3.6
+ ✔ Extensiones de PHP: intl, mbstring, json, sqlite3
+ ✘ Hay más de un database.default.DBDriver activo en .env: MySQLi (línea 40), SQLite3 (línea 63). Solo cuenta el último.
+     → Deja activo solo el bloque de tu motor y pon # al inicio de las líneas de los otros.
+```
+
+Si el doctor no encuentra nada, busca el síntoma en esta tabla:
+
 | Lo que ves | Causa probable | Solución |
 | :-- | :-- | :-- |
 | El navegador te lleva a otra dirección y dice «no encontrado» o «no se puede acceder» | `app.baseURL` no coincide con la dirección que usas | Corrígela (paso 3.1). Con `php spark serve` es `http://localhost:8080/`. |

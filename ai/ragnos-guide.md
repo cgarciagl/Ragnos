@@ -35,7 +35,7 @@ Book: "Ragnos from Zero to Pro" / "Ragnos de Cero a Pro".
    It detects the primary key, auto-increment, enums (dropdown) and dates.
 3. Refine the generated declaration (labels, rules, `addSearch`, grid columns).
 4. Add the menu entry in `app/Libraries/MenuBuilder.php`.
-5. Check the environment if something fails: see the installation guide.
+5. If something fails (connection, `.env`, permissions), run `php spark ragnos:doctor --lang en`.
 
 URL of a dataset: `app/Controllers/Store/Products.php` → `/store/products`.
 
@@ -231,6 +231,7 @@ php spark ragnos:make Ns/Name --table t      # dataset from a table
 php spark ragnos:make:query Ns/Name          # RQueryController from a query
 php spark ragnos:openapi                     # OpenAPI document
 php spark ragnos:sqlite --demo               # SQLite database with the demo
+php spark ragnos:doctor --lang en            # check the installation (exit 1 on errors)
 vendor/bin/phpunit --no-coverage             # tests
 ```
 

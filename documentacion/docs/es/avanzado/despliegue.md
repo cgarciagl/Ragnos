@@ -79,6 +79,10 @@ Se recomienda no subir archivos innecesarios al servidor de producción:
 
 El núcleo de Ragnos vive en tu proyecto (`src/`), así que `composer update` no lo actualiza. Sigue la guía [Actualizar Ragnos](../fundamentos/actualizacion.md). Antes de salir a producción, confirma también que los filtros `csrf` y `secureheaders` están activos en `app/Config/Filters.php` ([Configuración](../fundamentos/configuracion.md#seguridad-csrf-y-cabeceras-seguras)).
 
+!!! tip "Revisión final con `ragnos:doctor`"
+
+    En el servidor, ejecuta `php spark ragnos:doctor`. En producción no debe quedar ningún ✘ ni el aviso de la contraseña de ejemplo de `admin`. El comando sale con código 1 si hay errores, así que puedes usarlo en tu script de despliegue o en CI; con `--json` entrega el resultado en JSON.
+
 ## Solución de Problemas Comunes
 
 **Error 404 en todas las páginas excepto el Home:**

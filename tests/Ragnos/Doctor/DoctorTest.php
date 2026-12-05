@@ -1,0 +1,190 @@
+<?php
+
+namespace Tests\Ragnos\Doctor;
+
+use CodeIgniter\Database\BaseConnection;
+use CodeIgniter\Test\CIUnitTestCase;
+use Ragnos\Doctor\Doctor;
+use Ragnos\Doctor\DoctorResult;
+
+/**
+ * Revisiones de `php spark ragnos:doctor`. Cada prueba arma un proyecto
+ * falso en una carpeta temporal; las revisiones de base de datos usan una
+ * conexión SQLite en memoria propia (no tocan la base de la suite).
+ */
+final class DoctorTest extends CIUnitTestCase
+{
+    private string $root;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        service('language')->setLocale('es');
+        $this->root = sys_get_temp_dir() . '/ragnos-doctor-' . bin2hex(random_bytes(4));
+        mkdir($this->root . '/writable', 0777, true);
+        mkdir($this->root . '/public/assets/uploads', 0777, true);
+        foreach (['cache', 'logs', 'session', 'uploads'] as $dir) {
+            mkdir($this->root . '/writable/' . $dir);
+        }
+    }
+
+    protected function tearDown(): void
+    {
+        exec('rm -rf ' . escapeshellarg($this->root));
+        parent::tearDown();
+    }
+
+    /** @param array<string, mixed> $db */
+    private function doctor(array $db = ['DBDriver' => 'MySQLi'], ?callable $connection = null, string $php = '8.3.0'): Doctor
+    {
+        return new Doctor($this->root, $this->root . '/writable', $this->root . '/public', $db, $connection, $php);
+    }
+
+    private function memoryDb(): BaseConnection
+    {
+        $db = db_connect(['DBDriver' => 'SQLite3', 'database' => ':memory:', 'DBPrefix' => '', 'DBDebug' => true], false);
+        $db->initialize();
+
+        return $db;
+    }
+
+    public function testPhpVersion(): void
+    {
+        $this->assertSame(DoctorResult::OK, $this->doctor()->checkPhpVersion()->status);
+
+        $old = $this->doctor(php: '8.1.27')->checkPhpVersion();
+        $this->assertSame(DoctorResult::FAIL, $old->status);
+        $this->assertStringContainsString('8.1.27', $old->message);
+        $this->assertNotNull($old->hint);
+    }
+
+    public function testExtensionsIncludeTheDriverOne(): void
+    {
+        $ok = $this->doctor(['DBDriver' => 'Postgre'])->checkExtensions(['intl', 'mbstring', 'json', 'pgsql']);
+        $this->assertSame(DoctorResult::OK, $ok[0]->status);
+
+        $missing = $this->doctor(['DBDriver' => 'Postgre'])->checkExtensions(['intl', 'mbstring', 'json', 'pdo_pgsql']);
+        $this->assertSame(DoctorResult::FAIL, $missing[0]->status);
+        $this->assertStringContainsString('pgsql', $missing[0]->message);
+        $this->assertStringNotContainsString('intl', $missing[0]->message);
+    }
+
+    public function testEnvFile(): void
+    {
+        $this->assertSame(DoctorResult::FAIL, $this->doctor()->checkEnvFile()->status);
+        $this->assertNull($this->doctor()->checkSingleDatabaseBlock());
+
+        file_put_contents($this->root . '/.env', "CI_ENVIRONMENT = development\n");
+        $this->assertSame(DoctorResult::OK, $this->doctor()->checkEnvFile()->status);
+    }
+
+    public function testTwoActiveDatabaseBlocksFail(): void
+    {
+        file_put_contents($this->root . '/.env', implode("\n", [
+            'database.default.DBDriver = MySQLi',
+            '# database.default.DBDriver = Postgre',
+            '  database.default.DBDriver = SQLite3',
+        ]));
+
+        $result = $this->doctor()->checkSingleDatabaseBlock();
+        $this->assertSame(DoctorResult::FAIL, $result->status);
+        $this->assertStringContainsString('MySQLi (línea 1)', $result->message);
+        $this->assertStringContainsString('SQLite3 (línea 3)', $result->message);
+        $this->assertStringNotContainsString('Postgre', $result->message);
+
+        file_put_contents($this->root . '/.env', "# database.default.DBDriver = MySQLi\ndatabase.default.DBDriver = SQLite3\n");
+        $this->assertSame(DoctorResult::OK, $this->doctor()->checkSingleDatabaseBlock()->status);
+    }
+
+    public function testBaseUrl(): void
+    {
+        $doctor = $this->doctor();
+        $this->assertSame(DoctorResult::OK, $doctor->checkBaseUrl('http://localhost:8080/')->status);
+        $this->assertSame(DoctorResult::WARN, $doctor->checkBaseUrl('http://localhost/app/public')->status);
+        $this->assertStringContainsString('http://localhost/app/public/', $doctor->checkBaseUrl('http://localhost/app/public')->hint);
+        $this->assertSame(DoctorResult::FAIL, $doctor->checkBaseUrl('localhost/app/')->status);
+        $this->assertSame(DoctorResult::FAIL, $doctor->checkBaseUrl('')->status);
+    }
+
+    public function testEnvironment(): void
+    {
+        $this->assertSame(DoctorResult::OK, $this->doctor()->checkEnvironment('production')->status);
+        $this->assertSame(DoctorResult::WARN, $this->doctor()->checkEnvironment('development')->status);
+    }
+
+    public function testWritableFolders(): void
+    {
+        $this->assertSame(DoctorResult::OK, $this->doctor()->checkWritable()[0]->status);
+
+        rmdir($this->root . '/writable/session');
+        $result = $this->doctor()->checkWritable()[0];
+        $this->assertSame(DoctorResult::FAIL, $result->status);
+        $this->assertStringContainsString('writable/session', $result->message);
+    }
+
+    public function testSqliteFile(): void
+    {
+        $doctor = $this->doctor(['DBDriver' => 'SQLite3', 'database' => 'ragnos.db']);
+        $missing = $doctor->checkSqliteFile();
+        $this->assertSame(DoctorResult::FAIL, $missing->status);
+        $this->assertStringContainsString('ragnos:sqlite', $missing->hint);
+
+        touch($this->root . '/writable/ragnos.db');
+        $this->assertSame(DoctorResult::OK, $doctor->checkSqliteFile()->status);
+        $this->assertSame(DoctorResult::OK, $this->doctor(['DBDriver' => 'SQLite3', 'database' => ':memory:'])->checkSqliteFile()->status);
+    }
+
+    public function testConnectionFailureGivesEngineHint(): void
+    {
+        $doctor = $this->doctor(['DBDriver' => 'Postgre'], static function () {
+            throw new \RuntimeException("Unable to connect.\n  Connection refused");
+        });
+
+        $result = $doctor->checkConnection();
+        $this->assertSame(DoctorResult::FAIL, $result->status);
+        $this->assertStringContainsString('Unable to connect. Connection refused', $result->message);
+        $this->assertStringContainsString('PostgreSQL', $result->hint);
+
+        // Sin conexión, run() no intenta las revisiones que la necesitan.
+        $checks = array_map(static fn (DoctorResult $r) => $r->check, $doctor->run());
+        $this->assertContains('connection', $checks);
+        $this->assertNotContains('tables', $checks);
+    }
+
+    public function testBaseTablesMigrationsAndDefaultAdmin(): void
+    {
+        $db     = $this->memoryDb();
+        $doctor = $this->doctor(['DBDriver' => 'SQLite3', 'database' => ':memory:'], static fn () => $db);
+
+        $this->assertSame(DoctorResult::OK, $doctor->checkConnection()->status);
+        $missing = $doctor->checkBaseTables();
+        $this->assertSame(DoctorResult::FAIL, $missing->status);
+        $this->assertStringContainsString('gen_usuarios', $missing->message);
+
+        $db->query('CREATE TABLE gen_gruposdeusuarios (gru_id INTEGER PRIMARY KEY, gru_nombre TEXT)');
+        $db->query("CREATE TABLE gen_usuarios (usu_id INTEGER PRIMARY KEY, usu_login TEXT, usu_pword TEXT, usu_activo TEXT DEFAULT 'S')");
+        $db->query('CREATE TABLE gen_audit_logs (id INTEGER PRIMARY KEY)');
+        $this->assertSame(DoctorResult::OK, $doctor->checkBaseTables()->status);
+
+        // Base recién instalada desde los scripts: sin tabla de migraciones, y el doctor no la crea.
+        $this->assertSame(DoctorResult::OK, $doctor->checkPendingMigrations()->status);
+        $this->assertFalse($db->tableExists('migrations', false));
+
+        $db->table('gen_usuarios')->insert(['usu_login' => 'ADMIN', 'usu_pword' => password_hash('admin', PASSWORD_DEFAULT), 'usu_activo' => 'S']);
+        $this->assertSame(DoctorResult::WARN, $doctor->checkDefaultAdminPassword()->status);
+
+        $db->table('gen_usuarios')->update(['usu_pword' => password_hash('otra-clave-larga', PASSWORD_DEFAULT)]);
+        $this->assertSame(DoctorResult::OK, $doctor->checkDefaultAdminPassword()->status);
+
+        // Hash md5 anterior (mayúsculas) con la clave de ejemplo
+        $db->table('gen_usuarios')->update(['usu_pword' => md5('ADMIN')]);
+        $this->assertSame(DoctorResult::WARN, $doctor->checkDefaultAdminPassword()->status);
+    }
+
+    public function testMessagesInEnglish(): void
+    {
+        service('language')->setLocale('en');
+        $this->assertStringContainsString('too old', $this->doctor(php: '8.1.0')->checkPhpVersion()->message);
+        service('language')->setLocale('es');
+    }
+}
