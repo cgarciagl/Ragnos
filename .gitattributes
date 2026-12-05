@@ -1,5 +1,5 @@
 # Excluir archivos de desarrollo y documentación de los paquetes de exportación (git archive)
-/.github/        export-ignore
+/.github/workflows/ export-ignore
 /.vscode/        export-ignore
 /documentacion/  export-ignore
 /web/            export-ignore
@@ -7,4 +7,3 @@
 /docs/           export-ignore
 .gitattributes   export-ignore
 .gitignore       export-ignore
-AGENTS.md        export-ignore

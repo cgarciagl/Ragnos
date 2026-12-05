@@ -1,0 +1,246 @@
+# Ragnos guide for AI coding assistants
+
+You are working on an application built with **Ragnos**, a declarative CRUD framework
+on top of **CodeIgniter 4** (PHP 8.2+). Ragnos turns a short controller declaration
+into a full admin module: grid, form, validation, search, reports, audit log and a
+JSON API. Your job is usually to **declare**, not to write CRUD code.
+
+Human documentation: https://ragnos.build/docs/en/ (Spanish: https://ragnos.build/docs/).
+Book: "Ragnos from Zero to Pro" / "Ragnos de Cero a Pro".
+
+## Golden rules
+
+1. **One dataset = one table.** A module is a class that extends
+   `Ragnos\Controllers\RDatasetController` and configures itself in `__construct()`.
+2. **Do not write** models, CRUD actions, HTML forms, grid views, JSON endpoints or
+   duplicated validation for a dataset. Ragnos generates all of them.
+3. Call `parent::__construct()` first, then **`$this->checkLogin()`** (or
+   `checkUserInGroup(...)`) unless the module must be public.
+4. The table must already exist. Ragnos does not create tables.
+5. Business rules go in **hooks** (`_beforeInsert`, `_afterUpdate`, ...). Stop an
+   operation with **`raise('message')`**, never with `die`, `exit` or `echo`.
+6. Write SQL that runs on **MySQL/MariaDB, PostgreSQL and SQLite**. Prefer the Query
+   Builder; for raw SQL with backtick identifiers wrap it in `portableSql()`.
+7. Never build SQL by concatenating user input. Use the Query Builder or bindings.
+8. Comments and UI labels in this project are usually in Spanish; follow the
+   language already used in the file.
+
+## Creating a module
+
+1. Create the table (portable SQL; a primary key is required).
+2. Generate the controller from the table:
+   ```bash
+   php spark ragnos:make Store/Products --table products
+   ```
+   It detects the primary key, auto-increment, enums (dropdown) and dates.
+3. Refine the generated declaration (labels, rules, `addSearch`, grid columns).
+4. Add the menu entry in `app/Libraries/MenuBuilder.php`.
+5. Check the environment if something fails: see the installation guide.
+
+URL of a dataset: `app/Controllers/Store/Products.php` → `/store/products`.
+
+## A complete dataset
+
+```php
+<?php
+
+namespace App\Controllers\Store;
+
+use Ragnos\Controllers\RDatasetController;
+
+class Products extends RDatasetController
+{
+    public function __construct()
+    {
+        parent::__construct();
+        $this->checkLogin();
+
+        $this->setTitle('Products');
+        $this->setTableName('products');
+        $this->setIdField('productCode');
+        $this->setAutoIncrement(false);          // PK typed by the user
+
+        $this->addField('productCode', ['label' => 'Code', 'rules' => 'required|is_unique']);
+        $this->addField('productName', ['label' => 'Name', 'rules' => 'required|max_length[70]']);
+        $this->addField('productLine', ['label' => 'Line', 'rules' => 'required']);
+        $this->addSearch('productLine', 'Store\Lines');   // FK → another dataset
+
+        $this->addField('status', [
+            'label'   => 'Status',
+            'type'    => 'dropdown',
+            'options' => ['A' => 'Active', 'D' => 'Discontinued'],
+            'default' => 'A',
+            'rules'   => 'required|in_list[A,D]',
+        ]);
+        $this->addField('buyPrice', ['label' => 'Cost', 'rules' => 'required|money']);
+        $this->addField('isPublished', ['label' => 'Published', 'type' => 'switch', 'default' => 1]);
+        $this->addField('description', ['label' => 'Description', 'type' => 'textarea']);
+
+        // Grid columns. The FIRST one is the record's "description" shown in searches.
+        $this->setTableFields(['productName', 'productLine', 'status', 'buyPrice']);
+        $this->setSortingField('productName', 'asc');
+    }
+}
+```
+
+## Dataset configuration
+
+| Method | Purpose |
+|---|---|
+| `setTitle($t)` | Module title and breadcrumbs |
+| `setTableName($t)` | Physical table (exact name) |
+| `setIdField($f)` | Primary key |
+| `setAutoIncrement(bool)` | `false` when the user types the PK (default `true`) |
+| `addField($name, $options)` | Declare a field (see below) |
+| `removeField($name)` | Remove an inherited field |
+| `addSearch($field, 'Namespace\Dataset')` | Relation: lookup into another dataset |
+| `setTableFields([...])` | Grid columns; first = record description |
+| `setSortingField($f, 'asc'\|'desc')` | Initial order |
+| `setDetailsController('Ns\Detail')` or `[...]` | Master-detail (tabs if an array) |
+| `setCanInsert/Update/Delete(bool)` | Allowed operations |
+| `setUseTimeStamps(true)` + `setCreatedField/UpdatedField` | Automatic timestamps |
+| `setUseSoftDeletes(true)` + `setDeletedField('deleted_at')` | Logical delete |
+| `setEnableAudit(bool)` | Audit log on/off (on by default) |
+| `checkLogin()` / `checkUserInGroup('Admin' or [...])` | Access control |
+
+### `addField` options
+
+| Option | Meaning |
+|---|---|
+| `label` | Visible text |
+| `rules` | CodeIgniter 4 rules plus Ragnos ones: `money`, `readonly`, `disabled`, `is_unique` (no arguments needed) |
+| `type` | See field types |
+| `default` | Default value (in a detail: `$this->master`) |
+| `options` | `[key => label]` for `dropdown` / `multiselect` |
+| `query` | SQL expression for a computed, read-only field (not stored) |
+| `tab` | Groups the field in a form tab |
+| `uploadPath`, `accept` | For `fileupload` / `imageupload` (path relative to `public/`) |
+| `onValue`, `offValue` | For `switch` (default `1` / `0`) |
+
+### Field types
+
+`text` (default), `textarea`, `htmltextarea` (sanitized rich text), `date`,
+`datetime`, `dropdown`, `multiselect` (keys stored comma-separated), `switch`,
+`pillbox` (JSON array of tags), `fileupload`, `imageupload`, `hidden`.
+Money is `rules => 'money'`, not a type. Read-only is `rules => 'readonly'`
+(enforced on the server too). The enum `Ragnos\Models\Fields\RFieldType` has the
+same values (`RFieldType::MULTISELECT`, ...).
+
+Computed field example:
+
+```php
+$this->addField('contact', [
+    'label' => 'Contact',
+    'rules' => 'readonly',
+    'query' => "concat(contactLastName, ', ', contactFirstName)",
+]);
+```
+
+## Hooks (business rules)
+
+Define any of these public methods in the dataset. They run **inside the save
+transaction**: a `raise()` or failed query rolls back everything, including writes
+made by the hook. Side effects outside the database (emails, HTTP calls) go at the
+end of `_after*` because they cannot be rolled back.
+
+| Hook | When |
+|---|---|
+| `_beforeInsert(&$data)` | Before insert; modify `$data` by reference |
+| `_afterInsert()` | After insert; `newValue('<pk>')` returns the new id |
+| `_beforeUpdate(&$data)` | Before update; `$data` has only the changed fields |
+| `_afterUpdate()` | After update |
+| `_beforeDelete()` | Before delete; read the record with `oldValue()` |
+| `_afterDelete()` | After delete |
+| `_filters()` | Row-level filter for grid, API, by-id reads/updates/deletes, history, reports |
+
+Helpers available in hooks:
+
+- `newValue('field')`: value being saved (insert, update).
+- `oldValue('field')`: value stored in the database (update, delete).
+- `fieldHasChanged('field')`: true if the update changes it.
+- `raise('message')`: abort with a friendly message to the user.
+- `setInputOverride('field', $value)`: share a computed value with the rest of the save.
+
+```php
+public function _beforeUpdate(&$data)
+{
+    if (isset($data['status']) && $data['status'] === 'Cancelled'
+        && oldValue('status') === 'Shipped') {
+        raise('A shipped order cannot be cancelled.');
+    }
+}
+
+public function _filters()
+{
+    // Detail of a master-detail: only the rows of the current master
+    $this->modelo->builder()->where('orderNumber', $this->master);
+}
+```
+
+Hash passwords in hooks with `isset($data['field'])` (an empty password input
+means "keep the current one").
+
+## Master-detail
+
+Master: `$this->setDetailsController('Store\OrderDetails');`
+Detail: the FK field is `['type' => 'hidden', 'default' => $this->master]` and
+`_filters()` restricts to `$this->master`. API calls on a detail must send
+`Ragnos_master`.
+
+## Other controller types
+
+- `Ragnos\Controllers\RQueryController`: read-only grid over a SQL query
+  (`setQuery()`, `setIdField()`, `setTableFields()`, `addSearch()`, `_filters()`).
+- `Ragnos\Controllers\RProcessController`: long process with a progress bar
+  (`processStart()`, `setProgressOf($i, $n)`, `setProgressText()`, `endProcess([...])`).
+- `Ragnos\Controllers\RSimpleLevelReport`: grouped report.
+- Custom actions are extra public methods of the dataset; return JSON with
+  `$this->response->setJSON([...])` and read input with `getInputValue('name')`.
+
+## API mode (automatic)
+
+Every dataset is also a JSON API with a bearer token (`POST /admin/login` returns it):
+
+| Operation | Request |
+|---|---|
+| List (paginate, search, order) | `GET /store/products` with `Accept: application/json` |
+| Create | `POST /store/products/save` (JSON body, no PK) |
+| Update | `POST /store/products/save` with the PK; only sent fields change |
+| Delete | `POST /store/products/delete` |
+
+OpenAPI: `php spark ragnos:openapi` and `GET /api/openapi.json`. Do not write
+separate API controllers for datasets.
+
+## Security defaults (do not disable)
+
+CSRF and secure headers are on by default; Ragnos' JavaScript sends the token
+(`Ragnos.Http.csrfHeaders()` for your own `fetch`). File uploads block executable
+extensions. `readonly` is enforced server-side. Audit log records who changed what.
+
+## Routing
+
+With CodeIgniter Auto Routing (default) URLs map to controllers. With
+`$autoRoute = false`, `Ragnos\Routing\RagnosRoutes::discover($routes)` registers the
+same URLs, exposing only the known dataset actions and the public methods the class
+declares.
+
+## Useful commands
+
+```bash
+php spark ragnos:make Ns/Name --table t      # dataset from a table
+php spark ragnos:make:query Ns/Name          # RQueryController from a query
+php spark ragnos:openapi                     # OpenAPI document
+php spark ragnos:sqlite --demo               # SQLite database with the demo
+vendor/bin/phpunit --no-coverage             # tests
+```
+
+## Common mistakes
+
+- Writing a model or a `save()` action for a dataset: not needed.
+- Forgetting `checkLogin()`: the module becomes public.
+- `addSearch` cycles (A → B → A): infinite recursion. Keep relations one-way,
+  from catalogs toward transactions.
+- Using `$_POST` directly: use `newValue()` in hooks or `getInputValue()` in actions.
+- MySQL-only SQL (`IFNULL`, `DATE_FORMAT`, backticks without `portableSql()`):
+  breaks on PostgreSQL and SQLite. Prefer the Query Builder.
+- Validating in JavaScript only: declare `rules`, they run on the server.

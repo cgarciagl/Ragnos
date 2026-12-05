@@ -37,8 +37,10 @@ jobs:
       - name: Preparar archivos y empaquetar ZIP
         run: |
           mkdir -p dist
-          cp -r app public sampledatabase src vendor writable dist/
-          cp .env.example composer.json composer.lock LICENSE preload.php README.md spark dist/
+          cp -r app ai public sampledatabase src vendor writable .cursor dist/
+          cp .env.example composer.json composer.lock LICENSE preload.php README.md spark AGENTS.md CLAUDE.md dist/
+          # Instrucciones para Copilot (el resto de .github no va en el paquete)
+          mkdir -p dist/.github && cp .github/copilot-instructions.md dist/.github/
           cd dist
           zip -r ../ragnos.zip .
           cd ..

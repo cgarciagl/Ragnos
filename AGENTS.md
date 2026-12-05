@@ -1,6 +1,32 @@
-# Project Rules: Ragnos Framework
+# AGENTS.md
 
-## Documentation Workflow
+Instructions for AI coding assistants (Claude Code, Cursor, GitHub Copilot, Codex, ...).
+
+## Building an application with Ragnos
+
+This project is a **Ragnos** application: a declarative CRUD framework on top of
+CodeIgniter 4. Before writing code, read **[ai/ragnos-guide.md](ai/ragnos-guide.md)**:
+it explains how to declare datasets, fields, relations and hooks, and what you must
+NOT write by hand (models, CRUD actions, forms, API endpoints).
+
+Short version:
+
+- A module is a class in `app/Controllers` that extends
+  `Ragnos\Controllers\RDatasetController` and configures itself in `__construct()`
+  with `setTableName`, `setIdField`, `addField`, `addSearch`, `setTableFields`.
+- Call `$this->checkLogin()` right after `parent::__construct()`.
+- Business rules go in hooks (`_beforeInsert(&$data)`, `_afterUpdate()`, ...); stop
+  an operation with `raise('message')`.
+- Generate a starting point with `php spark ragnos:make Ns/Name --table table_name`.
+- SQL must work on MySQL/MariaDB, PostgreSQL and SQLite.
+- Tests: `vendor/bin/phpunit --no-coverage`.
+
+## Working on the Ragnos framework itself
+
+These rules apply only in the framework repository (the one that has the
+`documentacion/` folder) when you change the framework, its docs or its demo.
+
+### Documentation workflow
 
 Whenever you add or modify content in the `documentacion/` directory, you MUST follow these rules:
 
@@ -9,8 +35,12 @@ Whenever you add or modify content in the `documentacion/` directory, you MUST f
 3. **Detailed Explanation**: Always provide a detailed explanation of the changes made, why they were made, and how they affect the documentation set.
 4. **Verification**: Before completing the task, double-check that no file was left out and that both languages are equally updated.
 
-## Technical Standards
+When the framework's API changes, update `ai/ragnos-guide.md` too: it is what AI
+assistants read in every Ragnos project (and it is published as
+`https://ragnos.build/llms-full.txt`).
+
+### Technical standards
 
 - Framework: Ragnos (CodeIgniter 4 based).
-- Database: MariaDB.
+- Database: MariaDB, PostgreSQL and SQLite (the same code runs on the three).
 - Formatting: Structured Compact SQL.

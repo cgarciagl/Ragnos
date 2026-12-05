@@ -1,0 +1,18 @@
+---
+description: How to build modules with the Ragnos framework (declarative CRUD on CodeIgniter 4)
+globs: app/**/*.php
+alwaysApply: true
+---
+
+This is a Ragnos application. Follow the project instructions in `AGENTS.md` and the
+full framework guide in `ai/ragnos-guide.md`.
+
+- Datasets extend `Ragnos\Controllers\RDatasetController` and only declare
+  (`setTableName`, `setIdField`, `addField`, `addSearch`, `setTableFields`).
+  Do not write models, CRUD actions, forms or API endpoints for them.
+- `parent::__construct()` then `$this->checkLogin()`.
+- Business rules in hooks (`_beforeInsert(&$data)`, `_beforeUpdate(&$data)`,
+  `_afterInsert()`, `_beforeDelete()`, `_filters()`); abort with `raise('msg')`.
+- Portable SQL (MySQL/MariaDB, PostgreSQL, SQLite); never concatenate user input.
+
+@ai/ragnos-guide.md

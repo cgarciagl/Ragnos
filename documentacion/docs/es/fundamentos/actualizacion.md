@@ -12,6 +12,8 @@ El núcleo de Ragnos viaja **dentro de tu proyecto** (`src/` y `public/assets/`)
 | Tus controladores, vistas y modelos en `app/` | Tuyos | No se tocan |
 | `app/Config/` (`Filters.php`, `Security.php`, `Routes.php`, `RagnosConfig.php`...), `app/Libraries/Passwords.php`, `app/Services/Admin_aut.php`, `app/Controllers/Admin.php`, `Usuarios.php`, `Gruposdeusuarios.php`, `app/Views/template/`, `app/Views/admin/login.php`, `app/Commands/`, `app/Language/*/Ragnos.php` | Vienen con Ragnos pero viven en tu `app/` | Se comparan y los cambios nuevos se llevan a mano |
 | `app/Database/Migrations/` | Ragnos | Se copian las nuevas y se ejecutan |
+| `ai/ragnos-guide.md`, `.cursor/rules/ragnos.mdc`, `.github/copilot-instructions.md` ([asistentes de IA](../herramientas/asistentes_ia.md)) | Ragnos | Se reemplazan |
+| `AGENTS.md`, `CLAUDE.md` | Ambos | Se reemplazan; si agregaste reglas propias, vuelve a ponerlas al final |
 | `composer.json` | Ambos | Se compara la sección `require` |
 
 ## Procedimiento

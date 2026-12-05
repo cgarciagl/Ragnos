@@ -61,6 +61,7 @@ plugins:
                 - Funciones JavaScript: frontend/funciones_javascript.md
             - Herramientas:
                 - PyroStudio: herramientas/pyrostudio.md
+                - Asistentes de IA: herramientas/asistentes_ia.md
             - "🏠 Sitio web": "https://ragnos.build"
         - locale: en
           name: English
@@ -96,6 +97,7 @@ plugins:
                 - JavaScript Functions: frontend/funciones_javascript.md
             - Tools:
                 - PyroStudio: herramientas/pyrostudio.md
+                - AI assistants: herramientas/asistentes_ia.md
             - "🏠 Website": "https://ragnos.build"
 
 markdown_extensions:

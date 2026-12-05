@@ -34,6 +34,9 @@ jobs:
           # 2. Copiar tu Landing Page (carpeta web) a public
           cp -r web/* public/
 
+          # Guía completa para asistentes de IA (misma fuente que ai/ragnos-guide.md)
+          cp ai/ragnos-guide.md public/llms-full.txt
+
           # 3. Entrar a la carpeta 'documentacion', construir y salir
           cd documentacion
           mkdocs build
