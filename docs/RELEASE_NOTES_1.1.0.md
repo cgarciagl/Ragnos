@@ -1,57 +1,57 @@
 # Ragnos v1.1.0
 
-Versión de mantenimiento con los arreglos de la revisión general de diciembre de 2026. Incluye correcciones de seguridad importantes: **se recomienda actualizar**.
+Maintenance release with the fixes from the December 2026 general review. It includes important security fixes: **upgrading is recommended**.
 
-### 🔒 Seguridad
+### 🔒 Security
 
-- **Inyección SQL en el reporte avanzado:** los filtros sobre campos calculados no escapaban el valor.
-- **Subida de archivos ejecutables:** los campos de archivo rechazan extensiones como `.php`, `.phtml`, `.phar` o `.htaccess`.
-- **`_filters()` (seguridad por fila) ahora se aplica en todos lados:** lectura por ID (`getFormData`, `getRecordByAjax`), `history`, actualizaciones, borrados y el reporte avanzado. Antes solo filtraba la grilla.
-- **Logout revoca el token de la API** (driver `native`), y una cuenta con `usu_activo` distinto de `S` ya no puede usar su sesión web.
-- **El navegador ya no recibe datos internos:**
-  - `admin/sess` no devuelve `usu_token`.
-  - `getRecordByAjax` devuelve solo los campos declarados y la llave primaria, sin campos `password`.
-  - El formulario de edición ya no incluye el hash de la contraseña.
-- **Borrados:** en `_beforeDelete`, `oldValue()` toma los valores de la base de datos y no los `Ragnos_value_ant_` que manda el cliente. Antes, una petición hecha a mano podía saltarse validaciones como "No puede borrar al superusuario".
+- **SQL injection in the advanced report:** filters on calculated fields did not escape the value.
+- **Executable file uploads:** file fields reject extensions such as `.php`, `.phtml`, `.phar` or `.htaccess`.
+- **`_filters()` (row-level security) is now applied everywhere:** reads by ID (`getFormData`, `getRecordByAjax`), `history`, updates, deletes and the advanced report. Before, it only filtered the grid.
+- **Logout revokes the API token** (`native` driver), and an account whose `usu_activo` is not `S` can no longer use its web session.
+- **The browser no longer receives internal data:**
+  - `admin/sess` does not return `usu_token`.
+  - `getRecordByAjax` returns only the declared fields and the primary key, with no `password` fields.
+  - The edit form no longer includes the password hash.
+- **Deletes:** in `_beforeDelete`, `oldValue()` takes the values from the database, not the `Ragnos_value_ant_` values sent by the client. Before, a handcrafted request could bypass checks such as "Cannot delete the superuser".
 
-### 🐛 Correcciones
+### 🐛 Fixes
 
 - **API:**
-  - `POST /save` con la llave primaria de un registro existente ahora actualiza (antes insertaba).
-  - Las actualizaciones parciales ya no vacían ni exigen los campos que no se envían.
-  - El listado ya no recorta los textos a 30 caracteres.
-  - Un archivo opcional que no se envía ya no hace fallar la validación.
-- **Maestro-detalle:**
-  - Cada tabla envía su propio `Ragnos_master`, así que editar y borrar detalles funciona aunque haya varias tablas en la página.
-  - Por API, las llamadas a un detalle deben incluir `Ragnos_master`.
-- **Reporte avanzado:** agrupa por el texto completo, no por el texto recortado.
-- **Auditoría:**
-  - Guardar un registro sin cambios ya no escribe una fila vacía.
-  - `setEnableAudit()` ya no falla.
-- **Búsquedas:** una búsqueda sin campos aplicables ya no genera SQL inválido (`WHERE ()`).
-- **Grilla:** las fechas y montos vacíos ya no muestran basura.
-- **Procesos (SSE):** funcionan cuando la app vive en una subcarpeta.
+  - `POST /save` with the primary key of an existing record now updates it (it used to insert).
+  - Partial updates no longer clear or require the fields that are not sent.
+  - The listing no longer truncates text to 30 characters.
+  - An optional file that is not sent no longer makes validation fail.
+- **Master-detail:**
+  - Each table sends its own `Ragnos_master`, so editing and deleting details works even with several tables on the page.
+  - Through the API, calls to a detail must include `Ragnos_master`.
+- **Advanced report:** groups by the full text, not by the truncated text.
+- **Audit:**
+  - Saving a record with no changes no longer writes an empty row.
+  - `setEnableAudit()` no longer fails.
+- **Searches:** a search with no applicable fields no longer generates invalid SQL (`WHERE ()`).
+- **Grid:** empty dates and amounts no longer show garbage.
+- **Processes (SSE):** they work when the app lives in a subfolder.
 - **Demo:**
-  - `/home` ya no da error 500 (redirige al panel).
-  - Al editar un usuario, dejar la contraseña vacía la conserva.
-  - Una actualización parcial por API ya no borra la contraseña.
-- **Campos de archivo:** la opción `accept` ahora se respeta.
-- **Formularios:** la conversión a mayúsculas ya no se aplica a los campos de contraseña.
+  - `/home` no longer returns a 500 error (it redirects to the dashboard).
+  - When editing a user, leaving the password empty keeps it.
+  - A partial update through the API no longer erases the password.
+- **File fields:** the `accept` option is now respected.
+- **Forms:** uppercase conversion is no longer applied to password fields.
 
-### ⚠️ Cambios incompatibles y migración
+### ⚠️ Breaking changes and migration
 
-1. **PHP 8.2 o superior.** CodeIgniter 4.7 ya lo exigía; ahora `composer.json` también lo declara.
-2. **`_filters()` ahora restringe también la lectura por ID, las actualizaciones, los borrados y el reporte.** Si usabas `_filters()` solo para la grilla y esperabas poder editar registros fuera del filtro, revisa esos controladores.
-3. **`POST /save` por API con la llave primaria de un registro existente actualiza en lugar de insertar.** Ahora coincide con lo que dicen la documentación y el libro.
-4. **`getRecordByAjax` ya no devuelve columnas no declaradas** ni campos `password`. Si tu JavaScript leía otras columnas, decláralas con `addField()`.
-5. **`admin/sess` ya no incluye `usu_token`.**
-6. **Hooks de contraseña:** en `_beforeUpdate` usa `isset($data['campo'])` en lugar de `fieldHasChanged('campo')`. Un campo `password` vacío ya no llega en `$data`, y `fieldHasChanged()` daba un falso positivo en actualizaciones parciales por API.
-7. **En `_beforeDelete`, `oldValue()` devuelve el valor guardado en la base de datos.** Antes devolvía lo que mandaba el cliente.
-8. **Si tu base viene de una versión anterior, ejecuta `php spark migrate`.** Amplía la columna de contraseñas.
+1. **PHP 8.2 or later.** CodeIgniter 4.7 already required it; now `composer.json` declares it too.
+2. **`_filters()` now also restricts reads by ID, updates, deletes and the report.** If you used `_filters()` only for the grid and expected to edit records outside the filter, review those controllers.
+3. **`POST /save` through the API with the primary key of an existing record updates instead of inserting.** It now matches what the documentation and the book say.
+4. **`getRecordByAjax` no longer returns undeclared columns** or `password` fields. If your JavaScript read other columns, declare them with `addField()`.
+5. **`admin/sess` no longer includes `usu_token`.**
+6. **Password hooks:** in `_beforeUpdate`, use `isset($data['field'])` instead of `fieldHasChanged('field')`. An empty `password` field no longer arrives in `$data`, and `fieldHasChanged()` gave a false positive on partial API updates.
+7. **In `_beforeDelete`, `oldValue()` returns the value stored in the database.** Before, it returned what the client sent.
+8. **If your database comes from an earlier version, run `php spark migrate`.** It widens the password column.
 
-### Instalación
+### Installation
 
-- **Composer:** `composer create-project --no-dev cgarciagl/ragnos mi-proyecto`
-- **ZIP standalone:** `ragnos.zip`, adjunto en esta release.
+- **Composer:** `composer create-project --no-dev cgarciagl/ragnos my-project`
+- **Standalone ZIP:** `ragnos.zip`, attached to this release.
 
-Documentación: https://ragnos.build/docs/
+Documentation: https://ragnos.build/docs/
