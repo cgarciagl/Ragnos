@@ -235,4 +235,4 @@ Formato: `AAAA-MM-DD · fase/tarea · qué se hizo · commit`
 | 2026-12-04 | 5.3 | Libro ES/EN: Anexo C «Ragnos con SQLite», sección en cap2, cap9 y cap19. Plan terminado | libro 842a2e2 |
 | 2026-12-04 | 5.1-5.3 | Túnel `pyro_tunnel_sqlite.php` a detalle (datos de Carlos): extensión `sqlite3`, ruta en `dbfile`, archivo existente, `PYRO_TUNNEL_SQLITE_DIR`, token; guía y despliegue ES/EN, libro Anexo C y cap19 ES/EN (libro 5c1925c) | d91ac68 |
 | 2026-12-05 | 6.1-6.4 | Revisión de la demo en SQLite: 4 errores corregidos (contraseña, login en minúsculas, login duplicado, hora de auditoría); `demo-full` en el job `demo-sqlite`; CI verde en los 7 jobs | f49e0db |
-| 2026-12-05 | 7.1, 7.2 | Afinado: mensajes de error claros (antes siempre el genérico), fechas y montos validados y fechas en ISO; transacciones y auditoría (ver plan de PostgreSQL, 6.1) | (este commit) |
+| 2026-12-05 | 7.1, 7.2 | Afinado: mensajes de error claros (antes siempre el genérico), fechas y montos validados y fechas en ISO; transacciones y auditoría (ver plan de PostgreSQL, 6.1) | a0cdb7f |
