@@ -7,6 +7,7 @@
  * @var array<string, mixed>       $usuario      usu_id, usu_login, usu_nombre, usu_activo, usu_avatar, gru_nombre
  * @var list<array<string, mixed>> $actividad    Últimos movimientos del usuario en gen_audit_logs
  * @var array{total:int, mes:int, ultimo:?string} $estadisticas
+ * @var array{available:bool, enabled:bool, required:bool, recovery:int} $tfa
  */
 $avatar = ! empty($usuario['usu_avatar']) && is_file(FCPATH . $usuario['usu_avatar'])
     ? base_url($usuario['usu_avatar'])
@@ -70,6 +71,46 @@ $acciones = [
                 </button>
             </div>
         </div>
+
+        <?php if ($tfa['available']): ?>
+            <div class="card shadow-sm mt-4" id="tfa">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h3 class="card-title mb-0"><i class="bi bi-shield-lock me-2"></i><?= lang('Admin.tfa_title') ?></h3>
+                    <span class="badge <?= $tfa['enabled'] ? 'text-bg-success' : 'text-bg-secondary' ?> ms-auto">
+                        <?= lang($tfa['enabled'] ? 'Admin.tfa_enabled' : 'Admin.tfa_disabled') ?>
+                    </span>
+                </div>
+                <div class="card-body">
+                    <?php if ($tfa['required'] && ! $tfa['enabled']): ?>
+                        <div class="alert alert-warning small"><i class="bi bi-exclamation-triangle me-1"></i><?= lang('Admin.tfa_required_notice') ?></div>
+                    <?php endif ?>
+                    <p class="small text-muted"><?= lang('Admin.tfa_description') ?></p>
+
+                    <?php if ($tfa['enabled']): ?>
+                        <p class="small mb-3"><?= lang('Admin.tfa_recovery_left', [$tfa['recovery']]) ?></p>
+                        <?php if (! $tfa['required']): ?>
+                            <button type="button" class="btn btn-outline-danger w-100" id="tfa-desactivar">
+                                <i class="bi bi-shield-x me-1"></i><?= lang('Admin.tfa_disable') ?>
+                            </button>
+                        <?php endif ?>
+                    <?php else: ?>
+                        <button type="button" class="btn btn-primary w-100" id="tfa-activar">
+                            <i class="bi bi-shield-check me-1"></i><?= lang('Admin.tfa_enable') ?>
+                        </button>
+                        <div id="tfa-setup" hidden>
+                            <p class="small mt-3 mb-2"><?= lang('Admin.tfa_scan') ?></p>
+                            <div class="text-center mb-2" id="tfa-qr"></div>
+                            <p class="text-center"><code class="user-select-all" id="tfa-secret"></code></p>
+                            <label for="tfa-codigo" class="form-label small"><?= lang('Admin.tfa_confirm') ?></label>
+                            <input type="text" class="form-control text-center font-monospace mb-2" id="tfa-codigo"
+                                inputmode="numeric" autocomplete="one-time-code" maxlength="6">
+                            <div class="invalid-feedback" id="tfa-error"></div>
+                            <button type="button" class="btn btn-success w-100" id="tfa-confirmar"><?= lang('Admin.tfa_confirm_button') ?></button>
+                        </div>
+                    <?php endif ?>
+                </div>
+            </div>
+        <?php endif ?>
     </div>
 
     <div class="col-lg-8 mb-4">
@@ -113,10 +154,77 @@ $acciones = [
     </div>
 </div>
 
+<script src="<?= base_url('assets/js/qrcode.js') ?>"></script>
 <script>
     onReady(() => {
         document.getElementById('perfil-cambiar-password')?.addEventListener('click', () => {
             document.getElementById('btn-cambiar-password-propio')?.click();
+        });
+
+        // Verificación en dos pasos
+        const t = <?= json_encode([
+            'recoveryTitle'  => lang('Admin.tfa_recovery_title'),
+            'recoveryText'   => lang('Admin.tfa_recovery_text'),
+            'disablePrompt'  => lang('Admin.tfa_disable_prompt'),
+            'password'       => lang('Admin.tfa_password_label'),
+            'code'           => lang('Admin.tfa_code_label'),
+            'disable'        => lang('Admin.tfa_disable'),
+        ], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+        const firstError = (r) => Object.values(r?.errors || {})[0] || 'Error';
+
+        document.getElementById('tfa-activar')?.addEventListener('click', async (event) => {
+            const button = event.currentTarget;
+            const r = await getObject('admin/tfa_iniciar', {});
+            if (r?.result !== 'ok') {
+                Swal.fire({ icon: 'error', text: firstError(r) });
+                return;
+            }
+            const qr = qrcode(0, 'M');
+            qr.addData(r.uri);
+            qr.make();
+            document.getElementById('tfa-qr').innerHTML = qr.createSvgTag({ cellSize: 5, margin: 2, scalable: false });
+            document.getElementById('tfa-secret').textContent = r.secret.match(/.{1,4}/g).join(' ');
+            button.hidden = true;
+            document.getElementById('tfa-setup').hidden = false;
+            document.getElementById('tfa-codigo').focus();
+        });
+
+        document.getElementById('tfa-confirmar')?.addEventListener('click', async () => {
+            const input = document.getElementById('tfa-codigo');
+            const r = await getObject('admin/tfa_confirmar', { codigo: input.value });
+            if (r?.result !== 'ok') {
+                input.classList.add('is-invalid');
+                document.getElementById('tfa-error').textContent = firstError(r);
+                return;
+            }
+            const codes = r.recovery.map((c) => `<li class="font-monospace">${escapeHtml(c)}</li>`).join('');
+            await Swal.fire({
+                icon: 'success',
+                title: t.recoveryTitle,
+                html: `<p class="small">${escapeHtml(t.recoveryText)}</p><ul class="list-unstyled columns-2 fs-5" style="columns: 2" data-role="tfa-recovery">${codes}</ul>`,
+                allowOutsideClick: false,
+            });
+            window.location.href = '<?= site_url('admin/perfil') ?>';
+        });
+
+        document.getElementById('tfa-desactivar')?.addEventListener('click', () => {
+            Swal.fire({
+                title: t.disable,
+                html: `<p class="small">${escapeHtml(t.disablePrompt)}</p>
+                    <input type="password" id="tfa-actual" class="swal2-input" placeholder="${escapeHtml(t.password)}">
+                    <input type="text" id="tfa-codigo-off" class="swal2-input" placeholder="${escapeHtml(t.code)}" inputmode="numeric" autocomplete="one-time-code">`,
+                showCancelButton: true,
+                confirmButtonColor: '#d33',
+                preConfirm: () => getObject('admin/tfa_desactivar', {
+                    actual: document.getElementById('tfa-actual').value,
+                    codigo: document.getElementById('tfa-codigo-off').value,
+                }).then((r) => {
+                    if (r?.result !== 'ok') Swal.showValidationMessage(firstError(r));
+                    return r;
+                }),
+            }).then((result) => {
+                if (result.isConfirmed && result.value?.result === 'ok') window.location.reload();
+            });
         });
     });
 </script>

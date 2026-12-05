@@ -54,6 +54,9 @@ CREATE TABLE `gen_usuarios` (
   `usu_grupo` int(11) DEFAULT NULL,
   `usu_token` varchar(100) DEFAULT NULL,
   `usu_avatar` varchar(250) DEFAULT NULL,
+  `usu_totp_secret` varchar(64) DEFAULT NULL,
+  `usu_totp_last` bigint(20) DEFAULT NULL,
+  `usu_totp_recovery` text DEFAULT NULL,
   PRIMARY KEY (`usu_id`) USING BTREE,
   UNIQUE KEY `usu_login` (`usu_login`) USING BTREE,
   KEY `usu_grupo` (`usu_grupo`) USING BTREE,
@@ -63,7 +66,7 @@ CREATE TABLE `gen_usuarios` (
 
 /*!40000 ALTER TABLE `gen_usuarios` DISABLE KEYS */;
 INSERT INTO `gen_usuarios` VALUES
-(1,'ADMIN','$2y$10$3fZ/HriMoOJgqGcnlsEDhe/KSE87.KIinYP2MVCwsfCi0L/XIEASu','Administrador','S',1,NULL,NULL);
+(1,'ADMIN','$2y$10$3fZ/HriMoOJgqGcnlsEDhe/KSE87.KIinYP2MVCwsfCi0L/XIEASu','Administrador','S',1,NULL,NULL,NULL,NULL,NULL);
 /*!40000 ALTER TABLE `gen_usuarios` ENABLE KEYS */;
 DROP TABLE IF EXISTS `gen_audit_logs`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;

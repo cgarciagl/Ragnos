@@ -52,6 +52,7 @@ return [
     'migrationsUnknown'      => 'Could not check migrations: {0}',
     'migrationsFresh'        => 'Database installed from the scripts: no pending migrations',
     'migrationsNarrow'       => 'The password column is narrow (database older than 1.1): modern hashes don\'t fit.',
+    'migrationsNoTwoFactor'  => 'The database lacks the two-step verification columns (older than 2.0).',
     'migrationsHint'         => 'Run php spark migrate.',
     'adminOk'                => 'The ADMIN user does not use the sample password',
     'adminDefault'           => 'The ADMIN user still has the sample password "admin".',

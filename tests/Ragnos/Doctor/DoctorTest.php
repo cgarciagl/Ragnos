@@ -166,7 +166,13 @@ final class DoctorTest extends CIUnitTestCase
         $db->query('CREATE TABLE gen_audit_logs (id INTEGER PRIMARY KEY)');
         $this->assertSame(DoctorResult::OK, $doctor->checkBaseTables()->status);
 
+        // Base anterior a 2.0 sin migraciones registradas: faltan las columnas de dos pasos.
+        $old = $doctor->checkPendingMigrations();
+        $this->assertSame(DoctorResult::WARN, $old->status);
+        $this->assertStringContainsString('migrate', $old->hint);
+
         // Base recién instalada desde los scripts: sin tabla de migraciones, y el doctor no la crea.
+        $db->query('ALTER TABLE gen_usuarios ADD COLUMN usu_totp_secret VARCHAR(64) NULL');
         $this->assertSame(DoctorResult::OK, $doctor->checkPendingMigrations()->status);
         $this->assertFalse($db->tableExists('migrations', false));
 

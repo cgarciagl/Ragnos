@@ -56,6 +56,20 @@ async function checkText() {
   if (m) fail(`error en pantalla: ${m[0]}`);
 }
 
+// Código TOTP (RFC 6238, SHA-1, 6 dígitos, 30 s) de un secreto Base32.
+function totp(secret, time = Date.now()) {
+  const crypto = require('crypto');
+  const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+  let bits = '';
+  for (const c of secret.toUpperCase()) bits += alphabet.indexOf(c).toString(2).padStart(5, '0');
+  const key = Buffer.from(bits.match(/.{8}/g).map((b) => parseInt(b, 2)));
+  const counter = Buffer.alloc(8);
+  counter.writeBigUInt64BE(BigInt(Math.floor(time / 30000)));
+  const hash = crypto.createHmac('sha1', key).update(counter).digest();
+  const offset = hash[19] & 0xf;
+  return String((hash.readUInt32BE(offset) & 0x7fffffff) % 1000000).padStart(6, '0');
+}
+
 async function login(p, user, pass) {
   await p.goto(BASE + 'admin/login');
   await p.fill('#usuario', user);
@@ -329,6 +343,53 @@ async function crud(url, { create, key, edit, check, deleteBlocked, cleanup }) {
     if ((await change('clave123', 'otraclave456')).result !== 'ok') fail('no cambió la contraseña');
     else if (!(await login(p2, 'zzuser', 'otraclave456'))) fail('no entra con la contraseña nueva');
     else ok('cambio de contraseña');
+
+    // Verificación en dos pasos: activarla desde el perfil, entrar con código,
+    // la API pide el código y el administrador puede quitarla.
+    await p2.goto(BASE + 'admin/perfil', { waitUntil: 'networkidle' });
+    await p2.click('#tfa-activar');
+    await p2.waitForSelector('#tfa-qr svg');
+    const secret = (await p2.textContent('#tfa-secret')).replace(/\s+/g, '');
+    await p2.fill('#tfa-codigo', totp(secret));
+    await p2.click('#tfa-confirmar');
+    await p2.waitForSelector('[data-role="tfa-recovery"] li');
+    const recovery = await p2.$$eval('[data-role="tfa-recovery"] li', (items) => items.map((li) => li.textContent.trim()));
+    if (recovery.length !== 10) fail(`códigos de respaldo: ${recovery.length}`);
+    else ok('activar dos pasos con QR');
+    await p2.click('.swal2-confirm');
+    await p2.waitForLoadState('networkidle');
+
+    await p2.goto(BASE + 'admin/logout');
+    await login(p2, 'zzuser', 'otraclave456');
+    if (!p2.url().includes('admin/verificar')) fail(`tras la contraseña no pidió el código: ${p2.url()}`);
+    else {
+      await p2.fill('#codigo', '000000');
+      await p2.click('#formverificar button[type=submit]');
+      await p2.waitForLoadState('networkidle');
+      if (!(await p2.textContent('body')).includes('no es válido')) fail('un código equivocado no mostró error');
+      await p2.fill('#codigo', recovery[0]);
+      await p2.click('#formverificar button[type=submit]');
+      await p2.waitForLoadState('networkidle');
+      if (p2.url().includes('verificar') || p2.url().includes('login')) fail(`el código de respaldo no dejó entrar: ${p2.url()}`);
+      else ok('entrar con código de respaldo');
+    }
+
+    const apiLogin = (form) => p2.request.post(BASE + 'admin/login', { headers: { Accept: 'application/json' }, form });
+    if ((await apiLogin({ usuario: 'zzuser', pword: 'otraclave456' })).status() !== 400) fail('la API entró sin el código');
+    const withCode = await apiLogin({ usuario: 'zzuser', pword: 'otraclave456', codigo: recovery[1] });
+    if (!(await withCode.json().catch(() => ({}))).token) fail(`la API no entró con el código: ${withCode.status()}`);
+    else ok('la API pide el código');
+
+    await search(id, 'ZZ Usuario');
+    await page.check(`#${id}_table tbody [data-role="bulk-row"]`);
+    await page.click(`#${id}_bulk .dropdown-toggle`);
+    await page.click('[data-bulk-action="quitarDosPasos"]');
+    await page.click('.swal2-confirm');
+    await page.waitForTimeout(1500);
+    await p2.goto(BASE + 'admin/logout');
+    await login(p2, 'zzuser', 'otraclave456');
+    if (p2.url().includes('verificar')) fail('el administrador no pudo quitar la verificación');
+    else ok('el administrador quita la verificación (acción masiva)');
 
     // Desactivarlo: ya no debe poder entrar.
     await search(id, 'ZZ Usuario');

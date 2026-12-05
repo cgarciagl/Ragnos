@@ -33,7 +33,10 @@ CREATE TABLE gen_usuarios (
   usu_activo VARCHAR(1)   NOT NULL DEFAULT 'S',
   usu_grupo  INTEGER      NULL,
   usu_token  VARCHAR(100) NULL,
-  usu_avatar VARCHAR(250) NULL
+  usu_avatar VARCHAR(250) NULL,
+  usu_totp_secret VARCHAR(64) NULL,
+  usu_totp_last BIGINT NULL,
+  usu_totp_recovery TEXT NULL
 );
 CREATE INDEX gen_usuarios_usu_grupo ON gen_usuarios (usu_grupo);
 CREATE INDEX gen_usuarios_usu_token ON gen_usuarios (usu_token);

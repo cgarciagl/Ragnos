@@ -20,6 +20,13 @@ class RagnosConfig extends BaseConfig
      */
     public string $authDriver = 'native';
 
+    /**
+     * Grupos que deben usar verificación en dos pasos (TOTP). Al entrar sin
+     * tenerla activada, el usuario va a "Mi perfil" a activarla antes de
+     * poder usar el sistema. Ej.: ['Administrador'].
+     */
+    public array $twoFactorRequiredGroups = [];
+
     public function __construct()
     {
         parent::__construct();

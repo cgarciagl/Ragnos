@@ -224,6 +224,10 @@ separate API controllers for datasets.
 CSRF and secure headers are on by default; Ragnos' JavaScript sends the token
 (`Ragnos.Http.csrfHeaders()` for your own `fetch`). File uploads block executable
 extensions. `readonly` is enforced server-side. Audit log records who changed what.
+Two-step verification (TOTP) is built in: users turn it on in their profile;
+`RagnosConfig::$twoFactorRequiredGroups` makes it mandatory per group; with it on,
+API login (`POST admin/login`) also needs `codigo`. Needs `php spark migrate` on
+databases older than 2.0.
 
 ## Routing
 

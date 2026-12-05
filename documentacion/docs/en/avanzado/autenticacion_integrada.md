@@ -189,6 +189,18 @@ To guarantee 100% backward compatibility, both drivers and the `Admin_aut` servi
 
 ---
 
+## Two-Step Verification (TOTP)
+
+Each user can turn on two-step verification from **My profile**: they scan the QR code with their authenticator app (Google Authenticator, Microsoft Authenticator, Authy, 1Password...), confirm with a code and get 10 single-use **recovery codes**. From then on, signing in asks for the 6-digit code after the password.
+
+- It is the TOTP standard (RFC 6238), implemented in Ragnos with no dependencies (`Ragnos\Auth\Totp`); the QR is drawn in the browser with `public/assets/js/qrcode.js` (MIT).
+- A code cannot be used twice, and recovery codes are stored as hashes.
+- To turn it off, the user enters their password and a current code.
+- If someone loses their phone and their codes, an administrator removes it from **Users** with the *Remove two-step verification* bulk action.
+- **Required per group**: in `app/Config/RagnosConfig.php`, `public array $twoFactorRequiredGroups = ['Administrador'];`. A user in those groups who has not turned it on can only use their profile until they do, and cannot turn it off.
+- **API mode**: if the account has it on, `POST admin/login` also needs the `codigo` field (app code or recovery code); without it the answer is 400. The returned token is used as always.
+- It needs three columns in `gen_usuarios` (`usu_totp_secret`, `usu_totp_last`, `usu_totp_recovery`). The 2.0 install scripts already include them; on an older database, run `php spark migrate`. `php spark ragnos:doctor` warns if they are missing.
+
 ## API Authentication
 
 The system supports REST API authentication transparently.

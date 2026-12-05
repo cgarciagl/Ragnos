@@ -52,6 +52,12 @@ The Ragnos core travels **inside your project** (`src/` and `public/assets/`), n
 
 ## Version Notes
 
+### From 1.2 to 2.0
+
+- **Database**: `php spark migrate` adds the two-step verification columns (the migration does not fail if they already exist).
+- **Two-step verification**: if you want the screen and the two-step login, bring into your `app/` the changes in `Controllers/Admin.php` (login, `verificar()` and `tfa_*()`), `Views/admin/verificar.php`, the card in `Views/admin/perfil.php`, the `tfa_*` keys in `Language/{es,en}/Admin.php`, `$twoFactorRequiredGroups` in `Config/RagnosConfig.php` and, if you want the action to remove it, `Controllers/Usuarios.php`. Also copy `public/assets/js/qrcode.js`.
+- New features that need no changes: CSV/Excel import (`setCanImport`), bulk actions (`setBulkActions`, `addBulkAction`), permissions by group and action (`setPermissions`), `ragnos:make --from-spec`, `ragnos:doctor` and the AI assistant kit.
+
 ### From 1.1 to 1.2
 
 - **CSRF and secure headers enabled by default.** Bring into your `app/Config/Filters.php` the alias `'csrf' => \Ragnos\Filters\RagnosCsrf::class`, `'csrf' => ['except' => ['admin/login']]` in `globals['before']`, and `'secureheaders'` in `globals['after']`; in `app/Config/Security.php`, `$regenerate = false` and `$expires = 0`. If you have your own `fetch()` calls with `POST`, add `Ragnos.Http.csrfHeaders()`. Details in [Configuration](configuracion.md#security-csrf-and-secure-headers).

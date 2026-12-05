@@ -81,6 +81,29 @@ abstract class BaseController extends Controller
             $session->set('bef_uri', current_url());
             redirectAndDie('admin/login', 302);
         }
+
+        $this->requireTwoFactorEnrollment();
+    }
+
+    /**
+     * Un usuario de un grupo que exige verificación en dos pasos y aún no la
+     * activa (RagnosConfig::$twoFactorRequiredGroups) solo puede usar su
+     * perfil para activarla.
+     */
+    protected function requireTwoFactorEnrollment(): void
+    {
+        $session = $this->session ?? \Config\Services::session();
+        if (!$session->get('tfa_enroll')) {
+            return;
+        }
+
+        $path = trim((string) service('request')->getUri()->getPath(), '/');
+        foreach (['admin/perfil', 'admin/tfa_', 'admin/logout', 'admin/sess'] as $allowed) {
+            if (str_contains(strtolower($path), $allowed)) {
+                return;
+            }
+        }
+        redirectAndDie('admin/perfil', 302);
     }
 
     /**
@@ -147,6 +170,7 @@ abstract class BaseController extends Controller
             ($this->session ?? \Config\Services::session())->set('bef_uri', current_url());
             redirectAndDie('admin/login', 302);
         }
+        $this->requireTwoFactorEnrollment();
 
         $allowed = false;
         foreach ((array) $grupos as $group) {

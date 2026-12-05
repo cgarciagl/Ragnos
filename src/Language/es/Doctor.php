@@ -52,6 +52,7 @@ return [
     'migrationsUnknown'      => 'No se pudo revisar las migraciones: {0}',
     'migrationsFresh'        => 'Base instalada desde los scripts: no hay migraciones pendientes',
     'migrationsNarrow'       => 'La columna de contraseñas es angosta (base anterior a 1.1): los hashes modernos no caben.',
+    'migrationsNoTwoFactor'  => 'La base no tiene las columnas de la verificación en dos pasos (anterior a 2.0).',
     'migrationsHint'         => 'Ejecuta php spark migrate.',
     'adminOk'                => 'El usuario ADMIN no usa la contraseña de ejemplo',
     'adminDefault'           => 'El usuario ADMIN sigue con la contraseña de ejemplo "admin".',

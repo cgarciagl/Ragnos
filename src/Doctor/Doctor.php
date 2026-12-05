@@ -289,10 +289,17 @@ final class Doctor
         // Solo importa si la columna de contraseñas sigue siendo angosta.
         // (Se revisa antes de usar el MigrationRunner porque getHistory() crea la
         // tabla si no existe, y el doctor no debe cambiar nada.)
+        // Cada migración deja algo comprobable en el esquema: con la tabla vacía
+        // se revisa eso en lugar del historial (los scripts no registran migraciones).
         if (! $db->tableExists('migrations', false) || $db->table('migrations')->countAllResults() === 0) {
-            return $this->passwordColumnIsWide($db)
-                ? DoctorResult::ok('migrations', lang('Doctor.migrationsFresh'))
-                : DoctorResult::warn('migrations', lang('Doctor.migrationsNarrow'), lang('Doctor.migrationsHint'));
+            if (! $this->passwordColumnIsWide($db)) {
+                return DoctorResult::warn('migrations', lang('Doctor.migrationsNarrow'), lang('Doctor.migrationsHint'));
+            }
+            if (! $this->hasTwoFactorColumns($db)) {
+                return DoctorResult::warn('migrations', lang('Doctor.migrationsNoTwoFactor'), lang('Doctor.migrationsHint'));
+            }
+
+            return DoctorResult::ok('migrations', lang('Doctor.migrationsFresh'));
         }
 
         try {
@@ -314,6 +321,23 @@ final class Doctor
         }
 
         return DoctorResult::warn('migrations', lang('Doctor.migrationsPending', [implode(', ', $pending)]), lang('Doctor.migrationsHint'));
+    }
+
+    /** Columnas de AddTwoFactorColumns (verificación en dos pasos, Ragnos 2.0). */
+    private function hasTwoFactorColumns(ConnectionInterface $db): bool
+    {
+        try {
+            // getFieldData() y no fieldExists(): este último guarda en caché la lista.
+            foreach ($db->getFieldData('gen_usuarios') as $field) {
+                if ($field->name === 'usu_totp_secret') {
+                    return true;
+                }
+            }
+
+            return false;
+        } catch (Throwable) {
+            return false;
+        }
     }
 
     /** Misma regla que App\Libraries\Passwords::storageSupportsModernHashes(). */

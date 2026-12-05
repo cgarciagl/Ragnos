@@ -61,6 +61,18 @@ class Usuarios extends RDatasetController
         ]);
 
         $this->setTableFields(['usu_nombre', 'usu_login', 'usu_grupo', 'usu_activo']);
+
+        // Para quien perdió el teléfono y sus códigos de respaldo: vuelve a
+        // entrar solo con su contraseña (y la activa otra vez desde su perfil).
+        if ((new \Ragnos\Auth\TwoFactor())->isAvailable()) {
+            $this->addBulkAction('quitarDosPasos', lang('Admin.tfa_reset_action'), 'quitarDosPasos', ['icon' => 'bi-shield-x']);
+        }
+    }
+
+    /** Acción masiva: quita la verificación en dos pasos de cada usuario seleccionado. */
+    public function quitarDosPasos($id)
+    {
+        (new \Ragnos\Auth\TwoFactor($this->db))->disable((int) $id);
     }
 
     public function _beforeDelete()

@@ -3,6 +3,8 @@
 namespace App\Controllers;
 
 use App\Libraries\Passwords;
+use Ragnos\Auth\Totp;
+use Ragnos\Auth\TwoFactor;
 use Ragnos\Controllers\BaseController;
 
 
@@ -78,10 +80,18 @@ class Admin extends BaseController
             'ultimo'  => $actividad[0]['created_at'] ?? null,
         ];
 
+        $twoFactor = new TwoFactor($db);
+
         return view('admin/perfil', [
             'usuario'      => $usuario,
             'actividad'    => $actividad,
             'estadisticas' => $estadisticas,
+            'tfa'          => [
+                'available' => $twoFactor->isAvailable(),
+                'enabled'   => $twoFactor->isEnabled($id),
+                'required'  => TwoFactor::isRequiredForGroup((string) ($usuario['gru_nombre'] ?? '')),
+                'recovery'  => $twoFactor->isEnabled($id) ? $twoFactor->remainingRecoveryCodes($id) : 0,
+            ],
         ]);
     }
 
@@ -96,13 +106,14 @@ class Admin extends BaseController
             ]);
         }
 
+        $needsCode = false;
         $validation->setRule('usuario', 'Usuario', 'required');
         $validation->setRule(
             'pword',
             'Contraseña',
             [
                 'required',
-                static function ($value, $data, &$error, $field) {
+                function ($value, $data, &$error, $field) use (&$needsCode) {
                     $request  = request();
                     $session  = session();
                     $usuario  = strtoupper((string) getInputValue('usuario'));
@@ -129,14 +140,26 @@ class Admin extends BaseController
                         $db->table('gen_usuarios')->update(['usu_pword' => Passwords::hash($password)], ['usu_id' => $cuenta['usu_id']]);
                     }
 
-                    // Nuevo identificador de sesión al autenticarse (evita la fijación de sesión).
-                    $session->regenerate();
-                    $session->set('usu_id', $cuenta['usu_id']);
-                    $session->set('usu_nombre', $cuenta['usu_nombre']);
-                    $session->set('gru_nombre', $cuenta['gru_nombre']);
-                    $token = bin2hex(random_bytes(32)); // Genera un token seguro de 64 caracteres
-                    $session->set('usu_token', $token);
-                    $db->table('gen_usuarios')->update(['usu_token' => $token], ['usu_id' => $cuenta['usu_id']]);
+                    // Verificación en dos pasos: la contraseña sola no basta.
+                    $twoFactor = new TwoFactor($db);
+                    if ($twoFactor->isEnabled((int) $cuenta['usu_id'])) {
+                        if (isApiCall()) {
+                            // La API pide el código en el mismo login (campo "codigo").
+                            $codigo = (string) (getInputValue('codigo') ?? '');
+                            if ($codigo === '' || ! $twoFactor->verify((int) $cuenta['usu_id'], $codigo)) {
+                                $error = lang('Admin.tfa_code_required');
+                                return false;
+                            }
+                        } else {
+                            $session->regenerate();
+                            $session->remove(['usu_id', 'usu_nombre', 'gru_nombre', 'usu_token']);
+                            $session->set('tfa_pending', ['id' => (int) $cuenta['usu_id'], 'at' => time(), 'tries' => 0]);
+                            $needsCode = true;
+                            return true;
+                        }
+                    }
+
+                    $this->completeLogin($cuenta);
 
                     return true;
                 },
@@ -168,19 +191,64 @@ class Admin extends BaseController
                 ]);
             }
 
-            $defaultRoute     = 'admin/index';
-            $sessionBeforeUri = sessionValue('bef_uri', $defaultRoute);
-            $restrictedPaths  = ['getFormData', 'getAjaxGridData'];
-
-            foreach ($restrictedPaths as $path) {
-                if (strpos($sessionBeforeUri, $path) !== false) {
-                    $sessionBeforeUri = $defaultRoute;
-                    break;
-                }
+            if ($needsCode) {
+                return redirect()->to('admin/verificar');
             }
 
-            return redirect()->to($sessionBeforeUri);
+            return $this->redirectAfterLogin();
         }
+    }
+
+    /**
+     * Abre la sesión de un usuario ya autenticado (contraseña y, si la
+     * tiene, código de verificación).
+     *
+     * @param array{usu_id: int|string, usu_nombre: string, gru_nombre: string} $cuenta
+     */
+    private function completeLogin(array $cuenta): void
+    {
+        $session = session();
+        $db      = db_connect();
+
+        // Nuevo identificador de sesión al autenticarse (evita la fijación de sesión).
+        $session->regenerate();
+        $session->remove('tfa_pending');
+        $session->set('usu_id', $cuenta['usu_id']);
+        $session->set('usu_nombre', $cuenta['usu_nombre']);
+        $session->set('gru_nombre', $cuenta['gru_nombre']);
+        $token = bin2hex(random_bytes(32)); // Genera un token seguro de 64 caracteres
+        $session->set('usu_token', $token);
+        $db->table('gen_usuarios')->update(['usu_token' => $token], ['usu_id' => $cuenta['usu_id']]);
+
+        // Grupo que exige verificación en dos pasos y el usuario aún no la activa:
+        // BaseController::checkLogin() lo manda a su perfil hasta que lo haga.
+        $twoFactor = new TwoFactor($db);
+        if ($twoFactor->isAvailable() && TwoFactor::isRequiredForGroup((string) $cuenta['gru_nombre'])
+            && ! $twoFactor->isEnabled((int) $cuenta['usu_id'])) {
+            $session->set('tfa_enroll', true);
+        } else {
+            $session->remove('tfa_enroll');
+        }
+    }
+
+    private function redirectAfterLogin()
+    {
+        if (session()->get('tfa_enroll')) {
+            return redirect()->to('admin/perfil');
+        }
+
+        $defaultRoute     = 'admin/index';
+        $sessionBeforeUri = sessionValue('bef_uri', $defaultRoute);
+        $restrictedPaths  = ['getFormData', 'getAjaxGridData'];
+
+        foreach ($restrictedPaths as $path) {
+            if (strpos($sessionBeforeUri, $path) !== false) {
+                $sessionBeforeUri = $defaultRoute;
+                break;
+            }
+        }
+
+        return redirect()->to($sessionBeforeUri);
     }
 
     public function busqueda()
@@ -254,6 +322,120 @@ class Admin extends BaseController
             ->where('usu_id', $id)
             ->update(['usu_pword' => Passwords::hash($nueva)]);
 
+        returnAsJSON(['result' => 'ok']);
+    }
+
+    // ── Verificación en dos pasos ───────────────────────────────────────
+
+    /**
+     * Segundo paso del login web: el código de la app autenticadora o un
+     * código de respaldo. La contraseña ya se comprobó (session tfa_pending).
+     */
+    public function verificar()
+    {
+        $session = session();
+        $pending = $session->get('tfa_pending');
+        if (! is_array($pending) || time() - (int) $pending['at'] > 300) {
+            $session->remove('tfa_pending');
+
+            return redirect()->to('admin/login');
+        }
+
+        if (! $this->request->is('post')) {
+            return view('admin/verificar', ['error' => null]);
+        }
+
+        $pending['tries'] = (int) $pending['tries'] + 1;
+        $session->set('tfa_pending', $pending);
+        if ($pending['tries'] > 5) {
+            $session->remove('tfa_pending');
+
+            return redirect()->to('admin/login');
+        }
+
+        if (! (new TwoFactor())->verify((int) $pending['id'], (string) getInputValue('codigo'))) {
+            return view('admin/verificar', ['error' => lang('Admin.tfa_code_invalid')]);
+        }
+
+        $cuenta = db_connect()->table('gen_usuarios')
+            ->select('usu_id, usu_nombre, gru_nombre')
+            ->join('gen_gruposdeusuarios', 'usu_grupo=gru_id', 'inner')
+            ->where('usu_id', (int) $pending['id'])
+            ->where('usu_activo', 'S')
+            ->get()->getFirstRow('array');
+        if ($cuenta === null) {
+            $session->remove('tfa_pending');
+
+            return redirect()->to('admin/login');
+        }
+
+        $this->completeLogin($cuenta);
+
+        return $this->redirectAfterLogin();
+    }
+
+    /** Paso 1 de la activación: secreto nuevo (en la sesión) y su URI otpauth. */
+    public function tfa_iniciar()
+    {
+        checkAjaxRequest();
+        $this->checkLogin();
+
+        $twoFactor = new TwoFactor();
+        if (! $twoFactor->isAvailable()) {
+            returnAsJSON(['result' => 'error', 'errors' => ['general_error' => lang('Admin.tfa_migrate')]]);
+        }
+
+        $secret = Totp::generateSecret();
+        session()->set('tfa_setup', $secret);
+        $issuer  = (string) (config('RagnosConfig')->Ragnos_application_title ?? 'Ragnos');
+        $account = strtolower((string) (db_connect()->table('gen_usuarios')->select('usu_login')
+            ->where('usu_id', (int) service('Admin_aut')->id())->get()->getRowArray()['usu_login'] ?? 'usuario'));
+
+        returnAsJSON(['result' => 'ok', 'secret' => $secret, 'uri' => Totp::provisioningUri($secret, $account, $issuer)]);
+    }
+
+    /** Paso 2: el usuario confirma con un código; se guardan secreto y códigos de respaldo. */
+    public function tfa_confirmar()
+    {
+        checkAjaxRequest();
+        $this->checkLogin();
+
+        $secret = (string) session()->get('tfa_setup');
+        if ($secret === '') {
+            returnAsJSON(['result' => 'error', 'errors' => ['general_error' => lang('Admin.tfa_setup_expired')]]);
+        }
+
+        $codes = (new TwoFactor())->enable((int) service('Admin_aut')->id(), $secret, (string) getInputValue('codigo'));
+        if ($codes === null) {
+            returnAsJSON(['result' => 'error', 'errors' => ['codigo' => lang('Admin.tfa_code_invalid')]]);
+        }
+
+        session()->remove(['tfa_setup', 'tfa_enroll']);
+        returnAsJSON(['result' => 'ok', 'recovery' => $codes]);
+    }
+
+    /** Desactivar: exige la contraseña y un código vigente. No aplica si el grupo la exige. */
+    public function tfa_desactivar()
+    {
+        checkAjaxRequest();
+        $this->checkLogin();
+
+        $id = (int) service('Admin_aut')->id();
+        if (TwoFactor::isRequiredForGroup((string) session()->get('gru_nombre'))) {
+            returnAsJSON(['result' => 'error', 'errors' => ['general_error' => lang('Admin.tfa_required_by_group')]]);
+        }
+
+        $cuenta = db_connect()->table('gen_usuarios')->select('usu_pword')->where('usu_id', $id)->get()->getFirstRow('array');
+        if ($cuenta === null || ! Passwords::verify((string) getInputValue('actual'), (string) $cuenta['usu_pword'])) {
+            returnAsJSON(['result' => 'error', 'errors' => ['actual' => lang('Admin.tfa_wrong_password')]]);
+        }
+
+        $twoFactor = new TwoFactor();
+        if (! $twoFactor->verify($id, (string) getInputValue('codigo'))) {
+            returnAsJSON(['result' => 'error', 'errors' => ['codigo' => lang('Admin.tfa_code_invalid')]]);
+        }
+
+        $twoFactor->disable($id);
         returnAsJSON(['result' => 'ok']);
     }
 
