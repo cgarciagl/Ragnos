@@ -603,6 +603,15 @@
 </div>
 <p>To learn about the default user permissions and explore the sample data (<strong>Classicmodels</strong>), see <a href="../demo_database/">Demo Database</a>.</p>
 <h2 id="if-something-fails">If Something Fails</h2>
+<p>First run the Ragnos doctor in the project folder. It checks the PHP version and extensions, the <code>.env</code> (including that <strong>only one</strong> database block is active), <code>app.baseURL</code>, <code>writable/</code> permissions, the connection, the base tables, migrations, and whether <code>admin</code> still has the sample password. Every problem comes with how to fix it:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>php<span class="w"> </span>spark<span class="w"> </span>ragnos:doctor<span class="w"> </span>--lang<span class="w"> </span>en<span class="w">   </span><span class="c1"># Spanish by default</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a> ✔ PHP 8.3.6
+<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a> ✔ PHP extensions: intl, mbstring, json, sqlite3
+<a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a> ✘ More than one database.default.DBDriver is active in .env: MySQLi (line 40), SQLite3 (line 63). Only the last one counts.
+<a id="__codelineno-20-4" name="__codelineno-20-4" href="#__codelineno-20-4"></a>     → Keep only your engine's block active and put # in front of the other blocks' lines.
+</code></pre></div>
+<p>If the doctor finds nothing, look for the symptom in this table:</p>
 <table>
 <thead>
 <tr>
@@ -686,9 +695,9 @@
 <hr />
 <h2 id="contributing-to-ragnos">Contributing to Ragnos</h2>
 <p>If your goal is not building an application but contributing to the framework core, improving the documentation, or updating the official website, clone the full repository from GitHub:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/cgarciagl/Ragnos.git
-<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a><span class="nb">cd</span><span class="w"> </span>Ragnos
-<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a>composer<span class="w"> </span>install
+<div class="highlight"><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/cgarciagl/Ragnos.git
+<a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a><span class="nb">cd</span><span class="w"> </span>Ragnos
+<a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a>composer<span class="w"> </span>install
 </code></pre></div>
 <p><em>(Note: Cloning via Git downloads the entire repository, including internal documentation, the official website, and test suites).</em></p></div>
             </div>

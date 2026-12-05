@@ -603,6 +603,15 @@
 </div>
 <p>Para conocer los permisos de usuario predeterminados y explorar los datos de ejemplo (<strong>Classicmodels</strong>), consulta <a href="../base_de_datos_demo/">Base de Datos Demo</a>.</p>
 <h2 id="si-algo-falla">Si algo falla</h2>
+<p>Primero ejecuta el doctor de Ragnos en la carpeta del proyecto. Revisa la versión de PHP y sus extensiones, el <code>.env</code> (incluido que haya <strong>un solo</strong> bloque de base de datos activo), <code>app.baseURL</code>, los permisos de <code>writable/</code>, la conexión, las tablas base, las migraciones y si <code>admin</code> sigue con la contraseña de ejemplo. Cada problema viene con la forma de resolverlo:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>php<span class="w"> </span>spark<span class="w"> </span>ragnos:doctor<span class="w">            </span><span class="c1"># en inglés: php spark ragnos:doctor --lang en</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a> ✔ PHP 8.3.6
+<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a> ✔ Extensiones de PHP: intl, mbstring, json, sqlite3
+<a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a> ✘ Hay más de un database.default.DBDriver activo en .env: MySQLi (línea 40), SQLite3 (línea 63). Solo cuenta el último.
+<a id="__codelineno-20-4" name="__codelineno-20-4" href="#__codelineno-20-4"></a>     → Deja activo solo el bloque de tu motor y pon # al inicio de las líneas de los otros.
+</code></pre></div>
+<p>Si el doctor no encuentra nada, busca el síntoma en esta tabla:</p>
 <table>
 <thead>
 <tr>
@@ -686,9 +695,9 @@
 <hr />
 <h2 id="deseas-colaborar-en-el-desarrollo-de-ragnos">¿Deseas colaborar en el desarrollo de Ragnos?</h2>
 <p>Si tu objetivo no es crear una aplicación sino colaborar en el desarrollo del núcleo del framework, mejorar la documentación o la web oficial, clona el repositorio completo de GitHub:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/cgarciagl/Ragnos.git
-<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a><span class="nb">cd</span><span class="w"> </span>Ragnos
-<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a>composer<span class="w"> </span>install
+<div class="highlight"><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/cgarciagl/Ragnos.git
+<a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a><span class="nb">cd</span><span class="w"> </span>Ragnos
+<a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a>composer<span class="w"> </span>install
 </code></pre></div>
 <p><em>(Nota: Al clonar directamente con Git se descargan también la documentación interna, el sitio web oficial y el suite completo de pruebas).</em></p></div>
             </div>

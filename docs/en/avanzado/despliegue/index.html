@@ -310,6 +310,10 @@
 </ul>
 <h2 id="6-upgrading-ragnos-later">6. Upgrading Ragnos Later</h2>
 <p>The Ragnos core lives in your project (<code>src/</code>), so <code>composer update</code> does not upgrade it. Follow the <a href="../../fundamentos/actualizacion/">Upgrading Ragnos</a> guide. Before going to production, also confirm that the <code>csrf</code> and <code>secureheaders</code> filters are enabled in <code>app/Config/Filters.php</code> (<a href="../../fundamentos/configuracion/#security-csrf-and-secure-headers">Configuration</a>).</p>
+<div class="admonition tip">
+<p class="admonition-title">Final check with <code>ragnos:doctor</code></p>
+<p>On the server, run <code>php spark ragnos:doctor --lang en</code>. In production there should be no ✘ and no warning about <code>admin</code>'s sample password. The command exits with code 1 when there are errors, so you can use it in your deployment script or in CI; <code>--json</code> prints the result as JSON.</p>
+</div>
 <h2 id="common-troubleshooting">Common Troubleshooting</h2>
 <p><strong>404 Error on all pages except Home:</strong>
 This is usually because the web server (Apache/Nginx) is not routing requests to <code>index.php</code>.

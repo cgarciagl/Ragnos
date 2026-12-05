@@ -310,6 +310,10 @@
 </ul>
 <h2 id="6-actualizar-ragnos-mas-adelante">6. Actualizar Ragnos más adelante</h2>
 <p>El núcleo de Ragnos vive en tu proyecto (<code>src/</code>), así que <code>composer update</code> no lo actualiza. Sigue la guía <a href="../../fundamentos/actualizacion/">Actualizar Ragnos</a>. Antes de salir a producción, confirma también que los filtros <code>csrf</code> y <code>secureheaders</code> están activos en <code>app/Config/Filters.php</code> (<a href="../../fundamentos/configuracion/#seguridad-csrf-y-cabeceras-seguras">Configuración</a>).</p>
+<div class="admonition tip">
+<p class="admonition-title">Revisión final con <code>ragnos:doctor</code></p>
+<p>En el servidor, ejecuta <code>php spark ragnos:doctor</code>. En producción no debe quedar ningún ✘ ni el aviso de la contraseña de ejemplo de <code>admin</code>. El comando sale con código 1 si hay errores, así que puedes usarlo en tu script de despliegue o en CI; con <code>--json</code> entrega el resultado en JSON.</p>
+</div>
 <h2 id="solucion-de-problemas-comunes">Solución de Problemas Comunes</h2>
 <p><strong>Error 404 en todas las páginas excepto el Home:</strong>
 Esto suele ser un problema de configuración del servidor web (Apache/Nginx) que no está redirigiendo las peticiones a <code>index.php</code>.
