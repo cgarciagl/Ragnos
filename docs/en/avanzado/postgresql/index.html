@@ -741,6 +741,54 @@
 </tr>
 </tbody>
 </table>
+<h3 id="what-ragnos-makes-the-same-on-all-three-engines">What Ragnos makes the same on all three engines</h3>
+<p>On the screens Ragnos generates (grid, form, API and reports) the result is the same on MySQL/MariaDB, PostgreSQL and SQLite:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Topic</th>
+<th style="text-align: left;">Behaviour on all three engines</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Search</strong></td>
+<td style="text-align: left;">The grid, the report's "contains" filter and <code>sFilter</code> with <code>like</code> ignore case <strong>and accents</strong>: "angel" finds "Ángel".</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Sorting</strong></td>
+<td style="text-align: left;">Text columns sort case-insensitively. Empty values (<code>NULL</code>) come first in ascending order and last in descending order, as in MySQL. When two rows tie, the primary key breaks the tie, so pages never repeat or skip rows.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Empty relations</strong></td>
+<td style="text-align: left;">A search field with no value shows as empty (PostgreSQL and SQLite used to show leftovers like <code>", "</code>).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Numbers</strong></td>
+<td style="text-align: left;">They arrive as text, with their column's decimals (<code>21000.00</code>), as in MySQL.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Dates and money</strong></td>
+<td style="text-align: left;">A <code>date</code>/<code>datetime</code> field only accepts real dates and stores them as <code>YYYY-MM-DD</code>; a money field only accepts numbers. An empty value is stored as <code>NULL</code> if the column allows it.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Database errors</strong></td>
+<td style="text-align: left;">The user sees a clear message (a duplicate value, a record other records depend on, a missing required value...). The technical detail goes to <code>writable/logs/</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Transactions</strong></td>
+<td style="text-align: left;">If a hook or the audit fails, the save is rolled back or kept the same way on all three engines (PostgreSQL could lose the record silently before).</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition note">
+<p class="admonition-title">Changes you will also notice on MySQL</p>
+<p>To make the engines match, on MySQL an empty field in a nullable number or date column is now stored as <code>NULL</code> (before: <code>0</code> or a zero date), and date and money fields are validated even if you give them no rules.</p>
+</div>
+<div class="admonition tip">
+<p class="admonition-title">Sorting computed fields</p>
+<p>The order of a field computed with your own SQL (<code>setQuery()</code>, <code>'query'</code>) is decided by the database collation. If you created the database with <code>LC_COLLATE = 'C'</code>, uppercase letters come before lowercase ones. For a natural order, create the database with a language collation, for example <code>CREATE DATABASE ragnos ... LC_COLLATE 'en_US.UTF-8' LC_CTYPE 'en_US.UTF-8' TEMPLATE template0;</code>.</p>
+</div>
 <h2 id="9-functions-that-differ-between-engines">9. Functions that differ between engines</h2>
 <p>Ragnos <strong>does not translate functions</strong>, only names in backticks. If your SQL uses MySQL-specific functions, you have two options: use the standard form that works on both, or branch per engine.</p>
 <table>
@@ -811,14 +859,15 @@
 </code></pre></div>
 <p>The demo's <code>app/Models/Dashboard.php</code> model is a complete example: every dashboard chart uses these branches.</p>
 <h2 id="10-performance-and-indexes">10. Performance and indexes</h2>
-<p>So that the grid search is case-insensitive, on PostgreSQL Ragnos searches like this:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a><span class="k">LOWER</span><span class="p">(</span><span class="k">CAST</span><span class="p">(</span><span class="ss">"customers"</span><span class="p">.</span><span class="ss">"customerName"</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="nb">TEXT</span><span class="p">))</span><span class="w"> </span><span class="k">LIKE</span><span class="w"> </span><span class="k">LOWER</span><span class="p">(</span><span class="s1">'%text%'</span><span class="p">)</span>
+<p>So that the grid search ignores case and accents, on PostgreSQL Ragnos searches like this:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a><span class="k">TRANSLATE</span><span class="p">(</span><span class="k">LOWER</span><span class="p">(</span><span class="k">CAST</span><span class="p">((</span><span class="ss">"customers"</span><span class="p">.</span><span class="ss">"customerName"</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="nb">TEXT</span><span class="p">)),</span><span class="w"> </span><span class="s1">'áéíóúüñàèìòùâêîôûäëïöçÁÉÍÓÚÜÑÀÈÌÒÙÂÊÎÔÛÄËÏÖÇ'</span><span class="p">,</span><span class="w"> </span><span class="s1">'aeiouunaeiouaeiouaeiocaeiouunaeiouaeiouaeioc'</span><span class="p">)</span><span class="w"> </span><span class="k">LIKE</span><span class="w"> </span><span class="s1">'%text%'</span>
 </code></pre></div>
 <p>A regular index does not help a <code>LIKE '%text%'</code> (in MySQL it does not either). On small and medium tables you will not notice. If you have a table with hundreds of thousands of rows and searching gets slow, PostgreSQL offers trigram indexes, which do speed up that kind of search:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a><span class="k">CREATE</span><span class="w"> </span><span class="n">EXTENSION</span><span class="w"> </span><span class="k">IF</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">EXISTS</span><span class="w"> </span><span class="n">pg_trgm</span><span class="p">;</span>
 <a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a>
 <a id="__codelineno-23-3" name="__codelineno-23-3" href="#__codelineno-23-3"></a><span class="k">CREATE</span><span class="w"> </span><span class="k">INDEX</span><span class="w"> </span><span class="n">customers_name_trgm</span>
-<a id="__codelineno-23-4" name="__codelineno-23-4" href="#__codelineno-23-4"></a><span class="w">    </span><span class="k">ON</span><span class="w"> </span><span class="n">customers</span><span class="w"> </span><span class="k">USING</span><span class="w"> </span><span class="n">gin</span><span class="w"> </span><span class="p">(</span><span class="k">LOWER</span><span class="p">(</span><span class="k">CAST</span><span class="p">(</span><span class="ss">"customerName"</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="nb">TEXT</span><span class="p">))</span><span class="w"> </span><span class="n">gin_trgm_ops</span><span class="p">);</span>
+<a id="__codelineno-23-4" name="__codelineno-23-4" href="#__codelineno-23-4"></a><span class="w">    </span><span class="k">ON</span><span class="w"> </span><span class="n">customers</span><span class="w"> </span><span class="k">USING</span><span class="w"> </span><span class="n">gin</span><span class="w"> </span><span class="p">(</span><span class="k">TRANSLATE</span><span class="p">(</span><span class="k">LOWER</span><span class="p">(</span><span class="k">CAST</span><span class="p">((</span><span class="ss">"customerName"</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="nb">TEXT</span><span class="p">)),</span>
+<a id="__codelineno-23-5" name="__codelineno-23-5" href="#__codelineno-23-5"></a><span class="w">        </span><span class="s1">'áéíóúüñàèìòùâêîôûäëïöçÁÉÍÓÚÜÑÀÈÌÒÙÂÊÎÔÛÄËÏÖÇ'</span><span class="p">,</span><span class="w"> </span><span class="s1">'aeiouunaeiouaeiouaeiocaeiouunaeiouaeiouaeioc'</span><span class="p">)</span><span class="w"> </span><span class="n">gin_trgm_ops</span><span class="p">);</span>
 </code></pre></div>
 <p>Create one for each column you search often, and check with <code>EXPLAIN ANALYZE</code> that the query uses it.</p>
 <h2 id="11-database-administration-tools">11. Database administration tools</h2>
