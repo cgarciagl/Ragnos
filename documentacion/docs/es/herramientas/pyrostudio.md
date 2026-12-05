@@ -31,7 +31,7 @@ Es software libre (licencia MIT), nativo y ligero: está hecho con Tauri v2 (Rus
 | :--- | :--- | :--- | :--- |
 | MariaDB / MySQL | Sí (TCP) | Sí | `tunnel/pyro_tunnel.php` (extensión `mysqli`) |
 | SQLite | Sí (archivo local) | No aplica | `tunnel/pyro_tunnel_sqlite.php` (extensión `sqlite3`) |
-| PostgreSQL (desde la versión 2.0) | Sí (TCP) | Sí | `tunnel/pyro_tunnel_pgsql.php` (extensión `pdo_pgsql`) |
+| PostgreSQL (desde la versión 2.0) | Sí (TCP) | Sí | `tunnel/pyro_tunnel_pgsql.php` (extensión `pgsql`) |
 
 - **Conexión directa:** host, puerto, usuario, contraseña y base. Es la que usas en desarrollo, contra tu MariaDB local o contra `writable/ragnos.db` si trabajas con SQLite.
 - **Túnel SSH:** reenvía el puerto a través de un servidor SSH usando el OpenSSH instalado en tu sistema.
@@ -91,7 +91,7 @@ La tabla completa de variables `PYRO_TUNNEL_*` está en el [SECURITY.md de PyroS
 ### SQLite y PostgreSQL
 
 - **SQLite:** sube `tunnel/pyro_tunnel_sqlite.php`. Usa la misma extensión `sqlite3` que Ragnos; la ruta absoluta del archivo la escribes en la conexión y el archivo debe existir (el túnel nunca crea uno vacío). Con `PYRO_TUNNEL_SQLITE_DIR` limitas los archivos a la carpeta `writable/`. Detalles en [Ragnos con SQLite](../avanzado/sqlite.md).
-- **PostgreSQL (desde la versión 2.0):** sube `tunnel/pyro_tunnel_pgsql.php`. Usa la extensión `pdo_pgsql` de PHP, distinta de la `pgsql` que usa Ragnos, así que el servidor necesita las dos. Detalles en [Ragnos con PostgreSQL](../avanzado/postgresql.md).
+- **PostgreSQL (desde la versión 2.0):** sube `tunnel/pyro_tunnel_pgsql.php`. Usa la extensión nativa `pgsql` de PHP, la misma que usa Ragnos, así que no necesitas activar nada más. Detalles en [Ragnos con PostgreSQL](../avanzado/postgresql.md).
 
 ## 5. Modo Seguro y entorno de producción
 

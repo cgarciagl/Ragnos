@@ -441,7 +441,7 @@ Otras opciones:
 - **DBeaver**: gratuito, multiplataforma, sirve para MySQL y PostgreSQL.
 - **psql**: la consola oficial; útil para cargar scripts y para servidores.
 
-En producción, si el puerto 5432 no está abierto (lo normal en un hosting compartido), PyroStudio 2.0 se conecta por un **túnel HTTP**: subes `tunnel/pyro_tunnel_pgsql.php` junto a tu aplicación y administras la base por HTTPS. Ese túnel usa la extensión `pdo_pgsql` de PHP, distinta de la `pgsql` que usa Ragnos, así que el servidor necesita **las dos**. Los detalles están en la [guía de despliegue](despliegue.md). Si tienes acceso SSH, también puedes abrir un túnel SSH (`ssh -L 5432:localhost:5432 usuario@servidor`).
+En producción, si el puerto 5432 no está abierto (lo normal en un hosting compartido), PyroStudio 2.0 se conecta por un **túnel HTTP**: subes `tunnel/pyro_tunnel_pgsql.php` junto a tu aplicación y administras la base por HTTPS. Ese túnel usa la extensión nativa `pgsql` de PHP, la misma que usa Ragnos, así que no necesitas activar nada más. Los detalles están en la [guía de despliegue](despliegue.md). Si tienes acceso SSH, también puedes abrir un túnel SSH (`ssh -L 5432:localhost:5432 usuario@servidor`).
 
 ## 12. Pasar una base existente de MySQL a PostgreSQL
 
