@@ -43,6 +43,15 @@ Explicitly defines which fields are summed in the table footers.
 - **`$fields`** (array): The names (labels) of the fields that contain numeric values.
 - _Note:_ If you do not call this method, the class tries to detect summable fields by comparing the exact name of each column (case-sensitive) against a fixed list, for example `Total`, `Monto`, `Precio`, `Saldo`, `Deuda`, `amount`, or `MSRP`. If your columns have other names, list them with this method.
 
+### `setFieldFormat(string $field, string|callable $format)` / `setFieldFormats(array $formats)`
+
+Defines how a column's subtotals and grand total are written: `'money'`, `'integer'`, `'decimal'`, or a function that receives the number and returns the text. Without it, Ragnos infers it from the column name (`total`, `price`, `amount`... → currency; `quantity`, `stock`... → integer).
+
+```php
+$report->setFieldFormat('margin', fn ($v) => number_format($v, 1) . ' %');
+$report->setFieldFormats(['pieces' => 'integer', 'weight' => 'decimal']);
+```
+
 ### `render($returnRoute = 'admin/index')`
 
 Returns the rendered report HTML inside the standard report view. Useful for embedding it in existing layouts.

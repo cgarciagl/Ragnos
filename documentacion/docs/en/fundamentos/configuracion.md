@@ -113,6 +113,49 @@ The browser enters through that folder's `index.php`, which needs no changes. `$
 
     Every example in this documentation uses `public` as the public folder name (for example, `public/assets/js/custom.js`). If you renamed it, mentally replace `public` with the name you chose.
 
+## Security: CSRF and Secure Headers
+
+Since version 1.2, CodeIgniter's **CSRF** protection and **secure headers** are enabled in `app/Config/Filters.php`:
+
+```php
+public array $aliases = [
+    'csrf' => \Ragnos\Filters\RagnosCsrf::class,
+    // ...
+];
+
+public array $globals = [
+    'before' => [
+        'csrf' => ['except' => ['admin/login']],
+    ],
+    'after' => [
+        'secureheaders',
+    ],
+];
+```
+
+- `Ragnos\Filters\RagnosCsrf` is CI4's CSRF filter that **skips requests with `Authorization: Bearer`** (API mode): those are authenticated with the token, not the session cookie. `admin/login` is excluded so an API client can get its token.
+- Any browser `POST`, `PUT`, `PATCH`, or `DELETE` without a token gets **403**. Ragnos screens (grid, forms, searches, reports, `getValue()`, `getObject()`, `exportToExcel()`) send the token on their own.
+- In your own `fetch()` calls use `Ragnos.Http.csrfHeaders()`; in your HTML forms, `<?= csrf_field() ?>`.
+- In `app/Config/Security.php`, Ragnos uses `$regenerate = false` (screens make many AJAX requests with the same token) and `$expires = 0` (the token lasts for the browser session).
+- In tests with `FeatureTestTrait`, add `$this->csrfFields()` to a `POST`'s data.
+
+!!! warning "Projects created with version 1.1 or earlier"
+
+    `app/Config/Filters.php` and `Security.php` belong to you, and an upgrade does not change them. Copy the changes above to enable the protection. See [Upgrading Ragnos](actualizacion.md).
+
+For a frontend on another domain that consumes the API, configure **CORS** as explained in the [API mode guide](../avanzado/guia_modo_api.md#cors-frontends-on-another-domain).
+
+## Interface Language
+
+Framework texts (tabs, search box, buttons, messages, login screen) come from `app/Language/{es,en}/Ragnos.php` and `Admin.php`. To change the language:
+
+```ini
+# .env
+app.defaultLocale = en
+```
+
+(or `$defaultLocale` in `app/Config/App.php`; `$supportedLocales = ['es', 'en']`). Your titles, labels, menu, and `raise()` messages don't change by themselves: use `lang('File.key')` with your own files in `app/Language/` if your application must be bilingual. For another language, copy `app/Language/en` under the new code and add it to `$supportedLocales`.
+
 ## Other Configurations (CodeIgniter)
 
 Remember that Ragnos respects the native CI4 configuration. Important files in `app/Config/`:

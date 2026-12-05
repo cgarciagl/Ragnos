@@ -28,8 +28,11 @@ graph TD
     F -- No --> Z
     F -- Yes --> G{"Does an _after* hook exist?"}
     G -- Yes --> H["Run _after*( )"]
-    G -- No --> I["Success Response"]
-    H --> I
+    G -- No --> J["COMMIT"]
+    H -- Success --> J
+    H -- "raise( ) or error" --> R["ROLLBACK everything"]
+    R --> Z
+    J --> I["Success Response"]
 ```
 
 ---
@@ -46,6 +49,16 @@ Ragnos exposes the following hooks, all of them optional:
 | `_afterUpdate()`  | After updating a record   |
 | `_beforeDelete()` | Before deleting a record  |
 | `_afterDelete()`  | After deleting a record   |
+
+!!! warning "Hooks run inside the transaction"
+
+    Ragnos opens a transaction, runs `_before*`, writes the record and its audit entry, runs `_after*`, and only then commits. Therefore:
+
+    - Whatever you write to the database inside a hook is rolled back if something fails later: no half-saved data is left behind.
+    - A `raise()` (or an exception, or a failing query) in `_after*` also rolls back the record that was just written.
+    - Whatever leaves the database (emails, calls to other APIs, files) is **not** rolled back. Do it at the end of `_after*`, once all your writes have succeeded, or put it in a queue.
+
+    If a query fails, Ragnos shows a clear message instead of the technical error, the same in MySQL/MariaDB, PostgreSQL, and SQLite: foreign key ("No se puede eliminar: hay otros registros que dependen de este." / "Uno de los valores relacionados no existe en su catálogo."), duplicate value, `NOT NULL`, text too long, number out of range, or invalid format. The details go to `writable/logs/`.
 
 ---
 
@@ -140,12 +153,12 @@ public function _beforeInsert(&$data)
 
 ### `_afterInsert()`
 
-Runs **after** a successful INSERT.
+Runs **after** a successful INSERT, still inside the transaction.
 
 **Common uses:**
 
-- Audit logs.
-- Sending welcome notifications.
+- Writing related records (with the newly generated ID).
+- Sending welcome notifications (at the end of the hook: they cannot be undone).
 
 ```php
 public function _afterInsert()
@@ -186,7 +199,7 @@ public function _beforeUpdate(&$data)
 
 ### `_afterUpdate()`
 
-Runs **after** a successful UPDATE.
+Runs **after** a successful UPDATE, still inside the transaction.
 
 **Common uses:**
 
@@ -239,11 +252,11 @@ public function _beforeDelete()
 
 ### `_afterDelete()`
 
-Runs **after** the DELETE.
+Runs **after** the DELETE, still inside the transaction.
 
 **Common uses:**
 
-- Cleaning up attachments (images, documents).
+- Cleaning up attachments (images, documents), at the end of the hook: a deleted file does not come back if the transaction fails.
 - Activity logs.
 
 ```php

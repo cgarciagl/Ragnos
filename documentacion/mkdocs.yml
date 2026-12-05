@@ -38,6 +38,7 @@ plugins:
                 - Base de Datos Demo: fundamentos/base_de_datos_demo.md
                 - Configuración: fundamentos/configuracion.md
                 - Generador CLI: fundamentos/plantilla.md
+                - Actualizar Ragnos: fundamentos/actualizacion.md
             - Datasets y Modelos:
                 - Creando Datasets: datasets/datasets.md
                 - Referencia de Campos: datasets/campos.md
@@ -72,6 +73,7 @@ plugins:
                 - Demo Database: fundamentos/demo_database.md
                 - Configuration: fundamentos/configuracion.md
                 - CLI Generator: fundamentos/plantilla.md
+                - Upgrading Ragnos: fundamentos/actualizacion.md
             - Datasets & Models:
                 - Creating Datasets: datasets/datasets.md
                 - Field Reference: datasets/campos.md

@@ -345,7 +345,27 @@ $this->addField('tags', [
 
 ---
 
-## 15. File Upload (`fileupload`)
+## 15. Multiselect Field (several options from a fixed list)
+
+Like `dropdown`, but the user picks **one or more** options (with a search box and an "x" to remove each one).
+
+```php
+$this->addField('channels', [
+    'label'   => 'Service channels',
+    'type'    => 'multiselect', // or RFieldType::MULTISELECT
+    'options' => [
+        'WEB' => 'Online store',
+        'TEL' => 'Phone',
+        'WHO' => 'Wholesale',
+    ],
+]);
+```
+
+- The **keys** are stored separated by commas (`WEB,TEL`) in a text column (`VARCHAR`/`TEXT`).
+- The grid and reports show the **labels** (`Online store, Phone`).
+- If you need to query or count per option with SQL, or relate the options to another table, use a join table with [master-detail](maestro-detalle.md).
+
+## 16. File Upload (`fileupload`)
 
 Lets you upload general files to the server.
 
@@ -378,7 +398,7 @@ $this->addField('attached_document', [
 
 ---
 
-## 16. Image Upload (`imageupload`)
+## 17. Image Upload (`imageupload`)
 
 A specialization of `fileupload` optimized for images.
 
@@ -406,7 +426,7 @@ $this->addField('profile_photo', [
 
 ---
 
-## 17. Custom Validation Rules
+## 18. Custom Validation Rules
 
 Ragnos inherits CodeIgniter 4's ability to define custom validation rules. If you need a validation that doesn't exist by default (for example, validating a specific ID format or checking against an external service), follow these steps:
 
@@ -459,7 +479,7 @@ $this->addField('quantity', [
 
 ---
 
-## 18. Summary
+## 19. Summary
 
 | Type             | Persistent | Editable |
 | ---------------- | ---------- | -------- |
@@ -470,6 +490,7 @@ $this->addField('quantity', [
 | Money            | Yes        | Yes      |
 | Switch (Boolean) | Yes        | Yes      |
 | Pillbox (Tags)   | Yes (JSON) | Yes      |
+| Multiselect      | Yes (keys) | Yes      |
 | File Upload      | Yes (Path) | Yes      |
 | Image Upload     | Yes (Path) | Yes      |
 | Readonly         | Depends    | No       |

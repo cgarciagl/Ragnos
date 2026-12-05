@@ -28,8 +28,11 @@ graph TD
     F -- No --> Z
     F -- Sí --> G{"¿Existe Hook _after*?"}
     G -- Sí --> H["Ejecutar _after*( )"]
-    G -- No --> I["Respuesta Exitosa"]
-    H --> I
+    G -- No --> J["COMMIT"]
+    H -- Éxito --> J
+    H -- "raise( ) o error" --> R["ROLLBACK de todo"]
+    R --> Z
+    J --> I["Respuesta Exitosa"]
 ```
 
 ---
@@ -46,6 +49,16 @@ Ragnos expone los siguientes hooks, todos opcionales:
 | `_afterUpdate()`  | Después de actualizar un registro |
 | `_beforeDelete()` | Antes de eliminar un registro     |
 | `_afterDelete()`  | Después de eliminar un registro   |
+
+!!! warning "Los hooks corren dentro de la transacción"
+
+    Ragnos abre una transacción, ejecuta `_before*`, escribe el registro y su auditoría, ejecuta `_after*` y solo entonces confirma (COMMIT). Por eso:
+
+    - Lo que escribas en la base dentro de un hook se deshace si algo falla después: no quedan datos a medias.
+    - Un `raise()` (o una excepción, o una consulta que falla) en `_after*` también deshace el registro recién escrito.
+    - Lo que sale de la base (correos, llamadas a otras APIs, archivos) **no** se deshace. Hazlo al final de `_after*`, cuando todas tus escrituras terminaron bien, o déjalo en una cola.
+
+    Si una consulta falla, Ragnos muestra un mensaje claro en lugar del error técnico, igual en MySQL/MariaDB, PostgreSQL y SQLite: llave foránea ("No se puede eliminar: hay otros registros que dependen de este." / "Uno de los valores relacionados no existe en su catálogo."), valor duplicado, `NOT NULL`, texto demasiado largo, número fuera de rango o formato inválido. El detalle queda en `writable/logs/`.
 
 ---
 
@@ -140,12 +153,12 @@ public function _beforeInsert(&$data)
 
 ### `_afterInsert()`
 
-Se ejecuta **después** de un INSERT exitoso.
+Se ejecuta **después** de un INSERT exitoso, todavía dentro de la transacción.
 
 **Usos comunes:**
 
-- Logs de auditoría.
-- Envío de notificaciones de bienvenida.
+- Escribir registros relacionados (con el ID recién generado).
+- Envío de notificaciones de bienvenida (al final del hook: no se pueden deshacer).
 
 ```php
 public function _afterInsert()
@@ -186,7 +199,7 @@ public function _beforeUpdate(&$data)
 
 ### `_afterUpdate()`
 
-Se ejecuta **después** de un UPDATE exitoso.
+Se ejecuta **después** de un UPDATE exitoso, todavía dentro de la transacción.
 
 **Usos comunes:**
 
@@ -239,11 +252,11 @@ public function _beforeDelete()
 
 ### `_afterDelete()`
 
-Se ejecuta **después** del DELETE.
+Se ejecuta **después** del DELETE, todavía dentro de la transacción.
 
 **Usos comunes:**
 
-- Limpieza de archivos adjuntos (imágenes, documentos).
+- Limpieza de archivos adjuntos (imágenes, documentos), al final del hook: un archivo borrado no regresa si la transacción falla.
 - Logs de actividad.
 
 ```php

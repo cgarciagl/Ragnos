@@ -342,6 +342,31 @@ fetch("https://yoursite.com/tienda/productos/save", {
 curl -X GET https://yoursite.com/tienda/productos   -H "Accept: application/json"   -H "Authorization: Bearer YOUR_API_TOKEN"
 ```
 
+## CORS: Frontends on Another Domain
+
+If your client runs on another origin (for example, Vue at `http://localhost:5173`), the browser first sends an `OPTIONS` (*preflight*) request and blocks the call if Ragnos does not answer with CORS headers. Ragnos ships CodeIgniter's `cors` filter ready but switched off. To enable it:
+
+```php
+// app/Config/Cors.php
+public array $default = [
+    'allowedOrigins'         => ['http://localhost:5173', 'https://app.mycompany.com'],
+    'allowedOriginsPatterns' => [],
+    'supportsCredentials'    => false,
+    'allowedHeaders'         => ['Authorization', 'Content-Type', 'Accept'],
+    'exposedHeaders'         => [],
+    'allowedMethods'         => ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
+    'maxAge'                 => 7200,
+];
+
+// app/Config/Filters.php
+public array $globals = [
+    'before' => ['cors', 'csrf' => ['except' => ['admin/login']]],
+    'after'  => ['secureheaders', 'cors'],
+];
+```
+
+The preflight gets `204` with `Access-Control-Allow-Origin`, and normal responses carry the same header. Don't use `'*'` for an API with private data, and keep `supportsCredentials` set to `false`: the API authenticates with the token, not cookies. Requests with `Authorization: Bearer` don't need a CSRF token (see [Configuration](../fundamentos/configuracion.md#security-csrf-and-secure-headers)).
+
 ## OpenAPI documentation
 
 Ragnos generates an OpenAPI 3.1 specification from the controllers registered in `RagnosConfig`:

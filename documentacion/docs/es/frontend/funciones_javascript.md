@@ -127,6 +127,20 @@ getObject("clientes/buscar", { q: "Empresa X" }, function (clientes, error) {
 
 ---
 
+## `Ragnos.Http.csrfHeaders(headers)`
+
+La protección CSRF está activa: todo `POST`, `PUT`, `PATCH` o `DELETE` del navegador debe llevar el token (si no, responde 403). `getValue()`, `getObject()`, `exportToExcel()` y `redirectByPost()` lo envían solas. En tus propios `fetch()`, agrega la cabecera con `csrfHeaders()`, que recibe tus cabeceras y les suma la del token:
+
+```javascript
+await fetch(base_url + "proceso/tareas/archivar", {
+  method: "POST",
+  headers: Ragnos.Http.csrfHeaders({ "Content-Type": "application/json" }),
+  body: JSON.stringify({ ids: [12, 15] }),
+});
+```
+
+El token está en `Ragnos_csrf_token` (`{ name, header, hash }`), que publica la plantilla de Ragnos.
+
 ## `RagnosSearch` y Clases relacionadas
 
 La clase `RagnosSearch` y sus métodos auxiliares proporcionan una interfaz estandarizada para realizar búsquedas en inputs, integrando interfaz gráfica (botones) y manejo de resultados.

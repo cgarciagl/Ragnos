@@ -342,6 +342,31 @@ fetch("https://tusitio.com/tienda/productos/save", {
 curl -X GET https://tusitio.com/tienda/productos   -H "Accept: application/json"   -H "Authorization: Bearer TU_API_TOKEN"
 ```
 
+## CORS: frontends en otro dominio
+
+Si tu cliente corre en otro origen (por ejemplo, Vue en `http://localhost:5173`), el navegador envía antes una petición `OPTIONS` (*preflight*) y bloquea la llamada si Ragnos no responde con cabeceras CORS. Ragnos trae el filtro `cors` de CodeIgniter listo pero apagado. Para activarlo:
+
+```php
+// app/Config/Cors.php
+public array $default = [
+    'allowedOrigins'         => ['http://localhost:5173', 'https://app.miempresa.com'],
+    'allowedOriginsPatterns' => [],
+    'supportsCredentials'    => false,
+    'allowedHeaders'         => ['Authorization', 'Content-Type', 'Accept'],
+    'exposedHeaders'         => [],
+    'allowedMethods'         => ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
+    'maxAge'                 => 7200,
+];
+
+// app/Config/Filters.php
+public array $globals = [
+    'before' => ['cors', 'csrf' => ['except' => ['admin/login']]],
+    'after'  => ['secureheaders', 'cors'],
+];
+```
+
+El preflight recibe `204` con `Access-Control-Allow-Origin`, y las respuestas normales llevan la misma cabecera. No uses `'*'` en una API con datos privados y deja `supportsCredentials` en `false`: la API se autentica con el token, no con cookies. Las peticiones con `Authorization: Bearer` no necesitan token CSRF (ver [Configuración](../fundamentos/configuracion.md#seguridad-csrf-y-cabeceras-seguras)).
+
 ## Documentación OpenAPI
 
 Ragnos genera una especificación OpenAPI 3.1 desde los controladores registrados en `RagnosConfig`:

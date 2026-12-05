@@ -43,6 +43,15 @@ Define explícitamente qué campos deben ser sumados matemáticamente en los pie
 - **`$fields`** (array): Lista de nombres de campos (etiquetas) que contienen valores numéricos.
 - _Nota:_ Si no se utiliza este método, la clase intenta detectar los campos sumables comparando el nombre exacto de cada columna (respetando mayúsculas) con una lista fija, por ejemplo `Total`, `Monto`, `Precio`, `Saldo`, `Deuda`, `amount` o `MSRP`. Si tus columnas tienen otros nombres, indícalos con este método.
 
+### `setFieldFormat(string $field, string|callable $format)` / `setFieldFormats(array $formats)`
+
+Define cómo se escriben los subtotales y el total general de una columna: `'money'`, `'integer'`, `'decimal'` o una función que recibe el número y devuelve el texto. Sin esto, Ragnos lo deduce del nombre de la columna (`total`, `precio`, `monto`... → moneda; `cantidad`, `stock`... → entero).
+
+```php
+$reporte->setFieldFormat('margen', fn ($v) => number_format($v, 1) . ' %');
+$reporte->setFieldFormats(['piezas' => 'integer', 'peso' => 'decimal']);
+```
+
 ### `render($rutadevuelta = 'admin/index')`
 
 Retorna el HTML del reporte renderizado dentro de la vista estándar de reportes. Útil para incrustar en layouts existentes.

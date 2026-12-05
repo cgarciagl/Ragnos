@@ -113,6 +113,49 @@ El navegador entra por el `index.php` de esa carpeta, que no necesita cambios. `
 
     En todos los ejemplos de esta documentación la carpeta pública se llama `public` (por ejemplo, `public/assets/js/custom.js`). Si la renombraste, sustituye mentalmente `public` por el nombre que elegiste.
 
+## Seguridad: CSRF y cabeceras seguras
+
+Desde la versión 1.2, la protección **CSRF** y las **cabeceras seguras** de CodeIgniter vienen activas en `app/Config/Filters.php`:
+
+```php
+public array $aliases = [
+    'csrf' => \Ragnos\Filters\RagnosCsrf::class,
+    // ...
+];
+
+public array $globals = [
+    'before' => [
+        'csrf' => ['except' => ['admin/login']],
+    ],
+    'after' => [
+        'secureheaders',
+    ],
+];
+```
+
+- `Ragnos\Filters\RagnosCsrf` es el filtro CSRF de CI4 que **omite las peticiones con `Authorization: Bearer`** (modo API): esas se autentican con el token, no con la cookie de sesión. `admin/login` queda fuera para que un cliente API pueda obtener su token.
+- Todo `POST`, `PUT`, `PATCH` o `DELETE` del navegador sin token responde **403**. Las pantallas de Ragnos (grilla, formularios, búsquedas, reportes, `getValue()`, `getObject()`, `exportToExcel()`) envían el token solas.
+- En tus propios `fetch()` usa `Ragnos.Http.csrfHeaders()`; en tus formularios HTML, `<?= csrf_field() ?>`.
+- En `app/Config/Security.php`, Ragnos usa `$regenerate = false` (las pantallas hacen muchas peticiones AJAX con el mismo token) y `$expires = 0` (el token dura la sesión del navegador).
+- En pruebas con `FeatureTestTrait`, agrega `$this->csrfFields()` a los datos de un `POST`.
+
+!!! warning "Proyectos creados con la versión 1.1 o anterior"
+
+    `app/Config/Filters.php` y `Security.php` son tuyos y una actualización no los cambia. Copia los cambios de arriba para activar la protección. Ver [Actualizar Ragnos](actualizacion.md).
+
+Para un frontend en otro dominio que consume la API, configura **CORS** como se explica en la [guía del modo API](../avanzado/guia_modo_api.md#cors-frontends-en-otro-dominio).
+
+## Idioma de la interfaz
+
+Los textos del framework (pestañas, buscador, botones, mensajes, pantalla de acceso) salen de `app/Language/{es,en}/Ragnos.php` y `Admin.php`. Para cambiar el idioma:
+
+```ini
+# .env
+app.defaultLocale = en
+```
+
+(o `$defaultLocale` en `app/Config/App.php`; `$supportedLocales = ['es', 'en']`). Tus títulos, etiquetas, menú y mensajes de `raise()` no cambian solos: usa `lang('Archivo.clave')` con tus propios archivos en `app/Language/` si tu aplicación debe ser bilingüe. Para otro idioma, copia `app/Language/en` con el nuevo código y agrégalo a `$supportedLocales`.
+
 ## Otras Configuraciones (CodeIgniter)
 
 Recuerda que Ragnos respeta la configuración nativa de CI4. Archivos importantes en `app/Config/`:

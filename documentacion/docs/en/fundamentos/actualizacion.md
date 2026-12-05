@@ -1,0 +1,57 @@
+# Upgrading Ragnos to a New Version
+
+The Ragnos core travels **inside your project** (`src/` and `public/assets/`), not in `vendor/`. That is why `composer update` updates CodeIgniter and the other dependencies, but **not** Ragnos. Upgrading Ragnos is a deliberate step, and this guide describes it.
+
+## What Belongs to Ragnos and What Belongs to You
+
+| Files | Owner | When upgrading |
+| :--- | :--- | :--- |
+| `src/` | Ragnos | Replaced entirely |
+| `public/assets/` (except `js/custom.js` and `css/custom.css`) | Ragnos | Replaced |
+| `public/assets/js/custom.js` and `css/custom.css` | You | Left alone |
+| Your controllers, views, and models in `app/` | You | Left alone |
+| `app/Config/` (`Filters.php`, `Security.php`, `Routes.php`, `RagnosConfig.php`...), `app/Libraries/Passwords.php`, `app/Services/Admin_aut.php`, `app/Controllers/Admin.php`, `Usuarios.php`, `Gruposdeusuarios.php`, `app/Views/template/`, `app/Views/admin/login.php`, `app/Commands/`, `app/Language/*/Ragnos.php` | Shipped with Ragnos but living in your `app/` | Compared, and new changes are brought over by hand |
+| `app/Database/Migrations/` | Ragnos | New ones are copied and run |
+| `composer.json` | Both | The `require` section is compared |
+
+## Procedure
+
+1. **Back up**: commit the whole project to Git and copy the database.
+2. **Read the release notes** on [GitHub Releases](https://github.com/cgarciagl/Ragnos/releases): they list which `app/` files changed and whether there are migrations.
+3. **Download the new version into another folder** (never on top of your project):
+
+    ```bash
+    composer create-project --no-dev cgarciagl/ragnos /tmp/ragnos-new
+    ```
+
+    Or unzip the release ZIP into another folder.
+
+4. **Replace the core** from the root of your project:
+
+    ```bash
+    rsync -a --delete /tmp/ragnos-new/src/ src/
+    rsync -a --exclude js/custom.js --exclude css/custom.css \
+          /tmp/ragnos-new/public/assets/ public/assets/
+    ```
+
+    On Windows, copy the folders with Explorer without overwriting `custom.js` or `custom.css`.
+
+5. **Compare the shared files** and bring over only the new changes:
+
+    ```bash
+    git diff --no-index app/Config /tmp/ragnos-new/app/Config
+    ```
+
+    Repeat for the rest of the table and copy any migrations you don't have.
+
+6. **Dependencies**: if the `require` section of `composer.json` changed, copy it and run `composer update`.
+7. **Database**: `php spark migrate`.
+8. **Test**: `vendor/bin/phpunit` and a walk through the critical screens. Then commit and deploy ([Deployment](../avanzado/despliegue.md)).
+
+## Version Notes
+
+### From 1.1 to 1.2
+
+- **CSRF and secure headers enabled by default.** Bring into your `app/Config/Filters.php` the alias `'csrf' => \Ragnos\Filters\RagnosCsrf::class`, `'csrf' => ['except' => ['admin/login']]` in `globals['before']`, and `'secureheaders'` in `globals['after']`; in `app/Config/Security.php`, `$regenerate = false` and `$expires = 0`. If you have your own `fetch()` calls with `POST`, add `Ragnos.Http.csrfHeaders()`. Details in [Configuration](configuracion.md#security-csrf-and-secure-headers).
+- PostgreSQL and SQLite support (the `ragnos:sqlite` command, in `app/Commands/`).
+- New `multiselect` field type.

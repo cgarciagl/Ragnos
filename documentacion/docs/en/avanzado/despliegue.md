@@ -75,6 +75,10 @@ We recommend not uploading files that are unnecessary in production:
 - Internal documentation (`documentacion/`)
 - SQL sample files (`sampledatabase/`)
 
+## 6. Upgrading Ragnos Later
+
+The Ragnos core lives in your project (`src/`), so `composer update` does not upgrade it. Follow the [Upgrading Ragnos](../fundamentos/actualizacion.md) guide. Before going to production, also confirm that the `csrf` and `secureheaders` filters are enabled in `app/Config/Filters.php` ([Configuration](../fundamentos/configuracion.md#security-csrf-and-secure-headers)).
+
 ## Common Troubleshooting
 
 **404 Error on all pages except Home:**

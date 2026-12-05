@@ -345,7 +345,27 @@ $this->addField('tags', [
 
 ---
 
-## 15. Carga de Archivos (`fileupload`)
+## 15. Campo Multiselect (varias opciones de una lista fija)
+
+Como `dropdown`, pero el usuario elige **una o varias** opciones (con buscador y una "x" para quitar cada una).
+
+```php
+$this->addField('canales', [
+    'label'   => 'Canales de atención',
+    'type'    => 'multiselect', // o RFieldType::MULTISELECT
+    'options' => [
+        'WEB' => 'Tienda en línea',
+        'TEL' => 'Teléfono',
+        'MAY' => 'Mayoreo',
+    ],
+]);
+```
+
+- Se guardan las **claves** separadas por coma (`WEB,TEL`) en una columna de texto (`VARCHAR`/`TEXT`).
+- La grilla y los reportes muestran las **etiquetas** (`Tienda en línea, Teléfono`).
+- Si necesitas consultar o contar por opción con SQL, o relacionar las opciones con otra tabla, usa una tabla intermedia con [maestro-detalle](maestro-detalle.md).
+
+## 16. Carga de Archivos (`fileupload`)
 
 Permite subir archivos generales al servidor.
 
@@ -378,7 +398,7 @@ $this->addField('documento_adjunto', [
 
 ---
 
-## 16. Carga de Imágenes (`imageupload`)
+## 17. Carga de Imágenes (`imageupload`)
 
 Una especialización de `fileupload` optimizada para imágenes.
 
@@ -406,7 +426,7 @@ $this->addField('foto_perfil', [
 
 ---
 
-## 17. Reglas de Validación Personalizadas
+## 18. Reglas de Validación Personalizadas
 
 Ragnos hereda la capacidad de CodeIgniter 4 para definir reglas de validación personalizadas. Si necesitas una validación que no existe por defecto (por ejemplo, validar un formato específico de ID o verificar contra un servicio externo), sigue estos pasos:
 
@@ -459,7 +479,7 @@ $this->addField('cantidad', [
 
 ---
 
-## 18. Resumen
+## 19. Resumen
 
 | Tipo              | Persistente | Editable |
 | ----------------- | ----------- | -------- |
@@ -470,6 +490,7 @@ $this->addField('cantidad', [
 | Money             | Sí          | Sí       |
 | Switch (Booleano) | Sí          | Sí       |
 | Pillbox (Tags)    | Sí (JSON)   | Sí       |
+| Multiselect       | Sí (claves) | Sí       |
 | Archivo           | Sí (Ruta)   | Sí       |
 | Imagen            | Sí (Ruta)   | Sí       |
 | Readonly          | Depende     | No       |
