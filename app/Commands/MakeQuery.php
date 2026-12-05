@@ -63,8 +63,13 @@ class MakeQuery extends BaseCommand
         try {
             // Límite 0: solo el esquema. SQLite necesita una fila para dar los tipos.
             $limit       = $db->getPlatform() === 'SQLite3' ? 1 : 0;
-            $queryResult = $db->query($generator->normalizeMetadataQuery($sql, $limit));
+            // Con nombres entre acentos graves (esquemas camelCase), PostgreSQL
+            // necesita la traducción a comillas dobles; el archivo generado
+            // conserva la consulta original (setQuery() la traduce al correr).
+            $metadataSql = \Ragnos\Database\PortableSql::translate($generator->normalizeMetadataQuery($sql, $limit), $db);
+            $queryResult = $db->query($metadataSql);
             $fields      = $queryResult->getFieldData();
+            $sampleRow   = $limit > 0 ? ($queryResult->getRowArray() ?? []) : [];
         } catch (\Throwable $th) {
             CLI::error("Error ejecutando la consulta: " . $th->getMessage());
             return;
@@ -87,13 +92,21 @@ class MakeQuery extends BaseCommand
 
             $generatedFields[] = [
                 'name'   => $field->name,
-                'config' => $generator->mapQueryField($field),
+                'config' => $generator->mapQueryField($field, $sampleRow[$field->name] ?? null),
             ];
 
             // Agregar a la grilla por defecto (los primeros 5)
             if (count($gridFields) < 5) {
                 $gridFields[] = $field->name;
             }
+        }
+
+        // PostgreSQL y SQLite no marcan la clave en el resultado de una
+        // consulta (MySQL sí, por la tabla de origen): se usa una columna "id"
+        // o, si no hay, la primera, igual en los tres motores.
+        if ($primaryKey === 'id' && $fields !== [] && !in_array('id', array_column($fields, 'name'), true)) {
+            $primaryKey = $fields[0]->name;
+            CLI::write("Clave del dataset: '{$primaryKey}' (la primera columna). Revisa setIdField().", 'yellow');
         }
 
         // 5. Generar el contenido del archivo

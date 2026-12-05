@@ -28,6 +28,15 @@ final class ControllerGenerator
         }
 
         return match (true) {
+            // Nombres de tipo de un resultado de MySQLi (getFieldData() de una consulta).
+            $type === 'long'                                                    => 'int',
+            $type === 'longlong'                                                => 'bigint',
+            $type === 'short'                                                   => 'smallint',
+            $type === 'int24'                                                   => 'mediumint',
+            $type === 'tiny'                                                    => 'tinyint',
+            $type === 'newdecimal'                                              => 'decimal',
+            in_array($type, ['var_string', 'string'], true)                     => 'varchar',
+            $type === 'blob'                                                    => 'text',
             in_array($type, ['int2', 'smallserial'], true)                      => 'smallint',
             in_array($type, ['int4', 'serial'], true)                           => 'int',
             in_array($type, ['int8', 'bigserial'], true)                        => 'bigint',
@@ -52,6 +61,121 @@ final class ControllerGenerator
         }
 
         return preg_match('/\(\s*(\d+)\s*\)$/', (string) ($field->type ?? ''), $m) ? (int) $m[1] : 0;
+    }
+
+    /**
+     * Clave primaria de una tabla para ragnos:make, igual en MySQL,
+     * PostgreSQL y SQLite.
+     *
+     * Ragnos trabaja con una clave de una sola columna. Con una clave
+     * compuesta (p. ej. payments en classicmodels: customerNumber +
+     * checkNumber) se usa una columna única de una sola columna si la hay
+     * (idPayment) y, si no, la primera de la clave, con un aviso. Antes se
+     * tomaba la última columna y las demás desaparecían del formulario.
+     *
+     * @param list<object> $fields getFieldData() de la tabla
+     * @return array{name: string, autoIncrement: bool|null, warning: string|null, pkColumns: list<string>}
+     */
+    public function detectPrimaryKey(\CodeIgniter\Database\ConnectionInterface $db, string $table, array $fields): array
+    {
+        $platform  = $db->getPlatform();
+        $pkColumns = [];
+        foreach ($fields as $field) {
+            if (!empty($field->primary_key)) {
+                $pkColumns[] = $field->name;
+            }
+        }
+        if ($pkColumns === [] && $platform === 'Postgre') {
+            // getIndexData() de CodeIgniter solo reconoce la PK de PostgreSQL si
+            // el índice se llama "pk...", así que se consulta el catálogo.
+            $rows = $db->query(
+                'SELECT a.attname FROM pg_index i'
+                . ' JOIN pg_attribute a ON a.attrelid = i.indrelid AND a.attnum = ANY(i.indkey)'
+                . ' WHERE i.indrelid = CAST(? AS regclass) AND i.indisprimary'
+                . ' ORDER BY array_position(i.indkey, a.attnum)',
+                [$db->escapeIdentifiers($table)]
+            )->getResultArray();
+            $pkColumns = array_column($rows, 'attname');
+        }
+
+        $warning = null;
+        if ($pkColumns === []) {
+            $name    = 'id';
+            $warning = "La tabla no tiene clave primaria; se usó 'id'. Revisa setIdField().";
+        } elseif (count($pkColumns) === 1) {
+            $name = $pkColumns[0];
+        } else {
+            $name = $this->singleColumnUniqueKey($db, $table) ?? $pkColumns[0];
+            $warning = 'La clave primaria es compuesta (' . implode(', ', $pkColumns) . "). Ragnos usa una sola columna: se eligió '{$name}'.";
+        }
+
+        return [
+            'name'          => $name,
+            'autoIncrement' => $this->isAutoIncrement($db, $table, $name, $fields),
+            'warning'       => $warning,
+            'pkColumns'     => $pkColumns,
+        ];
+    }
+
+    private function singleColumnUniqueKey(\CodeIgniter\Database\ConnectionInterface $db, string $table): ?string
+    {
+        try {
+            foreach ($db->getIndexData($table) as $index) {
+                $type = strtoupper((string) ($index->type ?? ''));
+                if (in_array($type, ['UNIQUE', 'PRIMARY'], true) && count((array) ($index->fields ?? [])) === 1) {
+                    // PostgreSQL entrega los nombres camelCase entre comillas.
+                    return trim((string) array_values((array) $index->fields)[0], '"`');
+                }
+            }
+        } catch (\Throwable) {
+            // Sin índices legibles se usa la primera columna de la clave.
+        }
+
+        return null;
+    }
+
+    /**
+     * ¿La columna se numera sola? null si no se puede saber.
+     */
+    private function isAutoIncrement(\CodeIgniter\Database\ConnectionInterface $db, string $table, string $column, array $fields): ?bool
+    {
+        try {
+            switch ($db->getPlatform()) {
+                case 'MySQLi':
+                    $row = $db->query('SHOW COLUMNS FROM ' . $db->escapeIdentifiers($table) . ' LIKE ' . $db->escape($column))->getRowArray();
+                    return $row !== null && str_contains(strtolower((string) ($row['Extra'] ?? '')), 'auto_increment');
+                case 'Postgre':
+                    foreach ($fields as $field) {
+                        if ($field->name === $column) {
+                            return str_contains(strtolower((string) ($field->default ?? '')), 'nextval(')
+                                || $this->postgresIsIdentity($db, $table, $column);
+                        }
+                    }
+                    return false;
+                case 'SQLite3':
+                    // INTEGER PRIMARY KEY es el rowid: se numera solo.
+                    foreach ($fields as $field) {
+                        if ($field->name === $column) {
+                            return !empty($field->primary_key) && strtoupper(trim((string) $field->type)) === 'INTEGER';
+                        }
+                    }
+                    return false;
+            }
+        } catch (\Throwable) {
+            return null;
+        }
+
+        return null;
+    }
+
+    private function postgresIsIdentity(\CodeIgniter\Database\ConnectionInterface $db, string $table, string $column): bool
+    {
+        $row = $db->query(
+            'SELECT is_identity FROM information_schema.columns WHERE table_schema = current_schema() AND table_name = ? AND column_name = ?',
+            [$table, $column]
+        )->getRowArray();
+
+        return ($row['is_identity'] ?? 'NO') === 'YES';
     }
 
     public function mapDatasetField(object $field): array
@@ -110,9 +234,23 @@ final class ControllerGenerator
         return $config;
     }
 
-    public function mapQueryField(object $field): array
+    /**
+     * @param mixed $sample Valor de la primera fila. SQLite solo informa la
+     *                      clase de almacenamiento (text, integer, float), así
+     *                      que ahí una fecha se reconoce por su valor.
+     */
+    public function mapQueryField(object $field, mixed $sample = null): array
     {
         $type   = $this->normalizeType($field);
+        if (in_array($type, ['text', 'null'], true) && ($field->type_name ?? null) !== null && is_int($field->type ?? null)
+            && in_array((int) $field->type, [SQLITE3_TEXT, SQLITE3_NULL], true) && !isset($field->primary_key)) {
+            // Resultado de SQLite: "text" es cualquier texto, no un TEXT largo.
+            $type = match (true) {
+                is_string($sample) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $sample) === 1               => 'date',
+                is_string($sample) && preg_match('/^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}(:\d{2})?$/', $sample) === 1 => 'datetime',
+                default                                                                                => 'varchar',
+            };
+        }
         $config = [
             'label' => ucfirst(str_replace('_', ' ', (string) ($field->name ?? 'field'))),
             'type'  => 'text',
@@ -155,12 +293,13 @@ final class ControllerGenerator
         string $primaryKey,
         array $fields,
         array $gridFields,
+        ?bool $autoIncrement = null,
     ): string {
         return $this->renderController(
             $namespace,
             $className,
             'RDatasetController',
-            $this->renderDatasetConfiguration($tableName, $primaryKey, $fields, $gridFields),
+            $this->renderDatasetConfiguration($tableName, $primaryKey, $fields, $gridFields, $autoIncrement),
         );
     }
 
@@ -199,11 +338,18 @@ final class ControllerGenerator
             . "\n        ]);";
     }
 
-    private function renderDatasetConfiguration(string $tableName, string $primaryKey, array $fields, array $gridFields): string
+    private function renderDatasetConfiguration(string $tableName, string $primaryKey, array $fields, array $gridFields, ?bool $autoIncrement = null): string
     {
+        $autoIncrementLine = match ($autoIncrement) {
+            true    => "        \$this->setAutoIncrement(true);\n\n",
+            false   => "        // La clave no es autonumérica: se escribe en el formulario o en _beforeInsert().\n"
+                . "        \$this->setAutoIncrement(false);\n\n",
+            default => "        // \$this->setAutoIncrement(true); // Descomentar si la PK es AI\n\n",
+        };
+
         return "        \$this->setTableName(" . var_export($tableName, true) . ");\n"
             . "        \$this->setIdField(" . var_export($primaryKey, true) . ");\n"
-            . "        // \$this->setAutoIncrement(true); // Descomentar si la PK es AI\n\n"
+            . $autoIncrementLine
             . $this->renderFields($fields)
             . "\n        // Configuración de la Grilla (DataTables)\n"
             . "        \$this->setTableFields(" . $this->renderStringList($gridFields) . ");";

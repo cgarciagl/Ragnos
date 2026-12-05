@@ -203,6 +203,21 @@ trait SearchFilterTrait
                 in_array($filter['field'], $allowedFields, true) &&
                 in_array($filter['op'], $allowedOperators, true)
             ) {
+                if ($filter['op'] === 'like' && ($this->isPostgres() || $this->isSqlite())) {
+                    // Igual que en MySQL (collation _ci): sin distinguir
+                    // mayúsculas ni acentos. El patrón (% y _) es del filtro.
+                    $db = $this->db ?? db_connect();
+                    if ($this->isSqlite()) {
+                        \Ragnos\Database\PortableSql::prepareSqlite($db);
+                    }
+                    $this->builder()->where(
+                        \Ragnos\Database\PortableSql::foldExpression($this->qi($filter['field']), $db)
+                            . ' LIKE ' . $db->escape(\Ragnos\Database\PortableSql::fold((string) $filter['value'])),
+                        null,
+                        false
+                    );
+                    continue;
+                }
                 $this->builder()->where(
                     $filter['field'] . ' ' . $filter['op'],
                     $filter['value']

@@ -130,6 +130,22 @@ trait JsonResultTrait
     }
 
     /**
+     * Orden del reporte avanzado: el orden por defecto del dataset
+     * (setSortingField()) y, para desempatar, la clave primaria.
+     */
+    public function applyReportOrder(): void
+    {
+        $column = null;
+        if (!empty($this->defaultSortingField) && isset($this->ofieldlist[$this->defaultSortingField])) {
+            $column = $this->realField($this->defaultSortingField);
+            $this->addPortableOrderBy($column, strtolower((string) $this->defaultSortingDir) === 'desc' ? 'desc' : 'asc');
+        }
+        if ($column !== $this->primaryKey) {
+            $this->builder()->orderBy($this->qi($this->table . '.' . $this->primaryKey), 'asc', false);
+        }
+    }
+
+    /**
      * ORDER BY que da el mismo orden que MySQL en PostgreSQL y SQLite.
      *
      * - NULL: PostgreSQL los pone al final en orden ascendente y al principio

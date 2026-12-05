@@ -86,6 +86,19 @@ final class ControllerGeneratorTest extends CIUnitTestCase
         $this->assertSame('number', $query('integer'));
         $this->assertSame('money', $query('float'));
 
+        // SQLite: "text" es cualquier texto; una fecha se reconoce por el valor de la primera fila.
+        $sqliteText = fn ($sample) => $this->generator->mapQueryField((object) ['name' => 'x', 'type' => SQLITE3_TEXT, 'type_name' => 'text'], $sample)['type'];
+        $this->assertSame('text', $sqliteText('Atelier graphique'));
+        $this->assertSame('date', $sqliteText('2003-01-06'));
+        $this->assertSame('datetime', $sqliteText('2003-01-06 10:30:00'));
+
+        // getFieldData() de un resultado en MySQLi: nombres de tipo del protocolo
+        $mysql = fn (string $t, int $code) => $this->generator->mapQueryField((object) ['name' => 'x', 'type' => $code, 'type_name' => $t, 'primary_key' => 0])['type'];
+        $this->assertSame('number', $mysql('long', 3));
+        $this->assertSame('money', $mysql('newdecimal', 246));
+        $this->assertSame('text', $mysql('var_string', 253));
+        $this->assertSame('textarea', $mysql('blob', 252));
+
         $this->assertSame('SELECT 1 LIMIT 1', $this->generator->normalizeMetadataQuery('SELECT 1;', 1));
     }
 

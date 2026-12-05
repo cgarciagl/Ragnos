@@ -540,7 +540,17 @@ class RDatasetReportGenerator
 
         // Ejecutamos la consulta
         // Nota: El ordenamiento lo haremos en memoria para soportar agrupaciones complejas (como fechas formateadas)
+        // Orden base igual en los tres motores: el orden del dataset y la
+        // clave primaria. Sin ORDER BY cada motor devolvía las filas a su
+        // modo (PostgreSQL mueve al final las filas editadas) y el reporte,
+        // y el orden dentro de cada grupo, cambiaba de un motor a otro.
+        if (method_exists($this->model, 'applyReportOrder')) {
+            $this->model->applyReportOrder();
+        }
         $data = $builder->get()->getResultArray();
+        if (method_exists($this->model, 'portableRow')) {
+            $data = array_map(fn (array $row) => $this->model->portableRow($row), $data);
+        }
 
         // 3. Procesar Datos y Agrupamiento
         $groupsConfig = [];
@@ -720,8 +730,14 @@ class RDatasetReportGenerator
         // like() del Query Builder que se usaba antes.
         $column  = $isExpression ? "({$colName})" : $db->protectIdentifiers($colName);
 
-        if ($this->model->isPostgres()) {
-            return "LOWER(CAST({$column} AS TEXT)) LIKE LOWER({$pattern}){$escape}";
+        // Sin distinguir mayúsculas ni acentos en los tres motores, igual que
+        // la búsqueda de la grilla (ver PortableSql::foldExpression()).
+        if ($this->model->isPostgres() || $this->model->isSqlite()) {
+            if ($this->model->isSqlite()) {
+                \Ragnos\Database\PortableSql::prepareSqlite($db);
+            }
+            $pattern = "'%" . $db->escapeLikeString(\Ragnos\Database\PortableSql::fold($value)) . "%'";
+            return \Ragnos\Database\PortableSql::foldExpression($column, $db) . " LIKE {$pattern}{$escape}";
         }
 
         return "{$column} LIKE {$pattern}{$escape}";

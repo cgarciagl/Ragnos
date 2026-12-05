@@ -112,4 +112,26 @@ class ReportPortabilityTest extends RagnosTestCase
         $this->assertStringNotContainsString('Ford Falcon', $html);
         $this->assertStringNotContainsString('Ducati 900', $html);
     }
+
+    public function testFiltroParcialNoDistingueAcentos(): void
+    {
+        $this->insertTestData('ventasCamel', ['productName' => 'Peugeot Ñandú', 'productLine' => 'Vintage', 'buyPrice' => 1, 'quantity' => 1]);
+        $gen = $this->generator();
+        $gen->addFilter('productName', 'nandu', true);
+        $html = $gen->generateHTML();
+
+        $this->assertStringContainsString('Peugeot Ñandú', $html);
+        $this->assertStringNotContainsString('Ducati 900', $html);
+    }
+
+    public function testFilasEnElOrdenDeLaClaveDentroDeCadaGrupo(): void
+    {
+        // Sin ORDER BY, PostgreSQL devuelve al final las filas editadas.
+        $this->db->table('ventasCamel')->where('productName', 'Harley Davidson 1969')->update(['quantity' => 11]);
+        $gen = $this->generator();
+        $gen->setGrouping('productLine', 'raw', 'Línea');
+        $html = $gen->generateHTML();
+
+        $this->assertLessThan(strpos($html, 'Ducati 900'), strpos($html, 'Harley Davidson 1969'));
+    }
 }

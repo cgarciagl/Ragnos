@@ -285,8 +285,16 @@ de SQLite está en `docs/plans/sqlite.md` (fase 7).
         ", " en PostgreSQL y SQLite (su `CONCAT` ignora NULL); ahora queda vacía en los tres.*
       - *Datos de la demo: 21 textos con doble codificación ("QuÃ©bec") corregidos en los tres scripts.*
       - *`GridParityTest`.*
-- [ ] 6.6 Generadores (`ragnos:make`, `ragnos:make:query`) con tipos y casos borde.
-- [ ] 6.7 Hooks, API y reportes con agrupaciones.
+- [x] 6.6 Generadores (`ragnos:make`, `ragnos:make:query`) con tipos y casos borde. Clave compuesta: se usa
+      una columna con índice UNIQUE si existe; si no, la primera columna de la clave, con aviso. Autoincremento
+      detectado en los tres motores (`setAutoIncrement(false)` cuando la clave se escribe a mano, y entonces el
+      campo aparece en el formulario). Tipos de MySQL (`long`, `newdecimal`, `var_string`...) y de SQLite
+      (fecha/número deducidos de una fila de ejemplo). `make:query` traduce acentos graves en PostgreSQL y, sin
+      columna `id`, usa la primera como clave con aviso.
+- [x] 6.7 Hooks, API y reportes con agrupaciones. Hooks y API cubiertos por 6.1-6.5. Reportes: filas en el
+      orden del dataset más la clave dentro de cada grupo (PostgreSQL y SQLite devolvían otro orden), filtro
+      "contiene" sin mayúsculas ni acentos, números como texto (`portableRow()`); `sFilter` con `like` también
+      sin mayúsculas ni acentos.
 - [ ] 6.8 Regresión completa en MariaDB: suite y `demo-full`.
 
 ---

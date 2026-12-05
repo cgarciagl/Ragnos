@@ -87,6 +87,17 @@ class SearchFilterTraitTest extends RagnosTestCase
         $this->assertSame(3, $this->model->getCountForSearch());
     }
 
+    public function testFiltroEstructuradoLikeNoDistingueMayusculas(): void
+    {
+        // Como en MySQL (collation _ci), también en PostgreSQL y SQLite.
+        $filter = base64_encode(json_encode([
+            ['field' => 'nombre', 'op' => 'like', 'value' => 'gadget%'],
+        ]));
+        $this->setGet(['sFilter' => $filter]);
+
+        $this->assertSame(2, $this->model->getCountForSearch());
+    }
+
     public function testParseStructuredFiltersConIgualdad(): void
     {
         $filter = base64_encode(json_encode([

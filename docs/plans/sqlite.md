@@ -206,7 +206,9 @@ Detalle común con PostgreSQL en `docs/plans/postgresql.md` (fase 6). Lo propio 
       API `oldValue()` comparaba `112` con `"112"` y todo campo numérico contaba como cambiado. Orden con
       `COLLATE NOCASE` y búsqueda sin acentos con la función `RAGNOS_FOLD` (su `LIKE` solo ignora mayúsculas
       en ASCII: "ÁNGEL" no encontraba "ángel").
-- [ ] 7.4 Reportes con agrupaciones y montos con decimales (REAL).
+- [x] 7.4 Reportes con agrupaciones y montos con decimales (REAL): orden del dataset + clave en cada grupo,
+      filtro parcial sin acentos, montos con la escala de su `DECIMAL(p,s)`. Generadores: tipos deducidos de
+      una fila de ejemplo (SQLite no da tipos en el resultado); `INTEGER PRIMARY KEY` cuenta como autoincremento.
 
 ## 4. Decisiones
 
