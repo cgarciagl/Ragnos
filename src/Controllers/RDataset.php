@@ -188,7 +188,8 @@ abstract class RDataset extends RController
      */
     function setCanInsert($value)
     {
-        $this->modelo->canInsert = (bool) $value;
+        // Con setPermissions(), no se puede dar más de lo que permite el grupo.
+        $this->modelo->canInsert = (bool) $value && $this->isAllowed('insert');
     }
 
     /**
@@ -198,7 +199,8 @@ abstract class RDataset extends RController
      */
     function setCanUpdate($value)
     {
-        $this->modelo->canUpdate = (bool) $value;
+        // Con setPermissions(), no se puede dar más de lo que permite el grupo.
+        $this->modelo->canUpdate = (bool) $value && $this->isAllowed('update');
     }
 
     /**
@@ -208,7 +210,8 @@ abstract class RDataset extends RController
      */
     function setCanDelete($value)
     {
-        $this->modelo->canDelete = (bool) $value;
+        // Con setPermissions(), no se puede dar más de lo que permite el grupo.
+        $this->modelo->canDelete = (bool) $value && $this->isAllowed('delete');
     }
 
     /**
@@ -226,7 +229,72 @@ abstract class RDataset extends RController
      */
     function setCanImport(bool $value = true): void
     {
-        $this->modelo->canImport = $value;
+        $this->modelo->canImport = $value && $this->isAllowed('import');
+    }
+
+    /** Acciones que reconoce setPermissions(). */
+    public const PERMISSION_ACTIONS = ['read', 'insert', 'update', 'delete', 'export', 'import', 'bulk'];
+
+    /**
+     * Permisos por grupo y acción. Exige sesión (o token) como checkLogin();
+     * un usuario sin 'read' en ninguno de sus grupos recibe 403.
+     *
+     *   $this->setPermissions([
+     *       'Administrador' => 'all',
+     *       'Ventas'        => 'read,insert,update,export',
+     *       '*'             => 'read',   // cualquier usuario autenticado
+     *   ]);
+     *
+     * Acciones: read, insert, update, delete, export (reporte avanzado y
+     * exportar seleccionados), import, bulk (acciones masivas propias).
+     * Se combinan con setCan*(): una acción queda permitida solo si las dos
+     * cosas la permiten, en cualquier orden.
+     *
+     * @param array<string, string|list<string>> $permissions grupo => acciones
+     */
+    function setPermissions(array $permissions): void
+    {
+        $this->checkLogin();
+        if (\Ragnos\OpenApi\OpenApiDiscovery::isActive()) {
+            return;
+        }
+
+        $auth    = service('Admin_aut');
+        $granted = [];
+        foreach ($permissions as $group => $actions) {
+            if ($group !== '*' && !$auth->isUserInGroup((string) $group)) {
+                continue;
+            }
+            $list = is_array($actions) ? $actions : explode(',', (string) $actions);
+            foreach ($list as $action) {
+                $action = strtolower(trim((string) $action));
+                if ($action === 'all' || $action === '*') {
+                    $granted = array_merge($granted, self::PERMISSION_ACTIONS);
+                } elseif (in_array($action, self::PERMISSION_ACTIONS, true)) {
+                    $granted[] = $action;
+                } elseif ($action !== '') {
+                    throw new \InvalidArgumentException("Acción de permiso desconocida: {$action}. Usa: all, " . implode(', ', self::PERMISSION_ACTIONS));
+                }
+            }
+        }
+
+        $this->modelo->grantedActions = array_values(array_unique($granted));
+        if (!$this->isAllowed('read')) {
+            $this->denyForbidden();
+        }
+
+        $this->modelo->canInsert = $this->modelo->canInsert && $this->isAllowed('insert');
+        $this->modelo->canUpdate = $this->modelo->canUpdate && $this->isAllowed('update');
+        $this->modelo->canDelete = $this->modelo->canDelete && $this->isAllowed('delete');
+        $this->modelo->canImport = $this->modelo->canImport && $this->isAllowed('import');
+    }
+
+    /** ¿El usuario puede hacer esa acción? Sin setPermissions(), sí. */
+    function isAllowed(string $action): bool
+    {
+        $granted = $this->modelo->grantedActions ?? null;
+
+        return $granted === null || in_array($action, $granted, true);
     }
 
     function canImport(): bool
@@ -286,9 +354,13 @@ abstract class RDataset extends RController
         if ($this->modelo->canDelete) {
             $actions['delete'] = ['label' => lang('Ragnos.Ragnos_bulk_delete'), 'icon' => 'bi-trash', 'confirm' => lang('Ragnos.Ragnos_bulk_delete_confirm')];
         }
-        $actions['export'] = ['label' => lang('Ragnos.Ragnos_bulk_export'), 'icon' => 'bi-file-earmark-spreadsheet', 'confirm' => null];
-        foreach ($this->modelo->customBulkActions as $name => $action) {
-            $actions[$name] = ['label' => $action['label'], 'icon' => $action['icon'], 'confirm' => $action['confirm']];
+        if ($this->isAllowed('export')) {
+            $actions['export'] = ['label' => lang('Ragnos.Ragnos_bulk_export'), 'icon' => 'bi-file-earmark-spreadsheet', 'confirm' => null];
+        }
+        if ($this->isAllowed('bulk')) {
+            foreach ($this->modelo->customBulkActions as $name => $action) {
+                $actions[$name] = ['label' => $action['label'], 'icon' => $action['icon'], 'confirm' => $action['confirm']];
+            }
         }
 
         return $actions;

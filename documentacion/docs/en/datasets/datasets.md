@@ -193,6 +193,35 @@ $this->setCanUpdate(false);
 $this->setCanDelete(false);
 ```
 
+## Permissions by Group and Action
+
+`setPermissions()` defines what each user group can do in the dataset. It requires a session (or a token in API mode) just like `checkLogin()`, so it replaces that line:
+
+```php
+$this->setPermissions([
+    'Administrador' => 'all',
+    'Ventas'        => 'read,insert,update,export',
+    'Consulta'      => 'read',
+]);
+```
+
+| Action | What it allows |
+|---|---|
+| `read` | See the grid, the form, the history and the API list. Without `read` in any of their groups, the user gets 403. |
+| `insert`, `update`, `delete` | Insert, edit and delete (form, API and delete selected). |
+| `export` | Advanced report and export selected. |
+| `import` | Import from CSV or Excel (on top of `setCanImport(true)`). |
+| `bulk` | Custom bulk actions (`addBulkAction`). |
+
+- `all` grants every action. The `'*'` key applies to any authenticated user.
+- A user in several groups gets the sum of their permissions.
+- It combines with `setCanInsert/Update/Delete()` and `setCanImport()`, in any order: an action is allowed only if both allow it. So `setCanDelete(false)` still prevents deleting even if the group has `delete`.
+- Buttons that do not apply are hidden, and the server rejects the operation even if someone calls the URL directly.
+- `isAllowed('export')` tells your own code whether the current user has an action.
+- To hide the menu entry from users without access, use `groups` in `app/Config/RagnosMenu.php` (see [declarative menu](../frontend/personalizacion_ui.md#declarative-menu-ragnosmenu)).
+
+`checkUserInGroup()` works as before: it is the short way to grant everything to some groups and nothing to the rest.
+
 ## Importing from CSV or Excel
 
 A dataset can accept bulk inserts from a `.csv` or `.xlsx` file. Turn it on with one line:

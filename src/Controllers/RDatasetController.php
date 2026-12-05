@@ -677,6 +677,9 @@ abstract class RDatasetController extends RDataset
      */
     public function genericAdvancedReport($configUrl = null)
     {
+        if (!$this->isAllowed('export')) {
+            $this->denyForbidden();
+        }
         helper(['form', 'url']);
 
         // Si no se define URL, usamos cadena vacía para que el form haga POST a la misma URL actual

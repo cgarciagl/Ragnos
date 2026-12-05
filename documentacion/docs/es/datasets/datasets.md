@@ -193,6 +193,35 @@ $this->setCanUpdate(false);
 $this->setCanDelete(false);
 ```
 
+## Permisos por grupo y acción
+
+`setPermissions()` define qué puede hacer cada grupo de usuarios en el dataset. Exige sesión (o token en el modo API) igual que `checkLogin()`, así que reemplaza esa línea:
+
+```php
+$this->setPermissions([
+    'Administrador' => 'all',
+    'Ventas'        => 'read,insert,update,export',
+    'Consulta'      => 'read',
+]);
+```
+
+| Acción | Qué permite |
+|---|---|
+| `read` | Ver la grilla, el formulario, el historial y el listado de la API. Sin `read` en ninguno de sus grupos, el usuario recibe 403. |
+| `insert`, `update`, `delete` | Alta, edición y borrado (formulario, API y borrar seleccionados). |
+| `export` | Reporte avanzado y exportar seleccionados. |
+| `import` | Importar desde CSV o Excel (además de `setCanImport(true)`). |
+| `bulk` | Acciones masivas propias (`addBulkAction`). |
+
+- `all` da todas las acciones. La clave `'*'` aplica a cualquier usuario autenticado.
+- Un usuario en varios grupos suma los permisos de todos.
+- Se combina con `setCanInsert/Update/Delete()` y `setCanImport()`, en cualquier orden: una acción queda permitida solo si las dos cosas la permiten. Así, `setCanDelete(false)` sigue impidiendo borrar aunque el grupo tenga `delete`.
+- Los botones que no aplican no se muestran, y el servidor rechaza la operación aunque alguien llame a la URL directamente.
+- `isAllowed('export')` te dice en tu propio código si el usuario actual tiene una acción.
+- Para ocultar la entrada del menú a quien no tiene acceso, usa `groups` en `app/Config/RagnosMenu.php` (ver [menú declarativo](../frontend/personalizacion_ui.md#menu-declarativo-ragnosmenu)).
+
+`checkUserInGroup()` sigue funcionando igual: es la forma corta de dar todo a unos grupos y nada a los demás.
+
 ## Importar desde CSV o Excel
 
 Un dataset puede aceptar altas masivas desde un archivo `.csv` o `.xlsx`. Se activa con una línea:

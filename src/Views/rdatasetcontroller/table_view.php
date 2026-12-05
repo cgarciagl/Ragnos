@@ -130,11 +130,13 @@ $clase              = mapClassToURL($controller_class);
                             <i class="bi bi-arrow-clockwise"></i>
                         </button>
 
-                        <a href="<?= site_url($clase . '/genericAdvancedReport') ?>"
-                            class="toolbtn btn btn-outline-secondary shadow-sm"
-                            title="<?= lang('Ragnos.Ragnos_advanced_report_tooltip') ?>">
-                            <i class="bi bi-printer"></i>
-                        </a>
+                        <?php if ($modelo->grantedActions === null || in_array('export', $modelo->grantedActions, true)): ?>
+                            <a href="<?= site_url($clase . '/genericAdvancedReport') ?>"
+                                class="toolbtn btn btn-outline-secondary shadow-sm"
+                                title="<?= lang('Ragnos.Ragnos_advanced_report_tooltip') ?>">
+                                <i class="bi bi-printer"></i>
+                            </a>
+                        <?php endif; ?>
 
                         <span class="Ragnos-searchingtitle" id="<?= $controllerUniqueID ?>_searching_title"></span>
                     </div>

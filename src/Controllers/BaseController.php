@@ -161,6 +161,18 @@ abstract class BaseController extends Controller
         }
     }
 
+    /**
+     * Niega el acceso a un usuario autenticado: 403 en el modo API; en la
+     * web, de vuelta al inicio con 403 (igual que checkUserInGroup()).
+     */
+    protected function denyForbidden(): never
+    {
+        if (isApiCall()) {
+            $this->denyApiAccess(403, 'Forbidden');
+        }
+        redirectAndDie('admin/index', 403);
+    }
+
     private function getAuthorizationToken(): string
     {
         $authorization = trim(request()->getHeaderLine('Authorization'));

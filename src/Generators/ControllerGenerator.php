@@ -445,7 +445,7 @@ final class ControllerGenerator
      * Agrega una entrada al menú declarativo (app/Config/RagnosMenu.php), justo
      * arriba de la línea marcadora. No duplica una URL que ya esté.
      *
-     * @param array{title: string, url: string, icon?: string, parent?: string} $entry
+     * @param array{title: string, url: string, icon?: string, parent?: string, groups?: list<string>} $entry
      *
      * @return string 'added', 'exists' o 'no-marker'
      */
@@ -465,6 +465,10 @@ final class ControllerGenerator
             if (isset($entry[$key]) && $entry[$key] !== '') {
                 $parts[] = var_export($key, true) . ' => ' . var_export((string) $entry[$key], true);
             }
+        }
+
+        if (!empty($entry['groups'])) {
+            $parts[] = "'groups' => " . $this->renderStringList(array_values((array) $entry['groups']));
         }
 
         $line = $marker[1][0] . '[' . implode(', ', $parts) . "],\n";

@@ -22,6 +22,8 @@ abstract class RTableModel extends Model
     public $bulkActions = FALSE;
     /** @var array<string, array{label: string, handler: callable, icon: string, confirm: ?string}> */
     public $customBulkActions = [];
+    /** @var list<string>|null Acciones permitidas por setPermissions(); null = sin restricción. */
+    public $grantedActions = null;
     public $canUpdate = TRUE;
     public $canDelete = TRUE;
 

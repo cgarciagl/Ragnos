@@ -181,10 +181,12 @@ final class ControllerGeneratorTest extends CIUnitTestCase
             $this->assertSame('added', $this->generator->addMenuEntry($file, $entry));
             $this->assertSame('exists', $this->generator->addMenuEntry($file, $entry));
             $this->assertSame('added', $this->generator->addMenuEntry($file, ['title' => 'Grupos', 'url' => 'escuela/grupos', 'parent' => '']));
+            $this->assertSame('added', $this->generator->addMenuEntry($file, ['title' => 'Notas', 'url' => 'escuela/notas', 'groups' => ['Docentes', 'Administrador']]));
 
             $code = (string) file_get_contents($file);
             $this->assertStringContainsString("['title' => 'Alumnos', 'url' => 'escuela/alumnos', 'icon' => 'bi-table', 'parent' => 'Escuela'],", $code);
             $this->assertStringNotContainsString("'parent' => ''", $code);
+            $this->assertStringContainsString("['title' => 'Notas', 'url' => 'escuela/notas', 'groups' => ['Docentes', 'Administrador']],", $code);
             $this->assertLessThan(strpos($code, '// ragnos:make agrega'), strpos($code, 'escuela/grupos'));
             $this->assertGeneratedPhp($code);
 

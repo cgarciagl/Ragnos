@@ -109,6 +109,7 @@ class Products extends RDatasetController
 | `setUseSoftDeletes(true)` + `setDeletedField('deleted_at')` | Logical delete |
 | `setEnableAudit(bool)` | Audit log on/off (on by default) |
 | `checkLogin()` / `checkUserInGroup('Admin' or [...])` | Access control |
+| `setPermissions(['Admin' => 'all', 'Sales' => 'read,insert,export', '*' => 'read'])` | Per-group actions (read, insert, update, delete, export, import, bulk); replaces checkLogin(); no `read` = 403; ANDed with setCan*(); `isAllowed('export')` |
 
 ### `addField` options
 

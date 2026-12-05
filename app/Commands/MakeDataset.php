@@ -72,7 +72,7 @@ class MakeDataset extends BaseCommand
         return array_key_exists($name, CLI::getOptions()) || in_array('--' . $name, $_SERVER['argv'] ?? [], true);
     }
 
-    /** @param array{title: string, icon: string, parent: string}|null $fromSpec */
+    /** @param array{title: string, icon: string, parent: string, groups?: list<string>}|null $fromSpec */
     private function addToMenu(ControllerGenerator $generator, string $className, string $namespaceSuffix, ?array $fromSpec = null): void
     {
         $parent = $this->menuOption();
@@ -91,6 +91,7 @@ class MakeDataset extends BaseCommand
             'url'    => $url,
             'icon'   => $fromSpec['icon'] ?? 'bi-table',
             'parent' => $parent,
+            'groups' => $fromSpec['groups'] ?? [],
         ]);
 
         match ($result) {
@@ -269,7 +270,8 @@ class MakeDataset extends BaseCommand
 
         CLI::write('¡Éxito! Dataset creado en:', 'green');
         CLI::write($filePath);
-        $this->addToMenu($generator, $d['className'], $d['namespaceSuffix'], $d['menu']);
+        // Con access.groups, la entrada del menú solo la ven esos grupos.
+        $this->addToMenu($generator, $d['className'], $d['namespaceSuffix'], $d['menu'] !== null ? $d['menu'] + ['groups' => $d['groups']] : null);
 
         return EXIT_SUCCESS;
     }
