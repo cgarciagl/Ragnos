@@ -245,3 +245,4 @@ Formato: `AAAA-MM-DD · fase/tarea · qué se hizo · commit`
 | 2026-12-05 | 6.1-6.4 | Revisión de la demo en SQLite: 4 errores corregidos (contraseña, login en minúsculas, login duplicado, hora de auditoría); `demo-full` en el job `demo-sqlite`; CI verde en los 7 jobs | f49e0db |
 | 2026-12-05 | 7.1, 7.2 | Afinado: mensajes de error claros (antes siempre el genérico), fechas y montos validados y fechas en ISO; transacciones y auditoría (ver plan de PostgreSQL, 6.1) | a0cdb7f |
 | 2026-12-05 | 7.3 | Números como texto igual que MySQL/PostgreSQL (`portableRow()`), orden NOCASE y búsqueda sin acentos (`RAGNOS_FOLD`) | d2f726f |
+| 2026-12-05 | 7.4 | Reportes con agrupaciones (orden, filtro sin acentos, decimales) y tipos deducidos en los generadores | 9e4e37a |
