@@ -25,6 +25,9 @@ class Productos extends RDatasetController
         $this->addField('buyPrice', ['label' => 'Precio de compra', 'rules' => 'required|numeric|money']);
         $this->addField('MSRP', ['label' => 'Precio de Venta Sugerido', 'rules' => 'required|numeric|money']);
 
+        // Botón "Importar": carga productos desde CSV o Excel (la línea puede venir por nombre).
+        $this->setCanImport(true);
+
         $this->setTableFields(['productName', 'productCode', 'productLine', 'productVendor', 'quantityInStock', 'MSRP']);
     }
 }

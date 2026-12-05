@@ -216,6 +216,62 @@ abstract class RDatasetController extends RDataset
     }
 
     /**
+     * Importa un archivo CSV o XLSX (campo `archivo`). Responde JSON.
+     *
+     * - Ragnos_import_mode = preview  (por defecto): encabezados, primeras filas,
+     *   campos importables y el mapeo sugerido.
+     * - Ragnos_import_mode = validate: revisa todas las filas, no guarda.
+     * - Ragnos_import_mode = import:   guarda todas o ninguna.
+     * - Ragnos_import_map: JSON {"campo": índiceDeColumna}; si falta, el sugerido.
+     *
+     * Sirve igual desde la interfaz y desde el modo API (token Bearer).
+     */
+    public function import()
+    {
+        // El modo API recibe el código HTTP del error; la interfaz, siempre 200
+        // con result = 'error' (su fetch trata cualquier 4xx como falla de red).
+        $status = static fn (int $code): int => isApiCall() ? $code : 200;
+
+        if (!$this->canImport()) {
+            return $this->respond(['result' => 'error', 'errors' => ['general_error' => lang('Ragnos.Ragnos_import_not_allowed')]], $status(403));
+        }
+
+        $file = $this->request->getFile('archivo');
+        if ($file === null || !$file->isValid()) {
+            return $this->respond(['result' => 'error', 'errors' => ['general_error' => lang('Ragnos.Ragnos_import_no_file')]], $status(400));
+        }
+        if ($file->getSize() > 10 * 1024 * 1024) {
+            return $this->respond(['result' => 'error', 'errors' => ['general_error' => lang('Ragnos.Ragnos_import_too_big')]], $status(400));
+        }
+
+        try {
+            $table = \Ragnos\Import\TabularReader::read($file->getTempName(), $file->getClientName(), (int) $this->modelo->importLimit);
+        } catch (\RuntimeException $e) {
+            return $this->respond(['result' => 'error', 'errors' => ['general_error' => $e->getMessage()]], $status(400));
+        }
+
+        $importer = new \Ragnos\Import\DatasetImporter($this->modelo);
+        $mode     = (string) (getInputValue('Ragnos_import_mode') ?? 'preview');
+        $mapping  = json_decode((string) (getInputValue('Ragnos_import_map') ?? ''), true);
+        $mapping  = is_array($mapping) ? array_map('intval', $mapping) : $importer->suggestMapping($table['headers']);
+
+        if (!in_array($mode, [\Ragnos\Import\DatasetImporter::MODE_VALIDATE, \Ragnos\Import\DatasetImporter::MODE_IMPORT], true)) {
+            return $this->respond([
+                'result'  => 'ok',
+                'headers' => $table['headers'],
+                'preview' => array_slice($table['rows'], 0, 5),
+                'total'   => count($table['rows']),
+                'fields'  => $importer->describeFields(),
+                'mapping' => $mapping,
+            ]);
+        }
+
+        $report = $importer->run($table['rows'], $mapping, $mode);
+
+        return $this->respond(['result' => $report['ok'] ? 'ok' : 'error'] + $report, $report['ok'] ? 200 : $status(422));
+    }
+
+    /**
      * Permite borrar un registro via AJAX
      */
     function ajaxdelete()

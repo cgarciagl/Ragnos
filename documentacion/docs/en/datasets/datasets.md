@@ -193,6 +193,35 @@ $this->setCanUpdate(false);
 $this->setCanDelete(false);
 ```
 
+## Importing from CSV or Excel
+
+A dataset can accept bulk inserts from a `.csv` or `.xlsx` file. Turn it on with one line:
+
+```php
+$this->setCanImport(true);      // requires setCanInsert to stay true
+$this->setImportLimit(2000);    // optional, 5000 rows by default
+```
+
+An **Import** button then appears next to **Add** in the grid. The wizard has three steps:
+
+1. **Choose a file.** CSV (the separator `,` `;` tab or `|` is detected, and files in UTF-8 or Windows-1252 are accepted) or Excel `.xlsx` (first sheet). The first row holds the headers. Maximum size 10 MB.
+2. **Map columns.** Ragnos suggests a mapping by comparing each header with each field's name and label (ignoring accents and case). You can change it or ignore columns.
+3. **Validate and import.** First *every* row is validated with the same rules as the form; if any fails you get the list of errors by row and field, and can download it as CSV. When everything is valid, **Import** saves the rows in a single transaction: either all of them go in or none does.
+
+Each row follows the same path as an insert from the form, so `_beforeInsert`, `_afterInsert` and the audit log run. Conversion details:
+
+| Field type | What the cell accepts |
+|---|---|
+| `addSearch` (relation) | The related record's key or its description text (first field of the related dataset's `setTableFields`). If the text matches more than one record, the row is flagged as ambiguous. |
+| `switch` | `1/0`, `sí/no`, `si/no`, `yes/no`, `true/false`, `verdadero/falso`. |
+| `dropdown` / `multiselect` | The option key or its label. |
+| `date` | `YYYY-MM-DD`, `DD/MM/YYYY` or an Excel date. |
+| `money` | Numbers with or without a symbol and thousands separators (`$1,234.50` or `1.234,50`). |
+
+An empty cell or an unmapped column uses the field's default value. File fields, computed fields and the auto-increment key are not imported.
+
+Import is also available through the API: see [Import records](../avanzado/guia_modo_api.md#5-import-records-post-multipart).
+
 ## Field Definition
 
 Use `addField(name, options)` to describe validation, presentation, and persistence.

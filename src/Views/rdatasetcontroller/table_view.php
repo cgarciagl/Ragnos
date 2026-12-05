@@ -87,6 +87,21 @@ $clase              = mapClassToURL($controller_class);
                             </button>
                         <?php endif; ?>
 
+                        <?php if ($modelo->canImport && $modelo->canInsert): ?>
+                            <?php
+                            $importTexts = [];
+                            foreach (['title', 'choose', 'hint', 'column', 'field', 'ignore', 'rows', 'validate', 'run', 'valid', 'done', 'has_errors', 'download_errors', 'row', 'message'] as $key) {
+                                $importTexts[lcfirst(str_replace(' ', '', ucwords(str_replace('_', ' ', $key))))] = lang('Ragnos.Ragnos_import_' . $key);
+                            }
+                            $importTexts['download']  = $importTexts['downloadErrors'];
+                            ?>
+                            <button id="btn_<?= $controllerUniqueID ?>_Import" class="toolbtn btn btn-outline-secondary shadow-sm"
+                                title="<?= lang('Ragnos.Ragnos_import_tooltip') ?>"
+                                data-texts="<?= esc(json_encode($importTexts, JSON_UNESCAPED_UNICODE), 'attr') ?>">
+                                <i class="bi bi-upload"></i>
+                            </button>
+                        <?php endif; ?>
+
                         <button id="btn_<?= $controllerUniqueID ?>_Refresh"
                             class="toolbtn btn btn-outline-secondary shadow-sm"
                             title="<?= lang('Ragnos.Ragnos_refresh_data_tooltip') ?>">

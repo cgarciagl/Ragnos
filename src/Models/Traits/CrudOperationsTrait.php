@@ -23,6 +23,15 @@ trait CrudOperationsTrait
     /** Error de la última sentencia propia que falló (ver runWriteStatement()). */
     private ?array $lastWriteError = null;
 
+    /**
+     * Campos que entran en el INSERT de una fila importada (ver importRecord()).
+     * null = todos, como en el formulario. Así una columna que el archivo no trae
+     * conserva el valor por defecto de la base en lugar de recibir NULL.
+     *
+     * @var list<string>|null
+     */
+    private ?array $restrictInputTo = null;
+
     private function performInsert(): void
     {
         if (!$this->canInsert) {
@@ -284,6 +293,10 @@ trait CrudOperationsTrait
                 continue;
             }
 
+            if ($this->restrictInputTo !== null && !in_array($fieldItem->getFieldName(), $this->restrictInputTo, true)) {
+                continue;
+            }
+
             // En un update, un campo que la petición no menciona no se toca
             // (actualización parcial por API). El formulario web siempre envía
             // Ragnos_value_ant_<campo>, así que ahí se conserva el comportamiento.
@@ -492,10 +505,22 @@ trait CrudOperationsTrait
             }
         }
 
+        $mustApplyValidations = $this->loadFieldValidationRules($this->isUpdateRequest()) > 0;
+        $this->checkValidations($mustApplyValidations);
+    }
+
+    /**
+     * Carga en el servicio de validación las reglas de cada campo (con
+     * is_unique, readonly y las implícitas de su tipo). Devuelve cuántas.
+     */
+    private function loadFieldValidationRules(bool $isUpdate, ?array $onlyFields = null): int
+    {
         $validation = \Config\Services::validation();
         $i          = 0;
-        $isUpdate   = $this->isUpdateRequest();
         foreach ($this->ofieldlist as $k => $fieldItem) {
+            if ($onlyFields !== null && !in_array($fieldItem->getFieldName(), $onlyFields, true)) {
+                continue;
+            }
             // En una actualización parcial (API) sólo se validan los campos que
             // llegan; los demás conservan su valor y no deben exigirse.
             if ($isUpdate && !$fieldItem->isInRequest()) {
@@ -519,8 +544,83 @@ trait CrudOperationsTrait
                 $i++;
             }
         }
-        $mustApplyValidations = ($i > 0);
-        $this->checkValidations($mustApplyValidations);
+
+        return $i;
+    }
+
+    /**
+     * Valida e inserta una fila importada (ver Ragnos\Import\DatasetImporter)
+     * con el mismo camino que el formulario: reglas, hooks dentro de la
+     * transacción y auditoría. Los valores se exponen a getInputValue(),
+     * newValue() y los hooks como si vinieran en la petición.
+     *
+     * @param array<string, mixed> $values campo => valor (las búsquedas, ya con su clave).
+     * @param bool                 $save   false = solo validar.
+     *
+     * @return array<string, string> errores (campo => mensaje); vacío si salió bien.
+     */
+    /**
+     * Campos que se pueden llenar desde un archivo: sin los calculados (query),
+     * los de solo lectura o deshabilitados y los de archivo o imagen.
+     *
+     * @return list<string>
+     */
+    public function importableFields(): array
+    {
+        $this->completeFieldList();
+        $result = [];
+        foreach ($this->ofieldlist as $name => $field) {
+            $rules = explode('|', (string) $field->getRules());
+            if ($field->getQuery() != ''
+                || $field instanceof \Ragnos\Models\Fields\RFileUploadField
+                || in_array('readonly', $rules, true)
+                || in_array('disabled', $rules, true)
+                || ($name === $this->primaryKey && $this->usesAutoIncrement())) {
+                continue;
+            }
+            $result[] = (string) $name;
+        }
+
+        return $result;
+    }
+
+    public function importRecord(array $values, bool $save): array
+    {
+        $this->errors     = [];
+        $this->insertedId = null;
+        setInputOverride(null, null, true);
+        setOldRecordCache([]);
+        $this->completeFieldList();
+
+        setInputOverride('Ragnos_action', 'insert');
+        foreach ($values as $name => $value) {
+            setInputOverride($name, $value);
+            if (isset($this->ofieldlist[$name]) && $this->ofieldlist[$name] instanceof RSearchField) {
+                setInputOverride('Ragnos_id_' . $name, $value);
+            }
+        }
+
+        // Se validan todos los campos importables, vengan o no en el archivo:
+        // un campo obligatorio que falta debe reportarse en su fila.
+        $fields     = array_keys($values);
+        $validation = \Config\Services::validation();
+        $validation->reset();
+        if ($this->loadFieldValidationRules(false, $this->importableFields()) > 0 && !$validation->run($values)) {
+            foreach ($validation->getErrors() as $field => $error) {
+                $this->errors[$field] = $error;
+            }
+        }
+
+        if ($this->errors === [] && $save) {
+            $this->restrictInputTo = $fields;
+            try {
+                $this->performInsert();
+            } finally {
+                $this->restrictInputTo = null;
+            }
+        }
+
+        return $this->errors;
     }
 
     private function completeRules($field)

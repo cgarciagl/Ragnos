@@ -193,6 +193,35 @@ $this->setCanUpdate(false);
 $this->setCanDelete(false);
 ```
 
+## Importar desde CSV o Excel
+
+Un dataset puede aceptar altas masivas desde un archivo `.csv` o `.xlsx`. Se activa con una línea:
+
+```php
+$this->setCanImport(true);      // requiere que setCanInsert siga en true
+$this->setImportLimit(2000);    // opcional, 5000 filas por defecto
+```
+
+Con eso aparece el botón **Importar** junto a **Agregar** en la grilla. El asistente tiene tres pasos:
+
+1. **Elegir archivo.** CSV (se detecta el separador `,` `;` tabulador o `|`, y archivos en UTF-8 o Windows-1252) o Excel `.xlsx` (primera hoja). La primera fila son los encabezados. Tamaño máximo 10 MB.
+2. **Relacionar columnas.** Ragnos propone la relación comparando cada encabezado con el nombre y la etiqueta de cada campo (sin importar acentos ni mayúsculas). Puedes cambiarla o ignorar columnas.
+3. **Validar e importar.** Primero se validan *todas* las filas con las mismas reglas del formulario; si alguna falla verás la lista de errores por fila y campo, y podrás descargarla como CSV. Si todo es válido, **Importar** guarda las filas en una sola transacción: o entran todas o no entra ninguna.
+
+Cada fila pasa por el mismo camino que un alta desde el formulario, así que se ejecutan `_beforeInsert`, `_afterInsert` y la auditoría. Detalles de conversión:
+
+| Tipo de campo | Qué acepta la celda |
+|---|---|
+| `addSearch` (relación) | La clave del registro relacionado o su texto descriptivo (primer campo de `setTableFields` del dataset relacionado). Si el texto coincide con más de un registro, la fila se marca como ambigua. |
+| `switch` | `1/0`, `sí/no`, `si/no`, `yes/no`, `true/false`, `verdadero/falso`. |
+| `dropdown` / `multiselect` | La clave de la opción o su etiqueta. |
+| `date` | `AAAA-MM-DD`, `DD/MM/AAAA` o una fecha de Excel. |
+| `money` | Números con o sin símbolo y separadores de miles (`$1,234.50` o `1.234,50`). |
+
+Una celda vacía o una columna sin relacionar usa el valor por defecto del campo. No se importan campos de archivo, campos calculados ni la clave autoincremental.
+
+La importación también está disponible por API: ver [Importar registros](../avanzado/guia_modo_api.md#5-importar-registros-post-multipart).
+
 ## Definición de campos
 
 Use `addField(name, options)` para describir validación, presentación y persistencia.

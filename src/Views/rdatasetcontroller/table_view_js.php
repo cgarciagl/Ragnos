@@ -248,6 +248,16 @@
             widget.dataset.idactivo = 'new';
             document.getElementById('tab_<?= $controllerUniqueID ?>_Form').click();
         });
+        document.getElementById('btn_<?= $controllerUniqueID ?>_Import')?.addEventListener('click', (event) => {
+            event.preventDefault();
+            Ragnos.Import.open({
+                url: '<?= $clase ?>/import',
+                texts: JSON.parse(event.currentTarget.dataset.texts || '{}'),
+                params: () => <?= $controllerUniqueID ?>requestParams(),
+                onDone: () => <?= $controllerUniqueID ?>refreshAjax(),
+            });
+        });
+
         document.getElementById('btn_<?= $controllerUniqueID ?>_Refresh')?.addEventListener('click', (event) => {
             event.preventDefault();
             <?= $controllerUniqueID ?>getDataTable().draw();

@@ -442,6 +442,37 @@ async function crud(url, { create, key, edit, check, deleteBlocked, cleanup }) {
     else ok('xlsx');
   });
 
+  await step('importar productos (CSV)', async () => {
+    const fs = require('fs');
+    const os = require('os');
+    const path = require('path');
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ragnos-import-'));
+    const bad = path.join(dir, 'malo.csv');
+    const good = path.join(dir, 'productos.csv');
+    const header = 'Nombre;Código;Línea;Escala;Proveedor;Descripción;Cantidad en stock;Precio de compra;Precio de Venta Sugerido\n';
+    fs.writeFileSync(bad, header + `;ZZ-IMP-${RUN}-X;Aviones de papel;1:18;X;Y;abc;1;2\n`);
+    fs.writeFileSync(good, header + `ZZ Importado ${RUN};ZZ-IMP-${RUN};Classic Cars;1:18;Ragnos;Desde CSV;3;$1,234.50;1.999,00\n`);
+
+    await page.goto(BASE + 'tienda/productos', { waitUntil: 'networkidle' });
+    await page.click('[id$="_Import"]');
+    await page.waitForSelector('.modal.show input[type=file]');
+
+    await page.setInputFiles('.modal.show input[type=file]', bad);
+    await page.waitForSelector('.modal.show select[data-field]');
+    await page.click('.modal.show [data-role=validate]');
+    await page.waitForSelector('.modal.show [data-role=result] .alert');
+    const report = await page.textContent('.modal.show [data-role=result]');
+    if (!report.includes('Aviones de papel') || !report.includes('obligatorio')) fail(`errores por fila no mostrados: ${report.slice(0, 200)}`);
+    else ok('errores por fila');
+
+    await page.setInputFiles('.modal.show input[type=file]', good);
+    await page.waitForFunction(() => document.querySelector('.modal.show select[data-field="productLine"]')?.value === '2');
+    await page.click('.modal.show [data-role=import]');
+    await page.waitForSelector('.modal.show', { state: 'detached', timeout: 10000 });
+    ok('importación terminada');
+    fs.rmSync(dir, { recursive: true, force: true });
+  });
+
   await step('API con token', async () => {
     const api = page.request;
     const loginR = await api.post(BASE + 'admin/login', {
@@ -492,6 +523,15 @@ async function crud(url, { create, key, edit, check, deleteBlocked, cleanup }) {
       if (del.status() !== 200) fail(`borrado de pago HTTP ${del.status()}: ${(await del.text()).slice(0, 160)}`);
       else ok('borrado de pago');
     }
+
+    // Comprueba y limpia el producto del paso de importación.
+    const imported = await api.get(BASE + `tienda/productos?search[value]=ZZ-IMP-${RUN}`, { headers: h });
+    const importedText = await imported.text();
+    if (!importedText.includes(`ZZ Importado ${RUN}`)) fail(`el producto importado no aparece: ${importedText.slice(0, 200)}`);
+    else ok('producto importado visible por la API');
+    const delImported = await api.post(BASE + 'tienda/productos/delete', { headers: h, data: { id: `ZZ-IMP-${RUN}` } });
+    if (delImported.status() !== 200) fail(`borrado del producto importado HTTP ${delImported.status()}: ${(await delImported.text()).slice(0, 160)}`);
+    else ok('borrado del producto importado');
 
     const noToken = await api.get(BASE + 'tienda/lineas', { headers: { Accept: 'application/json', Authorization: 'Bearer malo' } });
     if (noToken.status() < 400) fail(`token inválido aceptado (HTTP ${noToken.status()})`);

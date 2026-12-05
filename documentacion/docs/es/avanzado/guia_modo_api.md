@@ -284,6 +284,29 @@ Body (JSON):
 
 ---
 
+### 5. Importar registros (POST multipart)
+
+Si el dataset tiene `setCanImport(true)`, acepta un archivo CSV o XLSX en `POST /<dataset>/import`, como `multipart/form-data`:
+
+| Campo | Valor |
+|---|---|
+| `archivo` | El archivo `.csv` o `.xlsx` (máximo 10 MB; primera fila = encabezados). |
+| `Ragnos_import_mode` | `preview` (por defecto), `validate` o `import`. |
+| `Ragnos_import_map` | Opcional. JSON `{"campo": índiceDeColumna}` empezando en 0. Sin él, Ragnos usa la relación sugerida por encabezados. |
+
+```bash
+curl -X POST https://tu-dominio.com/tienda/productos/import \
+  -H "Accept: application/json" -H "Authorization: Bearer $TOKEN" \
+  -F archivo=@productos.csv -F Ragnos_import_mode=import
+```
+
+- `preview` devuelve `headers`, las primeras 5 filas (`preview`), `total`, los campos importables (`fields`) y la relación sugerida (`mapping`).
+- `validate` revisa todas las filas sin guardar. `import` valida y, si todo es correcto, guarda todo en una sola transacción.
+- Ambos responden `{"result": "ok", "total": 120, "imported": 120, "errors": []}`. Con errores responden **422** y `errors` trae `{row, field, message}` por cada problema (`row` es el número de fila del archivo, contando el encabezado como fila 1); no se guarda nada.
+- Si el dataset no permite importar, la respuesta es **403**; sin archivo o con un archivo ilegible, **400**.
+
+---
+
 ## ⚠️ Manejo de Errores
 
 Si algo sale mal (validación o servidor), Ragnos devolverá un código de estado HTTP apropiado y un JSON de error.

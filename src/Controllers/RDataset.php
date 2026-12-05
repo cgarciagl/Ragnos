@@ -221,6 +221,26 @@ abstract class RDataset extends RController
     }
 
     /**
+     * Muestra el botón "Importar" (CSV o Excel) en la grilla y habilita la
+     * acción import. Requiere además permiso de inserción.
+     */
+    function setCanImport(bool $value = true): void
+    {
+        $this->modelo->canImport = $value;
+    }
+
+    function canImport(): bool
+    {
+        return (bool) $this->modelo->canImport && (bool) $this->modelo->canInsert;
+    }
+
+    /** Máximo de filas por archivo importado (5000 por defecto). */
+    function setImportLimit(int $rows): void
+    {
+        $this->modelo->importLimit = max(1, $rows);
+    }
+
+    /**
      * Getter para la propiedad canUpdate del modelo
      *
      */

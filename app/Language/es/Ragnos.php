@@ -135,4 +135,32 @@ $lang['Ragnos_waiting_confirmation'] = 'Esperando confirmación...';
 $lang['Ragnos_confirmation_title']   = 'Confirmación requerida';
 $lang['Ragnos_process_cancelled']    = 'Proceso cancelado.';
 
+// Importar CSV/XLSX
+$lang['Ragnos_import_tooltip'] = 'Importar desde CSV o Excel';
+$lang['Ragnos_import_title'] = 'Importar registros';
+$lang['Ragnos_import_choose'] = 'Elige un archivo CSV o Excel (.xlsx). La primera fila debe tener los encabezados.';
+$lang['Ragnos_import_column'] = 'Columna del archivo';
+$lang['Ragnos_import_field'] = 'Campo';
+$lang['Ragnos_import_ignore'] = '(no importar)';
+$lang['Ragnos_import_rows'] = '{0} filas en el archivo. Vista previa:';
+$lang['Ragnos_import_validate'] = 'Revisar sin guardar';
+$lang['Ragnos_import_run'] = 'Importar';
+$lang['Ragnos_import_valid'] = 'Las {0} filas están correctas. Ya puedes importarlas.';
+$lang['Ragnos_import_done'] = 'Se importaron {0} registros.';
+$lang['Ragnos_import_has_errors'] = 'Hay {0} errores. No se guardó nada: corrige el archivo y vuelve a intentarlo.';
+$lang['Ragnos_import_download_errors'] = 'Descargar errores (CSV)';
+$lang['Ragnos_import_row'] = 'Fila';
+$lang['Ragnos_import_message'] = 'Error';
+$lang['Ragnos_import_hint'] = 'Fechas en AAAA-MM-DD o DD/MM/AAAA. En listas y búsquedas puedes escribir la clave o el texto visible (por ejemplo, el nombre del cliente). Se guardan todas las filas o ninguna.';
+$lang['Ragnos_import_not_allowed'] = 'Este catálogo no permite importar.';
+$lang['Ragnos_import_no_file'] = 'No se recibió ningún archivo.';
+$lang['Ragnos_import_too_big'] = 'El archivo pesa más de 10 MB.';
+$lang['Ragnos_import_bad_format'] = 'El archivo no es un CSV o un Excel (.xlsx) válido.';
+$lang['Ragnos_import_empty'] = 'El archivo está vacío.';
+$lang['Ragnos_import_too_many'] = 'El archivo tiene {0} filas; el máximo es {1}.';
+$lang['Ragnos_import_bad_switch'] = '"{0}" no es un valor de sí/no.';
+$lang['Ragnos_import_not_found'] = 'No se encontró "{0}".';
+$lang['Ragnos_import_ambiguous'] = 'Hay varios registros que coinciden con "{0}"; usa su clave.';
+$lang['Ragnos_import_rolled_back'] = 'No se pudo guardar; no se importó nada.';
+
 return $lang;

@@ -14,6 +14,10 @@ abstract class RTableModel extends Model
     protected $useTimestamps = false;
 
     public $canInsert = TRUE;
+    /** Importar CSV/XLSX (ver RDataset::setCanImport()); apagado por defecto. */
+    public $canImport = FALSE;
+    /** Máximo de filas por archivo importado. */
+    public $importLimit = 5000;
     public $canUpdate = TRUE;
     public $canDelete = TRUE;
 

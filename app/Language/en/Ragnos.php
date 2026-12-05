@@ -135,4 +135,32 @@ $lang['Ragnos_waiting_confirmation'] = 'Waiting for confirmation...';
 $lang['Ragnos_confirmation_title']   = 'Confirmation required';
 $lang['Ragnos_process_cancelled']    = 'Process cancelled.';
 
+// Importar CSV/XLSX
+$lang['Ragnos_import_tooltip'] = 'Import from CSV or Excel';
+$lang['Ragnos_import_title'] = 'Import records';
+$lang['Ragnos_import_choose'] = 'Choose a CSV or Excel (.xlsx) file. The first row must contain the headers.';
+$lang['Ragnos_import_column'] = 'File column';
+$lang['Ragnos_import_field'] = 'Field';
+$lang['Ragnos_import_ignore'] = '(do not import)';
+$lang['Ragnos_import_rows'] = '{0} rows in the file. Preview:';
+$lang['Ragnos_import_validate'] = 'Check without saving';
+$lang['Ragnos_import_run'] = 'Import';
+$lang['Ragnos_import_valid'] = 'All {0} rows are valid. You can import them now.';
+$lang['Ragnos_import_done'] = '{0} records imported.';
+$lang['Ragnos_import_has_errors'] = 'There are {0} errors. Nothing was saved: fix the file and try again.';
+$lang['Ragnos_import_download_errors'] = 'Download errors (CSV)';
+$lang['Ragnos_import_row'] = 'Row';
+$lang['Ragnos_import_message'] = 'Error';
+$lang['Ragnos_import_hint'] = 'Dates as YYYY-MM-DD or DD/MM/YYYY. In lists and lookups you can type the key or the visible text (for example, the customer name). Either all rows are saved or none.';
+$lang['Ragnos_import_not_allowed'] = 'This catalog does not allow imports.';
+$lang['Ragnos_import_no_file'] = 'No file was received.';
+$lang['Ragnos_import_too_big'] = 'The file is larger than 10 MB.';
+$lang['Ragnos_import_bad_format'] = 'The file is not a valid CSV or Excel (.xlsx) file.';
+$lang['Ragnos_import_empty'] = 'The file is empty.';
+$lang['Ragnos_import_too_many'] = 'The file has {0} rows; the maximum is {1}.';
+$lang['Ragnos_import_bad_switch'] = '"{0}" is not a yes/no value.';
+$lang['Ragnos_import_not_found'] = '"{0}" was not found.';
+$lang['Ragnos_import_ambiguous'] = 'Several records match "{0}"; use its key.';
+$lang['Ragnos_import_rolled_back'] = 'It could not be saved; nothing was imported.';
+
 return $lang;
