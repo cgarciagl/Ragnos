@@ -258,6 +258,10 @@
               <ul class="nav flex-column">
               </ul>
             </li>
+            <li class="nav-item" data-bs-level="2"><a href="#permisos-por-grupo-y-accion" class="nav-link">Permisos por grupo y acción</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
             <li class="nav-item" data-bs-level="2"><a href="#importar-desde-csv-o-excel" class="nav-link">Importar desde CSV o Excel</a>
               <ul class="nav flex-column">
               </ul>
@@ -474,10 +478,57 @@
 <a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="x">$this-&gt;setCanUpdate(false);</span>
 <a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="x">$this-&gt;setCanDelete(false);</span>
 </code></pre></div>
+<h2 id="permisos-por-grupo-y-accion">Permisos por grupo y acción</h2>
+<p><code>setPermissions()</code> define qué puede hacer cada grupo de usuarios en el dataset. Exige sesión (o token en el modo API) igual que <code>checkLogin()</code>, así que reemplaza esa línea:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="x">$this-&gt;setPermissions([</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="x">    'Administrador' =&gt; 'all',</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="x">    'Ventas'        =&gt; 'read,insert,update,export',</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="x">    'Consulta'      =&gt; 'read',</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="x">]);</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Acción</th>
+<th>Qué permite</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>read</code></td>
+<td>Ver la grilla, el formulario, el historial y el listado de la API. Sin <code>read</code> en ninguno de sus grupos, el usuario recibe 403.</td>
+</tr>
+<tr>
+<td><code>insert</code>, <code>update</code>, <code>delete</code></td>
+<td>Alta, edición y borrado (formulario, API y borrar seleccionados).</td>
+</tr>
+<tr>
+<td><code>export</code></td>
+<td>Reporte avanzado y exportar seleccionados.</td>
+</tr>
+<tr>
+<td><code>import</code></td>
+<td>Importar desde CSV o Excel (además de <code>setCanImport(true)</code>).</td>
+</tr>
+<tr>
+<td><code>bulk</code></td>
+<td>Acciones masivas propias (<code>addBulkAction</code>).</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><code>all</code> da todas las acciones. La clave <code>'*'</code> aplica a cualquier usuario autenticado.</li>
+<li>Un usuario en varios grupos suma los permisos de todos.</li>
+<li>Se combina con <code>setCanInsert/Update/Delete()</code> y <code>setCanImport()</code>, en cualquier orden: una acción queda permitida solo si las dos cosas la permiten. Así, <code>setCanDelete(false)</code> sigue impidiendo borrar aunque el grupo tenga <code>delete</code>.</li>
+<li>Los botones que no aplican no se muestran, y el servidor rechaza la operación aunque alguien llame a la URL directamente.</li>
+<li><code>isAllowed('export')</code> te dice en tu propio código si el usuario actual tiene una acción.</li>
+<li>Para ocultar la entrada del menú a quien no tiene acceso, usa <code>groups</code> en <code>app/Config/RagnosMenu.php</code> (ver <a href="../../frontend/personalizacion_ui/#menu-declarativo-ragnosmenu">menú declarativo</a>).</li>
+</ul>
+<p><code>checkUserInGroup()</code> sigue funcionando igual: es la forma corta de dar todo a unos grupos y nada a los demás.</p>
 <h2 id="importar-desde-csv-o-excel">Importar desde CSV o Excel</h2>
 <p>Un dataset puede aceptar altas masivas desde un archivo <code>.csv</code> o <code>.xlsx</code>. Se activa con una línea:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="x">$this-&gt;setCanImport(true);      // requiere que setCanInsert siga en true</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="x">$this-&gt;setImportLimit(2000);    // opcional, 5000 filas por defecto</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="x">$this-&gt;setCanImport(true);      // requiere que setCanInsert siga en true</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="x">$this-&gt;setImportLimit(2000);    // opcional, 5000 filas por defecto</span>
 </code></pre></div>
 <p>Con eso aparece el botón <strong>Importar</strong> junto a <strong>Agregar</strong> en la grilla. El asistente tiene tres pasos:</p>
 <ol>
@@ -520,19 +571,19 @@
 <p>La importación también está disponible por API: ver <a href="../../avanzado/guia_modo_api/#5-importar-registros-post-multipart">Importar registros</a>.</p>
 <h2 id="acciones-masivas">Acciones masivas</h2>
 <p>Con acciones masivas, la grilla muestra una casilla en cada fila (y una en el encabezado para seleccionar toda la página) y el botón <strong>Seleccionados</strong> con las acciones disponibles. La selección se conserva al cambiar de página.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="x">$this-&gt;setBulkActions();   // Borrar seleccionados (si setCanDelete sigue en true) y Exportar seleccionados (Excel)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="x">$this-&gt;setBulkActions();   // Borrar seleccionados (si setCanDelete sigue en true) y Exportar seleccionados (Excel)</span>
 </code></pre></div>
 <p>También puedes declarar acciones propias. Cada una se ejecuta <strong>una vez por fila seleccionada</strong>, dentro de su propia transacción:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="x">$this-&gt;addBulkAction('marcarEnviadas', 'Marcar como enviadas', 'marcarEnviada', ['icon' =&gt; 'bi-truck']);</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="x">public function marcarEnviada($id, array $orden)</span>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="x">{</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="x">    if ($orden['status'] === 'Cancelled') {</span>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="x">        return 'Está cancelada; no se puede enviar.';   // esta fila queda con error</span>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="x">    }</span>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="x">    $this-&gt;db-&gt;table('orders')-&gt;where('orderNumber', $id)</span>
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a><span class="x">        -&gt;update(['status' =&gt; 'Shipped', 'shippedDate' =&gt; date('Y-m-d')]);</span>
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a><span class="x">}</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="x">$this-&gt;addBulkAction('marcarEnviadas', 'Marcar como enviadas', 'marcarEnviada', ['icon' =&gt; 'bi-truck']);</span>
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="x">public function marcarEnviada($id, array $orden)</span>
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="x">{</span>
+<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="x">    if ($orden['status'] === 'Cancelled') {</span>
+<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="x">        return 'Está cancelada; no se puede enviar.';   // esta fila queda con error</span>
+<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="x">    }</span>
+<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a><span class="x">    $this-&gt;db-&gt;table('orders')-&gt;where('orderNumber', $id)</span>
+<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a><span class="x">        -&gt;update(['status' =&gt; 'Shipped', 'shippedDate' =&gt; date('Y-m-d')]);</span>
+<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a><span class="x">}</span>
 </code></pre></div>
 <ul>
 <li>El tercer parámetro es el nombre de un método público del dataset o cualquier <em>callable</em>. Recibe la llave primaria y el registro completo.</li>
@@ -572,11 +623,11 @@ Para una referencia completa de todas las opciones y tipos de campo, consulta la
 <p><strong>Ejemplo:</strong>
 Imagina que estás en el módulo de <strong>Pagos</strong> (<code>Tienda/Pagos</code>) y necesitas seleccionar un <strong>Cliente</strong>.
 Si en el dataset de <strong>Clientes</strong> (<code>Tienda/Clientes</code>) definiste:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="x">$this-&gt;setTableFields([</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="x">    'customerName',</span>
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="x">    'Contacto', // Campo calculado: concat(contactLastName, ', ', contactFirstName)</span>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="x">    'salesRepEmployeeNumber' // Empleado a cargo</span>
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="x">]);</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="x">$this-&gt;setTableFields([</span>
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="x">    'customerName',</span>
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="x">    'Contacto', // Campo calculado: concat(contactLastName, ', ', contactFirstName)</span>
+<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="x">    'salesRepEmployeeNumber' // Empleado a cargo</span>
+<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="x">]);</span>
 </code></pre></div>
 <p>Cuando busques un cliente desde el formulario de Pagos, podrás escribir:</p>
 <ul>

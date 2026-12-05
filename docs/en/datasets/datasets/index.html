@@ -258,6 +258,10 @@
               <ul class="nav flex-column">
               </ul>
             </li>
+            <li class="nav-item" data-bs-level="2"><a href="#permissions-by-group-and-action" class="nav-link">Permissions by Group and Action</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
             <li class="nav-item" data-bs-level="2"><a href="#importing-from-csv-or-excel" class="nav-link">Importing from CSV or Excel</a>
               <ul class="nav flex-column">
               </ul>
@@ -474,10 +478,57 @@
 <a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="x">$this-&gt;setCanUpdate(false);</span>
 <a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="x">$this-&gt;setCanDelete(false);</span>
 </code></pre></div>
+<h2 id="permissions-by-group-and-action">Permissions by Group and Action</h2>
+<p><code>setPermissions()</code> defines what each user group can do in the dataset. It requires a session (or a token in API mode) just like <code>checkLogin()</code>, so it replaces that line:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="x">$this-&gt;setPermissions([</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="x">    'Administrador' =&gt; 'all',</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="x">    'Ventas'        =&gt; 'read,insert,update,export',</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="x">    'Consulta'      =&gt; 'read',</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="x">]);</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Action</th>
+<th>What it allows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>read</code></td>
+<td>See the grid, the form, the history and the API list. Without <code>read</code> in any of their groups, the user gets 403.</td>
+</tr>
+<tr>
+<td><code>insert</code>, <code>update</code>, <code>delete</code></td>
+<td>Insert, edit and delete (form, API and delete selected).</td>
+</tr>
+<tr>
+<td><code>export</code></td>
+<td>Advanced report and export selected.</td>
+</tr>
+<tr>
+<td><code>import</code></td>
+<td>Import from CSV or Excel (on top of <code>setCanImport(true)</code>).</td>
+</tr>
+<tr>
+<td><code>bulk</code></td>
+<td>Custom bulk actions (<code>addBulkAction</code>).</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><code>all</code> grants every action. The <code>'*'</code> key applies to any authenticated user.</li>
+<li>A user in several groups gets the sum of their permissions.</li>
+<li>It combines with <code>setCanInsert/Update/Delete()</code> and <code>setCanImport()</code>, in any order: an action is allowed only if both allow it. So <code>setCanDelete(false)</code> still prevents deleting even if the group has <code>delete</code>.</li>
+<li>Buttons that do not apply are hidden, and the server rejects the operation even if someone calls the URL directly.</li>
+<li><code>isAllowed('export')</code> tells your own code whether the current user has an action.</li>
+<li>To hide the menu entry from users without access, use <code>groups</code> in <code>app/Config/RagnosMenu.php</code> (see <a href="../../frontend/personalizacion_ui/#declarative-menu-ragnosmenu">declarative menu</a>).</li>
+</ul>
+<p><code>checkUserInGroup()</code> works as before: it is the short way to grant everything to some groups and nothing to the rest.</p>
 <h2 id="importing-from-csv-or-excel">Importing from CSV or Excel</h2>
 <p>A dataset can accept bulk inserts from a <code>.csv</code> or <code>.xlsx</code> file. Turn it on with one line:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="x">$this-&gt;setCanImport(true);      // requires setCanInsert to stay true</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="x">$this-&gt;setImportLimit(2000);    // optional, 5000 rows by default</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="x">$this-&gt;setCanImport(true);      // requires setCanInsert to stay true</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="x">$this-&gt;setImportLimit(2000);    // optional, 5000 rows by default</span>
 </code></pre></div>
 <p>An <strong>Import</strong> button then appears next to <strong>Add</strong> in the grid. The wizard has three steps:</p>
 <ol>
@@ -520,19 +571,19 @@
 <p>Import is also available through the API: see <a href="../../avanzado/guia_modo_api/#5-import-records-post-multipart">Import records</a>.</p>
 <h2 id="bulk-actions">Bulk Actions</h2>
 <p>With bulk actions, the grid shows a checkbox on each row (plus one in the header to select the whole page) and a <strong>Selected</strong> button with the available actions. The selection is kept when changing pages.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="x">$this-&gt;setBulkActions();   // Delete selected (while setCanDelete stays true) and Export selected (Excel)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="x">$this-&gt;setBulkActions();   // Delete selected (while setCanDelete stays true) and Export selected (Excel)</span>
 </code></pre></div>
 <p>You can also declare your own actions. Each one runs <strong>once per selected row</strong>, inside its own transaction:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="x">$this-&gt;addBulkAction('markShipped', 'Mark as shipped', 'markOneShipped', ['icon' =&gt; 'bi-truck']);</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="x">public function markOneShipped($id, array $order)</span>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="x">{</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="x">    if ($order['status'] === 'Cancelled') {</span>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="x">        return 'It is cancelled; it cannot be shipped.';   // this row is flagged</span>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="x">    }</span>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="x">    $this-&gt;db-&gt;table('orders')-&gt;where('orderNumber', $id)</span>
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a><span class="x">        -&gt;update(['status' =&gt; 'Shipped', 'shippedDate' =&gt; date('Y-m-d')]);</span>
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a><span class="x">}</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="x">$this-&gt;addBulkAction('markShipped', 'Mark as shipped', 'markOneShipped', ['icon' =&gt; 'bi-truck']);</span>
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="x">public function markOneShipped($id, array $order)</span>
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="x">{</span>
+<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="x">    if ($order['status'] === 'Cancelled') {</span>
+<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="x">        return 'It is cancelled; it cannot be shipped.';   // this row is flagged</span>
+<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="x">    }</span>
+<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a><span class="x">    $this-&gt;db-&gt;table('orders')-&gt;where('orderNumber', $id)</span>
+<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a><span class="x">        -&gt;update(['status' =&gt; 'Shipped', 'shippedDate' =&gt; date('Y-m-d')]);</span>
+<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a><span class="x">}</span>
 </code></pre></div>
 <ul>
 <li>The third parameter is the name of a public method of the dataset or any <em>callable</em>. It receives the primary key and the full record.</li>
@@ -572,11 +623,11 @@ For a complete reference of all options and field types, consult the <a href="..
 <p><strong>Example:</strong>
 Imagine you are in the <strong>Payments</strong> module (<code>Tienda/Pagos</code>) and need to select a <strong>Customer</strong>.
 If in the <strong>Customers</strong> dataset (<code>Tienda/Clientes</code>) you defined:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="x">$this-&gt;setTableFields([</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="x">    'customerName',</span>
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="x">    'Contacto', // Calculated field: concat(contactLastName, ', ', contactFirstName)</span>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="x">    'salesRepEmployeeNumber' // Sales Rep</span>
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="x">]);</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="x">$this-&gt;setTableFields([</span>
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="x">    'customerName',</span>
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="x">    'Contacto', // Calculated field: concat(contactLastName, ', ', contactFirstName)</span>
+<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="x">    'salesRepEmployeeNumber' // Sales Rep</span>
+<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="x">]);</span>
 </code></pre></div>
 <p>When searching for a customer from the Payments form, you can type:</p>
 <ul>
