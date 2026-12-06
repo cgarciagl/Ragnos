@@ -23,6 +23,12 @@ abstract class RDatasetModel extends RTableModel
 
     protected $enableAudit = true;
 
+    /** Orden de los grupos de campos declarados con setFieldGroups(). */
+    public array $fieldGroupOrder = [];
+
+    /** Cómo se dibujan los grupos: 'tabs' (pestañas) o 'sections' (secciones con título). */
+    public string $fieldGroupLayout = 'tabs';
+
     public $defaultSortingField = '';
     public $defaultSortingDir = 'asc';
 

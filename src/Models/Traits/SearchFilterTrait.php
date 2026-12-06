@@ -166,6 +166,19 @@ trait SearchFilterTrait
             $this->setWhereForSearchInMultipleFields($searchValue, $field);
         }
 
+        // Condiciones de la grilla (botón Filtros): campo, operador y valor.
+        $conditionsJson = getInputValue('sConditions');
+        if (is_string($conditionsJson) && $conditionsJson !== '') {
+            if (strlen($conditionsJson) > 8192) {
+                throw new \InvalidArgumentException(lang('Ragnos.filters_bad_condition'));
+            }
+            $conditions = json_decode($conditionsJson, true);
+            if (!is_array($conditions)) {
+                throw new \InvalidArgumentException(lang('Ragnos.filters_bad_condition'));
+            }
+            $this->applyGridConditions(\Ragnos\Grid\SavedFilters::normalizeConditions($conditions, $this->tablefields));
+        }
+
         $filterJson = getInputValue('sFilter');
         if ($filterJson) {
             $maxFilterPayloadBytes = 16384;
@@ -189,6 +202,78 @@ trait SearchFilterTrait
             }
 
             $this->parseStructuredFilters($filters);
+        }
+    }
+
+    /**
+     * Aplica las condiciones del botón Filtros (todas deben cumplirse).
+     *
+     * - "contiene" busca como el cuadro de búsqueda: sin distinguir mayúsculas
+     *   ni acentos, sobre el texto que se ve (la descripción de un buscador,
+     *   la etiqueta de una lista, el resultado de un campo calculado).
+     * - =, !=, <, <=, >, >= comparan la columna (en una lista, su clave); en un
+     *   buscador o un campo calculado, el texto que se ve.
+     * - "vacío" / "con valor": nulo o cadena vacía (en PostgreSQL, solo nulo en
+     *   columnas que no son de texto).
+     *
+     * @param list<array{field: string, op: string, value: string}> $conditions ya validadas
+     */
+    public function applyGridConditions(array $conditions): void
+    {
+        $db = $this->db ?? db_connect();
+        foreach ($conditions as $condition) {
+            $field = $this->ofieldlist[$condition['field']];
+            $op    = $condition['op'];
+            $value = $condition['value'];
+
+            if ($op === 'contains') {
+                $sql = $field->getType() === 'dropdown'
+                    ? $this->buildDropdownCondition($field, $value)
+                    : $this->buildTextCondition($field, $value);
+                $this->builder()->where($sql !== '' ? '(' . $sql . ')' : '1 = 0', null, false);
+                continue;
+            }
+
+            [$expression, $isColumn] = $this->conditionExpression($field);
+
+            if ($op === 'empty' || $op === 'notempty') {
+                $textual = !$this->isPostgres() || ($isColumn && $this->emptyStringFitsColumn($this->realField($field->getFieldName())));
+                $sql     = $textual ? "({$expression} IS NULL OR {$expression} = '')" : "({$expression} IS NULL)";
+                $this->builder()->where($op === 'empty' ? $sql : "NOT {$sql}", null, false);
+                continue;
+            }
+
+            $this->assertComparableValue($field, $value);
+            // En SQLite una expresión (campo calculado) no tiene afinidad de
+            // columna: comparada con '400' (texto) siempre sale menor. Ahí el
+            // número va sin comillas; una columna convierte el literal sola.
+            $literal = (!$isColumn && is_numeric($value) && $this->isSqlite()) ? (string) (0 + $value) : $db->escape($value);
+            $this->builder()->where("{$expression} {$op} {$literal}", null, false);
+        }
+    }
+
+    /** @return array{0: string, 1: bool} expresión SQL y si es una columna de la tabla */
+    private function conditionExpression($field): array
+    {
+        if ($field->getQuery()) {
+            return ['(' . $field->getQuery() . ')', false];
+        }
+        if ($field instanceof RSearchField && $field->getType() !== 'dropdown') {
+            return ['(' . $field->getSqlForSearch() . ')', false];
+        }
+
+        return [$this->qi($this->table . '.' . $this->realField($field->getFieldName())), true];
+    }
+
+    /** Números y fechas se validan antes de llegar al motor (PostgreSQL los rechaza con error). */
+    private function assertComparableValue($field, string $value): void
+    {
+        $rules = (string) $field->getRules();
+        if (preg_match('/\b(numeric|integer|decimal|money|is_natural|is_natural_no_zero|greater_than|less_than)\b/', $rules) && !is_numeric($value)) {
+            throw new \InvalidArgumentException(lang('Ragnos.filters_bad_number', [$field->getLabel()]));
+        }
+        if (in_array($field->getType(), ['date', 'datetime'], true) && !preg_match('/^\d{4}-\d{2}-\d{2}( \d{2}:\d{2}(:\d{2})?)?$/', $value)) {
+            throw new \InvalidArgumentException(lang('Ragnos.filters_bad_date', [$field->getLabel()]));
         }
     }
 

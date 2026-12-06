@@ -156,6 +156,18 @@ const ERROR_TEXT = /(DatabaseException|ErrorException|Fatal error|SQLSTATE|pg_qu
         problems.push(`[${current}] la pestaña ${labels[i]} no cargó filas`);
       }
     }
+    // Campos agrupados con setFieldGroups(): tres pestañas en el formulario.
+    const fieldTabs = (await page.locator('[data-role=ragnos-field-tabs] button').allInnerTexts()).map((t) => t.trim());
+    if (JSON.stringify(fieldTabs) !== JSON.stringify(['Datos generales', 'Dirección', 'Crédito'])) problems.push(`[${current}] pestañas de campos: ${JSON.stringify(fieldTabs)}`);
+    await checkText();
+    console.log(`ok  ${current}`);
+  }
+
+  // Explorador de auditoría (solo administradores).
+  current = 'auditoria';
+  {
+    const res = await page.goto(BASE + 'auditoria', { waitUntil: 'networkidle' });
+    if (res.status() !== 200 || !(await page.locator('[data-role=audit-table]').count())) problems.push(`[${current}] el explorador no abrió (HTTP ${res.status()})`);
     await checkText();
     console.log(`ok  ${current}`);
   }

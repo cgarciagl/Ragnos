@@ -45,6 +45,13 @@ class Clientes extends RDatasetController
 
         $this->setTableFields(['customerName', 'Contacto', 'salesRepEmployeeNumber']);
 
+        // El formulario, en tres pestañas; conviven con las de Resumen y los detalles.
+        $this->setFieldGroups([
+            'Datos generales' => ['customerName', 'contactFirstName', 'contactLastName', 'phone'],
+            'Dirección'       => ['addressLine1', 'addressLine2', 'city', 'state', 'postalCode', 'country'],
+            'Crédito'         => ['salesRepEmployeeNumber', 'creditLimit'],
+        ]);
+
         // Maestro con dos detalles: cada uno en su pestaña debajo del formulario.
         // La de pagos no aparece para quien no puede leerla (Invitado).
         $this->setDetailsController(['Tienda\ClientesOrdenes', 'Tienda\ClientesPagos']);

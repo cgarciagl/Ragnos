@@ -323,3 +323,7 @@ th {
 [data-bs-theme="dark"] .input-group-text .bi-calendar-event {
   color: #60a5fa !important;
 }
+
+/* Ícono discreto hacia el historial de auditoría de un registro (solo administradores) */
+.ragnos-audit-link { opacity: .5; transition: opacity .15s ease-in-out; }
+.ragnos-audit-link:hover, .ragnos-audit-link:focus { opacity: 1; }

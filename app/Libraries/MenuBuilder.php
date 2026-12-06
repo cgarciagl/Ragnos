@@ -185,6 +185,11 @@ class MenuBuilder
                             'url'   => site_url('gruposdeusuarios'),
                             'icon'  => 'bi-people',
                         ],
+                    [
+                        'title' => lang('Admin.audit_menu'),
+                        'url'   => site_url('auditoria'),
+                        'icon'  => 'bi-clock-history',
+                    ],
                     ['divider' => true],
                     [
                         'title' => 'Perfil de Usuario',

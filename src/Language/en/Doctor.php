@@ -52,6 +52,7 @@ return [
     'migrationsUnknown'      => 'Could not check migrations: {0}',
     'migrationsFresh'        => 'Database installed from the scripts: no pending migrations',
     'migrationsNarrow'       => 'The password column is narrow (database older than 1.1): modern hashes don\'t fit.',
+    'migrationsNoFilters' => 'The database lacks the gen_filtros table (saved grid filters).',
     'migrationsNoPermissions' => 'The database lacks the gen_permisos table (editable group permissions).',
     'migrationsNoTwoFactor'  => 'The database lacks the two-step verification columns (older than 2.0).',
     'migrationsHint'         => 'Run php spark migrate.',

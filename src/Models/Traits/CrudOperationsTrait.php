@@ -495,6 +495,13 @@ trait CrudOperationsTrait
         $data['primaryKey']        = $this->primaryKey;
         $data['primaryKeyValue']   = $id;
         $data['summaryTab']        = $summary;
+        $data['groupOrder']        = $this->fieldGroupOrder;
+        $data['groupLayout']       = $this->fieldGroupLayout;
+        // Ícono discreto hacia el explorador de auditoría: solo administradores,
+        // registros existentes y datasets que auditan. Es un enlace; no consulta nada.
+        $data['auditUrl'] = ($id !== 'new' && $id !== '' && $this->isAuditEnabled() && \Ragnos\Auth\AuditAccess::canExplore())
+            ? \Ragnos\Auth\AuditAccess::recordUrl((string) $this->table, (string) $id)
+            : null;
         return view('Ragnos\Views\rdatasetmodel/form_data', $data);
     }
 

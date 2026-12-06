@@ -301,6 +301,9 @@ final class Doctor
             if (! $db->tableExists('gen_permisos', false)) {
                 return DoctorResult::warn('migrations', lang('Doctor.migrationsNoPermissions'), lang('Doctor.migrationsHint'));
             }
+            if (! $db->tableExists('gen_filtros', false)) {
+                return DoctorResult::warn('migrations', lang('Doctor.migrationsNoFilters'), lang('Doctor.migrationsHint'));
+            }
 
             return DoctorResult::ok('migrations', lang('Doctor.migrationsFresh'));
         }

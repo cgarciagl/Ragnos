@@ -128,6 +128,43 @@ abstract class RDataset extends RController
     }
 
     /**
+     * Agrupa los campos del formulario en pestañas o en secciones con título.
+     *
+     *     $this->setFieldGroups([
+     *         'Datos generales' => ['customerName', 'phone', 'city'],
+     *         'Crédito'         => ['creditLimit', 'salesRepEmployeeNumber'],
+     *     ]);                                  // pestañas
+     *     $this->setFieldGroups([...], 'sections'); // secciones apiladas
+     *
+     * Es la forma declarativa de la opción 'tab' de addField(): asigna esa
+     * opción a cada campo y fija el orden de los grupos. Los campos que no
+     * aparecen en ningún grupo van en "General", al principio. Llámalo después
+     * de declarar los campos.
+     *
+     * @param array<string, list<string>> $groups título del grupo => campos
+     * @param string                      $layout 'tabs' o 'sections'
+     */
+    function setFieldGroups(array $groups, string $layout = 'tabs'): void
+    {
+        if (!in_array($layout, ['tabs', 'sections'], true)) {
+            throw new \InvalidArgumentException("setFieldGroups(): el diseño debe ser 'tabs' o 'sections', no '{$layout}'.");
+        }
+        foreach ($groups as $title => $fields) {
+            if (!is_string($title) || trim($title) === '' || !is_array($fields)) {
+                throw new \InvalidArgumentException('setFieldGroups(): usa título del grupo => lista de campos.');
+            }
+            foreach ($fields as $fieldName) {
+                if (!isset($this->modelo->ofieldlist[$fieldName])) {
+                    throw new \InvalidArgumentException("setFieldGroups(): el campo '{$fieldName}' del grupo '{$title}' no existe; decláralo antes con addField().");
+                }
+                $this->modelo->ofieldlist[$fieldName]->setTab($title);
+            }
+        }
+        $this->modelo->fieldGroupOrder  = array_keys($groups);
+        $this->modelo->fieldGroupLayout = $layout;
+    }
+
+    /**
      * Asocia una búsqueda con un campo específico
      *
      * @param string $fieldName

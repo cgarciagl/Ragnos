@@ -177,6 +177,10 @@ final class DoctorTest extends CIUnitTestCase
         $this->assertSame(DoctorResult::WARN, $noPerms->status, 'Falta gen_permisos');
         $this->assertStringContainsString('gen_permisos', $noPerms->message);
         $db->query('CREATE TABLE gen_permisos (per_id INTEGER PRIMARY KEY)');
+        $noFilters = $doctor->checkPendingMigrations();
+        $this->assertSame(DoctorResult::WARN, $noFilters->status, 'Falta gen_filtros');
+        $this->assertStringContainsString('gen_filtros', $noFilters->message);
+        $db->query('CREATE TABLE gen_filtros (fil_id INTEGER PRIMARY KEY)');
         $this->assertSame(DoctorResult::OK, $doctor->checkPendingMigrations()->status);
         $this->assertFalse($db->tableExists('migrations', false));
 

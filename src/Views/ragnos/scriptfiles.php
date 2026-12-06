@@ -19,6 +19,8 @@
     type="text/javascript"></script>
 <script src="<?= base_url(); ?>/assets/js/ragnos-import.js?v=<?= filemtime(FCPATH . 'assets/js/ragnos-import.js') ?>"
     type="text/javascript"></script>
+<script src="<?= base_url(); ?>/assets/js/ragnos-filters.js?v=<?= filemtime(FCPATH . 'assets/js/ragnos-filters.js') ?>"
+    type="text/javascript"></script>
 
 <link rel="stylesheet" href="<?= base_url(); ?>/assets/css/datatables.min.css?v=3.0.2" type="text/css" media="all" />
 

@@ -4,55 +4,79 @@
         <form class="" role="form" method='post' onsubmit='return false;'>
             <input type="hidden" name="Ragnos_action" value="<?= $primaryKeyValue === 'new' ? 'insert' : 'update' ?>">
             <?php
-            // Agrupar campos por pestañas
-            $tabs    = [];
-            $hasTabs = false;
-            // Asegurar que haya un grupo 'General' por defecto para campos sin pestaña
-            $tabs['General'] = [];
-
-            foreach ($fields as $k => $fieldItem) {
-                if (method_exists($fieldItem, 'getTab')) {
-                    $tabName = $fieldItem->getTab();
-                    if ($tabName) {
-                        $hasTabs          = true;
-                        $tabs[$tabName][] = $fieldItem;
-                    } else {
-                        $tabs['General'][] = $fieldItem;
-                    }
+            // Agrupar campos por pestañas o secciones: la opción 'tab' de cada
+            // campo, o setFieldGroups() (que asigna esa opción y fija el orden).
+            $groupOrder  = $groupOrder ?? [];
+            $groupLayout = ($groupLayout ?? 'tabs') === 'sections' ? 'sections' : 'tabs';
+            $ungrouped   = [];
+            $hiddenFree  = []; // ocultos sin grupo: van fuera, para no crear una pestaña "General" vacía
+            $groups      = array_fill_keys($groupOrder, []);
+            foreach ($fields as $fieldItem) {
+                $tabName = method_exists($fieldItem, 'getTab') ? $fieldItem->getTab() : null;
+                if ($tabName !== null && $tabName !== '') {
+                    $groups[$tabName][] = $fieldItem;
+                } elseif ($fieldItem instanceof \Ragnos\Models\Fields\RIdField || (method_exists($fieldItem, 'getType') && $fieldItem->getType() === 'hidden')) {
+                    $hiddenFree[] = $fieldItem;
                 } else {
-                    $tabs['General'][] = $fieldItem;
+                    $ungrouped[] = $fieldItem;
+                }
+            }
+            $groups = array_filter($groups);
+            if ($groups !== []) {
+                foreach ($hiddenFree as $fieldItem) {
+                    echo $fieldItem->constructControl();
                 }
             }
 
-            // Si no hay pestañas específicas, se mantiene el comportamiento original
-            if (!$hasTabs) {
+            if ($groups === []) {
+                // Sin grupos: todos los campos en una sola cuadrícula, como siempre.
                 ?>
                 <div class="row">
-                    <?php foreach ($fields as $k => $fieldItem): ?>
+                    <?php foreach ($fields as $fieldItem): ?>
                         <?= $fieldItem->constructControl() ?>
                     <?php endforeach; ?>
                 </div>
                 <?php
-            } else {
-                // Si la pestaña 'General' está vacía, la eliminamos
-                if (empty($tabs['General'])) {
-                    unset($tabs['General']);
-                }
-
-                // Generar un ID único para los Tabs
-                $uniqueTabId = isset($primaryKeyValue) ? $primaryKey . '_' . $primaryKeyValue : uniqid();
+            } elseif ($groupLayout === 'sections') {
+                // Secciones apiladas: los campos sin grupo van primero, sin título.
                 ?>
-                <ul class="nav nav-tabs" id="myTab<?= $uniqueTabId ?>" role="tablist">
+                <?php if ($ungrouped !== []): ?>
+                    <div class="row">
+                        <?php foreach ($ungrouped as $fieldItem): ?>
+                            <?= $fieldItem->constructControl() ?>
+                        <?php endforeach; ?>
+                    </div>
+                <?php endif; ?>
+                <?php foreach ($groups as $groupName => $groupFields): ?>
+                    <fieldset class="mt-2" data-role="ragnos-field-section">
+                        <legend class="fs-6 fw-semibold text-body-secondary border-bottom pb-1 mb-2"><?= esc($groupName) ?></legend>
+                        <div class="row">
+                            <?php foreach ($groupFields as $fieldItem): ?>
+                                <?= $fieldItem->constructControl() ?>
+                            <?php endforeach; ?>
+                        </div>
+                    </fieldset>
+                <?php endforeach; ?>
+                <?php
+            } else {
+                // Pestañas: los campos sin grupo van en "General", la primera.
+                $tabs = $ungrouped !== [] ? ['General' => $ungrouped] : [];
+                foreach ($groups as $groupName => $groupFields) {
+                    $tabs[$groupName] = array_merge($tabs[$groupName] ?? [], $groupFields);
+                }
+                $uniqueTabId = isset($primaryKeyValue) ? md5($primaryKey . '_' . $primaryKeyValue) : uniqid();
+                ?>
+                <ul class="nav nav-tabs" id="myTab<?= $uniqueTabId ?>" role="tablist" data-role="ragnos-field-tabs">
                     <?php $loop = 0;
                     foreach ($tabs as $tabName => $tabFields):
                         $active      = ($loop === 0) ? 'active' : '';
-                        $safeTabName = md5($tabName) . $uniqueTabId; // Usar md5 para evitar caracteres extraños en IDs
+                        $safeTabName = md5((string) $tabName) . $uniqueTabId; // md5: sin caracteres extraños en los ids
                         ?>
                         <li class="nav-item" role="presentation">
                             <button class="nav-link <?= $active ?>" id="tab-<?= $safeTabName ?>" data-bs-toggle="tab"
                                 data-bs-target="#pane-<?= $safeTabName ?>" type="button" role="tab"
                                 aria-controls="pane-<?= $safeTabName ?>"
-                                aria-selected="<?= ($loop === 0) ? 'true' : 'false' ?>"><?= $tabName ?></button>
+                                aria-selected="<?= ($loop === 0) ? 'true' : 'false' ?>"><?= esc((string) $tabName) ?></button>
                         </li>
                         <?php $loop++; endforeach; ?>
                 </ul>
@@ -61,7 +85,7 @@
                     <?php $loop = 0;
                     foreach ($tabs as $tabName => $tabFields):
                         $active      = ($loop === 0) ? 'show active' : '';
-                        $safeTabName = md5($tabName) . $uniqueTabId;
+                        $safeTabName = md5((string) $tabName) . $uniqueTabId;
                         ?>
                         <div class="tab-pane fade <?= $active ?>" id="pane-<?= $safeTabName ?>" role="tabpanel"
                             aria-labelledby="tab-<?= $safeTabName ?>">
@@ -78,6 +102,15 @@
             ?>
             <div id='group_general_error' class='general_error'></div>
         </form>
+        <?php if (!empty($auditUrl)): ?>
+            <div class="text-end lh-1 mt-n2 mb-n2">
+                <a href="<?= esc($auditUrl, 'attr') ?>" target="_blank" rel="noopener" data-role="ragnos-audit-link"
+                    class="ragnos-audit-link text-body-tertiary small text-decoration-none"
+                    title="<?= esc(lang('Ragnos.audit_record_link'), 'attr') ?>" aria-label="<?= esc(lang('Ragnos.audit_record_link'), 'attr') ?>">
+                    <i class="bi bi-clock-history" aria-hidden="true"></i>
+                </a>
+            </div>
+        <?php endif; ?>
     </div>
 </div>
 <script>

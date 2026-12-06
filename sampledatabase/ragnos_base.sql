@@ -77,6 +77,17 @@ CREATE TABLE `gen_permisos` (
   PRIMARY KEY (`per_id`),
   UNIQUE KEY `per_grupo_dataset` (`per_grupo`,`per_dataset`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+DROP TABLE IF EXISTS `gen_filtros`;
+CREATE TABLE `gen_filtros` (
+  `fil_id` int(11) NOT NULL AUTO_INCREMENT,
+  `fil_usuario` int(11) NOT NULL,
+  `fil_dataset` varchar(150) NOT NULL,
+  `fil_nombre` varchar(80) NOT NULL,
+  `fil_estado` text NOT NULL,
+  `fil_fecha` datetime DEFAULT NULL,
+  PRIMARY KEY (`fil_id`),
+  UNIQUE KEY `fil_usuario_dataset_nombre` (`fil_usuario`,`fil_dataset`,`fil_nombre`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 DROP TABLE IF EXISTS `gen_audit_logs`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;

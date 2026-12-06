@@ -99,7 +99,8 @@ class Products extends RDatasetController
 | `addField($name, $options)` | Declare a field (see below) |
 | `removeField($name)` | Remove an inherited field |
 | `addSearch($field, 'Namespace\Dataset')` | Relation: lookup into another dataset |
-| `setTableFields([...])` | Grid columns; first = record description |
+| `setTableFields([...])` | Grid columns; first = record description. The grid's Filters button builds conditions on these columns and saves them per user (table gen_filtros, action `savedFilters`) |
+| `setFieldGroups(['Title' => ['field', ...], ...], 'tabs'\|'sections')` | Group form fields in tabs (default) or titled sections, in this order; call after addField(); ungrouped fields go first ("General") |
 | `setSortingField($f, 'asc'\|'desc')` | Initial order |
 | `setDetailsController('Ns\Detail')` or `[...]` | Master-detail (one tab per detail if an array; tabs the user can't read are hidden; _customFormDataFooter() becomes a first "Resumen" tab, see setFooterTab()) |
 | `setCanInsert/Update/Delete(bool)` | Allowed operations |
@@ -107,7 +108,7 @@ class Products extends RDatasetController
 | `setBulkActions()` / `addBulkAction($name, $label, $methodOrCallable, ['icon'=>..., 'confirm'=>...])` | Row checkboxes + "Selected" menu (delete, export, custom) and `POST <dataset>/bulk`; the handler gets `($id, $record)` once per row in its own transaction; return a string/false or `raise()` to flag that row |
 | `setUseTimeStamps(true)` + `setCreatedField/UpdatedField` | Automatic timestamps |
 | `setUseSoftDeletes(true)` + `setDeletedField('deleted_at')` | Logical delete |
-| `setEnableAudit(bool)` | Audit log on/off (on by default) |
+| `setEnableAudit(bool)` | Audit log on/off (on by default); admins browse it at `/auditoria` (Administración > Auditoría) and from a discreet clock icon in each record |
 | `checkLogin()` / `checkUserInGroup('Admin' or [...])` | Access control |
 | `setPermissions(['Admin' => 'all', 'Sales' => 'read,insert,export', '*' => 'read'])` | Per-group actions (read, insert, update, delete, export, import, bulk); replaces checkLogin(); no `read` = 403; ANDed with setCan*(); `isAllowed('export')`; admins can override a group's entry per dataset in Grupos de usuarios (table gen_permisos, group 1 excluded; with Shield: permissions ragnos.<dataset>.<action> in AuthGroups matrix or the /permisos screen) |
 
@@ -121,7 +122,7 @@ class Products extends RDatasetController
 | `default` | Default value (in a detail: `$this->master`) |
 | `options` | `[key => label]` for `dropdown` / `multiselect` |
 | `query` | SQL expression for a computed, read-only field (not stored) |
-| `tab` | Groups the field in a form tab |
+| `tab` | Groups the field in a form tab (setFieldGroups() does the same for many fields at once) |
 | `uploadPath`, `accept` | For `fileupload` / `imageupload` (path relative to `public/`) |
 | `onValue`, `offValue` | For `switch` (default `1` / `0`) |
 

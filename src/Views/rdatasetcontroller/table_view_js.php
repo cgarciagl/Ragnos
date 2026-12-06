@@ -65,18 +65,28 @@
             }
 
             if (response.result !== 'ok') {
+                // Errores por campo. Si el formulario tiene pestañas de campos, cada
+                // pestaña con errores se marca y se abre la del primer error.
+                form.querySelectorAll('[data-role="ragnos-field-tabs"] .ragnos-tab-error').forEach((mark) => mark.remove());
+                let firstError = null;
                 Object.entries(response.errors || {}).forEach(([field, errorMessage]) => {
                     if (field === 'general_error') return;
-                    const group = document.getElementById(`group_${field}`);
+                    const group = form.querySelector(`#group_${CSS.escape(field)}`) || document.getElementById(`group_${field}`);
                     if (!group) return;
                     group.insertAdjacentHTML('beforeend', `<span class="ui-state-error badge text-bg-danger">${escapeHtml(String(errorMessage))}</span>`);
-                    const tabPane = group.closest('.tab-pane');
-                    const tabButton = tabPane ? document.querySelector(`button[data-bs-target="#${CSS.escape(tabPane.id)}"]`) : null;
-                    if (tabButton) bootstrap.Tab.getOrCreateInstance(tabButton).show();
-                    document.getElementById(field)?.focus();
+                    const tabPane = group.closest('.tab-content')?.closest('form') === form ? group.closest('.tab-pane') : null;
+                    const tabButton = tabPane ? form.querySelector(`button[data-bs-target="#${CSS.escape(tabPane.id)}"]`) : null;
+                    if (tabButton && !tabButton.querySelector('.ragnos-tab-error')) {
+                        tabButton.insertAdjacentHTML('beforeend', ' <i class="bi bi-exclamation-circle-fill text-danger ragnos-tab-error" aria-hidden="true"></i>');
+                    }
+                    firstError ??= { field, tabButton };
                     group.classList.add('has-error');
                     shakeElement(group);
                 });
+                if (firstError) {
+                    if (firstError.tabButton) bootstrap.Tab.getOrCreateInstance(firstError.tabButton).show();
+                    document.getElementById(firstError.field)?.focus();
+                }
                 if (response.errors?.general_error) {
                     Swal.fire({ icon: 'error', text: response.errors.general_error });
                 }
@@ -263,6 +273,18 @@
             });
         });
 
+        const filtersRoot = document.getElementById('<?= $controllerUniqueID ?>_filters');
+        if (filtersRoot && globalThis.Ragnos?.Filters) {
+            globalThis.<?= $controllerUniqueID ?>filters = Ragnos.Filters.init({
+                id: '<?= $controllerUniqueID ?>',
+                url: '<?= $clase ?>/savedFilters',
+                fields: JSON.parse(filtersRoot.dataset.fields || '[]'),
+                texts: JSON.parse(filtersRoot.dataset.texts || '{}'),
+                params: () => <?= $controllerUniqueID ?>requestParams(),
+                dataTable: () => <?= $controllerUniqueID ?>getDataTable(),
+            });
+        }
+
         document.getElementById('btn_<?= $controllerUniqueID ?>_Refresh')?.addEventListener('click', (event) => {
             event.preventDefault();
             <?= $controllerUniqueID ?>getDataTable().draw();
@@ -395,6 +417,8 @@
         const widget = document.getElementById('<?= $controllerUniqueID ?>');
         const selectedField = document.getElementById('<?= $controllerUniqueID ?>_sel').value;
         if (selectedField) data.sOnlyField = selectedField;
+        const gridConditions = globalThis.<?= $controllerUniqueID ?>filters?.conditions() || [];
+        if (gridConditions.length) data.sConditions = JSON.stringify(gridConditions);
         <?php if ($master): ?>
             data.Ragnos_master = <?= json_encode((string) $master, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
         <?php endif; ?>
@@ -404,6 +428,9 @@
                 console.error('Unable to load table data:', error);
                 callback({ draw: data.draw, data: [], recordsTotal: 0, recordsFiltered: 0 });
                 return;
+            }
+            if (response.result === 'error' && response.errors?.general_error) {
+                Swal.fire({ icon: 'error', text: response.errors.general_error });
             }
             callback(response);
             widget.dataset.idactivo = '';

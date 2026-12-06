@@ -132,6 +132,14 @@ function field(id, name) {
 async function fillForm(id, values) {
   for (const [name, value] of Object.entries(values)) {
     const el = field(id, name);
+    // Campos agrupados en pestañas (setFieldGroups): abre la pestaña del campo.
+    await el.evaluate((e) => {
+      const pane = e.closest('form [data-role="ragnos-field-tabs"] ~ .tab-content > .tab-pane');
+      if (pane && !pane.classList.contains('active')) {
+        e.closest('form').querySelector(`button[data-bs-target="#${CSS.escape(pane.id)}"]`)?.click();
+      }
+    });
+    await page.waitForTimeout(200);
     const tag = await el.evaluate((e) => e.tagName.toLowerCase());
     const type = await el.getAttribute('type');
     if (tag === 'select') {
@@ -557,6 +565,68 @@ async function crud(url, { create, key, edit, check, deleteBlocked, cleanup }) {
     ]);
     if (!download.suggestedFilename().endsWith('.xlsx')) fail(`exportación: ${download.suggestedFilename()}`);
     else ok('exportar seleccionados a Excel');
+  });
+
+  await step('filtros de la grilla (condiciones y filtro guardado)', async () => {
+    const id = await openCatalog('tienda/ordenes');
+    const w = page.locator(`#${id}`);
+    const info = () => w.locator('.dt-info').textContent();
+    const before = await info();
+    await w.locator('[data-role=ragnos-filters] .dropdown-toggle').click();
+    await w.locator('[data-act=conditions]').click();
+    const modal = page.locator('.modal.show');
+    await modal.locator('[data-role=field]').first().selectOption({ label: 'Estado' });
+    await modal.locator('[data-role=value]').first().selectOption({ label: 'En espera' });
+    await modal.locator('[data-act=ok]').click();
+    await page.waitForLoadState('networkidle'); await page.waitForTimeout(800);
+    const filtered = await info();
+    if (filtered === before) fail(`la condición no filtró (${filtered})`);
+    else ok('condición Estado = En espera');
+    const name = `ZZ filtro ${RUN}`;
+    await w.locator('[data-role=ragnos-filters] .dropdown-toggle').click();
+    await w.locator('[data-act=save]').click();
+    await page.fill('.swal2-input', name); await page.click('.swal2-confirm');
+    await page.waitForLoadState('networkidle'); await page.waitForTimeout(800);
+    await w.locator('[data-role=ragnos-filters] .dropdown-toggle').click();
+    await w.locator('[data-act=clear]').click();
+    await page.waitForLoadState('networkidle'); await page.waitForTimeout(800);
+    if ((await info()) !== before) fail('quitar el filtro no regresó a la grilla completa');
+    await w.locator('[data-role=ragnos-filters] .dropdown-toggle').click();
+    await page.waitForLoadState('networkidle'); await page.waitForTimeout(500);
+    const saved = w.locator(`[data-act=apply]`, { hasText: name });
+    if (!(await saved.count())) { fail('el filtro guardado no aparece en el menú'); return; }
+    await saved.click();
+    await page.waitForLoadState('networkidle'); await page.waitForTimeout(800);
+    if ((await info()) !== filtered) fail('el filtro guardado no se aplicó igual');
+    else ok('filtro guardado y vuelto a aplicar');
+    await w.locator('[data-role=ragnos-filters] .dropdown-toggle').click();
+    await page.waitForLoadState('networkidle'); await page.waitForTimeout(500);
+    await w.locator('li', { hasText: name }).locator('[data-act=delete]').click();
+    await page.click('.swal2-confirm');
+    await page.waitForLoadState('networkidle'); await page.waitForTimeout(500);
+    if (await w.locator(`[data-act=apply]`, { hasText: name }).count()) fail('el filtro no se borró');
+    else ok('filtro borrado');
+    await page.keyboard.press('Escape');
+  });
+
+  await step('auditoría (ícono en la ficha y explorador)', async () => {
+    const id = await openCatalog('tienda/productos');
+    await openFirstRow(id);
+    const link = page.locator(`#${id}_FormContent [data-role=ragnos-audit-link]`);
+    if (!(await link.count())) { fail('el administrador no ve el ícono de historial'); return; }
+    const href = await link.getAttribute('href');
+    await page.goto(href, { waitUntil: 'networkidle' });
+    if (!(await page.locator('[data-role=audit-table]').count())) fail('el explorador no abrió');
+    else ok('explorador filtrado al registro');
+    await page.goto(BASE + 'auditoria?tabla=products', { waitUntil: 'networkidle' });
+    const rows = await page.locator('[data-role=audit-row]').count();
+    if (!rows) fail('el explorador no muestra movimientos de productos (la prueba hizo altas y cambios)');
+    else {
+      await page.locator('[data-role=audit-toggle]').first().click();
+      await page.waitForTimeout(400);
+      if (!(await page.locator('[data-role=audit-detail].show').count())) fail('el detalle antes/después no se despliega');
+      else ok('detalle antes/después');
+    }
   });
 
   await step('API con token', async () => {

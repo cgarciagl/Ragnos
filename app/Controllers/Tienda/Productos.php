@@ -36,5 +36,11 @@ class Productos extends RDatasetController
         $this->setBulkActions();
 
         $this->setTableFields(['productName', 'productCode', 'productLine', 'productVendor', 'quantityInStock', 'MSRP']);
+
+        // Secciones con título en lugar de pestañas: todo queda a la vista.
+        $this->setFieldGroups([
+            'Producto'             => ['productName', 'productCode', 'productLine', 'productScale', 'productVendor', 'productDescription'],
+            'Inventario y precios' => ['quantityInStock', 'buyPrice', 'MSRP'],
+        ], 'sections');
     }
 }

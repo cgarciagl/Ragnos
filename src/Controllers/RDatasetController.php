@@ -523,8 +523,51 @@ abstract class RDatasetController extends RDataset
     {
         checkAjaxRequest();
         $this->applyFilters();
-        $ajaxTableResponse = $this->modelo->getTableAjax();
+        try {
+            $ajaxTableResponse = $this->modelo->getTableAjax();
+        } catch (\InvalidArgumentException $e) {
+            // Una condición mal formada (o un número que no lo es) no es un error del servidor.
+            returnAsJSON(['result' => 'error', 'errors' => ['general_error' => $e->getMessage()], 'data' => [], 'recordsTotal' => 0, 'recordsFiltered' => 0], isApiCall() ? 400 : 200);
+        }
         returnAsJSON($ajaxTableResponse);
+    }
+
+    /**
+     * Filtros guardados del usuario en esta grilla (botón Filtros).
+     * Sin parámetros: la lista. Con Ragnos_filter_name y Ragnos_filter_state
+     * (JSON): guarda o reemplaza. Con Ragnos_filter_delete (id): borra. Siempre
+     * responde con la lista actualizada.
+     */
+    public function savedFilters()
+    {
+        checkAjaxRequest();
+        $store  = new \Ragnos\Grid\SavedFilters();
+        $userId = (int) (service('Admin_aut')->getUserId() ?? 0);
+        if ($userId <= 0 || !$store->isAvailable()) {
+            return $this->respond(['result' => 'error', 'available' => false, 'filters' => []], isApiCall() ? 404 : 200);
+        }
+        $dataset = \Ragnos\Auth\PermissionStore::datasetKey(static::class);
+
+        $delete = getInputValue('Ragnos_filter_delete');
+        $name   = getInputValue('Ragnos_filter_name');
+        if (($delete !== null && $delete !== '') || $name !== null) {
+            try {
+                if ($delete !== null && $delete !== '') {
+                    $store->delete($userId, $dataset, (int) $delete);
+                } else {
+                    $state = json_decode((string) (getInputValue('Ragnos_filter_state') ?? ''), true);
+                    if (!is_array($state)) {
+                        throw new \InvalidArgumentException(lang('Ragnos.filters_bad_condition'));
+                    }
+                    $this->modelo->completeFieldList();
+                    $store->save($userId, $dataset, (string) $name, \Ragnos\Grid\SavedFilters::normalizeState($state, $this->modelo->tablefields));
+                }
+            } catch (\InvalidArgumentException $e) {
+                return $this->respond(['result' => 'error', 'errors' => ['general_error' => $e->getMessage()]], isApiCall() ? 400 : 200);
+            }
+        }
+
+        return $this->respond(['result' => 'ok', 'available' => true, 'filters' => $store->list($userId, $dataset)]);
     }
 
     /**

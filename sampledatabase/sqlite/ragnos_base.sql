@@ -21,6 +21,7 @@
 PRAGMA journal_mode = WAL;
 
 DROP TABLE IF EXISTS gen_audit_logs;
+DROP TABLE IF EXISTS gen_filtros;
 DROP TABLE IF EXISTS gen_permisos;
 DROP TABLE IF EXISTS gen_usuarios;
 DROP TABLE IF EXISTS gen_gruposdeusuarios;
@@ -53,6 +54,16 @@ CREATE TABLE gen_permisos (
   per_dataset  VARCHAR(150) NOT NULL,
   per_acciones VARCHAR(100) NOT NULL DEFAULT '',
   UNIQUE (per_grupo, per_dataset)
+);
+
+CREATE TABLE gen_filtros (
+  fil_id      INTEGER      PRIMARY KEY AUTOINCREMENT,
+  fil_usuario INTEGER      NOT NULL,
+  fil_dataset VARCHAR(150) NOT NULL,
+  fil_nombre  VARCHAR(80)  NOT NULL,
+  fil_estado  TEXT         NOT NULL,
+  fil_fecha   DATETIME     NULL,
+  UNIQUE (fil_usuario, fil_dataset, fil_nombre)
 );
 
 CREATE TABLE gen_audit_logs (

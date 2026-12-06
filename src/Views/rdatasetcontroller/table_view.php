@@ -124,6 +124,39 @@ $clase              = mapClassToURL($controller_class);
                             </div>
                         <?php endif; ?>
 
+                        <?php
+                        // Botón Filtros: condiciones por campo y filtros guardados por usuario.
+                        $filterFields = [];
+                        foreach ($tablefields as $fieldName) {
+                            $fieldItem = $fieldlist[$fieldName];
+                            $rules     = (string) $fieldItem->getRules();
+                            $kind      = match (true) {
+                                $fieldItem->getType() === 'dropdown'                                          => 'dropdown',
+                                in_array($fieldItem->getType(), ['date', 'datetime'], true)                   => 'date',
+                                (bool) preg_match('/\b(numeric|integer|decimal|money|is_natural)\b/', $rules) => 'number',
+                                default                                                                       => 'text',
+                            };
+                            $filterFields[] = ['name' => $fieldName, 'label' => (string) $fieldItem->getLabel(), 'kind' => $kind]
+                                + ($kind === 'dropdown' ? ['options' => (object) $fieldItem->getOptions()] : []);
+                        }
+                        $filterTexts = [];
+                        foreach (['button', 'saved', 'none', 'conditions', 'save', 'clear', 'name_prompt', 'saved_ok', 'delete', 'delete_confirm', 'apply', 'add', 'field', 'op', 'value', 'nothing', 'bad_name',
+                            'op_eq', 'op_ne', 'op_lt', 'op_le', 'op_gt', 'op_ge', 'op_contains', 'op_empty', 'op_notempty'] as $key) {
+                            $filterTexts[lcfirst(str_replace(' ', '', ucwords(str_replace('_', ' ', $key))))] = lang('Ragnos.filters_' . $key);
+                        }
+                        $filterTexts += ['cancel' => lang('Ragnos.Ragnos_cancel'), 'yes' => lang('Ragnos.Ragnos_yes'), 'no' => lang('Ragnos.Ragnos_no'), 'saveButton' => lang('Ragnos.Ragnos_accept')];
+                        ?>
+                        <div class="dropdown" id="<?= $controllerUniqueID ?>_filters" data-role="ragnos-filters"
+                            data-fields="<?= esc(json_encode($filterFields, JSON_UNESCAPED_UNICODE), 'attr') ?>"
+                            data-texts="<?= esc(json_encode($filterTexts, JSON_UNESCAPED_UNICODE), 'attr') ?>">
+                            <button type="button" class="btn btn-outline-secondary shadow-sm dropdown-toggle d-inline-flex align-items-center gap-1"
+                                data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" title="<?= esc(lang('Ragnos.filters_button'), 'attr') ?>">
+                                <i class="bi bi-funnel"></i>
+                                <span class="badge text-bg-light" data-role="filters-count" hidden>0</span>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end shadow" style="min-width: 260px;"></ul>
+                        </div>
+
                         <button id="btn_<?= $controllerUniqueID ?>_Refresh"
                             class="toolbtn btn btn-outline-secondary shadow-sm"
                             title="<?= lang('Ragnos.Ragnos_refresh_data_tooltip') ?>">
