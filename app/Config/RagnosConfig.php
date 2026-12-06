@@ -43,6 +43,8 @@ class RagnosConfig extends BaseConfig
     public string $Ragnos_openapi_version = '1.0.0';
     public array $Ragnos_openapi_controllers = [
         ['id' => 'clientes', 'class' => \App\Controllers\Tienda\Clientes::class, 'path' => '/tienda/clientes', 'tag' => 'Clientes'],
+        ['id' => 'clientesordenes', 'class' => \App\Controllers\Tienda\ClientesOrdenes::class, 'path' => '/tienda/clientesordenes', 'tag' => 'Órdenes del cliente'],
+        ['id' => 'clientespagos', 'class' => \App\Controllers\Tienda\ClientesPagos::class, 'path' => '/tienda/clientespagos', 'tag' => 'Pagos del cliente'],
         ['id' => 'empleados', 'class' => \App\Controllers\Tienda\Empleados::class, 'path' => '/tienda/empleados', 'tag' => 'Empleados'],
         ['id' => 'lineas', 'class' => \App\Controllers\Tienda\Lineas::class, 'path' => '/tienda/lineas', 'tag' => 'Líneas'],
         ['id' => 'oficinas', 'class' => \App\Controllers\Tienda\Oficinas::class, 'path' => '/tienda/oficinas', 'tag' => 'Oficinas'],

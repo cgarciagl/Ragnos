@@ -490,6 +490,7 @@ trait CrudOperationsTrait
         }
         $data['fields']            = $this->ofieldlist;
         $data['detailsController'] = $this->controller->detailsController;
+        $data['detailTabs']        = $this->controller->hasDetails() ? $this->controller->detailTabs() : [];
         $data['primaryKey']        = $this->primaryKey;
         $data['primaryKeyValue']   = $id;
         return view('Ragnos\Views\rdatasetmodel/form_data', $data);

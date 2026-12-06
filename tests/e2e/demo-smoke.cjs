@@ -128,6 +128,36 @@ const ERROR_TEXT = /(DatabaseException|ErrorException|Fatal error|SQLSTATE|pg_qu
     console.log(`ok  ${current}`);
   }
 
+  // Maestro con dos detalles en pestañas: Clientes > Órdenes y Pagos.
+  current = 'tienda/clientes (pestañas de detalle)';
+  {
+    await page.goto(BASE + 'tienda/clientes', { waitUntil: 'networkidle' });
+    const search = page.locator('.Ragnos-widget input[type=search]').first();
+    await search.fill('Atelier');
+    await page.waitForLoadState('networkidle');
+    await page.waitForTimeout(800);
+    await page.locator('.Ragnos-widget table tbody tr').first().dblclick();
+    const tabs = page.locator('[data-role=ragnos-detail-tabs] button');
+    try {
+      await tabs.first().waitFor({ timeout: 15000 });
+    } catch {
+      problems.push(`[${current}] no aparecieron las pestañas de detalle`);
+    }
+    const labels = (await tabs.allInnerTexts()).map((t) => t.trim());
+    if (JSON.stringify(labels) !== JSON.stringify(['Órdenes', 'Pagos'])) problems.push(`[${current}] pestañas: ${JSON.stringify(labels)}`);
+    for (let i = 0; i < 2; i++) {
+      if (i === 1) await tabs.nth(1).click();
+      const pane = page.locator(await tabs.nth(i).getAttribute('data-bs-target'));
+      try {
+        await pane.locator('table tbody tr td').first().waitFor({ timeout: 15000 });
+      } catch {
+        problems.push(`[${current}] la pestaña ${labels[i]} no cargó filas`);
+      }
+    }
+    await checkText();
+    console.log(`ok  ${current}`);
+  }
+
   await browser.close();
 
   // Servidor MCP (php spark ragnos:mcp): mismo .env que la demo, solo lectura.

@@ -44,6 +44,10 @@ class Clientes extends RDatasetController
         $this->addField('creditLimit', ['label' => 'Límite de crédito', 'rules' => 'required|money']);
 
         $this->setTableFields(['customerName', 'Contacto', 'salesRepEmployeeNumber']);
+
+        // Maestro con dos detalles: cada uno en su pestaña debajo del formulario.
+        // La de pagos no aparece para quien no puede leerla (Invitado).
+        $this->setDetailsController(['Tienda\ClientesOrdenes', 'Tienda\ClientesPagos']);
     }
 
     /**

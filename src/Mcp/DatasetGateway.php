@@ -67,15 +67,17 @@ final class DatasetGateway
                     'title'       => (string) ($c->getTitle() ?: ($entry['tag'] ?? $id)),
                     'path'        => $entry['path'],
                     'permissions' => $this->permissions($c),
-                ] + (($details = $this->detailsOf($c)) !== null ? ['details' => $details] : []));
+                ] + (($details = $this->detailsOf($c)) !== [] ? ['details' => $details] : []));
             } catch (McpToolError) {
                 // Sin permiso de lectura o sin tabla en esta base: no se lista.
             }
         }
         // Maestro-detalle: el detalle necesita la llave del maestro (argumento master).
         foreach ($result as $id => $info) {
-            if (isset($info['details'], $result[$info['details']])) {
-                $result[$info['details']]['detailOf'] = $id;
+            foreach ($info['details'] ?? [] as $detail) {
+                if (isset($result[$detail]) && ! isset($result[$detail]['detailOf'])) {
+                    $result[$detail]['detailOf'] = $id;
+                }
             }
         }
 
@@ -116,7 +118,7 @@ final class DatasetGateway
                 'gridColumns' => array_values((array) $model->tablefields),
                 'fields'      => $fields,
                 'permissions' => $this->permissions($c),
-            ] + (($details = $this->detailsOf($c)) !== null ? ['details' => $details] : []);
+            ] + (($details = $this->detailsOf($c)) !== [] ? ['details' => $details] : []);
         }, 'GET', [], null, $master);
     }
 
@@ -279,21 +281,26 @@ final class DatasetGateway
 
     // ---------------------------------------------------------------------
 
-    /** Id del dataset de detalle registrado (setDetailsController), si hay. */
-    private function detailsOf(RDatasetController $c): ?string
+    /**
+     * Ids de los datasets de detalle registrados (setDetailsController), en el
+     * orden de sus pestañas.
+     *
+     * @return list<string>
+     */
+    private function detailsOf(RDatasetController $c): array
     {
-        $details = trim(str_replace('/', '\\', (string) ($c->detailsController ?? '')), '\\');
-        if ($details === '') {
-            return null;
-        }
-        foreach ($this->entries as $id => $entry) {
-            $class = ltrim((string) $entry['class'], '\\');
-            if ($class === $details || str_ends_with($class, '\\' . $details)) {
-                return $id;
+        $ids = [];
+        foreach ($c->detailControllers() as $details) {
+            foreach ($this->entries as $id => $entry) {
+                $class = ltrim((string) $entry['class'], '\\');
+                if ($class === $details || str_ends_with($class, '\\' . $details)) {
+                    $ids[] = (string) $id;
+                    break;
+                }
             }
         }
 
-        return null;
+        return $ids;
     }
 
     private function permissions(RDatasetController $c): array

@@ -375,7 +375,7 @@ namespace Tests\Ragnos\Mcp {
 
             [, $list] = $this->tool($server, 'ragnos_list_datasets');
             $byId = array_column($list['datasets'], null, 'dataset');
-            $this->assertSame('renglones', $byId['pedidos']['details']);
+            $this->assertSame(['renglones'], $byId['pedidos']['details']);
             $this->assertSame('pedidos', $byId['renglones']['detailOf']);
 
             [, $none] = $this->tool($server, 'ragnos_search', ['dataset' => 'renglones']);

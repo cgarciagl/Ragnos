@@ -65,12 +65,75 @@ abstract class RDatasetController extends RDataset
     }
 
     /**
-     * @param string|array $controllerClassName
+     * Detalle(s) del maestro. Con un arreglo, cada detalle va en su pestaña
+     * debajo del formulario: setDetailsController(['Tienda\Pagos', 'Tienda\Notas']).
+     *
+     * @param string|list<string> $controllerClassName clase(s) sin App\Controllers\
      */
     function setDetailsController($controllerClassName): void
     {
         $this->detailsController = $controllerClassName;
         $this->setHasDetails(TRUE);
+    }
+
+    /** Clases de detalle registradas, sin App\Controllers\ y con \ como separador. */
+    function detailControllers(): array
+    {
+        $list = [];
+        foreach ((array) ($this->detailsController ?? []) as $dc) {
+            $dc = trim(str_replace('/', '\\', (string) $dc), '\\');
+            if (str_starts_with($dc, 'App\\Controllers\\')) {
+                $dc = substr($dc, strlen('App\\Controllers\\'));
+            }
+            if ($dc !== '') {
+                $list[] = $dc;
+            }
+        }
+
+        return $list;
+    }
+
+    /**
+     * Pestañas de detalle que el usuario puede ver: controller, url y title (el
+     * setTitle() del detalle). Un detalle sin permiso de lectura no aparece, en
+     * lugar de romper el formulario del maestro con su 403.
+     *
+     * @return list<array{controller: string, url: string, title: string}>
+     */
+    function detailTabs(): array
+    {
+        $tabs = [];
+        foreach ($this->detailControllers() as $dc) {
+            $class    = 'App\\Controllers\\' . $dc;
+            $title    = basename(str_replace('\\', '/', $dc));
+            $readable = true;
+            if (class_exists($class)) {
+                // Se construye el detalle como sonda: sus salidas de acceso
+                // denegado (redirect + exit) se vuelven una excepción atrapable.
+                $wasActive = \Ragnos\Mcp\McpRuntime::isActive();
+                \Ragnos\Mcp\McpRuntime::activate();
+                try {
+                    $detail = new $class();
+                    if (method_exists($detail, 'getTitle') && (string) $detail->getTitle() !== '') {
+                        $title = (string) $detail->getTitle();
+                    }
+                    if (method_exists($detail, 'isAllowed') && ! $detail->isAllowed('read')) {
+                        $readable = false;
+                    }
+                } catch (\Ragnos\Mcp\McpHalt) {
+                    $readable = false;
+                } catch (\Throwable) {
+                    // Si no se puede construir aquí, se intenta al cargar la pestaña.
+                } finally {
+                    \Ragnos\Mcp\McpRuntime::activate($wasActive);
+                }
+            }
+            if ($readable) {
+                $tabs[] = ['controller' => $dc, 'url' => controllerNameToURL($dc), 'title' => $title];
+            }
+        }
+
+        return $tabs;
     }
 
     /**

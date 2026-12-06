@@ -119,16 +119,17 @@
     });
 </script>
 
-<?php if (isset($detailsController) && $detailsController != NULL):
-    $detailsControllers = is_array($detailsController) ? $detailsController : [$detailsController];
+<?php if (! empty($detailTabs)):
+    // Pestañas que el usuario puede ver (RDatasetController::detailTabs()).
+    $detailsId = 'det_' . preg_replace('/[^A-Za-z0-9_]/', '_', $primaryKey . '_' . $primaryKeyValue);
     ?>
     <hr />
     <div class="row clearfix" id="panel<?= $primaryKey ?>_<?php echo $primaryKeyValue; ?>">
         <div class="card shadow-sm border-secondary">
-            <?php if (count($detailsControllers) == 1): ?>
+            <?php if (count($detailTabs) == 1): ?>
                 <div class="card-header pt-3 bg-body-secondary">
                     <h5 class="card-title mb-0">
-                        <strong><?= lang('Ragnos.details') ?></strong>
+                        <strong><?= esc($detailTabs[0]['title'] ?: lang('Ragnos.details')) ?></strong>
                     </h5>
                 </div>
                 <div class="card-body">
@@ -136,36 +137,22 @@
                 </div>
             <?php else: ?>
                 <div class="card-header pt-3 bg-body-secondary">
-                    <ul class="nav nav-tabs card-header-tabs" id="detailsTab<?= $primaryKey ?>_<?= $primaryKeyValue ?>"
-                        role="tablist">
-                        <?php foreach ($detailsControllers as $index => $dc):
-                            $tabName   = str_replace('Controller', '', basename(str_replace('\\', '/', $dc)));
-                            $className = "\\App\\Controllers\\" . ltrim($dc, '\\');
-                            if (class_exists($className)) {
-                                try {
-                                    $controllerInstance = new $className();
-                                    if (method_exists($controllerInstance, 'getTitle') && !empty($controllerInstance->getTitle())) {
-                                        $tabName = $controllerInstance->getTitle();
-                                    }
-                                } catch (\Exception $e) {
-                                    // Ignorar si falla la instanciación y mantener el nombre de la clase
-                                }
-                            }
-                            ?>
+                    <ul class="nav nav-tabs card-header-tabs" id="<?= $detailsId ?>_tabs" role="tablist" data-role="ragnos-detail-tabs">
+                        <?php foreach ($detailTabs as $index => $tab): ?>
                             <li class="nav-item" role="presentation">
-                                <button class="nav-link <?= $index === 0 ? 'active' : '' ?>" id="details-tab-<?= $index ?>"
-                                    data-bs-toggle="tab" data-bs-target="#details-pane-<?= $index ?>" type="button" role="tab"
-                                    aria-controls="details-pane-<?= $index ?>"
-                                    aria-selected="<?= $index === 0 ? 'true' : 'false' ?>"><strong><?= $tabName ?></strong></button>
+                                <button class="nav-link <?= $index === 0 ? 'active' : '' ?>" id="<?= $detailsId ?>_tab<?= $index ?>"
+                                    data-bs-toggle="tab" data-bs-target="#<?= $detailsId ?>_pane<?= $index ?>" type="button" role="tab"
+                                    aria-controls="<?= $detailsId ?>_pane<?= $index ?>"
+                                    aria-selected="<?= $index === 0 ? 'true' : 'false' ?>"><strong><?= esc($tab['title']) ?></strong></button>
                             </li>
                         <?php endforeach; ?>
                     </ul>
                 </div>
                 <div class="card-body">
-                    <div class="tab-content" id="detailsTabContent<?= $primaryKey ?>_<?= $primaryKeyValue ?>">
-                        <?php foreach ($detailsControllers as $index => $dc): ?>
-                            <div class="tab-pane fade <?= $index === 0 ? 'show active' : '' ?>" id="details-pane-<?= $index ?>"
-                                role="tabpanel" aria-labelledby="details-tab-<?= $index ?>">
+                    <div class="tab-content">
+                        <?php foreach ($detailTabs as $index => $tab): ?>
+                            <div class="tab-pane fade <?= $index === 0 ? 'show active' : '' ?>" id="<?= $detailsId ?>_pane<?= $index ?>"
+                                role="tabpanel" aria-labelledby="<?= $detailsId ?>_tab<?= $index ?>">
                                 <div id="detalle<?= $primaryKey ?>_<?php echo $primaryKeyValue; ?>_<?= $index ?>"></div>
                             </div>
                         <?php endforeach; ?>
@@ -184,9 +171,8 @@
             if (primaryKeyValue === '' || primaryKeyValue === 'new') {
                 document.getElementById("panel<?= $primaryKey ?>_<?php echo $primaryKeyValue; ?>")?.remove();
             } else {
-                <?php foreach ($detailsControllers as $index => $dc): ?>
-                    <?php $urlCont = controllerNameToURL($dc); ?>
-                    RagnosUtils.showControllerTableIn('#detalle<?= $primaryKey ?>_<?php echo $primaryKeyValue; ?>_<?= $index ?>', '<?= $urlCont ?>', primaryKeyValue);
+                <?php foreach ($detailTabs as $index => $tab): ?>
+                    RagnosUtils.showControllerTableIn('#detalle<?= $primaryKey ?>_<?php echo $primaryKeyValue; ?>_<?= $index ?>', '<?= $tab['url'] ?>', primaryKeyValue);
                 <?php endforeach; ?>
             }
         });
