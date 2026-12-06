@@ -50,6 +50,38 @@ final class ControllerGenerator
     }
 
     /**
+     * En MySQL/MariaDB getFieldData() da el tipo "enum" sin sus valores, y el
+     * dropdown salía sin 'options' ni in_list. Se toma el tipo completo
+     * (enum('a','b')) de information_schema para esas columnas.
+     *
+     * @param list<object> $fields
+     *
+     * @return list<object>
+     */
+    public function withEnumTypes($db, string $table, array $fields): array
+    {
+        if (! str_contains(strtolower((string) $db->DBDriver), 'mysql')) {
+            return $fields;
+        }
+        $hasEnum = array_filter($fields, static fn ($f) => strtolower((string) ($f->type ?? '')) === 'enum') !== [];
+        if (! $hasEnum) {
+            return $fields;
+        }
+        $rows = $db->query(
+            'SELECT COLUMN_NAME, COLUMN_TYPE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND DATA_TYPE = ?',
+            [$db->DBPrefix . $table, 'enum']
+        )->getResultArray();
+        $types = array_column($rows, 'COLUMN_TYPE', 'COLUMN_NAME');
+        foreach ($fields as $field) {
+            if (isset($types[$field->name])) {
+                $field->type = $types[$field->name];
+            }
+        }
+
+        return $fields;
+    }
+
+    /**
      * Longitud declarada en el tipo ("VARCHAR(50)" → 50), para SQLite, cuyo
      * getFieldData() no llena max_length.
      */

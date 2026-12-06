@@ -125,6 +125,24 @@ class RSearchField extends RFieldDecorator
 
         $db = $model->builder();
 
+        // La misma tabla no puede unirse dos veces con su nombre: una búsqueda a
+        // la propia tabla (employees.reportsTo → employees) o dos búsquedas a la
+        // misma tabla (created_by y approved_by → usuarios) daban "Not unique
+        // table/alias". En esos casos el texto sale de una subconsulta
+        // correlacionada con alias propio, sin JOIN.
+        if (! $baseSQL && $this->tableAlreadyUsed($model, $tablename, $tablefield)) {
+            $inner   = 'rs_' . $this->getFieldName();
+            $expr    = $sql ? "({$sql})" : $model->qi("{$inner}.{$fieldToShow}");
+            $display = "(SELECT {$expr} FROM " . $model->qi($tablename) . ' AS ' . $model->qi($inner)
+                . ' WHERE ' . $model->qi("{$inner}.{$primaryKey}") . ' = ' . $model->qi("{$tablefield}.{$this->getFieldName()}") . ')';
+            $alias   = "{$fieldToShow}_{$this->getFieldName()}";
+            $db->select("{$display} as " . $model->qi($alias), false);
+            $this->setSQLforSearch($display);
+            $this->setFieldToShow($alias);
+
+            return;
+        }
+
         // Si el controlador es un RQueryController (tiene baseQuerySQL), se usa
         // un subquery JOIN en lugar de un JOIN a una tabla que no existe.
         if ($baseSQL) {
@@ -148,6 +166,24 @@ class RSearchField extends RFieldDecorator
             $this->setSQLforSearch($model->qi("{$tablename}.{$fieldToShow}"));
             $this->setFieldToShow($alias);
         }
+    }
+
+    /** ¿La tabla ya está en la consulta (es la del dataset o la une otra búsqueda anterior)? */
+    private function tableAlreadyUsed($model, string $tablename, string $tablefield): bool
+    {
+        if (strcasecmp($tablename, $tablefield) === 0) {
+            return true;
+        }
+        foreach ($model->ofieldlist ?? [] as $field) {
+            if ($field === $this) {
+                break;
+            }
+            if ($field instanceof self && strcasecmp((string) $field->tablesearch, $tablename) === 0) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public function setSQLforSearch($sql)

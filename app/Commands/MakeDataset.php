@@ -124,7 +124,9 @@ class MakeDataset extends BaseCommand
         $namespace       = 'App\\Controllers' . ($namespaceSuffix ? '\\' . $namespaceSuffix : '');
 
         // 2. Obtener tabla de BD
-        $tableName = CLI::getOption('table');
+        // optionValue(): con --table=nombre, CLI::getOption() no separa el '='
+        // y la tabla indicada se ignoraba.
+        $tableName = $this->optionValue('table');
         if (empty($tableName)) {
             // Intentar adivinar el nombre de la tabla (plural minúsculas) si no se provee
             $tableName = CLI::prompt('Nombre de la Tabla en BD', strtolower($className));
@@ -140,7 +142,7 @@ class MakeDataset extends BaseCommand
 
         CLI::write("Analizando esquema de la tabla '{$tableName}'...", 'yellow');
 
-        $fields          = $db->getFieldData($tableName);
+        $fields          = $generator->withEnumTypes($db, $tableName, $db->getFieldData($tableName));
         $pkInfo     = $generator->detectPrimaryKey($db, $tableName, $fields);
         $primaryKey = $pkInfo['name'];
         if ($pkInfo['warning'] !== null) {
