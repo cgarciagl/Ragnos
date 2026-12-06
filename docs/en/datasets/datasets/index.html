@@ -800,6 +800,16 @@ If in the <strong>Customers</strong> dataset (<code>Tienda/Clientes</code>) you 
 <li>Can include virtual fields and labels.</li>
 <li><code>setSortingField('field', 'desc')</code> sets the initial sorting.</li>
 </ul>
+<h3 id="grid-filters">Grid Filters</h3>
+<p>Every grid has a <strong>Filters</strong> button (the funnel). There's nothing to code: it works on the <code>setTableFields()</code> columns.</p>
+<p><img alt="Conditions Estado equals En espera and Fecha de orden greater than or equal to 2005" src="../img/filtros_condiciones.jpg" /></p>
+<ul>
+<li><strong>Conditions…</strong> opens a window to combine conditions (all must match). The field decides the input: a list shows its options, a date a calendar, a number a numeric box.</li>
+<li>Operators: <em>contains</em>, <em>equals</em>, <em>is not</em>, <em>less / greater than (or equal)</em>, <em>is empty</em> and <em>has a value</em>. <em>Contains</em> searches like the search box (ignoring case and accents, on the visible text); comparisons use the key of a list and the visible text of a lookup (<code>addSearch</code>) or computed field.</li>
+<li><strong>Save current filter…</strong> saves, under a name, the search text, the field chosen in <em>In</em>, the sort order and the conditions. Filters are <strong>personal</strong> (per user and per catalog) and are applied with one click from the same menu; the trash button deletes them. Saving under an existing name replaces it.</li>
+</ul>
+<p><img alt="Filters menu with a saved filter and the filtered grid" src="../img/filtros_menu.jpg" /></p>
+<p>Saved filters live in the <code>gen_filtros</code> table (created by the base scripts and <code>php spark migrate</code>; <code>php spark ragnos:doctor</code> warns if it's missing). They work on MySQL/MariaDB, PostgreSQL and SQLite, with native authentication and with Shield. Conditions travel in the grid's <code>sConditions</code> parameter, are validated against the grid columns, and numeric or date values are checked before they reach the database.</p>
 <h2 id="lifecycle-hooks">Lifecycle (Hooks)</h2>
 <p>You can step into the data and interface lifecycle through hooks: public methods such as <code>_beforeInsert()</code>, <code>_afterUpdate()</code>, or <code>_filters()</code> that you define in your dataset. The conditions in <code>_filters()</code> limit the grid and the API listing, and also operations by ID (read, edit, delete, and history) and the advanced report: a record that does not pass the filter is treated as nonexistent.</p>
 <p>👉 <strong><a href="../../avanzado/hooks/">See the Complete Hooks and Events Guide</a></strong></p>

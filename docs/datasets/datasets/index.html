@@ -800,6 +800,16 @@ Si en el dataset de <strong>Clientes</strong> (<code>Tienda/Clientes</code>) def
 <li>Puede incluir campos virtuales y etiquetas.</li>
 <li><code>setSortingField('campo', 'desc')</code> define el ordenamiento inicial.</li>
 </ul>
+<h3 id="filtros-de-la-grilla">Filtros de la grilla</h3>
+<p>Toda grilla trae un botón <strong>Filtros</strong> (el embudo). No hay que programar nada: trabaja sobre las columnas de <code>setTableFields()</code>.</p>
+<p><img alt="Condiciones Estado es igual a En espera y Fecha de orden mayor o igual a 2005" src="../img/filtros_condiciones.jpg" /></p>
+<ul>
+<li><strong>Condiciones…</strong> abre una ventana para combinar condiciones (todas deben cumplirse). El campo decide el control: una lista muestra sus opciones, una fecha un calendario, un número una caja numérica.</li>
+<li>Operadores: <em>contiene</em>, <em>es igual a</em>, <em>es distinto de</em>, <em>menor / mayor (o igual)</em>, <em>está vacío</em> y <em>tiene valor</em>. <em>Contiene</em> busca como el cuadro de búsqueda (sin mayúsculas ni acentos, sobre el texto que se ve); las comparaciones usan la clave en una lista y el texto visible en un buscador (<code>addSearch</code>) o un campo calculado.</li>
+<li><strong>Guardar filtro actual…</strong> guarda, con un nombre, la búsqueda, el campo elegido en <em>En</em>, el orden y las condiciones. Los filtros son <strong>personales</strong> (de cada usuario y de cada catálogo) y se aplican con un clic desde el mismo menú; el botón de basura los borra. Guardar con un nombre que ya existe lo reemplaza.</li>
+</ul>
+<p><img alt="Menú Filtros con un filtro guardado y la grilla filtrada" src="../img/filtros_menu.jpg" /></p>
+<p>Los filtros guardados viven en la tabla <code>gen_filtros</code> (la crean los scripts base y <code>php spark migrate</code>; <code>php spark ragnos:doctor</code> avisa si falta). Funcionan en MySQL/MariaDB, PostgreSQL y SQLite, con la autenticación nativa y con Shield. Las condiciones viajan en el parámetro <code>sConditions</code> de la grilla, se validan contra las columnas de la grilla y los valores numéricos o de fecha se revisan antes de llegar a la base de datos.</p>
 <h2 id="ciclo-de-vida-hooks">Ciclo de vida (Hooks)</h2>
 <p>Puedes intervenir en el ciclo de vida de los datos y de la interfaz mediante hooks: métodos públicos como <code>_beforeInsert()</code>, <code>_afterUpdate()</code> o <code>_filters()</code> que defines en tu dataset. Las condiciones de <code>_filters()</code> limitan la grilla y el listado de la API, y también las operaciones por ID (leer, editar, borrar e historial) y el reporte avanzado: un registro que no pasa el filtro responde como inexistente.</p>
 <p>👉 <strong><a href="../../avanzado/hooks/">Ver la Guía Completa de Hooks y Eventos</a></strong></p>

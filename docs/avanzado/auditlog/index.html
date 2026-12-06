@@ -250,6 +250,10 @@
               <ul class="nav flex-column">
               </ul>
             </li>
+            <li class="nav-item" data-bs-level="2"><a href="#explorador-de-auditoria" class="nav-link">Explorador de auditoría</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
             <li class="nav-item" data-bs-level="2"><a href="#consultar-el-historial-de-un-registro-api" class="nav-link">Consultar el historial de un registro (API)</a>
               <ul class="nav flex-column">
               </ul>
@@ -378,6 +382,43 @@
 <li><strong>API Token:</strong> Si es una llamada API, inspecciona el encabezado <code>Authorization</code>. Extrae el token Bearer y busca al usuario correspondiente en la tabla <code>gen_usuarios</code>.</li>
 <li><strong>Fallback:</strong> Si no se identifica al usuario, se registra el ID <code>0</code> (Sistema/Anónimo).</li>
 </ol>
+<h2 id="explorador-de-auditoria">Explorador de auditoría</h2>
+<p>Los administradores tienen una pantalla para leer la bitácora sin escribir SQL: <strong>Administración &gt; Auditoría</strong> (<code>/auditoria</code>).</p>
+<p><img alt="Explorador de auditoría filtrado a un cliente, con el detalle antes/después abierto" src="../img/auditoria_explorador.jpg" /></p>
+<ul>
+<li><strong>Filtros:</strong> catálogo, registro, usuario, acción (alta, cambio, baja) y rango de fechas. Las listas de catálogos y usuarios solo muestran los que tienen movimientos.</li>
+<li><strong>Paginación en el servidor:</strong> 25 movimientos por página, del más reciente al más antiguo. Sirve igual con diez filas que con un millón.</li>
+<li><strong>Detalle:</strong> el botón <em>Detalle</em> despliega cada campo con su valor <strong>antes</strong> y <strong>después</strong>, además de la IP y el navegador. Los campos con contraseñas, tokens o secretos se muestran como <code>••••••</code>.</li>
+<li><strong>Nombres legibles:</strong> el catálogo y los campos aparecen con el título y las etiquetas de tu dataset (<em>Clientes</em>, <em>Límite de crédito</em>), y a un lado el nombre técnico. Ragnos los obtiene leyendo <code>setTableName()</code>, <code>setTitle()</code> y las etiquetas de <code>addField()</code> en <code>app/Controllers</code>; si una etiqueta usa <code>lang()</code>, se muestra el nombre de la columna.</li>
+<li><strong>Enlaces:</strong> el usuario, el catálogo y el registro de cada fila son enlaces que filtran por ese valor.</li>
+</ul>
+<h3 id="el-icono-de-historial-en-cada-ficha">El ícono de historial en cada ficha</h3>
+<p>En el formulario de cada registro, el administrador ve un relojito gris en la esquina inferior derecha. Al pasar el mouse dice <em>Historial de cambios de este registro</em> y abre el explorador, en otra pestaña, ya filtrado a ese registro.</p>
+<p><img alt="Ícono de historial en la esquina del formulario" src="../img/auditoria_icono.jpg" /></p>
+<ul>
+<li>Solo lo ven los administradores; no aparece en registros nuevos ni en datasets con <code>setEnableAudit(false)</code>.</li>
+<li>Es solo un enlace: dibujarlo no hace consultas a la base de datos.</li>
+</ul>
+<h3 id="quien-puede-entrar">Quién puede entrar</h3>
+<table>
+<thead>
+<tr>
+<th>Autenticación</th>
+<th>Administradores</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nativa</td>
+<td>El grupo <em>Administrador</em> (el mismo que ve el menú Administración)</td>
+</tr>
+<tr>
+<td>CodeIgniter Shield</td>
+<td>Los grupos de <code>RagnosConfig::$shieldAdminGroups</code> (por defecto <code>superadmin</code>, <code>admin</code>, <code>administrador</code>)</td>
+</tr>
+</tbody>
+</table>
+<p>Con Shield, la columna <em>Usuario</em> muestra el <code>username</code> de la tabla de usuarios de Shield. Cualquier otro usuario que abra <code>/auditoria</code> vuelve al inicio.</p>
 <h2 id="consultar-el-historial-de-un-registro-api">Consultar el historial de un registro (API)</h2>
 <p>Todo dataset basado en <code>RDatasetController</code> expone automáticamente el endpoint <code>history/{id}</code>, que devuelve las entradas de auditoría de un registro, de la más reciente a la más antigua. Es la base ideal para construir una pestaña de "Historial de cambios" en tu interfaz o en una app externa.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>curl<span class="w"> </span>-X<span class="w"> </span>GET<span class="w"> </span><span class="s2">"https://tu-dominio.com/tienda/productos/history/S10_1678"</span><span class="w"> </span><span class="se">\</span>

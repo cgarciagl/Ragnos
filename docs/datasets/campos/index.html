@@ -440,16 +440,41 @@ Simplemente agrega la clave <code>tab</code> al array de configuracion del campo
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="x">$this-&gt;addField('precios', [ ... , 'tab' =&gt; 'Finanzas' ]);</span>
 </code></pre></div>
 <ul>
-<li>Los campos que no tengan definida una pestaña irán automáticamente a una pestaña etiquetada como <strong>"General"</strong>.</li>
+<li>Los campos que no tengan definida una pestaña irán automáticamente a una pestaña etiquetada como <strong>"General"</strong>, que es la primera. Los campos ocultos (y la llave primaria) no cuentan: no crean una pestaña "General" vacía.</li>
 <li>Si ningún campo tiene definida una pestaña, el formulario se mostrará sin pestañas (comportamiento clásico).</li>
-<li>Si ocurre un error de validación en un campo oculto por una pestaña, Ragnos activará automáticamente esa pestaña para mostrar el error.</li>
+<li>Si ocurre un error de validación en un campo oculto por una pestaña, Ragnos marca con un ícono rojo cada pestaña que tiene errores y abre la del primer error.</li>
 </ul>
+<h3 id="grupos-de-campos-setfieldgroups">Grupos de campos (<code>setFieldGroups</code>)</h3>
+<p>Cuando son muchos campos, es más claro declarar los grupos en un solo lugar, después de los <code>addField()</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="x">// app/Controllers/Tienda/Clientes.php</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="x">$this-&gt;setFieldGroups([</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="x">    'Datos generales' =&gt; ['customerName', 'contactFirstName', 'contactLastName', 'phone'],</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="x">    'Dirección'       =&gt; ['addressLine1', 'addressLine2', 'city', 'state', 'postalCode', 'country'],</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="x">    'Crédito'         =&gt; ['salesRepEmployeeNumber', 'creditLimit'],</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="x">]);</span>
+</code></pre></div>
+<p><img alt="Formulario de Clientes en tres pestañas, sobre las pestañas Resumen, Órdenes y Pagos" src="../img/grupos_pestanas.jpg" /></p>
+<ul>
+<li>Las pestañas salen en el orden del arreglo; es la forma declarativa de la opción <code>tab</code>.</li>
+<li>En un maestro con detalles, las pestañas de campos van dentro del formulario y las de <a href="../maestro-detalle/#el-footer-como-primera-pestana">Resumen y detalles</a> debajo; el formulario queda corto.</li>
+<li>Un campo que no existe lanza un error que dice cuál es, para no fallar en silencio.</li>
+</ul>
+<p>Con un segundo argumento <code>'sections'</code>, los grupos se apilan como secciones con título, todo a la vista:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="x">// app/Controllers/Tienda/Productos.php</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="x">$this-&gt;setFieldGroups([</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="x">    'Producto'             =&gt; ['productName', 'productCode', 'productLine', 'productScale', 'productVendor', 'productDescription'],</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="x">    'Inventario y precios' =&gt; ['quantityInStock', 'buyPrice', 'MSRP'],</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="x">], 'sections');</span>
+</code></pre></div>
+<p><img alt="Formulario de Productos en dos secciones" src="../img/grupos_secciones.jpg" /></p>
+<p>Usa pestañas cuando los grupos se consultan por separado, y secciones cuando el usuario captura todo de corrido y solo necesita orden visual. Si un campo de otra pestaña tiene un error, así se ve:</p>
+<p><img alt="Pestaña Dirección marcada con el error de Ciudad" src="../img/grupos_error.jpg" /></p>
 <hr />
 <h2 id="2-campo-de-texto-string">2. Campo de texto (string)</h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="x">$this-&gt;addField('customerName', [</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="x">    'label' =&gt; 'Nombre',</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="x">    'rules' =&gt; 'required'</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="x">]);</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="x">$this-&gt;addField('customerName', [</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="x">    'label' =&gt; 'Nombre',</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="x">    'rules' =&gt; 'required'</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="x">]);</span>
 </code></pre></div>
 <ul>
 <li>Persistente</li>
@@ -459,11 +484,11 @@ Simplemente agrega la clave <code>tab</code> al array de configuracion del campo
 <hr />
 <h2 id="3-campo-de-texto-multilinea-textarea">3. Campo de texto multilínea (<code>textarea</code>)</h2>
 <p>Para textos largos como descripciones o comentarios.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="x">$this-&gt;addField('productDescription', [</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="x">    'label' =&gt; 'Descripción',</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="x">    'type'  =&gt; 'textarea',</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="x">    'rules' =&gt; 'required'</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="x">]);</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="x">$this-&gt;addField('productDescription', [</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="x">    'label' =&gt; 'Descripción',</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="x">    'type'  =&gt; 'textarea',</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="x">    'rules' =&gt; 'required'</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="x">]);</span>
 </code></pre></div>
 <ul>
 <li><strong>Variante HTML:</strong> Usa <code>type =&gt; 'htmltextarea'</code> para activar el editor de texto enriquecido nativo. Incluye estilos de párrafo, listas, alineación, sangría, tablas, enlaces, vista de código y pantalla completa. El contenido pegado o editado se sanea antes de enviarse para conservar únicamente HTML de formato seguro.</li>
@@ -471,21 +496,21 @@ Simplemente agrega la clave <code>tab</code> al array de configuracion del campo
 <hr />
 <h2 id="4-campo-de-fecha-y-hora">4. Campo de Fecha y Hora</h2>
 <p>Ragnos maneja automáticamente la selección de fechas mediante los controles nativos del navegador, sin plugins ni dependencias adicionales.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="x">$this-&gt;addField('orderDate', [</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="x">    'label' =&gt; 'Fecha de Orden',</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="x">    'type'  =&gt; 'datetime', // o 'date'</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="x">    'rules' =&gt; 'required'</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="x">]);</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="x">$this-&gt;addField('orderDate', [</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="x">    'label' =&gt; 'Fecha de Orden',</span>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="x">    'type'  =&gt; 'datetime', // o 'date'</span>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="x">    'rules' =&gt; 'required'</span>
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="x">]);</span>
 </code></pre></div>
 <ul>
 <li>Incluye selector de fecha (datepicker).</li>
 </ul>
 <hr />
 <h2 id="5-campo-numerico">5. Campo numérico</h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="x">$this-&gt;addField('postalCode', [</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="x">    'label' =&gt; 'Código postal',</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="x">    'rules' =&gt; 'required|numeric'</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="x">]);</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="x">$this-&gt;addField('postalCode', [</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="x">    'label' =&gt; 'Código postal',</span>
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="x">    'rules' =&gt; 'required|numeric'</span>
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="x">]);</span>
 </code></pre></div>
 <ul>
 <li>Persistente</li>
@@ -494,10 +519,10 @@ Simplemente agrega la clave <code>tab</code> al array de configuracion del campo
 </ul>
 <hr />
 <h2 id="6-campo-monetario-money">6. Campo monetario (<code>money</code>)</h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="x">$this-&gt;addField('creditLimit', [</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="x">    'label' =&gt; 'Límite de crédito',</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="x">    'rules' =&gt; 'required|money'</span>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="x">]);</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="x">$this-&gt;addField('creditLimit', [</span>
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="x">    'label' =&gt; 'Límite de crédito',</span>
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="x">    'rules' =&gt; 'required|money'</span>
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="x">]);</span>
 </code></pre></div>
 <ul>
 <li>Validador custom</li>
@@ -506,10 +531,10 @@ Simplemente agrega la clave <code>tab</code> al array de configuracion del campo
 </ul>
 <hr />
 <h2 id="7-campo-readonly">7. Campo readonly</h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="x">$this-&gt;addField('Contacto', [</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="x">    'label' =&gt; 'Contacto',</span>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="x">    'rules' =&gt; 'readonly'</span>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="x">]);</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="x">$this-&gt;addField('Contacto', [</span>
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="x">    'label' =&gt; 'Contacto',</span>
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="x">    'rules' =&gt; 'readonly'</span>
+<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="x">]);</span>
 </code></pre></div>
 <ul>
 <li>Visible</li>
@@ -518,11 +543,11 @@ Simplemente agrega la clave <code>tab</code> al array de configuracion del campo
 <p><strong>¿Cómo funciona?</strong> Ragnos traduce <code>readonly</code> a la regla interna <code>readonly_Ragnos[campo]</code>, definida en la clase <code>RagnosRules</code>. Al guardar, compara el valor recibido con el valor original del registro (<code>fieldHasChanged()</code>); si alguien lo alteró (por ejemplo, manipulando el formulario o enviándolo por la API), la validación falla con el mensaje <em>"El campo no puede modificarse."</em>. Así, <code>readonly</code> no es solo visual: también se protege en el servidor.</p>
 <hr />
 <h2 id="8-campo-hidden">8. Campo hidden</h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="x">$this-&gt;addField('Contacto', [</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="x">    'label' =&gt; 'Contacto',</span>
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="x">    'rules' =&gt; 'readonly',</span>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="x">    'type'  =&gt; 'hidden'</span>
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="x">]);</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="x">$this-&gt;addField('Contacto', [</span>
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="x">    'label' =&gt; 'Contacto',</span>
+<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="x">    'rules' =&gt; 'readonly',</span>
+<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="x">    'type'  =&gt; 'hidden'</span>
+<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a><span class="x">]);</span>
 </code></pre></div>
 <ul>
 <li>No visible en formularios</li>
@@ -530,12 +555,12 @@ Simplemente agrega la clave <code>tab</code> al array de configuracion del campo
 </ul>
 <hr />
 <h2 id="9-campo-calculado-query">9. Campo calculado (<code>query</code>)</h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="x">$this-&gt;addField('Contacto', [</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="x">    'label' =&gt; 'Contacto',</span>
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="x">    'rules' =&gt; 'readonly',</span>
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="x">    'query' =&gt; "concat(contactLastName, ', ', contactFirstName)",</span>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="x">    'type'  =&gt; 'hidden'</span>
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a><span class="x">]);</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="x">$this-&gt;addField('Contacto', [</span>
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="x">    'label' =&gt; 'Contacto',</span>
+<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="x">    'rules' =&gt; 'readonly',</span>
+<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="x">    'query' =&gt; "concat(contactLastName, ', ', contactFirstName)",</span>
+<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a><span class="x">    'type'  =&gt; 'hidden'</span>
+<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a><span class="x">]);</span>
 </code></pre></div>
 <ul>
 <li>No persistente</li>
@@ -545,7 +570,7 @@ Simplemente agrega la clave <code>tab</code> al array de configuracion del campo
 <hr />
 <h2 id="10-campo-relacionado-addsearch">10. Campo relacionado (<code>addSearch</code>)</h2>
 <p>Vincula un campo con otro controlador para seleccionar el registro relacionado (llave foránea).</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="x">$this-&gt;addSearch('salesRepEmployeeNumber', 'Tienda\\Empleados');</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="x">$this-&gt;addSearch('salesRepEmployeeNumber', 'Tienda\\Empleados');</span>
 </code></pre></div>
 <ul>
 <li>Clave foránea lógica</li>
@@ -557,7 +582,7 @@ Simplemente agrega la clave <code>tab</code> al array de configuracion del campo
 </blockquote>
 <hr />
 <h2 id="11-campo-clave-primaria">11. Campo clave primaria</h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="x">$this-&gt;setIdField('customerNumber');</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="x">$this-&gt;setIdField('customerNumber');</span>
 </code></pre></div>
 <ul>
 <li>Identidad del dataset</li>
@@ -588,30 +613,30 @@ Simplemente agrega la clave <code>tab</code> al array de configuracion del campo
 <p>Ejemplo estático:</p>
 </li>
 </ul>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="x">$this-&gt;addField('status', [</span>
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a><span class="x">        'label'   =&gt; 'Estado',</span>
-<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a><span class="x">        'type'    =&gt; 'dropdown',</span>
-<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a><span class="x">        'options' =&gt; [</span>
-<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a><span class="x">                'shipped'   =&gt; 'Enviado',</span>
-<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a><span class="x">                'pending'   =&gt; 'Pendiente',</span>
-<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a><span class="x">                'cancelled' =&gt; 'Cancelado'</span>
-<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a><span class="x">        ],</span>
-<a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a><span class="x">        'default' =&gt; 'pending',</span>
-<a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a><span class="x">        'rules'   =&gt; 'required|in_list[shipped,pending,cancelled]'</span>
-<a id="__codelineno-13-11" name="__codelineno-13-11" href="#__codelineno-13-11"></a><span class="x">]);</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="x">$this-&gt;addField('status', [</span>
+<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a><span class="x">        'label'   =&gt; 'Estado',</span>
+<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a><span class="x">        'type'    =&gt; 'dropdown',</span>
+<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a><span class="x">        'options' =&gt; [</span>
+<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a><span class="x">                'shipped'   =&gt; 'Enviado',</span>
+<a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a><span class="x">                'pending'   =&gt; 'Pendiente',</span>
+<a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a><span class="x">                'cancelled' =&gt; 'Cancelado'</span>
+<a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a><span class="x">        ],</span>
+<a id="__codelineno-15-9" name="__codelineno-15-9" href="#__codelineno-15-9"></a><span class="x">        'default' =&gt; 'pending',</span>
+<a id="__codelineno-15-10" name="__codelineno-15-10" href="#__codelineno-15-10"></a><span class="x">        'rules'   =&gt; 'required|in_list[shipped,pending,cancelled]'</span>
+<a id="__codelineno-15-11" name="__codelineno-15-11" href="#__codelineno-15-11"></a><span class="x">]);</span>
 </code></pre></div>
 <ul>
 <li>Ejemplo dinámico (cargar desde DB):</li>
 </ul>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="x">$rows   = $this-&gt;db-&gt;table('categories')-&gt;select('id, name')-&gt;get()-&gt;getResultArray();</span>
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="x">$options = array_column($rows, 'name', 'id');</span>
-<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>
-<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="x">$this-&gt;addField('categoryId', [</span>
-<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a><span class="x">        'label'   =&gt; 'Categoría',</span>
-<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a><span class="x">        'type'    =&gt; 'dropdown',</span>
-<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a><span class="x">        'options' =&gt; $options,</span>
-<a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a><span class="x">        'rules'   =&gt; 'required|in_list[' . implode(',', array_keys($options)) . ']'</span>
-<a id="__codelineno-14-9" name="__codelineno-14-9" href="#__codelineno-14-9"></a><span class="x">]);</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="x">$rows   = $this-&gt;db-&gt;table('categories')-&gt;select('id, name')-&gt;get()-&gt;getResultArray();</span>
+<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a><span class="x">$options = array_column($rows, 'name', 'id');</span>
+<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>
+<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a><span class="x">$this-&gt;addField('categoryId', [</span>
+<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a><span class="x">        'label'   =&gt; 'Categoría',</span>
+<a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a><span class="x">        'type'    =&gt; 'dropdown',</span>
+<a id="__codelineno-16-7" name="__codelineno-16-7" href="#__codelineno-16-7"></a><span class="x">        'options' =&gt; $options,</span>
+<a id="__codelineno-16-8" name="__codelineno-16-8" href="#__codelineno-16-8"></a><span class="x">        'rules'   =&gt; 'required|in_list[' . implode(',', array_keys($options)) . ']'</span>
+<a id="__codelineno-16-9" name="__codelineno-16-9" href="#__codelineno-16-9"></a><span class="x">]);</span>
 </code></pre></div>
 <ul>
 <li>
@@ -643,14 +668,14 @@ Simplemente agrega la clave <code>tab</code> al array de configuracion del campo
 <hr />
 <h2 id="13-campo-switch-booleano">13. Campo Switch (Booleano)</h2>
 <p>Renderiza un interruptor (toggle) moderno. Ideal para campos booleanos o de estado (activo/inactivo).</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="x">$this-&gt;addField('isActive', [</span>
-<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a><span class="x">    'label'   =&gt; 'Publicado',</span>
-<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a><span class="x">    'type'    =&gt; 'switch',</span>
-<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a><span class="x">    'default' =&gt; 1,          // Valor por defecto (checkbox marcado)</span>
-<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a><span class="x">    // Opcional: Personalizar valores (por defecto 1 y 0)</span>
-<a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a><span class="x">    'onValue' =&gt; 'Y',</span>
-<a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a><span class="x">    'offValue'=&gt; 'N'</span>
-<a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a><span class="x">]);</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="x">$this-&gt;addField('isActive', [</span>
+<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a><span class="x">    'label'   =&gt; 'Publicado',</span>
+<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a><span class="x">    'type'    =&gt; 'switch',</span>
+<a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a><span class="x">    'default' =&gt; 1,          // Valor por defecto (checkbox marcado)</span>
+<a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a><span class="x">    // Opcional: Personalizar valores (por defecto 1 y 0)</span>
+<a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a><span class="x">    'onValue' =&gt; 'Y',</span>
+<a id="__codelineno-17-7" name="__codelineno-17-7" href="#__codelineno-17-7"></a><span class="x">    'offValue'=&gt; 'N'</span>
+<a id="__codelineno-17-8" name="__codelineno-17-8" href="#__codelineno-17-8"></a><span class="x">]);</span>
 </code></pre></div>
 <ul>
 <li>Interactúa con valores <code>1/0</code> (o personalizados).</li>
@@ -659,10 +684,10 @@ Simplemente agrega la clave <code>tab</code> al array de configuracion del campo
 <hr />
 <h2 id="14-campo-pillbox-etiquetas">14. Campo Pillbox (Etiquetas)</h2>
 <p>Permite gestionar una lista de etiquetas (tags) simples. Se almacena en la base de datos como un array JSON.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="x">$this-&gt;addField('tags', [</span>
-<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a><span class="x">    'label' =&gt; 'Etiquetas',</span>
-<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a><span class="x">    'type'  =&gt; 'pillbox'</span>
-<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a><span class="x">]);</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="x">$this-&gt;addField('tags', [</span>
+<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a><span class="x">    'label' =&gt; 'Etiquetas',</span>
+<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a><span class="x">    'type'  =&gt; 'pillbox'</span>
+<a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a><span class="x">]);</span>
 </code></pre></div>
 <ul>
 <li><strong>Interfaz:</strong> Input de texto que convierte entradas en "pastillas" al presionar Enter o Coma.</li>
@@ -672,15 +697,15 @@ Simplemente agrega la clave <code>tab</code> al array de configuracion del campo
 <hr />
 <h2 id="15-campo-multiselect-varias-opciones-de-una-lista-fija">15. Campo Multiselect (varias opciones de una lista fija)</h2>
 <p>Como <code>dropdown</code>, pero el usuario elige <strong>una o varias</strong> opciones (con buscador y una "x" para quitar cada una).</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="x">$this-&gt;addField('canales', [</span>
-<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a><span class="x">    'label'   =&gt; 'Canales de atención',</span>
-<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a><span class="x">    'type'    =&gt; 'multiselect', // o RFieldType::MULTISELECT</span>
-<a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a><span class="x">    'options' =&gt; [</span>
-<a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a><span class="x">        'WEB' =&gt; 'Tienda en línea',</span>
-<a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a><span class="x">        'TEL' =&gt; 'Teléfono',</span>
-<a id="__codelineno-17-7" name="__codelineno-17-7" href="#__codelineno-17-7"></a><span class="x">        'MAY' =&gt; 'Mayoreo',</span>
-<a id="__codelineno-17-8" name="__codelineno-17-8" href="#__codelineno-17-8"></a><span class="x">    ],</span>
-<a id="__codelineno-17-9" name="__codelineno-17-9" href="#__codelineno-17-9"></a><span class="x">]);</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a><span class="x">$this-&gt;addField('canales', [</span>
+<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a><span class="x">    'label'   =&gt; 'Canales de atención',</span>
+<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a><span class="x">    'type'    =&gt; 'multiselect', // o RFieldType::MULTISELECT</span>
+<a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a><span class="x">    'options' =&gt; [</span>
+<a id="__codelineno-19-5" name="__codelineno-19-5" href="#__codelineno-19-5"></a><span class="x">        'WEB' =&gt; 'Tienda en línea',</span>
+<a id="__codelineno-19-6" name="__codelineno-19-6" href="#__codelineno-19-6"></a><span class="x">        'TEL' =&gt; 'Teléfono',</span>
+<a id="__codelineno-19-7" name="__codelineno-19-7" href="#__codelineno-19-7"></a><span class="x">        'MAY' =&gt; 'Mayoreo',</span>
+<a id="__codelineno-19-8" name="__codelineno-19-8" href="#__codelineno-19-8"></a><span class="x">    ],</span>
+<a id="__codelineno-19-9" name="__codelineno-19-9" href="#__codelineno-19-9"></a><span class="x">]);</span>
 </code></pre></div>
 <ul>
 <li>Se guardan las <strong>claves</strong> separadas por coma (<code>WEB,TEL</code>) en una columna de texto (<code>VARCHAR</code>/<code>TEXT</code>).</li>
@@ -696,12 +721,12 @@ Simplemente agrega la clave <code>tab</code> al array de configuracion del campo
 <li>Si el campo tiene reglas de archivo (ej: <code>max_size</code>, <code>ext_in</code>), estas se ignoran automáticamente si no se sube un nuevo archivo en edición, evitando errores de validación.</li>
 <li><strong>Creación automática de carpetas:</strong> Si la ruta destino no existe, el sistema intenta crearla recursivamente.</li>
 </ul>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="x">$this-&gt;addField('documento_adjunto', [</span>
-<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a><span class="x">    'label'      =&gt; 'Documento PDF',</span>
-<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a><span class="x">    'type'       =&gt; 'fileupload',</span>
-<a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a><span class="x">    'uploadPath' =&gt; 'assets/docs/contratos',  // Carpeta destino (relativa a public/)</span>
-<a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a><span class="x">    'rules'      =&gt; 'uploaded[documento_adjunto]|ext_in[documento_adjunto,pdf,docx]|max_size[documento_adjunto,4096]'</span>
-<a id="__codelineno-18-6" name="__codelineno-18-6" href="#__codelineno-18-6"></a><span class="x">]);</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="x">$this-&gt;addField('documento_adjunto', [</span>
+<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a><span class="x">    'label'      =&gt; 'Documento PDF',</span>
+<a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a><span class="x">    'type'       =&gt; 'fileupload',</span>
+<a id="__codelineno-20-4" name="__codelineno-20-4" href="#__codelineno-20-4"></a><span class="x">    'uploadPath' =&gt; 'assets/docs/contratos',  // Carpeta destino (relativa a public/)</span>
+<a id="__codelineno-20-5" name="__codelineno-20-5" href="#__codelineno-20-5"></a><span class="x">    'rules'      =&gt; 'uploaded[documento_adjunto]|ext_in[documento_adjunto,pdf,docx]|max_size[documento_adjunto,4096]'</span>
+<a id="__codelineno-20-6" name="__codelineno-20-6" href="#__codelineno-20-6"></a><span class="x">]);</span>
 </code></pre></div>
 <h3 id="parametros-especificos">Parámetros Específicos</h3>
 <table>
@@ -738,18 +763,18 @@ Simplemente agrega la clave <code>tab</code> al array de configuracion del campo
 <li><strong>Visualización:</strong> Muestra la imagen actual almacenada si existe.</li>
 <li><strong>Validación:</strong> Idéntica a <code>fileupload</code>, compatible con reglas <code>is_image</code>, <code>max_dims</code>, etc.</li>
 </ul>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a><span class="x">$this-&gt;addField('foto_perfil', [</span>
-<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a><span class="x">    'label'      =&gt; 'Avatar',</span>
-<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a><span class="x">    'type'       =&gt; 'imageupload',</span>
-<a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a><span class="x">    'uploadPath' =&gt; 'assets/img/usuarios',</span>
-<a id="__codelineno-19-5" name="__codelineno-19-5" href="#__codelineno-19-5"></a><span class="x">    'rules'      =&gt; 'is_image[foto_perfil]|max_size[foto_perfil,2048]',</span>
-<a id="__codelineno-19-6" name="__codelineno-19-6" href="#__codelineno-19-6"></a><span class="x">    'accept'     =&gt; 'image/*' // Atributo HTML para el input file</span>
-<a id="__codelineno-19-7" name="__codelineno-19-7" href="#__codelineno-19-7"></a><span class="x">]);</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a><span class="x">$this-&gt;addField('foto_perfil', [</span>
+<a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a><span class="x">    'label'      =&gt; 'Avatar',</span>
+<a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a><span class="x">    'type'       =&gt; 'imageupload',</span>
+<a id="__codelineno-21-4" name="__codelineno-21-4" href="#__codelineno-21-4"></a><span class="x">    'uploadPath' =&gt; 'assets/img/usuarios',</span>
+<a id="__codelineno-21-5" name="__codelineno-21-5" href="#__codelineno-21-5"></a><span class="x">    'rules'      =&gt; 'is_image[foto_perfil]|max_size[foto_perfil,2048]',</span>
+<a id="__codelineno-21-6" name="__codelineno-21-6" href="#__codelineno-21-6"></a><span class="x">    'accept'     =&gt; 'image/*' // Atributo HTML para el input file</span>
+<a id="__codelineno-21-7" name="__codelineno-21-7" href="#__codelineno-21-7"></a><span class="x">]);</span>
 </code></pre></div>
 <div class="admonition tip">
 <p class="admonition-title">Hacer la imagen opcional</p>
 <p>Si quieres que la imagen sea opcional incluso al crear el registro, simplemente <strong>omite</strong> la regla <code>uploaded</code>.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="x">'rules' =&gt; 'is_image[foto_perfil]' // Opcional, pero si subes algo, debe ser imagen</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a><span class="x">'rules' =&gt; 'is_image[foto_perfil]' // Opcional, pero si subes algo, debe ser imagen</span>
 </code></pre></div>
 </div>
 <hr />
@@ -757,34 +782,34 @@ Simplemente agrega la clave <code>tab</code> al array de configuracion del campo
 <p>Ragnos hereda la capacidad de CodeIgniter 4 para definir reglas de validación personalizadas. Si necesitas una validación que no existe por defecto (por ejemplo, validar un formato específico de ID o verificar contra un servicio externo), sigue estos pasos:</p>
 <h3 id="1-crear-la-clase-de-reglas">1. Crear la clase de reglas</h3>
 <p>Crea un archivo en el directorio <code>app/Validation/MyCustomRules.php</code> (deberás crear la carpeta si no existe):</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a><span class="x">namespace App\Validation;</span>
-<a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a>
-<a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a><span class="x">class MyCustomRules</span>
-<a id="__codelineno-21-4" name="__codelineno-21-4" href="#__codelineno-21-4"></a><span class="x">{</span>
-<a id="__codelineno-21-5" name="__codelineno-21-5" href="#__codelineno-21-5"></a><span class="x">    public function even_number(string $str, string &amp;$error = null): bool</span>
-<a id="__codelineno-21-6" name="__codelineno-21-6" href="#__codelineno-21-6"></a><span class="x">    {</span>
-<a id="__codelineno-21-7" name="__codelineno-21-7" href="#__codelineno-21-7"></a><span class="x">        if ((int)$str % 2 !== 0) {</span>
-<a id="__codelineno-21-8" name="__codelineno-21-8" href="#__codelineno-21-8"></a><span class="x">            $error = "El campo {field} debe ser un número par.";</span>
-<a id="__codelineno-21-9" name="__codelineno-21-9" href="#__codelineno-21-9"></a><span class="x">            return false;</span>
-<a id="__codelineno-21-10" name="__codelineno-21-10" href="#__codelineno-21-10"></a><span class="x">        }</span>
-<a id="__codelineno-21-11" name="__codelineno-21-11" href="#__codelineno-21-11"></a><span class="x">        return true;</span>
-<a id="__codelineno-21-12" name="__codelineno-21-12" href="#__codelineno-21-12"></a><span class="x">    }</span>
-<a id="__codelineno-21-13" name="__codelineno-21-13" href="#__codelineno-21-13"></a><span class="x">}</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a><span class="x">namespace App\Validation;</span>
+<a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a>
+<a id="__codelineno-23-3" name="__codelineno-23-3" href="#__codelineno-23-3"></a><span class="x">class MyCustomRules</span>
+<a id="__codelineno-23-4" name="__codelineno-23-4" href="#__codelineno-23-4"></a><span class="x">{</span>
+<a id="__codelineno-23-5" name="__codelineno-23-5" href="#__codelineno-23-5"></a><span class="x">    public function even_number(string $str, string &amp;$error = null): bool</span>
+<a id="__codelineno-23-6" name="__codelineno-23-6" href="#__codelineno-23-6"></a><span class="x">    {</span>
+<a id="__codelineno-23-7" name="__codelineno-23-7" href="#__codelineno-23-7"></a><span class="x">        if ((int)$str % 2 !== 0) {</span>
+<a id="__codelineno-23-8" name="__codelineno-23-8" href="#__codelineno-23-8"></a><span class="x">            $error = "El campo {field} debe ser un número par.";</span>
+<a id="__codelineno-23-9" name="__codelineno-23-9" href="#__codelineno-23-9"></a><span class="x">            return false;</span>
+<a id="__codelineno-23-10" name="__codelineno-23-10" href="#__codelineno-23-10"></a><span class="x">        }</span>
+<a id="__codelineno-23-11" name="__codelineno-23-11" href="#__codelineno-23-11"></a><span class="x">        return true;</span>
+<a id="__codelineno-23-12" name="__codelineno-23-12" href="#__codelineno-23-12"></a><span class="x">    }</span>
+<a id="__codelineno-23-13" name="__codelineno-23-13" href="#__codelineno-23-13"></a><span class="x">}</span>
 </code></pre></div>
 <h3 id="2-registrar-la-regla">2. Registrar la regla</h3>
 <p>Edita <code>app/Config/Validation.php</code> para incluir tu nueva clase en el array <code>$ruleSets</code>:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a><span class="x">public array $ruleSets = [</span>
-<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a><span class="x">    // ... reglas de CodeIgniter existentes</span>
-<a id="__codelineno-22-3" name="__codelineno-22-3" href="#__codelineno-22-3"></a><span class="x">    \Ragnos\Controllers\RagnosRules::class, // No la quites: implementa 'readonly'</span>
-<a id="__codelineno-22-4" name="__codelineno-22-4" href="#__codelineno-22-4"></a><span class="x">    \App\Validation\MyCustomRules::class,</span>
-<a id="__codelineno-22-5" name="__codelineno-22-5" href="#__codelineno-22-5"></a><span class="x">];</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a><span class="x">public array $ruleSets = [</span>
+<a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a><span class="x">    // ... reglas de CodeIgniter existentes</span>
+<a id="__codelineno-24-3" name="__codelineno-24-3" href="#__codelineno-24-3"></a><span class="x">    \Ragnos\Controllers\RagnosRules::class, // No la quites: implementa 'readonly'</span>
+<a id="__codelineno-24-4" name="__codelineno-24-4" href="#__codelineno-24-4"></a><span class="x">    \App\Validation\MyCustomRules::class,</span>
+<a id="__codelineno-24-5" name="__codelineno-24-5" href="#__codelineno-24-5"></a><span class="x">];</span>
 </code></pre></div>
 <h3 id="3-usar-la-regla-en-el-dataset">3. Usar la regla en el Dataset</h3>
 <p>Ahora puedes usar tu regla personalizada en el método <code>addField()</code> de tu controlador:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a><span class="x">$this-&gt;addField('cantidad', [</span>
-<a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a><span class="x">    'label' =&gt; 'Cantidad Par',</span>
-<a id="__codelineno-23-3" name="__codelineno-23-3" href="#__codelineno-23-3"></a><span class="x">    'rules' =&gt; 'required|even_number'</span>
-<a id="__codelineno-23-4" name="__codelineno-23-4" href="#__codelineno-23-4"></a><span class="x">]);</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a><span class="x">$this-&gt;addField('cantidad', [</span>
+<a id="__codelineno-25-2" name="__codelineno-25-2" href="#__codelineno-25-2"></a><span class="x">    'label' =&gt; 'Cantidad Par',</span>
+<a id="__codelineno-25-3" name="__codelineno-25-3" href="#__codelineno-25-3"></a><span class="x">    'rules' =&gt; 'required|even_number'</span>
+<a id="__codelineno-25-4" name="__codelineno-25-4" href="#__codelineno-25-4"></a><span class="x">]);</span>
 </code></pre></div>
 <hr />
 <p><strong>En Ragnos, los campos son declaraciones del dominio, no simples inputs.</strong></p>
