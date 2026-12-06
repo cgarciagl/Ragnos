@@ -546,11 +546,88 @@
 <li>Los ajustes viven en la tabla <code>gen_permisos</code>, con el dataset nombrado por su clase sin <code>App\Controllers\</code> (por ejemplo, <code>Tienda\Productos</code>). Los scripts de instalación la traen; en una base anterior, <code>php spark migrate</code> la crea. Sin la tabla, todo funciona como antes.</li>
 <li>Los cambios aplican desde la siguiente petición de cada usuario, también en la API y en el <a href="../../herramientas/mcp/">servidor MCP</a>.</li>
 </ul>
+<h4 id="como-decide-ragnos">Cómo decide Ragnos</h4>
+<p>Cada petición (pantalla, API o servidor MCP) sigue el mismo camino:</p>
+<p><img alt="Cómo se combinan setPermissions(), gen_permisos y setCan*()" src="../img/permisos_flujo.jpg" /></p>
+<ol>
+<li>Se toma la matriz de <code>setPermissions()</code> del código.</li>
+<li>Si en <code>gen_permisos</code> hay una fila para el grupo del usuario y ese dataset, esa fila <strong>reemplaza</strong> la entrada del grupo. Si no hay fila, queda la del código. Con fila, la entrada <code>'*'</code> del código tampoco cuenta para ese grupo: la fila es todo lo que tiene. El grupo 1 nunca consulta la tabla.</li>
+<li>Sobre el resultado, <code>setCan*()</code> pone el límite final: si el código dice <code>setCanDelete(false)</code>, ninguna fila devuelve el borrado.</li>
+<li>Lo que no queda permitido responde 403 y su botón no aparece.</li>
+</ol>
+<h4 id="que-guarda-gen_permisos">Qué guarda <code>gen_permisos</code></h4>
+<p>Una fila por grupo y dataset (la pareja <code>per_grupo</code> + <code>per_dataset</code> es única):</p>
+<table>
+<thead>
+<tr>
+<th>Columna</th>
+<th>Contenido</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>per_id</code></td>
+<td>Clave autoincremental.</td>
+</tr>
+<tr>
+<td><code>per_grupo</code></td>
+<td>Id del grupo (<code>gen_gruposdeusuarios.gru_id</code>).</td>
+</tr>
+<tr>
+<td><code>per_dataset</code></td>
+<td>Clase del dataset sin <code>App\Controllers\</code>, por ejemplo <code>Tienda\Productos</code>.</td>
+</tr>
+<tr>
+<td><code>per_acciones</code></td>
+<td>Acciones separadas por comas (<code>read</code>, <code>insert</code>, <code>update</code>, <code>delete</code>, <code>export</code>, <code>import</code>, <code>bulk</code>). Vacía = sin acceso.</td>
+</tr>
+</tbody>
+</table>
+<p>Con la demo, si el código de <em>Productos</em> da a CAPTURISTA <code>read,insert,update,import,export</code>, estas filas significan:</p>
+<table>
+<thead>
+<tr>
+<th>per_grupo</th>
+<th>per_dataset</th>
+<th>per_acciones</th>
+<th>Efecto</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2 (CAPTURISTA)</td>
+<td><code>Tienda\Productos</code></td>
+<td><code>read,export</code></td>
+<td>Solo ve y exporta productos.</td>
+</tr>
+<tr>
+<td>3 (INVITADO)</td>
+<td><code>Tienda\Clientes</code></td>
+<td><em>(vacía)</em></td>
+<td>Ya no entra a clientes: 403.</td>
+</tr>
+<tr>
+<td>2 (CAPTURISTA)</td>
+<td><code>Tienda\Clientes</code></td>
+<td><em>(sin fila)</em></td>
+<td>Usa lo que dice el código.</td>
+</tr>
+</tbody>
+</table>
+<p>Lo normal es editarla desde la pantalla, pero son filas comunes: puedes cargarlas con un seeder al desplegar. Usa el Query Builder, que sirve igual en los tres motores (en SQL escrito a mano, MySQL trata la <code>\</code> como escape y habría que duplicarla):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="x">db_connect()-&gt;table('gen_permisos')-&gt;insert([</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="x">    'per_grupo'    =&gt; 2,</span>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="x">    'per_dataset'  =&gt; 'Tienda\Productos',</span>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="x">    'per_acciones' =&gt; 'read,export',</span>
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="x">]);</span>
+</code></pre></div>
+<h4 id="en-los-tres-motores">En los tres motores</h4>
+<p>La pantalla y la lectura de permisos usan el Query Builder de CodeIgniter, sin SQL propio de ningún motor, así que funcionan igual en <strong>MySQL/MariaDB, PostgreSQL y SQLite</strong>. Los tres scripts de instalación (<code>sampledatabase/ragnos_base.sql</code>, <code>sampledatabase/postgresql/</code> y <code>sampledatabase/sqlite/</code>) crean la tabla, y la migración <code>AddPermissionsTable</code> la agrega a una base anterior en cualquiera de ellos. <code>php spark ragnos:doctor</code> avisa si falta.</p>
 <p><code>checkUserInGroup()</code> sigue funcionando igual: es la forma corta de dar todo a unos grupos y nada a los demás.</p>
 <h2 id="importar-desde-csv-o-excel">Importar desde CSV o Excel</h2>
 <p>Un dataset puede aceptar altas masivas desde un archivo <code>.csv</code> o <code>.xlsx</code>. Se activa con una línea:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="x">$this-&gt;setCanImport(true);      // requiere que setCanInsert siga en true</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="x">$this-&gt;setImportLimit(2000);    // opcional, 5000 filas por defecto</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="x">$this-&gt;setCanImport(true);      // requiere que setCanInsert siga en true</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="x">$this-&gt;setImportLimit(2000);    // opcional, 5000 filas por defecto</span>
 </code></pre></div>
 <p>Con eso aparece el botón <strong>Importar</strong> junto a <strong>Agregar</strong> en la grilla. El asistente tiene tres pasos:</p>
 <ol>
@@ -593,19 +670,19 @@
 <p>La importación también está disponible por API: ver <a href="../../avanzado/guia_modo_api/#5-importar-registros-post-multipart">Importar registros</a>.</p>
 <h2 id="acciones-masivas">Acciones masivas</h2>
 <p>Con acciones masivas, la grilla muestra una casilla en cada fila (y una en el encabezado para seleccionar toda la página) y el botón <strong>Seleccionados</strong> con las acciones disponibles. La selección se conserva al cambiar de página.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="x">$this-&gt;setBulkActions();   // Borrar seleccionados (si setCanDelete sigue en true) y Exportar seleccionados (Excel)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="x">$this-&gt;setBulkActions();   // Borrar seleccionados (si setCanDelete sigue en true) y Exportar seleccionados (Excel)</span>
 </code></pre></div>
 <p>También puedes declarar acciones propias. Cada una se ejecuta <strong>una vez por fila seleccionada</strong>, dentro de su propia transacción:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="x">$this-&gt;addBulkAction('marcarEnviadas', 'Marcar como enviadas', 'marcarEnviada', ['icon' =&gt; 'bi-truck']);</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="x">public function marcarEnviada($id, array $orden)</span>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="x">{</span>
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="x">    if ($orden['status'] === 'Cancelled') {</span>
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="x">        return 'Está cancelada; no se puede enviar.';   // esta fila queda con error</span>
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="x">    }</span>
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a><span class="x">    $this-&gt;db-&gt;table('orders')-&gt;where('orderNumber', $id)</span>
-<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a><span class="x">        -&gt;update(['status' =&gt; 'Shipped', 'shippedDate' =&gt; date('Y-m-d')]);</span>
-<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a><span class="x">}</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="x">$this-&gt;addBulkAction('marcarEnviadas', 'Marcar como enviadas', 'marcarEnviada', ['icon' =&gt; 'bi-truck']);</span>
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="x">public function marcarEnviada($id, array $orden)</span>
+<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="x">{</span>
+<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="x">    if ($orden['status'] === 'Cancelled') {</span>
+<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a><span class="x">        return 'Está cancelada; no se puede enviar.';   // esta fila queda con error</span>
+<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a><span class="x">    }</span>
+<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a><span class="x">    $this-&gt;db-&gt;table('orders')-&gt;where('orderNumber', $id)</span>
+<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a><span class="x">        -&gt;update(['status' =&gt; 'Shipped', 'shippedDate' =&gt; date('Y-m-d')]);</span>
+<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a><span class="x">}</span>
 </code></pre></div>
 <ul>
 <li>El tercer parámetro es el nombre de un método público del dataset o cualquier <em>callable</em>. Recibe la llave primaria y el registro completo.</li>
@@ -645,11 +722,11 @@ Para una referencia completa de todas las opciones y tipos de campo, consulta la
 <p><strong>Ejemplo:</strong>
 Imagina que estás en el módulo de <strong>Pagos</strong> (<code>Tienda/Pagos</code>) y necesitas seleccionar un <strong>Cliente</strong>.
 Si en el dataset de <strong>Clientes</strong> (<code>Tienda/Clientes</code>) definiste:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="x">$this-&gt;setTableFields([</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="x">    'customerName',</span>
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="x">    'Contacto', // Campo calculado: concat(contactLastName, ', ', contactFirstName)</span>
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="x">    'salesRepEmployeeNumber' // Empleado a cargo</span>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="x">]);</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="x">$this-&gt;setTableFields([</span>
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="x">    'customerName',</span>
+<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="x">    'Contacto', // Campo calculado: concat(contactLastName, ', ', contactFirstName)</span>
+<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="x">    'salesRepEmployeeNumber' // Empleado a cargo</span>
+<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a><span class="x">]);</span>
 </code></pre></div>
 <p>Cuando busques un cliente desde el formulario de Pagos, podrás escribir:</p>
 <ul>
