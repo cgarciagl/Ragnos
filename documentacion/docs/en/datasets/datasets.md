@@ -229,7 +229,7 @@ An administrator can change the matrix without touching the code: in **Administr
 - Custom permissions **replace** what the code says for that group, or grant it if the code didn't mention it. Custom with no boxes checked takes away that group's access.
 - *What the code says* deletes the adjustment and goes back to the `setPermissions()` matrix.
 - The administrators group (id 1) can't be edited: it always uses the code's permissions, so nobody gets locked out.
-- Adjustments live in the `gen_permisos` table, with the dataset named by its class without `App\Controllers\` (for example, `Tienda\Productos`). The install scripts include it; on an older database, `php spark migrate` creates it. Without the table, everything works as before.
+- Adjustments live in the `gen_permisos` table, with the dataset named by its class without `App\Controllers\` (for example, `Tienda\Productos`). The install scripts include it; on an older database, `php spark migrate` creates it. Without the table, everything works as before. With `authDriver = 'shield'` the screen doesn't appear: groups and their permissions are managed in Shield.
 - Changes apply from each user's next request, in the API and the [MCP server](../herramientas/mcp.md) too.
 
 #### How Ragnos Decides

@@ -156,6 +156,7 @@ En Ragnos Framework, el sistema de autenticación está desacoplado bajo el patr
    - Integración directa con [CodeIgniter 4 Shield](https://shield.codeigniter.com/).
    - Mapea llamadas a las APIs de Shield (`auth()`, `auth()->user()`, `auth('tokens')`, etc.).
    - Si Shield no está instalado en el proyecto, el sistema realiza automáticamente un fallback seguro hacia el driver nativo.
+   - El [servidor MCP](../herramientas/mcp.md#con-codeigniter-shield) también lo usa: `--user` es el username o el correo de Shield.
 
 ### Configuración del Driver
 

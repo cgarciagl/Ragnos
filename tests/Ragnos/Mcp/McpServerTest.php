@@ -64,6 +64,68 @@ namespace App\Controllers\RagnosTestFixtures {
     }
 }
 
+namespace Tests\Ragnos\Mcp\FakeShield {
+    /** Imita la entidad User de Shield: grupos en minúsculas, inGroup sin distinguir mayúsculas. */
+    final class User
+    {
+        public function __construct(public int $id, public string $username, public ?string $email, private array $groups, private bool $banned = false, private bool $activated = true)
+        {
+        }
+
+        public function inGroup(string ...$groups): bool
+        {
+            foreach ($groups as $g) {
+                if (in_array(strtolower($g), $this->groups, true)) {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        public function getGroups(): ?array
+        {
+            return $this->groups;
+        }
+
+        public function isBanned(): bool
+        {
+            return $this->banned;
+        }
+
+        public function isActivated(): bool
+        {
+            return $this->activated;
+        }
+    }
+
+    /** Imita UserModel::findByCredentials() (username sin distinguir mayúsculas, o email). */
+    final class Provider
+    {
+        public array $asked = [];
+
+        /** @param list<User> $users */
+        public function __construct(private array $users)
+        {
+        }
+
+        public function findByCredentials(array $credentials): ?User
+        {
+            $this->asked[] = $credentials;
+            foreach ($this->users as $u) {
+                if (isset($credentials['username']) && strtolower($u->username) === strtolower($credentials['username'])) {
+                    return $u;
+                }
+                if (isset($credentials['email']) && $u->email === $credentials['email']) {
+                    return $u;
+                }
+            }
+
+            return null;
+        }
+    }
+}
+
 namespace Tests\Ragnos\Mcp {
 
     use App\Controllers\RagnosTestFixtures\PedidosMcp;
@@ -72,6 +134,9 @@ namespace Tests\Ragnos\Mcp {
     use CodeIgniter\Config\Services;
     use Ragnos\Mcp\DatasetGateway;
     use Ragnos\Mcp\McpAuth;
+    use Ragnos\Mcp\McpIdentity;
+    use Ragnos\Mcp\ShieldMcpAuth;
+    use Tests\Ragnos\Mcp\FakeShield;
     use Ragnos\Mcp\McpRuntime;
     use Ragnos\Mcp\McpServer;
     use Tests\Ragnos\RagnosTestCase;
@@ -140,9 +205,9 @@ namespace Tests\Ragnos\Mcp {
             }
         }
 
-        private function server(string $login = 'admin', bool $write = false, bool $dev = false, array $extra = []): McpServer
+        private function server(string|McpIdentity $login = 'admin', bool $write = false, bool $dev = false, array $extra = []): McpServer
         {
-            $auth = McpAuth::forLogin($login);
+            $auth = $login instanceof McpIdentity ? $login : McpAuth::forLogin($login);
             $this->assertNotNull($auth);
 
             return new McpServer(new DatasetGateway(array_merge([
@@ -175,6 +240,52 @@ namespace Tests\Ragnos\Mcp {
             $this->assertNull(McpAuth::forLogin('nadie'));
             $this->assertNull(McpAuth::forLogin('baja'));
             $this->assertSame('ADMIN', McpAuth::forLogin('Admin')->login(), 'Sin distinguir mayúsculas, como el login web');
+        }
+
+        private function shieldProvider(): FakeShield\Provider
+        {
+            return new FakeShield\Provider([
+                new FakeShield\User(7, 'ana', 'ana@example.com', ['administrador']),
+                new FakeShield\User(8, 'beto', 'beto@example.com', ['consulta', 'beta']),
+                new FakeShield\User(9, 'castigado', null, ['administrador'], banned: true),
+                new FakeShield\User(10, 'nuevo', null, ['administrador'], activated: false),
+            ]);
+        }
+
+        public function testShieldUsersByUsernameOrEmail(): void
+        {
+            $provider = $this->shieldProvider();
+            $this->assertSame('ana', ShieldMcpAuth::forLogin('ANA', $provider)->login());
+            $this->assertSame(8, ShieldMcpAuth::forLogin('beto@example.com', $provider)->getUserId());
+            $this->assertSame(['email' => 'beto@example.com'], $provider->asked[1]);
+            $this->assertNull(ShieldMcpAuth::forLogin('nadie', $provider));
+            $this->assertNull(ShieldMcpAuth::forLogin('castigado', $provider), 'Suspendido en Shield');
+            $this->assertNull(ShieldMcpAuth::forLogin('nuevo', $provider), 'Sin activar la cuenta');
+
+            $beto = ShieldMcpAuth::forLogin('beto', $provider);
+            $this->assertSame('consulta, beta', $beto->group());
+            $this->assertSame('consulta', $beto->getField('gru_nombre'));
+            $this->assertTrue($beto->isUserInGroup('Consulta'), 'Grupos de Shield sin distinguir mayúsculas');
+            $this->assertFalse($beto->isUserInGroup('Administrador'));
+        }
+
+        public function testShieldUsersGetTheSamePermissionsAndAudit(): void
+        {
+            $provider = $this->shieldProvider();
+            $ana  = ShieldMcpAuth::forLogin('ana', $provider);
+            $beto = ShieldMcpAuth::forLogin('beto', $provider);
+
+            [, $admin] = $this->tool($this->server($ana), 'ragnos_list_datasets');
+            $this->assertSame(['pedidos', 'secreto'], array_column($admin['datasets'], 'dataset'));
+            [, $lector] = $this->tool($this->server($beto), 'ragnos_list_datasets');
+            $this->assertSame(['pedidos'], array_column($lector['datasets'], 'dataset'), 'setPermissions y checkUserInGroup con grupos de Shield');
+            $this->assertFalse($lector['datasets'][0]['permissions']['insert']);
+
+            [$error, $saved] = $this->tool($this->server($ana, true), 'ragnos_save_record', ['dataset' => 'pedidos', 'record' => ['cliente' => 'Shield', 'total' => 5]]);
+            $this->assertFalse($error, is_string($saved) ? $saved : '');
+            $this->assertSame(7, service('Admin_aut')->getUserId(), 'La auditoría usa el id de Shield');
+            [$error] = $this->tool($this->server($beto, true), 'ragnos_save_record', ['dataset' => 'pedidos', 'record' => ['cliente' => 'X', 'total' => 1]]);
+            $this->assertTrue($error, 'consulta solo lee');
         }
 
         public function testHandshakeForCurrentAndLegacyClients(): void

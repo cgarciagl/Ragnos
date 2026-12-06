@@ -44,7 +44,19 @@ Without `master`, the detail's `_filters()` finds no lines. When `ragnos_save_re
 - Pick a user with only the permissions the assistant needs. A user in a read-only group can't save even with `--write`: `setPermissions()` and `setCan*()` apply just as they do in the API.
 - Saves are recorded in the audit log under that user.
 - The command doesn't ask for a password: whoever can run `php spark` already has database access through `.env`. Use it on your machine or a trusted server; don't expose it to other users.
-- For now it works with Ragnos' native authentication (`authDriver = 'native'`).
+- It works with both authentication drivers, native and Shield (see below).
+
+## With CodeIgniter Shield
+
+If your application uses `authDriver = 'shield'`, the server uses Shield just like the web app:
+
+- `--user` is the Shield *username* or, if it contains `@`, the email: `--user=ana` or `--user=ana@company.com`.
+- A user who doesn't exist, is banned, or hasn't activated their account is rejected.
+- Group names in `setPermissions()` and `checkUserInGroup()` are compared with Shield groups (`app/Config/AuthGroups.php`), case-insensitively, as `ShieldAuthDriver` does on the web. A user in several groups gets the sum.
+- The audit log stores the Shield user's id.
+- The server doesn't log in or create tokens: it just looks up the user and uses it for the whole conversation.
+
+If you configured `shield` but the package isn't installed, the server uses native authentication, like the web app, and says so on standard error. The [permissions by dataset](../datasets/datasets.md#adjusting-permissions-from-the-admin-screens) screen belongs to native authentication; with Shield, groups are managed in Shield.
 
 ## Connecting it
 

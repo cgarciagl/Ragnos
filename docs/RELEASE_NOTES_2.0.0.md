@@ -11,7 +11,7 @@ The biggest Ragnos release so far, published together with **PyroStudio 2.0**. I
 ### 🤖 AI
 
 - **AI assistant kit:** every project ships `ai/ragnos-guide.md`, `AGENTS.md`, `CLAUDE.md`, a Cursor rule and Copilot instructions, so Claude Code, Cursor, Copilot and others write idiomatic Ragnos code. The site also publishes `llms.txt` and `llms-full.txt`.
-- **MCP server:** `php spark ragnos:mcp --no-header --user=<login>` lets AI clients query your app's data over stdio, with that user's permissions and row filters. Read-only by default; `--write` saves and deletes through validation, hooks and audit; `--dev` adds table inspection and dataset proposals. Detail datasets take a `master` argument. It speaks MCP 2026-07-28 and the earlier `initialize` handshake.
+- **MCP server:** `php spark ragnos:mcp --no-header --user=<login>` lets AI clients query your app's data over stdio, with that user's permissions and row filters. Read-only by default; `--write` saves and deletes through validation, hooks and audit; `--dev` adds table inspection and dataset proposals. Detail datasets take a `master` argument. Works with native authentication and with CodeIgniter Shield (`--user` is then the Shield username or email). It speaks MCP 2026-07-28 and the earlier `initialize` handshake.
 
 ### ⚡ Productivity
 

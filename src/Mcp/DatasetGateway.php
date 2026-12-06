@@ -29,7 +29,7 @@ final class DatasetGateway
     /**
      * @param list<array<string, mixed>> $entries Entradas de Ragnos_openapi_controllers.
      */
-    public function __construct(array $entries, private McpAuth $auth)
+    public function __construct(array $entries, private McpIdentity $auth)
     {
         foreach ($entries as $entry) {
             if (!isset($entry['class'], $entry['path']) || !is_subclass_of($entry['class'], RDatasetController::class)) {
@@ -41,7 +41,7 @@ final class DatasetGateway
         ksort($this->entries);
     }
 
-    public function auth(): McpAuth
+    public function auth(): McpIdentity
     {
         return $this->auth;
     }

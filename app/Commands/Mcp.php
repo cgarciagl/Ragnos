@@ -8,6 +8,7 @@ use Ragnos\Mcp\DatasetGateway;
 use Ragnos\Mcp\McpAuth;
 use Ragnos\Mcp\McpRuntime;
 use Ragnos\Mcp\McpServer;
+use Ragnos\Mcp\ShieldMcpAuth;
 
 /**
  * Servidor MCP por stdio para asistentes de IA (Claude, Cursor, Copilot...):
@@ -25,7 +26,7 @@ class Mcp extends BaseCommand
     protected $description = 'Servidor MCP (stdio) para asistentes de IA / MCP server (stdio) for AI assistants.';
     protected $usage       = 'ragnos:mcp --no-header --user=<login> [--write] [--dev]';
     protected $options     = [
-        '--user'      => 'Usuario de Ragnos con el que se ejecuta (sus permisos y filtros). También RAGNOS_MCP_USER.',
+        '--user'      => 'Usuario con el que se ejecuta (sus permisos y filtros): login nativo, o username/correo de Shield. También RAGNOS_MCP_USER.',
         '--write'     => 'Permite guardar y borrar registros (por omisión, solo lectura).',
         '--dev'       => 'Agrega herramientas de desarrollo: tablas, columnas y propuesta de dataset.',
         '--no-header' => 'Obligatoria: sin el encabezado de spark en stdout.',
@@ -40,18 +41,23 @@ class Mcp extends BaseCommand
         if ($login === null) {
             return $this->fail('Falta --user=<login>: el servidor corre con los permisos de un usuario de Ragnos.');
         }
-        if ((config('RagnosConfig')->authDriver ?? 'native') !== 'native') {
-            return $this->fail('ragnos:mcp por ahora funciona con la autenticación nativa de Ragnos (authDriver = native).');
+        // El mismo driver que la web (Services::Admin_aut): Shield si está
+        // configurado e instalado; si no, la autenticación nativa.
+        $driver = \Ragnos\Auth\Drivers\ShieldAuthDriver::isActive() ? 'shield' : 'native';
+        if ($driver === 'native' && (config('RagnosConfig')->authDriver ?? 'native') === 'shield') {
+            fwrite(STDERR, "[ragnos:mcp] authDriver = shield, pero CodeIgniter Shield no está instalado: uso la autenticación nativa, como la web.\n");
         }
 
         helper(['Ragnos\Helpers\utiles_helper', 'Ragnos\Helpers\ragnos_helper']);
         try {
-            $auth = McpAuth::forLogin($login);
+            $auth = $driver === 'shield' ? ShieldMcpAuth::forLogin($login) : McpAuth::forLogin($login);
         } catch (\Throwable $e) {
             return $this->fail('No pude conectar con la base de datos: ' . $e->getMessage());
         }
         if ($auth === null) {
-            return $this->fail("El usuario '{$login}' no existe o está inactivo.");
+            return $this->fail($driver === 'shield'
+                ? "El usuario '{$login}' no existe en Shield, está suspendido o no ha activado su cuenta."
+                : "El usuario '{$login}' no existe o está inactivo.");
         }
 
         $entries = \App\Libraries\DemoData::filterOpenApiEntries(config('RagnosConfig')->Ragnos_openapi_controllers ?? []);

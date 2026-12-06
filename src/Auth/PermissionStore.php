@@ -37,6 +37,11 @@ final class PermissionStore
     /** ¿Existe la tabla? (si no, todo sigue como antes; php spark migrate la crea) */
     public function isAvailable(): bool
     {
+        // Los grupos de gen_permisos son los de Ragnos: con Shield, sus grupos
+        // y permisos se administran en Shield.
+        if (Drivers\ShieldAuthDriver::isActive()) {
+            return false;
+        }
         $key = spl_object_hash($this->db);
         if (! isset(self::$available[$key])) {
             try {

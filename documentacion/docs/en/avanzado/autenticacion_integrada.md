@@ -156,6 +156,7 @@ In Ragnos Framework, the authentication subsystem is decoupled under an **Adapte
    - Direct integration with [CodeIgniter 4 Shield](https://shield.codeigniter.com/).
    - Maps calls to Shield APIs (`auth()`, `auth()->user()`, `auth('tokens')`, etc.).
    - If Shield is not installed in the project, the system automatically falls back safely to the native driver.
+   - The [MCP server](../herramientas/mcp.md#with-codeigniter-shield) uses it too: `--user` is the Shield username or email.
 
 ### Driver Configuration
 

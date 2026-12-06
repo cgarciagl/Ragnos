@@ -229,7 +229,7 @@ Un administrador puede cambiar la matriz sin tocar el código: en **Administraci
 - Lo personalizado **reemplaza** lo que el código dice para ese grupo, o se lo da si el código no lo mencionaba. Personalizado sin ninguna casilla quita el acceso a ese grupo.
 - *Lo que dice el código* borra el ajuste y vuelve a la matriz de `setPermissions()`.
 - El grupo de administradores (id 1) no se edita: siempre usa lo del código, para que nadie se quede fuera.
-- Los ajustes viven en la tabla `gen_permisos`, con el dataset nombrado por su clase sin `App\Controllers\` (por ejemplo, `Tienda\Productos`). Los scripts de instalación la traen; en una base anterior, `php spark migrate` la crea. Sin la tabla, todo funciona como antes.
+- Los ajustes viven en la tabla `gen_permisos`, con el dataset nombrado por su clase sin `App\Controllers\` (por ejemplo, `Tienda\Productos`). Los scripts de instalación la traen; en una base anterior, `php spark migrate` la crea. Sin la tabla, todo funciona como antes. Con `authDriver = 'shield'` la pantalla no aparece: los grupos y sus permisos se administran en Shield.
 - Los cambios aplican desde la siguiente petición de cada usuario, también en la API y en el [servidor MCP](../herramientas/mcp.md).
 
 #### Cómo decide Ragnos

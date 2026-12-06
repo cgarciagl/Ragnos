@@ -44,7 +44,19 @@ Sin `master`, el filtro `_filters()` del detalle no encuentra renglones. Al crea
 - Elige un usuario con solo los permisos que necesita el asistente. Un usuario del grupo de consulta no podrá guardar aunque uses `--write`: `setPermissions()` y `setCan*()` se respetan igual que en la API.
 - Los guardados quedan en la auditoría a nombre de ese usuario.
 - El comando no pide contraseña: quien puede ejecutar `php spark` ya tiene acceso a la base de datos por el `.env`. Úsalo en tu equipo o en un servidor de confianza, no lo expongas a otros usuarios.
-- Por ahora funciona con la autenticación nativa de Ragnos (`authDriver = 'native'`).
+- Funciona con los dos drivers de autenticación, el nativo y Shield (ver abajo).
+
+## Con CodeIgniter Shield
+
+Si tu aplicación usa `authDriver = 'shield'`, el servidor usa Shield igual que la web:
+
+- `--user` es el *username* de Shield o, si lleva `@`, su correo: `--user=ana` o `--user=ana@empresa.com`.
+- Se rechaza un usuario que no existe, que está suspendido (*banned*) o que no ha activado su cuenta.
+- Los nombres de grupo en `setPermissions()` y `checkUserInGroup()` se comparan con los grupos de Shield (`app/Config/AuthGroups.php`), sin distinguir mayúsculas, como hace `ShieldAuthDriver` en la web. Un usuario en varios grupos recibe la suma.
+- La auditoría guarda el id del usuario de Shield.
+- El servidor no inicia sesión ni crea tokens: solo busca al usuario y lo usa durante toda la conversación.
+
+Si configuraste `shield` pero el paquete no está instalado, el servidor usa la autenticación nativa, igual que la web, y lo avisa en la salida de errores. La pantalla de [permisos por dataset](../datasets/datasets.md#ajustar-los-permisos-desde-la-administracion) es de la autenticación nativa; con Shield, los grupos se administran en Shield.
 
 ## Conectarlo
 

@@ -2,14 +2,12 @@
 
 namespace Ragnos\Mcp;
 
-use Ragnos\Auth\RagnosAuthInterface;
-
 /**
  * El usuario de Ragnos con el que corre el servidor MCP. Se elige al
  * arrancar (--user) y no cambia: los permisos, los filtros de fila y la
  * auditoría son los de ese usuario, como si llamara a la API con su token.
  */
-final class McpAuth implements RagnosAuthInterface
+final class McpAuth implements McpIdentity
 {
     /** @param array<string, mixed> $user Fila de gen_usuarios con gru_nombre. */
     private function __construct(private array $user)

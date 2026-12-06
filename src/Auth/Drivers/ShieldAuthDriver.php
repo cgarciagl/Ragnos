@@ -26,6 +26,16 @@ class ShieldAuthDriver implements RagnosAuthInterface
     }
 
     /**
+     * ¿Es Shield el driver que usa la aplicación? Igual que Services::Admin_aut():
+     * authDriver = 'shield' y el paquete instalado (si falta, se usa el nativo).
+     */
+    public static function isActive(): bool
+    {
+        return (config('RagnosConfig')->authDriver ?? 'native') === 'shield'
+            && class_exists(\CodeIgniter\Shield\Auth::class);
+    }
+
+    /**
      * Verifica si la librería CodeIgniter Shield está disponible en el entorno.
      */
     public static function isAvailable(): bool
