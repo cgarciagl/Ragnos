@@ -9,7 +9,12 @@ class Clientes extends RDatasetController
     function __construct()
     {
         parent::__construct();
-        $this->checkLogin();
+        // Permisos por grupo; el administrador puede ajustarlos en Grupos de usuarios.
+        $this->setPermissions([
+            'Administrador' => 'all',
+            'Capturista'    => 'read,insert,update',
+            'Invitado'      => 'read',
+        ]);
         $this->setTitle('Clientes');
         $this->setTableName('customers');
         $this->setIdField('customerNumber');

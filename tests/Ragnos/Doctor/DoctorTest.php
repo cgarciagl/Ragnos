@@ -173,6 +173,10 @@ final class DoctorTest extends CIUnitTestCase
 
         // Base recién instalada desde los scripts: sin tabla de migraciones, y el doctor no la crea.
         $db->query('ALTER TABLE gen_usuarios ADD COLUMN usu_totp_secret VARCHAR(64) NULL');
+        $noPerms = $doctor->checkPendingMigrations();
+        $this->assertSame(DoctorResult::WARN, $noPerms->status, 'Falta gen_permisos');
+        $this->assertStringContainsString('gen_permisos', $noPerms->message);
+        $db->query('CREATE TABLE gen_permisos (per_id INTEGER PRIMARY KEY)');
         $this->assertSame(DoctorResult::OK, $doctor->checkPendingMigrations()->status);
         $this->assertFalse($db->tableExists('migrations', false));
 

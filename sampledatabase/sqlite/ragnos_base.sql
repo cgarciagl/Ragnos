@@ -21,6 +21,7 @@
 PRAGMA journal_mode = WAL;
 
 DROP TABLE IF EXISTS gen_audit_logs;
+DROP TABLE IF EXISTS gen_permisos;
 DROP TABLE IF EXISTS gen_usuarios;
 DROP TABLE IF EXISTS gen_gruposdeusuarios;
 
@@ -44,6 +45,15 @@ CREATE TABLE gen_usuarios (
 );
 CREATE INDEX gen_usuarios_usu_grupo ON gen_usuarios (usu_grupo);
 CREATE INDEX gen_usuarios_usu_token ON gen_usuarios (usu_token);
+
+-- Permisos por grupo y dataset editados desde Grupos de usuarios
+CREATE TABLE gen_permisos (
+  per_id       INTEGER      PRIMARY KEY AUTOINCREMENT,
+  per_grupo    INTEGER      NOT NULL,
+  per_dataset  VARCHAR(150) NOT NULL,
+  per_acciones VARCHAR(100) NOT NULL DEFAULT '',
+  UNIQUE (per_grupo, per_dataset)
+);
 
 CREATE TABLE gen_audit_logs (
   id         INTEGER      PRIMARY KEY AUTOINCREMENT,

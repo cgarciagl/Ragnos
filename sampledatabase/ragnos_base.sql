@@ -68,6 +68,15 @@ CREATE TABLE `gen_usuarios` (
 INSERT INTO `gen_usuarios` VALUES
 (1,'ADMIN','$2y$10$3fZ/HriMoOJgqGcnlsEDhe/KSE87.KIinYP2MVCwsfCi0L/XIEASu','Administrador','S',1,NULL,NULL,NULL,NULL,NULL);
 /*!40000 ALTER TABLE `gen_usuarios` ENABLE KEYS */;
+DROP TABLE IF EXISTS `gen_permisos`;
+CREATE TABLE `gen_permisos` (
+  `per_id` int(11) NOT NULL AUTO_INCREMENT,
+  `per_grupo` int(11) NOT NULL,
+  `per_dataset` varchar(150) NOT NULL,
+  `per_acciones` varchar(100) NOT NULL DEFAULT '',
+  PRIMARY KEY (`per_id`),
+  UNIQUE KEY `per_grupo_dataset` (`per_grupo`,`per_dataset`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 DROP TABLE IF EXISTS `gen_audit_logs`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;

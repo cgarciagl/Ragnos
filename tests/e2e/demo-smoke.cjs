@@ -117,6 +117,17 @@ const ERROR_TEXT = /(DatabaseException|ErrorException|Fatal error|SQLSTATE|pg_qu
     console.log(`ok  ${current}`);
   }
 
+  // Tabla de permisos editable del grupo 2 (solo se abre, no se guarda).
+  current = 'gruposdeusuarios/permisos/2';
+  {
+    const res = await page.goto(BASE + current, { waitUntil: 'networkidle' });
+    if (!res || res.status() >= 400) problems.push(`[${current}] HTTP ${res ? res.status() : 'sin respuesta'}`);
+    await checkText();
+    const rows = await page.locator('[data-role=ragnos-permissions] tbody tr').count();
+    if (rows < 2) problems.push(`[${current}] se esperaban al menos 2 datasets, hay ${rows}`);
+    console.log(`ok  ${current}`);
+  }
+
   await browser.close();
 
   // Servidor MCP (php spark ragnos:mcp): mismo .env que la demo, solo lectura.

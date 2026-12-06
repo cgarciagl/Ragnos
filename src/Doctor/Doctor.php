@@ -298,6 +298,9 @@ final class Doctor
             if (! $this->hasTwoFactorColumns($db)) {
                 return DoctorResult::warn('migrations', lang('Doctor.migrationsNoTwoFactor'), lang('Doctor.migrationsHint'));
             }
+            if (! $db->tableExists('gen_permisos', false)) {
+                return DoctorResult::warn('migrations', lang('Doctor.migrationsNoPermissions'), lang('Doctor.migrationsHint'));
+            }
 
             return DoctorResult::ok('migrations', lang('Doctor.migrationsFresh'));
         }

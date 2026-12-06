@@ -247,6 +247,8 @@ abstract class RDataset extends RController
      *
      * Acciones: read, insert, update, delete, export (reporte avanzado y
      * exportar seleccionados), import, bulk (acciones masivas propias).
+     * El administrador puede ajustar la matriz por grupo desde Grupos de
+     * usuarios (tabla gen_permisos, ver Ragnos\Auth\PermissionStore).
      * Se combinan con setCan*(): una acción queda permitida solo si las dos
      * cosas la permiten, en cualquier orden.
      *
@@ -258,6 +260,8 @@ abstract class RDataset extends RController
         if (\Ragnos\OpenApi\OpenApiDiscovery::isActive()) {
             return;
         }
+        // Lo que el administrador ajustó en Grupos de usuarios (gen_permisos).
+        $permissions = (new \Ragnos\Auth\PermissionStore())->apply(\Ragnos\Auth\PermissionStore::datasetKey(static::class), $permissions);
 
         $auth    = service('Admin_aut');
         $granted = [];

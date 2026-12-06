@@ -9,7 +9,12 @@ class Productos extends RDatasetController
     function __construct()
     {
         parent::__construct();
-        $this->checkLogin();
+        // Permisos por grupo; el administrador puede ajustarlos en Grupos de usuarios.
+        $this->setPermissions([
+            'Administrador' => 'all',
+            'Capturista'    => 'read,insert,update,import,export',
+            'Invitado'      => 'read',
+        ]);
         $this->setTitle('Productos');
         $this->setTableName('products');
         $this->setIdField('productCode');
