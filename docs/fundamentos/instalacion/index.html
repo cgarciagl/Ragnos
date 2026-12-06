@@ -376,7 +376,7 @@
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>composer<span class="w"> </span>create-project<span class="w"> </span>--no-dev<span class="w"> </span>cgarciagl/ragnos<span class="w"> </span>mi-proyecto
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nb">cd</span><span class="w"> </span>mi-proyecto
 </code></pre></div>
-<p>Composer descarga la última versión estable de Ragnos, instala en <code>vendor/</code> solo lo necesario para ejecutarla (unos 4 MB), <strong>crea el <code>.env</code></strong> a partir de <code>.env.example</code> y genera una llave de cifrado (<code>encryption.key</code>). Si vas a escribir pruebas con PHPUnit, omite <code>--no-dev</code>.</p>
+<p>Composer descarga la última versión estable de Ragnos, instala en <code>vendor/</code> solo lo necesario para ejecutarla (unos 8 MB, casi todo CodeIgniter), <strong>crea el <code>.env</code></strong> a partir de <code>.env.example</code> y genera una llave de cifrado (<code>encryption.key</code>). Si vas a escribir pruebas con PHPUnit, omite <code>--no-dev</code>.</p>
 <h3 id="opcion-b-paquete-zip-standalone">Opción B: Paquete ZIP standalone</h3>
 <p>Sin Composer, sin Git y sin terminal. Ideal para empezar en minutos y para hosting compartido (cPanel, Plesk):</p>
 <ol>
@@ -406,7 +406,7 @@
 <p>Ábrelo con cualquier editor de texto y ajusta dos cosas.</p>
 <div class="admonition warning">
 <p class="admonition-title">No subas tu <code>.env</code> al repositorio</p>
-<p>Contiene credenciales y ya está excluido en <code>.gitignore</code>. Versiona solo <code>.env.example</code>, sin contraseñas reales.</p>
+<p>Contiene credenciales. El ZIP y Composer ya traen un <code>.gitignore</code> que lo excluye (y también <code>writable/ragnos.db</code> y <code>vendor/</code>), así que si conviertes tu proyecto en un repositorio Git no se sube por accidente. Versiona solo <code>.env.example</code>, sin contraseñas reales.</p>
 </div>
 <h3 id="31-la-url-base">3.1 La URL base</h3>
 <p><code>app.baseURL</code> debe ser <strong>exactamente la dirección que escribes en el navegador</strong>, terminada en <code>/</code>. Depende de cómo abras la aplicación:</p>
@@ -477,7 +477,7 @@
 <p><code>ragnos.db</code> sin carpeta significa <code>writable/ragnos.db</code>. No hay usuario ni contraseña.</p>
 <div class="admonition warning">
 <p class="admonition-title">Solo un <code>DBDriver</code> activo</p>
-<p>Si quedan activas líneas de dos motores, gana la última del archivo y la conexión falla de formas confusas. Si algo «no se conecta», busca primero que haya un solo <code>database.default.DBDriver</code> sin <code>#</code>.</p>
+<p>Si quedan activas líneas de dos motores, <strong>gana la primera del archivo</strong> (CodeIgniter no reemplaza un valor que ya leyó). Como el bloque de MySQL va primero, si olvidas comentarlo Ragnos sigue intentando conectarse a MySQL aunque hayas activado SQLite o PostgreSQL, y la conexión falla de formas confusas. Si algo «no se conecta», busca primero que haya un solo <code>database.default.DBDriver</code> sin <code>#</code>.</p>
 </div>
 <p><strong>Llave de cifrado (opcional para la demo).</strong> Con Composer ya está generada. Con el ZIP, puedes crearla con <code>php spark key:generate</code>; la demo funciona sin ella, pero conviene tenerla antes de construir tu propia aplicación.</p>
 <h2 id="4-preparar-la-base-de-datos">4. Preparar la base de datos</h2>
@@ -613,7 +613,7 @@
 </code></pre></div>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a> ✔ PHP 8.3.6
 <a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a> ✔ Extensiones de PHP: intl, mbstring, json, sqlite3
-<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a> ✘ Hay más de un database.default.DBDriver activo en .env: MySQLi (línea 40), SQLite3 (línea 63). Solo cuenta el último.
+<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a> ✘ Hay más de un database.default.DBDriver activo en .env: MySQLi (línea 40), SQLite3 (línea 63). Solo cuenta el primero, así que la aplicación usa MySQLi.
 <a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a>     → Deja activo solo el bloque de tu motor y pon # al inicio de las líneas de los otros.
 </code></pre></div>
 <p>Si el doctor no encuentra nada, busca el síntoma en esta tabla:</p>

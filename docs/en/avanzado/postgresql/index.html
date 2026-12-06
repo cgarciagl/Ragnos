@@ -481,7 +481,7 @@
 </table>
 <div class="admonition warning">
 <p class="admonition-title">Do not mix both connections</p>
-<p>If you leave both the MySQL and the PostgreSQL lines active, the last one in the file wins. If something "does not connect", first check that there is only one uncommented <code>DBDriver</code>.</p>
+<p>If you leave both the MySQL and the PostgreSQL lines active, the <strong>first</strong> one in the file wins: since the MySQL block comes first, Ragnos would keep trying to reach MySQL. If something "does not connect", first check that there is only one uncommented <code>DBDriver</code>.</p>
 </div>
 <h2 id="5-load-the-ragnos-tables-and-the-demo">5. Load the Ragnos tables and the demo</h2>
 <p>The PostgreSQL scripts are in <code>sampledatabase/postgresql/</code>. They are the equivalents of the MySQL scripts one level up:</p>
