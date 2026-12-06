@@ -77,7 +77,7 @@ Instead of writing boilerplate code, you define your data structure and business
   ```
   *(Omit `--no-dev` if you plan to write and run unit tests with PHPUnit.)*
 
-  > ⚠️ **Temporary:** until v1.2.0 is published, the stable release Composer installs (v1.1.0) doesn't include PostgreSQL or SQLite support. For those engines add `dev-main`: `composer create-project --no-dev cgarciagl/ragnos my-project dev-main`. MySQL/MariaDB and the ZIP need nothing extra.
+  > ⚠️ **Temporary:** until v2.0.0 is published, the stable release Composer installs (v1.1.0) doesn't include PostgreSQL or SQLite support. For those engines add `dev-main`: `composer create-project --no-dev cgarciagl/ragnos my-project dev-main`. MySQL/MariaDB and the ZIP need nothing extra.
 
 ### 3. Configure `.env`
 

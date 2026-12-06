@@ -195,6 +195,7 @@ Cada usuario puede activar la verificación en dos pasos desde **Mi perfil**: es
 
 - Es el estándar TOTP (RFC 6238), implementado en Ragnos sin dependencias (`Ragnos\Auth\Totp`); el QR se dibuja en el navegador con `public/assets/js/qrcode.js` (MIT).
 - Un código no se puede usar dos veces, y los códigos de respaldo se guardan como hash.
+- **Bloqueo por intentos**: después de 5 códigos equivocados seguidos, la verificación de esa cuenta se bloquea 15 minutos, también en el modo API (aunque se vuelva a escribir la contraseña). Un código correcto reinicia la cuenta.
 - Para desactivarla, el usuario escribe su contraseña y un código vigente.
 - Si alguien pierde el teléfono y sus códigos, un administrador la quita desde **Usuarios** con la acción masiva *Quitar verificación en dos pasos*.
 - **Obligatoria por grupo**: en `app/Config/RagnosConfig.php`, `public array $twoFactorRequiredGroups = ['Administrador'];`. Un usuario de esos grupos que aún no la activa solo puede usar su perfil hasta hacerlo, y no puede desactivarla.

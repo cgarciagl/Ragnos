@@ -8,6 +8,10 @@ Ragnos is a modern and lightweight framework for web application development. It
 
     Although Ragnos greatly simplifies development, it is **highly recommended** to familiarize yourself with **[CodeIgniter 4](https://codeigniter.com/user_guide/index.html)** and have basic knowledge of **SQL** before starting. This will allow you to make the most of the framework's flexibility and better understand what happens "under the hood".
 
+!!! success "Ragnos 2.0"
+
+    PostgreSQL and SQLite, Excel import, bulk actions, per-group permissions, two-step verification, declarative dashboards and an MCP server for AI assistants. All of it in [What's new in 2.0](fundamentos/novedades.md).
+
 ## Features
 
 - **Lightweight and fast**: Designed to be efficient and minimize resource usage.

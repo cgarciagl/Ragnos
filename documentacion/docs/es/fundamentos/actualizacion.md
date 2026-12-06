@@ -52,8 +52,13 @@ El núcleo de Ragnos viaja **dentro de tu proyecto** (`src/` y `public/assets/`)
 
 ## Notas por versión
 
-### De 1.2 a 2.0
+### De 1.1 a 2.0
 
+La versión 1.2 no se publicó por separado: todo lo que traía viene en la 2.0.
+
+- **CSRF y cabeceras seguras activos por defecto.** Lleva a tu `app/Config/Filters.php` el alias `'csrf' => \Ragnos\Filters\RagnosCsrf::class`, `'csrf' => ['except' => ['admin/login']]` en `globals['before']` y `'secureheaders'` en `globals['after']`; en `app/Config/Security.php`, `$regenerate = false` y `$expires = 0`. Si tienes `fetch()` propios con `POST`, agrega `Ragnos.Http.csrfHeaders()`. Detalles en [Configuración](configuracion.md#seguridad-csrf-y-cabeceras-seguras).
+- Soporte para PostgreSQL y SQLite (comando `ragnos:sqlite`, en `app/Commands/`).
+- Nuevo tipo de campo `multiselect`.
 - **Base de datos**: `php spark migrate` agrega las columnas de la verificación en dos pasos (la migración no falla si ya existen).
 - **Verificación en dos pasos**: si quieres la pantalla y el login en dos pasos, lleva a tu `app/` los cambios de `Controllers/Admin.php` (login, `verificar()` y `tfa_*()`), `Views/admin/verificar.php`, la tarjeta de `Views/admin/perfil.php`, las claves `tfa_*` de `Language/{es,en}/Admin.php`, `$twoFactorRequiredGroups` en `Config/RagnosConfig.php` y, si quieres la acción para quitarla, `Controllers/Usuarios.php`. Copia también `public/assets/js/qrcode.js`.
 - **Comandos**: copia de la versión nueva `app/Commands/Doctor.php` (`ragnos:doctor`), `app/Commands/Mcp.php` (`ragnos:mcp`) y `app/Commands/MakeDataset.php` (llaves foráneas, `--menu` y `--from-spec`).
@@ -61,8 +66,3 @@ El núcleo de Ragnos viaja **dentro de tu proyecto** (`src/` y `public/assets/`)
 - **Kit para asistentes de IA**: copia `ai/`, `AGENTS.md`, `CLAUDE.md`, `.cursor/rules/ragnos.mdc` y `.github/copilot-instructions.md` (si ya tienes un `AGENTS.md` propio, agrega tus reglas al final del nuevo).
 - Novedades que no piden cambios, porque viven en `src/`: importar CSV/Excel (`setCanImport`), acciones masivas (`setBulkActions`, `addBulkAction`), permisos por grupo y acción (`setPermissions`) y tableros declarativos (`RDashboardController`).
 
-### De 1.1 a 1.2
-
-- **CSRF y cabeceras seguras activos por defecto.** Lleva a tu `app/Config/Filters.php` el alias `'csrf' => \Ragnos\Filters\RagnosCsrf::class`, `'csrf' => ['except' => ['admin/login']]` en `globals['before']` y `'secureheaders'` en `globals['after']`; en `app/Config/Security.php`, `$regenerate = false` y `$expires = 0`. Si tienes `fetch()` propios con `POST`, agrega `Ragnos.Http.csrfHeaders()`. Detalles en [Configuración](configuracion.md#seguridad-csrf-y-cabeceras-seguras).
-- Soporte para PostgreSQL y SQLite (comando `ragnos:sqlite`, en `app/Commands/`).
-- Nuevo tipo de campo `multiselect`.

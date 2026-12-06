@@ -52,8 +52,13 @@ The Ragnos core travels **inside your project** (`src/` and `public/assets/`), n
 
 ## Version Notes
 
-### From 1.2 to 2.0
+### From 1.1 to 2.0
 
+Version 1.2 was never released on its own: everything it had ships in 2.0.
+
+- **CSRF and secure headers enabled by default.** Bring into your `app/Config/Filters.php` the alias `'csrf' => \Ragnos\Filters\RagnosCsrf::class`, `'csrf' => ['except' => ['admin/login']]` in `globals['before']`, and `'secureheaders'` in `globals['after']`; in `app/Config/Security.php`, `$regenerate = false` and `$expires = 0`. If you have your own `fetch()` calls with `POST`, add `Ragnos.Http.csrfHeaders()`. Details in [Configuration](configuracion.md#security-csrf-and-secure-headers).
+- PostgreSQL and SQLite support (the `ragnos:sqlite` command, in `app/Commands/`).
+- New `multiselect` field type.
 - **Database**: `php spark migrate` adds the two-step verification columns (the migration does not fail if they already exist).
 - **Two-step verification**: if you want the screen and the two-step login, bring into your `app/` the changes in `Controllers/Admin.php` (login, `verificar()` and `tfa_*()`), `Views/admin/verificar.php`, the card in `Views/admin/perfil.php`, the `tfa_*` keys in `Language/{es,en}/Admin.php`, `$twoFactorRequiredGroups` in `Config/RagnosConfig.php` and, if you want the action to remove it, `Controllers/Usuarios.php`. Also copy `public/assets/js/qrcode.js`.
 - **Commands**: copy `app/Commands/Doctor.php` (`ragnos:doctor`), `app/Commands/Mcp.php` (`ragnos:mcp`) and `app/Commands/MakeDataset.php` (foreign keys, `--menu` and `--from-spec`) from the new version.
@@ -61,8 +66,3 @@ The Ragnos core travels **inside your project** (`src/` and `public/assets/`), n
 - **AI assistant kit**: copy `ai/`, `AGENTS.md`, `CLAUDE.md`, `.cursor/rules/ragnos.mdc` and `.github/copilot-instructions.md` (if you already have your own `AGENTS.md`, add your rules at the end of the new one).
 - New features that need no changes, because they live in `src/`: CSV/Excel import (`setCanImport`), bulk actions (`setBulkActions`, `addBulkAction`), permissions by group and action (`setPermissions`) and declarative dashboards (`RDashboardController`).
 
-### From 1.1 to 1.2
-
-- **CSRF and secure headers enabled by default.** Bring into your `app/Config/Filters.php` the alias `'csrf' => \Ragnos\Filters\RagnosCsrf::class`, `'csrf' => ['except' => ['admin/login']]` in `globals['before']`, and `'secureheaders'` in `globals['after']`; in `app/Config/Security.php`, `$regenerate = false` and `$expires = 0`. If you have your own `fetch()` calls with `POST`, add `Ragnos.Http.csrfHeaders()`. Details in [Configuration](configuracion.md#security-csrf-and-secure-headers).
-- PostgreSQL and SQLite support (the `ragnos:sqlite` command, in `app/Commands/`).
-- New `multiselect` field type.

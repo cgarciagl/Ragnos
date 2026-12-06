@@ -33,6 +33,7 @@ plugins:
           nav:
             - Inicio: index.md
             - Fundamentos:
+                - Novedades de la 2.0: fundamentos/novedades.md
                 - Instalación: fundamentos/instalacion.md
                 - Primeros Pasos: fundamentos/primeros_pasos.md
                 - Base de Datos Demo: fundamentos/base_de_datos_demo.md
@@ -71,6 +72,7 @@ plugins:
           nav:
             - Home: index.md
             - Fundamentals:
+                - "What's new in 2.0": fundamentos/novedades.md
                 - Installation: fundamentos/instalacion.md
                 - Getting Started: fundamentos/primeros_pasos.md
                 - Demo Database: fundamentos/demo_database.md

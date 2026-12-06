@@ -103,7 +103,7 @@ php spark ragnos:sqlite              # Ragnos tables and the admin user
 php spark ragnos:sqlite --demo       # plus the Classicmodels demo
 ```
 
-Does the command say *not found*? You installed version 1.1.0 with Composer, which doesn't include SQLite yet: until 1.2.0 is published, create the project with `composer create-project --no-dev cgarciagl/ragnos my-project dev-main` or use the ZIP.
+Does the command say *not found*? You installed version 1.1.0 with Composer, which doesn't include SQLite yet: until 2.0.0 is published, create the project with `composer create-project --no-dev cgarciagl/ragnos my-project dev-main` or use the ZIP.
 
 On a new install you need nothing else. `php spark migrate` is only needed when you upgrade Ragnos over a database you already had.
 

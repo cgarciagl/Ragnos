@@ -195,6 +195,7 @@ Each user can turn on two-step verification from **My profile**: they scan the Q
 
 - It is the TOTP standard (RFC 6238), implemented in Ragnos with no dependencies (`Ragnos\Auth\Totp`); the QR is drawn in the browser with `public/assets/js/qrcode.js` (MIT).
 - A code cannot be used twice, and recovery codes are stored as hashes.
+- **Lockout after failed attempts**: after 5 wrong codes in a row, verification for that account is locked for 15 minutes, in API mode too (even if the password is entered again). A correct code resets the count.
 - To turn it off, the user enters their password and a current code.
 - If someone loses their phone and their codes, an administrator removes it from **Users** with the *Remove two-step verification* bulk action.
 - **Required per group**: in `app/Config/RagnosConfig.php`, `public array $twoFactorRequiredGroups = ['Administrador'];`. A user in those groups who has not turned it on can only use their profile until they do, and cannot turn it off.

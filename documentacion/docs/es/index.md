@@ -8,6 +8,10 @@ Ragnos es un framework moderno y ligero para el desarrollo de aplicaciones web. 
 
     Aunque Ragnos facilita mucho el desarrollo, **es muy recomendable** familiarizarse con **[CodeIgniter 4](https://codeigniter.com/user_guide/index.html)** y tener conocimientos básicos de **SQL** antes de iniciar. Esto te permitirá aprovechar al máximo la flexibilidad del framework y entender mejor lo que ocurre "bajo el capó".
 
+!!! success "Ragnos 2.0"
+
+    PostgreSQL y SQLite, importación desde Excel, acciones masivas, permisos por grupo, verificación en dos pasos, tableros declarativos y un servidor MCP para asistentes de IA. Todo en [Novedades de la 2.0](fundamentos/novedades.md).
+
 ## Características
 
 - **Ligero y rápido**: Diseñado para ser eficiente y minimizar el uso de recursos.

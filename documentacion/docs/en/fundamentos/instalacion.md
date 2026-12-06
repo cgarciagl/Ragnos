@@ -86,7 +86,7 @@ Composer downloads the latest stable Ragnos release, installs in `vendor/` only 
 
 !!! warning "Temporary: PostgreSQL or SQLite with Composer"
 
-    Until version 1.2.0 is published, the stable release Composer installs (1.1.0) doesn't include PostgreSQL or SQLite support yet (neither `php spark ragnos:sqlite` nor `sampledatabase/postgresql/`). If you'll use one of those two engines, add `dev-main` at the end of the command:
+    Until version 2.0.0 is published, the stable release Composer installs (1.1.0) doesn't include PostgreSQL or SQLite support yet (neither `php spark ragnos:sqlite` nor `sampledatabase/postgresql/`). If you'll use one of those two engines, add `dev-main` at the end of the command:
 
     ```bash
     composer create-project --no-dev cgarciagl/ragnos my-project dev-main

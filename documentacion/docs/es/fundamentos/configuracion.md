@@ -115,7 +115,7 @@ El navegador entra por el `index.php` de esa carpeta, que no necesita cambios. `
 
 ## Seguridad: CSRF y cabeceras seguras
 
-Desde la versión 1.2, la protección **CSRF** y las **cabeceras seguras** de CodeIgniter vienen activas en `app/Config/Filters.php`:
+Desde la versión 2.0, la protección **CSRF** y las **cabeceras seguras** de CodeIgniter vienen activas en `app/Config/Filters.php`:
 
 ```php
 public array $aliases = [

@@ -1,0 +1,43 @@
+# Novedades de Ragnos 2.0
+
+Ragnos 2.0 es la versión más grande hasta ahora y se publica junto con **PyroStudio 2.0**. Incluye todo lo que se había preparado para la 1.2, que no se publicó por separado. Si vienes de la 1.1, la guía [Actualizar Ragnos](actualizacion.md#de-11-a-20) dice qué copiar a tu proyecto.
+
+## Bases de datos
+
+| Novedad | Qué te da | Dónde leer más |
+|---|---|---|
+| **PostgreSQL** | Ragnos funciona igual sobre PostgreSQL 15 o posterior, con scripts de instalación y demo propios. | [PostgreSQL](../avanzado/postgresql.md) |
+| **SQLite** | Una base en un solo archivo, sin servidor: `php spark ragnos:sqlite` la crea con datos de ejemplo. | [SQLite](../avanzado/sqlite.md) |
+| **`ragnos:doctor`** | Revisa PHP, el `.env`, la conexión, las tablas, las migraciones y la contraseña de ejemplo, y dice cómo arreglar cada problema. | [Instalación](instalacion.md#si-algo-falla) |
+
+## Desarrollo más rápido
+
+| Novedad | Qué te da | Dónde leer más |
+|---|---|---|
+| **Generador con relaciones** | `ragnos:make` convierte las llaves foráneas en `addSearch`, los `TINYINT(1)` en switches y con `--menu` agrega la opción al menú. | [Generador CLI](plantilla.md) |
+| **Menú declarativo** | El menú lateral se arma desde `app/Config/RagnosMenu.php`, sin tocar código. | [Personalización de la UI](../frontend/personalizacion_ui.md) |
+| **`--from-spec`** | Genera un dataset desde una spec JSON; es lo que usa PyroStudio 2.0 para crear datasets con un clic derecho. | [Generador CLI](plantilla.md), [PyroStudio](../herramientas/pyrostudio.md) |
+| **Campo `multiselect`** | Varias opciones de una lista fija en un solo campo. | [Campos](../datasets/campos.md) |
+
+## Trabajo con muchos registros
+
+| Novedad | Qué te da | Dónde leer más |
+|---|---|---|
+| **Importar CSV o Excel** | `setCanImport()` agrega un botón para subir un archivo, revisar las columnas y guardar todo o nada, con las validaciones y los hooks del dataset. | [Datasets](../datasets/datasets.md#importar-desde-csv-o-excel) |
+| **Acciones masivas** | `setBulkActions()` y `addBulkAction()` permiten seleccionar filas y borrarlas, exportarlas o aplicarles una acción propia. | [Datasets](../datasets/datasets.md#acciones-masivas) |
+| **Tableros declarativos** | `RDashboardController` arma un tablero con indicadores, gráficas y tablas a partir de consultas, sin escribir HTML ni JavaScript. | [Tableros](../frontend/tableros.md) |
+
+## Seguridad
+
+| Novedad | Qué te da | Dónde leer más |
+|---|---|---|
+| **Permisos por grupo y acción** | `setPermissions()` decide qué grupo puede ver, crear, editar, borrar, importar o exportar en cada dataset, también en el modo API. | [Datasets](../datasets/datasets.md#permisos-por-grupo-y-accion) |
+| **Verificación en dos pasos** | Códigos TOTP con cualquier app autenticadora, códigos de respaldo, obligatoria por grupo y bloqueo tras 5 intentos fallidos. | [Autenticación](../avanzado/autenticacion_integrada.md#verificacion-en-dos-pasos-totp) |
+| **CSRF y cabeceras seguras** | Activas por defecto en los proyectos nuevos. | [Configuración](configuracion.md#seguridad-csrf-y-cabeceras-seguras) |
+
+## Inteligencia artificial
+
+| Novedad | Qué te da | Dónde leer más |
+|---|---|---|
+| **Kit para asistentes de IA** | Cada proyecto trae `AGENTS.md` y una guía de Ragnos que Claude Code, Cursor, Copilot y otros leen solos, para que generen código que sigue las reglas del framework. | [Asistentes de IA](../herramientas/asistentes_ia.md) |
+| **Servidor MCP** | `php spark ragnos:mcp` deja que un asistente consulte (y, si lo permites, modifique) tus datasets con los permisos de un usuario. | [Servidor MCP](../herramientas/mcp.md) |

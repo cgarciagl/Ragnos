@@ -115,7 +115,7 @@ The browser enters through that folder's `index.php`, which needs no changes. `$
 
 ## Security: CSRF and Secure Headers
 
-Since version 1.2, CodeIgniter's **CSRF** protection and **secure headers** are enabled in `app/Config/Filters.php`:
+Since version 2.0, CodeIgniter's **CSRF** protection and **secure headers** are enabled in `app/Config/Filters.php`:
 
 ```php
 public array $aliases = [

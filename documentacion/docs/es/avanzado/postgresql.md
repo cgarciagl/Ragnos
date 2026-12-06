@@ -160,7 +160,7 @@ database.default.DBCollat =
 
 ## 5. Cargar las tablas de Ragnos y la demo
 
-¿No tienes la carpeta `sampledatabase/postgresql/`? Instalaste con Composer la versión 1.1.0, que aún no trae PostgreSQL: mientras se publica la 1.2.0, crea el proyecto con `composer create-project --no-dev cgarciagl/ragnos mi-proyecto dev-main` o usa el [ZIP standalone](https://github.com/cgarciagl/Ragnos/releases/download/latest/ragnos.zip).
+¿No tienes la carpeta `sampledatabase/postgresql/`? Instalaste con Composer la versión 1.1.0, que aún no trae PostgreSQL: mientras se publica la 2.0.0, crea el proyecto con `composer create-project --no-dev cgarciagl/ragnos mi-proyecto dev-main` o usa el [ZIP standalone](https://github.com/cgarciagl/Ragnos/releases/download/latest/ragnos.zip).
 
 Los scripts para PostgreSQL están en `sampledatabase/postgresql/`. Son los equivalentes de los de MySQL que están un nivel arriba:
 
