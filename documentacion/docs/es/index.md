@@ -48,7 +48,7 @@ Para usuarios intermedios. Profundiza en el [Modo API](avanzado/guia_modo_api.md
 Personalización de la interfaz. Aprende a modificar [Menús o Temas](frontend/personalizacion_ui.md) y generar [Reportes](frontend/reportes_simples.md).
 
 **🔥 Herramientas**
-[PyroStudio](herramientas/pyrostudio.md), el cliente de bases de datos de escritorio del mismo autor de Ragnos: carga los scripts, administra la base de producción por un túnel HTTP y protege tus datos con su Modo Seguro.
+[PyroStudio](herramientas/pyrostudio.md), el cliente de bases de datos de escritorio del mismo autor de Ragnos: genera tus datasets con un clic derecho (desde su versión 2.0), carga los scripts, administra la base de producción por un túnel HTTP y protege tus datos con su Modo Seguro.
 
 !!! info "Demo en vivo"
 

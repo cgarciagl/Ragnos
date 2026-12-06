@@ -48,7 +48,7 @@ For intermediate users. Dive into [API Mode](avanzado/guia_modo_api.md), [Hooks]
 Interface customization. Learn to modify [Menus or Themes](frontend/personalizacion_ui.md) and generate [Reports](frontend/reportes_simples.md).
 
 **🔥 Tools**
-[PyroStudio](herramientas/pyrostudio.md), the desktop database client by the author of Ragnos: load the scripts, manage the production database through an HTTP tunnel and protect your data with its Safe Mode.
+[PyroStudio](herramientas/pyrostudio.md), the desktop database client by the author of Ragnos: generate your datasets with a right click (since its version 2.0), load the scripts, manage the production database through an HTTP tunnel and protect your data with its Safe Mode.
 
 !!! info "Live Demo"
 

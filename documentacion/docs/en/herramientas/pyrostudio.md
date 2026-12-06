@@ -101,7 +101,40 @@ Safe Mode analyzes each statement before sending it. It detects `DELETE` or `UPD
 
 It is a safety net against slips, not a replacement for permissions: your application's database user should have only the privileges it needs (see [Deployment](../avanzado/despliegue.md)).
 
-## 6. Workflows with Ragnos
+## 6. Generate your datasets from PyroStudio
+
+This is where the two tools meet. **Since version 2.0** of PyroStudio, a right click on any table opens **Generate Ragnos dataset...**: PyroStudio reads the table and writes a *dataset spec* (a JSON file), and Ragnos 2.0 turns it into the controller with `php spark ragnos:make --from-spec`. It works with MariaDB/MySQL, PostgreSQL and SQLite, over a direct, SSH or HTTP tunnel connection.
+
+PyroStudio never writes PHP: it only describes the dataset. That is why the controller always follows the conventions of the Ragnos version you have installed, and the JSON file never contains connection data (host, user, password or tunnel).
+
+![PyroStudio table context menu with Generate Ragnos dataset](img/ragnos-dataset-menu.jpg)
+
+The dialog opens prefilled from the table's schema, with the same column translation `ragnos:make` uses (see [Intelligent type mapping](../fundamentos/plantilla.md#intelligent-type-mapping)). Adjust what you need:
+
+- **Dataset:** controller path (for example `Tienda/Productos`), title and primary key.
+- **Form fields:** which columns go in, with their label, type and CodeIgniter rules. Foreign keys become a *search* (`addSearch()`), and you can name the dataset of the other table (`Tienda/Lineas`).
+- **Grid, initial sorting, permissions and menu:** the table columns, the sort field, who can insert, edit, delete or import, and an optional menu entry.
+
+![Generate Ragnos dataset dialog with the fields of products](img/ragnos-dataset-dialog.jpg)
+
+While you edit, PyroStudio validates the spec against Ragnos' JSON Schema. Each problem is listed with its path (`controller`, `fields[2].rules`) and you cannot save or copy until the spec is valid, so only correct files reach Ragnos.
+
+![Validation errors with their path in the spec](img/ragnos-dataset-validation.jpg)
+
+When it is ready, click **Save .json** (or **Copy JSON**) and run the command the dialog shows in your project folder:
+
+```bash
+php spark ragnos:make --from-spec=productos.json --dry-run   # validates and prints the PHP without writing
+php spark ragnos:make --from-spec=productos.json             # creates the controller (and the menu entry)
+```
+
+If you choose your Ragnos project folder (the one with `spark`) in the dialog, **Preview** runs the command with `--dry-run` and **Create** runs it for real, without leaving PyroStudio. PHP must be installed.
+
+![The generated Productos dataset running in Ragnos](img/ragnos-dataset-result.jpg)
+
+We checked it with every table of the `classicmodels` demo: each spec PyroStudio generates passes Ragnos' validation and produces a dataset that lists, opens and saves records. The spec format is documented in [From a JSON spec](../fundamentos/plantilla.md#4-from-a-json-spec-from-spec) and in the [PyroStudio guide](https://github.com/cgarciagl/PyroStudio/blob/main/docs/RAGNOS.md).
+
+## 7. Workflows with Ragnos
 
 **Load the Ragnos scripts.** Create the empty database, right-click it → *Backup / restore* → *Restore database* tab → *Restore into Existing DB*, and choose `sampledatabase/ragnos_base.sql` first and then `sampledatabase/demo_classicmodels.sql` (see [Installation](../fundamentos/instalacion.md)).
 
@@ -113,7 +146,7 @@ It is a safety net against slips, not a replacement for permissions: your applic
 
 **Move data between engines.** The *Migration & transfer* wizard copies tables and data between connections, translating types between MariaDB/MySQL and SQLite.
 
-## 7. Other features
+## 8. Other features
 
 - Data grid with inline editing, filters, and Excel import and export.
 - SQL editor with history, saved queries, autocompletion and charts from results.

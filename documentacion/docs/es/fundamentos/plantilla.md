@@ -123,6 +123,10 @@ Si todavía no existe ese dataset, la deja comentada con el comando para crearlo
 
 Una herramienta puede describir el dataset en un archivo JSON (la *spec de dataset*) y dejar que Ragnos escriba el controlador. Así el código siempre sigue las convenciones de tu versión de Ragnos, y no hace falta conexión a la base de datos.
 
+!!! tip "Con PyroStudio no escribes la spec a mano"
+
+    Desde su versión 2.0, [PyroStudio](../herramientas/pyrostudio.md#6-genera-tus-datasets-desde-pyrostudio), el cliente de bases de datos del mismo autor de Ragnos, genera la spec con un clic derecho sobre la tabla: la llena desde el esquema, te deja ajustarla en un diálogo, la valida contra el JSON Schema de Ragnos y hasta puede ejecutar el comando por ti.
+
 ```bash
 php spark ragnos:make --from-spec=productos.json --dry-run   # valida y muestra el PHP
 php spark ragnos:make --from-spec=productos.json             # crea el controlador y, si la spec trae "menu", la entrada del menú

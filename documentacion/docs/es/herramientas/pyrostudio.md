@@ -101,7 +101,40 @@ El Modo Seguro analiza cada sentencia antes de enviarla. Detecta `DELETE` o `UPD
 
 Es una red de seguridad contra despistes, no un sustituto de los permisos: el usuario de base de datos de tu aplicación debe tener solo los privilegios que necesita (ver [Despliegue](../avanzado/despliegue.md)).
 
-## 6. Flujos de trabajo con Ragnos
+## 6. Genera tus datasets desde PyroStudio
+
+Es el punto donde las dos herramientas se dan la mano. **Desde la versión 2.0** de PyroStudio, un clic derecho sobre cualquier tabla abre **Generar dataset Ragnos...**: PyroStudio lee la tabla y escribe una *spec de dataset* (un archivo JSON), y Ragnos 2.0 la convierte en el controlador con `php spark ragnos:make --from-spec`. Funciona con MariaDB/MySQL, PostgreSQL y SQLite, por conexión directa, SSH o túnel HTTP.
+
+PyroStudio nunca escribe PHP: solo describe el dataset. Por eso el controlador siempre sale con las convenciones de la versión de Ragnos que tienes instalada, y el archivo JSON nunca lleva datos de la conexión (host, usuario, contraseña ni túnel).
+
+![Menú contextual de una tabla en PyroStudio con la opción Generar dataset Ragnos](img/ragnos-dataset-menu.jpg)
+
+El diálogo se abre ya lleno a partir del esquema de la tabla, con la misma traducción de columnas que usa `ragnos:make` (ver [Mapeo inteligente de tipos](../fundamentos/plantilla.md#mapeo-inteligente-de-tipos)). Ajustas lo que quieras:
+
+- **Dataset:** ruta del controlador (por ejemplo `Tienda/Productos`), título y clave primaria.
+- **Campos del formulario:** qué columnas entran, con su etiqueta, tipo y reglas de CodeIgniter. Las llaves foráneas se vuelven una *búsqueda* (`addSearch()`), y puedes indicar el dataset de la otra tabla (`Tienda/Lineas`).
+- **Grilla, orden inicial, permisos y menú:** las columnas de la tabla, el campo de orden, quién puede insertar, editar, borrar o importar, y una entrada opcional en el menú.
+
+![Diálogo Generar dataset Ragnos con los campos de products](img/ragnos-dataset-dialogo.jpg)
+
+Mientras editas, PyroStudio valida la spec contra el JSON Schema de Ragnos. Cada problema aparece con su ruta (`controller`, `fields[2].rules`) y no puedes guardar ni copiar hasta que la spec es válida, así que a Ragnos solo llegan archivos correctos.
+
+![Errores de validación con su ruta en la spec](img/ragnos-dataset-validacion.jpg)
+
+Cuando está lista, pulsa **Guardar .json** (o **Copiar JSON**) y ejecuta en la carpeta de tu proyecto el comando que te muestra el diálogo:
+
+```bash
+php spark ragnos:make --from-spec=productos.json --dry-run   # valida y muestra el PHP sin escribir nada
+php spark ragnos:make --from-spec=productos.json             # crea el controlador (y la entrada del menú)
+```
+
+Si eliges en el diálogo la carpeta de tu proyecto Ragnos (la que tiene `spark`), **Vista previa** ejecuta el comando con `--dry-run` y **Crear** lo ejecuta de verdad, sin salir de PyroStudio. Necesitas PHP instalado.
+
+![El dataset Productos generado, funcionando en Ragnos](img/ragnos-dataset-resultado.jpg)
+
+Lo comprobamos con todas las tablas de la demo `classicmodels`: cada spec que genera PyroStudio pasa la validación de Ragnos y produce un dataset que lista, abre y guarda registros. El formato de la spec está documentado en [Desde una spec JSON](../fundamentos/plantilla.md#4-desde-una-spec-json-from-spec) y en la [guía de PyroStudio](https://github.com/cgarciagl/PyroStudio/blob/main/docs/RAGNOS.es.md).
+
+## 7. Flujos de trabajo con Ragnos
 
 **Cargar los scripts de Ragnos.** Crea la base vacía, haz clic derecho sobre ella → *Respaldar / restaurar* → pestaña *Restaurar base de datos* → *Restaurar en BD Existente*, y elige primero `sampledatabase/ragnos_base.sql` y después `sampledatabase/demo_classicmodels.sql` (ver [Instalación](../fundamentos/instalacion.md)).
 
@@ -113,7 +146,7 @@ Es una red de seguridad contra despistes, no un sustituto de los permisos: el us
 
 **Pasar datos entre motores.** El asistente de *Migración y transferencia* copia tablas y datos entre conexiones, con traducción de tipos entre MariaDB/MySQL y SQLite.
 
-## 7. Otras funciones
+## 8. Otras funciones
 
 - Cuadrícula de datos con edición en línea, filtros y exportación e importación con Excel.
 - Editor SQL con historial, consultas guardadas, autocompletado y gráficas a partir de los resultados.
