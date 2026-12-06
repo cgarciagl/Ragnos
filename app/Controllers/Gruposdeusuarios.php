@@ -25,7 +25,7 @@ class Gruposdeusuarios extends RDatasetController
     /** Botón hacia la tabla de permisos editable, en el formulario de un grupo. */
     protected function _customFormDataFooter($id)
     {
-        if ($id === 'new' || (int) $id === PermissionStore::PROTECTED_GROUP || ! (new PermissionStore())->isAvailable()) {
+        if ($id === 'new' || (int) $id === PermissionStore::PROTECTED_GROUP || ! (new PermissionStore(null, false))->isAvailable() || \Ragnos\Auth\Drivers\ShieldAuthDriver::isActive()) {
             return '';
         }
 
@@ -41,7 +41,7 @@ class Gruposdeusuarios extends RDatasetController
     {
         $groupId = (int) $id;
         $group   = $this->db->table('gen_gruposdeusuarios')->where('gru_id', $groupId)->get()->getRowArray();
-        $store   = new PermissionStore($this->db);
+        $store   = new PermissionStore($this->db, false);
         if ($group === null || $groupId === PermissionStore::PROTECTED_GROUP || ! $store->isAvailable()) {
             return redirect()->to(site_url('gruposdeusuarios'));
         }
@@ -59,7 +59,9 @@ class Gruposdeusuarios extends RDatasetController
         }
 
         return view('admin/permisos', [
-            'grupo'    => $group,
+            'groupName'  => $group['gru_nombre'],
+            'formAction' => site_url('gruposdeusuarios/permisos/' . $groupId),
+            'backUrl'    => site_url('gruposdeusuarios'),
             'datasets' => $datasets,
             'guardado' => $store->forGroup($groupId),
             'acciones' => \Ragnos\Controllers\RDataset::PERMISSION_ACTIONS,
@@ -79,7 +81,7 @@ class Gruposdeusuarios extends RDatasetController
 
     public function _afterDelete()
     {
-        if ((new PermissionStore($this->db))->isAvailable()) {
+        if ((new PermissionStore($this->db, false))->isAvailable()) {
             $this->db->table(PermissionStore::TABLE)->where('per_grupo', oldValue('gru_id'))->delete();
         }
     }

@@ -163,7 +163,8 @@ class MenuBuilder
         $menu = $this->appendConfiguredItems($menu, $auth);
 
         // 6. Administración (Solo para grupo administrador)
-        if ($auth->isUserInGroup('administrador')) {
+        $adminGroups = \Ragnos\Auth\Drivers\ShieldAuthDriver::isActive() ? \Ragnos\Auth\PermissionStore::shieldAdminGroups() : ['administrador'];
+        if (array_filter($adminGroups, static fn ($g) => $auth->isUserInGroup($g)) !== []) {
             $menu[] = [
                 'title'    => 'Administración',
                 'icon'     => 'bi-shield-lock',
@@ -173,11 +174,17 @@ class MenuBuilder
                         'url'   => site_url('usuarios'),
                         'icon'  => 'bi-person-circle',
                     ],
-                    [
-                        'title' => 'Grupos de Usuarios',
-                        'url'   => site_url('gruposdeusuarios'),
-                        'icon'  => 'bi-people',
-                    ],
+                    \Ragnos\Auth\Drivers\ShieldAuthDriver::isActive()
+                        ? [
+                            'title' => 'Permisos por dataset',
+                            'url'   => site_url('permisos'),
+                            'icon'  => 'bi-shield-check',
+                        ]
+                        : [
+                            'title' => 'Grupos de Usuarios',
+                            'url'   => site_url('gruposdeusuarios'),
+                            'icon'  => 'bi-people',
+                        ],
                     ['divider' => true],
                     [
                         'title' => 'Perfil de Usuario',

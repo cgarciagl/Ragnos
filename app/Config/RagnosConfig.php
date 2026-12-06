@@ -21,6 +21,13 @@ class RagnosConfig extends BaseConfig
     public string $authDriver = 'native';
 
     /**
+     * Con authDriver = 'shield': grupos de Shield que abren la pantalla de
+     * permisos por dataset y que no se pueden ajustar desde ella (siempre
+     * usan lo que dice el código), para que nadie se quede sin administrador.
+     */
+    public array $shieldAdminGroups = ['superadmin', 'admin', 'administrador'];
+
+    /**
      * Grupos que deben usar verificación en dos pasos (TOTP). Al entrar sin
      * tenerla activada, el usuario va a "Mi perfil" a activarla antes de
      * poder usar el sistema. Ej.: ['Administrador'].

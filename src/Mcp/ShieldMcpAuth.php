@@ -67,6 +67,12 @@ final class ShieldMcpAuth implements McpIdentity
         return trim($group) !== '' && (bool) $this->user->inGroup(trim($group));
     }
 
+    /** Permiso de Shield asignado al usuario (no por su grupo). */
+    public function hasUserPermission(string $permission): bool
+    {
+        return method_exists($this->user, 'hasPermission') && (bool) $this->user->hasPermission($permission);
+    }
+
     public function checkUserInGroup(string|array $grupos): void
     {
         foreach ((array) $grupos as $group) {

@@ -291,6 +291,16 @@ abstract class RDataset extends RController
             }
         }
 
+        // Con Shield, un permiso ragnos.<dataset>.<acción> dado a la persona
+        // ($user->addPermission) se suma a lo de sus grupos.
+        if (method_exists($auth, 'hasUserPermission')) {
+            foreach (self::PERMISSION_ACTIONS as $action) {
+                if (!in_array($action, $granted, true) && $auth->hasUserPermission(\Ragnos\Auth\ShieldPermissionMatrix::permission($storeKey, $action))) {
+                    $granted[] = $action;
+                }
+            }
+        }
+
         $this->modelo->grantedActions = array_values(array_unique($granted));
         if (!$this->isAllowed('read')) {
             $this->denyForbidden();

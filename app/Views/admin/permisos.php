@@ -4,7 +4,10 @@
 /**
  * Tabla de permisos editable de un grupo (Gruposdeusuarios::permisos).
  *
- * @var array{gru_id:int|string, gru_nombre:string} $grupo
+ * @var string                                       $groupName
+ * @var string                                       $formAction
+ * @var string                                       $backUrl
+ * @var string|null                                  $shieldKey  clave del grupo de Shield, si aplica
  * @var list<string>                                 $datasets  Datasets que usan setPermissions()
  * @var array<string, list<string>>                  $guardado  dataset => acciones guardadas
  * @var list<string>                                 $acciones  read, insert, update...
@@ -16,10 +19,10 @@
 
 <div class="d-flex justify-content-between align-items-center mb-3">
     <div>
-        <h3 class="mb-1 fw-bold text-body"><?= esc(lang('Admin.perm_title', [$grupo['gru_nombre']])) ?></h3>
+        <h3 class="mb-1 fw-bold text-body"><?= esc(lang('Admin.perm_title', [$groupName])) ?></h3>
         <p class="text-muted small mb-0"><?= esc(lang('Admin.perm_intro')) ?></p>
     </div>
-    <a class="btn btn-outline-secondary" href="<?= esc(site_url('gruposdeusuarios'), 'attr') ?>">
+    <a class="btn btn-outline-secondary" href="<?= esc($backUrl, 'attr') ?>">
         <i class="bi bi-arrow-left me-1"></i><?= esc(lang('Admin.perm_back')) ?>
     </a>
 </div>
@@ -31,7 +34,10 @@
 <?php if ($datasets === []): ?>
     <div class="alert alert-info"><?= esc(lang('Admin.perm_empty')) ?></div>
 <?php else: ?>
-<form method="post" action="<?= esc(site_url('gruposdeusuarios/permisos/' . (int) $grupo['gru_id']), 'attr') ?>" data-role="ragnos-permissions">
+<?php if (! empty($shieldKey)): ?>
+    <p class="small text-muted"><?= esc(lang('Admin.perm_shield_note', [$shieldKey])) ?></p>
+<?php endif ?>
+<form method="post" action="<?= esc($formAction, 'attr') ?>" data-role="ragnos-permissions">
     <?= csrf_field() ?>
     <div class="card shadow-sm">
         <div class="table-responsive">

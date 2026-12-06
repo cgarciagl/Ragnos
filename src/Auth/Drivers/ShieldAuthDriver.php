@@ -167,6 +167,25 @@ class ShieldAuthDriver implements RagnosAuthInterface
         }
     }
 
+    /**
+     * ¿El usuario tiene ese permiso de Shield asignado a él (no por su grupo)?
+     * setPermissions() lo usa para los permisos ragnos.<dataset>.<acción>.
+     */
+    public function hasUserPermission(string $permission): bool
+    {
+        if (!function_exists('auth')) {
+            return false;
+        }
+
+        try {
+            $user = auth()->user();
+
+            return $user !== null && method_exists($user, 'hasPermission') && $user->hasPermission($permission);
+        } catch (\Throwable) {
+            return false;
+        }
+    }
+
     // -------------------------------------------------------------------------
     // Métodos de Retrocompatibilidad (Legacy API)
     // -------------------------------------------------------------------------

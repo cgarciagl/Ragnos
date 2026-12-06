@@ -18,6 +18,10 @@ use Throwable;
  * - Para los usuarios de un grupo con fila, la entrada '*' del código tampoco
  *   cuenta (RDataset::setPermissions): la fila es todo lo que tienen.
  * - El grupo 1 (administradores) no se edita: así nadie se queda fuera.
+ *
+ * Con CodeIgniter Shield los ajustes viven en la matriz de Shield
+ * (ShieldPermissionMatrix): el grupo es su clave en AuthGroups y los grupos
+ * protegidos son los de RagnosConfig::$shieldAdminGroups.
  */
 final class PermissionStore
 {
@@ -29,18 +33,50 @@ final class PermissionStore
     /** @var array<string, bool> disponibilidad por conexión */
     private static array $available = [];
 
-    public function __construct(private ?ConnectionInterface $db = null)
+    private ?ShieldPermissionMatrix $shield;
+
+    /** Matriz de Shield para pruebas (como si authDriver fuera 'shield'). */
+    private static ?ShieldPermissionMatrix $testShield = null;
+
+    public static function useShieldMatrix(?ShieldPermissionMatrix $matrix): void
     {
-        $this->db ??= db_connect();
+        self::$testShield = $matrix;
+    }
+
+    /**
+     * @param ShieldPermissionMatrix|false|null $shield null: según el driver activo;
+     *                                                  false: forzar la tabla nativa
+     */
+    public function __construct(private ?ConnectionInterface $db = null, ShieldPermissionMatrix|false|null $shield = null)
+    {
+        $this->shield = $shield === false ? null : ($shield ?? self::$testShield ?? (Drivers\ShieldAuthDriver::isActive() ? new ShieldPermissionMatrix() : null));
+        if ($this->shield === null) {
+            $this->db ??= db_connect();
+        }
+    }
+
+    /** ¿Los ajustes van en la matriz de Shield? */
+    public function usesShield(): bool
+    {
+        return $this->shield !== null;
+    }
+
+    public function shield(): ?ShieldPermissionMatrix
+    {
+        return $this->shield;
+    }
+
+    /** Grupos de Shield que no se editan (siempre lo del código) y que abren la pantalla. */
+    public static function shieldAdminGroups(): array
+    {
+        return array_map('strtolower', (array) (config('RagnosConfig')->shieldAdminGroups ?? ['superadmin', 'admin', 'administrador']));
     }
 
     /** ¿Existe la tabla? (si no, todo sigue como antes; php spark migrate la crea) */
     public function isAvailable(): bool
     {
-        // Los grupos de gen_permisos son los de Ragnos: con Shield, sus grupos
-        // y permisos se administran en Shield.
-        if (Drivers\ShieldAuthDriver::isActive()) {
-            return false;
+        if ($this->shield !== null) {
+            return $this->shield->isAvailable();
         }
         $key = spl_object_hash($this->db);
         if (! isset(self::$available[$key])) {
@@ -100,6 +136,21 @@ final class PermissionStore
         if (! $this->isAvailable()) {
             return [];
         }
+        if ($this->shield !== null) {
+            $rows      = [];
+            $protected = self::shieldAdminGroups();
+            foreach ($this->shield->adjustedGroups() as $group) {
+                $group = strtolower((string) $group);
+                if (in_array($group, $protected, true)) {
+                    continue;
+                }
+                if (($actions = $this->shield->actionsFor($group, $dataset)) !== null) {
+                    $rows[$group] = implode(',', $actions);
+                }
+            }
+
+            return $rows;
+        }
 
         $rows = $this->db->table(self::TABLE . ' p')
             ->select('g.gru_nombre, p.per_acciones')
@@ -116,10 +167,20 @@ final class PermissionStore
      *
      * @return array<string, list<string>>
      */
-    public function forGroup(int $groupId): array
+    public function forGroup(int|string $groupId): array
     {
         if (! $this->isAvailable()) {
             return [];
+        }
+        if ($this->shield !== null) {
+            $result = [];
+            foreach (self::editableDatasets() as $dataset) {
+                if (($actions = $this->shield->actionsFor((string) $groupId, $dataset)) !== null) {
+                    $result[$dataset] = $actions;
+                }
+            }
+
+            return $result;
         }
         $rows = $this->db->table(self::TABLE)->where('per_grupo', $groupId)->get()->getResultArray();
         $result = [];
@@ -135,8 +196,17 @@ final class PermissionStore
      *
      * @param list<string>|null $actions
      */
-    public function save(int $groupId, string $dataset, ?array $actions): void
+    public function save(int|string $groupId, string $dataset, ?array $actions): void
     {
+        if ($this->shield !== null) {
+            if (in_array(strtolower((string) $groupId), self::shieldAdminGroups(), true)) {
+                throw new \InvalidArgumentException('Los grupos de administración usan siempre los permisos del código.');
+            }
+            $this->shield->save((string) $groupId, $dataset, $actions);
+
+            return;
+        }
+        $groupId = (int) $groupId;
         if ($groupId === self::PROTECTED_GROUP) {
             throw new \InvalidArgumentException('El grupo de administradores usa siempre los permisos del código.');
         }
