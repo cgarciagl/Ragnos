@@ -543,7 +543,7 @@
 <li>Lo personalizado <strong>reemplaza</strong> lo que el código dice para ese grupo, o se lo da si el código no lo mencionaba. Personalizado sin ninguna casilla quita el acceso a ese grupo.</li>
 <li><em>Lo que dice el código</em> borra el ajuste y vuelve a la matriz de <code>setPermissions()</code>.</li>
 <li>El grupo de administradores (id 1) no se edita: siempre usa lo del código, para que nadie se quede fuera.</li>
-<li>Los ajustes viven en la tabla <code>gen_permisos</code>, con el dataset nombrado por su clase sin <code>App\Controllers\</code> (por ejemplo, <code>Tienda\Productos</code>). Los scripts de instalación la traen; en una base anterior, <code>php spark migrate</code> la crea. Sin la tabla, todo funciona como antes.</li>
+<li>Los ajustes viven en la tabla <code>gen_permisos</code>, con el dataset nombrado por su clase sin <code>App\Controllers\</code> (por ejemplo, <code>Tienda\Productos</code>). Los scripts de instalación la traen; en una base anterior, <code>php spark migrate</code> la crea. Sin la tabla, todo funciona como antes. Con <code>authDriver = 'shield'</code> la pantalla no aparece: los grupos y sus permisos se administran en Shield.</li>
 <li>Los cambios aplican desde la siguiente petición de cada usuario, también en la API y en el <a href="../../herramientas/mcp/">servidor MCP</a>.</li>
 </ul>
 <h4 id="como-decide-ragnos">Cómo decide Ragnos</h4>

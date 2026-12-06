@@ -242,6 +242,10 @@
               <ul class="nav flex-column">
               </ul>
             </li>
+            <li class="nav-item" data-bs-level="2"><a href="#with-codeigniter-shield" class="nav-link">With CodeIgniter Shield</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
             <li class="nav-item" data-bs-level="2"><a href="#connecting-it" class="nav-link">Connecting it</a>
               <ul class="nav flex-column">
               </ul>
@@ -339,8 +343,18 @@
 <li>Pick a user with only the permissions the assistant needs. A user in a read-only group can't save even with <code>--write</code>: <code>setPermissions()</code> and <code>setCan*()</code> apply just as they do in the API.</li>
 <li>Saves are recorded in the audit log under that user.</li>
 <li>The command doesn't ask for a password: whoever can run <code>php spark</code> already has database access through <code>.env</code>. Use it on your machine or a trusted server; don't expose it to other users.</li>
-<li>For now it works with Ragnos' native authentication (<code>authDriver = 'native'</code>).</li>
+<li>It works with both authentication drivers, native and Shield (see below).</li>
 </ul>
+<h2 id="with-codeigniter-shield">With CodeIgniter Shield</h2>
+<p>If your application uses <code>authDriver = 'shield'</code>, the server uses Shield just like the web app:</p>
+<ul>
+<li><code>--user</code> is the Shield <em>username</em> or, if it contains <code>@</code>, the email: <code>--user=ana</code> or <code>--user=ana@company.com</code>.</li>
+<li>A user who doesn't exist, is banned, or hasn't activated their account is rejected.</li>
+<li>Group names in <code>setPermissions()</code> and <code>checkUserInGroup()</code> are compared with Shield groups (<code>app/Config/AuthGroups.php</code>), case-insensitively, as <code>ShieldAuthDriver</code> does on the web. A user in several groups gets the sum.</li>
+<li>The audit log stores the Shield user's id.</li>
+<li>The server doesn't log in or create tokens: it just looks up the user and uses it for the whole conversation.</li>
+</ul>
+<p>If you configured <code>shield</code> but the package isn't installed, the server uses native authentication, like the web app, and says so on standard error. The <a href="../../datasets/datasets/#adjusting-permissions-from-the-admin-screens">permissions by dataset</a> screen belongs to native authentication; with Shield, groups are managed in Shield.</p>
 <h2 id="connecting-it">Connecting it</h2>
 <p>Use the full path to your project's <code>spark</code>. The examples use <code>/path/to/my-app/spark</code> and the user <code>admin</code>.</p>
 <h3 id="claude-code">Claude Code</h3>

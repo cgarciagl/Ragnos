@@ -242,6 +242,10 @@
               <ul class="nav flex-column">
               </ul>
             </li>
+            <li class="nav-item" data-bs-level="2"><a href="#con-codeigniter-shield" class="nav-link">Con CodeIgniter Shield</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
             <li class="nav-item" data-bs-level="2"><a href="#conectarlo" class="nav-link">Conectarlo</a>
               <ul class="nav flex-column">
               </ul>
@@ -339,8 +343,18 @@
 <li>Elige un usuario con solo los permisos que necesita el asistente. Un usuario del grupo de consulta no podrá guardar aunque uses <code>--write</code>: <code>setPermissions()</code> y <code>setCan*()</code> se respetan igual que en la API.</li>
 <li>Los guardados quedan en la auditoría a nombre de ese usuario.</li>
 <li>El comando no pide contraseña: quien puede ejecutar <code>php spark</code> ya tiene acceso a la base de datos por el <code>.env</code>. Úsalo en tu equipo o en un servidor de confianza, no lo expongas a otros usuarios.</li>
-<li>Por ahora funciona con la autenticación nativa de Ragnos (<code>authDriver = 'native'</code>).</li>
+<li>Funciona con los dos drivers de autenticación, el nativo y Shield (ver abajo).</li>
 </ul>
+<h2 id="con-codeigniter-shield">Con CodeIgniter Shield</h2>
+<p>Si tu aplicación usa <code>authDriver = 'shield'</code>, el servidor usa Shield igual que la web:</p>
+<ul>
+<li><code>--user</code> es el <em>username</em> de Shield o, si lleva <code>@</code>, su correo: <code>--user=ana</code> o <code>--user=ana@empresa.com</code>.</li>
+<li>Se rechaza un usuario que no existe, que está suspendido (<em>banned</em>) o que no ha activado su cuenta.</li>
+<li>Los nombres de grupo en <code>setPermissions()</code> y <code>checkUserInGroup()</code> se comparan con los grupos de Shield (<code>app/Config/AuthGroups.php</code>), sin distinguir mayúsculas, como hace <code>ShieldAuthDriver</code> en la web. Un usuario en varios grupos recibe la suma.</li>
+<li>La auditoría guarda el id del usuario de Shield.</li>
+<li>El servidor no inicia sesión ni crea tokens: solo busca al usuario y lo usa durante toda la conversación.</li>
+</ul>
+<p>Si configuraste <code>shield</code> pero el paquete no está instalado, el servidor usa la autenticación nativa, igual que la web, y lo avisa en la salida de errores. La pantalla de <a href="../../datasets/datasets/#ajustar-los-permisos-desde-la-administracion">permisos por dataset</a> es de la autenticación nativa; con Shield, los grupos se administran en Shield.</p>
 <h2 id="conectarlo">Conectarlo</h2>
 <p>Usa la ruta completa a <code>spark</code> de tu proyecto. Los ejemplos usan <code>/ruta/a/mi-app/spark</code> y el usuario <code>admin</code>.</p>
 <h3 id="claude-code">Claude Code</h3>

@@ -543,7 +543,7 @@
 <li>Custom permissions <strong>replace</strong> what the code says for that group, or grant it if the code didn't mention it. Custom with no boxes checked takes away that group's access.</li>
 <li><em>What the code says</em> deletes the adjustment and goes back to the <code>setPermissions()</code> matrix.</li>
 <li>The administrators group (id 1) can't be edited: it always uses the code's permissions, so nobody gets locked out.</li>
-<li>Adjustments live in the <code>gen_permisos</code> table, with the dataset named by its class without <code>App\Controllers\</code> (for example, <code>Tienda\Productos</code>). The install scripts include it; on an older database, <code>php spark migrate</code> creates it. Without the table, everything works as before.</li>
+<li>Adjustments live in the <code>gen_permisos</code> table, with the dataset named by its class without <code>App\Controllers\</code> (for example, <code>Tienda\Productos</code>). The install scripts include it; on an older database, <code>php spark migrate</code> creates it. Without the table, everything works as before. With <code>authDriver = 'shield'</code> the screen doesn't appear: groups and their permissions are managed in Shield.</li>
 <li>Changes apply from each user's next request, in the API and the <a href="../../herramientas/mcp/">MCP server</a> too.</li>
 </ul>
 <h4 id="how-ragnos-decides">How Ragnos Decides</h4>

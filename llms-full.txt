@@ -250,7 +250,7 @@ declares.
 php spark ragnos:make Ns/Name --table t      # dataset from a table
 php spark ragnos:make --from-spec=x.json      # dataset from a JSON spec (docs/spec/dataset-spec.md); --dry-run prints it
 php spark ragnos:make:query Ns/Name          # RQueryController from a query
-php spark ragnos:mcp --no-header --user=admin [--write] [--dev]  # MCP server (stdio) for AI clients
+php spark ragnos:mcp --no-header --user=admin [--write] [--dev]  # MCP server (stdio) for AI clients; with Shield, --user is the Shield username or email
 php spark ragnos:openapi                     # OpenAPI document
 php spark ragnos:sqlite --demo               # SQLite database with the demo
 php spark ragnos:doctor --lang en            # check the installation (exit 1 on errors)
