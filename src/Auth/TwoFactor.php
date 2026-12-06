@@ -18,6 +18,12 @@ final class TwoFactor
 {
     public const RECOVERY_CODES = 10;
 
+    /** Códigos equivocados seguidos que se toleran antes de bloquear la cuenta. */
+    public const MAX_FAILURES = 5;
+
+    /** Segundos que dura el bloqueo (y la ventana en que se cuentan los fallos). */
+    public const LOCK_SECONDS = 900;
+
     private ConnectionInterface $db;
 
     private ?bool $available = null;
@@ -101,6 +107,14 @@ final class TwoFactor
      */
     public function verify(int $userId, string $code): bool
     {
+        // Seis dígitos se adivinan a fuerza de intentos si no hay límite (cada
+        // login con la contraseña correcta daba intentos nuevos, y la API no
+        // tenía tope): tras MAX_FAILURES códigos malos, la cuenta no acepta
+        // ninguno durante LOCK_SECONDS, ni siquiera el correcto.
+        if ($this->isLocked($userId)) {
+            return false;
+        }
+
         $row = $this->row($userId);
         $secret = trim((string) ($row['usu_totp_secret'] ?? ''));
         if ($secret === '') {
@@ -111,11 +125,42 @@ final class TwoFactor
         $step = Totp::verify($secret, $code, $last);
         if ($step !== null) {
             $this->db->table('gen_usuarios')->where('usu_id', $userId)->update(['usu_totp_last' => $step]);
+            $this->clearFailures($userId);
 
             return true;
         }
 
-        return $this->useRecoveryCode($userId, $code, $row);
+        if ($this->useRecoveryCode($userId, $code, $row)) {
+            $this->clearFailures($userId);
+
+            return true;
+        }
+
+        $this->registerFailure($userId);
+
+        return false;
+    }
+
+    /** ¿La cuenta está bloqueada por demasiados códigos equivocados? */
+    public function isLocked(int $userId): bool
+    {
+        return (int) (cache($this->failureKey($userId)) ?? 0) >= self::MAX_FAILURES;
+    }
+
+    private function registerFailure(int $userId): void
+    {
+        $key = $this->failureKey($userId);
+        cache()->save($key, (int) (cache($key) ?? 0) + 1, self::LOCK_SECONDS);
+    }
+
+    private function clearFailures(int $userId): void
+    {
+        cache()->delete($this->failureKey($userId));
+    }
+
+    private function failureKey(int $userId): string
+    {
+        return 'ragnos_tfa_fail_' . $userId;
     }
 
     /** Códigos de respaldo que le quedan al usuario. */

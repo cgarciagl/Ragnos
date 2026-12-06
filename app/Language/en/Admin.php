@@ -21,6 +21,7 @@ return [
     'tfa_verify_button' => 'Verify',
     'tfa_back' => 'Back to sign in',
     'tfa_code_invalid' => 'The code is not valid or was already used.',
+    'tfa_locked'       => 'Too many wrong codes. For security, wait 15 minutes before trying again.',
     'tfa_code_required' => 'This account uses two-step verification: send the code in the "codigo" field.',
     'tfa_migrate' => 'Run "php spark migrate" to enable two-step verification.',
     'tfa_setup_expired' => 'The setup expired; start again.',

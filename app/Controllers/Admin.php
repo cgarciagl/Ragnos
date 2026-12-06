@@ -147,7 +147,7 @@ class Admin extends BaseController
                             // La API pide el código en el mismo login (campo "codigo").
                             $codigo = (string) (getInputValue('codigo') ?? '');
                             if ($codigo === '' || ! $twoFactor->verify((int) $cuenta['usu_id'], $codigo)) {
-                                $error = lang('Admin.tfa_code_required');
+                                $error = lang($twoFactor->isLocked((int) $cuenta['usu_id']) ? 'Admin.tfa_locked' : 'Admin.tfa_code_required');
                                 return false;
                             }
                         } else {
@@ -353,8 +353,9 @@ class Admin extends BaseController
             return redirect()->to('admin/login');
         }
 
-        if (! (new TwoFactor())->verify((int) $pending['id'], (string) getInputValue('codigo'))) {
-            return view('admin/verificar', ['error' => lang('Admin.tfa_code_invalid')]);
+        $twoFactor = new TwoFactor();
+        if (! $twoFactor->verify((int) $pending['id'], (string) getInputValue('codigo'))) {
+            return view('admin/verificar', ['error' => lang($twoFactor->isLocked((int) $pending['id']) ? 'Admin.tfa_locked' : 'Admin.tfa_code_invalid')]);
         }
 
         $cuenta = db_connect()->table('gen_usuarios')

@@ -18,6 +18,7 @@ namespace App\Controllers\RagnosTestFixtures {
             $this->addField('total', ['label' => 'Total', 'rules' => 'required|numeric']);
             $this->setTableFields(['cliente', 'total']);
             $this->setPermissions(['Administrador' => 'all', 'Consulta' => 'read']);
+            $this->setDetailsController('RagnosTestFixtures\\RenglonesMcp');
         }
 
         public function _beforeDelete()
@@ -25,6 +26,26 @@ namespace App\Controllers\RagnosTestFixtures {
             if (oldValue('cliente') === 'Protegido') {
                 raise('Ese pedido no se puede borrar');
             }
+        }
+    }
+
+    final class RenglonesMcp extends RDatasetController
+    {
+        public function __construct()
+        {
+            parent::__construct();
+            $this->checkLogin();
+            $this->setEnableAudit(false);
+            $this->setTableName('renglonesMcp');
+            $this->setIdField('id');
+            $this->addField('pedido', ['label' => 'Pedido', 'rules' => 'required', 'default' => $this->master, 'type' => 'hidden']);
+            $this->addField('producto', ['label' => 'Producto', 'rules' => 'required']);
+            $this->setTableFields(['producto']);
+        }
+
+        public function _filters()
+        {
+            $this->modelo->builder()->where('pedido', $this->master);
         }
     }
 
@@ -46,6 +67,7 @@ namespace App\Controllers\RagnosTestFixtures {
 namespace Tests\Ragnos\Mcp {
 
     use App\Controllers\RagnosTestFixtures\PedidosMcp;
+    use App\Controllers\RagnosTestFixtures\RenglonesMcp;
     use App\Controllers\RagnosTestFixtures\SecretoMcp;
     use CodeIgniter\Config\Services;
     use Ragnos\Mcp\DatasetGateway;
@@ -91,6 +113,15 @@ namespace Tests\Ragnos\Mcp {
                 ['cliente' => 'Beto', 'total' => 20],
                 ['cliente' => 'Protegido', 'total' => 30],
             ]);
+            $this->createTestTable('renglonesMcp', [
+                'pedido'   => ['type' => 'INTEGER'],
+                'producto' => ['type' => 'VARCHAR(50)'],
+            ]);
+            $this->insertMultiple('renglonesMcp', [
+                ['pedido' => 1, 'producto' => 'Lápiz'],
+                ['pedido' => 1, 'producto' => 'Goma'],
+                ['pedido' => 2, 'producto' => 'Regla'],
+            ]);
             McpRuntime::activate();
         }
 
@@ -104,21 +135,21 @@ namespace Tests\Ragnos\Mcp {
 
         private function dropTables(): void
         {
-            foreach (['pedidosMcp', 'gen_usuarios', 'gen_gruposdeusuarios'] as $table) {
+            foreach (['renglonesMcp', 'pedidosMcp', 'gen_usuarios', 'gen_gruposdeusuarios'] as $table) {
                 $this->db->query('DROP TABLE IF EXISTS ' . $this->db->escapeIdentifiers($table));
             }
         }
 
-        private function server(string $login = 'admin', bool $write = false, bool $dev = false): McpServer
+        private function server(string $login = 'admin', bool $write = false, bool $dev = false, array $extra = []): McpServer
         {
             $auth = McpAuth::forLogin($login);
             $this->assertNotNull($auth);
 
-            return new McpServer(new DatasetGateway([
+            return new McpServer(new DatasetGateway(array_merge([
                 ['id' => 'pedidos', 'class' => PedidosMcp::class, 'path' => '/pedidos'],
                 ['id' => 'secreto', 'class' => SecretoMcp::class, 'path' => '/secreto'],
                 ['id' => 'invalido', 'class' => \stdClass::class, 'path' => '/x'],
-            ], $auth), $write, $dev);
+            ], $extra), $auth), $write, $dev);
         }
 
         private function rpc(McpServer $server, string $method, array $params = []): array
@@ -225,6 +256,29 @@ namespace Tests\Ragnos\Mcp {
             [$error, $text] = $this->tool($server, 'ragnos_describe_dataset', ['dataset' => 'nada']);
             $this->assertTrue($error);
             $this->assertStringContainsString('pedidos', $text, 'Sugiere los datasets que hay');
+        }
+
+        public function testDetailDatasetsTakeTheMasterKey(): void
+        {
+            $server = $this->server('admin', true, false, [['id' => 'renglones', 'class' => RenglonesMcp::class, 'path' => '/renglones']]);
+
+            [, $list] = $this->tool($server, 'ragnos_list_datasets');
+            $byId = array_column($list['datasets'], null, 'dataset');
+            $this->assertSame('renglones', $byId['pedidos']['details']);
+            $this->assertSame('pedidos', $byId['renglones']['detailOf']);
+
+            [, $none] = $this->tool($server, 'ragnos_search', ['dataset' => 'renglones']);
+            $this->assertSame(0, $none['total'], 'Sin maestro no hay renglones');
+
+            [, $rows] = $this->tool($server, 'ragnos_search', ['dataset' => 'renglones', 'master' => 1]);
+            $this->assertSame(['Goma', 'Lápiz'], (function (array $r) { sort($r); return $r; })(array_column($rows['rows'], 'producto')));
+
+            [$error] = $this->tool($server, 'ragnos_get_record', ['dataset' => 'renglones', 'id' => 3, 'master' => 1]);
+            $this->assertTrue($error, 'Un renglón de otro pedido no se lee');
+
+            [$error, $saved] = $this->tool($server, 'ragnos_save_record', ['dataset' => 'renglones', 'master' => 2, 'record' => ['producto' => 'Compás']]);
+            $this->assertFalse($error, is_string($saved) ? $saved : '');
+            $this->assertSame(2, (int) $this->db->table('renglonesMcp')->where('producto', 'Compás')->get()->getRow()->pedido);
         }
 
         public function testWritesGoThroughValidationHooksAndPermissions(): void

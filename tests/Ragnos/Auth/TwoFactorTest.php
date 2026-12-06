@@ -22,6 +22,7 @@ final class TwoFactorTest extends RagnosTestCase
         $this->dropTable();
         $this->db->query('CREATE TABLE gen_usuarios (' . self::autoIncrementPk('usu_id') . ', usu_login VARCHAR(50) NOT NULL, usu_pword VARCHAR(255) NOT NULL)');
         $this->db->table('gen_usuarios')->insert(['usu_login' => 'ANA', 'usu_pword' => 'x']);
+        cache()->delete('ragnos_tfa_fail_' . $this->userId());
     }
 
     protected function tearDown(): void
@@ -116,6 +117,29 @@ final class TwoFactorTest extends RagnosTestCase
         $twoFactor->disable($id);
         $this->assertFalse($twoFactor->isEnabled($id));
         $this->assertFalse($twoFactor->verify($id, $codes[0]));
+    }
+
+    public function testTooManyWrongCodesLockTheAccount(): void
+    {
+        $this->migrate();
+        $id        = $this->userId();
+        $twoFactor = new TwoFactor($this->db);
+        $secret    = Totp::generateSecret();
+        $step      = Totp::timeStep();
+        $codes     = $twoFactor->enable($id, $secret, Totp::code($secret, $step - 1));
+        cache()->delete('ragnos_tfa_fail_' . $id);
+
+        for ($i = 0; $i < TwoFactor::MAX_FAILURES; $i++) {
+            $this->assertFalse($twoFactor->isLocked($id));
+            $this->assertFalse($twoFactor->verify($id, '000000'));
+        }
+        $this->assertTrue($twoFactor->isLocked($id));
+        $this->assertFalse($twoFactor->verify($id, Totp::code($secret, $step)), 'Bloqueada, ni el código correcto entra');
+        $this->assertFalse($twoFactor->verify($id, $codes[0]));
+        $this->assertSame(TwoFactor::RECOVERY_CODES, $twoFactor->remainingRecoveryCodes($id), 'El bloqueo no gasta códigos de respaldo');
+
+        cache()->delete('ragnos_tfa_fail_' . $id);
+        $this->assertTrue($twoFactor->verify($id, Totp::code($secret, $step)));
     }
 
     public function testRequiredGroupsComeFromConfig(): void

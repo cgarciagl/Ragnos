@@ -29,6 +29,16 @@ By default the server is **read-only**. Add `--write` only if you want the assis
 
 The datasets exposed are the ones registered for OpenAPI in `app/Config/RagnosConfig.php` (`$Ragnos_openapi_controllers`), the same as the [API documentation](../avanzado/guia_modo_api.md).
 
+### Master-detail
+
+In detail datasets (for example, the lines of an order) the assistant needs to know which master record it is working with, just like the detail grid on screen. `ragnos_list_datasets` says so: the master has `details` with the id of its detail dataset, and the detail has `detailOf` with the id of its master. The read and write tools then take a `master` argument with the master's key:
+
+```json
+{ "dataset": "ordenesdetalles", "master": 10100 }
+```
+
+Without `master`, the detail's `_filters()` finds no lines. When `ragnos_save_record` creates a line, fields whose `default` is the master (the hidden foreign key) are filled in automatically, as in the web form.
+
 ## Security
 
 - Pick a user with only the permissions the assistant needs. A user in a read-only group can't save even with `--write`: `setPermissions()` and `setCan*()` apply just as they do in the API.

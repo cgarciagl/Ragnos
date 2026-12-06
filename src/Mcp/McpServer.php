@@ -175,6 +175,7 @@ final class McpServer
     public function tools(): array
     {
         $dataset = ['type' => 'string', 'description' => 'Identificador del dataset (ver ragnos_list_datasets).', 'enum' => $this->gateway->ids()];
+        $master   = ['type' => ['string', 'integer'], 'description' => 'Llave del registro maestro. Obligatoria en los datasets de detalle (detailOf en ragnos_list_datasets); por ejemplo, el número de orden para sus renglones.'];
         $readOnly = ['readOnlyHint' => true, 'destructiveHint' => false, 'idempotentHint' => true, 'openWorldHint' => false];
 
         $tools = [
@@ -189,7 +190,7 @@ final class McpServer
                 'name'        => 'ragnos_describe_dataset',
                 'title'       => 'Describir dataset',
                 'description' => 'Campos (nombre, etiqueta, tipo, reglas de validación, opciones), llave primaria, columnas de la grilla y permisos.',
-                'inputSchema' => ['type' => 'object', 'properties' => ['dataset' => $dataset], 'required' => ['dataset'], 'additionalProperties' => false],
+                'inputSchema' => ['type' => 'object', 'properties' => ['dataset' => $dataset, 'master' => $master], 'required' => ['dataset'], 'additionalProperties' => false],
                 'annotations' => $readOnly,
             ],
             [
@@ -203,6 +204,7 @@ final class McpServer
                         'query'   => ['type' => 'string', 'description' => 'Texto a buscar (opcional).'],
                         'offset'  => ['type' => 'integer', 'minimum' => 0, 'default' => 0],
                         'limit'   => ['type' => 'integer', 'minimum' => 1, 'maximum' => DatasetGateway::MAX_ROWS, 'default' => 20],
+                        'master'  => $master,
                     ],
                     'required'             => ['dataset'],
                     'additionalProperties' => false,
@@ -213,7 +215,7 @@ final class McpServer
                 'name'        => 'ragnos_get_record',
                 'title'       => 'Leer registro',
                 'description' => 'Un registro completo por su llave primaria (valores crudos, sin contraseñas).',
-                'inputSchema' => ['type' => 'object', 'properties' => ['dataset' => $dataset, 'id' => ['type' => ['string', 'integer']]], 'required' => ['dataset', 'id'], 'additionalProperties' => false],
+                'inputSchema' => ['type' => 'object', 'properties' => ['dataset' => $dataset, 'id' => ['type' => ['string', 'integer']], 'master' => $master], 'required' => ['dataset', 'id'], 'additionalProperties' => false],
                 'annotations' => $readOnly,
             ],
         ];
@@ -229,6 +231,7 @@ final class McpServer
                         'dataset' => $dataset,
                         'id'      => ['type' => ['string', 'integer'], 'description' => 'Llave del registro a actualizar. Omítela para crear.'],
                         'record'  => ['type' => 'object', 'description' => 'Valores por nombre de campo (ver ragnos_describe_dataset).'],
+                        'master'  => $master,
                     ],
                     'required'             => ['dataset', 'record'],
                     'additionalProperties' => false,
@@ -239,7 +242,7 @@ final class McpServer
                 'name'        => 'ragnos_delete_record',
                 'title'       => 'Borrar registro',
                 'description' => 'Borra un registro por su llave primaria, con las reglas de negocio y la auditoría del dataset.',
-                'inputSchema' => ['type' => 'object', 'properties' => ['dataset' => $dataset, 'id' => ['type' => ['string', 'integer']]], 'required' => ['dataset', 'id'], 'additionalProperties' => false],
+                'inputSchema' => ['type' => 'object', 'properties' => ['dataset' => $dataset, 'id' => ['type' => ['string', 'integer']], 'master' => $master], 'required' => ['dataset', 'id'], 'additionalProperties' => false],
                 'annotations' => ['readOnlyHint' => false, 'destructiveHint' => true, 'idempotentHint' => true, 'openWorldHint' => false],
             ];
         }
@@ -294,14 +297,16 @@ final class McpServer
             return (string) $value;
         };
 
+        $masterArg = isset($args['master']) && (is_string($args['master']) || is_int($args['master'])) ? (string) $args['master'] : null;
+
         try {
             $data = match ($name) {
                 'ragnos_list_datasets'    => ['datasets' => $this->gateway->listDatasets()],
-                'ragnos_describe_dataset' => $this->gateway->describe($str('dataset')),
-                'ragnos_search'           => $this->gateway->search($str('dataset'), (string) ($args['query'] ?? ''), (int) ($args['offset'] ?? 0), (int) ($args['limit'] ?? 20)),
-                'ragnos_get_record'       => $this->gateway->get($str('dataset'), $str('id')),
-                'ragnos_save_record'      => $this->gateway->save($str('dataset'), is_array($args['record'] ?? null) ? $args['record'] : throw new McpToolError("Falta el argumento 'record'."), isset($args['id']) ? (string) $args['id'] : null),
-                'ragnos_delete_record'    => $this->gateway->delete($str('dataset'), $str('id')),
+                'ragnos_describe_dataset' => $this->gateway->describe($str('dataset'), $masterArg),
+                'ragnos_search'           => $this->gateway->search($str('dataset'), (string) ($args['query'] ?? ''), (int) ($args['offset'] ?? 0), (int) ($args['limit'] ?? 20), $masterArg),
+                'ragnos_get_record'       => $this->gateway->get($str('dataset'), $str('id'), $masterArg),
+                'ragnos_save_record'      => $this->gateway->save($str('dataset'), is_array($args['record'] ?? null) ? $args['record'] : throw new McpToolError("Falta el argumento 'record'."), isset($args['id']) ? (string) $args['id'] : null, $masterArg),
+                'ragnos_delete_record'    => $this->gateway->delete($str('dataset'), $str('id'), $masterArg),
                 'ragnos_list_tables'      => ['tables' => $this->gateway->listTables()],
                 'ragnos_describe_table'   => $this->gateway->describeTable($str('table')),
                 'ragnos_propose_dataset'  => $this->gateway->proposeDataset($str('table'), $str('controller')),

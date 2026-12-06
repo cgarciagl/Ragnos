@@ -62,22 +62,28 @@ final class DatasetGateway
         $result = [];
         foreach ($this->entries as $id => $entry) {
             try {
-                $result[] = $this->run($id, fn (RDatasetController $c) => [
+                $result[$id] = $this->run($id, fn (RDatasetController $c) => [
                     'dataset'     => $id,
                     'title'       => (string) ($c->getTitle() ?: ($entry['tag'] ?? $id)),
                     'path'        => $entry['path'],
                     'permissions' => $this->permissions($c),
-                ]);
+                ] + (($details = $this->detailsOf($c)) !== null ? ['details' => $details] : []));
             } catch (McpToolError) {
                 // Sin permiso de lectura o sin tabla en esta base: no se lista.
             }
         }
+        // Maestro-detalle: el detalle necesita la llave del maestro (argumento master).
+        foreach ($result as $id => $info) {
+            if (isset($info['details'], $result[$info['details']])) {
+                $result[$info['details']]['detailOf'] = $id;
+            }
+        }
 
-        return $result;
+        return array_values($result);
     }
 
     /** Campos, llave primaria, columnas de la grilla y permisos de un dataset. */
-    public function describe(string $id): array
+    public function describe(string $id, ?string $master = null): array
     {
         return $this->run($id, function (RDatasetController $c) use ($id) {
             $model = $c->modelo;
@@ -110,15 +116,15 @@ final class DatasetGateway
                 'gridColumns' => array_values((array) $model->tablefields),
                 'fields'      => $fields,
                 'permissions' => $this->permissions($c),
-            ];
-        });
+            ] + (($details = $this->detailsOf($c)) !== null ? ['details' => $details] : []);
+        }, 'GET', [], null, $master);
     }
 
     /**
      * Búsqueda como la de la grilla (texto en las columnas de búsqueda), con
      * los valores ya formateados como los muestra la grilla.
      */
-    public function search(string $id, string $query = '', int $offset = 0, int $limit = 20): array
+    public function search(string $id, string $query = '', int $offset = 0, int $limit = 20, ?string $master = null): array
     {
         $limit  = max(1, min(self::MAX_ROWS, $limit));
         $offset = max(0, $offset);
@@ -127,7 +133,7 @@ final class DatasetGateway
             $get['search'] = ['value' => $query];
         }
 
-        $body = $this->run($id, fn (RDatasetController $c) => $this->decode($c->index()), 'GET', $get);
+        $body = $this->run($id, fn (RDatasetController $c) => $this->decode($c->index()), 'GET', $get, null, $master);
 
         return [
             'dataset' => $id,
@@ -139,9 +145,9 @@ final class DatasetGateway
     }
 
     /** Un registro por su llave primaria (sin columnas internas ni contraseñas). */
-    public function get(string $id, string $recordId): array
+    public function get(string $id, string $recordId, ?string $master = null): array
     {
-        $record = $this->run($id, fn (RDatasetController $c) => $c->findForClient($recordId));
+        $record = $this->run($id, fn (RDatasetController $c) => $c->findForClient($recordId), 'GET', [], null, $master);
         if ($record === null) {
             throw new McpToolError("No existe el registro {$recordId} en {$id}, o no lo puedes ver.");
         }
@@ -153,16 +159,30 @@ final class DatasetGateway
      * Inserta (sin $recordId) o actualiza un registro: pasa por la validación,
      * los hooks y la auditoría del dataset.
      */
-    public function save(string $id, array $record, ?string $recordId = null): array
+    public function save(string $id, array $record, ?string $recordId = null, ?string $master = null): array
     {
         $method = 'POST';
         if ($recordId !== null && $recordId !== '') {
             $method = 'PUT';
-            $pk     = $this->run($id, fn (RDatasetController $c) => (string) $c->modelo->primaryKey);
+            $pk     = $this->run($id, fn (RDatasetController $c) => (string) $c->modelo->primaryKey, 'GET', [], null, $master);
             $record = [$pk => $recordId] + $record;
+        } elseif ($master !== null && $master !== '') {
+            // Como el formulario web: los campos cuyo default es el maestro (la llave
+            // foránea oculta del detalle) se llenan solos si no vienen.
+            $record += $this->run($id, function (RDatasetController $c) use ($master) {
+                $fill = [];
+                foreach ($c->modelo->ofieldlist as $name => $field) {
+                    $default = $field->getDefault();
+                    if (is_scalar($default) && (string) $default === $master) {
+                        $fill[(string) $name] = $master;
+                    }
+                }
+
+                return $fill;
+            }, 'GET', [], null, $master);
         }
 
-        $response = $this->run($id, fn (RDatasetController $c) => $c->save(), $method, [], $record);
+        $response = $this->run($id, fn (RDatasetController $c) => $c->save(), $method, [], $record, $master);
         $body     = $this->decode($response);
         if ($response->getStatusCode() >= 400) {
             throw new McpToolError($this->errorText($body, 'No se pudo guardar el registro.'));
@@ -171,9 +191,9 @@ final class DatasetGateway
         return ['dataset' => $id, 'result' => 'ok', 'message' => $body['message'] ?? null, 'id' => $body['data']['id'] ?? $recordId];
     }
 
-    public function delete(string $id, string $recordId): array
+    public function delete(string $id, string $recordId, ?string $master = null): array
     {
-        $response = $this->run($id, fn (RDatasetController $c) => $c->delete($recordId), 'DELETE');
+        $response = $this->run($id, fn (RDatasetController $c) => $c->delete($recordId), 'DELETE', [], null, $master);
         $body     = $this->decode($response);
         if ($response->getStatusCode() >= 400) {
             throw new McpToolError($this->errorText($body, 'No se pudo borrar el registro.'));
@@ -259,6 +279,23 @@ final class DatasetGateway
 
     // ---------------------------------------------------------------------
 
+    /** Id del dataset de detalle registrado (setDetailsController), si hay. */
+    private function detailsOf(RDatasetController $c): ?string
+    {
+        $details = trim(str_replace('/', '\\', (string) ($c->detailsController ?? '')), '\\');
+        if ($details === '') {
+            return null;
+        }
+        foreach ($this->entries as $id => $entry) {
+            $class = ltrim((string) $entry['class'], '\\');
+            if ($class === $details || str_ends_with($class, '\\' . $details)) {
+                return $id;
+            }
+        }
+
+        return null;
+    }
+
     private function permissions(RDatasetController $c): array
     {
         return [
@@ -279,12 +316,19 @@ final class DatasetGateway
      * @param callable(RDatasetController): T $fn
      * @return T
      */
-    private function run(string $id, callable $fn, string $method = 'GET', array $get = [], ?array $json = null): mixed
+    private function run(string $id, callable $fn, string $method = 'GET', array $get = [], ?array $json = null, ?string $master = null): mixed
     {
         if (!isset($this->entries[$id])) {
             throw new McpToolError("No conozco el dataset '{$id}'. Disponibles: " . implode(', ', $this->ids()));
         }
         $entry = $this->entries[$id];
+        if ($master !== null && $master !== '') {
+            // Maestro-detalle: igual que la API, el detalle recibe Ragnos_master.
+            $get['Ragnos_master'] = $master;
+            if ($json !== null) {
+                $json['Ragnos_master'] = $master;
+            }
+        }
         $this->prepareRequest($entry['path'], $method, $get, $json);
 
         $level = ob_get_level();

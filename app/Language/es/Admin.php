@@ -21,6 +21,7 @@ return [
     'tfa_verify_button' => 'Verificar',
     'tfa_back' => 'Volver al inicio de sesión',
     'tfa_code_invalid' => 'El código no es válido o ya se usó.',
+    'tfa_locked'       => 'Demasiados códigos equivocados. Por seguridad, espera 15 minutos antes de volver a intentarlo.',
     'tfa_code_required' => 'Esta cuenta usa verificación en dos pasos: envía el código en el campo "codigo".',
     'tfa_migrate' => 'Ejecuta "php spark migrate" para habilitar la verificación en dos pasos.',
     'tfa_setup_expired' => 'La activación expiró; empieza de nuevo.',

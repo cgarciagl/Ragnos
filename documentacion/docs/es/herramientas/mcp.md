@@ -29,6 +29,16 @@ Por omisión el servidor es **de solo lectura**. Agrega `--write` solo si quiere
 
 Los datasets que se exponen son los registrados para OpenAPI en `app/Config/RagnosConfig.php` (`$Ragnos_openapi_controllers`), igual que la [documentación de la API](../avanzado/guia_modo_api.md).
 
+### Maestro-detalle
+
+En los datasets de detalle (por ejemplo, los renglones de una orden) el asistente necesita saber de qué registro maestro habla, igual que la grilla de detalle en pantalla. `ragnos_list_datasets` lo indica: el maestro trae `details` con el id de su detalle, y el detalle trae `detailOf` con el id de su maestro. Las herramientas de lectura y escritura aceptan entonces el argumento `master` con la llave del maestro:
+
+```json
+{ "dataset": "ordenesdetalles", "master": 10100 }
+```
+
+Sin `master`, el filtro `_filters()` del detalle no encuentra renglones. Al crear un renglón con `ragnos_save_record`, los campos cuyo `default` es el maestro (la llave foránea oculta) se llenan solos, como en el formulario web.
+
 ## Seguridad
 
 - Elige un usuario con solo los permisos que necesita el asistente. Un usuario del grupo de consulta no podrá guardar aunque uses `--write`: `setPermissions()` y `setCan*()` se respetan igual que en la API.
