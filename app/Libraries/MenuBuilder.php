@@ -96,6 +96,12 @@ class MenuBuilder
                 'icon'     => 'bi-graph-up',
                 'children' => [
                     [
+                        'title' => 'Tablero de ventas',
+                        'url'   => site_url('tienda/tablero'),
+                        'icon'  => 'bi-speedometer2',
+                    ],
+                    ['divider' => true],
+                    [
                         'title' => 'Ventas por Mes',
                         'url'   => site_url('tienda/reportes/ventaspormes'),
                         'icon'  => 'bi-calendar2-week',

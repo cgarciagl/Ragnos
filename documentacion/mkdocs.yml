@@ -58,6 +58,7 @@ plugins:
             - Frontend y Reportes:
                 - Personalización UI: frontend/personalizacion_ui.md
                 - Reportes Simples: frontend/reportes_simples.md
+                - Tableros: frontend/tableros.md
                 - Funciones JavaScript: frontend/funciones_javascript.md
             - Herramientas:
                 - PyroStudio: herramientas/pyrostudio.md
@@ -94,6 +95,7 @@ plugins:
             - Frontend & Reports:
                 - UI Customization: frontend/personalizacion_ui.md
                 - Simple Reports: frontend/reportes_simples.md
+                - Dashboards: frontend/tableros.md
                 - JavaScript Functions: frontend/funciones_javascript.md
             - Tools:
                 - PyroStudio: herramientas/pyrostudio.md

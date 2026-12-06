@@ -202,6 +202,14 @@ Detail: the FK field is `['type' => 'hidden', 'default' => $this->master]` and
 - `Ragnos\Controllers\RProcessController`: long process with a progress bar
   (`processStart()`, `setProgressOf($i, $n)`, `setProgressText()`, `endProcess([...])`).
 - `Ragnos\Controllers\RSimpleLevelReport`: grouped report.
+- `Ragnos\Controllers\RDashboardController`: declarative dashboard (ECharts).
+  In the constructor: `setTitle()`, `addKpi($id, $label, $sql, ['format'=>'money', 'icon'=>'bi-...'])`,
+  `addChart($id, $label, 'bar|hbar|line|area|pie|doughnut|map', $sql, ['width'=>6])`,
+  `addTable($id, $label, $sql, ['formats'=>['Total'=>'money']])`. Chart SQL: first column =
+  label, each next numeric column = one series. Options for all: `width` (1-12), `groups`,
+  `cache` (seconds). SQL is portable (backticks); for dates use
+  `Ragnos\Database\PortableSql::year()/month()/yearMonth()`. A callable can replace the SQL.
+  `Accept: application/json` returns the computed widgets.
 - Custom actions are extra public methods of the dataset; return JSON with
   `$this->response->setJSON([...])` and read input with `getInputValue('name')`.
 

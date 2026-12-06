@@ -102,6 +102,21 @@ const ERROR_TEXT = /(DatabaseException|ErrorException|Fatal error|SQLSTATE|pg_qu
     console.log(`ok  ${url}`);
   }
 
+  // Tablero declarativo (RDashboardController): indicadores con valor y gráficas dibujadas.
+  current = 'tienda/tablero';
+  {
+    const res = await page.goto(BASE + current, { waitUntil: 'networkidle' });
+    if (!res || res.status() >= 400) problems.push(`[${current}] HTTP ${res ? res.status() : 'sin respuesta'}`);
+    await checkText();
+    const kpis = await page.locator('[data-role=kpi-value]').allInnerTexts();
+    if (kpis.length !== 4 || kpis.some((v) => v.trim() === '' || v.trim() === '—')) problems.push(`[${current}] indicadores: ${JSON.stringify(kpis)}`);
+    const charts = await page.locator('[data-role=ragnos-dashboard] [_echarts_instance_]').count();
+    if (charts !== 4) problems.push(`[${current}] se esperaban 4 gráficas, hay ${charts}`);
+    const rows = await page.locator('[data-widget=topClientes] tbody tr').count();
+    if (rows !== 10) problems.push(`[${current}] la tabla debía tener 10 filas, tiene ${rows}`);
+    console.log(`ok  ${current}`);
+  }
+
   await browser.close();
 
   if (problems.length) {

@@ -83,6 +83,36 @@ final class PortableSql
         return $out;
     }
 
+    /** Año (entero) de una columna de fecha, en el motor en uso. */
+    public static function year(string $column, ?BaseConnection $db = null): string
+    {
+        return match (($db ?? db_connect())->getPlatform()) {
+            'Postgre' => "CAST(EXTRACT(YEAR FROM {$column}) AS INTEGER)",
+            'SQLite3' => "CAST(strftime('%Y', {$column}) AS INTEGER)",
+            default   => "YEAR({$column})",
+        };
+    }
+
+    /** Mes (1-12) de una columna de fecha, en el motor en uso. */
+    public static function month(string $column, ?BaseConnection $db = null): string
+    {
+        return match (($db ?? db_connect())->getPlatform()) {
+            'Postgre' => "CAST(EXTRACT(MONTH FROM {$column}) AS INTEGER)",
+            'SQLite3' => "CAST(strftime('%m', {$column}) AS INTEGER)",
+            default   => "MONTH({$column})",
+        };
+    }
+
+    /** Texto 'AAAA-MM' de una columna de fecha (ordena bien como texto). */
+    public static function yearMonth(string $column, ?BaseConnection $db = null): string
+    {
+        return match (($db ?? db_connect())->getPlatform()) {
+            'Postgre' => "TO_CHAR({$column}, 'YYYY-MM')",
+            'SQLite3' => "strftime('%Y-%m', {$column})",
+            default   => "DATE_FORMAT({$column}, '%Y-%m')",
+        };
+    }
+
     /**
      * Agrega CONCAT() y CONCAT_WS() a una conexión SQLite anterior a 3.44,
      * con el comportamiento de las nativas de SQLite (y de PostgreSQL): los
