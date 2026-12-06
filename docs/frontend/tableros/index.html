@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="light">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        
+        
+        <link rel="canonical" href="https://cgarciagl.github.io/Ragnos/docs/frontend/tableros/">
+        <link rel="shortcut icon" href="../../img/favicon.ico">
+        <title>Tableros - Ragnos Docs</title>
+        <link href="../../css/bootstrap.min.css" rel="stylesheet">
+        <link href="../../css/fontawesome.min.css" rel="stylesheet">
+        <link href="../../css/brands.min.css" rel="stylesheet">
+        <link href="../../css/solid.min.css" rel="stylesheet">
+        <link href="../../css/v4-font-face.min.css" rel="stylesheet">
+        <link href="../../css/base.css" rel="stylesheet">
+        <link id="hljs-light" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/panda-syntax-dark.min.css" >
+        <link id="hljs-dark" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github-dark.min.css" disabled>
+        <link href="../../css/ragnos_style.css" rel="stylesheet">
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+        <script>hljs.highlightAll();</script>
+<!-- Google tag (gtag.js) -->
+<script
+  async
+  src="https://www.googletagmanager.com/gtag/js?id=G-JGEDJD0GZP"
+></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() {
+    dataLayer.push(arguments);
+  }
+  gtag("js", new Date());
+
+  gtag("config", "G-JGEDJD0GZP");
+</script>
+  
+    </head>
+
+    <body>
+        <div class="navbar fixed-top navbar-expand-lg navbar-dark bg-primary">
+            <div class="container">
+                <a class="navbar-brand" href="../..">Ragnos Docs</a>
+                <!-- Expander button -->
+                <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar-collapse" aria-controls="navbar-collapse" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <!-- Expanded navigation -->
+                <div id="navbar-collapse" class="navbar-collapse collapse">
+                        <!-- Main navigation -->
+                        <ul class="nav navbar-nav">
+                            <li class="nav-item">
+                                <a href="../.." class="nav-link">Inicio</a>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Fundamentos</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../fundamentos/instalacion/" class="dropdown-item">Instalación</a>
+</li>
+                                    
+<li>
+    <a href="../../fundamentos/primeros_pasos/" class="dropdown-item">Primeros Pasos</a>
+</li>
+                                    
+<li>
+    <a href="../../fundamentos/base_de_datos_demo/" class="dropdown-item">Base de Datos Demo</a>
+</li>
+                                    
+<li>
+    <a href="../../fundamentos/configuracion/" class="dropdown-item">Configuración</a>
+</li>
+                                    
+<li>
+    <a href="../../fundamentos/plantilla/" class="dropdown-item">Generador CLI</a>
+</li>
+                                    
+<li>
+    <a href="../../fundamentos/actualizacion/" class="dropdown-item">Actualizar Ragnos</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Datasets y Modelos</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../datasets/datasets/" class="dropdown-item">Creando Datasets</a>
+</li>
+                                    
+<li>
+    <a href="../../datasets/campos/" class="dropdown-item">Referencia de Campos</a>
+</li>
+                                    
+<li>
+    <a href="../../datasets/guia_RQueryController/" class="dropdown-item">Consultas Avanzadas (RQuery)</a>
+</li>
+                                    
+<li>
+    <a href="../../datasets/maestro-detalle/" class="dropdown-item">Maestro-Detalle</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Backend Avanzado</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../avanzado/guia_modo_api/" class="dropdown-item">Modo API</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/helpers/" class="dropdown-item">Helpers y Utilidades</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/hooks/" class="dropdown-item">Hooks y eventos</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/autenticacion_integrada/" class="dropdown-item">Autenticación</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/auditlog/" class="dropdown-item">Audit Log</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/server_side_events/" class="dropdown-item">Server Side Events</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/reportes_automaticos/" class="dropdown-item">Reportes Automáticos</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/despliegue/" class="dropdown-item">Despliegue</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/postgresql/" class="dropdown-item">PostgreSQL</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/sqlite/" class="dropdown-item">SQLite</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle active" aria-current="page" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Frontend y Reportes</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../personalizacion_ui/" class="dropdown-item">Personalización UI</a>
+</li>
+                                    
+<li>
+    <a href="../reportes_simples/" class="dropdown-item">Reportes Simples</a>
+</li>
+                                    
+<li>
+    <a href="./" class="dropdown-item active" aria-current="page">Tableros</a>
+</li>
+                                    
+<li>
+    <a href="../funciones_javascript/" class="dropdown-item">Funciones JavaScript</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Herramientas</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../herramientas/pyrostudio/" class="dropdown-item">PyroStudio</a>
+</li>
+                                    
+<li>
+    <a href="../../herramientas/asistentes_ia/" class="dropdown-item">Asistentes de IA</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item">
+                                <a href="https://ragnos.build" class="nav-link">🏠 Sitio web</a>
+                            </li>
+                        </ul>
+
+                    <ul class="nav navbar-nav ms-md-auto">
+                        <li class="nav-item">
+                            <a href="#" class="nav-link" data-bs-toggle="modal" data-bs-target="#mkdocs_search_modal">
+                                <i class="fa fa-search"></i> Buscar
+                            </a>
+                        </li>
+                            <li class="nav-item">
+                                <a rel="prev" href="../reportes_simples/" class="nav-link">
+                                    <i class="fa fa-arrow-left"></i> Anterior
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a rel="next" href="../funciones_javascript/" class="nav-link">
+                                    Siguiente <i class="fa fa-arrow-right"></i>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="https://github.com/cgarciagl/ragnos" class="nav-link"><i class="fa-brands fa-github"></i> GitHub</a>
+                            </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="row">
+                    <div class="col-md-3"><div class="navbar-expand-md bs-sidebar hidden-print affix" role="complementary">
+    <div class="navbar-header">
+        <button type="button" class="navbar-toggler collapsed" data-bs-toggle="collapse" data-bs-target="#toc-collapse" title="Tabla de contenidos">
+            <span class="fa fa-angle-down"></span>
+        </button>
+    </div>
+
+    
+    <div id="toc-collapse" class="navbar-collapse collapse card bg-body-tertiary">
+        <ul class="nav flex-column">
+            
+            <li class="nav-item" data-bs-level="1"><a href="#tableros-declarativos-rdashboardcontroller" class="nav-link">📈 Tableros declarativos (RDashboardController)</a>
+              <ul class="nav flex-column">
+            <li class="nav-item" data-bs-level="2"><a href="#ejemplo" class="nav-link">Ejemplo</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#tipos-de-widget" class="nav-link">Tipos de widget</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#opciones" class="nav-link">Opciones</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#consultas-en-los-tres-motores" class="nav-link">Consultas en los tres motores</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#modo-api" class="nav-link">Modo API</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+              </ul>
+            </li>
+        </ul>
+    </div>
+</div></div>
+                    <div class="col-md-9" role="main">
+
+<h1 id="tableros-declarativos-rdashboardcontroller">📈 Tableros declarativos (RDashboardController)</h1>
+<p>Desde Ragnos 2.0, un tablero con indicadores, gráficas y tablas se declara igual que un dataset: un controlador, una línea por widget y una consulta SQL por cada uno. No hay que escribir vista, JavaScript ni configuración de ECharts.</p>
+<p><img alt="Tablero de ventas de la demo" src="../img/tablero.jpg" /></p>
+<h2 id="ejemplo">Ejemplo</h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="cp">&lt;?php</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="k">namespace</span> <span class="nx">App\Controllers\Tienda</span><span class="p">;</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="k">use</span> <span class="nx">Ragnos\Controllers\RDashboardController</span><span class="p">;</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="k">use</span> <span class="nx">Ragnos\Database\PortableSql</span><span class="p">;</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="k">class</span> <span class="nc">Tablero</span> <span class="k">extends</span> <span class="nx">RDashboardController</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="p">{</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>    <span class="k">public</span> <span class="k">function</span> <span class="fm">__construct</span><span class="p">()</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>    <span class="p">{</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>        <span class="k">parent</span><span class="o">::</span><span class="na">__construct</span><span class="p">();</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>        <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">checkLogin</span><span class="p">();</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>        <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">setTitle</span><span class="p">(</span><span class="s1">'Tablero de ventas'</span><span class="p">);</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>        <span class="nv">$mes</span> <span class="o">=</span> <span class="nx">PortableSql</span><span class="o">::</span><span class="na">yearMonth</span><span class="p">(</span><span class="s1">'`o`.`orderDate`'</span><span class="p">);</span>
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>
+<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>        <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">addKpi</span><span class="p">(</span><span class="s1">'clientes'</span><span class="p">,</span> <span class="s1">'Clientes'</span><span class="p">,</span> <span class="s1">'SELECT COUNT(*) FROM `customers`'</span><span class="p">,</span> <span class="p">[</span><span class="s1">'icon'</span> <span class="o">=&gt;</span> <span class="s1">'bi-people'</span><span class="p">]);</span>
+<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>        <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">addKpi</span><span class="p">(</span><span class="s1">'ventas'</span><span class="p">,</span> <span class="s1">'Ventas totales'</span><span class="p">,</span> <span class="s1">'SELECT SUM(`quantityOrdered` * `priceEach`) FROM `orderdetails`'</span><span class="p">,</span> <span class="p">[</span>
+<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>            <span class="s1">'icon'</span> <span class="o">=&gt;</span> <span class="s1">'bi-currency-dollar'</span><span class="p">,</span> <span class="s1">'color'</span> <span class="o">=&gt;</span> <span class="s1">'success'</span><span class="p">,</span> <span class="s1">'format'</span> <span class="o">=&gt;</span> <span class="s1">'money'</span><span class="p">,</span>
+<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>        <span class="p">]);</span>
+<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>
+<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>        <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">addChart</span><span class="p">(</span><span class="s1">'ventasMes'</span><span class="p">,</span> <span class="s1">'Ventas por mes'</span><span class="p">,</span> <span class="s1">'area'</span><span class="p">,</span> <span class="s2">"</span>
+<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a><span class="s2">            SELECT </span><span class="si">{</span><span class="nv">$mes</span><span class="si">}</span><span class="s2"> AS `Mes`, SUM(`d`.`quantityOrdered` * `d`.`priceEach`) AS `Ventas`</span>
+<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a><span class="s2">            FROM `orders` `o` JOIN `orderdetails` `d` ON `d`.`orderNumber` = `o`.`orderNumber`</span>
+<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a><span class="s2">            GROUP BY </span><span class="si">{</span><span class="nv">$mes</span><span class="si">}</span><span class="s2"> ORDER BY 1"</span><span class="p">,</span> <span class="p">[</span><span class="s1">'width'</span> <span class="o">=&gt;</span> <span class="mi">8</span><span class="p">,</span> <span class="s1">'format'</span> <span class="o">=&gt;</span> <span class="s1">'money'</span><span class="p">]);</span>
+<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a>
+<a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a>        <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">addChart</span><span class="p">(</span><span class="s1">'estados'</span><span class="p">,</span> <span class="s1">'Órdenes por estado'</span><span class="p">,</span> <span class="s1">'doughnut'</span><span class="p">,</span>
+<a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a>            <span class="s1">'SELECT `status`, COUNT(*) AS `Ordenes` FROM `orders` GROUP BY `status`'</span><span class="p">,</span> <span class="p">[</span><span class="s1">'width'</span> <span class="o">=&gt;</span> <span class="mi">4</span><span class="p">]);</span>
+<a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a>
+<a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a>        <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">addTable</span><span class="p">(</span><span class="s1">'top'</span><span class="p">,</span> <span class="s1">'Mejores clientes'</span><span class="p">,</span> <span class="s1">'</span>
+<a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a><span class="s1">            SELECT `customerName` AS `Cliente`, `creditLimit` AS `Crédito`</span>
+<a id="__codelineno-0-33" name="__codelineno-0-33" href="#__codelineno-0-33"></a><span class="s1">            FROM `customers` ORDER BY `creditLimit` DESC LIMIT 10'</span><span class="p">,</span> <span class="p">[</span><span class="s1">'formats'</span> <span class="o">=&gt;</span> <span class="p">[</span><span class="s1">'Crédito'</span> <span class="o">=&gt;</span> <span class="s1">'money'</span><span class="p">]]);</span>
+<a id="__codelineno-0-34" name="__codelineno-0-34" href="#__codelineno-0-34"></a>    <span class="p">}</span>
+<a id="__codelineno-0-35" name="__codelineno-0-35" href="#__codelineno-0-35"></a><span class="p">}</span>
+</code></pre></div>
+<p>La dirección es la del controlador (<code>tienda/tablero</code>). Agrégala al menú en <code>app/Config/RagnosMenu.php</code>. La demo trae este tablero completo en <em>Reportes &gt; Tablero de ventas</em> (<code>app/Controllers/Tienda/Tablero.php</code>).</p>
+<h2 id="tipos-de-widget">Tipos de widget</h2>
+<table>
+<thead>
+<tr>
+<th>Método</th>
+<th>Qué muestra</th>
+<th>La consulta devuelve</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>addKpi($id, $etiqueta, $fuente, $opciones)</code></td>
+<td>Un número grande con ícono</td>
+<td>Un valor (primera columna de la primera fila)</td>
+</tr>
+<tr>
+<td><code>addChart($id, $etiqueta, $tipo, $fuente, $opciones)</code></td>
+<td>Una gráfica ECharts</td>
+<td>Primera columna = etiqueta; cada columna numérica siguiente = una serie</td>
+</tr>
+<tr>
+<td><code>addTable($id, $etiqueta, $fuente, $opciones)</code></td>
+<td>Una tabla</td>
+<td>Las columnas y filas tal cual</td>
+</tr>
+</tbody>
+</table>
+<p>Tipos de gráfica: <code>bar</code>, <code>hbar</code> (barras horizontales), <code>line</code>, <code>area</code>, <code>pie</code>, <code>doughnut</code> y <code>map</code> (mapa mundial; la etiqueta es el nombre del país en inglés).</p>
+<p>Los widgets se acomodan en una cuadrícula de 12 columnas, en el orden en que los declaras.</p>
+<h2 id="opciones">Opciones</h2>
+<table>
+<thead>
+<tr>
+<th>Opción</th>
+<th>Aplica a</th>
+<th>Valor por defecto</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>width</code></td>
+<td>todos</td>
+<td>KPI 3, gráfica 6, tabla 12</td>
+<td>Columnas que ocupa (1 a 12)</td>
+</tr>
+<tr>
+<td><code>groups</code></td>
+<td>todos</td>
+<td>todos los usuarios</td>
+<td>Grupos que ven el widget, p. ej. <code>['Administrador']</code></td>
+</tr>
+<tr>
+<td><code>cache</code></td>
+<td>todos</td>
+<td>sin caché</td>
+<td>Segundos que se guarda el resultado (caché de CodeIgniter)</td>
+</tr>
+<tr>
+<td><code>subtitle</code></td>
+<td>todos</td>
+<td></td>
+<td>Texto bajo el título</td>
+</tr>
+<tr>
+<td><code>format</code></td>
+<td>KPI, gráfica</td>
+<td><code>number</code></td>
+<td><code>number</code>, <code>money</code>, <code>percent</code> o <code>text</code></td>
+</tr>
+<tr>
+<td><code>decimals</code></td>
+<td>KPI</td>
+<td>0 (2 en <code>money</code>)</td>
+<td>Decimales</td>
+</tr>
+<tr>
+<td><code>icon</code>, <code>color</code></td>
+<td>KPI</td>
+<td><code>bi-graph-up</code>, <code>primary</code></td>
+<td>Ícono de Bootstrap Icons; <code>primary</code>, <code>success</code>, <code>warning</code>, <code>danger</code>, <code>info</code>, <code>secondary</code> o un color CSS</td>
+</tr>
+<tr>
+<td><code>height</code></td>
+<td>gráfica</td>
+<td>320</td>
+<td>Alto en píxeles</td>
+</tr>
+<tr>
+<td><code>stacked</code></td>
+<td><code>bar</code>, <code>area</code></td>
+<td><code>false</code></td>
+<td>Series apiladas</td>
+</tr>
+<tr>
+<td><code>nameMap</code></td>
+<td><code>map</code></td>
+<td></td>
+<td>Nombre en el mapa =&gt; nombre en tus datos, p. ej. <code>['United States' =&gt; 'USA']</code></td>
+</tr>
+<tr>
+<td><code>formats</code></td>
+<td>tabla</td>
+<td></td>
+<td>Formato por columna: <code>['Total' =&gt; 'money']</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="consultas-en-los-tres-motores">Consultas en los tres motores</h2>
+<p>Las consultas pasan por <code>portableSql()</code>: escribe los nombres con acentos graves y Ragnos los adapta a PostgreSQL. Para fechas usa los ayudantes de <code>Ragnos\Database\PortableSql</code>, que generan la función correcta para MySQL, PostgreSQL y SQLite:</p>
+<table>
+<thead>
+<tr>
+<th>Ayudante</th>
+<th>Resultado</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>PortableSql::year($col)</code></td>
+<td>Año como entero</td>
+</tr>
+<tr>
+<td><code>PortableSql::month($col)</code></td>
+<td>Mes del 1 al 12</td>
+</tr>
+<tr>
+<td><code>PortableSql::yearMonth($col)</code></td>
+<td>Texto <code>AAAA-MM</code> (ordena bien)</td>
+</tr>
+</tbody>
+</table>
+<p>Si un dato no sale de una consulta, pasa una función en lugar del SQL: <code>$this-&gt;addKpi('pendientes', 'Pendientes', fn () =&gt; $api-&gt;contarPendientes());</code>. Para gráficas y tablas, la función devuelve un arreglo de filas.</p>
+<h2 id="modo-api">Modo API</h2>
+<p>Con el encabezado <code>Accept: application/json</code>, el mismo controlador responde los datos ya calculados, útil para una app móvil o para otro tablero:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="p">{</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span><span class="nt">"title"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Tablero de ventas"</span><span class="p">,</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span><span class="nt">"widgets"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"clientes"</span><span class="p">,</span><span class="w"> </span><span class="nt">"kind"</span><span class="p">:</span><span class="w"> </span><span class="s2">"kpi"</span><span class="p">,</span><span class="w"> </span><span class="nt">"label"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Clientes"</span><span class="p">,</span><span class="w"> </span><span class="nt">"options"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"width"</span><span class="p">:</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="nt">"format"</span><span class="p">:</span><span class="w"> </span><span class="s2">"number"</span><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="nt">"data"</span><span class="p">:</span><span class="w"> </span><span class="mi">122</span><span class="w"> </span><span class="p">},</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"estados"</span><span class="p">,</span><span class="w"> </span><span class="nt">"kind"</span><span class="p">:</span><span class="w"> </span><span class="s2">"chart"</span><span class="p">,</span><span class="w"> </span><span class="nt">"label"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Órdenes por estado"</span><span class="p">,</span><span class="w"> </span><span class="nt">"options"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"chart"</span><span class="p">:</span><span class="w"> </span><span class="s2">"doughnut"</span><span class="w"> </span><span class="p">},</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">      </span><span class="nt">"data"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"labels"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"Shipped"</span><span class="p">,</span><span class="w"> </span><span class="s2">"Cancelled"</span><span class="p">],</span><span class="w"> </span><span class="nt">"series"</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span><span class="w"> </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Ordenes"</span><span class="p">,</span><span class="w"> </span><span class="nt">"data"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="mi">303</span><span class="p">,</span><span class="w"> </span><span class="mi">6</span><span class="p">]</span><span class="w"> </span><span class="p">}]</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">  </span><span class="p">]</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="p">}</span>
+</code></pre></div>
+<p>Los widgets que el usuario no puede ver (opción <code>groups</code>) no aparecen en la respuesta.</p>
+<div class="admonition tip">
+<p class="admonition-title">Tema oscuro</p>
+<p>Las gráficas siguen el tema claro u oscuro de la interfaz y se redibujan al cambiarlo.</p>
+</div></div>
+            </div>
+        </div>
+
+        <footer class="col-md-12">
+            <hr>
+            <p>Documentación construida con <a href="https://www.mkdocs.org/">MkDocs</a>.</p>
+        </footer>
+        <script src="../../js/bootstrap.bundle.min.js"></script>
+        <script>
+            var base_url = "../..",
+                shortcuts = {"help": 191, "next": 78, "previous": 80, "search": 83};
+        </script>
+        <script src="../../js/base.js"></script>
+        <script src="../../back_particles.js"></script>
+        <script src="../../search/main.js"></script>
+
+        <div class="modal" id="mkdocs_search_modal" tabindex="-1" role="dialog" aria-labelledby="searchModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="searchModalLabel">Buscar</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                <p>Desde aquí puede buscar estos documentos. Ingrese sus términos de búsqueda a continuación.</p>
+                <form>
+                    <div class="form-group">
+                        <input type="search" class="form-control" placeholder="Buscando..." id="mkdocs-search-query" title="Escriba el término de búsqueda aquí">
+                    </div>
+                </form>
+                <div id="mkdocs-search-results" data-no-results-text="No se encontraron resultados"></div>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div><div class="modal" id="mkdocs_keyboard_modal" tabindex="-1" role="dialog" aria-labelledby="keyboardModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="keyboardModalLabel">Atajos de teclado</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th style="width: 20%;">Teclas</th>
+                    <th>Acción</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="help shortcut"><kbd>?</kbd></td>
+                    <td>Abrir esta ayuda</td>
+                  </tr>
+                  <tr>
+                    <td class="next shortcut"><kbd>n</kbd></td>
+                    <td>Página siguiente</td>
+                  </tr>
+                  <tr>
+                    <td class="prev shortcut"><kbd>p</kbd></td>
+                    <td>Página anterior</td>
+                  </tr>
+                  <tr>
+                    <td class="search shortcut"><kbd>s</kbd></td>
+                    <td>Buscar</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div>
+
+    </body>
+</html>

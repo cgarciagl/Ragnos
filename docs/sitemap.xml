@@ -127,6 +127,13 @@
         <xhtml:link rel="alternate" hreflang="en" href="https://cgarciagl.github.io/Ragnos/docs/en/frontend/reportes_simples/"/>
     </url>
     <url>
+        <loc>https://cgarciagl.github.io/Ragnos/docs/frontend/tableros/</loc>
+        <lastmod>2026-12-06</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="es" href="https://cgarciagl.github.io/Ragnos/docs/frontend/tableros/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://cgarciagl.github.io/Ragnos/docs/en/frontend/tableros/"/>
+    </url>
+    <url>
         <loc>https://cgarciagl.github.io/Ragnos/docs/fundamentos/actualizacion/</loc>
         <lastmod>2026-12-06</lastmod>
         <changefreq>daily</changefreq>
@@ -307,6 +314,13 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="en" href="https://cgarciagl.github.io/Ragnos/docs/en/frontend/reportes_simples/"/>
         <xhtml:link rel="alternate" hreflang="es" href="https://cgarciagl.github.io/Ragnos/docs/frontend/reportes_simples/"/>
+    </url>
+    <url>
+        <loc>https://cgarciagl.github.io/Ragnos/docs/en/frontend/tableros/</loc>
+        <lastmod>2026-12-06</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://cgarciagl.github.io/Ragnos/docs/en/frontend/tableros/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://cgarciagl.github.io/Ragnos/docs/frontend/tableros/"/>
     </url>
     <url>
         <loc>https://cgarciagl.github.io/Ragnos/docs/en/fundamentos/actualizacion/</loc>
