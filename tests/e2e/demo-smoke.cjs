@@ -119,6 +119,40 @@ const ERROR_TEXT = /(DatabaseException|ErrorException|Fatal error|SQLSTATE|pg_qu
 
   await browser.close();
 
+  // Servidor MCP (php spark ragnos:mcp): mismo .env que la demo, solo lectura.
+  current = 'ragnos:mcp';
+  {
+    const { spawnSync } = require('child_process');
+    const path = require('path');
+    const msgs = [
+      { jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'e2e', version: '1' } } },
+      { jsonrpc: '2.0', method: 'notifications/initialized' },
+      { jsonrpc: '2.0', id: 2, method: 'tools/list' },
+      { jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'ragnos_search', arguments: { dataset: 'productos', query: 'Ferrari', limit: 5 } } },
+      { jsonrpc: '2.0', id: 4, method: 'tools/call', params: { name: 'ragnos_save_record', arguments: { dataset: 'lineas', record: {} } } },
+    ];
+    const run = spawnSync('php', ['spark', 'ragnos:mcp', '--no-header', '--user=admin'], {
+      cwd: path.join(__dirname, '..', '..'),
+      input: msgs.map((m) => JSON.stringify(m)).join('\n') + '\n',
+      encoding: 'utf8',
+      timeout: 60000,
+    });
+    let replies = [];
+    try {
+      replies = run.stdout.trim().split('\n').map((l) => JSON.parse(l));
+    } catch (e) {
+      problems.push(`[${current}] stdout no es JSON por línea: ${run.stdout.slice(0, 200)} ${run.stderr.slice(0, 300)}`);
+    }
+    const byId = Object.fromEntries(replies.map((r) => [r.id, r]));
+    if (replies.length !== 4) problems.push(`[${current}] se esperaban 4 respuestas, hubo ${replies.length}: ${run.stderr.slice(0, 300)}`);
+    const tools = (byId[2]?.result?.tools || []).map((t) => t.name);
+    if (!tools.includes('ragnos_search') || tools.includes('ragnos_save_record')) problems.push(`[${current}] herramientas: ${tools.join(', ')}`);
+    const found = byId[3]?.result?.structuredContent;
+    if (!found || found.total < 1 || !found.rows.every((r) => /Ferrari/.test(r.productName))) problems.push(`[${current}] búsqueda: ${JSON.stringify(byId[3]).slice(0, 300)}`);
+    if (byId[4]?.error?.code !== -32602) problems.push(`[${current}] sin --write no debía existir ragnos_save_record`);
+    console.log(`ok  ${current}`);
+  }
+
   if (problems.length) {
     console.error('\nProblemas encontrados:\n' + problems.join('\n'));
     process.exit(1);

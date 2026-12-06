@@ -1,0 +1,95 @@
+# MCP server (ragnos:mcp)
+
+Since Ragnos 2.0, your application can connect to an AI assistant (Claude, Cursor, GitHub Copilot and any client that supports the [Model Context Protocol](https://modelcontextprotocol.io)). The assistant reads your data **with the permissions of a Ragnos user**: it sees the same datasets, the same row filters and the same rules as that user in the interface.
+
+```bash
+php spark ragnos:mcp --no-header --user=admin
+```
+
+The AI client starts this command and talks to it over standard input and output (stdio). The web server doesn't need to be running.
+
+!!! warning "--no-header is required"
+    Standard output is the protocol channel. Without `--no-header`, spark writes its banner there and the client can't read the replies.
+
+## What the assistant can do
+
+| Tool | Mode | What it does |
+|---|---|---|
+| `ragnos_list_datasets` | always | Datasets the user can read and what they can do in each |
+| `ragnos_describe_dataset` | always | Fields (label, type, rules, options), primary key and permissions |
+| `ragnos_search` | always | Text search like the grid, with paging (up to 100 rows) |
+| `ragnos_get_record` | always | One record by its key (no passwords or internal columns) |
+| `ragnos_save_record` | `--write` | Creates or updates a record: validation, hooks and audit |
+| `ragnos_delete_record` | `--write` | Deletes a record: hooks and audit |
+| `ragnos_list_tables` | `--dev` | Database tables |
+| `ragnos_describe_table` | `--dev` | Columns, primary key and foreign keys (reads no data) |
+| `ragnos_propose_dataset` | `--dev` | Dataset code for a table, like `ragnos:make` (writes no files) |
+
+By default the server is **read-only**. Add `--write` only if you want the assistant to save or delete, and `--dev` while you develop.
+
+The datasets exposed are the ones registered for OpenAPI in `app/Config/RagnosConfig.php` (`$Ragnos_openapi_controllers`), the same as the [API documentation](../avanzado/guia_modo_api.md).
+
+## Security
+
+- Pick a user with only the permissions the assistant needs. A user in a read-only group can't save even with `--write`: `setPermissions()` and `setCan*()` apply just as they do in the API.
+- Saves are recorded in the audit log under that user.
+- The command doesn't ask for a password: whoever can run `php spark` already has database access through `.env`. Use it on your machine or a trusted server; don't expose it to other users.
+- For now it works with Ragnos' native authentication (`authDriver = 'native'`).
+
+## Connecting it
+
+Use the full path to your project's `spark`. The examples use `/path/to/my-app/spark` and the user `admin`.
+
+### Claude Code
+
+```bash
+claude mcp add ragnos -- php /path/to/my-app/spark ragnos:mcp --no-header --user=admin
+```
+
+### Claude Desktop
+
+In *Settings > Developer > Edit config* (`claude_desktop_config.json`):
+
+```json
+{
+  "mcpServers": {
+    "ragnos": {
+      "command": "php",
+      "args": ["/path/to/my-app/spark", "ragnos:mcp", "--no-header", "--user=admin"]
+    }
+  }
+}
+```
+
+### Cursor
+
+In your project's `.cursor/mcp.json`, the same `mcpServers` block as Claude Desktop.
+
+### VS Code (GitHub Copilot)
+
+In `.vscode/mcp.json`:
+
+```json
+{
+  "servers": {
+    "ragnos": {
+      "type": "stdio",
+      "command": "php",
+      "args": ["${workspaceFolder}/spark", "ragnos:mcp", "--no-header", "--user=admin"]
+    }
+  }
+}
+```
+
+On Windows, if `php` isn't on the PATH, use its full path (for example `C:\\php\\php.exe`).
+
+## Example questions
+
+- "Which customers in France have a credit limit above 50,000?"
+- "Show me order 10100 with its data."
+- "With `--write`: change customer 103's phone to 40.32.2556."
+- "With `--dev`: propose a dataset for the `payments` table as `Tienda/Cobros`."
+
+## Protocol
+
+The server implements MCP revision 2026-07-28 (stateless, with `server/discover`) and also accepts the `initialize` handshake of earlier revisions (2025-11-25, 2025-06-18, 2025-03-26 and 2024-11-05), so it works with today's clients. Diagnostic messages go to standard error (stderr).

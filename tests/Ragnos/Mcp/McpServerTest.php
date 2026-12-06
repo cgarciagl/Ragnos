@@ -1,0 +1,285 @@
+<?php
+
+namespace App\Controllers\RagnosTestFixtures {
+
+    use Ragnos\Controllers\RDatasetController;
+
+    final class PedidosMcp extends RDatasetController
+    {
+        public function __construct()
+        {
+            parent::__construct();
+            $this->checkLogin();
+            $this->setEnableAudit(false);
+            $this->setTitle('Pedidos');
+            $this->setTableName('pedidosMcp');
+            $this->setIdField('id');
+            $this->addField('cliente', ['label' => 'Cliente', 'rules' => 'required']);
+            $this->addField('total', ['label' => 'Total', 'rules' => 'required|numeric']);
+            $this->setTableFields(['cliente', 'total']);
+            $this->setPermissions(['Administrador' => 'all', 'Consulta' => 'read']);
+        }
+
+        public function _beforeDelete()
+        {
+            if (oldValue('cliente') === 'Protegido') {
+                raise('Ese pedido no se puede borrar');
+            }
+        }
+    }
+
+    final class SecretoMcp extends RDatasetController
+    {
+        public function __construct()
+        {
+            parent::__construct();
+            $this->checkUserInGroup('Administrador');
+            $this->setEnableAudit(false);
+            $this->setTableName('pedidosMcp');
+            $this->setIdField('id');
+            $this->addField('cliente', ['label' => 'Cliente']);
+            $this->setTableFields(['cliente']);
+        }
+    }
+}
+
+namespace Tests\Ragnos\Mcp {
+
+    use App\Controllers\RagnosTestFixtures\PedidosMcp;
+    use App\Controllers\RagnosTestFixtures\SecretoMcp;
+    use CodeIgniter\Config\Services;
+    use Ragnos\Mcp\DatasetGateway;
+    use Ragnos\Mcp\McpAuth;
+    use Ragnos\Mcp\McpRuntime;
+    use Ragnos\Mcp\McpServer;
+    use Tests\Ragnos\RagnosTestCase;
+    use Tests\Support\RequestSimulator;
+
+    /**
+     * php spark ragnos:mcp: protocolo JSON-RPC y herramientas sobre datasets,
+     * con los permisos del usuario elegido.
+     */
+    final class McpServerTest extends RagnosTestCase
+    {
+        use RequestSimulator;
+
+        private int $nextId = 1;
+
+        protected function setUp(): void
+        {
+            parent::setUp();
+            $this->loadRagnosHelpers();
+            $this->resetRequest();
+            $this->dropTables();
+
+            $this->db->query('CREATE TABLE gen_gruposdeusuarios (' . self::autoIncrementPk('gru_id') . ', gru_nombre VARCHAR(50) NOT NULL)');
+            $this->db->query('CREATE TABLE gen_usuarios (' . self::autoIncrementPk('usu_id') . ', usu_login VARCHAR(50) NOT NULL, usu_pword VARCHAR(255) NOT NULL, '
+                . 'usu_nombre VARCHAR(100) NULL, usu_activo CHAR(1) NOT NULL, usu_grupo INTEGER NOT NULL, usu_token VARCHAR(255) NULL)');
+            $this->db->table('gen_gruposdeusuarios')->insertBatch([['gru_nombre' => 'ADMINISTRADOR'], ['gru_nombre' => 'CONSULTA']]);
+            $this->db->table('gen_usuarios')->insertBatch([
+                ['usu_login' => 'ADMIN', 'usu_pword' => 'x', 'usu_nombre' => 'Admin', 'usu_activo' => 'S', 'usu_grupo' => 1],
+                ['usu_login' => 'LECTOR', 'usu_pword' => 'x', 'usu_nombre' => 'Lector', 'usu_activo' => 'S', 'usu_grupo' => 2],
+                ['usu_login' => 'BAJA', 'usu_pword' => 'x', 'usu_nombre' => 'Baja', 'usu_activo' => 'N', 'usu_grupo' => 1],
+            ]);
+
+            $this->createTestTable('pedidosMcp', [
+                'cliente' => ['type' => 'VARCHAR(50)'],
+                'total'   => ['type' => 'DECIMAL(10,2)'],
+            ]);
+            $this->insertMultiple('pedidosMcp', [
+                ['cliente' => 'Ana', 'total' => 10],
+                ['cliente' => 'Beto', 'total' => 20],
+                ['cliente' => 'Protegido', 'total' => 30],
+            ]);
+            McpRuntime::activate();
+        }
+
+        protected function tearDown(): void
+        {
+            McpRuntime::activate(false);
+            $this->dropTables();
+            Services::reset(true);
+            parent::tearDown();
+        }
+
+        private function dropTables(): void
+        {
+            foreach (['pedidosMcp', 'gen_usuarios', 'gen_gruposdeusuarios'] as $table) {
+                $this->db->query('DROP TABLE IF EXISTS ' . $this->db->escapeIdentifiers($table));
+            }
+        }
+
+        private function server(string $login = 'admin', bool $write = false, bool $dev = false): McpServer
+        {
+            $auth = McpAuth::forLogin($login);
+            $this->assertNotNull($auth);
+
+            return new McpServer(new DatasetGateway([
+                ['id' => 'pedidos', 'class' => PedidosMcp::class, 'path' => '/pedidos'],
+                ['id' => 'secreto', 'class' => SecretoMcp::class, 'path' => '/secreto'],
+                ['id' => 'invalido', 'class' => \stdClass::class, 'path' => '/x'],
+            ], $auth), $write, $dev);
+        }
+
+        private function rpc(McpServer $server, string $method, array $params = []): array
+        {
+            $line  = json_encode(['jsonrpc' => '2.0', 'id' => $this->nextId++, 'method' => $method, 'params' => $params]);
+            $reply = $server->handleLine($line);
+            $this->assertIsString($reply);
+            $this->assertStringNotContainsString("\n", $reply, 'Una respuesta por línea');
+
+            return json_decode($reply, true);
+        }
+
+        /** @return array{0: bool, 1: mixed} [isError, structuredContent o texto] */
+        private function tool(McpServer $server, string $name, array $arguments = []): array
+        {
+            $result = $this->rpc($server, 'tools/call', ['name' => $name, 'arguments' => $arguments])['result'];
+
+            return [! empty($result['isError']), $result['structuredContent'] ?? $result['content'][0]['text']];
+        }
+
+        public function testUnknownOrInactiveUserIsRejected(): void
+        {
+            $this->assertNull(McpAuth::forLogin('nadie'));
+            $this->assertNull(McpAuth::forLogin('baja'));
+            $this->assertSame('ADMIN', McpAuth::forLogin('Admin')->login(), 'Sin distinguir mayúsculas, como el login web');
+        }
+
+        public function testHandshakeForCurrentAndLegacyClients(): void
+        {
+            $server = $this->server();
+
+            $init = $this->rpc($server, 'initialize', ['protocolVersion' => '2025-06-18', 'capabilities' => [], 'clientInfo' => ['name' => 't', 'version' => '1']]);
+            $this->assertSame('2025-06-18', $init['result']['protocolVersion']);
+            $this->assertSame('ragnos', $init['result']['serverInfo']['name']);
+            $this->assertArrayHasKey('tools', $init['result']['capabilities']);
+            $this->assertNull($server->handleLine('{"jsonrpc":"2.0","method":"notifications/initialized"}'));
+
+            $discover = $this->rpc($server, 'server/discover', ['_meta' => ['io.modelcontextprotocol/protocolVersion' => McpServer::LATEST_VERSION]]);
+            $this->assertSame('complete', $discover['result']['resultType']);
+            $this->assertContains('2026-07-28', $discover['result']['supportedVersions']);
+            $this->assertStringContainsString('ADMIN', $discover['result']['instructions']);
+
+            $old = $this->rpc($server, 'tools/list', ['_meta' => ['io.modelcontextprotocol/protocolVersion' => '1900-01-01']]);
+            $this->assertSame(-32022, $old['error']['code']);
+            $this->assertSame('1900-01-01', $old['error']['data']['requested']);
+
+            $this->assertSame(-32601, $this->rpc($server, 'nada/existe')['error']['code']);
+            $this->assertSame(-32700, json_decode($server->handleLine('{no es json'), true)['error']['code']);
+        }
+
+        public function testReadOnlyByDefault(): void
+        {
+            $names = array_column($this->rpc($this->server(), 'tools/list')['result']['tools'], 'name');
+            $this->assertSame(['ragnos_list_datasets', 'ragnos_describe_dataset', 'ragnos_search', 'ragnos_get_record'], $names);
+
+            $call = $this->rpc($this->server(), 'tools/call', ['name' => 'ragnos_save_record', 'arguments' => ['dataset' => 'pedidos', 'record' => []]]);
+            $this->assertSame(-32602, $call['error']['code'], 'Sin --write la herramienta no existe');
+
+            $names = array_column($this->rpc($this->server('admin', true, true), 'tools/list')['result']['tools'], 'name');
+            $this->assertContains('ragnos_save_record', $names);
+            $this->assertContains('ragnos_delete_record', $names);
+            $this->assertContains('ragnos_propose_dataset', $names);
+        }
+
+        public function testDatasetsFollowTheUsersPermissions(): void
+        {
+            [$error, $admin] = $this->tool($this->server('admin'), 'ragnos_list_datasets');
+            $this->assertFalse($error);
+            $this->assertSame(['pedidos', 'secreto'], array_column($admin['datasets'], 'dataset'));
+            $this->assertTrue($admin['datasets'][0]['permissions']['insert']);
+
+            [, $lector] = $this->tool($this->server('lector'), 'ragnos_list_datasets');
+            $this->assertSame(['pedidos'], array_column($lector['datasets'], 'dataset'), 'Sin el grupo no ve el dataset');
+            $this->assertFalse($lector['datasets'][0]['permissions']['insert']);
+
+            [$error, $text] = $this->tool($this->server('lector'), 'ragnos_search', ['dataset' => 'secreto']);
+            $this->assertTrue($error);
+            $this->assertStringContainsString('permiso', $text);
+        }
+
+        public function testDescribeSearchAndRead(): void
+        {
+            $server = $this->server('lector');
+
+            [, $info] = $this->tool($server, 'ragnos_describe_dataset', ['dataset' => 'pedidos']);
+            $this->assertSame('id', $info['primaryKey']);
+            $this->assertSame(['cliente', 'total'], array_slice(array_column($info['fields'], 'name'), 0, 2));
+            $this->assertTrue($info['fields'][0]['required']);
+
+            [, $found] = $this->tool($server, 'ragnos_search', ['dataset' => 'pedidos', 'query' => 'Beto']);
+            $this->assertSame(1, $found['total']);
+            $this->assertSame('Beto', $found['rows'][0]['cliente']);
+
+            [, $page] = $this->tool($server, 'ragnos_search', ['dataset' => 'pedidos', 'limit' => 2, 'offset' => 2]);
+            $this->assertSame(3, $page['total']);
+            $this->assertSame(1, $page['count']);
+
+            $id = $found['rows'][0]['id'];
+            [, $record] = $this->tool($server, 'ragnos_get_record', ['dataset' => 'pedidos', 'id' => $id]);
+            $this->assertSame('Beto', $record['record']['cliente']);
+
+            [$error] = $this->tool($server, 'ragnos_get_record', ['dataset' => 'pedidos', 'id' => 999]);
+            $this->assertTrue($error);
+            [$error, $text] = $this->tool($server, 'ragnos_describe_dataset', ['dataset' => 'nada']);
+            $this->assertTrue($error);
+            $this->assertStringContainsString('pedidos', $text, 'Sugiere los datasets que hay');
+        }
+
+        public function testWritesGoThroughValidationHooksAndPermissions(): void
+        {
+            $admin = $this->server('admin', true);
+
+            [$error, $text] = $this->tool($admin, 'ragnos_save_record', ['dataset' => 'pedidos', 'record' => ['cliente' => 'Caro']]);
+            $this->assertTrue($error);
+            $this->assertStringContainsString('total', $text);
+
+            [$error, $saved] = $this->tool($admin, 'ragnos_save_record', ['dataset' => 'pedidos', 'record' => ['cliente' => 'Caro', 'total' => 15]]);
+            $this->assertFalse($error, is_string($saved) ? $saved : '');
+            $id = $saved['id'];
+            $this->assertSame('Caro', $this->db->table('pedidosMcp')->where('id', $id)->get()->getRowArray()['cliente']);
+
+            [$error] = $this->tool($admin, 'ragnos_save_record', ['dataset' => 'pedidos', 'id' => $id, 'record' => ['total' => 99]]);
+            $this->assertFalse($error);
+            $row = $this->db->table('pedidosMcp')->where('id', $id)->get()->getRowArray();
+            $this->assertEquals(99, $row['total']);
+            $this->assertSame('Caro', $row['cliente'], 'Actualización parcial: lo no enviado se conserva');
+            $this->assertTableCount('pedidosMcp', 4);
+
+            [$error] = $this->tool($admin, 'ragnos_delete_record', ['dataset' => 'pedidos', 'id' => $id]);
+            $this->assertFalse($error);
+            $this->assertTableCount('pedidosMcp', 3);
+
+            $protegido = $this->db->table('pedidosMcp')->where('cliente', 'Protegido')->get()->getRowArray()['id'];
+            [$error, $text] = $this->tool($admin, 'ragnos_delete_record', ['dataset' => 'pedidos', 'id' => $protegido]);
+            $this->assertTrue($error);
+            $this->assertStringContainsString('no se puede borrar', $text);
+
+            $lector = $this->server('lector', true);
+            [$error] = $this->tool($lector, 'ragnos_save_record', ['dataset' => 'pedidos', 'record' => ['cliente' => 'X', 'total' => 1]]);
+            $this->assertTrue($error, 'El grupo Consulta solo lee');
+            [$error] = $this->tool($lector, 'ragnos_delete_record', ['dataset' => 'pedidos', 'id' => $protegido]);
+            $this->assertTrue($error);
+            $this->assertTableCount('pedidosMcp', 3);
+        }
+
+        public function testDevelopmentTools(): void
+        {
+            $server = $this->server('admin', false, true);
+
+            [, $tables] = $this->tool($server, 'ragnos_list_tables');
+            $this->assertContains('pedidosMcp', $tables['tables']);
+
+            [, $table] = $this->tool($server, 'ragnos_describe_table', ['table' => 'pedidosMcp']);
+            $this->assertSame('id', $table['primaryKey']);
+            $this->assertContains('cliente', array_column($table['columns'], 'name'));
+
+            [, $proposal] = $this->tool($server, 'ragnos_propose_dataset', ['table' => 'pedidosMcp', 'controller' => 'Ventas/Pedidos']);
+            $this->assertSame('app/Controllers/Ventas/Pedidos.php', $proposal['file']);
+            $this->assertStringContainsString('class Pedidos extends RDatasetController', $proposal['source']);
+            $this->assertStringContainsString("setTableName('pedidosMcp')", $proposal['source']);
+            $this->assertFileDoesNotExist(APPPATH . 'Controllers/Ventas/Pedidos.php');
+        }
+    }
+}

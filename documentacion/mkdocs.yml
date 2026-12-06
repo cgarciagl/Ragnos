@@ -63,6 +63,7 @@ plugins:
             - Herramientas:
                 - PyroStudio: herramientas/pyrostudio.md
                 - Asistentes de IA: herramientas/asistentes_ia.md
+                - Servidor MCP: herramientas/mcp.md
             - "🏠 Sitio web": "https://ragnos.build"
         - locale: en
           name: English
@@ -100,6 +101,7 @@ plugins:
             - Tools:
                 - PyroStudio: herramientas/pyrostudio.md
                 - AI assistants: herramientas/asistentes_ia.md
+                - MCP server: herramientas/mcp.md
             - "🏠 Website": "https://ragnos.build"
 
 markdown_extensions:

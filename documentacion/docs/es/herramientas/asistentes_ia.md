@@ -45,3 +45,7 @@ Para empezar desde una tabla existente, genera primero el controlador con `php s
 ## Mantener la guía al día
 
 Si actualizas Ragnos, copia también la carpeta `ai/` y los archivos de la tabla de arriba de la nueva versión (ver [Actualizar Ragnos](../fundamentos/actualizacion.md)). La suite de pruebas de Ragnos revisa que cada método, función y comando que menciona la guía exista de verdad.
+
+## Conectar el asistente a tus datos
+
+Además de ayudarte a escribir código, un asistente puede consultar (y, si lo permites, modificar) los datos de tu aplicación con el [servidor MCP](mcp.md): `php spark ragnos:mcp --no-header --user=admin`.

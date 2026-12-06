@@ -220,6 +220,8 @@ abstract class BaseController extends Controller
 
     private function denyApiAccess(int $statusCode, string $message): never
     {
+        \Ragnos\Mcp\McpRuntime::haltIfActive($statusCode, ['error' => $message]);
+
         service('response')
             ->setStatusCode($statusCode)
             ->setJSON(['error' => $message])

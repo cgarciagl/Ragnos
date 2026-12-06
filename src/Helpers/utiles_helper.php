@@ -196,6 +196,7 @@ if (!function_exists('sessionValue')) {
 if (!function_exists('returnAsJSON')) {
     function returnAsJSON($data, $statusCode = 200)
     {
+        \Ragnos\Mcp\McpRuntime::haltIfActive((int) $statusCode, $data);
         $response = service('response');
         $response->setStatusCode($statusCode);
         $options = JSON_UNESCAPED_UNICODE;
@@ -309,6 +310,8 @@ if (!function_exists('redirectAndDie')) {
     function redirectAndDie($url, $statusCode = 302)
     {
         $url = strpos($url, 'http') === 0 ? $url : site_url($url);
+
+        \Ragnos\Mcp\McpRuntime::haltIfActive($statusCode >= 400 ? (int) $statusCode : 403, ['error' => 'Acceso denegado']);
 
         if (ENVIRONMENT === 'testing') {
             $redirectResponse = redirect()->to($url, null, $statusCode);

@@ -485,13 +485,23 @@ abstract class RDatasetController extends RDataset
             if (!$this->_isRecordVisible($id)) {
                 returnAsJSON(['result' => 'error', 'errors' => ['general_error' => lang('Ragnos.Ragnos_no_records_found')]], 404);
             }
-            $this->modelo->completeFieldList();
-            $res = $this->modelo->find($id);
-            if (is_array($res)) {
-                $res = $this->recordForClient($res);
-            }
-            returnAsJSON($res);
+            returnAsJSON($this->findForClient($id));
         }
+    }
+
+    /**
+     * Un registro tal como lo puede ver el cliente (campos declarados y llave
+     * primaria, sin contraseñas), o null si no existe o los filtros lo ocultan.
+     */
+    public function findForClient($id): ?array
+    {
+        if (!$this->_isRecordVisible($id)) {
+            return null;
+        }
+        $this->modelo->completeFieldList();
+        $res = $this->modelo->find($id);
+
+        return is_array($res) ? $this->recordForClient($res) : null;
     }
 
     /**
