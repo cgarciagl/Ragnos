@@ -59,6 +59,40 @@ class Dashboard extends Model
         return "CONCAT({$this->nombreMes($col)}, '/', {$this->anio($col)})";
     }
 
+    /**
+     * La consulta etiqueta los meses en inglés en los tres motores ("June/2004")
+     * porque MONTHNAME() y TO_CHAR() dependen de la configuración del servidor.
+     * Aquí se traducen al idioma de la interfaz ("Junio/2004" con locale es).
+     *
+     * @param list<array<string, mixed>> $filas
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function mesesEnIdioma(array $filas): array
+    {
+        $locale  = service('request')->getLocale() ?: config('App')->defaultLocale;
+        $formato = new \IntlDateFormatter($locale, \IntlDateFormatter::NONE, \IntlDateFormatter::NONE, 'UTC', \IntlDateFormatter::GREGORIAN, 'LLLL');
+        $cache   = [];
+
+        foreach ($filas as $i => $fila) {
+            $etiqueta = (string) ($fila['Mes'] ?? '');
+            if ($etiqueta === '' || ! str_contains($etiqueta, '/')) {
+                continue;
+            }
+            if (! isset($cache[$etiqueta])) {
+                [$nombre, $anio] = explode('/', $etiqueta, 2);
+                $fecha            = \DateTimeImmutable::createFromFormat('!F Y', trim($nombre) . ' ' . trim($anio), new \DateTimeZone('UTC'));
+                $mes              = $fecha !== false ? (string) $formato->format($fecha) : '';
+                $cache[$etiqueta] = $mes !== ''
+                    ? mb_strtoupper(mb_substr($mes, 0, 1)) . mb_substr($mes, 1) . '/' . trim($anio)
+                    : $etiqueta;
+            }
+            $filas[$i]['Mes'] = $cache[$etiqueta];
+        }
+
+        return $filas;
+    }
+
     private function mesesAntes(string $expr, int $meses): string
     {
         return match ($this->motor()) {
@@ -85,7 +119,7 @@ class Dashboard extends Model
             GROUP BY {$this->anio('o.`orderDate`')}, {$this->mes('o.`orderDate`')}, {$this->nombreMes('o.`orderDate`')}
             ORDER BY MAX(o.`orderDate`) DESC
             LIMIT 12";
-        return getCachedData($sql);
+        return $this->mesesEnIdioma(getCachedData($sql));
     }
 
     /**
@@ -156,7 +190,7 @@ class Dashboard extends Model
                 WHERE o.status <> 'Cancelled'
                 GROUP BY p.`productLine`, l12m.`Mes`, l12m.`Anio`, l12m.`MesNum`
                 ORDER BY p.`productLine` ASC, l12m.`Anio` DESC, l12m.`MesNum` DESC;";
-        return getCachedData($sql);
+        return $this->mesesEnIdioma(getCachedData($sql));
     }
 
     /**

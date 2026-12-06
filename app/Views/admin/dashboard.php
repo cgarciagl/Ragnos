@@ -28,6 +28,14 @@
             'MargenPromedioSemestral'     => '0.00'
         ];
     }
+    // Mismo formato que las tablas: separador de miles según el locale de Ragnos.
+    $formatoNumero = static function ($valor, int $decimales = 0): string {
+        $fmt = new \NumberFormatter(\Ragnos\Controllers\Ragnos::config()->locale ?? 'es_MX', \NumberFormatter::DECIMAL);
+        $fmt->setAttribute(\NumberFormatter::MIN_FRACTION_DIGITS, $decimales);
+        $fmt->setAttribute(\NumberFormatter::MAX_FRACTION_DIGITS, $decimales);
+
+        return (string) $fmt->format((float) $valor);
+    };
     ?>
 
     <div class="row">
@@ -38,7 +46,7 @@
                 </div>
                 <div class="text-content">
                     <p>Ventas (Último Semestre)</p>
-                    <h3>$<?php echo esc($datos['VentasUltimoSemestre']); ?></h3>
+                    <h3><?= esc(moneyFormat((float) $datos['VentasUltimoSemestre'])) ?></h3>
                 </div>
             </div>
         </div>
@@ -50,7 +58,7 @@
                 </div>
                 <div class="text-content">
                     <p>Margen Bruto (Último Semestre)</p>
-                    <h3><?php echo esc($datos['MargenPromedioSemestral']); ?><sup style="font-size: 1rem">%</sup></h3>
+                    <h3><?= esc($formatoNumero($datos['MargenPromedioSemestral'], 2)) ?><sup style="font-size: 1rem">%</sup></h3>
                 </div>
             </div>
         </div>
@@ -62,7 +70,7 @@
                 </div>
                 <div class="text-content">
                     <p>Valor Promedio Orden (Semestre)</p>
-                    <h3>$<?php echo esc($datos['ValorPromedioOrdenSemestral']); ?></h3>
+                    <h3><?= esc(moneyFormat((float) $datos['ValorPromedioOrdenSemestral'])) ?></h3>
                 </div>
             </div>
         </div>
@@ -74,7 +82,7 @@
                 </div>
                 <div class="text-content">
                     <p>Órdenes Enviadas (Semestre)</p>
-                    <h3><?php echo esc($datos['OrdenesEnviadasSemestre']); ?></h3>
+                    <h3><?= esc($formatoNumero($datos['OrdenesEnviadasSemestre'])) ?></h3>
                 </div>
             </div>
         </div>

@@ -276,6 +276,13 @@ async function crud(url, { create, key, edit, check, deleteBlocked, cleanup }) {
     if (charts === 0) fail('el tablero no dibujó gráficas');
     await checkText();
     ok(`${charts} gráficas`);
+    // Indicadores con separador de miles y meses en el idioma de la interfaz (es).
+    const ventas = (await page.locator('.custom-info-card h3').first().textContent()).trim();
+    if (!/^\$\d{1,3}(,\d{3})+\.\d{2}$/.test(ventas)) fail(`indicador de ventas sin separador de miles: ${ventas}`);
+    const meses = await page.evaluate(() => echarts.getInstanceByDom(document.getElementById('chartventasporlinea')).getOption().xAxis[0].data);
+    if (!meses.length || !meses.every((m) => /^(Enero|Febrero|Marzo|Abril|Mayo|Junio|Julio|Agosto|Septiembre|Octubre|Noviembre|Diciembre)\/\d{4}$/.test(m))) {
+      fail(`meses del tablero: ${meses.slice(0, 3).join(', ')}`);
+    } else ok(`indicadores ${ventas} y meses en español (${meses[0]})`);
   });
 
   await step('perfil', async () => {
