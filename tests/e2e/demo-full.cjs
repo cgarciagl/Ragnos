@@ -642,6 +642,15 @@ async function crud(url, { create, key, edit, check, deleteBlocked, cleanup }) {
     if (!(list.total > 0)) fail(`listado sin datos: ${JSON.stringify(list).slice(0, 120)}`);
     else ok(`listado (${list.total})`);
 
+    // Las condiciones del botón Filtros también sirven en la API (sConditions).
+    const cond = encodeURIComponent(JSON.stringify([{ field: 'status', op: '=', value: 'On Hold' }]));
+    const onHold = await (await api.get(BASE + `tienda/ordenes?sConditions=${cond}`, { headers: h })).json();
+    const badCond = await api.get(BASE + `tienda/ordenes?sConditions=${encodeURIComponent('[{"field":"x","op":"=","value":1}]')}`, { headers: h });
+    const holdTotal = onHold.meta?.total ?? onHold.total;
+    if (!(holdTotal > 0 && holdTotal < 100)) fail(`sConditions en la API: ${JSON.stringify(onHold).slice(0, 120)}`);
+    else if (badCond.status() !== 400) fail(`condición inválida en la API: HTTP ${badCond.status()}`);
+    else ok(`condiciones en la API (${holdTotal})`);
+
     const created = await api.post(BASE + 'tienda/lineas/save', {
       headers: h, data: { productLine: `ZZ API ${RUN}`, textDescription: 'Desde la API' },
     });

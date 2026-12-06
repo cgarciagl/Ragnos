@@ -216,7 +216,12 @@ abstract class RDatasetController extends RDataset
      */
     private function getNormalizedTableData(): array
     {
-        $response = $this->modelo->getTableForAPI();
+        try {
+            $response = $this->modelo->getTableForAPI();
+        } catch (\InvalidArgumentException $e) {
+            // Filtro o condición inválidos (sFilter, sConditions): error del cliente.
+            returnAsJSON(['error' => $e->getMessage()], 400);
+        }
 
         return is_array($response) ? $response : [];
     }
