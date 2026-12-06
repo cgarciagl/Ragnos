@@ -11,7 +11,7 @@ The biggest Ragnos release so far, published together with **PyroStudio 2.0**. I
 ### 🤖 AI
 
 - **AI assistant kit:** every project ships `ai/ragnos-guide.md`, `AGENTS.md`, `CLAUDE.md`, a Cursor rule and Copilot instructions, so Claude Code, Cursor, Copilot and others write idiomatic Ragnos code. The site also publishes `llms.txt` and `llms-full.txt`.
-- **MCP server:** `php spark ragnos:mcp --no-header --user=<login>` lets AI clients query your app's data over stdio, with that user's permissions and row filters. Read-only by default; `--write` saves and deletes through validation, hooks and audit; `--dev` adds table inspection and dataset proposals. It speaks MCP 2026-07-28 and the earlier `initialize` handshake.
+- **MCP server:** `php spark ragnos:mcp --no-header --user=<login>` lets AI clients query your app's data over stdio, with that user's permissions and row filters. Read-only by default; `--write` saves and deletes through validation, hooks and audit; `--dev` adds table inspection and dataset proposals. Detail datasets take a `master` argument. It speaks MCP 2026-07-28 and the earlier `initialize` handshake.
 
 ### ⚡ Productivity
 
@@ -27,7 +27,7 @@ The biggest Ragnos release so far, published together with **PyroStudio 2.0**. I
 
 - **CSRF protection and secure headers on by default.**
 - **Permissions by group and action:** `setPermissions(['Ventas' => 'read,insert,export'])` with `read`, `insert`, `update`, `delete`, `export`, `import` and `bulk`, combined with `setCan*()`. The server enforces them, not just the buttons.
-- **Two-step verification (TOTP, RFC 6238):** QR enrollment in the profile, 10 recovery codes, replay protection, mandatory per group (`$twoFactorRequiredGroups`), and a `codigo` field for API login. No external dependencies; the QR code is drawn in the browser.
+- **Two-step verification (TOTP, RFC 6238):** QR enrollment in the profile, 10 recovery codes, replay protection, mandatory per group (`$twoFactorRequiredGroups`), a 15-minute lockout after 5 wrong codes in a row, and a `codigo` field for API login. No external dependencies; the QR code is drawn in the browser.
 
 ### ⚠️ Breaking changes and migration
 

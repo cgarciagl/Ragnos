@@ -20,7 +20,7 @@ use CodeIgniter\Config\BaseConfig;
  * - parentIcon Ícono del desplegable cuando se crea.
  * - groups Grupos que ven la entrada, p. ej. ['Administrador', 'Ventas']. Vacío = todos
  *          los usuarios con sesión. Ocultar una entrada no protege el módulo: usa
- *          checkUserInGroup() en el controlador.
+ *          setPermissions() o checkUserInGroup() en el controlador.
  */
 class RagnosMenu extends BaseConfig
 {

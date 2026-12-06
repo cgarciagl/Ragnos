@@ -108,6 +108,10 @@
         const formContent = document.getElementById('<?= $controllerUniqueID ?>_FormContent');
         formContent.replaceChildren();
         formContent.hidden = true;
+        // Sin permiso de alta o de edición, el formulario queda de consulta.
+        document.getElementById('<?= $controllerUniqueID ?>btn_ok').hidden = String(id) === 'new'
+            ? <?= $modelo->canInsert ? 'false' : 'true' ?>
+            : <?= $modelo->canUpdate ? 'false' : 'true' ?>;
 
         getValue(`<?= $clase ?>/getFormData/${id}`, <?= $controllerUniqueID ?>requestParams(), (response, error) => {
             if (error || response === null) {
