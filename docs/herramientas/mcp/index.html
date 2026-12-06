@@ -325,6 +325,11 @@
 </table>
 <p>Por omisión el servidor es <strong>de solo lectura</strong>. Agrega <code>--write</code> solo si quieres que el asistente guarde o borre, y <code>--dev</code> mientras desarrollas.</p>
 <p>Los datasets que se exponen son los registrados para OpenAPI en <code>app/Config/RagnosConfig.php</code> (<code>$Ragnos_openapi_controllers</code>), igual que la <a href="../../avanzado/guia_modo_api/">documentación de la API</a>.</p>
+<h3 id="maestro-detalle">Maestro-detalle</h3>
+<p>En los datasets de detalle (por ejemplo, los renglones de una orden) el asistente necesita saber de qué registro maestro habla, igual que la grilla de detalle en pantalla. <code>ragnos_list_datasets</code> lo indica: el maestro trae <code>details</code> con el id de su detalle, y el detalle trae <code>detailOf</code> con el id de su maestro. Las herramientas de lectura y escritura aceptan entonces el argumento <code>master</code> con la llave del maestro:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="p">{</span><span class="w"> </span><span class="nt">"dataset"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ordenesdetalles"</span><span class="p">,</span><span class="w"> </span><span class="nt">"master"</span><span class="p">:</span><span class="w"> </span><span class="mi">10100</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div>
+<p>Sin <code>master</code>, el filtro <code>_filters()</code> del detalle no encuentra renglones. Al crear un renglón con <code>ragnos_save_record</code>, los campos cuyo <code>default</code> es el maestro (la llave foránea oculta) se llenan solos, como en el formulario web.</p>
 <h2 id="seguridad">Seguridad</h2>
 <ul>
 <li>Elige un usuario con solo los permisos que necesita el asistente. Un usuario del grupo de consulta no podrá guardar aunque uses <code>--write</code>: <code>setPermissions()</code> y <code>setCan*()</code> se respetan igual que en la API.</li>
@@ -335,32 +340,32 @@
 <h2 id="conectarlo">Conectarlo</h2>
 <p>Usa la ruta completa a <code>spark</code> de tu proyecto. Los ejemplos usan <code>/ruta/a/mi-app/spark</code> y el usuario <code>admin</code>.</p>
 <h3 id="claude-code">Claude Code</h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>claude<span class="w"> </span>mcp<span class="w"> </span>add<span class="w"> </span>ragnos<span class="w"> </span>--<span class="w"> </span>php<span class="w"> </span>/ruta/a/mi-app/spark<span class="w"> </span>ragnos:mcp<span class="w"> </span>--no-header<span class="w"> </span>--user<span class="o">=</span>admin
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>claude<span class="w"> </span>mcp<span class="w"> </span>add<span class="w"> </span>ragnos<span class="w"> </span>--<span class="w"> </span>php<span class="w"> </span>/ruta/a/mi-app/spark<span class="w"> </span>ragnos:mcp<span class="w"> </span>--no-header<span class="w"> </span>--user<span class="o">=</span>admin
 </code></pre></div>
 <h3 id="claude-desktop">Claude Desktop</h3>
 <p>En <em>Configuración &gt; Desarrollador &gt; Editar configuración</em> (<code>claude_desktop_config.json</code>):</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="p">{</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span><span class="nt">"mcpServers"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">    </span><span class="nt">"ragnos"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">      </span><span class="nt">"command"</span><span class="p">:</span><span class="w"> </span><span class="s2">"php"</span><span class="p">,</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">      </span><span class="nt">"args"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"/ruta/a/mi-app/spark"</span><span class="p">,</span><span class="w"> </span><span class="s2">"ragnos:mcp"</span><span class="p">,</span><span class="w"> </span><span class="s2">"--no-header"</span><span class="p">,</span><span class="w"> </span><span class="s2">"--user=admin"</span><span class="p">]</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">    </span><span class="p">}</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">  </span><span class="p">}</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="p">}</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="p">{</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span><span class="nt">"mcpServers"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">    </span><span class="nt">"ragnos"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">      </span><span class="nt">"command"</span><span class="p">:</span><span class="w"> </span><span class="s2">"php"</span><span class="p">,</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">      </span><span class="nt">"args"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"/ruta/a/mi-app/spark"</span><span class="p">,</span><span class="w"> </span><span class="s2">"ragnos:mcp"</span><span class="p">,</span><span class="w"> </span><span class="s2">"--no-header"</span><span class="p">,</span><span class="w"> </span><span class="s2">"--user=admin"</span><span class="p">]</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">    </span><span class="p">}</span>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="w">  </span><span class="p">}</span>
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="p">}</span>
 </code></pre></div>
 <h3 id="cursor">Cursor</h3>
 <p>En <code>.cursor/mcp.json</code> de tu proyecto, el mismo bloque <code>mcpServers</code> de Claude Desktop.</p>
 <h3 id="vs-code-github-copilot">VS Code (GitHub Copilot)</h3>
 <p>En <code>.vscode/mcp.json</code>:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="p">{</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span><span class="nt">"servers"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">    </span><span class="nt">"ragnos"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">      </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"stdio"</span><span class="p">,</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">      </span><span class="nt">"command"</span><span class="p">:</span><span class="w"> </span><span class="s2">"php"</span><span class="p">,</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">      </span><span class="nt">"args"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"${workspaceFolder}/spark"</span><span class="p">,</span><span class="w"> </span><span class="s2">"ragnos:mcp"</span><span class="p">,</span><span class="w"> </span><span class="s2">"--no-header"</span><span class="p">,</span><span class="w"> </span><span class="s2">"--user=admin"</span><span class="p">]</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="w">    </span><span class="p">}</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="w">  </span><span class="p">}</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="p">}</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="p">{</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">  </span><span class="nt">"servers"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">    </span><span class="nt">"ragnos"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">      </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"stdio"</span><span class="p">,</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">      </span><span class="nt">"command"</span><span class="p">:</span><span class="w"> </span><span class="s2">"php"</span><span class="p">,</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">      </span><span class="nt">"args"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"${workspaceFolder}/spark"</span><span class="p">,</span><span class="w"> </span><span class="s2">"ragnos:mcp"</span><span class="p">,</span><span class="w"> </span><span class="s2">"--no-header"</span><span class="p">,</span><span class="w"> </span><span class="s2">"--user=admin"</span><span class="p">]</span>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="w">    </span><span class="p">}</span>
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="w">  </span><span class="p">}</span>
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="p">}</span>
 </code></pre></div>
 <p>En Windows, si <code>php</code> no está en el PATH, pon la ruta completa (por ejemplo <code>C:\\php\\php.exe</code>).</p>
 <h2 id="ejemplos-de-preguntas">Ejemplos de preguntas</h2>
