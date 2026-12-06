@@ -56,7 +56,10 @@ The Ragnos core travels **inside your project** (`src/` and `public/assets/`), n
 
 - **Database**: `php spark migrate` adds the two-step verification columns (the migration does not fail if they already exist).
 - **Two-step verification**: if you want the screen and the two-step login, bring into your `app/` the changes in `Controllers/Admin.php` (login, `verificar()` and `tfa_*()`), `Views/admin/verificar.php`, the card in `Views/admin/perfil.php`, the `tfa_*` keys in `Language/{es,en}/Admin.php`, `$twoFactorRequiredGroups` in `Config/RagnosConfig.php` and, if you want the action to remove it, `Controllers/Usuarios.php`. Also copy `public/assets/js/qrcode.js`.
-- New features that need no changes: CSV/Excel import (`setCanImport`), bulk actions (`setBulkActions`, `addBulkAction`), permissions by group and action (`setPermissions`), `ragnos:make --from-spec`, `ragnos:doctor` and the AI assistant kit.
+- **Commands**: copy `app/Commands/Doctor.php` (`ragnos:doctor`), `app/Commands/Mcp.php` (`ragnos:mcp`) and `app/Commands/MakeDataset.php` (foreign keys, `--menu` and `--from-spec`) from the new version.
+- **Declarative menu**: copy `app/Config/RagnosMenu.php` and bring into your `app/Libraries/MenuBuilder.php` the code that reads it (if you didn't customize it, replace it).
+- **AI assistant kit**: copy `ai/`, `AGENTS.md`, `CLAUDE.md`, `.cursor/rules/ragnos.mdc` and `.github/copilot-instructions.md` (if you already have your own `AGENTS.md`, add your rules at the end of the new one).
+- New features that need no changes, because they live in `src/`: CSV/Excel import (`setCanImport`), bulk actions (`setBulkActions`, `addBulkAction`), permissions by group and action (`setPermissions`) and declarative dashboards (`RDashboardController`).
 
 ### From 1.1 to 1.2
 
