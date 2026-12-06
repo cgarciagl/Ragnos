@@ -101,7 +101,7 @@ class Products extends RDatasetController
 | `addSearch($field, 'Namespace\Dataset')` | Relation: lookup into another dataset |
 | `setTableFields([...])` | Grid columns; first = record description |
 | `setSortingField($f, 'asc'\|'desc')` | Initial order |
-| `setDetailsController('Ns\Detail')` or `[...]` | Master-detail (one tab per detail if an array; tabs the user can't read are hidden) |
+| `setDetailsController('Ns\Detail')` or `[...]` | Master-detail (one tab per detail if an array; tabs the user can't read are hidden; _customFormDataFooter() becomes a first "Resumen" tab, see setFooterTab()) |
 | `setCanInsert/Update/Delete(bool)` | Allowed operations |
 | `setCanImport(bool)` / `setImportLimit(int)` | CSV/XLSX import wizard + `POST <dataset>/import` (needs canInsert; rows go through validation and insert hooks, all-or-nothing) |
 | `setBulkActions()` / `addBulkAction($name, $label, $methodOrCallable, ['icon'=>..., 'confirm'=>...])` | Row checkboxes + "Selected" menu (delete, export, custom) and `POST <dataset>/bulk`; the handler gets `($id, $record)` once per row in its own transaction; return a string/false or `raise()` to flag that row |
