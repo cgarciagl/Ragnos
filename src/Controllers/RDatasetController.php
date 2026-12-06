@@ -10,6 +10,8 @@ abstract class RDatasetController extends RDataset
 {
     private $hasDetailsProp = FALSE;
     public $detailsController = NULL;
+    /** @var string|false '' = pestaña "Resumen"; texto = otra etiqueta; false = debajo del formulario */
+    private string|false $footerTab = '';
     private $sortingField = -1;
     private $sortingDir = 'asc';
 
@@ -74,6 +76,27 @@ abstract class RDatasetController extends RDataset
     {
         $this->detailsController = $controllerClassName;
         $this->setHasDetails(TRUE);
+    }
+
+    /**
+     * En un maestro con detalles, el contenido de _customFormDataFooter() se
+     * muestra como la primera pestaña, antes de los detalles. $title es su
+     * etiqueta ('' = "Resumen"); false lo deja debajo del formulario, como
+     * en los datasets sin detalles.
+     */
+    function setFooterTab(string|false $title = ''): void
+    {
+        $this->footerTab = $title;
+    }
+
+    /** Etiqueta de la pestaña del footer, o null si va debajo del formulario. */
+    function footerTabTitle(): ?string
+    {
+        if ($this->footerTab === false) {
+            return null;
+        }
+
+        return $this->footerTab !== '' ? $this->footerTab : lang('Ragnos.summary');
     }
 
     /** Clases de detalle registradas, sin App\Controllers\ y con \ como separador. */
@@ -479,9 +502,17 @@ abstract class RDatasetController extends RDataset
             returnAsJSON(['result' => 'error', 'errors' => ['general_error' => lang('Ragnos.Ragnos_no_records_found')]], 404);
         }
 
-        $formSubmissionData = $this->modelo->getFormData($id);
-        echo $formSubmissionData;
-        $customFormDataFooter = $this->_customFormDataFooter($id);
+        $customFormDataFooter = (string) $this->_customFormDataFooter($id);
+
+        // Maestro con detalles: el footer va como primera pestaña, junto a los
+        // detalles, en lugar de alargar la pantalla debajo de ellos.
+        $summary = null;
+        if ($customFormDataFooter !== '' && $this->hasDetails() && $id !== 'new' && ($title = $this->footerTabTitle()) !== null) {
+            $summary              = ['title' => $title, 'html' => $customFormDataFooter];
+            $customFormDataFooter = '';
+        }
+
+        echo $this->modelo->getFormData($id, $summary);
         echo $customFormDataFooter;
     }
 

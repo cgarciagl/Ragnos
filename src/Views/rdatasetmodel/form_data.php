@@ -119,41 +119,61 @@
     });
 </script>
 
-<?php if (! empty($detailTabs)):
-    // Pestañas que el usuario puede ver (RDatasetController::detailTabs()).
+<?php
+// Pestañas debajo del formulario: el resumen (_customFormDataFooter, si el
+// maestro tiene detalles) y los detalles que el usuario puede ver.
+$detailTabs = $detailTabs ?? [];
+$panes      = [];
+if (! empty($summaryTab)) {
+    $panes[] = ['kind' => 'summary', 'title' => $summaryTab['title'], 'html' => $summaryTab['html']];
+}
+foreach ($detailTabs as $index => $tab) {
+    $panes[] = ['kind' => 'detail', 'title' => $tab['title'] ?: lang('Ragnos.details'), 'index' => $index, 'url' => $tab['url']];
+}
+?>
+<?php if ($panes !== []):
     $detailsId = 'det_' . preg_replace('/[^A-Za-z0-9_]/', '_', $primaryKey . '_' . $primaryKeyValue);
+    $paneBody  = static function (array $pane) use ($primaryKey, $primaryKeyValue): string {
+        return $pane['kind'] === 'summary'
+            ? '<div data-role="ragnos-summary-tab">' . $pane['html'] . '</div>'
+            : '<div id="detalle' . $primaryKey . '_' . $primaryKeyValue . '_' . $pane['index'] . '"></div>';
+    };
     ?>
     <hr />
     <div class="row clearfix" id="panel<?= $primaryKey ?>_<?php echo $primaryKeyValue; ?>">
         <div class="card shadow-sm border-secondary">
-            <?php if (count($detailTabs) == 1): ?>
+            <?php if (count($panes) == 1): ?>
                 <div class="card-header pt-3 bg-body-secondary">
                     <h5 class="card-title mb-0">
-                        <strong><?= esc($detailTabs[0]['title'] ?: lang('Ragnos.details')) ?></strong>
+                        <strong><?= esc($panes[0]['title']) ?></strong>
                     </h5>
                 </div>
                 <div class="card-body">
-                    <div id="detalle<?= $primaryKey ?>_<?php echo $primaryKeyValue; ?>_0"></div>
+                    <?= $paneBody($panes[0]) ?>
                 </div>
             <?php else: ?>
                 <div class="card-header pt-3 bg-body-secondary">
                     <ul class="nav nav-tabs card-header-tabs" id="<?= $detailsId ?>_tabs" role="tablist" data-role="ragnos-detail-tabs">
-                        <?php foreach ($detailTabs as $index => $tab): ?>
+                        <?php foreach ($panes as $index => $pane): ?>
                             <li class="nav-item" role="presentation">
                                 <button class="nav-link <?= $index === 0 ? 'active' : '' ?>" id="<?= $detailsId ?>_tab<?= $index ?>"
                                     data-bs-toggle="tab" data-bs-target="#<?= $detailsId ?>_pane<?= $index ?>" type="button" role="tab"
+                                    data-kind="<?= $pane['kind'] ?>"
                                     aria-controls="<?= $detailsId ?>_pane<?= $index ?>"
-                                    aria-selected="<?= $index === 0 ? 'true' : 'false' ?>"><strong><?= esc($tab['title']) ?></strong></button>
+                                    aria-selected="<?= $index === 0 ? 'true' : 'false' ?>">
+                                    <?php if ($pane['kind'] === 'summary'): ?><i class="bi bi-bar-chart-line me-1"></i><?php endif ?>
+                                    <strong><?= esc($pane['title']) ?></strong>
+                                </button>
                             </li>
                         <?php endforeach; ?>
                     </ul>
                 </div>
                 <div class="card-body">
                     <div class="tab-content">
-                        <?php foreach ($detailTabs as $index => $tab): ?>
+                        <?php foreach ($panes as $index => $pane): ?>
                             <div class="tab-pane fade <?= $index === 0 ? 'show active' : '' ?>" id="<?= $detailsId ?>_pane<?= $index ?>"
                                 role="tabpanel" aria-labelledby="<?= $detailsId ?>_tab<?= $index ?>">
-                                <div id="detalle<?= $primaryKey ?>_<?php echo $primaryKeyValue; ?>_<?= $index ?>"></div>
+                                <?= $paneBody($pane) ?>
                             </div>
                         <?php endforeach; ?>
                     </div>
@@ -174,6 +194,16 @@
                 <?php foreach ($detailTabs as $index => $tab): ?>
                     RagnosUtils.showControllerTableIn('#detalle<?= $primaryKey ?>_<?php echo $primaryKeyValue; ?>_<?= $index ?>', '<?= $tab['url'] ?>', primaryKeyValue);
                 <?php endforeach; ?>
+                // Una grilla que se dibujó en una pestaña oculta recalcula sus
+                // columnas al mostrarse (y las gráficas del resumen, su tamaño).
+                document.querySelectorAll('#<?= $detailsId ?>_tabs button[data-bs-toggle="tab"]').forEach((button) => {
+                    button.addEventListener('shown.bs.tab', () => {
+                        if (typeof DataTable !== 'undefined' && DataTable.tables) {
+                            DataTable.tables({ visible: true, api: true }).columns.adjust();
+                        }
+                        window.dispatchEvent(new Event('resize'));
+                    });
+                });
             }
         });
     </script>

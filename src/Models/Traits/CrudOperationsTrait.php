@@ -480,7 +480,8 @@ trait CrudOperationsTrait
         return $row;
     }
 
-    function getFormData($id = '')
+    /** @param array{title: string, html: string}|null $summary pestaña de resumen (footer) antes de los detalles */
+    function getFormData($id = '', ?array $summary = null)
     {
         $this->completeFieldList();
         if ($id != 'new') {
@@ -493,6 +494,7 @@ trait CrudOperationsTrait
         $data['detailTabs']        = $this->controller->hasDetails() ? $this->controller->detailTabs() : [];
         $data['primaryKey']        = $this->primaryKey;
         $data['primaryKeyValue']   = $id;
+        $data['summaryTab']        = $summary;
         return view('Ragnos\Views\rdatasetmodel/form_data', $data);
     }
 

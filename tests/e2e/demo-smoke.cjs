@@ -144,9 +144,11 @@ const ERROR_TEXT = /(DatabaseException|ErrorException|Fatal error|SQLSTATE|pg_qu
       problems.push(`[${current}] no aparecieron las pestañas de detalle`);
     }
     const labels = (await tabs.allInnerTexts()).map((t) => t.trim());
-    if (JSON.stringify(labels) !== JSON.stringify(['Órdenes', 'Pagos'])) problems.push(`[${current}] pestañas: ${JSON.stringify(labels)}`);
-    for (let i = 0; i < 2; i++) {
-      if (i === 1) await tabs.nth(1).click();
+    // El customFooter de Clientes (estadísticas) es la primera pestaña.
+    if (JSON.stringify(labels) !== JSON.stringify(['Resumen', 'Órdenes', 'Pagos'])) problems.push(`[${current}] pestañas: ${JSON.stringify(labels)}`);
+    if (!(await page.locator('[data-role=ragnos-summary-tab]').isVisible())) problems.push(`[${current}] el resumen no es la pestaña visible`);
+    for (let i = 1; i < 3; i++) {
+      await tabs.nth(i).click();
       const pane = page.locator(await tabs.nth(i).getAttribute('data-bs-target'));
       try {
         await pane.locator('table tbody tr td').first().waitFor({ timeout: 15000 });
