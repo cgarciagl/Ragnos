@@ -162,6 +162,13 @@
         <xhtml:link rel="alternate" hreflang="en" href="https://cgarciagl.github.io/Ragnos/docs/en/fundamentos/instalacion/"/>
     </url>
     <url>
+        <loc>https://cgarciagl.github.io/Ragnos/docs/fundamentos/novedades/</loc>
+        <lastmod>2026-12-06</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="es" href="https://cgarciagl.github.io/Ragnos/docs/fundamentos/novedades/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://cgarciagl.github.io/Ragnos/docs/en/fundamentos/novedades/"/>
+    </url>
+    <url>
         <loc>https://cgarciagl.github.io/Ragnos/docs/fundamentos/plantilla/</loc>
         <lastmod>2026-12-06</lastmod>
         <changefreq>daily</changefreq>
@@ -355,6 +362,13 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="en" href="https://cgarciagl.github.io/Ragnos/docs/en/fundamentos/instalacion/"/>
         <xhtml:link rel="alternate" hreflang="es" href="https://cgarciagl.github.io/Ragnos/docs/fundamentos/instalacion/"/>
+    </url>
+    <url>
+        <loc>https://cgarciagl.github.io/Ragnos/docs/en/fundamentos/novedades/</loc>
+        <lastmod>2026-12-06</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://cgarciagl.github.io/Ragnos/docs/en/fundamentos/novedades/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://cgarciagl.github.io/Ragnos/docs/fundamentos/novedades/"/>
     </url>
     <url>
         <loc>https://cgarciagl.github.io/Ragnos/docs/en/fundamentos/plantilla/</loc>

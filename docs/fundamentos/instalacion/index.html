@@ -58,6 +58,10 @@
                                 <ul class="dropdown-menu">
                                     
 <li>
+    <a href="../novedades/" class="dropdown-item">Novedades de la 2.0</a>
+</li>
+                                    
+<li>
     <a href="./" class="dropdown-item active" aria-current="page">Instalación</a>
 </li>
                                     
@@ -198,7 +202,7 @@
                             </a>
                         </li>
                             <li class="nav-item">
-                                <a rel="prev" href="../.." class="nav-link">
+                                <a rel="prev" href="../novedades/" class="nav-link">
                                     <i class="fa fa-arrow-left"></i> Anterior
                                 </a>
                             </li>
@@ -375,7 +379,7 @@
 <p>Composer descarga la última versión estable de Ragnos, instala en <code>vendor/</code> solo lo necesario para ejecutarla (unos 4 MB), <strong>crea el <code>.env</code></strong> a partir de <code>.env.example</code> y genera una llave de cifrado (<code>encryption.key</code>). Si vas a escribir pruebas con PHPUnit, omite <code>--no-dev</code>.</p>
 <div class="admonition warning">
 <p class="admonition-title">Temporal: PostgreSQL o SQLite con Composer</p>
-<p>Mientras se publica la versión 1.2.0, la versión estable que instala Composer (1.1.0) todavía no trae el soporte de PostgreSQL ni de SQLite (ni <code>php spark ragnos:sqlite</code> ni <code>sampledatabase/postgresql/</code>). Si vas a usar uno de esos dos motores, agrega <code>dev-main</code> al final del comando:</p>
+<p>Mientras se publica la versión 2.0.0, la versión estable que instala Composer (1.1.0) todavía no trae el soporte de PostgreSQL ni de SQLite (ni <code>php spark ragnos:sqlite</code> ni <code>sampledatabase/postgresql/</code>). Si vas a usar uno de esos dos motores, agrega <code>dev-main</code> al final del comando:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>composer<span class="w"> </span>create-project<span class="w"> </span>--no-dev<span class="w"> </span>cgarciagl/ragnos<span class="w"> </span>mi-proyecto<span class="w"> </span>dev-main
 </code></pre></div>
 <p>Con MySQL/MariaDB, o con el ZIP standalone, no necesitas hacer nada.</p>

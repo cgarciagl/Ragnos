@@ -58,6 +58,10 @@
                                 <ul class="dropdown-menu">
                                     
 <li>
+    <a href="../novedades/" class="dropdown-item">What's new in 2.0</a>
+</li>
+                                    
+<li>
     <a href="./" class="dropdown-item active" aria-current="page">Installation</a>
 </li>
                                     
@@ -198,7 +202,7 @@
                             </a>
                         </li>
                             <li class="nav-item">
-                                <a rel="prev" href="../../" class="nav-link">
+                                <a rel="prev" href="../novedades/" class="nav-link">
                                     <i class="fa fa-arrow-left"></i> Previous
                                 </a>
                             </li>
@@ -375,7 +379,7 @@
 <p>Composer downloads the latest stable Ragnos release, installs in <code>vendor/</code> only what it needs to run (about 4 MB), <strong>creates <code>.env</code></strong> from <code>.env.example</code> and generates an encryption key (<code>encryption.key</code>). If you plan to write PHPUnit tests, leave out <code>--no-dev</code>.</p>
 <div class="admonition warning">
 <p class="admonition-title">Temporary: PostgreSQL or SQLite with Composer</p>
-<p>Until version 1.2.0 is published, the stable release Composer installs (1.1.0) doesn't include PostgreSQL or SQLite support yet (neither <code>php spark ragnos:sqlite</code> nor <code>sampledatabase/postgresql/</code>). If you'll use one of those two engines, add <code>dev-main</code> at the end of the command:</p>
+<p>Until version 2.0.0 is published, the stable release Composer installs (1.1.0) doesn't include PostgreSQL or SQLite support yet (neither <code>php spark ragnos:sqlite</code> nor <code>sampledatabase/postgresql/</code>). If you'll use one of those two engines, add <code>dev-main</code> at the end of the command:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>composer<span class="w"> </span>create-project<span class="w"> </span>--no-dev<span class="w"> </span>cgarciagl/ragnos<span class="w"> </span>my-project<span class="w"> </span>dev-main
 </code></pre></div>
 <p>With MySQL/MariaDB, or with the standalone ZIP, you don't need to do anything.</p>

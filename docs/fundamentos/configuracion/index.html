@@ -58,6 +58,10 @@
                                 <ul class="dropdown-menu">
                                     
 <li>
+    <a href="../novedades/" class="dropdown-item">Novedades de la 2.0</a>
+</li>
+                                    
+<li>
     <a href="../instalacion/" class="dropdown-item">Instalación</a>
 </li>
                                     
@@ -436,7 +440,7 @@
 <p>En todos los ejemplos de esta documentación la carpeta pública se llama <code>public</code> (por ejemplo, <code>public/assets/js/custom.js</code>). Si la renombraste, sustituye mentalmente <code>public</code> por el nombre que elegiste.</p>
 </div>
 <h2 id="seguridad-csrf-y-cabeceras-seguras">Seguridad: CSRF y cabeceras seguras</h2>
-<p>Desde la versión 1.2, la protección <strong>CSRF</strong> y las <strong>cabeceras seguras</strong> de CodeIgniter vienen activas en <code>app/Config/Filters.php</code>:</p>
+<p>Desde la versión 2.0, la protección <strong>CSRF</strong> y las <strong>cabeceras seguras</strong> de CodeIgniter vienen activas en <code>app/Config/Filters.php</code>:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="x">public array $aliases = [</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="x">    'csrf' =&gt; \Ragnos\Filters\RagnosCsrf::class,</span>
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="x">    // ...</span>

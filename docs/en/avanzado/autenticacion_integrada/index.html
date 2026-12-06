@@ -50,6 +50,9 @@
 <a aria-expanded="false" class="nav-link dropdown-toggle" data-bs-toggle="dropdown" href="#" role="button">Fundamentals</a>
 <ul class="dropdown-menu">
 <li>
+<a class="dropdown-item" href="../../fundamentos/novedades/">What's new in 2.0</a>
+</li>
+<li>
 <a class="dropdown-item" href="../../fundamentos/instalacion/">Installation</a>
 </li>
 <li>
@@ -405,6 +408,7 @@ Call it at the start of any function that requires authentication, or in the con
 <ul>
 <li>It is the TOTP standard (RFC 6238), implemented in Ragnos with no dependencies (<code>Ragnos\Auth\Totp</code>); the QR is drawn in the browser with <code>public/assets/js/qrcode.js</code> (MIT).</li>
 <li>A code cannot be used twice, and recovery codes are stored as hashes.</li>
+<li><strong>Lockout after failed attempts</strong>: after 5 wrong codes in a row, verification for that account is locked for 15 minutes, in API mode too (even if the password is entered again). A correct code resets the count.</li>
 <li>To turn it off, the user enters their password and a current code.</li>
 <li>If someone loses their phone and their codes, an administrator removes it from <strong>Users</strong> with the <em>Remove two-step verification</em> bulk action.</li>
 <li><strong>Required per group</strong>: in <code>app/Config/RagnosConfig.php</code>, <code>public array $twoFactorRequiredGroups = ['Administrador'];</code>. A user in those groups who has not turned it on can only use their profile until they do, and cannot turn it off.</li>
