@@ -343,7 +343,10 @@
 <ul>
 <li><strong>Base de datos</strong>: <code>php spark migrate</code> agrega las columnas de la verificación en dos pasos (la migración no falla si ya existen).</li>
 <li><strong>Verificación en dos pasos</strong>: si quieres la pantalla y el login en dos pasos, lleva a tu <code>app/</code> los cambios de <code>Controllers/Admin.php</code> (login, <code>verificar()</code> y <code>tfa_*()</code>), <code>Views/admin/verificar.php</code>, la tarjeta de <code>Views/admin/perfil.php</code>, las claves <code>tfa_*</code> de <code>Language/{es,en}/Admin.php</code>, <code>$twoFactorRequiredGroups</code> en <code>Config/RagnosConfig.php</code> y, si quieres la acción para quitarla, <code>Controllers/Usuarios.php</code>. Copia también <code>public/assets/js/qrcode.js</code>.</li>
-<li>Novedades que no piden cambios: importar CSV/Excel (<code>setCanImport</code>), acciones masivas (<code>setBulkActions</code>, <code>addBulkAction</code>), permisos por grupo y acción (<code>setPermissions</code>), <code>ragnos:make --from-spec</code>, <code>ragnos:doctor</code> y el kit para asistentes de IA.</li>
+<li><strong>Comandos</strong>: copia de la versión nueva <code>app/Commands/Doctor.php</code> (<code>ragnos:doctor</code>), <code>app/Commands/Mcp.php</code> (<code>ragnos:mcp</code>) y <code>app/Commands/MakeDataset.php</code> (llaves foráneas, <code>--menu</code> y <code>--from-spec</code>).</li>
+<li><strong>Menú declarativo</strong>: copia <code>app/Config/RagnosMenu.php</code> y lleva a tu <code>app/Libraries/MenuBuilder.php</code> la lectura de esa configuración (si no lo personalizaste, reemplázalo).</li>
+<li><strong>Kit para asistentes de IA</strong>: copia <code>ai/</code>, <code>AGENTS.md</code>, <code>CLAUDE.md</code>, <code>.cursor/rules/ragnos.mdc</code> y <code>.github/copilot-instructions.md</code> (si ya tienes un <code>AGENTS.md</code> propio, agrega tus reglas al final del nuevo).</li>
+<li>Novedades que no piden cambios, porque viven en <code>src/</code>: importar CSV/Excel (<code>setCanImport</code>), acciones masivas (<code>setBulkActions</code>, <code>addBulkAction</code>), permisos por grupo y acción (<code>setPermissions</code>) y tableros declarativos (<code>RDashboardController</code>).</li>
 </ul>
 <h3 id="de-11-a-12">De 1.1 a 1.2</h3>
 <ul>

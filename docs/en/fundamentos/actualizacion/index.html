@@ -343,7 +343,10 @@
 <ul>
 <li><strong>Database</strong>: <code>php spark migrate</code> adds the two-step verification columns (the migration does not fail if they already exist).</li>
 <li><strong>Two-step verification</strong>: if you want the screen and the two-step login, bring into your <code>app/</code> the changes in <code>Controllers/Admin.php</code> (login, <code>verificar()</code> and <code>tfa_*()</code>), <code>Views/admin/verificar.php</code>, the card in <code>Views/admin/perfil.php</code>, the <code>tfa_*</code> keys in <code>Language/{es,en}/Admin.php</code>, <code>$twoFactorRequiredGroups</code> in <code>Config/RagnosConfig.php</code> and, if you want the action to remove it, <code>Controllers/Usuarios.php</code>. Also copy <code>public/assets/js/qrcode.js</code>.</li>
-<li>New features that need no changes: CSV/Excel import (<code>setCanImport</code>), bulk actions (<code>setBulkActions</code>, <code>addBulkAction</code>), permissions by group and action (<code>setPermissions</code>), <code>ragnos:make --from-spec</code>, <code>ragnos:doctor</code> and the AI assistant kit.</li>
+<li><strong>Commands</strong>: copy <code>app/Commands/Doctor.php</code> (<code>ragnos:doctor</code>), <code>app/Commands/Mcp.php</code> (<code>ragnos:mcp</code>) and <code>app/Commands/MakeDataset.php</code> (foreign keys, <code>--menu</code> and <code>--from-spec</code>) from the new version.</li>
+<li><strong>Declarative menu</strong>: copy <code>app/Config/RagnosMenu.php</code> and bring into your <code>app/Libraries/MenuBuilder.php</code> the code that reads it (if you didn't customize it, replace it).</li>
+<li><strong>AI assistant kit</strong>: copy <code>ai/</code>, <code>AGENTS.md</code>, <code>CLAUDE.md</code>, <code>.cursor/rules/ragnos.mdc</code> and <code>.github/copilot-instructions.md</code> (if you already have your own <code>AGENTS.md</code>, add your rules at the end of the new one).</li>
+<li>New features that need no changes, because they live in <code>src/</code>: CSV/Excel import (<code>setCanImport</code>), bulk actions (<code>setBulkActions</code>, <code>addBulkAction</code>), permissions by group and action (<code>setPermissions</code>) and declarative dashboards (<code>RDashboardController</code>).</li>
 </ul>
 <h3 id="from-11-to-12">From 1.1 to 1.2</h3>
 <ul>
