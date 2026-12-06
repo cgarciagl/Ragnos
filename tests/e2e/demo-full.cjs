@@ -88,6 +88,13 @@ async function openCatalog(url) {
 }
 
 async function search(id, text) {
+  // Un maestro con detalles se queda en el formulario después de un alta
+  // (para capturar sus detalles): volver a la grilla antes de buscar.
+  const tableTab = page.locator(`#tab_${id}_Table`);
+  if (await tableTab.count() && !(await page.locator(`#${id}_Tablediv`).isVisible())) {
+    await tableTab.click();
+    await page.waitForTimeout(300);
+  }
   const box = page.locator(`#${id}_Tablediv input[type=search]`).first();
   const resp = page.waitForResponse((r) => r.url().includes('getAjaxGridData'), { timeout: 15000 }).catch(() => null);
   await box.fill(text);
