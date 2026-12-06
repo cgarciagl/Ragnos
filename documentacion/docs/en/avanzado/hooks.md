@@ -312,6 +312,15 @@ protected function _customFormDataFooter($id)
 }
 ```
 
+For a new record `$id` is `'new'`; return `''` if there's nothing to show yet.
+
+**In a master with details**, the footer isn't stacked below the tabs: it becomes the first tab, **Summary**, before the details (see [Master-detail](../datasets/maestro-detalle.md#the-footer-as-the-first-tab)). To change the label or go back to the previous behavior:
+
+```php
+$this->setFooterTab('Statistics'); // another label
+$this->setFooterTab(false);        // below the form, as without details
+```
+
 ---
 
 ## Best Practices

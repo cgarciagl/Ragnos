@@ -312,6 +312,15 @@ protected function _customFormDataFooter($id)
 }
 ```
 
+En un registro nuevo, `$id` vale `'new'`; devuelve `''` si no hay nada que mostrar todavía.
+
+**En un maestro con detalles**, el footer no se apila debajo de las pestañas: se convierte en la primera pestaña, **Resumen**, antes de los detalles (ver [Maestro-detalle](../datasets/maestro-detalle.md#el-footer-como-primera-pestana)). Para cambiar la etiqueta o volver al comportamiento anterior:
+
+```php
+$this->setFooterTab('Estadísticas'); // otra etiqueta
+$this->setFooterTab(false);          // debajo del formulario, como sin detalles
+```
+
 ---
 
 ## Buenas prácticas

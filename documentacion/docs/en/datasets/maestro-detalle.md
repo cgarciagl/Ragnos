@@ -75,6 +75,17 @@ This is the "parent" of the relationship. Here we define the invoice header.
 
   Each detail is a full dataset with its own permissions: if the user can't read one (in the demo, the Invitado group can't read `ClientesPagos`), its tab doesn't appear. Each tab gets the master's key in `$this->master`, and its bulk actions, import and the [MCP server](../herramientas/mcp.md#master-detail) work with it.
 
+### The Footer as the First Tab
+
+If the master also has a [`_customFormDataFooter()`](../avanzado/hooks.md#_customformdatafooterid), for example with statistics about the record, that content is shown as the first tab, **Summary**, followed by the details. The screen is shorter and the summary is the first thing you see when opening the record:
+
+![Customer with the Resumen, Órdenes and Pagos tabs](img/footer_pestana.jpg)
+
+- `$this->setFooterTab('Statistics')` changes the label; `$this->setFooterTab(false)` keeps the footer below the form.
+- If the user can't see any detail, the summary is shown alone, as a section with its title.
+- A new record has neither summary nor details: they appear once it's saved.
+- Without details, the footer stays below the form, as always.
+
   The relationship is based on the `orderNumber` field in these controllers being the same, and this is the primary key in the master.
 
 ## 2. Configuring the Detail (`Ordenesdetalles` Controller)

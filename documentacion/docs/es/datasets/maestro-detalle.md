@@ -73,6 +73,17 @@ Este es el "padre" de la relación. Aquí definimos la cabecera de la factura.
 
   Cada detalle es un dataset completo, con sus propios permisos: si el usuario no puede leer uno (en la demo, el grupo Invitado no lee `ClientesPagos`), su pestaña no aparece. Cada pestaña recibe la llave del maestro en `$this->master`, y sus acciones masivas, su importación y el [servidor MCP](../herramientas/mcp.md#maestro-detalle) trabajan con ella.
 
+### El footer como primera pestaña
+
+Si el maestro también tiene un [`_customFormDataFooter()`](../avanzado/hooks.md#_customformdatafooterid), por ejemplo con estadísticas del registro, ese contenido se muestra como la primera pestaña, **Resumen**, y los detalles le siguen. La pantalla queda más corta y el resumen es lo primero que se ve al abrir el registro:
+
+![Cliente con las pestañas Resumen, Órdenes y Pagos](img/footer_pestana.jpg)
+
+- `$this->setFooterTab('Estadísticas')` cambia la etiqueta; `$this->setFooterTab(false)` deja el footer debajo del formulario.
+- Si el usuario no puede ver ningún detalle, el resumen se muestra solo, como una sección con su título.
+- En un registro nuevo no hay resumen ni detalles: aparecen al guardar.
+- Sin detalles, el footer sigue debajo del formulario, como siempre.
+
   La relación se basa en que el campo `orderNumber` en estos controladores es el mismo, y este es la llave primaria en el maestro.
 
 ## 2. Configurando el Detalle (Controlador `Ordenesdetalles`)
