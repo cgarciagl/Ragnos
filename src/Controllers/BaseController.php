@@ -195,6 +195,7 @@ abstract class BaseController extends Controller
             $this->denyApiAccess(403, 'Forbidden');
         }
         redirectAndDie('admin/index', 403);
+        exit; // redirectAndDie() ya termina (o lanza RedirectException en pruebas).
     }
 
     private function getAuthorizationToken(): string
