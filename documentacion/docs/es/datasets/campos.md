@@ -89,9 +89,44 @@ $this->addField('detalles_tecnicos', [ ... , 'tab' => 'Detalles' ]);
 $this->addField('precios', [ ... , 'tab' => 'Finanzas' ]);
 ```
 
-- Los campos que no tengan definida una pestaña irán automáticamente a una pestaña etiquetada como **"General"**.
+- Los campos que no tengan definida una pestaña irán automáticamente a una pestaña etiquetada como **"General"**, que es la primera. Los campos ocultos (y la llave primaria) no cuentan: no crean una pestaña "General" vacía.
 - Si ningún campo tiene definida una pestaña, el formulario se mostrará sin pestañas (comportamiento clásico).
-- Si ocurre un error de validación en un campo oculto por una pestaña, Ragnos activará automáticamente esa pestaña para mostrar el error.
+- Si ocurre un error de validación en un campo oculto por una pestaña, Ragnos marca con un ícono rojo cada pestaña que tiene errores y abre la del primer error.
+
+### Grupos de campos (`setFieldGroups`)
+
+Cuando son muchos campos, es más claro declarar los grupos en un solo lugar, después de los `addField()`:
+
+```php
+// app/Controllers/Tienda/Clientes.php
+$this->setFieldGroups([
+    'Datos generales' => ['customerName', 'contactFirstName', 'contactLastName', 'phone'],
+    'Dirección'       => ['addressLine1', 'addressLine2', 'city', 'state', 'postalCode', 'country'],
+    'Crédito'         => ['salesRepEmployeeNumber', 'creditLimit'],
+]);
+```
+
+![Formulario de Clientes en tres pestañas, sobre las pestañas Resumen, Órdenes y Pagos](img/grupos_pestanas.jpg)
+
+- Las pestañas salen en el orden del arreglo; es la forma declarativa de la opción `tab`.
+- En un maestro con detalles, las pestañas de campos van dentro del formulario y las de [Resumen y detalles](maestro-detalle.md#el-footer-como-primera-pestana) debajo; el formulario queda corto.
+- Un campo que no existe lanza un error que dice cuál es, para no fallar en silencio.
+
+Con un segundo argumento `'sections'`, los grupos se apilan como secciones con título, todo a la vista:
+
+```php
+// app/Controllers/Tienda/Productos.php
+$this->setFieldGroups([
+    'Producto'             => ['productName', 'productCode', 'productLine', 'productScale', 'productVendor', 'productDescription'],
+    'Inventario y precios' => ['quantityInStock', 'buyPrice', 'MSRP'],
+], 'sections');
+```
+
+![Formulario de Productos en dos secciones](img/grupos_secciones.jpg)
+
+Usa pestañas cuando los grupos se consultan por separado, y secciones cuando el usuario captura todo de corrido y solo necesita orden visual. Si un campo de otra pestaña tiene un error, así se ve:
+
+![Pestaña Dirección marcada con el error de Ciudad](img/grupos_error.jpg)
 
 ---
 

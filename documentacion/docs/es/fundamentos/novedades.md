@@ -25,6 +25,8 @@ Ragnos 2.0 es la versión más grande hasta ahora y se publica junto con **PyroS
 |---|---|---|
 | **Importar CSV o Excel** | `setCanImport()` agrega un botón para subir un archivo, revisar las columnas y guardar todo o nada, con las validaciones y los hooks del dataset. | [Datasets](../datasets/datasets.md#importar-desde-csv-o-excel) |
 | **Acciones masivas** | `setBulkActions()` y `addBulkAction()` permiten seleccionar filas y borrarlas, exportarlas o aplicarles una acción propia. | [Datasets](../datasets/datasets.md#acciones-masivas) |
+| **Filtros de la grilla** | Un botón para combinar condiciones por campo y guardarlas como filtros personales que se aplican con un clic. | [Datasets](../datasets/datasets.md#filtros-de-la-grilla) |
+| **Grupos de campos** | `setFieldGroups()` reparte un formulario largo en pestañas o secciones con título. | [Campos](../datasets/campos.md#grupos-de-campos-setfieldgroups) |
 | **Tableros declarativos** | `RDashboardController` arma un tablero con indicadores, gráficas y tablas a partir de consultas, sin escribir HTML ni JavaScript. | [Tableros](../frontend/tableros.md) |
 
 ## Seguridad
@@ -32,6 +34,7 @@ Ragnos 2.0 es la versión más grande hasta ahora y se publica junto con **PyroS
 | Novedad | Qué te da | Dónde leer más |
 |---|---|---|
 | **Permisos por grupo y acción** | `setPermissions()` decide qué grupo puede ver, crear, editar, borrar, importar o exportar en cada dataset, también en el modo API, y el administrador puede ajustarlo por grupo desde la pantalla de grupos, también con Shield. | [Datasets](../datasets/datasets.md#permisos-por-grupo-y-accion) |
+| **Explorador de auditoría** | Administración > Auditoría: quién cambió qué y cuándo, con filtros y el antes/después de cada campo; un ícono discreto en cada ficha abre su historial. | [Auditoría](../avanzado/auditlog.md#explorador-de-auditoria) |
 | **Verificación en dos pasos** | Códigos TOTP con cualquier app autenticadora, códigos de respaldo, obligatoria por grupo y bloqueo tras 5 intentos fallidos. | [Autenticación](../avanzado/autenticacion_integrada.md#verificacion-en-dos-pasos-totp) |
 | **CSRF y cabeceras seguras** | Activas por defecto en los proyectos nuevos. | [Configuración](configuracion.md#seguridad-csrf-y-cabeceras-seguras) |
 

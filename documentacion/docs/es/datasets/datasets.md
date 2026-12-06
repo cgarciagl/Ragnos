@@ -445,6 +445,20 @@ Para evitar este inconveniente que compromete la estabilidad de la aplicación, 
 - Puede incluir campos virtuales y etiquetas.
 - `setSortingField('campo', 'desc')` define el ordenamiento inicial.
 
+### Filtros de la grilla
+
+Toda grilla trae un botón **Filtros** (el embudo). No hay que programar nada: trabaja sobre las columnas de `setTableFields()`.
+
+![Condiciones Estado es igual a En espera y Fecha de orden mayor o igual a 2005](img/filtros_condiciones.jpg)
+
+- **Condiciones…** abre una ventana para combinar condiciones (todas deben cumplirse). El campo decide el control: una lista muestra sus opciones, una fecha un calendario, un número una caja numérica.
+- Operadores: *contiene*, *es igual a*, *es distinto de*, *menor / mayor (o igual)*, *está vacío* y *tiene valor*. *Contiene* busca como el cuadro de búsqueda (sin mayúsculas ni acentos, sobre el texto que se ve); las comparaciones usan la clave en una lista y el texto visible en un buscador (`addSearch`) o un campo calculado.
+- **Guardar filtro actual…** guarda, con un nombre, la búsqueda, el campo elegido en *En*, el orden y las condiciones. Los filtros son **personales** (de cada usuario y de cada catálogo) y se aplican con un clic desde el mismo menú; el botón de basura los borra. Guardar con un nombre que ya existe lo reemplaza.
+
+![Menú Filtros con un filtro guardado y la grilla filtrada](img/filtros_menu.jpg)
+
+Los filtros guardados viven en la tabla `gen_filtros` (la crean los scripts base y `php spark migrate`; `php spark ragnos:doctor` avisa si falta). Funcionan en MySQL/MariaDB, PostgreSQL y SQLite, con la autenticación nativa y con Shield. Las condiciones viajan en el parámetro `sConditions` de la grilla, se validan contra las columnas de la grilla y los valores numéricos o de fecha se revisan antes de llegar a la base de datos.
+
 ## Ciclo de vida (Hooks)
 
 Puedes intervenir en el ciclo de vida de los datos y de la interfaz mediante hooks: métodos públicos como `_beforeInsert()`, `_afterUpdate()` o `_filters()` que defines en tu dataset. Las condiciones de `_filters()` limitan la grilla y el listado de la API, y también las operaciones por ID (leer, editar, borrar e historial) y el reporte avanzado: un registro que no pasa el filtro responde como inexistente.

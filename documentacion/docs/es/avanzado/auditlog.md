@@ -108,6 +108,36 @@ El mecanismo de auditoría es agnóstico al origen de la petición. El método `
 2. **API Token:** Si es una llamada API, inspecciona el encabezado `Authorization`. Extrae el token Bearer y busca al usuario correspondiente en la tabla `gen_usuarios`.
 3. **Fallback:** Si no se identifica al usuario, se registra el ID `0` (Sistema/Anónimo).
 
+## Explorador de auditoría
+
+Los administradores tienen una pantalla para leer la bitácora sin escribir SQL: **Administración > Auditoría** (`/auditoria`).
+
+![Explorador de auditoría filtrado a un cliente, con el detalle antes/después abierto](img/auditoria_explorador.jpg)
+
+- **Filtros:** catálogo, registro, usuario, acción (alta, cambio, baja) y rango de fechas. Las listas de catálogos y usuarios solo muestran los que tienen movimientos.
+- **Paginación en el servidor:** 25 movimientos por página, del más reciente al más antiguo. Sirve igual con diez filas que con un millón.
+- **Detalle:** el botón *Detalle* despliega cada campo con su valor **antes** y **después**, además de la IP y el navegador. Los campos con contraseñas, tokens o secretos se muestran como `••••••`.
+- **Nombres legibles:** el catálogo y los campos aparecen con el título y las etiquetas de tu dataset (*Clientes*, *Límite de crédito*), y a un lado el nombre técnico. Ragnos los obtiene leyendo `setTableName()`, `setTitle()` y las etiquetas de `addField()` en `app/Controllers`; si una etiqueta usa `lang()`, se muestra el nombre de la columna.
+- **Enlaces:** el usuario, el catálogo y el registro de cada fila son enlaces que filtran por ese valor.
+
+### El ícono de historial en cada ficha
+
+En el formulario de cada registro, el administrador ve un relojito gris en la esquina inferior derecha. Al pasar el mouse dice *Historial de cambios de este registro* y abre el explorador, en otra pestaña, ya filtrado a ese registro.
+
+![Ícono de historial en la esquina del formulario](img/auditoria_icono.jpg)
+
+- Solo lo ven los administradores; no aparece en registros nuevos ni en datasets con `setEnableAudit(false)`.
+- Es solo un enlace: dibujarlo no hace consultas a la base de datos.
+
+### Quién puede entrar
+
+| Autenticación | Administradores |
+|---|---|
+| Nativa | El grupo *Administrador* (el mismo que ve el menú Administración) |
+| CodeIgniter Shield | Los grupos de `RagnosConfig::$shieldAdminGroups` (por defecto `superadmin`, `admin`, `administrador`) |
+
+Con Shield, la columna *Usuario* muestra el `username` de la tabla de usuarios de Shield. Cualquier otro usuario que abra `/auditoria` vuelve al inicio.
+
 ## Consultar el historial de un registro (API)
 
 Todo dataset basado en `RDatasetController` expone automáticamente el endpoint `history/{id}`, que devuelve las entradas de auditoría de un registro, de la más reciente a la más antigua. Es la base ideal para construir una pestaña de "Historial de cambios" en tu interfaz o en una app externa.

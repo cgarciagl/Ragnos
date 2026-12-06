@@ -108,6 +108,36 @@ The audit mechanism does not depend on where the request comes from. The `getCur
 2. **API Token:** For API calls, it inspects the `Authorization` header, extracts the Bearer token, and looks up the user in `gen_usuarios`.
 3. **Fallback:** If the user cannot be identified, it logs ID `0` (System/Anonymous).
 
+## Audit Explorer
+
+Administrators get a screen to read the log without writing SQL: **Administración > Auditoría** (`/auditoria`).
+
+![Audit explorer filtered to one customer, with the before/after details open](img/auditoria_explorador.jpg)
+
+- **Filters:** catalog, record, user, action (insert, update, delete) and date range. The catalog and user lists only show those with changes.
+- **Server-side paging:** 25 changes per page, newest first. It works the same with ten rows or a million.
+- **Details:** the *Detalle* button shows each field with its **before** and **after** value, plus the IP address and browser. Fields holding passwords, tokens or secrets are shown as `••••••`.
+- **Readable names:** the catalog and fields appear with your dataset's title and labels (*Clientes*, *Límite de crédito*), with the technical name next to them. Ragnos gets them by reading `setTableName()`, `setTitle()` and the `addField()` labels in `app/Controllers`; if a label uses `lang()`, the column name is shown.
+- **Links:** each row's user, catalog and record are links that filter by that value.
+
+### The History Icon in Every Record
+
+In each record's form, administrators see a small grey clock in the bottom-right corner. Its tooltip reads *Historial de cambios de este registro* (*Change history of this record* in English) and it opens the explorer in another tab, already filtered to that record.
+
+![History icon in the corner of the form](img/auditoria_icono.jpg)
+
+- Only administrators see it; it doesn't appear on new records or in datasets with `setEnableAudit(false)`.
+- It's just a link: drawing it doesn't query the database.
+
+### Who Can Use It
+
+| Authentication | Administrators |
+|---|---|
+| Native | The *Administrador* group (the same one that sees the Administración menu) |
+| CodeIgniter Shield | The groups in `RagnosConfig::$shieldAdminGroups` (by default `superadmin`, `admin`, `administrador`) |
+
+With Shield, the *User* column shows the `username` from Shield's users table. Any other user opening `/auditoria` is sent back to the home page.
+
 ## Querying a Record's History (API)
 
 Every dataset based on `RDatasetController` automatically exposes the `history/{id}` endpoint, which returns a record's audit entries from newest to oldest. It is the ideal foundation for a "Change history" tab in your UI or in an external app.

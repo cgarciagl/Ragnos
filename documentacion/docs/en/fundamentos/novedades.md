@@ -25,6 +25,8 @@ Ragnos 2.0 is the biggest release so far, and it ships together with **PyroStudi
 |---|---|---|
 | **CSV or Excel import** | `setCanImport()` adds a button to upload a file, review the columns and save all or nothing, with the dataset's validations and hooks. | [Datasets](../datasets/datasets.md#importing-from-csv-or-excel) |
 | **Bulk actions** | `setBulkActions()` and `addBulkAction()` let users select rows and delete them, export them or run a custom action on them. | [Datasets](../datasets/datasets.md#bulk-actions) |
+| **Grid filters** | A button to combine conditions per field and save them as personal filters applied with one click. | [Datasets](../datasets/datasets.md#grid-filters) |
+| **Field groups** | `setFieldGroups()` splits a long form into tabs or titled sections. | [Fields](../datasets/campos.md#field-groups-setfieldgroups) |
 | **Declarative dashboards** | `RDashboardController` builds a dashboard with KPIs, charts and tables from queries, with no HTML or JavaScript. | [Dashboards](../frontend/tableros.md) |
 
 ## Security
@@ -32,6 +34,7 @@ Ragnos 2.0 is the biggest release so far, and it ships together with **PyroStudi
 | Feature | What you get | Read more |
 |---|---|---|
 | **Permissions by group and action** | `setPermissions()` decides which group can view, create, edit, delete, import or export in each dataset, in API mode too, and administrators can adjust it per group from the groups screen, also with Shield. | [Datasets](../datasets/datasets.md#permissions-by-group-and-action) |
+| **Audit explorer** | Administración > Auditoría: who changed what and when, with filters and each field's before/after; a discreet icon in every record opens its history. | [Audit Log](../avanzado/auditlog.md#audit-explorer) |
 | **Two-step verification** | TOTP codes with any authenticator app, recovery codes, required per group, and a lockout after 5 failed attempts. | [Authentication](../avanzado/autenticacion_integrada.md#two-step-verification-totp) |
 | **CSRF and secure headers** | Enabled by default in new projects. | [Configuration](configuracion.md#security-csrf-and-secure-headers) |
 

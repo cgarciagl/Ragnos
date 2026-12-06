@@ -89,9 +89,44 @@ $this->addField('technical_details', [ ... , 'tab' => 'Details' ]);
 $this->addField('pricing', [ ... , 'tab' => 'Finance' ]);
 ```
 
-- Fields without a defined tab will automatically be placed in a tab labeled **"General"**.
+- Fields without a defined tab will automatically be placed in a tab labeled **"General"**, the first one. Hidden fields (and the primary key) don't count: they don't create an empty "General" tab.
 - If no field has a tab defined, the form will be displayed without tabs (classic behavior).
-- If a validation error occurs in a field hidden by a tab, Ragnos will automatically activate that tab to show the error.
+- If a validation error occurs in a field hidden by a tab, Ragnos marks every tab with errors with a red icon and opens the tab of the first error.
+
+### Field Groups (`setFieldGroups`)
+
+With many fields, it's clearer to declare the groups in one place, after the `addField()` calls:
+
+```php
+// app/Controllers/Tienda/Clientes.php
+$this->setFieldGroups([
+    'Datos generales' => ['customerName', 'contactFirstName', 'contactLastName', 'phone'],
+    'Dirección'       => ['addressLine1', 'addressLine2', 'city', 'state', 'postalCode', 'country'],
+    'Crédito'         => ['salesRepEmployeeNumber', 'creditLimit'],
+]);
+```
+
+![Customers form in three tabs, above the Resumen, Órdenes and Pagos tabs](img/grupos_pestanas.jpg)
+
+- The tabs follow the array order; it's the declarative form of the `tab` option.
+- In a master with details, the field tabs live inside the form and the [Summary and detail tabs](maestro-detalle.md#the-footer-as-the-first-tab) below it; the form stays short.
+- A field that doesn't exist throws an error naming it, so nothing fails silently.
+
+With `'sections'` as the second argument, the groups are stacked as titled sections, all visible:
+
+```php
+// app/Controllers/Tienda/Productos.php
+$this->setFieldGroups([
+    'Producto'             => ['productName', 'productCode', 'productLine', 'productScale', 'productVendor', 'productDescription'],
+    'Inventario y precios' => ['quantityInStock', 'buyPrice', 'MSRP'],
+], 'sections');
+```
+
+![Products form in two sections](img/grupos_secciones.jpg)
+
+Use tabs when the groups are looked at separately, and sections when the user fills in everything in one go and only needs visual order. When a field in another tab has an error, it looks like this:
+
+![Dirección tab marked with the Ciudad error](img/grupos_error.jpg)
 
 ---
 

@@ -445,6 +445,20 @@ To avoid this issue that compromises the application's stability, it is strongly
 - Can include virtual fields and labels.
 - `setSortingField('field', 'desc')` sets the initial sorting.
 
+### Grid Filters
+
+Every grid has a **Filters** button (the funnel). There's nothing to code: it works on the `setTableFields()` columns.
+
+![Conditions Estado equals En espera and Fecha de orden greater than or equal to 2005](img/filtros_condiciones.jpg)
+
+- **Conditions…** opens a window to combine conditions (all must match). The field decides the input: a list shows its options, a date a calendar, a number a numeric box.
+- Operators: *contains*, *equals*, *is not*, *less / greater than (or equal)*, *is empty* and *has a value*. *Contains* searches like the search box (ignoring case and accents, on the visible text); comparisons use the key of a list and the visible text of a lookup (`addSearch`) or computed field.
+- **Save current filter…** saves, under a name, the search text, the field chosen in *In*, the sort order and the conditions. Filters are **personal** (per user and per catalog) and are applied with one click from the same menu; the trash button deletes them. Saving under an existing name replaces it.
+
+![Filters menu with a saved filter and the filtered grid](img/filtros_menu.jpg)
+
+Saved filters live in the `gen_filtros` table (created by the base scripts and `php spark migrate`; `php spark ragnos:doctor` warns if it's missing). They work on MySQL/MariaDB, PostgreSQL and SQLite, with native authentication and with Shield. Conditions travel in the grid's `sConditions` parameter, are validated against the grid columns, and numeric or date values are checked before they reach the database.
+
 ## Lifecycle (Hooks)
 
 You can step into the data and interface lifecycle through hooks: public methods such as `_beforeInsert()`, `_afterUpdate()`, or `_filters()` that you define in your dataset. The conditions in `_filters()` limit the grid and the API listing, and also operations by ID (read, edit, delete, and history) and the advanced report: a record that does not pass the filter is treated as nonexistent.
