@@ -110,6 +110,26 @@ final class PermissionStoreTest extends RagnosTestCase
         new PedidosPermisos();
     }
 
+    public function testARowAlsoOverridesTheWildcardForThatGroup(): void
+    {
+        $store = new PermissionStore($this->db);
+        $store->save(3, self::DATASET, ['read', 'export']);
+        $this->as('Consulta');
+        $c = new PedidosPermisos(['*' => 'read,insert', 'Administrador' => 'all']);
+        $this->assertTrue($c->isAllowed('export'));
+        $this->assertFalse($c->isAllowed('insert'), "La fila reemplaza también lo que daba '*'");
+
+        // Los demás grupos siguen recibiendo lo de '*'.
+        $this->as('Ventas');
+        $this->assertTrue((new PedidosPermisos(['*' => 'read']))->isAllowed('read'));
+
+        // Fila vacía: sin acceso, aunque '*' diera lectura.
+        $store->save(3, self::DATASET, []);
+        $this->as('Consulta');
+        $this->expectException(RedirectException::class);
+        new PedidosPermisos(['*' => 'read']);
+    }
+
     public function testNullGoesBackToTheCode(): void
     {
         $store = new PermissionStore($this->db);

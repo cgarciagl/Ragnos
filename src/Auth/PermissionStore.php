@@ -15,6 +15,8 @@ use Throwable;
  *   es el punto de partida).
  * - Una fila (grupo, dataset) reemplaza lo que el código decía para ese grupo,
  *   o se lo da si el código no lo mencionaba. Sin fila, manda el código.
+ * - Para los usuarios de un grupo con fila, la entrada '*' del código tampoco
+ *   cuenta (RDataset::setPermissions): la fila es todo lo que tienen.
  * - El grupo 1 (administradores) no se edita: así nadie se queda fuera.
  */
 final class PermissionStore
@@ -65,12 +67,13 @@ final class PermissionStore
      * La matriz del código con las filas de la tabla aplicadas.
      *
      * @param array<string, string|list<string>> $permissions grupo => acciones
+     * @param array<string, string>|null         $rows        filas ya leídas con rowsFor()
      *
      * @return array<string, string|list<string>>
      */
-    public function apply(string $dataset, array $permissions): array
+    public function apply(string $dataset, array $permissions, ?array $rows = null): array
     {
-        foreach ($this->rowsFor($dataset) as $group => $actions) {
+        foreach ($rows ?? $this->rowsFor($dataset) as $group => $actions) {
             foreach (array_keys($permissions) as $key) {
                 if ($key !== '*' && mb_strtoupper((string) $key) === mb_strtoupper($group)) {
                     unset($permissions[$key]);

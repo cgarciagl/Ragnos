@@ -232,6 +232,50 @@ Un administrador puede cambiar la matriz sin tocar el código: en **Administraci
 - Los ajustes viven en la tabla `gen_permisos`, con el dataset nombrado por su clase sin `App\Controllers\` (por ejemplo, `Tienda\Productos`). Los scripts de instalación la traen; en una base anterior, `php spark migrate` la crea. Sin la tabla, todo funciona como antes.
 - Los cambios aplican desde la siguiente petición de cada usuario, también en la API y en el [servidor MCP](../herramientas/mcp.md).
 
+#### Cómo decide Ragnos
+
+Cada petición (pantalla, API o servidor MCP) sigue el mismo camino:
+
+![Cómo se combinan setPermissions(), gen_permisos y setCan*()](img/permisos_flujo.jpg)
+
+1. Se toma la matriz de `setPermissions()` del código.
+2. Si en `gen_permisos` hay una fila para el grupo del usuario y ese dataset, esa fila **reemplaza** la entrada del grupo. Si no hay fila, queda la del código. Con fila, la entrada `'*'` del código tampoco cuenta para ese grupo: la fila es todo lo que tiene. El grupo 1 nunca consulta la tabla.
+3. Sobre el resultado, `setCan*()` pone el límite final: si el código dice `setCanDelete(false)`, ninguna fila devuelve el borrado.
+4. Lo que no queda permitido responde 403 y su botón no aparece.
+
+#### Qué guarda `gen_permisos`
+
+Una fila por grupo y dataset (la pareja `per_grupo` + `per_dataset` es única):
+
+| Columna | Contenido |
+|---|---|
+| `per_id` | Clave autoincremental. |
+| `per_grupo` | Id del grupo (`gen_gruposdeusuarios.gru_id`). |
+| `per_dataset` | Clase del dataset sin `App\Controllers\`, por ejemplo `Tienda\Productos`. |
+| `per_acciones` | Acciones separadas por comas (`read`, `insert`, `update`, `delete`, `export`, `import`, `bulk`). Vacía = sin acceso. |
+
+Con la demo, si el código de *Productos* da a CAPTURISTA `read,insert,update,import,export`, estas filas significan:
+
+| per_grupo | per_dataset | per_acciones | Efecto |
+|---|---|---|---|
+| 2 (CAPTURISTA) | `Tienda\Productos` | `read,export` | Solo ve y exporta productos. |
+| 3 (INVITADO) | `Tienda\Clientes` | *(vacía)* | Ya no entra a clientes: 403. |
+| 2 (CAPTURISTA) | `Tienda\Clientes` | *(sin fila)* | Usa lo que dice el código. |
+
+Lo normal es editarla desde la pantalla, pero son filas comunes: puedes cargarlas con un seeder al desplegar. Usa el Query Builder, que sirve igual en los tres motores (en SQL escrito a mano, MySQL trata la `\` como escape y habría que duplicarla):
+
+```php
+db_connect()->table('gen_permisos')->insert([
+    'per_grupo'    => 2,
+    'per_dataset'  => 'Tienda\Productos',
+    'per_acciones' => 'read,export',
+]);
+```
+
+#### En los tres motores
+
+La pantalla y la lectura de permisos usan el Query Builder de CodeIgniter, sin SQL propio de ningún motor, así que funcionan igual en **MySQL/MariaDB, PostgreSQL y SQLite**. Los tres scripts de instalación (`sampledatabase/ragnos_base.sql`, `sampledatabase/postgresql/` y `sampledatabase/sqlite/`) crean la tabla, y la migración `AddPermissionsTable` la agrega a una base anterior en cualquiera de ellos. `php spark ragnos:doctor` avisa si falta.
+
 `checkUserInGroup()` sigue funcionando igual: es la forma corta de dar todo a unos grupos y nada a los demás.
 
 ## Importar desde CSV o Excel

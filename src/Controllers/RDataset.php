@@ -261,12 +261,21 @@ abstract class RDataset extends RController
             return;
         }
         // Lo que el administrador ajustó en Grupos de usuarios (gen_permisos).
-        $permissions = (new \Ragnos\Auth\PermissionStore())->apply(\Ragnos\Auth\PermissionStore::datasetKey(static::class), $permissions);
+        // Si el grupo del usuario tiene fila, esa fila es todo lo que tiene:
+        // tampoco cuenta la entrada '*' del código.
+        $auth        = service('Admin_aut');
+        $store       = new \Ragnos\Auth\PermissionStore();
+        $storeKey    = \Ragnos\Auth\PermissionStore::datasetKey(static::class);
+        $rows        = $store->rowsFor($storeKey);
+        $permissions = $store->apply($storeKey, $permissions, $rows);
+        $overridden  = false;
+        foreach (array_keys($rows) as $rowGroup) {
+            $overridden = $overridden || $auth->isUserInGroup((string) $rowGroup);
+        }
 
-        $auth    = service('Admin_aut');
         $granted = [];
         foreach ($permissions as $group => $actions) {
-            if ($group !== '*' && !$auth->isUserInGroup((string) $group)) {
+            if ($group === '*' ? $overridden : !$auth->isUserInGroup((string) $group)) {
                 continue;
             }
             $list = is_array($actions) ? $actions : explode(',', (string) $actions);
