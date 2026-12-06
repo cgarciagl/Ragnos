@@ -274,12 +274,11 @@
 </code></pre></div>
 <p>Esto le dice a Ragnos que el controlador <code>Ordenesdetalles</code> manejará los detalles relacionados con cada orden.</p>
 <p><strong>Para múltiples detalles (Pestañas):</strong>
-  Si tu registro principal tiene varios tipos de detalles (por ejemplo, productos y un historial), puedes pasar un arreglo de controladores. Ragnos generará automáticamente una interfaz con pestañas (nav-tabs) para mostrar cada detalle por separado:</p>
-<div class="highlight"><pre><span></span><code><a href="#__codelineno-1-1" id="__codelineno-1-1" name="__codelineno-1-1"></a><span class="x">$this-&gt;setDetailsController([</span>
-<a href="#__codelineno-1-2" id="__codelineno-1-2" name="__codelineno-1-2"></a><span class="x">    'Tienda\Ordenesdetalles',</span>
-<a href="#__codelineno-1-3" id="__codelineno-1-3" name="__codelineno-1-3"></a><span class="x">    'Tienda\Ordeneshistorial'</span>
-<a href="#__codelineno-1-4" id="__codelineno-1-4" name="__codelineno-1-4"></a><span class="x">]);</span>
+  Si tu registro principal tiene varios tipos de detalles, pasa un arreglo de controladores. Ragnos genera una pestaña por detalle, con el título (<code>setTitle()</code>) de cada uno. En la demo, <em>Clientes</em> muestra sus órdenes y sus pagos:</p>
+<div class="highlight"><pre><span></span><code><a href="#__codelineno-1-1" id="__codelineno-1-1" name="__codelineno-1-1"></a><span class="x">$this-&gt;setDetailsController(['Tienda\ClientesOrdenes', 'Tienda\ClientesPagos']);</span>
 </code></pre></div>
+<p><img alt="Cliente con las pestañas Órdenes y Pagos" src="../img/detalles_pestanas.jpg"/></p>
+<p>Cada detalle es un dataset completo, con sus propios permisos: si el usuario no puede leer uno (en la demo, el grupo Invitado no lee <code>ClientesPagos</code>), su pestaña no aparece. Cada pestaña recibe la llave del maestro en <code>$this-&gt;master</code>, y sus acciones masivas, su importación y el <a href="../../herramientas/mcp/#maestro-detalle">servidor MCP</a> trabajan con ella.</p>
 <p>La relación se basa en que el campo <code>orderNumber</code> en estos controladores es el mismo, y este es la llave primaria en el maestro.</p>
 <h2 id="2-configurando-el-detalle-controlador-ordenesdetalles">2. Configurando el Detalle (Controlador <code>Ordenesdetalles</code>)</h2>
 <p>Este es el "hijo". Controla cada línea de producto.</p>

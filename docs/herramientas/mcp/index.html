@@ -334,7 +334,7 @@
 <p>Por omisión el servidor es <strong>de solo lectura</strong>. Agrega <code>--write</code> solo si quieres que el asistente guarde o borre, y <code>--dev</code> mientras desarrollas.</p>
 <p>Los datasets que se exponen son los registrados para OpenAPI en <code>app/Config/RagnosConfig.php</code> (<code>$Ragnos_openapi_controllers</code>), igual que la <a href="../../avanzado/guia_modo_api/">documentación de la API</a>.</p>
 <h3 id="maestro-detalle">Maestro-detalle</h3>
-<p>En los datasets de detalle (por ejemplo, los renglones de una orden) el asistente necesita saber de qué registro maestro habla, igual que la grilla de detalle en pantalla. <code>ragnos_list_datasets</code> lo indica: el maestro trae <code>details</code> con el id de su detalle, y el detalle trae <code>detailOf</code> con el id de su maestro. Las herramientas de lectura y escritura aceptan entonces el argumento <code>master</code> con la llave del maestro:</p>
+<p>En los datasets de detalle (por ejemplo, los renglones de una orden) el asistente necesita saber de qué registro maestro habla, igual que la grilla de detalle en pantalla. <code>ragnos_list_datasets</code> lo indica: el maestro trae <code>details</code> con la lista de ids de sus detalles (uno por pestaña), y el detalle trae <code>detailOf</code> con el id de su maestro. Las herramientas de lectura y escritura aceptan entonces el argumento <code>master</code> con la llave del maestro:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="p">{</span><span class="w"> </span><span class="nt">"dataset"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ordenesdetalles"</span><span class="p">,</span><span class="w"> </span><span class="nt">"master"</span><span class="p">:</span><span class="w"> </span><span class="mi">10100</span><span class="w"> </span><span class="p">}</span>
 </code></pre></div>
 <p>Sin <code>master</code>, el filtro <code>_filters()</code> del detalle no encuentra renglones. Al crear un renglón con <code>ragnos_save_record</code>, los campos cuyo <code>default</code> es el maestro (la llave foránea oculta) se llenan solos, como en el formulario web.</p>
@@ -354,7 +354,7 @@
 <li>La auditoría guarda el id del usuario de Shield.</li>
 <li>El servidor no inicia sesión ni crea tokens: solo busca al usuario y lo usa durante toda la conversación.</li>
 </ul>
-<p>Si configuraste <code>shield</code> pero el paquete no está instalado, el servidor usa la autenticación nativa, igual que la web, y lo avisa en la salida de errores. La pantalla de <a href="../../datasets/datasets/#ajustar-los-permisos-desde-la-administracion">permisos por dataset</a> es de la autenticación nativa; con Shield, los grupos se administran en Shield.</p>
+<p>Si configuraste <code>shield</code> pero el paquete no está instalado, el servidor usa la autenticación nativa, igual que la web, y lo avisa en la salida de errores. Los ajustes de <a href="../../datasets/datasets/#con-codeigniter-shield">permisos por dataset con Shield</a> también aplican aquí.</p>
 <h2 id="conectarlo">Conectarlo</h2>
 <p>Usa la ruta completa a <code>spark</code> de tu proyecto. Los ejemplos usan <code>/ruta/a/mi-app/spark</code> y el usuario <code>admin</code>.</p>
 <h3 id="claude-code">Claude Code</h3>

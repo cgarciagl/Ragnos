@@ -543,7 +543,7 @@
 <li>Lo personalizado <strong>reemplaza</strong> lo que el código dice para ese grupo, o se lo da si el código no lo mencionaba. Personalizado sin ninguna casilla quita el acceso a ese grupo.</li>
 <li><em>Lo que dice el código</em> borra el ajuste y vuelve a la matriz de <code>setPermissions()</code>.</li>
 <li>El grupo de administradores (id 1) no se edita: siempre usa lo del código, para que nadie se quede fuera.</li>
-<li>Los ajustes viven en la tabla <code>gen_permisos</code>, con el dataset nombrado por su clase sin <code>App\Controllers\</code> (por ejemplo, <code>Tienda\Productos</code>). Los scripts de instalación la traen; en una base anterior, <code>php spark migrate</code> la crea. Sin la tabla, todo funciona como antes. Con <code>authDriver = 'shield'</code> la pantalla no aparece: los grupos y sus permisos se administran en Shield.</li>
+<li>Los ajustes viven en la tabla <code>gen_permisos</code>, con el dataset nombrado por su clase sin <code>App\Controllers\</code> (por ejemplo, <code>Tienda\Productos</code>). Los scripts de instalación la traen; en una base anterior, <code>php spark migrate</code> la crea. Sin la tabla, todo funciona como antes. Con Shield, ver <a href="#con-codeigniter-shield">más abajo</a>.</li>
 <li>Los cambios aplican desde la siguiente petición de cada usuario, también en la API y en el <a href="../../herramientas/mcp/">servidor MCP</a>.</li>
 </ul>
 <h4 id="como-decide-ragnos">Cómo decide Ragnos</h4>
@@ -623,11 +623,52 @@
 </code></pre></div>
 <h4 id="en-los-tres-motores">En los tres motores</h4>
 <p>La pantalla y la lectura de permisos usan el Query Builder de CodeIgniter, sin SQL propio de ningún motor, así que funcionan igual en <strong>MySQL/MariaDB, PostgreSQL y SQLite</strong>. Los tres scripts de instalación (<code>sampledatabase/ragnos_base.sql</code>, <code>sampledatabase/postgresql/</code> y <code>sampledatabase/sqlite/</code>) crean la tabla, y la migración <code>AddPermissionsTable</code> la agrega a una base anterior en cualquiera de ellos. <code>php spark ragnos:doctor</code> avisa si falta.</p>
+<h4 id="con-codeigniter-shield">Con CodeIgniter Shield</h4>
+<p>Con <code>authDriver = 'shield'</code> los grupos son los de Shield, así que la pantalla vive en <strong>Administración &gt; Permisos por dataset</strong> (<code>/permisos</code>) y lista los grupos de <code>app/Config/AuthGroups.php</code>. Funciona igual que la nativa, pero los ajustes son permisos de Shield con este formato:</p>
+<table>
+<thead>
+<tr>
+<th>Permiso de Shield</th>
+<th>Significa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ragnos.tienda.productos.export</code></td>
+<td>El grupo puede exportar en <code>Tienda\Productos</code> (dataset en minúsculas, con puntos).</td>
+</tr>
+<tr>
+<td><code>ragnos.tienda.productos.*</code></td>
+<td>Todas las acciones en ese dataset.</td>
+</tr>
+<tr>
+<td><code>ragnos.tienda.*</code> o <code>ragnos.*</code></td>
+<td>Todas las acciones en esos datasets.</td>
+</tr>
+<tr>
+<td><code>ragnos.tienda.productos.none</code></td>
+<td>Ajuste sin acciones: el grupo no entra (403).</td>
+</tr>
+</tbody>
+</table>
+<p><img alt="Permisos del grupo capturista con Shield" src="../img/permisos_shield.jpg" /></p>
+<p>Hay dos lugares para escribirlos, y la pantalla gana:</p>
+<ol>
+<li><strong>La pantalla</strong> guarda en la tabla <code>settings</code> de Shield (clave <code>RagnosConfig.shieldPermissions</code>). <em>Lo que dice el código</em> quita ese ajuste.</li>
+<li>
+<p><strong><code>$matrix</code> en <code>AuthGroups.php</code></strong>, en el código y con control de versiones:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="x">public array $matrix = [</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="x">    'capturista' =&gt; ['ragnos.tienda.productos.read', 'ragnos.tienda.productos.export'],</span>
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="x">];</span>
+</code></pre></div>
+</li>
+</ol>
+<p>Las mismas reglas: un grupo con ajuste deja de usar lo del código (y el <code>'*'</code>) en ese dataset, <code>setCan*()</code> pone el límite final y los grupos de <code>RagnosConfig::$shieldAdminGroups</code> (<code>superadmin</code>, <code>admin</code>, <code>administrador</code> por omisión) abren la pantalla y no se ajustan. Además, un permiso <code>ragnos.*</code> asignado a una persona con <code>$user-&gt;addPermission()</code> se suma a lo de sus grupos (Shield pide declararlo antes en <code>AuthGroups::$permissions</code>). Recuerda que Shield exige <code>csrfProtection = 'session'</code> en <code>app/Config/Security.php</code>.</p>
 <p><code>checkUserInGroup()</code> sigue funcionando igual: es la forma corta de dar todo a unos grupos y nada a los demás.</p>
 <h2 id="importar-desde-csv-o-excel">Importar desde CSV o Excel</h2>
 <p>Un dataset puede aceptar altas masivas desde un archivo <code>.csv</code> o <code>.xlsx</code>. Se activa con una línea:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="x">$this-&gt;setCanImport(true);      // requiere que setCanInsert siga en true</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="x">$this-&gt;setImportLimit(2000);    // opcional, 5000 filas por defecto</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="x">$this-&gt;setCanImport(true);      // requiere que setCanInsert siga en true</span>
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="x">$this-&gt;setImportLimit(2000);    // opcional, 5000 filas por defecto</span>
 </code></pre></div>
 <p>Con eso aparece el botón <strong>Importar</strong> junto a <strong>Agregar</strong> en la grilla. El asistente tiene tres pasos:</p>
 <ol>
@@ -670,19 +711,19 @@
 <p>La importación también está disponible por API: ver <a href="../../avanzado/guia_modo_api/#5-importar-registros-post-multipart">Importar registros</a>.</p>
 <h2 id="acciones-masivas">Acciones masivas</h2>
 <p>Con acciones masivas, la grilla muestra una casilla en cada fila (y una en el encabezado para seleccionar toda la página) y el botón <strong>Seleccionados</strong> con las acciones disponibles. La selección se conserva al cambiar de página.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="x">$this-&gt;setBulkActions();   // Borrar seleccionados (si setCanDelete sigue en true) y Exportar seleccionados (Excel)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="x">$this-&gt;setBulkActions();   // Borrar seleccionados (si setCanDelete sigue en true) y Exportar seleccionados (Excel)</span>
 </code></pre></div>
 <p>También puedes declarar acciones propias. Cada una se ejecuta <strong>una vez por fila seleccionada</strong>, dentro de su propia transacción:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="x">$this-&gt;addBulkAction('marcarEnviadas', 'Marcar como enviadas', 'marcarEnviada', ['icon' =&gt; 'bi-truck']);</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="x">public function marcarEnviada($id, array $orden)</span>
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="x">{</span>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="x">    if ($orden['status'] === 'Cancelled') {</span>
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a><span class="x">        return 'Está cancelada; no se puede enviar.';   // esta fila queda con error</span>
-<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a><span class="x">    }</span>
-<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a><span class="x">    $this-&gt;db-&gt;table('orders')-&gt;where('orderNumber', $id)</span>
-<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a><span class="x">        -&gt;update(['status' =&gt; 'Shipped', 'shippedDate' =&gt; date('Y-m-d')]);</span>
-<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a><span class="x">}</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="x">$this-&gt;addBulkAction('marcarEnviadas', 'Marcar como enviadas', 'marcarEnviada', ['icon' =&gt; 'bi-truck']);</span>
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>
+<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="x">public function marcarEnviada($id, array $orden)</span>
+<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="x">{</span>
+<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a><span class="x">    if ($orden['status'] === 'Cancelled') {</span>
+<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a><span class="x">        return 'Está cancelada; no se puede enviar.';   // esta fila queda con error</span>
+<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a><span class="x">    }</span>
+<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a><span class="x">    $this-&gt;db-&gt;table('orders')-&gt;where('orderNumber', $id)</span>
+<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a><span class="x">        -&gt;update(['status' =&gt; 'Shipped', 'shippedDate' =&gt; date('Y-m-d')]);</span>
+<a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a><span class="x">}</span>
 </code></pre></div>
 <ul>
 <li>El tercer parámetro es el nombre de un método público del dataset o cualquier <em>callable</em>. Recibe la llave primaria y el registro completo.</li>
@@ -722,11 +763,11 @@ Para una referencia completa de todas las opciones y tipos de campo, consulta la
 <p><strong>Ejemplo:</strong>
 Imagina que estás en el módulo de <strong>Pagos</strong> (<code>Tienda/Pagos</code>) y necesitas seleccionar un <strong>Cliente</strong>.
 Si en el dataset de <strong>Clientes</strong> (<code>Tienda/Clientes</code>) definiste:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="x">$this-&gt;setTableFields([</span>
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="x">    'customerName',</span>
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="x">    'Contacto', // Campo calculado: concat(contactLastName, ', ', contactFirstName)</span>
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="x">    'salesRepEmployeeNumber' // Empleado a cargo</span>
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a><span class="x">]);</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="x">$this-&gt;setTableFields([</span>
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="x">    'customerName',</span>
+<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="x">    'Contacto', // Campo calculado: concat(contactLastName, ', ', contactFirstName)</span>
+<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="x">    'salesRepEmployeeNumber' // Empleado a cargo</span>
+<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a><span class="x">]);</span>
 </code></pre></div>
 <p>Cuando busques un cliente desde el formulario de Pagos, podrás escribir:</p>
 <ul>

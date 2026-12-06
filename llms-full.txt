@@ -101,7 +101,7 @@ class Products extends RDatasetController
 | `addSearch($field, 'Namespace\Dataset')` | Relation: lookup into another dataset |
 | `setTableFields([...])` | Grid columns; first = record description |
 | `setSortingField($f, 'asc'\|'desc')` | Initial order |
-| `setDetailsController('Ns\Detail')` or `[...]` | Master-detail (tabs if an array) |
+| `setDetailsController('Ns\Detail')` or `[...]` | Master-detail (one tab per detail if an array; tabs the user can't read are hidden) |
 | `setCanInsert/Update/Delete(bool)` | Allowed operations |
 | `setCanImport(bool)` / `setImportLimit(int)` | CSV/XLSX import wizard + `POST <dataset>/import` (needs canInsert; rows go through validation and insert hooks, all-or-nothing) |
 | `setBulkActions()` / `addBulkAction($name, $label, $methodOrCallable, ['icon'=>..., 'confirm'=>...])` | Row checkboxes + "Selected" menu (delete, export, custom) and `POST <dataset>/bulk`; the handler gets `($id, $record)` once per row in its own transaction; return a string/false or `raise()` to flag that row |
@@ -109,7 +109,7 @@ class Products extends RDatasetController
 | `setUseSoftDeletes(true)` + `setDeletedField('deleted_at')` | Logical delete |
 | `setEnableAudit(bool)` | Audit log on/off (on by default) |
 | `checkLogin()` / `checkUserInGroup('Admin' or [...])` | Access control |
-| `setPermissions(['Admin' => 'all', 'Sales' => 'read,insert,export', '*' => 'read'])` | Per-group actions (read, insert, update, delete, export, import, bulk); replaces checkLogin(); no `read` = 403; ANDed with setCan*(); `isAllowed('export')`; admins can override a group's entry per dataset in Grupos de usuarios (table gen_permisos, group 1 excluded) |
+| `setPermissions(['Admin' => 'all', 'Sales' => 'read,insert,export', '*' => 'read'])` | Per-group actions (read, insert, update, delete, export, import, bulk); replaces checkLogin(); no `read` = 403; ANDed with setCan*(); `isAllowed('export')`; admins can override a group's entry per dataset in Grupos de usuarios (table gen_permisos, group 1 excluded; with Shield: permissions ragnos.<dataset>.<action> in AuthGroups matrix or the /permisos screen) |
 
 ### `addField` options
 
