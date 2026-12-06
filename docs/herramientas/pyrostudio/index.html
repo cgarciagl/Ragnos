@@ -250,11 +250,15 @@
               <ul class="nav flex-column">
               </ul>
             </li>
-            <li class="nav-item" data-bs-level="2"><a href="#6-flujos-de-trabajo-con-ragnos" class="nav-link">6. Flujos de trabajo con Ragnos</a>
+            <li class="nav-item" data-bs-level="2"><a href="#6-genera-tus-datasets-desde-pyrostudio" class="nav-link">6. Genera tus datasets desde PyroStudio</a>
               <ul class="nav flex-column">
               </ul>
             </li>
-            <li class="nav-item" data-bs-level="2"><a href="#7-otras-funciones" class="nav-link">7. Otras funciones</a>
+            <li class="nav-item" data-bs-level="2"><a href="#7-flujos-de-trabajo-con-ragnos" class="nav-link">7. Flujos de trabajo con Ragnos</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#8-otras-funciones" class="nav-link">8. Otras funciones</a>
               <ul class="nav flex-column">
               </ul>
             </li>
@@ -374,13 +378,33 @@
 <p><img alt="Modo Seguro de PyroStudio deteniendo un DELETE sin WHERE" src="../img/modo-seguro.png" /></p>
 <p>El Modo Seguro analiza cada sentencia antes de enviarla. Detecta <code>DELETE</code> o <code>UPDATE</code> sin <code>WHERE</code>, <code>DROP</code>, <code>TRUNCATE</code> y sentencias destructivas escondidas tras un punto y coma; calcula cuántas filas afectaría y te pide confirmación explícita. En una conexión marcada como <em>Producción</em> la interfaz refuerza las alertas.</p>
 <p>Es una red de seguridad contra despistes, no un sustituto de los permisos: el usuario de base de datos de tu aplicación debe tener solo los privilegios que necesita (ver <a href="../../avanzado/despliegue/">Despliegue</a>).</p>
-<h2 id="6-flujos-de-trabajo-con-ragnos">6. Flujos de trabajo con Ragnos</h2>
+<h2 id="6-genera-tus-datasets-desde-pyrostudio">6. Genera tus datasets desde PyroStudio</h2>
+<p>Es el punto donde las dos herramientas se dan la mano. <strong>Desde la versión 2.0</strong> de PyroStudio, un clic derecho sobre cualquier tabla abre <strong>Generar dataset Ragnos...</strong>: PyroStudio lee la tabla y escribe una <em>spec de dataset</em> (un archivo JSON), y Ragnos 2.0 la convierte en el controlador con <code>php spark ragnos:make --from-spec</code>. Funciona con MariaDB/MySQL, PostgreSQL y SQLite, por conexión directa, SSH o túnel HTTP.</p>
+<p>PyroStudio nunca escribe PHP: solo describe el dataset. Por eso el controlador siempre sale con las convenciones de la versión de Ragnos que tienes instalada, y el archivo JSON nunca lleva datos de la conexión (host, usuario, contraseña ni túnel).</p>
+<p><img alt="Menú contextual de una tabla en PyroStudio con la opción Generar dataset Ragnos" src="../img/ragnos-dataset-menu.jpg" /></p>
+<p>El diálogo se abre ya lleno a partir del esquema de la tabla, con la misma traducción de columnas que usa <code>ragnos:make</code> (ver <a href="../../fundamentos/plantilla/#mapeo-inteligente-de-tipos">Mapeo inteligente de tipos</a>). Ajustas lo que quieras:</p>
+<ul>
+<li><strong>Dataset:</strong> ruta del controlador (por ejemplo <code>Tienda/Productos</code>), título y clave primaria.</li>
+<li><strong>Campos del formulario:</strong> qué columnas entran, con su etiqueta, tipo y reglas de CodeIgniter. Las llaves foráneas se vuelven una <em>búsqueda</em> (<code>addSearch()</code>), y puedes indicar el dataset de la otra tabla (<code>Tienda/Lineas</code>).</li>
+<li><strong>Grilla, orden inicial, permisos y menú:</strong> las columnas de la tabla, el campo de orden, quién puede insertar, editar, borrar o importar, y una entrada opcional en el menú.</li>
+</ul>
+<p><img alt="Diálogo Generar dataset Ragnos con los campos de products" src="../img/ragnos-dataset-dialogo.jpg" /></p>
+<p>Mientras editas, PyroStudio valida la spec contra el JSON Schema de Ragnos. Cada problema aparece con su ruta (<code>controller</code>, <code>fields[2].rules</code>) y no puedes guardar ni copiar hasta que la spec es válida, así que a Ragnos solo llegan archivos correctos.</p>
+<p><img alt="Errores de validación con su ruta en la spec" src="../img/ragnos-dataset-validacion.jpg" /></p>
+<p>Cuando está lista, pulsa <strong>Guardar .json</strong> (o <strong>Copiar JSON</strong>) y ejecuta en la carpeta de tu proyecto el comando que te muestra el diálogo:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>php<span class="w"> </span>spark<span class="w"> </span>ragnos:make<span class="w"> </span>--from-spec<span class="o">=</span>productos.json<span class="w"> </span>--dry-run<span class="w">   </span><span class="c1"># valida y muestra el PHP sin escribir nada</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>php<span class="w"> </span>spark<span class="w"> </span>ragnos:make<span class="w"> </span>--from-spec<span class="o">=</span>productos.json<span class="w">             </span><span class="c1"># crea el controlador (y la entrada del menú)</span>
+</code></pre></div>
+<p>Si eliges en el diálogo la carpeta de tu proyecto Ragnos (la que tiene <code>spark</code>), <strong>Vista previa</strong> ejecuta el comando con <code>--dry-run</code> y <strong>Crear</strong> lo ejecuta de verdad, sin salir de PyroStudio. Necesitas PHP instalado.</p>
+<p><img alt="El dataset Productos generado, funcionando en Ragnos" src="../img/ragnos-dataset-resultado.jpg" /></p>
+<p>Lo comprobamos con todas las tablas de la demo <code>classicmodels</code>: cada spec que genera PyroStudio pasa la validación de Ragnos y produce un dataset que lista, abre y guarda registros. El formato de la spec está documentado en <a href="../../fundamentos/plantilla/#4-desde-una-spec-json-from-spec">Desde una spec JSON</a> y en la <a href="https://github.com/cgarciagl/PyroStudio/blob/main/docs/RAGNOS.es.md">guía de PyroStudio</a>.</p>
+<h2 id="7-flujos-de-trabajo-con-ragnos">7. Flujos de trabajo con Ragnos</h2>
 <p><strong>Cargar los scripts de Ragnos.</strong> Crea la base vacía, haz clic derecho sobre ella → <em>Respaldar / restaurar</em> → pestaña <em>Restaurar base de datos</em> → <em>Restaurar en BD Existente</em>, y elige primero <code>sampledatabase/ragnos_base.sql</code> y después <code>sampledatabase/demo_classicmodels.sql</code> (ver <a href="../../fundamentos/instalacion/">Instalación</a>).</p>
 <p><strong>Respaldar antes de desplegar.</strong> Con la conexión de producción abierta, usa <em>Respaldar / restaurar</em> → <em>Respaldar base de datos</em> para obtener un volcado <code>.sql</code> antes de ejecutar <code>php spark migrate</code>.</p>
 <p><strong>Entender la estructura.</strong> El <em>Diagrama ER</em> dibuja las tablas y relaciones de la base, útil para decidir los campos de búsqueda y las relaciones de tus datasets.</p>
 <p><strong>Diagnosticar consultas lentas.</strong> El plan <em>EXPLAIN</em> visual y el <em>Asesor de índices</em> te ayudan con los catálogos grandes; el asesor solo propone el <code>ALTER TABLE</code>, nunca lo ejecuta solo.</p>
 <p><strong>Pasar datos entre motores.</strong> El asistente de <em>Migración y transferencia</em> copia tablas y datos entre conexiones, con traducción de tipos entre MariaDB/MySQL y SQLite.</p>
-<h2 id="7-otras-funciones">7. Otras funciones</h2>
+<h2 id="8-otras-funciones">8. Otras funciones</h2>
 <ul>
 <li>Cuadrícula de datos con edición en línea, filtros y exportación e importación con Excel.</li>
 <li>Editor SQL con historial, consultas guardadas, autocompletado y gráficas a partir de los resultados.</li>
