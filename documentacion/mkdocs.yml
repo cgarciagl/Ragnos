@@ -58,10 +58,12 @@ plugins:
             - Frontend y Reportes:
                 - Personalización UI: frontend/personalizacion_ui.md
                 - Reportes Simples: frontend/reportes_simples.md
+                - Tableros: frontend/tableros.md
                 - Funciones JavaScript: frontend/funciones_javascript.md
             - Herramientas:
                 - PyroStudio: herramientas/pyrostudio.md
                 - Asistentes de IA: herramientas/asistentes_ia.md
+                - Servidor MCP: herramientas/mcp.md
             - "🏠 Sitio web": "https://ragnos.build"
         - locale: en
           name: English
@@ -94,10 +96,12 @@ plugins:
             - Frontend & Reports:
                 - UI Customization: frontend/personalizacion_ui.md
                 - Simple Reports: frontend/reportes_simples.md
+                - Dashboards: frontend/tableros.md
                 - JavaScript Functions: frontend/funciones_javascript.md
             - Tools:
                 - PyroStudio: herramientas/pyrostudio.md
                 - AI assistants: herramientas/asistentes_ia.md
+                - MCP server: herramientas/mcp.md
             - "🏠 Website": "https://ragnos.build"
 
 markdown_extensions:

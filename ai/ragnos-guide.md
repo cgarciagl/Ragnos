@@ -202,6 +202,14 @@ Detail: the FK field is `['type' => 'hidden', 'default' => $this->master]` and
 - `Ragnos\Controllers\RProcessController`: long process with a progress bar
   (`processStart()`, `setProgressOf($i, $n)`, `setProgressText()`, `endProcess([...])`).
 - `Ragnos\Controllers\RSimpleLevelReport`: grouped report.
+- `Ragnos\Controllers\RDashboardController`: declarative dashboard (ECharts).
+  In the constructor: `setTitle()`, `addKpi($id, $label, $sql, ['format'=>'money', 'icon'=>'bi-...'])`,
+  `addChart($id, $label, 'bar|hbar|line|area|pie|doughnut|map', $sql, ['width'=>6])`,
+  `addTable($id, $label, $sql, ['formats'=>['Total'=>'money']])`. Chart SQL: first column =
+  label, each next numeric column = one series. Options for all: `width` (1-12), `groups`,
+  `cache` (seconds). SQL is portable (backticks); for dates use
+  `Ragnos\Database\PortableSql::year()/month()/yearMonth()`. A callable can replace the SQL.
+  `Accept: application/json` returns the computed widgets.
 - Custom actions are extra public methods of the dataset; return JSON with
   `$this->response->setJSON([...])` and read input with `getInputValue('name')`.
 
@@ -242,6 +250,7 @@ declares.
 php spark ragnos:make Ns/Name --table t      # dataset from a table
 php spark ragnos:make --from-spec=x.json      # dataset from a JSON spec (docs/spec/dataset-spec.md); --dry-run prints it
 php spark ragnos:make:query Ns/Name          # RQueryController from a query
+php spark ragnos:mcp --no-header --user=admin [--write] [--dev]  # MCP server (stdio) for AI clients
 php spark ragnos:openapi                     # OpenAPI document
 php spark ragnos:sqlite --demo               # SQLite database with the demo
 php spark ragnos:doctor --lang en            # check the installation (exit 1 on errors)

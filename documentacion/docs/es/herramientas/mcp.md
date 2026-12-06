@@ -1,0 +1,95 @@
+# Servidor MCP (ragnos:mcp)
+
+Desde Ragnos 2.0, tu aplicación puede conectarse a un asistente de IA (Claude, Cursor, GitHub Copilot y cualquier cliente compatible con el [Model Context Protocol](https://modelcontextprotocol.io)). El asistente consulta tus datos **con los permisos de un usuario de Ragnos**: ve los mismos datasets, los mismos filtros de fila y las mismas reglas que ese usuario en la interfaz.
+
+```bash
+php spark ragnos:mcp --no-header --user=admin
+```
+
+El cliente de IA arranca este comando y habla con él por la entrada y salida estándar (stdio). No hace falta tener el servidor web encendido.
+
+!!! warning "--no-header es obligatorio"
+    La salida estándar es el canal del protocolo. Sin `--no-header`, spark escribe su encabezado ahí y el cliente no entiende la respuesta.
+
+## Qué puede hacer el asistente
+
+| Herramienta | Modo | Qué hace |
+|---|---|---|
+| `ragnos_list_datasets` | siempre | Datasets que el usuario puede leer y qué puede hacer en cada uno |
+| `ragnos_describe_dataset` | siempre | Campos (etiqueta, tipo, reglas, opciones), llave primaria y permisos |
+| `ragnos_search` | siempre | Busca texto como la grilla, con paginación (hasta 100 filas) |
+| `ragnos_get_record` | siempre | Un registro por su llave (sin contraseñas ni columnas internas) |
+| `ragnos_save_record` | `--write` | Crea o actualiza un registro: validación, hooks y auditoría |
+| `ragnos_delete_record` | `--write` | Borra un registro: hooks y auditoría |
+| `ragnos_list_tables` | `--dev` | Tablas de la base de datos |
+| `ragnos_describe_table` | `--dev` | Columnas, llave primaria y llaves foráneas (no lee datos) |
+| `ragnos_propose_dataset` | `--dev` | Código de un dataset para una tabla, como `ragnos:make` (no escribe archivos) |
+
+Por omisión el servidor es **de solo lectura**. Agrega `--write` solo si quieres que el asistente guarde o borre, y `--dev` mientras desarrollas.
+
+Los datasets que se exponen son los registrados para OpenAPI en `app/Config/RagnosConfig.php` (`$Ragnos_openapi_controllers`), igual que la [documentación de la API](../avanzado/guia_modo_api.md).
+
+## Seguridad
+
+- Elige un usuario con solo los permisos que necesita el asistente. Un usuario del grupo de consulta no podrá guardar aunque uses `--write`: `setPermissions()` y `setCan*()` se respetan igual que en la API.
+- Los guardados quedan en la auditoría a nombre de ese usuario.
+- El comando no pide contraseña: quien puede ejecutar `php spark` ya tiene acceso a la base de datos por el `.env`. Úsalo en tu equipo o en un servidor de confianza, no lo expongas a otros usuarios.
+- Por ahora funciona con la autenticación nativa de Ragnos (`authDriver = 'native'`).
+
+## Conectarlo
+
+Usa la ruta completa a `spark` de tu proyecto. Los ejemplos usan `/ruta/a/mi-app/spark` y el usuario `admin`.
+
+### Claude Code
+
+```bash
+claude mcp add ragnos -- php /ruta/a/mi-app/spark ragnos:mcp --no-header --user=admin
+```
+
+### Claude Desktop
+
+En *Configuración > Desarrollador > Editar configuración* (`claude_desktop_config.json`):
+
+```json
+{
+  "mcpServers": {
+    "ragnos": {
+      "command": "php",
+      "args": ["/ruta/a/mi-app/spark", "ragnos:mcp", "--no-header", "--user=admin"]
+    }
+  }
+}
+```
+
+### Cursor
+
+En `.cursor/mcp.json` de tu proyecto, el mismo bloque `mcpServers` de Claude Desktop.
+
+### VS Code (GitHub Copilot)
+
+En `.vscode/mcp.json`:
+
+```json
+{
+  "servers": {
+    "ragnos": {
+      "type": "stdio",
+      "command": "php",
+      "args": ["${workspaceFolder}/spark", "ragnos:mcp", "--no-header", "--user=admin"]
+    }
+  }
+}
+```
+
+En Windows, si `php` no está en el PATH, pon la ruta completa (por ejemplo `C:\\php\\php.exe`).
+
+## Ejemplos de preguntas
+
+- "¿Qué clientes de Francia tienen límite de crédito mayor a 50,000?"
+- "Muéstrame la orden 10100 con sus datos."
+- "Con `--write`: corrige el teléfono del cliente 103 a 40.32.2556."
+- "Con `--dev`: propón un dataset para la tabla `payments` en `Tienda/Cobros`."
+
+## Protocolo
+
+El servidor implementa la revisión 2026-07-28 de MCP (sin estado, con `server/discover`) y acepta también el saludo `initialize` de las revisiones anteriores (2025-11-25, 2025-06-18, 2025-03-26 y 2024-11-05), así que funciona con los clientes actuales. Los mensajes de diagnóstico van a la salida de errores (stderr).

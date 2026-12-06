@@ -45,3 +45,7 @@ To start from an existing table, first generate the controller with `php spark r
 ## Keeping the guide up to date
 
 When you upgrade Ragnos, also copy the `ai/` folder and the files in the table above from the new version (see [Upgrading Ragnos](../fundamentos/actualizacion.md)). Ragnos' test suite checks that every method, function and command the guide mentions really exists.
+
+## Connecting the assistant to your data
+
+Besides helping you write code, an assistant can read (and, if you allow it, change) your application's data through the [MCP server](mcp.md): `php spark ragnos:mcp --no-header --user=admin`.

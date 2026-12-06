@@ -3,6 +3,7 @@
 namespace Tests\Ragnos\Ai;
 
 use CodeIgniter\Test\CIUnitTestCase;
+use Ragnos\Controllers\RDashboardController;
 use Ragnos\Controllers\RDatasetController;
 use Ragnos\Controllers\RProcessController;
 use Ragnos\Controllers\RQueryController;
@@ -56,7 +57,7 @@ final class AiGuideTest extends CIUnitTestCase
 
     public function testEveryControllerMethodTheGuideUsesExists(): void
     {
-        $classes = [RDatasetController::class, RQueryController::class, RProcessController::class];
+        $classes = [RDashboardController::class, RDatasetController::class, RQueryController::class, RProcessController::class];
 
         // $this->metodo( en los ejemplos y `metodo(` en las tablas de la guía
         preg_match_all('/\$this->(\w+)\(/', implode("\n", self::phpBlocks()), $calls);
