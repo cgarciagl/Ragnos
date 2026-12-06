@@ -1,0 +1,46 @@
+# Ragnos v2.0.0
+
+The biggest Ragnos release so far, published together with **PyroStudio 2.0**. It adds two new database engines, AI integration, bulk work on records, finer permissions, two-step verification and declarative dashboards. It also includes everything planned for 1.2, which was never released on its own.
+
+### 🗄️ PostgreSQL and SQLite
+
+- **PostgreSQL 15+** and **SQLite** join MySQL/MariaDB as supported engines. Grids, API, reports, generators and the demo behave the same on all three.
+- `php spark ragnos:sqlite --demo` creates a ready-to-use SQLite database, and the standalone ZIP already includes one: the demo runs with no database server.
+- `portableSql()` and `Ragnos\Database\PortableSql` (`year()`, `month()`, `yearMonth()`) help you write one query for all three engines.
+
+### 🤖 AI
+
+- **AI assistant kit:** every project ships `ai/ragnos-guide.md`, `AGENTS.md`, `CLAUDE.md`, a Cursor rule and Copilot instructions, so Claude Code, Cursor, Copilot and others write idiomatic Ragnos code. The site also publishes `llms.txt` and `llms-full.txt`.
+- **MCP server:** `php spark ragnos:mcp --no-header --user=<login>` lets AI clients query your app's data over stdio, with that user's permissions and row filters. Read-only by default; `--write` saves and deletes through validation, hooks and audit; `--dev` adds table inspection and dataset proposals. It speaks MCP 2026-07-28 and the earlier `initialize` handshake.
+
+### ⚡ Productivity
+
+- **Import from CSV or Excel:** `setCanImport(true)` adds an import wizard (column mapping, validation of every row, all-or-nothing import). Also `POST <dataset>/import`.
+- **Bulk actions:** `setBulkActions()` adds row checkboxes with *Delete selected* and *Export selected*; `addBulkAction()` declares your own, each row in its own transaction. Also `POST <dataset>/bulk`.
+- **Declarative dashboards:** `RDashboardController` with `addKpi()`, `addChart()` (bar, hbar, line, area, pie, doughnut, map) and `addTable()`, each one a SQL query or a callable. Per-widget groups and cache, dark theme, JSON in API mode.
+- **Generator:** `ragnos:make` turns foreign keys into `addSearch()`, adds the module to the menu with `--menu`, and builds a dataset from a JSON spec with `--from-spec` (`--dry-run` to preview). PyroStudio 2.0 generates that spec from any table. ENUM columns (MySQL and PostgreSQL) become dropdowns.
+- **Declarative menu:** `app/Config/RagnosMenu.php`, with per-entry groups.
+- **`php spark ragnos:doctor`:** checks the installation (PHP, `.env`, database, permissions, migrations, default password) and explains how to fix each problem. Exits with code 1 on errors.
+- New `multiselect` field type.
+
+### 🔒 Security
+
+- **CSRF protection and secure headers on by default.**
+- **Permissions by group and action:** `setPermissions(['Ventas' => 'read,insert,export'])` with `read`, `insert`, `update`, `delete`, `export`, `import` and `bulk`, combined with `setCan*()`. The server enforces them, not just the buttons.
+- **Two-step verification (TOTP, RFC 6238):** QR enrollment in the profile, 10 recovery codes, replay protection, mandatory per group (`$twoFactorRequiredGroups`), and a `codigo` field for API login. No external dependencies; the QR code is drawn in the browser.
+
+### ⚠️ Breaking changes and migration
+
+1. **Run `php spark migrate`.** It adds the two-step verification columns to `gen_usuarios` (safe if they already exist).
+2. **CSRF is on by default.** Bring the `csrf` and `secureheaders` filters into your `app/Config/Filters.php` and the settings into `app/Config/Security.php`. If you have your own `fetch()` calls with `POST`, add `Ragnos.Http.csrfHeaders()`.
+3. **Files in `app/` to copy or compare:** `app/Commands/` (`Doctor.php`, `Mcp.php`, `MakeDataset.php`, `SqliteInstall.php`), `app/Config/RagnosMenu.php` and `app/Libraries/MenuBuilder.php`, and for two-step verification `Controllers/Admin.php`, `Views/admin/verificar.php`, `Views/admin/perfil.php` and the `tfa_*` language keys.
+4. **API login:** accounts with two-step verification turned on must also send `codigo`.
+
+The full list is in the upgrade guide: https://ragnos.build/docs/en/fundamentos/actualizacion/
+
+### Installation
+
+- **Composer:** `composer create-project --no-dev cgarciagl/ragnos my-project`
+- **Standalone ZIP:** `ragnos.zip`, attached to this release (includes a SQLite database with the demo).
+
+Documentation: https://ragnos.build/docs/en/ · PyroStudio 2.0: https://github.com/cgarciagl/PyroStudio
