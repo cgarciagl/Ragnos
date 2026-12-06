@@ -180,6 +180,10 @@
 <li>
     <a href="./" class="dropdown-item active" aria-current="page">AI assistants</a>
 </li>
+                                    
+<li>
+    <a href="../mcp/" class="dropdown-item">MCP server</a>
+</li>
                                 </ul>
                             </li>
                             <li class="nav-item">
@@ -199,7 +203,7 @@
                                 </a>
                             </li>
                             <li class="nav-item">
-                                <a rel="next" class="nav-link disabled">
+                                <a rel="next" href="../mcp/" class="nav-link">
                                     Next <i class="fa fa-arrow-right"></i>
                                 </a>
                             </li>
@@ -239,6 +243,10 @@
               </ul>
             </li>
             <li class="nav-item" data-bs-level="2"><a href="#keeping-the-guide-up-to-date" class="nav-link">Keeping the guide up to date</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#connecting-the-assistant-to-your-data" class="nav-link">Connecting the assistant to your data</a>
               <ul class="nav flex-column">
               </ul>
             </li>
@@ -306,7 +314,9 @@
 <p>The assistant can be wrong. Signs it didn't follow the guide: it creates a model for a dataset, writes a <code>save()</code> method, uses <code>$_POST</code> or forgets <code>checkLogin()</code>. Ask it to redo it "following ai/ragnos-guide.md".</p>
 </div>
 <h2 id="keeping-the-guide-up-to-date">Keeping the guide up to date</h2>
-<p>When you upgrade Ragnos, also copy the <code>ai/</code> folder and the files in the table above from the new version (see <a href="../../fundamentos/actualizacion/">Upgrading Ragnos</a>). Ragnos' test suite checks that every method, function and command the guide mentions really exists.</p></div>
+<p>When you upgrade Ragnos, also copy the <code>ai/</code> folder and the files in the table above from the new version (see <a href="../../fundamentos/actualizacion/">Upgrading Ragnos</a>). Ragnos' test suite checks that every method, function and command the guide mentions really exists.</p>
+<h2 id="connecting-the-assistant-to-your-data">Connecting the assistant to your data</h2>
+<p>Besides helping you write code, an assistant can read (and, if you allow it, change) your application's data through the <a href="../mcp/">MCP server</a>: <code>php spark ragnos:mcp --no-header --user=admin</code>.</p></div>
             </div>
         </div>
 

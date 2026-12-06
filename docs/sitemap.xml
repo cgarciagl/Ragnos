@@ -183,6 +183,13 @@
         <xhtml:link rel="alternate" hreflang="en" href="https://cgarciagl.github.io/Ragnos/docs/en/herramientas/asistentes_ia/"/>
     </url>
     <url>
+        <loc>https://cgarciagl.github.io/Ragnos/docs/herramientas/mcp/</loc>
+        <lastmod>2026-12-06</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="es" href="https://cgarciagl.github.io/Ragnos/docs/herramientas/mcp/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://cgarciagl.github.io/Ragnos/docs/en/herramientas/mcp/"/>
+    </url>
+    <url>
         <loc>https://cgarciagl.github.io/Ragnos/docs/herramientas/pyrostudio/</loc>
         <lastmod>2026-12-06</lastmod>
         <changefreq>daily</changefreq>
@@ -369,6 +376,13 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="en" href="https://cgarciagl.github.io/Ragnos/docs/en/herramientas/asistentes_ia/"/>
         <xhtml:link rel="alternate" hreflang="es" href="https://cgarciagl.github.io/Ragnos/docs/herramientas/asistentes_ia/"/>
+    </url>
+    <url>
+        <loc>https://cgarciagl.github.io/Ragnos/docs/en/herramientas/mcp/</loc>
+        <lastmod>2026-12-06</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://cgarciagl.github.io/Ragnos/docs/en/herramientas/mcp/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://cgarciagl.github.io/Ragnos/docs/herramientas/mcp/"/>
     </url>
     <url>
         <loc>https://cgarciagl.github.io/Ragnos/docs/en/herramientas/pyrostudio/</loc>

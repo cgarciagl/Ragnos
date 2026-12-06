@@ -180,6 +180,10 @@
 <li>
     <a href="./" class="dropdown-item active" aria-current="page">Asistentes de IA</a>
 </li>
+                                    
+<li>
+    <a href="../mcp/" class="dropdown-item">Servidor MCP</a>
+</li>
                                 </ul>
                             </li>
                             <li class="nav-item">
@@ -199,7 +203,7 @@
                                 </a>
                             </li>
                             <li class="nav-item">
-                                <a rel="next" class="nav-link disabled">
+                                <a rel="next" href="../mcp/" class="nav-link">
                                     Siguiente <i class="fa fa-arrow-right"></i>
                                 </a>
                             </li>
@@ -239,6 +243,10 @@
               </ul>
             </li>
             <li class="nav-item" data-bs-level="2"><a href="#mantener-la-guia-al-dia" class="nav-link">Mantener la guía al día</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#conectar-el-asistente-a-tus-datos" class="nav-link">Conectar el asistente a tus datos</a>
               <ul class="nav flex-column">
               </ul>
             </li>
@@ -306,7 +314,9 @@
 <p>El asistente puede equivocarse. Señales de que no siguió la guía: crea un modelo para un dataset, escribe un método <code>save()</code>, usa <code>$_POST</code> o se le olvida <code>checkLogin()</code>. Pídele que lo rehaga "siguiendo ai/ragnos-guide.md".</p>
 </div>
 <h2 id="mantener-la-guia-al-dia">Mantener la guía al día</h2>
-<p>Si actualizas Ragnos, copia también la carpeta <code>ai/</code> y los archivos de la tabla de arriba de la nueva versión (ver <a href="../../fundamentos/actualizacion/">Actualizar Ragnos</a>). La suite de pruebas de Ragnos revisa que cada método, función y comando que menciona la guía exista de verdad.</p></div>
+<p>Si actualizas Ragnos, copia también la carpeta <code>ai/</code> y los archivos de la tabla de arriba de la nueva versión (ver <a href="../../fundamentos/actualizacion/">Actualizar Ragnos</a>). La suite de pruebas de Ragnos revisa que cada método, función y comando que menciona la guía exista de verdad.</p>
+<h2 id="conectar-el-asistente-a-tus-datos">Conectar el asistente a tus datos</h2>
+<p>Además de ayudarte a escribir código, un asistente puede consultar (y, si lo permites, modificar) los datos de tu aplicación con el <a href="../mcp/">servidor MCP</a>: <code>php spark ragnos:mcp --no-header --user=admin</code>.</p></div>
             </div>
         </div>
 
