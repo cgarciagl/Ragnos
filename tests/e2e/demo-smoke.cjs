@@ -12,6 +12,10 @@
  *
  *   php spark serve --port 8080 &
  *   RAGNOS_BASE_URL=http://localhost:8080/ node tests/e2e/demo-smoke.cjs
+ *
+ * La prueba de MCP corre `php spark ragnos:mcp` en la raíz del repositorio;
+ * para probar otra instalación (un ZIP o un composer create-project), indica
+ * su carpeta con RAGNOS_APP_DIR=/ruta/al/proyecto.
  */
 const { chromium } = require('playwright');
 
@@ -187,7 +191,7 @@ const ERROR_TEXT = /(DatabaseException|ErrorException|Fatal error|SQLSTATE|pg_qu
       { jsonrpc: '2.0', id: 4, method: 'tools/call', params: { name: 'ragnos_save_record', arguments: { dataset: 'lineas', record: {} } } },
     ];
     const run = spawnSync('php', ['spark', 'ragnos:mcp', '--no-header', '--user=admin'], {
-      cwd: path.join(__dirname, '..', '..'),
+      cwd: process.env.RAGNOS_APP_DIR || path.join(__dirname, '..', '..'),
       input: msgs.map((m) => JSON.stringify(m)).join('\n') + '\n',
       encoding: 'utf8',
       timeout: 60000,
@@ -196,7 +200,7 @@ const ERROR_TEXT = /(DatabaseException|ErrorException|Fatal error|SQLSTATE|pg_qu
     try {
       replies = run.stdout.trim().split('\n').map((l) => JSON.parse(l));
     } catch (e) {
-      problems.push(`[${current}] stdout no es JSON por línea: ${run.stdout.slice(0, 200)} ${run.stderr.slice(0, 300)}`);
+      problems.push(`[${current}] stdout no es JSON por línea: ${(run.stdout || '').slice(0, 200)} ${(run.stderr || String(run.error || '')).slice(0, 300)}`);
     }
     const byId = Object.fromEntries(replies.map((r) => [r.id, r]));
     if (replies.length !== 4) problems.push(`[${current}] se esperaban 4 respuestas, hubo ${replies.length}: ${run.stderr.slice(0, 300)}`);

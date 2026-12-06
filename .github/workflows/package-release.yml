@@ -38,7 +38,9 @@ jobs:
         run: |
           mkdir -p dist
           cp -r app ai public sampledatabase src vendor writable .cursor dist/
-          cp .env.example composer.json composer.lock LICENSE preload.php README.md spark AGENTS.md CLAUDE.md dist/
+          # .gitignore va incluido: si el proyecto se vuelve un repositorio Git,
+          # el .env (contraseñas) y writable/ragnos.db no se suben por error.
+          cp .env.example .gitignore composer.json composer.lock LICENSE preload.php README.md spark AGENTS.md CLAUDE.md dist/
           # Instrucciones para Copilot (el resto de .github no va en el paquete)
           mkdir -p dist/.github && cp .github/copilot-instructions.md dist/.github/
           cd dist

@@ -35,6 +35,7 @@ final class Doctor
     private ?ConnectionInterface $connection = null;
     private ?string $connectionError         = null;
     private bool $connectionTried            = false;
+    private bool $sqliteFileMissing          = false;
 
     /**
      * @param string                                  $rootPath     Raíz del proyecto (donde va .env).
@@ -76,15 +77,27 @@ final class Doctor
         ];
 
         if ($this->driver() === 'SQLite3') {
-            $results[] = $this->checkSqliteFile();
+            $sqlite    = $this->checkSqliteFile();
+            $results[] = $sqlite;
+            // Sin el archivo no se intenta conectar: SQLite crearía un ragnos.db
+            // vacío (el doctor no debe cambiar nada) y las revisiones siguientes
+            // darían pistas engañosas, como "ejecuta php spark migrate".
+            if ($sqlite->status === DoctorResult::FAIL && $this->sqliteFileMissing) {
+                return array_values(array_filter($results));
+            }
         }
 
         $results[] = $this->checkConnection();
 
         if ($this->connection() !== null) {
-            $results[] = $this->checkBaseTables();
-            $results[] = $this->checkPendingMigrations();
-            $results[] = $this->checkDefaultAdminPassword();
+            $tables    = $this->checkBaseTables();
+            $results[] = $tables;
+            // Sin las tablas base, migraciones y contraseña de admin no aplican:
+            // lo único que hay que hacer es cargar los scripts.
+            if ($tables->status !== DoctorResult::FAIL) {
+                $results[] = $this->checkPendingMigrations();
+                $results[] = $this->checkDefaultAdminPassword();
+            }
         }
 
         return array_values(array_filter($results));
@@ -139,9 +152,11 @@ final class Doctor
     }
 
     /**
-     * Con dos bloques de base de datos activos, el último gana en silencio y la
+     * Con dos bloques de base de datos activos, el PRIMERO gana en silencio (el
+     * DotEnv de CodeIgniter no reemplaza una variable que ya tiene valor) y la
      * aplicación se conecta a otro motor del que crees: el error más común al
-     * cambiar de MySQL a SQLite o PostgreSQL.
+     * cambiar de MySQL a SQLite o PostgreSQL, porque el bloque de MySQL va
+     * primero en .env.example.
      */
     public function checkSingleDatabaseBlock(): ?DoctorResult
     {
@@ -151,8 +166,10 @@ final class Doctor
         }
 
         $drivers = [];
+        $first   = null;
         foreach ($lines as $number => $line) {
             if (preg_match('/^database\.default\.DBDriver\s*=\s*(\S+)/', $line, $m)) {
+                $first ??= trim($m[1], "'\"");
                 $drivers[] = trim($m[1], "'\"") . ' (' . lang('Doctor.line') . ' ' . ($number + 1) . ')';
             }
         }
@@ -161,7 +178,7 @@ final class Doctor
             return DoctorResult::ok('env-db', lang('Doctor.envDbOk', [$this->driver()]));
         }
 
-        return DoctorResult::fail('env-db', lang('Doctor.envDbMany', [implode(', ', $drivers)]), lang('Doctor.envDbManyHint'));
+        return DoctorResult::fail('env-db', lang('Doctor.envDbMany', [implode(', ', $drivers), $first]), lang('Doctor.envDbManyHint'));
     }
 
     public function checkBaseUrl(?string $baseUrl = null): DoctorResult
@@ -235,7 +252,8 @@ final class Doctor
             ? $database
             : $this->writablePath . $database;
 
-        if (! is_file($path)) {
+        $this->sqliteFileMissing = ! is_file($path);
+        if ($this->sqliteFileMissing) {
             return DoctorResult::fail('sqlite', lang('Doctor.sqliteMissing', [$this->relative($path)]), lang('Doctor.sqliteMissingHint'));
         }
         // SQLite escribe archivos -journal / -wal junto a la base: la carpeta también debe ser escribible.

@@ -156,7 +156,7 @@ database.default.DBCollat =
 
 !!! warning "No mezcles las dos conexiones"
 
-    Si dejas activas las líneas de MySQL y de PostgreSQL, gana la última que aparece en el archivo. Si algo "no se conecta", revisa primero que solo haya un `DBDriver` sin comentar.
+    Si dejas activas las líneas de MySQL y de PostgreSQL, gana la **primera** que aparece en el archivo: como el bloque de MySQL va antes, Ragnos seguiría intentando conectarse a MySQL. Si algo "no se conecta", revisa primero que solo haya un `DBDriver` sin comentar.
 
 ## 5. Cargar las tablas de Ragnos y la demo
 

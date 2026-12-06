@@ -18,7 +18,7 @@ return [
     'envMissing'             => 'There is no .env file in the project root.',
     'envMissingHint'         => 'Copy it from the template: cp .env.example .env (Windows: copy .env.example .env) and edit app.baseURL and the database.',
     'envDbOk'                => 'A single database block is active in .env ({0})',
-    'envDbMany'              => 'More than one database.default.DBDriver is active in .env: {0}. Only the last one counts.',
+    'envDbMany'              => 'More than one database.default.DBDriver is active in .env: {0}. Only the first one counts, so the app uses {1}.',
     'envDbManyHint'          => 'Keep only your engine\'s block active and put # in front of the other blocks\' lines.',
     'baseUrlOk'              => 'app.baseURL = {0}',
     'baseUrlInvalid'         => 'app.baseURL is not a valid address: "{0}".',

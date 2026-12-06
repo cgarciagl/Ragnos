@@ -18,7 +18,7 @@ return [
     'envMissing'             => 'No existe el archivo .env en la raíz del proyecto.',
     'envMissingHint'         => 'Cópialo de la plantilla: cp .env.example .env (Windows: copy .env.example .env) y edita app.baseURL y la base de datos.',
     'envDbOk'                => 'Un solo bloque de base de datos activo en .env ({0})',
-    'envDbMany'              => 'Hay más de un database.default.DBDriver activo en .env: {0}. Solo cuenta el último.',
+    'envDbMany'              => 'Hay más de un database.default.DBDriver activo en .env: {0}. Solo cuenta el primero, así que la aplicación usa {1}.',
     'envDbManyHint'          => 'Deja activo solo el bloque de tu motor y pon # al inicio de las líneas de los otros.',
     'baseUrlOk'              => 'app.baseURL = {0}',
     'baseUrlInvalid'         => 'app.baseURL no es una dirección válida: "{0}".',

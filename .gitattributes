@@ -7,4 +7,4 @@
 /docs/           export-ignore
 /scripts/        export-ignore
 .gitattributes   export-ignore
-.gitignore       export-ignore
+# .gitignore SÍ viaja en el paquete: protege el .env y writable/ragnos.db en el proyecto del usuario.

@@ -82,7 +82,7 @@ composer create-project --no-dev cgarciagl/ragnos mi-proyecto
 cd mi-proyecto
 ```
 
-Composer descarga la última versión estable de Ragnos, instala en `vendor/` solo lo necesario para ejecutarla (unos 4 MB), **crea el `.env`** a partir de `.env.example` y genera una llave de cifrado (`encryption.key`). Si vas a escribir pruebas con PHPUnit, omite `--no-dev`.
+Composer descarga la última versión estable de Ragnos, instala en `vendor/` solo lo necesario para ejecutarla (unos 8 MB, casi todo CodeIgniter), **crea el `.env`** a partir de `.env.example` y genera una llave de cifrado (`encryption.key`). Si vas a escribir pruebas con PHPUnit, omite `--no-dev`.
 
 ### Opción B: Paquete ZIP standalone
 
@@ -121,7 +121,7 @@ copy .env.example .env        # Windows (cmd)
 
 !!! warning "No subas tu `.env` al repositorio"
 
-    Contiene credenciales y ya está excluido en `.gitignore`. Versiona solo `.env.example`, sin contraseñas reales.
+    Contiene credenciales. El ZIP y Composer ya traen un `.gitignore` que lo excluye (y también `writable/ragnos.db` y `vendor/`), así que si conviertes tu proyecto en un repositorio Git no se sube por accidente. Versiona solo `.env.example`, sin contraseñas reales.
 
 ### 3.1 La URL base
 
@@ -197,7 +197,7 @@ database.default.busyTimeout = 5000
 
 !!! warning "Solo un `DBDriver` activo"
 
-    Si quedan activas líneas de dos motores, gana la última del archivo y la conexión falla de formas confusas. Si algo «no se conecta», busca primero que haya un solo `database.default.DBDriver` sin `#`.
+    Si quedan activas líneas de dos motores, **gana la primera del archivo** (CodeIgniter no reemplaza un valor que ya leyó). Como el bloque de MySQL va primero, si olvidas comentarlo Ragnos sigue intentando conectarse a MySQL aunque hayas activado SQLite o PostgreSQL, y la conexión falla de formas confusas. Si algo «no se conecta», busca primero que haya un solo `database.default.DBDriver` sin `#`.
 
 **Llave de cifrado (opcional para la demo).** Con Composer ya está generada. Con el ZIP, puedes crearla con `php spark key:generate`; la demo funciona sin ella, pero conviene tenerla antes de construir tu propia aplicación.
 
@@ -347,7 +347,7 @@ php spark ragnos:doctor            # en inglés: php spark ragnos:doctor --lang 
 ```
  ✔ PHP 8.3.6
  ✔ Extensiones de PHP: intl, mbstring, json, sqlite3
- ✘ Hay más de un database.default.DBDriver activo en .env: MySQLi (línea 40), SQLite3 (línea 63). Solo cuenta el último.
+ ✘ Hay más de un database.default.DBDriver activo en .env: MySQLi (línea 40), SQLite3 (línea 63). Solo cuenta el primero, así que la aplicación usa MySQLi.
      → Deja activo solo el bloque de tu motor y pon # al inicio de las líneas de los otros.
 ```
 

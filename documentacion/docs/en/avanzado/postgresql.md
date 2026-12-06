@@ -156,7 +156,7 @@ database.default.DBCollat =
 
 !!! warning "Do not mix both connections"
 
-    If you leave both the MySQL and the PostgreSQL lines active, the last one in the file wins. If something "does not connect", first check that there is only one uncommented `DBDriver`.
+    If you leave both the MySQL and the PostgreSQL lines active, the **first** one in the file wins: since the MySQL block comes first, Ragnos would keep trying to reach MySQL. If something "does not connect", first check that there is only one uncommented `DBDriver`.
 
 ## 5. Load the Ragnos tables and the demo
 

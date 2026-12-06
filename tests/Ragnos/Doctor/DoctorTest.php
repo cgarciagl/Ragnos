@@ -91,6 +91,8 @@ final class DoctorTest extends CIUnitTestCase
         $this->assertStringContainsString('MySQLi (línea 1)', $result->message);
         $this->assertStringContainsString('SQLite3 (línea 3)', $result->message);
         $this->assertStringNotContainsString('Postgre', $result->message);
+        // El DotEnv de CodeIgniter no reemplaza una variable ya definida: gana la primera.
+        $this->assertStringContainsString('Solo cuenta el primero, así que la aplicación usa MySQLi', $result->message);
 
         file_put_contents($this->root . '/.env', "# database.default.DBDriver = MySQLi\ndatabase.default.DBDriver = SQLite3\n");
         $this->assertSame(DoctorResult::OK, $this->doctor()->checkSingleDatabaseBlock()->status);
@@ -132,6 +134,35 @@ final class DoctorTest extends CIUnitTestCase
         touch($this->root . '/writable/ragnos.db');
         $this->assertSame(DoctorResult::OK, $doctor->checkSqliteFile()->status);
         $this->assertSame(DoctorResult::OK, $this->doctor(['DBDriver' => 'SQLite3', 'database' => ':memory:'])->checkSqliteFile()->status);
+    }
+
+    public function testMissingSqliteFileStopsBeforeConnecting(): void
+    {
+        $connected = false;
+        $doctor    = $this->doctor(['DBDriver' => 'SQLite3', 'database' => 'ragnos.db'], function () use (&$connected) {
+            $connected = true;
+
+            return $this->memoryDb();
+        });
+
+        $checks = array_map(static fn (DoctorResult $r) => $r->check, $doctor->run());
+        $this->assertContains('sqlite', $checks);
+        $this->assertNotContains('connection', $checks);
+        $this->assertNotContains('migrations', $checks);
+        // Conectar crearía un ragnos.db vacío; el doctor no cambia nada.
+        $this->assertFalse($connected);
+        $this->assertFileDoesNotExist($this->root . '/writable/ragnos.db');
+    }
+
+    public function testMissingBaseTablesSkipMigrationsAndAdminChecks(): void
+    {
+        $db     = $this->memoryDb();
+        $doctor = $this->doctor(['DBDriver' => 'SQLite3', 'database' => ':memory:'], static fn () => $db);
+
+        $checks = array_map(static fn (DoctorResult $r) => $r->check, $doctor->run());
+        $this->assertContains('tables', $checks);
+        $this->assertNotContains('migrations', $checks);
+        $this->assertNotContains('admin', $checks);
     }
 
     public function testConnectionFailureGivesEngineHint(): void
