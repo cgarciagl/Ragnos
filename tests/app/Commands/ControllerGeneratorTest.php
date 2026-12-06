@@ -136,6 +136,39 @@ final class ControllerGeneratorTest extends CIUnitTestCase
         $this->assertGeneratedPhp($this->generator->renderDatasetController('App\\Controllers', 'Altas', 'altas', 'id', [['name' => 'estado', 'config' => $config]], ['estado']));
     }
 
+    public function testPostgresEnumValuesBecomeTheSameDropdownAsAMysqlEnum(): void
+    {
+        // information_schema reporta un enum de PostgreSQL como USER-DEFINED;
+        // los valores llegan aparte (postgresEnumValues()).
+        $values = ['small', 'medium', 'large'];
+        $size   = $this->generator->mapDatasetField((object) ['name' => 'size', 'type' => 'USER-DEFINED', 'nullable' => true], $values);
+        $mood   = $this->generator->mapDatasetField((object) ['name' => 'mood', 'type' => 'USER-DEFINED', 'nullable' => false], $values);
+
+        $expected = [
+            'label'   => 'Size',
+            'type'    => 'dropdown',
+            'rules'   => 'permit_empty|in_list[small,medium,large]',
+            'options' => ['small' => 'Small', 'medium' => 'Medium', 'large' => 'Large'],
+        ];
+        $this->assertSame($expected, $size);
+        $this->assertEquals(['label' => 'Mood', 'rules' => 'required|in_list[small,medium,large]'] + $expected, $mood);
+        $this->assertSame('required|in_list[small,medium,large]', $mood['rules']);
+
+        // Igual que enum('small','medium','large') de MySQL.
+        $mysql = $this->generator->mapDatasetField((object) ['name' => 'size', 'type' => "enum('small','medium','large')", 'nullable' => true]);
+        $this->assertSame($mysql, $size);
+
+        // Sin valores (dominios u otros tipos): sigue como texto.
+        foreach ([null, []] as $none) {
+            $other = $this->generator->mapDatasetField((object) ['name' => 'size', 'type' => 'USER-DEFINED', 'nullable' => true], $none);
+            $this->assertSame(['label' => 'Size', 'type' => 'text', 'rules' => 'permit_empty'], $other);
+        }
+
+        // La regla de imagen/foto sigue teniendo prioridad.
+        $foto = $this->generator->mapDatasetField((object) ['name' => 'foto', 'type' => 'USER-DEFINED'], $values);
+        $this->assertSame('imageupload', $foto['type']);
+    }
+
     public function testIdSuffixWithoutForeignKeyIsANumberNotABrokenSearch(): void
     {
         $this->assertSame('number', $this->generator->mapDatasetField((object) ['name' => 'cliente_id', 'type' => 'int'])['type']);

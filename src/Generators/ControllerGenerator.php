@@ -210,7 +210,48 @@ final class ControllerGenerator
         return ($row['is_identity'] ?? 'NO') === 'YES';
     }
 
-    public function mapDatasetField(object $field): array
+    /**
+     * Valores de los tipos enum de una tabla de PostgreSQL, en el orden del
+     * enum: columna => [valores]. information_schema los reporta como
+     * USER-DEFINED y getFieldData() no los trae. Vacío en otros motores, o
+     * si la consulta falla (permisos): esas columnas siguen como texto.
+     *
+     * @return array<string, list<string>>
+     */
+    public function postgresEnumValues(\CodeIgniter\Database\ConnectionInterface $db, string $table): array
+    {
+        if ($db->getPlatform() !== 'Postgre') {
+            return [];
+        }
+
+        try {
+            $rows = $db->query(
+                'SELECT a.attname AS column_name, e.enumlabel AS label'
+                . ' FROM pg_attribute a'
+                . ' JOIN pg_type t ON t.oid = a.atttypid'
+                . ' JOIN pg_enum e ON e.enumtypid = t.oid'
+                . ' WHERE a.attrelid = CAST(? AS regclass) AND a.attnum > 0 AND NOT a.attisdropped'
+                . ' ORDER BY a.attnum, e.enumsortorder',
+                [$db->escapeIdentifiers($table)]
+            )->getResultArray();
+        } catch (\Throwable) {
+            return [];
+        }
+
+        $values = [];
+        foreach ($rows as $row) {
+            $values[(string) $row['column_name']][] = (string) $row['label'];
+        }
+
+        return $values;
+    }
+
+    /**
+     * @param list<string>|null $enumValues Valores de un enum de PostgreSQL
+     *                                      (postgresEnumValues()); con ellos la
+     *                                      columna sale como un enum de MySQL.
+     */
+    public function mapDatasetField(object $field, ?array $enumValues = null): array
     {
         $name     = (string) ($field->name ?? 'field');
         $rawType  = $this->normalizeType($field);
@@ -223,16 +264,23 @@ final class ControllerGenerator
             'rules' => $rules,
         ];
 
-        if (str_starts_with($rawType, 'enum')) {
-            $config['type'] = 'dropdown';
+        $values = null;
+        if ($enumValues !== null && $enumValues !== []) {
+            $values = array_values($enumValues);
+        } elseif (str_starts_with($rawType, 'enum')) {
             preg_match_all("/'([^']+)'/", $rawType, $matches);
-            if (!empty($matches[1])) {
+            $values = $matches[1];
+        }
+
+        if ($values !== null) {
+            $config['type'] = 'dropdown';
+            if ($values !== []) {
                 $options = [];
-                foreach ($matches[1] as $opt) {
+                foreach ($values as $opt) {
                     $options[$opt] = ucfirst($opt);
                 }
                 $config['options'] = $options;
-                $config['rules']  .= '|in_list[' . implode(',', $matches[1]) . ']';
+                $config['rules']  .= '|in_list[' . implode(',', $values) . ']';
             }
         } elseif ($rawType === 'boolean' || ($rawType === 'tinyint' && (int) ($field->max_length ?? 0) === 1)) {
             $config['type']  = 'switch';
@@ -430,6 +478,7 @@ final class ControllerGenerator
         string $namespaceSuffix = '',
     ): array {
         $foreignKeys = $this->foreignKeys($db, $table);
+        $enumValues  = $this->postgresEnumValues($db, $table);
         $generated   = [];
         $grid        = [];
         $searches    = [];
@@ -441,7 +490,7 @@ final class ControllerGenerator
                 continue;
             }
 
-            $config = $this->mapDatasetField($field);
+            $config = $this->mapDatasetField($field, $enumValues[$field->name] ?? null);
 
             if (isset($foreignKeys[$field->name])) {
                 // El campo relacionado muestra la descripción del otro dataset:
