@@ -526,6 +526,11 @@ Son el mecanismo principal para <strong>extender comportamiento</strong> sin rom
 <a href="#__codelineno-10-4" id="__codelineno-10-4" name="__codelineno-10-4"></a><span class="x">    return view('tienda/detalle_pedidos', ['orderId' =&gt; $id]);</span>
 <a href="#__codelineno-10-5" id="__codelineno-10-5" name="__codelineno-10-5"></a><span class="x">}</span>
 </code></pre></div>
+<p>En un registro nuevo, <code>$id</code> vale <code>'new'</code>; devuelve <code>''</code> si no hay nada que mostrar todavía.</p>
+<p><strong>En un maestro con detalles</strong>, el footer no se apila debajo de las pestañas: se convierte en la primera pestaña, <strong>Resumen</strong>, antes de los detalles (ver <a href="../../datasets/maestro-detalle/#el-footer-como-primera-pestana">Maestro-detalle</a>). Para cambiar la etiqueta o volver al comportamiento anterior:</p>
+<div class="highlight"><pre><span></span><code><a href="#__codelineno-11-1" id="__codelineno-11-1" name="__codelineno-11-1"></a><span class="x">$this-&gt;setFooterTab('Estadísticas'); // otra etiqueta</span>
+<a href="#__codelineno-11-2" id="__codelineno-11-2" name="__codelineno-11-2"></a><span class="x">$this-&gt;setFooterTab(false);          // debajo del formulario, como sin detalles</span>
+</code></pre></div>
 <hr/>
 <h2 id="buenas-practicas">Buenas prácticas</h2>
 <div class="admonition success">

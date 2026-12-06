@@ -280,6 +280,15 @@
 </code></pre></div>
 <p><img alt="Customer with the Órdenes and Pagos tabs" src="../img/detalles_pestanas.jpg"/></p>
 <p>Each detail is a full dataset with its own permissions: if the user can't read one (in the demo, the Invitado group can't read <code>ClientesPagos</code>), its tab doesn't appear. Each tab gets the master's key in <code>$this-&gt;master</code>, and its bulk actions, import and the <a href="../../herramientas/mcp/#master-detail">MCP server</a> work with it.</p>
+<h3 id="the-footer-as-the-first-tab">The Footer as the First Tab</h3>
+<p>If the master also has a <a href="../../avanzado/hooks/#_customformdatafooterid"><code>_customFormDataFooter()</code></a>, for example with statistics about the record, that content is shown as the first tab, <strong>Summary</strong>, followed by the details. The screen is shorter and the summary is the first thing you see when opening the record:</p>
+<p><img alt="Customer with the Resumen, Órdenes and Pagos tabs" src="../img/footer_pestana.jpg"/></p>
+<ul>
+<li><code>$this-&gt;setFooterTab('Statistics')</code> changes the label; <code>$this-&gt;setFooterTab(false)</code> keeps the footer below the form.</li>
+<li>If the user can't see any detail, the summary is shown alone, as a section with its title.</li>
+<li>A new record has neither summary nor details: they appear once it's saved.</li>
+<li>Without details, the footer stays below the form, as always.</li>
+</ul>
 <p>The relationship is based on the <code>orderNumber</code> field in these controllers being the same, and this is the primary key in the master.</p>
 <h2 id="2-configuring-the-detail-ordenesdetalles-controller">2. Configuring the Detail (<code>Ordenesdetalles</code> Controller)</h2>
 <p>This is the "child". It controls each product line.</p>

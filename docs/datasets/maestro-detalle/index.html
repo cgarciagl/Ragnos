@@ -279,6 +279,15 @@
 </code></pre></div>
 <p><img alt="Cliente con las pestañas Órdenes y Pagos" src="../img/detalles_pestanas.jpg"/></p>
 <p>Cada detalle es un dataset completo, con sus propios permisos: si el usuario no puede leer uno (en la demo, el grupo Invitado no lee <code>ClientesPagos</code>), su pestaña no aparece. Cada pestaña recibe la llave del maestro en <code>$this-&gt;master</code>, y sus acciones masivas, su importación y el <a href="../../herramientas/mcp/#maestro-detalle">servidor MCP</a> trabajan con ella.</p>
+<h3 id="el-footer-como-primera-pestana">El footer como primera pestaña</h3>
+<p>Si el maestro también tiene un <a href="../../avanzado/hooks/#_customformdatafooterid"><code>_customFormDataFooter()</code></a>, por ejemplo con estadísticas del registro, ese contenido se muestra como la primera pestaña, <strong>Resumen</strong>, y los detalles le siguen. La pantalla queda más corta y el resumen es lo primero que se ve al abrir el registro:</p>
+<p><img alt="Cliente con las pestañas Resumen, Órdenes y Pagos" src="../img/footer_pestana.jpg"/></p>
+<ul>
+<li><code>$this-&gt;setFooterTab('Estadísticas')</code> cambia la etiqueta; <code>$this-&gt;setFooterTab(false)</code> deja el footer debajo del formulario.</li>
+<li>Si el usuario no puede ver ningún detalle, el resumen se muestra solo, como una sección con su título.</li>
+<li>En un registro nuevo no hay resumen ni detalles: aparecen al guardar.</li>
+<li>Sin detalles, el footer sigue debajo del formulario, como siempre.</li>
+</ul>
 <p>La relación se basa en que el campo <code>orderNumber</code> en estos controladores es el mismo, y este es la llave primaria en el maestro.</p>
 <h2 id="2-configurando-el-detalle-controlador-ordenesdetalles">2. Configurando el Detalle (Controlador <code>Ordenesdetalles</code>)</h2>
 <p>Este es el "hijo". Controla cada línea de producto.</p>

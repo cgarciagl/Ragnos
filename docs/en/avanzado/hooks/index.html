@@ -526,6 +526,11 @@ They are the main mechanism for <strong>extending behavior</strong> without brea
 <a href="#__codelineno-10-4" id="__codelineno-10-4" name="__codelineno-10-4"></a><span class="x">    return view('tienda/detalle_pedidos', ['orderId' =&gt; $id]);</span>
 <a href="#__codelineno-10-5" id="__codelineno-10-5" name="__codelineno-10-5"></a><span class="x">}</span>
 </code></pre></div>
+<p>For a new record <code>$id</code> is <code>'new'</code>; return <code>''</code> if there's nothing to show yet.</p>
+<p><strong>In a master with details</strong>, the footer isn't stacked below the tabs: it becomes the first tab, <strong>Summary</strong>, before the details (see <a href="../../datasets/maestro-detalle/#the-footer-as-the-first-tab">Master-detail</a>). To change the label or go back to the previous behavior:</p>
+<div class="highlight"><pre><span></span><code><a href="#__codelineno-11-1" id="__codelineno-11-1" name="__codelineno-11-1"></a><span class="x">$this-&gt;setFooterTab('Statistics'); // another label</span>
+<a href="#__codelineno-11-2" id="__codelineno-11-2" name="__codelineno-11-2"></a><span class="x">$this-&gt;setFooterTab(false);        // below the form, as without details</span>
+</code></pre></div>
 <hr/>
 <h2 id="best-practices">Best Practices</h2>
 <div class="admonition success">
