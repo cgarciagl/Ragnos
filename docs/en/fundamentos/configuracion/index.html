@@ -440,7 +440,7 @@
 <p>Every example in this documentation uses <code>public</code> as the public folder name (for example, <code>public/assets/js/custom.js</code>). If you renamed it, mentally replace <code>public</code> with the name you chose.</p>
 </div>
 <h2 id="security-csrf-and-secure-headers">Security: CSRF and Secure Headers</h2>
-<p>Since version 2.0, CodeIgniter's <strong>CSRF</strong> protection and <strong>secure headers</strong> are enabled in <code>app/Config/Filters.php</code>:</p>
+<p>CodeIgniter's <strong>CSRF</strong> protection and <strong>secure headers</strong> are enabled in <code>app/Config/Filters.php</code>:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="x">public array $aliases = [</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="x">    'csrf' =&gt; \Ragnos\Filters\RagnosCsrf::class,</span>
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="x">    // ...</span>

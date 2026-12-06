@@ -536,6 +536,16 @@
 <li><code>isAllowed('export')</code> tells your own code whether the current user has an action.</li>
 <li>To hide the menu entry from users without access, use <code>groups</code> in <code>app/Config/RagnosMenu.php</code> (see <a href="../../frontend/personalizacion_ui/#declarative-menu-ragnosmenu">declarative menu</a>).</li>
 </ul>
+<h3 id="adjusting-permissions-from-the-admin-screens">Adjusting Permissions from the Admin Screens</h3>
+<p>An administrator can change the matrix without touching the code: in <strong>Administración &gt; Grupos de usuarios</strong>, open a group and click <strong>Permissions by dataset</strong>. The screen lists the datasets in <code>app/Controllers</code> that call <code>setPermissions()</code> and, for each one, lets you choose between <em>What the code says</em> or <em>Custom</em> permissions with a checkbox per action.</p>
+<p><img alt="Permissions of the CAPTURISTA group" src="../img/permisos_grupo.jpg" /></p>
+<ul>
+<li>Custom permissions <strong>replace</strong> what the code says for that group, or grant it if the code didn't mention it. Custom with no boxes checked takes away that group's access.</li>
+<li><em>What the code says</em> deletes the adjustment and goes back to the <code>setPermissions()</code> matrix.</li>
+<li>The administrators group (id 1) can't be edited: it always uses the code's permissions, so nobody gets locked out.</li>
+<li>Adjustments live in the <code>gen_permisos</code> table, with the dataset named by its class without <code>App\Controllers\</code> (for example, <code>Tienda\Productos</code>). The install scripts include it; on an older database, <code>php spark migrate</code> creates it. Without the table, everything works as before.</li>
+<li>Changes apply from each user's next request, in the API and the <a href="../../herramientas/mcp/">MCP server</a> too.</li>
+</ul>
 <p><code>checkUserInGroup()</code> works as before: it is the short way to grant everything to some groups and nothing to the rest.</p>
 <h2 id="importing-from-csv-or-excel">Importing from CSV or Excel</h2>
 <p>A dataset can accept bulk inserts from a <code>.csv</code> or <code>.xlsx</code> file. Turn it on with one line:</p>

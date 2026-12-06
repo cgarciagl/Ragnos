@@ -484,7 +484,6 @@
 <p>If you leave both the MySQL and the PostgreSQL lines active, the last one in the file wins. If something "does not connect", first check that there is only one uncommented <code>DBDriver</code>.</p>
 </div>
 <h2 id="5-load-the-ragnos-tables-and-the-demo">5. Load the Ragnos tables and the demo</h2>
-<p>Don't have the <code>sampledatabase/postgresql/</code> folder? You installed version 1.1.0 with Composer, which doesn't include PostgreSQL yet: until 2.0.0 is published, create the project with <code>composer create-project --no-dev cgarciagl/ragnos my-project dev-main</code> or use the <a href="https://github.com/cgarciagl/Ragnos/releases/download/latest/ragnos.zip">standalone ZIP</a>.</p>
 <p>The PostgreSQL scripts are in <code>sampledatabase/postgresql/</code>. They are the equivalents of the MySQL scripts one level up:</p>
 <table>
 <thead>
@@ -893,7 +892,7 @@
 <h2 id="11-database-administration-tools">11. Database administration tools</h2>
 <div class="admonition success">
 <p class="admonition-title">Recommended: PyroStudio, by the author of Ragnos</p>
-<p><a href="https://github.com/cgarciagl/PyroStudio"><strong>PyroStudio</strong></a>, the desktop client by the author of Ragnos, also connects to <strong>PostgreSQL</strong> since version 2.0, in addition to MariaDB, MySQL and SQLite. That way you use the same tool with any of Ragnos's engines. Download it from <a href="https://github.com/cgarciagl/PyroStudio/releases">Releases</a> and see the <a href="../../herramientas/pyrostudio/">PyroStudio guide</a>.</p>
+<p><a href="https://github.com/cgarciagl/PyroStudio"><strong>PyroStudio</strong></a>, the desktop client by the author of Ragnos, also connects to <strong>PostgreSQL</strong>, in addition to MariaDB, MySQL and SQLite. That way you use the same tool with any of Ragnos's engines. Download it from <a href="https://github.com/cgarciagl/PyroStudio/releases">Releases</a> and see the <a href="../../herramientas/pyrostudio/">PyroStudio guide</a>.</p>
 </div>
 <p>Other options:</p>
 <ul>
@@ -901,7 +900,7 @@
 <li><strong>DBeaver</strong>: free, cross-platform, works with MySQL and PostgreSQL.</li>
 <li><strong>psql</strong>: the official console; handy for loading scripts and on servers.</li>
 </ul>
-<p>In production, if port 5432 is not open (the usual case on shared hosting), PyroStudio 2.0 connects through an <strong>HTTP tunnel</strong>: you upload <code>tunnel/pyro_tunnel_pgsql.php</code> next to your application and manage the database over HTTPS. That tunnel uses PHP's native <code>pgsql</code> extension, the same one Ragnos uses, so nothing else needs to be enabled. Details are in the <a href="../despliegue/">deployment guide</a>. If you have SSH access, you can also open an SSH tunnel (<code>ssh -L 5432:localhost:5432 user@server</code>).</p>
+<p>In production, if port 5432 is not open (the usual case on shared hosting), PyroStudio connects through an <strong>HTTP tunnel</strong>: you upload <code>tunnel/pyro_tunnel_pgsql.php</code> next to your application and manage the database over HTTPS. That tunnel uses PHP's native <code>pgsql</code> extension, the same one Ragnos uses, so nothing else needs to be enabled. Details are in the <a href="../despliegue/">deployment guide</a>. If you have SSH access, you can also open an SSH tunnel (<code>ssh -L 5432:localhost:5432 user@server</code>).</p>
 <h2 id="12-moving-an-existing-mysql-database-to-postgresql">12. Moving an existing MySQL database to PostgreSQL</h2>
 <p>Ragnos does not migrate data between engines. The usual tool is <a href="https://pgloader.io/">pgloader</a>, which copies tables, data and indexes:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a>pgloader<span class="w"> </span>mysql://user:password@localhost/my_db<span class="w"> </span><span class="se">\</span>

@@ -262,7 +262,7 @@
                     <div class="col-md-9" role="main">
 
 <h1 id="mcp-server-ragnosmcp">MCP server (ragnos:mcp)</h1>
-<p>Since Ragnos 2.0, your application can connect to an AI assistant (Claude, Cursor, GitHub Copilot and any client that supports the <a href="https://modelcontextprotocol.io">Model Context Protocol</a>). The assistant reads your data <strong>with the permissions of a Ragnos user</strong>: it sees the same datasets, the same row filters and the same rules as that user in the interface.</p>
+<p>Your application can connect to an AI assistant (Claude, Cursor, GitHub Copilot and any client that supports the <a href="https://modelcontextprotocol.io">Model Context Protocol</a>). The assistant reads your data <strong>with the permissions of a Ragnos user</strong>: it sees the same datasets, the same row filters and the same rules as that user in the interface.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>php<span class="w"> </span>spark<span class="w"> </span>ragnos:mcp<span class="w"> </span>--no-header<span class="w"> </span>--user<span class="o">=</span>admin
 </code></pre></div>
 <p>The AI client starts this command and talks to it over standard input and output (stdio). The web server doesn't need to be running.</p>
