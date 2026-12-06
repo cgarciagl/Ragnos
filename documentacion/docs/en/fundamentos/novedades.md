@@ -31,7 +31,7 @@ Ragnos 2.0 is the biggest release so far, and it ships together with **PyroStudi
 
 | Feature | What you get | Read more |
 |---|---|---|
-| **Permissions by group and action** | `setPermissions()` decides which group can view, create, edit, delete, import or export in each dataset, in API mode too. | [Datasets](../datasets/datasets.md#permissions-by-group-and-action) |
+| **Permissions by group and action** | `setPermissions()` decides which group can view, create, edit, delete, import or export in each dataset, in API mode too, and administrators can adjust it per group from the groups screen. | [Datasets](../datasets/datasets.md#permissions-by-group-and-action) |
 | **Two-step verification** | TOTP codes with any authenticator app, recovery codes, required per group, and a lockout after 5 failed attempts. | [Authentication](../avanzado/autenticacion_integrada.md#two-step-verification-totp) |
 | **CSRF and secure headers** | Enabled by default in new projects. | [Configuration](configuracion.md#security-csrf-and-secure-headers) |
 

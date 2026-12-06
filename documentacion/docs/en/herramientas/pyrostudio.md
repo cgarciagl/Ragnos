@@ -20,7 +20,7 @@ It is free software (MIT license), native and lightweight: it is built with Taur
    Local MariaDB (development)
 ```
 
-- **The same engines as Ragnos.** MariaDB, MySQL and SQLite today; **PostgreSQL since PyroStudio 2.0**.
+- **The same engines as Ragnos.** MariaDB, MySQL, SQLite and **PostgreSQL**.
 - **Production without opening ports.** On shared hosting the MySQL port is almost never open. PyroStudio connects through a **PHP HTTP tunnel**: you upload one file next to your application and manage the database over HTTPS.
 - **Protects the production database.** Its **Safe Mode** intercepts destructive statements, and connections tagged as *Production* show reinforced alerts.
 - **Two-click backups.** Handy for loading the Ragnos scripts and for backing up before each deployment.
@@ -31,7 +31,7 @@ It is free software (MIT license), native and lightweight: it is built with Taur
 | :--- | :--- | :--- | :--- |
 | MariaDB / MySQL | Yes (TCP) | Yes | `tunnel/pyro_tunnel.php` (`mysqli` extension) |
 | SQLite | Yes (local file) | Not applicable | `tunnel/pyro_tunnel_sqlite.php` (`sqlite3` extension) |
-| PostgreSQL (since version 2.0) | Yes (TCP) | Yes | `tunnel/pyro_tunnel_pgsql.php` (`pgsql` extension) |
+| PostgreSQL | Yes (TCP) | Yes | `tunnel/pyro_tunnel_pgsql.php` (`pgsql` extension) |
 
 - **Direct connection:** host, port, user, password and database. This is what you use in development, against your local MariaDB or against `writable/ragnos.db` if you work with SQLite.
 - **SSH tunnel:** forwards the port through an SSH server using the OpenSSH installed on your system.
@@ -91,7 +91,7 @@ The full table of `PYRO_TUNNEL_*` variables is in [PyroStudio's SECURITY.md](htt
 ### SQLite and PostgreSQL
 
 - **SQLite:** upload `tunnel/pyro_tunnel_sqlite.php`. It uses the same `sqlite3` extension as Ragnos; you type the file's absolute path in the connection, and the file must exist (the tunnel never creates an empty one). `PYRO_TUNNEL_SQLITE_DIR` limits the reachable files to the `writable/` folder. Details in [Ragnos with SQLite](../avanzado/sqlite.md).
-- **PostgreSQL (since version 2.0):** upload `tunnel/pyro_tunnel_pgsql.php`. It uses PHP's native `pgsql` extension, the same one Ragnos uses, so nothing else needs to be enabled. Details in [Ragnos with PostgreSQL](../avanzado/postgresql.md).
+- **PostgreSQL:** upload `tunnel/pyro_tunnel_pgsql.php`. It uses PHP's native `pgsql` extension, the same one Ragnos uses, so nothing else needs to be enabled. Details in [Ragnos with PostgreSQL](../avanzado/postgresql.md).
 
 ## 5. Safe Mode and the production environment
 
@@ -103,7 +103,7 @@ It is a safety net against slips, not a replacement for permissions: your applic
 
 ## 6. Generate your datasets from PyroStudio
 
-This is where the two tools meet. **Since version 2.0** of PyroStudio, a right click on any table opens **Generate Ragnos dataset...**: PyroStudio reads the table and writes a *dataset spec* (a JSON file), and Ragnos 2.0 turns it into the controller with `php spark ragnos:make --from-spec`. It works with MariaDB/MySQL, PostgreSQL and SQLite, over a direct, SSH or HTTP tunnel connection.
+This is where the two tools meet. In PyroStudio, a right click on any table opens **Generate Ragnos dataset...**: PyroStudio reads the table and writes a *dataset spec* (a JSON file), and Ragnos turns it into the controller with `php spark ragnos:make --from-spec`. It works with MariaDB/MySQL, PostgreSQL and SQLite, over a direct, SSH or HTTP tunnel connection.
 
 PyroStudio never writes PHP: it only describes the dataset. That is why the controller always follows the conventions of the Ragnos version you have installed, and the JSON file never contains connection data (host, user, password or tunnel).
 

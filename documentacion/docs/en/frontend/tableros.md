@@ -1,6 +1,6 @@
 # 📈 Declarative dashboards (RDashboardController)
 
-Since Ragnos 2.0, a dashboard with KPIs, charts and tables is declared just like a dataset: one controller, one line per widget and one SQL query for each. You don't write a view, JavaScript or ECharts configuration.
+A dashboard with KPIs, charts and tables is declared just like a dataset: one controller, one line per widget and one SQL query for each. You don't write a view, JavaScript or ECharts configuration.
 
 ![Sales dashboard from the demo](img/tablero.jpg)
 

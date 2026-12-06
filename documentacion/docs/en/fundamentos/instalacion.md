@@ -84,16 +84,6 @@ cd my-project
 
 Composer downloads the latest stable Ragnos release, installs in `vendor/` only what it needs to run (about 4 MB), **creates `.env`** from `.env.example` and generates an encryption key (`encryption.key`). If you plan to write PHPUnit tests, leave out `--no-dev`.
 
-!!! warning "Temporary: PostgreSQL or SQLite with Composer"
-
-    Until version 2.0.0 is published, the stable release Composer installs (1.1.0) doesn't include PostgreSQL or SQLite support yet (neither `php spark ragnos:sqlite` nor `sampledatabase/postgresql/`). If you'll use one of those two engines, add `dev-main` at the end of the command:
-
-    ```bash
-    composer create-project --no-dev cgarciagl/ragnos my-project dev-main
-    ```
-
-    With MySQL/MariaDB, or with the standalone ZIP, you don't need to do anything.
-
 ### Option B: Standalone ZIP Package
 
 No Composer, no Git and no terminal. Ideal to get started in minutes and for shared hosting (cPanel, Plesk):
@@ -272,7 +262,7 @@ Follow only your engine's section. Run every command **from the project folder**
 
 !!! success "Recommended: PyroStudio, by the author of Ragnos"
 
-    [**PyroStudio**](https://github.com/cgarciagl/PyroStudio) is the desktop client for **MariaDB, MySQL, SQLite and PostgreSQL** (PostgreSQL since version 2.0) built by the author of Ragnos, designed to work hand in hand with the framework. It's free (MIT), native and ultra-light (Tauri + Rust, no Electron or Java) and runs on Windows, macOS and Linux.
+    [**PyroStudio**](https://github.com/cgarciagl/PyroStudio) is the desktop client for **MariaDB, MySQL, SQLite and PostgreSQL** built by the author of Ragnos, designed to work hand in hand with the framework. It's free (MIT), native and ultra-light (Tauri + Rust, no Electron or Java) and runs on Windows, macOS and Linux.
 
     If you'd rather not use the terminal: create the `ragnos` database, right-click it → *Backup / restore* → *Restore database* tab → *Restore into Existing DB*, and pick `ragnos_base.sql` first and then `demo_classicmodels.sql`.
 
@@ -374,7 +364,6 @@ If the doctor finds nothing, look for the symptom in this table:
 | *invalid value for parameter "client_encoding"* | PostgreSQL with `charset = utf8mb4` | Set `charset = utf8` (step 3.2). |
 | *password authentication failed* / *Peer authentication failed* (PostgreSQL) | Different password or missing `-h localhost` | Use the `CREATE ROLE` password and connect with `-h localhost`. |
 | *Class "SQLite3" not found* | The `sqlite3` extension is missing | Enable it in `php.ini` and restart. |
-| *Command "ragnos:sqlite" not found* | You installed version 1.1.0 with Composer, which doesn't include SQLite or PostgreSQL yet | Create the project again adding `dev-main` (see the note in step 2) or use the standalone ZIP. |
 | Signing in with `admin`/`admin` says the credentials are wrong | The database belongs to another install, or you already changed the password | Re-import `ragnos_base.sql` (deletes the users) or use your password. |
 
 If the error isn't in the table, check the newest file in `writable/logs/`: CodeIgniter saves the full details there.

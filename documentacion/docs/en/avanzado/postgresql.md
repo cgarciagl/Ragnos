@@ -160,8 +160,6 @@ database.default.DBCollat =
 
 ## 5. Load the Ragnos tables and the demo
 
-Don't have the `sampledatabase/postgresql/` folder? You installed version 1.1.0 with Composer, which doesn't include PostgreSQL yet: until 2.0.0 is published, create the project with `composer create-project --no-dev cgarciagl/ragnos my-project dev-main` or use the [standalone ZIP](https://github.com/cgarciagl/Ragnos/releases/download/latest/ragnos.zip).
-
 The PostgreSQL scripts are in `sampledatabase/postgresql/`. They are the equivalents of the MySQL scripts one level up:
 
 | Script | What it creates | Required? |
@@ -454,7 +452,7 @@ Create one for each column you search often, and check with `EXPLAIN ANALYZE` th
 
 !!! success "Recommended: PyroStudio, by the author of Ragnos"
 
-    [**PyroStudio**](https://github.com/cgarciagl/PyroStudio), the desktop client by the author of Ragnos, also connects to **PostgreSQL** since version 2.0, in addition to MariaDB, MySQL and SQLite. That way you use the same tool with any of Ragnos's engines. Download it from [Releases](https://github.com/cgarciagl/PyroStudio/releases) and see the [PyroStudio guide](../herramientas/pyrostudio.md).
+    [**PyroStudio**](https://github.com/cgarciagl/PyroStudio), the desktop client by the author of Ragnos, also connects to **PostgreSQL**, in addition to MariaDB, MySQL and SQLite. That way you use the same tool with any of Ragnos's engines. Download it from [Releases](https://github.com/cgarciagl/PyroStudio/releases) and see the [PyroStudio guide](../herramientas/pyrostudio.md).
 
 Other options:
 
@@ -462,7 +460,7 @@ Other options:
 - **DBeaver**: free, cross-platform, works with MySQL and PostgreSQL.
 - **psql**: the official console; handy for loading scripts and on servers.
 
-In production, if port 5432 is not open (the usual case on shared hosting), PyroStudio 2.0 connects through an **HTTP tunnel**: you upload `tunnel/pyro_tunnel_pgsql.php` next to your application and manage the database over HTTPS. That tunnel uses PHP's native `pgsql` extension, the same one Ragnos uses, so nothing else needs to be enabled. Details are in the [deployment guide](despliegue.md). If you have SSH access, you can also open an SSH tunnel (`ssh -L 5432:localhost:5432 user@server`).
+In production, if port 5432 is not open (the usual case on shared hosting), PyroStudio connects through an **HTTP tunnel**: you upload `tunnel/pyro_tunnel_pgsql.php` next to your application and manage the database over HTTPS. That tunnel uses PHP's native `pgsql` extension, the same one Ragnos uses, so nothing else needs to be enabled. Details are in the [deployment guide](despliegue.md). If you have SSH access, you can also open an SSH tunnel (`ssh -L 5432:localhost:5432 user@server`).
 
 ## 12. Moving an existing MySQL database to PostgreSQL
 

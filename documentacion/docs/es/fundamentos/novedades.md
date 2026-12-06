@@ -31,7 +31,7 @@ Ragnos 2.0 es la versión más grande hasta ahora y se publica junto con **PyroS
 
 | Novedad | Qué te da | Dónde leer más |
 |---|---|---|
-| **Permisos por grupo y acción** | `setPermissions()` decide qué grupo puede ver, crear, editar, borrar, importar o exportar en cada dataset, también en el modo API. | [Datasets](../datasets/datasets.md#permisos-por-grupo-y-accion) |
+| **Permisos por grupo y acción** | `setPermissions()` decide qué grupo puede ver, crear, editar, borrar, importar o exportar en cada dataset, también en el modo API, y el administrador puede ajustarlo por grupo desde la pantalla de grupos. | [Datasets](../datasets/datasets.md#permisos-por-grupo-y-accion) |
 | **Verificación en dos pasos** | Códigos TOTP con cualquier app autenticadora, códigos de respaldo, obligatoria por grupo y bloqueo tras 5 intentos fallidos. | [Autenticación](../avanzado/autenticacion_integrada.md#verificacion-en-dos-pasos-totp) |
 | **CSRF y cabeceras seguras** | Activas por defecto en los proyectos nuevos. | [Configuración](configuracion.md#seguridad-csrf-y-cabeceras-seguras) |
 

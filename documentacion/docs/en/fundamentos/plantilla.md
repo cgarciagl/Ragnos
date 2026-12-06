@@ -125,7 +125,7 @@ A tool can describe the dataset in a JSON file (the *dataset spec*) and let Ragn
 
 !!! tip "With PyroStudio you do not write the spec by hand"
 
-    Since version 2.0, [PyroStudio](../herramientas/pyrostudio.md#6-generate-your-datasets-from-pyrostudio), the database client by the author of Ragnos, generates the spec with a right click on the table: it fills it from the schema, lets you adjust it in a dialog, validates it against Ragnos' JSON Schema and can even run the command for you.
+    [PyroStudio](../herramientas/pyrostudio.md#6-generate-your-datasets-from-pyrostudio), the database client by the author of Ragnos, generates the spec with a right click on the table: it fills it from the schema, lets you adjust it in a dialog, validates it against Ragnos' JSON Schema and can even run the command for you.
 
 ```bash
 php spark ragnos:make --from-spec=products.json --dry-run   # validates and prints the PHP

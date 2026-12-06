@@ -1,6 +1,6 @@
 # 📈 Tableros declarativos (RDashboardController)
 
-Desde Ragnos 2.0, un tablero con indicadores, gráficas y tablas se declara igual que un dataset: un controlador, una línea por widget y una consulta SQL por cada uno. No hay que escribir vista, JavaScript ni configuración de ECharts.
+Un tablero con indicadores, gráficas y tablas se declara igual que un dataset: un controlador, una línea por widget y una consulta SQL por cada uno. No hay que escribir vista, JavaScript ni configuración de ECharts.
 
 ![Tablero de ventas de la demo](img/tablero.jpg)
 

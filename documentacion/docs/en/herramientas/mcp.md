@@ -1,6 +1,6 @@
 # MCP server (ragnos:mcp)
 
-Since Ragnos 2.0, your application can connect to an AI assistant (Claude, Cursor, GitHub Copilot and any client that supports the [Model Context Protocol](https://modelcontextprotocol.io)). The assistant reads your data **with the permissions of a Ragnos user**: it sees the same datasets, the same row filters and the same rules as that user in the interface.
+Your application can connect to an AI assistant (Claude, Cursor, GitHub Copilot and any client that supports the [Model Context Protocol](https://modelcontextprotocol.io)). The assistant reads your data **with the permissions of a Ragnos user**: it sees the same datasets, the same row filters and the same rules as that user in the interface.
 
 ```bash
 php spark ragnos:mcp --no-header --user=admin

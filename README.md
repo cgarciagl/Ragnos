@@ -77,8 +77,6 @@ Instead of writing boilerplate code, you define your data structure and business
   ```
   *(Omit `--no-dev` if you plan to write and run unit tests with PHPUnit.)*
 
-  > ⚠️ **Temporary:** until v2.0.0 is published, the stable release Composer installs (v1.1.0) doesn't include PostgreSQL or SQLite support. For those engines add `dev-main`: `composer create-project --no-dev cgarciagl/ragnos my-project dev-main`. MySQL/MariaDB and the ZIP need nothing extra.
-
 ### 3. Configure `.env`
 
 With the ZIP, copy the template: `cp .env.example .env` (Windows: `copy .env.example .env`). Composer already created it. Then edit two things:
@@ -106,7 +104,7 @@ Never commit `.env`.
   psql -h localhost -U ragnos -d ragnos -f sampledatabase/postgresql/demo_classicmodels.sql   # optional demo
   ```
 
-> 💡 Prefer a GUI? Try **[PyroStudio](https://github.com/cgarciagl/PyroStudio)**, the native MariaDB/MySQL/SQLite client by the author of Ragnos (PostgreSQL since version 2.0): right-click the database → *Backup / Restore* → *Restore into Existing DB*. It also opens `writable/ragnos.db` directly and ships an HTTP tunnel for shared hosting.
+> 💡 Prefer a GUI? Try **[PyroStudio](https://github.com/cgarciagl/PyroStudio)**, the native MariaDB/MySQL/SQLite/PostgreSQL client by the author of Ragnos: right-click the database → *Backup / Restore* → *Restore into Existing DB*. It also opens `writable/ragnos.db` directly and ships an HTTP tunnel for shared hosting.
 
 ### 5. Open it
 

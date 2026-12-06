@@ -220,6 +220,18 @@ $this->setPermissions([
 - `isAllowed('export')` tells your own code whether the current user has an action.
 - To hide the menu entry from users without access, use `groups` in `app/Config/RagnosMenu.php` (see [declarative menu](../frontend/personalizacion_ui.md#declarative-menu-ragnosmenu)).
 
+### Adjusting Permissions from the Admin Screens
+
+An administrator can change the matrix without touching the code: in **Administración > Grupos de usuarios**, open a group and click **Permissions by dataset**. The screen lists the datasets in `app/Controllers` that call `setPermissions()` and, for each one, lets you choose between *What the code says* or *Custom* permissions with a checkbox per action.
+
+![Permissions of the CAPTURISTA group](img/permisos_grupo.jpg)
+
+- Custom permissions **replace** what the code says for that group, or grant it if the code didn't mention it. Custom with no boxes checked takes away that group's access.
+- *What the code says* deletes the adjustment and goes back to the `setPermissions()` matrix.
+- The administrators group (id 1) can't be edited: it always uses the code's permissions, so nobody gets locked out.
+- Adjustments live in the `gen_permisos` table, with the dataset named by its class without `App\Controllers\` (for example, `Tienda\Productos`). The install scripts include it; on an older database, `php spark migrate` creates it. Without the table, everything works as before.
+- Changes apply from each user's next request, in the API and the [MCP server](../herramientas/mcp.md) too.
+
 `checkUserInGroup()` works as before: it is the short way to grant everything to some groups and nothing to the rest.
 
 ## Importing from CSV or Excel
