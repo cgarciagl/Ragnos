@@ -31,7 +31,7 @@ The datasets exposed are the ones registered for OpenAPI in `app/Config/RagnosCo
 
 ### Master-detail
 
-In detail datasets (for example, the lines of an order) the assistant needs to know which master record it is working with, just like the detail grid on screen. `ragnos_list_datasets` says so: the master has `details` with the id of its detail dataset, and the detail has `detailOf` with the id of its master. The read and write tools then take a `master` argument with the master's key:
+In detail datasets (for example, the lines of an order) the assistant needs to know which master record it is working with, just like the detail grid on screen. `ragnos_list_datasets` says so: the master has `details` with the list of its detail datasets' ids (one per tab), and the detail has `detailOf` with the id of its master. The read and write tools then take a `master` argument with the master's key:
 
 ```json
 { "dataset": "ordenesdetalles", "master": 10100 }
@@ -56,7 +56,7 @@ If your application uses `authDriver = 'shield'`, the server uses Shield just li
 - The audit log stores the Shield user's id.
 - The server doesn't log in or create tokens: it just looks up the user and uses it for the whole conversation.
 
-If you configured `shield` but the package isn't installed, the server uses native authentication, like the web app, and says so on standard error. The [permissions by dataset](../datasets/datasets.md#adjusting-permissions-from-the-admin-screens) screen belongs to native authentication; with Shield, groups are managed in Shield.
+If you configured `shield` but the package isn't installed, the server uses native authentication, like the web app, and says so on standard error. The [permissions by dataset with Shield](../datasets/datasets.md#with-codeigniter-shield) adjustments apply here too.
 
 ## Connecting it
 

@@ -31,7 +31,7 @@ Los datasets que se exponen son los registrados para OpenAPI en `app/Config/Ragn
 
 ### Maestro-detalle
 
-En los datasets de detalle (por ejemplo, los renglones de una orden) el asistente necesita saber de qué registro maestro habla, igual que la grilla de detalle en pantalla. `ragnos_list_datasets` lo indica: el maestro trae `details` con el id de su detalle, y el detalle trae `detailOf` con el id de su maestro. Las herramientas de lectura y escritura aceptan entonces el argumento `master` con la llave del maestro:
+En los datasets de detalle (por ejemplo, los renglones de una orden) el asistente necesita saber de qué registro maestro habla, igual que la grilla de detalle en pantalla. `ragnos_list_datasets` lo indica: el maestro trae `details` con la lista de ids de sus detalles (uno por pestaña), y el detalle trae `detailOf` con el id de su maestro. Las herramientas de lectura y escritura aceptan entonces el argumento `master` con la llave del maestro:
 
 ```json
 { "dataset": "ordenesdetalles", "master": 10100 }
@@ -56,7 +56,7 @@ Si tu aplicación usa `authDriver = 'shield'`, el servidor usa Shield igual que 
 - La auditoría guarda el id del usuario de Shield.
 - El servidor no inicia sesión ni crea tokens: solo busca al usuario y lo usa durante toda la conversación.
 
-Si configuraste `shield` pero el paquete no está instalado, el servidor usa la autenticación nativa, igual que la web, y lo avisa en la salida de errores. La pantalla de [permisos por dataset](../datasets/datasets.md#ajustar-los-permisos-desde-la-administracion) es de la autenticación nativa; con Shield, los grupos se administran en Shield.
+Si configuraste `shield` pero el paquete no está instalado, el servidor usa la autenticación nativa, igual que la web, y lo avisa en la salida de errores. Los ajustes de [permisos por dataset con Shield](../datasets/datasets.md#con-codeigniter-shield) también aplican aquí.
 
 ## Conectarlo
 

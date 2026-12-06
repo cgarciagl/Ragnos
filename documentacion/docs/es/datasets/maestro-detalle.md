@@ -63,14 +63,15 @@ Este es el "padre" de la relación. Aquí definimos la cabecera de la factura.
   Esto le dice a Ragnos que el controlador `Ordenesdetalles` manejará los detalles relacionados con cada orden.
 
   **Para múltiples detalles (Pestañas):**
-  Si tu registro principal tiene varios tipos de detalles (por ejemplo, productos y un historial), puedes pasar un arreglo de controladores. Ragnos generará automáticamente una interfaz con pestañas (nav-tabs) para mostrar cada detalle por separado:
+  Si tu registro principal tiene varios tipos de detalles, pasa un arreglo de controladores. Ragnos genera una pestaña por detalle, con el título (`setTitle()`) de cada uno. En la demo, *Clientes* muestra sus órdenes y sus pagos:
 
   ```php
-  $this->setDetailsController([
-      'Tienda\Ordenesdetalles',
-      'Tienda\Ordeneshistorial'
-  ]);
+  $this->setDetailsController(['Tienda\ClientesOrdenes', 'Tienda\ClientesPagos']);
   ```
+
+  ![Cliente con las pestañas Órdenes y Pagos](img/detalles_pestanas.jpg)
+
+  Cada detalle es un dataset completo, con sus propios permisos: si el usuario no puede leer uno (en la demo, el grupo Invitado no lee `ClientesPagos`), su pestaña no aparece. Cada pestaña recibe la llave del maestro en `$this->master`, y sus acciones masivas, su importación y el [servidor MCP](../herramientas/mcp.md#maestro-detalle) trabajan con ella.
 
   La relación se basa en que el campo `orderNumber` en estos controladores es el mismo, y este es la llave primaria en el maestro.
 

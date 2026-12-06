@@ -229,7 +229,7 @@ Un administrador puede cambiar la matriz sin tocar el código: en **Administraci
 - Lo personalizado **reemplaza** lo que el código dice para ese grupo, o se lo da si el código no lo mencionaba. Personalizado sin ninguna casilla quita el acceso a ese grupo.
 - *Lo que dice el código* borra el ajuste y vuelve a la matriz de `setPermissions()`.
 - El grupo de administradores (id 1) no se edita: siempre usa lo del código, para que nadie se quede fuera.
-- Los ajustes viven en la tabla `gen_permisos`, con el dataset nombrado por su clase sin `App\Controllers\` (por ejemplo, `Tienda\Productos`). Los scripts de instalación la traen; en una base anterior, `php spark migrate` la crea. Sin la tabla, todo funciona como antes. Con `authDriver = 'shield'` la pantalla no aparece: los grupos y sus permisos se administran en Shield.
+- Los ajustes viven en la tabla `gen_permisos`, con el dataset nombrado por su clase sin `App\Controllers\` (por ejemplo, `Tienda\Productos`). Los scripts de instalación la traen; en una base anterior, `php spark migrate` la crea. Sin la tabla, todo funciona como antes. Con Shield, ver [más abajo](#con-codeigniter-shield).
 - Los cambios aplican desde la siguiente petición de cada usuario, también en la API y en el [servidor MCP](../herramientas/mcp.md).
 
 #### Cómo decide Ragnos
@@ -275,6 +275,32 @@ db_connect()->table('gen_permisos')->insert([
 #### En los tres motores
 
 La pantalla y la lectura de permisos usan el Query Builder de CodeIgniter, sin SQL propio de ningún motor, así que funcionan igual en **MySQL/MariaDB, PostgreSQL y SQLite**. Los tres scripts de instalación (`sampledatabase/ragnos_base.sql`, `sampledatabase/postgresql/` y `sampledatabase/sqlite/`) crean la tabla, y la migración `AddPermissionsTable` la agrega a una base anterior en cualquiera de ellos. `php spark ragnos:doctor` avisa si falta.
+
+#### Con CodeIgniter Shield
+
+Con `authDriver = 'shield'` los grupos son los de Shield, así que la pantalla vive en **Administración > Permisos por dataset** (`/permisos`) y lista los grupos de `app/Config/AuthGroups.php`. Funciona igual que la nativa, pero los ajustes son permisos de Shield con este formato:
+
+| Permiso de Shield | Significa |
+|---|---|
+| `ragnos.tienda.productos.export` | El grupo puede exportar en `Tienda\Productos` (dataset en minúsculas, con puntos). |
+| `ragnos.tienda.productos.*` | Todas las acciones en ese dataset. |
+| `ragnos.tienda.*` o `ragnos.*` | Todas las acciones en esos datasets. |
+| `ragnos.tienda.productos.none` | Ajuste sin acciones: el grupo no entra (403). |
+
+![Permisos del grupo capturista con Shield](img/permisos_shield.jpg)
+
+Hay dos lugares para escribirlos, y la pantalla gana:
+
+1. **La pantalla** guarda en la tabla `settings` de Shield (clave `RagnosConfig.shieldPermissions`). *Lo que dice el código* quita ese ajuste.
+2. **`$matrix` en `AuthGroups.php`**, en el código y con control de versiones:
+
+    ```php
+    public array $matrix = [
+        'capturista' => ['ragnos.tienda.productos.read', 'ragnos.tienda.productos.export'],
+    ];
+    ```
+
+Las mismas reglas: un grupo con ajuste deja de usar lo del código (y el `'*'`) en ese dataset, `setCan*()` pone el límite final y los grupos de `RagnosConfig::$shieldAdminGroups` (`superadmin`, `admin`, `administrador` por omisión) abren la pantalla y no se ajustan. Además, un permiso `ragnos.*` asignado a una persona con `$user->addPermission()` se suma a lo de sus grupos (Shield pide declararlo antes en `AuthGroups::$permissions`). Recuerda que Shield exige `csrfProtection = 'session'` en `app/Config/Security.php`.
 
 `checkUserInGroup()` sigue funcionando igual: es la forma corta de dar todo a unos grupos y nada a los demás.
 

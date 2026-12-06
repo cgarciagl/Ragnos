@@ -27,14 +27,15 @@ The biggest Ragnos release so far, published together with **PyroStudio 2.0**. I
 
 - **CSRF protection and secure headers on by default.**
 - **Permissions by group and action:** `setPermissions(['Ventas' => 'read,insert,export'])` with `read`, `insert`, `update`, `delete`, `export`, `import` and `bulk`, combined with `setCan*()`. The server enforces them, not just the buttons.
-- **Editable group permissions:** administrators adjust the `setPermissions()` matrix per group from *Grupos de usuarios > Permissions by dataset* (table `gen_permisos`); the administrators group always keeps the code's permissions.
+- **Editable group permissions:** administrators adjust the `setPermissions()` matrix per group from *Grupos de usuarios > Permissions by dataset* (table `gen_permisos`); the administrators group always keeps the code's permissions. With CodeIgniter Shield the same adjustments live under *Administración > Permissions by dataset* as Shield permissions (`ragnos.<dataset>.<action>`), editable on screen or in `AuthGroups.php`.
+- **Several details per master:** `setDetailsController([...])` shows one tab per detail under the form; a detail the user can't read is hidden. The demo's customers show their orders and payments.
 - **Two-step verification (TOTP, RFC 6238):** QR enrollment in the profile, 10 recovery codes, replay protection, mandatory per group (`$twoFactorRequiredGroups`), a 15-minute lockout after 5 wrong codes in a row, and a `codigo` field for API login. No external dependencies; the QR code is drawn in the browser.
 
 ### ⚠️ Breaking changes and migration
 
 1. **Run `php spark migrate`.** It adds the two-step verification columns to `gen_usuarios` and the `gen_permisos` table (safe if they already exist).
 2. **CSRF is on by default.** Bring the `csrf` and `secureheaders` filters into your `app/Config/Filters.php` and the settings into `app/Config/Security.php`. If you have your own `fetch()` calls with `POST`, add `Ragnos.Http.csrfHeaders()`.
-3. **Files in `app/` to copy or compare:** `app/Commands/` (`Doctor.php`, `Mcp.php`, `MakeDataset.php`, `SqliteInstall.php`), `app/Config/RagnosMenu.php` and `app/Libraries/MenuBuilder.php`, and for two-step verification `Controllers/Admin.php`, `Views/admin/verificar.php`, `Views/admin/perfil.php` and the `tfa_*` language keys; for editable permissions `Controllers/Gruposdeusuarios.php`, `Views/admin/permisos.php` and the `perm_*` keys.
+3. **Files in `app/` to copy or compare:** `app/Commands/` (`Doctor.php`, `Mcp.php`, `MakeDataset.php`, `SqliteInstall.php`), `app/Config/RagnosMenu.php` and `app/Libraries/MenuBuilder.php`, and for two-step verification `Controllers/Admin.php`, `Views/admin/verificar.php`, `Views/admin/perfil.php` and the `tfa_*` language keys; for editable permissions `Controllers/Gruposdeusuarios.php`, `Controllers/Permisos.php` (Shield), `Views/admin/permisos.php`, `Views/admin/permisos_shield.php`, the `perm_*` keys and `$shieldAdminGroups` in `Config/RagnosConfig.php`.
 4. **API login:** accounts with two-step verification turned on must also send `codigo`.
 
 The full list is in the upgrade guide: https://ragnos.build/docs/en/fundamentos/actualizacion/

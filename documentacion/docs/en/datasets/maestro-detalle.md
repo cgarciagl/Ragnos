@@ -65,14 +65,15 @@ This is the "parent" of the relationship. Here we define the invoice header.
   This tells Ragnos that the `Ordenesdetalles` controller will handle the details related to each order.
 
   **For multiple details (Tabs):**
-  If your main record has multiple types of details (e.g., products and a history log), you can pass an array of controllers. Ragnos will automatically generate a tabbed interface (nav-tabs) to display each detail separately:
+  If your main record has several kinds of details, pass an array of controllers. Ragnos creates one tab per detail, titled with each one's `setTitle()`. In the demo, *Clientes* shows its orders and its payments:
 
   ```php
-  $this->setDetailsController([
-      'Tienda\Ordenesdetalles',
-      'Tienda\Ordeneshistorial'
-  ]);
+  $this->setDetailsController(['Tienda\ClientesOrdenes', 'Tienda\ClientesPagos']);
   ```
+
+  ![Customer with the Órdenes and Pagos tabs](img/detalles_pestanas.jpg)
+
+  Each detail is a full dataset with its own permissions: if the user can't read one (in the demo, the Invitado group can't read `ClientesPagos`), its tab doesn't appear. Each tab gets the master's key in `$this->master`, and its bulk actions, import and the [MCP server](../herramientas/mcp.md#master-detail) work with it.
 
   The relationship is based on the `orderNumber` field in these controllers being the same, and this is the primary key in the master.
 
