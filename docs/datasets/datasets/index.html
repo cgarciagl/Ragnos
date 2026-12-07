@@ -708,6 +708,12 @@
 </tbody>
 </table>
 <p>Una celda vacía o una columna sin relacionar usa el valor por defecto del campo. No se importan campos de archivo, campos calculados ni la clave autoincremental.</p>
+<p>Qué esperar en tres casos frecuentes:</p>
+<ul>
+<li><strong>Quién puede importar.</strong> Se necesitan <code>setCanImport(true)</code> y altas permitidas (<code>setCanInsert</code>). Sin <code>setPermissions()</code>, puede importar cualquiera que pueda entrar al dataset; con <code>setPermissions()</code>, el grupo necesita <code>insert</code> <strong>e</strong> <code>import</code> (en el código, en <em>Grupos de usuarios</em> o, con Shield, <code>ragnos.&lt;dataset&gt;.import</code>). Si falta algo, no hay botón y <code>POST &lt;dataset&gt;/import</code> responde 403.</li>
+<li><strong>Columnas de varias tablas.</strong> Solo se escribe en la tabla del dataset. Una columna de otra tabla sirve si corresponde a un <code>addSearch</code> (se busca la clave o la descripción; si no existe o hay varias, es error de esa fila). Las columnas sin campo se ignoran. Nunca se crean registros relacionados: importa primero los catálogos.</li>
+<li><strong>Filas que ya existen.</strong> Importar siempre da de alta, nunca actualiza. Si el campo que identifica al registro tiene <code>is_unique</code>, la revisión marca la fila y no se guarda nada; si solo lo impide la llave primaria o un índice único de la base, falla al guardar y se deshace todo; si nada lo impide, se crea un duplicado.</li>
+</ul>
 <p>La importación también está disponible por API: ver <a href="../../avanzado/guia_modo_api/#5-importar-registros-post-multipart">Importar registros</a>.</p>
 <h2 id="acciones-masivas">Acciones masivas</h2>
 <p>Con acciones masivas, la grilla muestra una casilla en cada fila (y una en el encabezado para seleccionar toda la página) y el botón <strong>Seleccionados</strong> con las acciones disponibles. La selección se conserva al cambiar de página.</p>

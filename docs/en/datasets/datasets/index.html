@@ -708,6 +708,12 @@
 </tbody>
 </table>
 <p>An empty cell or an unmapped column uses the field's default value. File fields, computed fields and the auto-increment key are not imported.</p>
+<p>What to expect in three common cases:</p>
+<ul>
+<li><strong>Who can import.</strong> You need <code>setCanImport(true)</code> and inserts allowed (<code>setCanInsert</code>). Without <code>setPermissions()</code>, anyone who can open the dataset can import; with <code>setPermissions()</code>, the group needs <code>insert</code> <strong>and</strong> <code>import</code> (in the code, in <em>User groups</em> or, with Shield, <code>ragnos.&lt;dataset&gt;.import</code>). If anything is missing, there is no button and <code>POST &lt;dataset&gt;/import</code> answers 403.</li>
+<li><strong>Columns from several tables.</strong> Only the dataset's table is written. A column from another table works if it matches an <code>addSearch</code> (the key or the description is looked up; if it doesn't exist or several match, that row has an error). Columns without a field are ignored. Related records are never created: import the catalogs first.</li>
+<li><strong>Rows that already exist.</strong> Import always inserts, it never updates. If the field that identifies the record has <code>is_unique</code>, the review flags the row and nothing is saved; if only the primary key or a unique index in the database stops it, saving fails and everything is rolled back; if nothing stops it, a duplicate is created.</li>
+</ul>
 <p>Import is also available through the API: see <a href="../../avanzado/guia_modo_api/#5-import-records-post-multipart">Import records</a>.</p>
 <h2 id="bulk-actions">Bulk Actions</h2>
 <p>With bulk actions, the grid shows a checkbox on each row (plus one in the header to select the whole page) and a <strong>Selected</strong> button with the available actions. The selection is kept when changing pages.</p>
