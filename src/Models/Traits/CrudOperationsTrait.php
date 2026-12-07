@@ -497,6 +497,9 @@ trait CrudOperationsTrait
         $data['summaryTab']        = $summary;
         $data['groupOrder']        = $this->fieldGroupOrder;
         $data['groupLayout']       = $this->fieldGroupLayout;
+        $data['canSave']           = (string) $id === 'new'
+            ? (bool) ($this->canInsert ?? true)
+            : (bool) ($this->canUpdate ?? true);
         // Ícono discreto hacia el explorador de auditoría: solo administradores,
         // registros existentes y datasets que auditan. Es un enlace; no consulta nada.
         $data['auditUrl'] = ($id !== 'new' && $id !== '' && $this->isAuditEnabled() && \Ragnos\Auth\AuditAccess::canExplore())

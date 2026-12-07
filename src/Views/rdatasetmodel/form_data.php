@@ -121,34 +121,37 @@
             input.value = moneyFormat(input.value, currency);
         });
 
+        <?php if ($canSave ?? true): ?>
         // Detectar si este formulario está dentro de una sección de "Detalles"
         const formCard = document.getElementById('<?= $formCardId ?>');
         if (formCard.closest('[id^="detalle"]')) {
-            // Añadir estilos para destacar la tarjeta
-            formCard.classList.remove('border-0', 'shadow-sm');
-            formCard.classList.add('border-warning', 'border-3', 'shadow');
+            // Solo destacar y mostrar el aviso si el botón de guardar está visible
+            const button = formCard.closest('.tab-pane')?.querySelector('.card-footer [id$="btn_ok"]');
+            if (button && !button.hidden) {
+                // Añadir estilos para destacar la tarjeta
+                formCard.classList.remove('border-0', 'shadow-sm');
+                formCard.classList.add('border-warning', 'border-3', 'shadow');
 
-            // Agregar alerta solo si no se ha agregado antes
-            if (!formCard.querySelector('.alert-detail-form')) {
-                let htmlAlert = `
-                <div class="alert alert-warning d-flex align-items-center mb-0 alert-detail-form shadow-sm" style="border-bottom-left-radius: 0; border-bottom-right-radius: 0;">
-                    <i class="bi bi-info-circle-fill fs-3 me-3"></i>
-                    <div>
-                        <h5 class="mb-1 text-body fw-bold"><?= lang('Ragnos.Ragnos_detail_form_alert_title') ?></h5>
-                        <p class="mb-0 text-body"><?= lang('Ragnos.Ragnos_detail_form_alert_text') ?></p>
-                    </div>
-                </div>`;
-                formCard.insertAdjacentHTML('afterbegin', htmlAlert);
+                // Agregar alerta solo si no se ha agregado antes
+                if (!formCard.querySelector('.alert-detail-form')) {
+                    let htmlAlert = `
+                    <div class="alert alert-warning d-flex align-items-center mb-0 alert-detail-form shadow-sm" style="border-bottom-left-radius: 0; border-bottom-right-radius: 0;">
+                        <i class="bi bi-info-circle-fill fs-3 me-3"></i>
+                        <div>
+                            <h5 class="mb-1 text-body fw-bold"><?= lang('Ragnos.Ragnos_detail_form_alert_title') ?></h5>
+                            <p class="mb-0 text-body"><?= lang('Ragnos.Ragnos_detail_form_alert_text') ?></p>
+                        </div>
+                    </div>`;
+                    formCard.insertAdjacentHTML('afterbegin', htmlAlert);
 
-                // Resaltar el botón de Aceptar propio de esta pestaña
-                const button = formCard.closest('.tab-pane')?.querySelector('.card-footer .btn-success');
-                if (button) {
+                    // Resaltar el botón de Aceptar propio de esta pestaña
                     button.classList.remove('btn-success');
                     button.classList.add('btn-warning', 'fw-bold', 'text-dark', 'border-dark');
                     button.innerHTML = '<i class="bi bi-check-lg"></i>&nbsp; <?= lang('Ragnos.Ragnos_accept_and_save_detail') ?>';
                 }
             }
         }
+        <?php endif; ?>
     });
 </script>
 

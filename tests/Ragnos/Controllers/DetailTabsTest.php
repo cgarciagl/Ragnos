@@ -84,5 +84,38 @@ namespace Tests\Ragnos\Controllers {
             $this->assertSame(['Notas', 'NoExiste'], array_column($tabs, 'title'), 'Sin read en PedidosPermisos, su pestaña no aparece');
             $this->assertFalse(McpRuntime::isActive(), 'La sonda deja el estado como estaba');
         }
+
+        public function testReadOnlyDetailFormOmitsDetailSaveAlert(): void
+        {
+            $html = view('Ragnos\Views\rdatasetmodel/form_data', [
+                'fields'            => [],
+                'detailsController' => null,
+                'detailTabs'        => [],
+                'primaryKey'        => 'id',
+                'primaryKeyValue'   => '10390',
+                'summaryTab'        => null,
+                'canSave'           => false,
+            ]);
+
+            $this->assertStringNotContainsString('alert-detail-form', $html, 'En un detalle de solo consulta no debe emitirse el recuadro de guardado');
+            $this->assertStringNotContainsString('border-warning', $html, 'Sin botón de guardar tampoco debe destacarse la tarjeta en amarillo');
+        }
+
+        public function testEditableDetailFormRequiresVisibleSaveButtonForAlert(): void
+        {
+            $html = view('Ragnos\Views\rdatasetmodel/form_data', [
+                'fields'            => [],
+                'detailsController' => null,
+                'detailTabs'        => [],
+                'primaryKey'        => 'id',
+                'primaryKeyValue'   => '10390',
+                'summaryTab'        => null,
+                'canSave'           => true,
+            ]);
+
+            $this->assertStringContainsString('alert-detail-form', $html);
+            $this->assertStringContainsString('.card-footer [id$="btn_ok"]', $html);
+            $this->assertStringContainsString('if (button && !button.hidden)', $html);
+        }
     }
 }
