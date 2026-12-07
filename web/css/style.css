@@ -2124,3 +2124,474 @@ button:focus-visible {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* =================================================================
+   2.0 SECTIONS — tour, capabilities, install, ecosystem, AI
+   ================================================================= */
+.trust-chip-db {
+  border-color: rgba(234, 88, 12, 0.35);
+  color: var(--primary-light);
+}
+
+.tour-section,
+.capabilities-section,
+.install-section,
+.ecosystem-section,
+.ai-section {
+  padding: 6.5rem 0;
+  position: relative;
+  z-index: 10;
+}
+
+/* --- Tour --- */
+.tour {
+  display: grid;
+  grid-template-columns: 230px 1fr;
+  gap: 2rem;
+  align-items: start;
+}
+.tour-tabs {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  position: sticky;
+  top: 110px;
+}
+.tour-tab {
+  text-align: left;
+  font: 500 0.95rem var(--font-sans);
+  color: var(--text-secondary);
+  background: transparent;
+  border: 1px solid transparent;
+  border-left: 2px solid var(--border-line);
+  padding: 0.7rem 1rem;
+  border-radius: 0 10px 10px 0;
+  cursor: pointer;
+  transition: all var(--transition-base);
+}
+.tour-tab:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.03);
+}
+.tour-tab.is-active {
+  color: #fff;
+  border-left-color: var(--primary);
+  background: linear-gradient(90deg, rgba(234, 88, 12, 0.14), transparent);
+}
+.tour-stage {
+  background: #0a0c12;
+  border: 1px solid var(--border-glass);
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow:
+    0 30px 80px rgba(0, 0, 0, 0.55),
+    0 0 0 1px rgba(234, 88, 12, 0.08);
+  min-width: 0;
+}
+.tour-shot {
+  display: none;
+}
+.tour-shot.is-active {
+  display: block;
+  animation: fadeInUp 0.5s var(--ease-out-expo);
+}
+.tour-shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  object-position: top left;
+  background: #f4f6f9;
+}
+.tour-shot-contain img {
+  object-fit: contain;
+  object-position: center;
+  padding: 2rem;
+}
+.tour-shot figcaption {
+  padding: 1.1rem 1.4rem 1.3rem;
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+  border-top: 1px solid var(--border-glass);
+}
+.tour-shot figcaption strong {
+  color: #fff;
+}
+.tour-shot code,
+.cap-card p code,
+.engine-card p code,
+.eco-list code,
+.ai-card p code {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  color: var(--primary-light);
+}
+
+/* --- Capabilities grid --- */
+.cap-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+}
+.cap-card {
+  display: block;
+  padding: 1.4rem 1.3rem;
+  background: var(--bg-glass);
+  border: 1px solid var(--border-glass);
+  border-radius: 16px;
+  transition: all var(--transition-base);
+}
+.cap-card:hover {
+  border-color: rgba(234, 88, 12, 0.45);
+  transform: translateY(-3px);
+  background: rgba(234, 88, 12, 0.05);
+}
+.cap-card > code {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--primary-light);
+  background: rgba(234, 88, 12, 0.1);
+  border: 1px solid rgba(234, 88, 12, 0.25);
+  border-radius: 6px;
+  padding: 2px 7px;
+  margin-bottom: 0.9rem;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cap-card h3 {
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin-bottom: 0.4rem;
+  color: #fff;
+}
+.cap-card p {
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+
+/* --- Install --- */
+.engine-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+.engine-card {
+  padding: 1.5rem;
+  border-radius: 16px;
+  border: 1px solid var(--border-glass);
+  background: linear-gradient(160deg, rgba(234, 88, 12, 0.08), rgba(14, 16, 22, 0.6) 55%);
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+.engine-name {
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.engine-card p {
+  color: var(--text-secondary);
+  font-size: 0.92rem;
+  flex: 1;
+}
+.engine-card > code {
+  align-self: flex-start;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text-tertiary);
+  border: 1px solid var(--border-glass);
+  border-radius: 6px;
+  padding: 2px 8px;
+}
+.engine-card > code::before {
+  content: "ext: ";
+  opacity: 0.7;
+}
+.install-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+}
+.install-grid .code-window {
+  display: flex;
+  flex-direction: column;
+}
+.install-grid .code-content {
+  flex: 1;
+  font-size: 0.82rem;
+}
+.install-foot {
+  padding: 0 1.6rem 1.4rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.btn-sm {
+  padding: 10px 18px;
+  font-size: 0.88rem;
+}
+
+/* --- Ecosystem --- */
+.eco-card {
+  position: relative;
+  border-radius: 28px;
+  padding: 3.5rem;
+  border: 1px solid rgba(234, 88, 12, 0.28);
+  background:
+    radial-gradient(ellipse at 85% 0%, rgba(234, 88, 12, 0.22), transparent 55%),
+    radial-gradient(ellipse at 0% 100%, rgba(255, 165, 0, 0.08), transparent 50%),
+    var(--bg-glass-strong);
+  box-shadow: 0 40px 120px -30px rgba(234, 88, 12, 0.35);
+  overflow: hidden;
+}
+.eco-head {
+  max-width: 820px;
+  margin-bottom: 2.5rem;
+}
+.eco-brands {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin: 0.6rem 0 1rem;
+  font-weight: 800;
+  font-size: 0.95rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.eco-brand {
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border-glass-hover);
+}
+.eco-brand-pyro {
+  background: linear-gradient(90deg, var(--primary), #ff9a3c);
+  border-color: transparent;
+  color: #1a0a02;
+}
+.eco-plus {
+  color: var(--primary-light);
+}
+.eco-head h2 {
+  font-size: clamp(1.9rem, 3.6vw, 2.9rem);
+  line-height: 1.12;
+  margin-bottom: 1.1rem;
+  letter-spacing: -0.02em;
+}
+.eco-head p {
+  color: var(--text-secondary);
+  font-size: 1.05rem;
+}
+.eco-head p strong {
+  color: #fff;
+}
+.eco-body {
+  display: grid;
+  grid-template-columns: 0.85fr 1.15fr;
+  gap: 2.5rem;
+  align-items: start;
+}
+.eco-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+.eco-list li {
+  position: relative;
+  padding-left: 1.8rem;
+  color: var(--text-secondary);
+  font-size: 0.97rem;
+}
+.eco-list li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.55em;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--primary);
+  box-shadow: 0 0 12px var(--primary-glow);
+  transform: rotate(45deg);
+}
+.eco-list strong {
+  color: #fff;
+}
+.eco-shot {
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--border-glass-hover);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+}
+.eco-shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.eco-flow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin: 1.1rem 0;
+  font-size: 0.8rem;
+}
+.eco-flow code {
+  font-family: var(--font-mono);
+  color: var(--primary-light);
+  background: rgba(234, 88, 12, 0.1);
+  border-radius: 6px;
+  padding: 3px 8px;
+}
+.eco-step {
+  color: #fff;
+  font-weight: 600;
+}
+.eco-arrow {
+  color: var(--text-tertiary);
+}
+.eco-shot-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+.eco-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9rem;
+  margin-top: 2.5rem;
+}
+.btn-pyro {
+  background: linear-gradient(90deg, var(--primary), #ff9a3c);
+  color: #1a0a02;
+  box-shadow: 0 10px 30px -8px var(--primary-glow);
+}
+.btn-pyro:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 40px -8px var(--primary-glow);
+}
+
+/* --- AI --- */
+.ai-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+}
+.ai-card {
+  padding: 2rem;
+  border-radius: 20px;
+  border: 1px solid var(--border-glass);
+  background: var(--bg-glass);
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+.ai-tag {
+  align-self: flex-start;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  color: var(--primary-light);
+  border: 1px solid rgba(234, 88, 12, 0.35);
+  border-radius: 999px;
+  padding: 3px 10px;
+}
+.ai-card h3 {
+  font-size: 1.4rem;
+}
+.ai-card p {
+  color: var(--text-secondary);
+  flex: 1;
+}
+.ai-card p strong {
+  color: #fff;
+}
+.ai-cmd {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  color: #cbd5e1;
+  background: #0a0c12;
+  border: 1px solid var(--border-glass);
+  border-radius: 10px;
+  padding: 0.8rem 1rem;
+  overflow-x: auto;
+}
+
+@media (max-width: 1240px) {
+  .nav-links {
+    gap: 1rem;
+  }
+  .nav-links a {
+    font-size: 0.82rem;
+  }
+}
+@media (max-width: 1100px) {
+  .cap-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .eco-body {
+    grid-template-columns: 1fr;
+  }
+  .nav-links a[href="#ai"],
+  .nav-links a[href^="https://discord"] {
+    display: none;
+  }
+}
+@media (max-width: 880px) {
+  .tour {
+    grid-template-columns: 1fr;
+  }
+  .tour-tabs {
+    position: static;
+    flex-direction: row;
+    overflow-x: auto;
+    padding-bottom: 0.3rem;
+  }
+  .tour-tab {
+    white-space: nowrap;
+    border-left: 1px solid var(--border-glass);
+    border-radius: 999px;
+    padding: 0.5rem 0.9rem;
+    font-size: 0.85rem;
+  }
+  .tour-tab.is-active {
+    border-color: var(--primary);
+    background: rgba(234, 88, 12, 0.15);
+  }
+  .engine-grid,
+  .install-grid,
+  .ai-grid {
+    grid-template-columns: 1fr;
+  }
+  .eco-card {
+    padding: 2.2rem 1.4rem;
+  }
+}
+@media (max-width: 540px) {
+  .cap-grid {
+    grid-template-columns: 1fr;
+  }
+  .eco-shot-row {
+    grid-template-columns: 1fr;
+  }
+  .tour-section,
+  .capabilities-section,
+  .install-section,
+  .ecosystem-section,
+  .ai-section {
+    padding: 4.5rem 0;
+  }
+}
+.ai-card,
+.install-grid > *,
+.eco-body > *,
+.tour > * {
+  min-width: 0;
+}

@@ -1,12 +1,14 @@
 # Ragnos Framework
 
-> Ragnos is a declarative PHP framework on top of CodeIgniter 4 (PHP 8.2+) for building admin panels and management systems. A short controller declaration (a "dataset") becomes a complete module: grid, form, server-side validation, contextual search, reports, Excel/CSV export, audit log and a token-protected JSON API with OpenAPI. The same code runs on MySQL/MariaDB, PostgreSQL and SQLite. UI: AdminLTE 4, Bootstrap 5, vanilla JavaScript and DataTables (no jQuery).
+> Ragnos is a declarative PHP framework on top of CodeIgniter 4 (PHP 8.2+) for building admin panels and management systems. A short controller declaration (a "dataset") becomes a complete module: grid, form (optionally split into tabs or sections), server-side validation, contextual search, saved grid filters, reports, Excel/CSV export and import, bulk actions, per-group permissions, audit log with an admin explorer, and a token-protected JSON API with OpenAPI. Apps also get TOTP two-step login, declarative dashboards and an MCP server for AI assistants. The same code runs on MySQL/MariaDB, PostgreSQL and SQLite. UI: AdminLTE 4, Bootstrap 5, vanilla JavaScript and DataTables (no jQuery).
 
 Key facts for assistants:
 
 - A module extends `Ragnos\Controllers\RDatasetController` and configures itself in `__construct()` with `setTableName`, `setIdField`, `addField`, `addSearch` and `setTableFields`. Do not write models, CRUD actions, forms or API controllers for it.
 - Business rules live in hooks: `_beforeInsert(&$data)`, `_afterInsert()`, `_beforeUpdate(&$data)`, `_afterUpdate()`, `_beforeDelete()`, `_afterDelete()` and `_filters()` (row-level security). Hooks run inside the save transaction; `raise('message')` aborts and rolls back.
-- CSRF and secure headers are on by default since 1.2. Generate controllers with `php spark ragnos:make`.
+- Permissions: `setPermissions(['Admin' => 'all', 'Sales' => 'read,insert', '*' => 'read'])`; admins can override them per group from the admin screens (native auth or CodeIgniter Shield).
+- Master-detail: `setDetailsController(['Ns\DetailA', 'Ns\DetailB'])` shows one tab per detail; `_customFormDataFooter()` becomes a first "Resumen" tab.
+- CSRF and secure headers are on by default. Generate controllers with `php spark ragnos:make` (also `--from-spec` with a JSON spec, which PyroStudio produces). Diagnose an install with `php spark ragnos:doctor`.
 - Full guide written for AI assistants (one page, English): https://ragnos.build/llms-full.txt
 - Every Ragnos project ships `AGENTS.md`, `ai/ragnos-guide.md`, Cursor rules and Copilot instructions.
 
@@ -19,6 +21,7 @@ The documentation is bilingual: Spanish at `/docs/`, English at `/docs/en/`.
 - [Demo database](https://ragnos.build/docs/en/fundamentos/demo_database/): the Classicmodels demo.
 - [Configuration](https://ragnos.build/docs/en/fundamentos/configuracion/): `.env`, Auto Routing or explicit routes (`RagnosRoutes`), public folder.
 - [CLI generator](https://ragnos.build/docs/en/fundamentos/plantilla/): `ragnos:make` and `ragnos:make:query`.
+- [What's new in 2.0](https://ragnos.build/docs/en/fundamentos/novedades/): every feature of the current version, with links.
 - [Upgrading Ragnos](https://ragnos.build/docs/en/fundamentos/actualizacion/): how to move to a new version.
 
 ## Datasets
@@ -35,6 +38,7 @@ The documentation is bilingual: Spanish at `/docs/`, English at `/docs/en/`.
 - [Authentication and permissions](https://ragnos.build/docs/en/avanzado/autenticacion_integrada/): `checkLogin()`, `checkUserInGroup()`, native and Shield drivers.
 - [Audit log](https://ragnos.build/docs/en/avanzado/auditlog/): who changed what and when.
 - [Automatic reports](https://ragnos.build/docs/en/avanzado/reportes_automaticos/): grouped reports from any dataset.
+- [Dashboards](https://ragnos.build/docs/en/frontend/tableros/): `RDashboardController` with KPIs, charts and tables.
 - [Server-sent events](https://ragnos.build/docs/en/avanzado/server_side_events/): long processes with progress (`RProcessController`).
 - [Helpers](https://ragnos.build/docs/en/avanzado/helpers/): global functions.
 - [PostgreSQL](https://ragnos.build/docs/en/avanzado/postgresql/) and [SQLite](https://ragnos.build/docs/en/avanzado/sqlite/): engine-specific notes.
@@ -48,7 +52,9 @@ The documentation is bilingual: Spanish at `/docs/`, English at `/docs/en/`.
 
 ## Tools
 
-- [PyroStudio](https://ragnos.build/docs/en/herramientas/pyrostudio/): native MariaDB/MySQL/SQLite client by the author of Ragnos (PostgreSQL since version 2.0), with HTTP tunnel for shared hosting; part of the Ragnos + PyroStudio ecosystem.
+- [PyroStudio](https://ragnos.build/docs/en/herramientas/pyrostudio/): native MariaDB/MySQL/PostgreSQL/SQLite desktop client by the author of Ragnos, with SSH and HTTP tunnel for shared hosting and a "Generate Ragnos dataset" command (`ragnos:make --from-spec`); part of the Ragnos + PyroStudio ecosystem.
+- [MCP server](https://ragnos.build/docs/en/herramientas/mcp/): `php spark ragnos:mcp --no-header --user=<login>` lets AI assistants read (and with `--write`, change) datasets with that user's permissions.
+- [AI assistants](https://ragnos.build/docs/en/herramientas/asistentes_ia/): the AGENTS.md kit every project ships.
 
 ## Optional
 
