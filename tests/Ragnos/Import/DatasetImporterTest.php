@@ -228,6 +228,12 @@ namespace Tests\Ragnos\Import {
             $this->assertSame([3, 'nombre'], [$check['errors'][0]['row'], $check['errors'][0]['field']]);
             $this->assertSame(3, $this->db->table('lineasImport')->countAllResults(), 'Tampoco entró Aviones');
 
+            // 2b. Dos filas iguales en el mismo archivo: la segunda falla al guardar.
+            $twice = $unique->run([['AV', 'Aviones'], ['AW', 'Aviones']], ['codigo' => 0, 'nombre' => 1], DatasetImporter::MODE_IMPORT);
+            $this->assertFalse($twice['ok']);
+            $this->assertSame(3, $twice['errors'][0]['row']);
+            $this->assertSame(3, $this->db->table('lineasImport')->countAllResults(), 'Ninguna de las dos entró');
+
             // 3. Solo la llave primaria de la base lo impide: falla al guardar y se deshace todo.
             $pk     = new DatasetImporter((new LineasImport())->getModel());
             $result = $pk->run([['AV', 'Aviones'], ['CL', 'Clásicos de nuevo']], ['codigo' => 0, 'nombre' => 1], DatasetImporter::MODE_IMPORT);
