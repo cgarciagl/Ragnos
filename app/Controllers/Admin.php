@@ -383,7 +383,7 @@ class Admin extends BaseController
 
         $twoFactor = new TwoFactor();
         if (! $twoFactor->isAvailable()) {
-            returnAsJSON(['result' => 'error', 'errors' => ['general_error' => lang('Admin.tfa_migrate')]]);
+            returnAsJSON(['result' => 'error', 'errors' => ['general_error' => lang(TwoFactor::shieldActive() ? 'Admin.tfa_shield' : 'Admin.tfa_migrate')]]);
         }
 
         $secret = Totp::generateSecret();
@@ -420,6 +420,10 @@ class Admin extends BaseController
     {
         checkAjaxRequest();
         $this->checkLogin();
+
+        if (! (new TwoFactor())->isAvailable()) {
+            returnAsJSON(['result' => 'error', 'errors' => ['general_error' => lang(TwoFactor::shieldActive() ? 'Admin.tfa_shield' : 'Admin.tfa_migrate')]]);
+        }
 
         $id = (int) service('Admin_aut')->id();
         if (TwoFactor::isRequiredForGroup((string) session()->get('gru_nombre'))) {

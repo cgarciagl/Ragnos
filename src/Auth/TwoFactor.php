@@ -33,9 +33,17 @@ final class TwoFactor
         $this->db = $db ?? db_connect();
     }
 
-    /** ¿La base ya tiene las columnas? (Antes de "php spark migrate" no.) */
+    /**
+     * ¿Se puede usar? Solo con la autenticación nativa y con las columnas ya
+     * creadas (antes de "php spark migrate" no). Con Shield, las cuentas viven
+     * en las tablas de Shield y su login no pasa por admin/login: el segundo
+     * factor se configura en Shield (acción Email2FA).
+     */
     public function isAvailable(): bool
     {
+        if (self::shieldActive()) {
+            return false;
+        }
         if ($this->available === null) {
             // getFieldData() y no fieldExists(): este último guarda la lista de
             // columnas en caché y no ve las que agrega una migración después.
@@ -48,6 +56,12 @@ final class TwoFactor
         }
 
         return $this->available;
+    }
+
+    /** ¿La aplicación usa CodeIgniter Shield (authDriver = 'shield')? */
+    public static function shieldActive(): bool
+    {
+        return \Ragnos\Auth\Drivers\ShieldAuthDriver::isActive();
     }
 
     public function isEnabled(int $userId): bool

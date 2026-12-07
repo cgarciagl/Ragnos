@@ -19,6 +19,23 @@ namespace App\Controllers\RagnosTestFixtures {
         }
     }
 
+    /** El mismo catálogo con el nombre único (regla is_unique). */
+    final class LineasUnicasImport extends RDatasetController
+    {
+        public function __construct()
+        {
+            parent::__construct();
+            $this->setEnableAudit(false);
+            $this->setTableName('lineasImport');
+            $this->setIdField('codigo');
+            $this->setAutoIncrement(false);
+            $this->setCanImport(true);
+            $this->addField('codigo', ['label' => 'Código', 'rules' => 'required']);
+            $this->addField('nombre', ['label' => 'Nombre', 'rules' => 'required|is_unique']);
+            $this->setTableFields(['nombre']);
+        }
+    }
+
     final class ProductosImport extends RDatasetController
     {
         public function __construct()
@@ -53,6 +70,8 @@ namespace App\Controllers\RagnosTestFixtures {
 
 namespace Tests\Ragnos\Import {
 
+    use App\Controllers\RagnosTestFixtures\LineasImport;
+    use App\Controllers\RagnosTestFixtures\LineasUnicasImport;
     use App\Controllers\RagnosTestFixtures\ProductosImport;
     use Ragnos\Import\DatasetImporter;
     use Tests\Ragnos\RagnosTestCase;
@@ -188,6 +207,35 @@ namespace Tests\Ragnos\Import {
             $ok = $this->importer->run([$rows[0]], $this->importer->suggestMapping(self::HEADERS), DatasetImporter::MODE_IMPORT);
             $this->assertTrue($ok['ok'], json_encode($ok['errors']));
             $this->assertSame(1, $this->savedRows());
+        }
+
+        /**
+         * Importar siempre da de alta: no actualiza registros que ya existen.
+         * Lo que pasa con una fila repetida depende de lo que la impida.
+         */
+        public function testExistingRowsAreNeverUpdated(): void
+        {
+            // 1. Sin regla ni índice único: la fila se da de alta otra vez.
+            $rows   = [['Mustang 1965', 'CL'], ['Mustang 1965', 'CL']];
+            $result = $this->importer->run($rows, ['nombre' => 0, 'linea' => 1], DatasetImporter::MODE_IMPORT);
+            $this->assertTrue($result['ok'], json_encode($result['errors']));
+            $this->assertSame(2, $this->savedRows(), 'Sin nada que lo impida, se duplica');
+
+            // 2. Regla is_unique: el paso de revisión lo reporta y no se guarda nada.
+            $unique = new DatasetImporter((new LineasUnicasImport())->getModel());
+            $check  = $unique->run([['AV', 'Aviones'], ['XX', 'Clásicos']], ['codigo' => 0, 'nombre' => 1], DatasetImporter::MODE_IMPORT);
+            $this->assertFalse($check['ok']);
+            $this->assertSame([3, 'nombre'], [$check['errors'][0]['row'], $check['errors'][0]['field']]);
+            $this->assertSame(3, $this->db->table('lineasImport')->countAllResults(), 'Tampoco entró Aviones');
+
+            // 3. Solo la llave primaria de la base lo impide: falla al guardar y se deshace todo.
+            $pk     = new DatasetImporter((new LineasImport())->getModel());
+            $result = $pk->run([['AV', 'Aviones'], ['CL', 'Clásicos de nuevo']], ['codigo' => 0, 'nombre' => 1], DatasetImporter::MODE_IMPORT);
+            $this->assertFalse($result['ok']);
+            $this->assertSame([3, 'general_error'], [$result['errors'][0]['row'], $result['errors'][0]['field']]);
+            $this->assertSame(0, $result['imported']);
+            $this->assertSame('Clásicos', $this->db->table('lineasImport')->where('codigo', 'CL')->get()->getRowArray()['nombre'], 'El registro existente no cambia');
+            $this->assertSame(3, $this->db->table('lineasImport')->countAllResults(), 'Aviones se deshizo');
         }
 
         public function testUnmappedFieldsUseTheirDefault(): void

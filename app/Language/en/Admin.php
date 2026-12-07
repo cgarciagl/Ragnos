@@ -48,6 +48,7 @@ return [
     'tfa_locked'       => 'Too many wrong codes. For security, wait 15 minutes before trying again.',
     'tfa_code_required' => 'This account uses two-step verification: send the code in the "codigo" field.',
     'tfa_migrate' => 'Run "php spark migrate" to enable two-step verification.',
+    'tfa_shield' => 'With CodeIgniter Shield, two-step verification is configured in Shield (Email2FA action).',
     'tfa_setup_expired' => 'The setup expired; start again.',
     'tfa_required_by_group' => 'Your group requires two-step verification; it cannot be turned off.',
     'tfa_wrong_password' => 'The password is not correct.',

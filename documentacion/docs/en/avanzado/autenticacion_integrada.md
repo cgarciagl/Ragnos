@@ -202,6 +202,7 @@ Each user can turn on two-step verification from **My profile**: they scan the Q
 - **Required per group**: in `app/Config/RagnosConfig.php`, `public array $twoFactorRequiredGroups = ['Administrador'];`. A user in those groups who has not turned it on can only use their profile until they do, and cannot turn it off.
 - **API mode**: if the account has it on, `POST admin/login` also needs the `codigo` field (app code or recovery code); without it the answer is 400. The returned token is used as always.
 - It needs three columns in `gen_usuarios` (`usu_totp_secret`, `usu_totp_last`, `usu_totp_recovery`). The 2.0 install scripts already include them; on an older database, run `php spark migrate`. `php spark ragnos:doctor` warns if they are missing.
+- **Native authentication only.** With `authDriver = 'shield'` accounts and sign-in belong to Shield, so the card doesn't appear in *My profile* and `$twoFactorRequiredGroups` doesn't apply. For a second factor with Shield, turn on its **Email2FA** action (code by email) in `app/Config/Auth.php`: `public array $actions = ['register' => null, 'login' => \CodeIgniter\Shield\Authentication\Actions\Email2FA::class];`. See the [Shield documentation](https://shield.codeigniter.com/references/authentication/auth_actions/).
 
 ## API Authentication
 

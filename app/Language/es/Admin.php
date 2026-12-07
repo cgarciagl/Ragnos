@@ -48,6 +48,7 @@ return [
     'tfa_locked'       => 'Demasiados códigos equivocados. Por seguridad, espera 15 minutos antes de volver a intentarlo.',
     'tfa_code_required' => 'Esta cuenta usa verificación en dos pasos: envía el código en el campo "codigo".',
     'tfa_migrate' => 'Ejecuta "php spark migrate" para habilitar la verificación en dos pasos.',
+    'tfa_shield' => 'Con CodeIgniter Shield, la verificación en dos pasos se configura en Shield (acción Email2FA).',
     'tfa_setup_expired' => 'La activación expiró; empieza de nuevo.',
     'tfa_required_by_group' => 'Tu grupo exige la verificación en dos pasos; no se puede desactivar.',
     'tfa_wrong_password' => 'La contraseña no es correcta.',

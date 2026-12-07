@@ -331,6 +331,12 @@ Each row follows the same path as an insert from the form, so `_beforeInsert`, `
 
 An empty cell or an unmapped column uses the field's default value. File fields, computed fields and the auto-increment key are not imported.
 
+What to expect in three common cases:
+
+- **Who can import.** You need `setCanImport(true)` and inserts allowed (`setCanInsert`). Without `setPermissions()`, anyone who can open the dataset can import; with `setPermissions()`, the group needs `insert` **and** `import` (in the code, in *User groups* or, with Shield, `ragnos.<dataset>.import`). If anything is missing, there is no button and `POST <dataset>/import` answers 403.
+- **Columns from several tables.** Only the dataset's table is written. A column from another table works if it matches an `addSearch` (the key or the description is looked up; if it doesn't exist or several match, that row has an error). Columns without a field are ignored. Related records are never created: import the catalogs first.
+- **Rows that already exist.** Import always inserts, it never updates. If the field that identifies the record has `is_unique`, the review flags the row and nothing is saved; if only the primary key or a unique index in the database stops it, saving fails and everything is rolled back; if nothing stops it, a duplicate is created.
+
 Import is also available through the API: see [Import records](../avanzado/guia_modo_api.md#5-import-records-post-multipart).
 
 ## Bulk Actions

@@ -331,6 +331,12 @@ Cada fila pasa por el mismo camino que un alta desde el formulario, así que se 
 
 Una celda vacía o una columna sin relacionar usa el valor por defecto del campo. No se importan campos de archivo, campos calculados ni la clave autoincremental.
 
+Qué esperar en tres casos frecuentes:
+
+- **Quién puede importar.** Se necesitan `setCanImport(true)` y altas permitidas (`setCanInsert`). Sin `setPermissions()`, puede importar cualquiera que pueda entrar al dataset; con `setPermissions()`, el grupo necesita `insert` **e** `import` (en el código, en *Grupos de usuarios* o, con Shield, `ragnos.<dataset>.import`). Si falta algo, no hay botón y `POST <dataset>/import` responde 403.
+- **Columnas de varias tablas.** Solo se escribe en la tabla del dataset. Una columna de otra tabla sirve si corresponde a un `addSearch` (se busca la clave o la descripción; si no existe o hay varias, es error de esa fila). Las columnas sin campo se ignoran. Nunca se crean registros relacionados: importa primero los catálogos.
+- **Filas que ya existen.** Importar siempre da de alta, nunca actualiza. Si el campo que identifica al registro tiene `is_unique`, la revisión marca la fila y no se guarda nada; si solo lo impide la llave primaria o un índice único de la base, falla al guardar y se deshace todo; si nada lo impide, se crea un duplicado.
+
 La importación también está disponible por API: ver [Importar registros](../avanzado/guia_modo_api.md#5-importar-registros-post-multipart).
 
 ## Acciones masivas

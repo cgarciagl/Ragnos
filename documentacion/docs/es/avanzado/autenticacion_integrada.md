@@ -202,6 +202,7 @@ Cada usuario puede activar la verificación en dos pasos desde **Mi perfil**: es
 - **Obligatoria por grupo**: en `app/Config/RagnosConfig.php`, `public array $twoFactorRequiredGroups = ['Administrador'];`. Un usuario de esos grupos que aún no la activa solo puede usar su perfil hasta hacerlo, y no puede desactivarla.
 - **Modo API**: si la cuenta tiene la verificación activa, `POST admin/login` también pide el campo `codigo` (código de la app o de respaldo); sin él responde 400. El token que devuelve se usa igual que siempre.
 - Necesita tres columnas en `gen_usuarios` (`usu_totp_secret`, `usu_totp_last`, `usu_totp_recovery`). Los scripts de instalación de la 2.0 ya las traen; en una base anterior, ejecuta `php spark migrate`. `php spark ragnos:doctor` avisa si faltan.
+- **Solo con la autenticación nativa.** Con `authDriver = 'shield'` las cuentas y el inicio de sesión son de Shield, así que la tarjeta no aparece en *Mi perfil* y `$twoFactorRequiredGroups` no aplica. Para un segundo factor con Shield, activa su acción **Email2FA** (código por correo) en `app/Config/Auth.php`: `public array $actions = ['register' => null, 'login' => \CodeIgniter\Shield\Authentication\Actions\Email2FA::class];`. Ver la [documentación de Shield](https://shield.codeigniter.com/references/authentication/auth_actions/).
 
 ## Autenticación vía API
 
