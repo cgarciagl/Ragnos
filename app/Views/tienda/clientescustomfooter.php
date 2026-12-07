@@ -16,6 +16,15 @@
         </div>
     <?php else: ?>
         <?php
+        // Fechas en el idioma de la interfaz: "25 nov 2004" (es) / "Nov 25, 2004" (en).
+        $locale     = service('request')->getLocale() ?: config('App')->defaultLocale;
+        $fechaLarga = new \IntlDateFormatter($locale, \IntlDateFormatter::MEDIUM, \IntlDateFormatter::NONE, 'UTC');
+        $fechaCorta = new \IntlDateFormatter($locale, \IntlDateFormatter::SHORT, \IntlDateFormatter::NONE, 'UTC');
+        foreach ($historial as $i => $orden) {
+            $fecha = new \DateTimeImmutable(substr((string) $orden['orderDate'], 0, 10), new \DateTimeZone('UTC'));
+            $historial[$i]['fechaTexto'] = (string) $fechaLarga->format($fecha);
+            $historial[$i]['fechaCorta'] = (string) $fechaCorta->format($fecha);
+        }
         $ultimasOrdenes = array_slice($historial, 0, 5);
         $ventas         = array_reverse($historial);
         ?>
@@ -64,7 +73,7 @@
                                             <td class="py-3 border-bottom-0">
                                                 <div class="d-flex align-items-center text-muted small">
                                                     <i class="bi bi-calendar3 me-2 opacity-50"></i>
-                                                    <?= date('M d, Y', strtotime($orden['orderDate'])) ?>
+                                                    <?= esc($orden['fechaTexto']) ?>
                                                 </div>
                                             </td>
                                             <td class="py-3 border-bottom-0">
@@ -116,7 +125,7 @@
                     if (existingChart) existingChart.dispose();
                 }
 
-                var fechas = rawData.map(item => item.orderDate);
+                var fechas = rawData.map(item => item.fechaCorta);
                 var montos = rawData.map(item => item.TotalVenta);
 
                 var isDark = document.documentElement.getAttribute('data-bs-theme') === 'dark';
@@ -138,7 +147,7 @@
                             var rawItem = rawData[dataIndex];
                             var valor = typeof moneyFormat === 'function' ? moneyFormat(rawItem.TotalVenta) : '$' + rawItem.TotalVenta;
                             return `<div class="p-1">
-                                <div class="small text-muted mb-1">${rawItem.orderDate}</div>
+                                <div class="small text-muted mb-1">${rawItem.fechaTexto}</div>
                                 <div class="fw-bold mb-1">Orden #${rawItem.orderNumber}</div>
                                 <div class="text-primary fw-bold fs-6">${valor}</div>
                             </div>`;
