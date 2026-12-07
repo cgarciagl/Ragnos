@@ -2,6 +2,8 @@
 
 > Ragnos is a declarative PHP framework on top of CodeIgniter 4 (PHP 8.2+) for building admin panels and management systems. A short controller declaration (a "dataset") becomes a complete module: grid, form (optionally split into tabs or sections), server-side validation, contextual search, saved grid filters, reports, Excel/CSV export and import, bulk actions, per-group permissions, audit log with an admin explorer, and a token-protected JSON API with OpenAPI. Apps also get TOTP two-step login, declarative dashboards and an MCP server for AI assistants. The same code runs on MySQL/MariaDB, PostgreSQL and SQLite. UI: AdminLTE 4, Bootstrap 5, vanilla JavaScript and DataTables (no jQuery).
 
+Ragnos is built to work with AI coding agents: the agent writes the declarative dataset classes and a person only reviews those few dozen lines per module, while the framework supplies validation, security, permissions, API and audit log. Its MCP server connects existing Ragnos systems to AI assistants under a user's permissions.
+
 Key facts for assistants:
 
 - A module extends `Ragnos\Controllers\RDatasetController` and configures itself in `__construct()` with `setTableName`, `setIdField`, `addField`, `addSearch` and `setTableFields`. Do not write models, CRUD actions, forms or API controllers for it.

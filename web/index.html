@@ -3,10 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Ragnos Framework — El framework PHP declarativo para MySQL, PostgreSQL y SQLite</title>
+    <title>Ragnos — Moderniza tus sistemas con IA · Framework PHP declarativo</title>
     <meta
       name="description"
-      content="Ragnos: framework PHP declarativo sobre CodeIgniter 4. Define una clase y obtén CRUD, API REST, permisos, importación, acciones masivas, tableros, auditoría y servidor MCP sobre MySQL, PostgreSQL o SQLite. Con PyroStudio para administrar tu base de datos."
+      content="Ragnos: moderniza tus sistemas con IA. Tu agente escribe la aplicación, tú revisas unas cuantas líneas declarativas por módulo, y el servidor MCP conecta tus sistemas con los asistentes de IA. Framework PHP sobre CodeIgniter 4 para MySQL, PostgreSQL y SQLite, con PyroStudio."
     />
     <link rel="icon" type="image/webp" href="./assets/img/logo.webp" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -35,14 +35,16 @@
           <span class="brand-tag">/ v2.0</span>
         </a>
         <nav class="nav-links">
+          <a href="#modernize" data-lang="es">Modernizar con IA</a>
           <a href="#features-grid" data-lang="es">Características</a>
+          <a href="#modernize" data-lang="en" class="hidden">Modernize with AI</a>
           <a href="#features-grid" data-lang="en" class="hidden">Features</a>
           <a href="#install" data-lang="es">Instalación</a>
           <a href="#install" data-lang="en" class="hidden">Install</a>
           <a href="#ecosystem" data-lang="es">PyroStudio</a>
           <a href="#ecosystem" data-lang="en" class="hidden">PyroStudio</a>
-          <a href="#ai" data-lang="es">IA y MCP</a>
-          <a href="#ai" data-lang="en" class="hidden">AI &amp; MCP</a>
+          <a href="#ai" data-lang="es">MCP</a>
+          <a href="#ai" data-lang="en" class="hidden">MCP</a>
           <a
             href="https://github.com/cgarciagl/Ragnos"
             target="_blank"
@@ -75,32 +77,36 @@
         <div class="hero-content">
           <div class="hero-badge">
             <span class="dot"></span>
-            <span data-lang="es">Ragnos 2.0 + PyroStudio · MIT Open Source</span>
+            <span data-lang="es">Ragnos 2.0 · Hecho para trabajar con agentes de IA · MIT</span>
             <span data-lang="en" class="hidden"
-              >Ragnos 2.0 + PyroStudio · MIT Open Source</span
+              >Ragnos 2.0 · Built to work with AI agents · MIT</span
             >
           </div>
 
           <h1 data-lang="es">
-            El framework declarativo<br />
-            para <em class="serif-accent">PHP profesional.</em>
+            Moderniza tus sistemas<br />
+            <em class="serif-accent">con IA.</em>
           </h1>
           <h1 data-lang="en" class="hidden">
-            The declarative framework<br />
-            for <em class="serif-accent">professional PHP.</em>
+            Modernize your systems<br />
+            <em class="serif-accent">with AI.</em>
           </h1>
 
           <p class="lead" data-lang="es">
-            Define tus modelos una sola vez. Ragnos genera automáticamente CRUD,
-            API REST, validaciones, permisos, importación, tableros y auditoría,
-            sobre <strong>MySQL, PostgreSQL o SQLite</strong>. Construido sobre
-            CodeIgniter 4, con PyroStudio para cuidar tu base de datos.
+            Tu agente de IA escribe la aplicación; tú revisas
+            <strong>unas cuantas líneas declarativas</strong> por módulo, porque
+            la validación, la seguridad, los permisos, la API y la auditoría ya
+            los pone Ragnos. Y con su <strong>servidor MCP</strong>, tus sistemas
+            hablan con los asistentes de IA de tu organización. Sobre CodeIgniter
+            4, con MySQL, PostgreSQL o SQLite.
           </p>
           <p class="lead hidden" data-lang="en">
-            Define your models just once. Ragnos automatically generates CRUD,
-            REST API, validations, permissions, import, dashboards and audit
-            log, on <strong>MySQL, PostgreSQL or SQLite</strong>. Built on
-            CodeIgniter 4, with PyroStudio to look after your database.
+            Your AI agent writes the application; you review
+            <strong>a few declarative lines</strong> per module, because
+            validation, security, permissions, the API and the audit log come
+            from Ragnos. And with its <strong>MCP server</strong>, your systems
+            talk to your organization's AI assistants. On CodeIgniter 4, with
+            MySQL, PostgreSQL or SQLite.
           </p>
 
           <div class="btn-group">
@@ -134,26 +140,26 @@
 
           <div class="hero-stats">
             <div class="stat">
-              <div class="stat-num">~5<span>min</span></div>
-              <div class="stat-label" data-lang="es">primer CRUD funcional</div>
+              <div class="stat-num">1<span data-lang="es">clase</span><span data-lang="en" class="hidden">class</span></div>
+              <div class="stat-label" data-lang="es">es lo que revisas por módulo</div>
               <div class="stat-label hidden" data-lang="en">
-                to first working CRUD
+                is what you review per module
               </div>
             </div>
             <div class="stat">
-              <div class="stat-num">3<span>BD</span></div>
+              <div class="stat-num">3<span data-lang="es">BD</span><span data-lang="en" class="hidden">DB</span></div>
               <div class="stat-label" data-lang="es">MySQL · PostgreSQL · SQLite</div>
               <div class="stat-label hidden" data-lang="en">
                 MySQL · PostgreSQL · SQLite
               </div>
             </div>
             <div class="stat">
-              <div class="stat-num">100<span>%</span></div>
+              <div class="stat-num">MCP</div>
               <div class="stat-label" data-lang="es">
-                compatible CodeIgniter 4
+                integrado, con permisos y auditoría
               </div>
               <div class="stat-label hidden" data-lang="en">
-                CodeIgniter 4 compatible
+                built in, with permissions and audit
               </div>
             </div>
           </div>
@@ -197,27 +203,147 @@
       </div>
     </section>
 
+    <!-- Modernization with AI -->
+    <section class="modern-section" id="modernize">
+      <div class="section-container">
+        <div class="section-header">
+          <span class="eyebrow" data-lang="es">01 / Modernización con IA</span>
+          <span class="eyebrow hidden" data-lang="en">01 / Modernization with AI</span>
+          <h2 data-lang="es">
+            El agente escribe. <em class="serif-accent">Tú revisas lo esencial.</em>
+          </h2>
+          <h2 data-lang="en" class="hidden">
+            The agent writes. <em class="serif-accent">You review what matters.</em>
+          </h2>
+          <p data-lang="es">
+            Un agente de IA genera cientos de líneas en segundos; lo difícil es
+            revisarlas. Ragnos reduce lo que una persona tiene que leer a una
+            clase declarativa por módulo, y conecta tus sistemas con la IA sin
+            abrirle la puerta a todo.
+          </p>
+          <p data-lang="en" class="hidden">
+            An AI agent writes hundreds of lines in seconds; the hard part is
+            reviewing them. Ragnos shrinks what a person has to read to one
+            declarative class per module, and connects your systems to AI
+            without opening every door.
+          </p>
+        </div>
+
+        <div class="modern-steps">
+          <article class="modern-step">
+            <span class="modern-num">1</span>
+            <h3 data-lang="es">Tu agente escribe la aplicación</h3>
+            <h3 data-lang="en" class="hidden">Your agent writes the application</h3>
+            <p data-lang="es">
+              Claude Code, Cursor, Copilot y otros leen el <code>AGENTS.md</code>
+              y la guía de Ragnos que trae cada proyecto, y generan datasets que
+              siguen las reglas del framework. <code>ragnos:make</code> y
+              PyroStudio arrancan desde las tablas de tu base.
+            </p>
+            <p data-lang="en" class="hidden">
+              Claude Code, Cursor, Copilot and others read the
+              <code>AGENTS.md</code> and Ragnos guide every project ships, and
+              write datasets that follow the framework's rules.
+              <code>ragnos:make</code> and PyroStudio start from your tables.
+            </p>
+          </article>
+          <article class="modern-step modern-step-key">
+            <span class="modern-num">2</span>
+            <h3 data-lang="es">Tú revisas unas cuantas líneas</h3>
+            <h3 data-lang="en" class="hidden">You review a few lines</h3>
+            <p data-lang="es">
+              Campos, reglas, relaciones y permisos, en una clase de unas cuantas
+              decenas de líneas. No hay vistas, rutas, JavaScript ni SQL de CRUD
+              que auditar: eso es código del framework, igual en cada módulo.
+            </p>
+            <p data-lang="en" class="hidden">
+              Fields, rules, relations and permissions, in a class of a few dozen
+              lines. No views, routes, JavaScript or CRUD SQL to audit: that is
+              framework code, the same in every module.
+            </p>
+          </article>
+          <article class="modern-step">
+            <span class="modern-num">3</span>
+            <h3 data-lang="es">Tus sistemas se integran por MCP</h3>
+            <h3 data-lang="en" class="hidden">Your systems connect over MCP</h3>
+            <p data-lang="es">
+              Con <code>ragnos:mcp</code>, los asistentes de IA consultan tus
+              datos y, si lo permites, los modifican, siempre con los permisos de
+              un usuario de Ragnos y dejando cada cambio en la auditoría.
+            </p>
+            <p data-lang="en" class="hidden">
+              With <code>ragnos:mcp</code>, AI assistants query your data and, if
+              you allow it, change it, always with a Ragnos user's permissions and
+              with every change in the audit log.
+            </p>
+          </article>
+        </div>
+
+        <div class="review-compare">
+          <div class="review-col review-col-without">
+            <span class="review-label" data-lang="es">Código generado sin Ragnos</span>
+            <span class="review-label hidden" data-lang="en">Generated code without Ragnos</span>
+            <ul data-lang="es">
+              <li>Modelo y controlador con acciones CRUD</li>
+              <li>Vistas, formularios y JavaScript de la grilla</li>
+              <li>Validación en cliente y en servidor</li>
+              <li>Endpoints de la API y su documentación</li>
+              <li>Control de permisos y registro de auditoría</li>
+            </ul>
+            <ul class="hidden" data-lang="en">
+              <li>Model and controller with CRUD actions</li>
+              <li>Views, forms and grid JavaScript</li>
+              <li>Client and server validation</li>
+              <li>API endpoints and their docs</li>
+              <li>Permission checks and audit logging</li>
+            </ul>
+            <p class="review-verdict" data-lang="es">Cientos de líneas por módulo, cada una con su posible error, que alguien tiene que leer.</p>
+            <p class="review-verdict hidden" data-lang="en">Hundreds of lines per module, each a possible bug, that someone has to read.</p>
+          </div>
+          <div class="review-col review-col-with">
+            <span class="review-label" data-lang="es">Con Ragnos</span>
+            <span class="review-label hidden" data-lang="en">With Ragnos</span>
+            <ul data-lang="es">
+              <li>Un controlador declarativo por módulo</li>
+              <li>El resto lo pone el framework, probado en los tres motores</li>
+            </ul>
+            <ul class="hidden" data-lang="en">
+              <li>One declarative controller per module</li>
+              <li>The framework does the rest, tested on all three engines</li>
+            </ul>
+            <div class="review-figure">
+              <span class="review-big">36</span>
+              <span data-lang="es">líneas tiene el dataset Productos de la demo, con importación de Excel y acciones masivas incluidas.</span>
+              <span class="hidden" data-lang="en">lines in the demo's Products dataset, Excel import and bulk actions included.</span>
+            </div>
+            <a class="feature-link" href="#code" data-lang="es">Ver un controlador completo <span class="arrow">↓</span></a>
+            <a class="feature-link hidden" href="#code" data-lang="en">See a full controller <span class="arrow">↓</span></a>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- Code Example Section -->
     <section class="code-section" id="code">
       <div class="section-container">
         <div class="section-header section-header-left">
-          <span class="eyebrow" data-lang="es">01 / Filosofía</span>
-          <span class="eyebrow hidden" data-lang="en">01 / Philosophy</span>
+          <span class="eyebrow" data-lang="es">02 / Lo que revisas</span>
+          <span class="eyebrow hidden" data-lang="en">02 / What you review</span>
           <h2 data-lang="es">
-            Una clase. <em class="serif-accent">Una aplicación entera.</em>
+            Una clase. <em class="serif-accent">Todo lo que revisas.</em>
           </h2>
           <h2 data-lang="en" class="hidden">
-            One class. <em class="serif-accent">A whole application.</em>
+            One class. <em class="serif-accent">All you need to review.</em>
           </h2>
           <p data-lang="es">
-            Configuration over programming. Define el modelo declarativamente y
-            Ragnos materializa toda la infraestructura: controladores, vistas,
+            Esto es lo que tu agente escribe y tú lees: el dataset completo de
+            clientes. Ragnos materializa toda la infraestructura: controladores, vistas,
             rutas, API REST, validaciones, permisos por grupo, importación,
             acciones masivas y un maestro con sus detalles en pestañas.
           </p>
           <p data-lang="en" class="hidden">
-            Configuration over programming. Define your model declaratively and
-            Ragnos materializes the entire infrastructure: controllers, views,
+            This is what your agent writes and you read: the complete customers
+            dataset. Ragnos materializes the entire infrastructure: controllers, views,
             routes, REST API, validations, per-group permissions, import, bulk
             actions and a master record with its details in tabs.
           </p>
@@ -342,12 +468,73 @@
       </div>
     </section>
 
+    <!-- AI -->
+    <section class="ai-section" id="ai">
+      <div class="section-container">
+        <div class="section-header section-header-left">
+          <span class="eyebrow" data-lang="es">03 / Inteligencia artificial</span>
+          <span class="eyebrow hidden" data-lang="en">03 / Artificial intelligence</span>
+          <h2 data-lang="es">
+            Integra tus sistemas <em class="serif-accent">con la IA, con control.</em>
+          </h2>
+          <h2 data-lang="en" class="hidden">
+            Connect your systems <em class="serif-accent">to AI, in control.</em>
+          </h2>
+        </div>
+
+        <div class="ai-grid">
+          <article class="ai-card">
+            <span class="ai-tag">MCP</span>
+            <h3 data-lang="es">Servidor MCP integrado</h3>
+            <h3 data-lang="en" class="hidden">Built-in MCP server</h3>
+            <p data-lang="es">
+              Claude, Cursor, GitHub Copilot y cualquier cliente MCP consultan tus
+              datasets <strong>con los permisos de un usuario de Ragnos</strong>:
+              los mismos filtros de fila, reglas y auditoría que en la interfaz.
+              De solo lectura por omisión; <code>--write</code> para guardar y
+              <code>--dev</code> para proponer datasets. Funciona con la
+              autenticación nativa y con CodeIgniter Shield.
+            </p>
+            <p data-lang="en" class="hidden">
+              Claude, Cursor, GitHub Copilot and any MCP client query your
+              datasets <strong>with a Ragnos user's permissions</strong>: the same
+              row filters, rules and audit log as the UI. Read-only by default;
+              <code>--write</code> to save and <code>--dev</code> to propose
+              datasets. Works with native auth and with CodeIgniter Shield.
+            </p>
+            <pre class="ai-cmd">php spark ragnos:mcp --no-header --user=admin</pre>
+            <a class="feature-link" href="./docs/herramientas/mcp/" data-lang="es">Conectar un asistente <span class="arrow">→</span></a>
+            <a class="feature-link hidden" href="./docs/en/herramientas/mcp/" data-lang="en">Connect an assistant <span class="arrow">→</span></a>
+          </article>
+          <article class="ai-card">
+            <span class="ai-tag">AGENTS.md</span>
+            <h3 data-lang="es">Kit para asistentes de código</h3>
+            <h3 data-lang="en" class="hidden">Kit for coding assistants</h3>
+            <p data-lang="es">
+              Cada proyecto trae <code>AGENTS.md</code>, una guía de Ragnos
+              escrita para IA, reglas de Cursor e instrucciones de Copilot. Tu
+              asistente genera datasets que siguen las reglas del framework desde
+              la primera respuesta.
+            </p>
+            <p data-lang="en" class="hidden">
+              Every project ships <code>AGENTS.md</code>, a Ragnos guide written
+              for AI, Cursor rules and Copilot instructions. Your assistant writes
+              datasets that follow the framework's rules from the first answer.
+            </p>
+            <pre class="ai-cmd">ragnos.build/llms.txt · llms-full.txt</pre>
+            <a class="feature-link" href="./docs/herramientas/asistentes_ia/" data-lang="es">Ver el kit <span class="arrow">→</span></a>
+            <a class="feature-link hidden" href="./docs/en/herramientas/asistentes_ia/" data-lang="en">See the kit <span class="arrow">→</span></a>
+          </article>
+        </div>
+      </div>
+    </section>
+
     <!-- Product tour -->
     <section class="tour-section" id="tour">
       <div class="section-container">
         <div class="section-header">
-          <span class="eyebrow" data-lang="es">02 / Recorrido</span>
-          <span class="eyebrow hidden" data-lang="en">02 / Tour</span>
+          <span class="eyebrow" data-lang="es">04 / Recorrido</span>
+          <span class="eyebrow hidden" data-lang="en">04 / Tour</span>
           <h2 data-lang="es">
             Lo que obtienes <em class="serif-accent">sin escribir vistas.</em>
           </h2>
@@ -463,8 +650,8 @@
     <section class="capabilities-section" id="features-grid">
       <div class="section-container">
         <div class="section-header section-header-left">
-          <span class="eyebrow" data-lang="es">03 / Más allá del CRUD</span>
-          <span class="eyebrow hidden" data-lang="en">03 / Beyond CRUD</span>
+          <span class="eyebrow" data-lang="es">05 / Más allá del CRUD</span>
+          <span class="eyebrow hidden" data-lang="en">05 / Beyond CRUD</span>
           <h2 data-lang="es">
             Lo que un sistema de gestión <em class="serif-accent">de verdad necesita.</em>
           </h2>
@@ -597,8 +784,8 @@
     <section class="install-section" id="install">
       <div class="section-container">
         <div class="section-header section-header-left">
-          <span class="eyebrow" data-lang="es">04 / Instalación</span>
-          <span class="eyebrow hidden" data-lang="en">04 / Installation</span>
+          <span class="eyebrow" data-lang="es">06 / Instalación</span>
+          <span class="eyebrow hidden" data-lang="en">06 / Installation</span>
           <h2 data-lang="es">
             Tu motor, tu forma de instalar, <em class="serif-accent">el mismo código.</em>
           </h2>
@@ -683,8 +870,8 @@ php spark serve</pre>
       <div class="section-container">
         <div class="eco-card">
           <div class="eco-head">
-            <span class="eyebrow" data-lang="es">05 / Ecosistema</span>
-            <span class="eyebrow hidden" data-lang="en">05 / Ecosystem</span>
+            <span class="eyebrow" data-lang="es">07 / Ecosistema</span>
+            <span class="eyebrow hidden" data-lang="en">07 / Ecosystem</span>
             <div class="eco-brands">
               <span class="eco-brand">Ragnos</span>
               <span class="eco-plus">+</span>
@@ -764,73 +951,12 @@ php spark serve</pre>
       </div>
     </section>
 
-    <!-- AI -->
-    <section class="ai-section" id="ai">
-      <div class="section-container">
-        <div class="section-header section-header-left">
-          <span class="eyebrow" data-lang="es">06 / Inteligencia artificial</span>
-          <span class="eyebrow hidden" data-lang="en">06 / Artificial intelligence</span>
-          <h2 data-lang="es">
-            Tu aplicación habla <em class="serif-accent">con tu asistente de IA.</em>
-          </h2>
-          <h2 data-lang="en" class="hidden">
-            Your application talks <em class="serif-accent">to your AI assistant.</em>
-          </h2>
-        </div>
-
-        <div class="ai-grid">
-          <article class="ai-card">
-            <span class="ai-tag">MCP</span>
-            <h3 data-lang="es">Servidor MCP integrado</h3>
-            <h3 data-lang="en" class="hidden">Built-in MCP server</h3>
-            <p data-lang="es">
-              Claude, Cursor, GitHub Copilot y cualquier cliente MCP consultan tus
-              datasets <strong>con los permisos de un usuario de Ragnos</strong>:
-              los mismos filtros de fila, reglas y auditoría que en la interfaz.
-              De solo lectura por omisión; <code>--write</code> para guardar y
-              <code>--dev</code> para proponer datasets. Funciona con la
-              autenticación nativa y con CodeIgniter Shield.
-            </p>
-            <p data-lang="en" class="hidden">
-              Claude, Cursor, GitHub Copilot and any MCP client query your
-              datasets <strong>with a Ragnos user's permissions</strong>: the same
-              row filters, rules and audit log as the UI. Read-only by default;
-              <code>--write</code> to save and <code>--dev</code> to propose
-              datasets. Works with native auth and with CodeIgniter Shield.
-            </p>
-            <pre class="ai-cmd">php spark ragnos:mcp --no-header --user=admin</pre>
-            <a class="feature-link" href="./docs/herramientas/mcp/" data-lang="es">Conectar un asistente <span class="arrow">→</span></a>
-            <a class="feature-link hidden" href="./docs/en/herramientas/mcp/" data-lang="en">Connect an assistant <span class="arrow">→</span></a>
-          </article>
-          <article class="ai-card">
-            <span class="ai-tag">AGENTS.md</span>
-            <h3 data-lang="es">Kit para asistentes de código</h3>
-            <h3 data-lang="en" class="hidden">Kit for coding assistants</h3>
-            <p data-lang="es">
-              Cada proyecto trae <code>AGENTS.md</code>, una guía de Ragnos
-              escrita para IA, reglas de Cursor e instrucciones de Copilot. Tu
-              asistente genera datasets que siguen las reglas del framework desde
-              la primera respuesta.
-            </p>
-            <p data-lang="en" class="hidden">
-              Every project ships <code>AGENTS.md</code>, a Ragnos guide written
-              for AI, Cursor rules and Copilot instructions. Your assistant writes
-              datasets that follow the framework's rules from the first answer.
-            </p>
-            <pre class="ai-cmd">ragnos.build/llms.txt · llms-full.txt</pre>
-            <a class="feature-link" href="./docs/herramientas/asistentes_ia/" data-lang="es">Ver el kit <span class="arrow">→</span></a>
-            <a class="feature-link hidden" href="./docs/en/herramientas/asistentes_ia/" data-lang="en">See the kit <span class="arrow">→</span></a>
-          </article>
-        </div>
-      </div>
-    </section>
-
     <!-- Video Section -->
     <section class="video-section">
       <div class="section-container">
         <div class="section-header">
-          <span class="eyebrow" data-lang="es">07 / Demo</span>
-          <span class="eyebrow hidden" data-lang="en">07 / Demo</span>
+          <span class="eyebrow" data-lang="es">08 / Demo</span>
+          <span class="eyebrow hidden" data-lang="en">08 / Demo</span>
           <h2 data-lang="es">
             Ragnos <em class="serif-accent">en acción.</em>
           </h2>
@@ -895,8 +1021,8 @@ php spark serve</pre>
     <section class="about-section" id="about">
       <div class="section-container">
         <div class="section-header section-header-left">
-          <span class="eyebrow" data-lang="es">08 / Qué es Ragnos</span>
-          <span class="eyebrow hidden" data-lang="en">08 / What is Ragnos</span>
+          <span class="eyebrow" data-lang="es">09 / Qué es Ragnos</span>
+          <span class="eyebrow hidden" data-lang="en">09 / What is Ragnos</span>
           <h2 data-lang="es">
             Programación declarativa
             <em class="serif-accent">sin renunciar a PHP.</em>
@@ -976,8 +1102,8 @@ php spark serve</pre>
     <section class="features-section" id="features">
       <div class="section-container">
         <div class="section-header">
-          <span class="eyebrow" data-lang="es">09 / Arquitectura</span>
-          <span class="eyebrow hidden" data-lang="en">09 / Architecture</span>
+          <span class="eyebrow" data-lang="es">10 / Arquitectura</span>
+          <span class="eyebrow hidden" data-lang="en">10 / Architecture</span>
           <h2 data-lang="es">
             Pensado para <em class="serif-accent">escalar.</em>
           </h2>
@@ -1248,9 +1374,9 @@ php spark serve</pre>
             </a>
           </div>
           <div class="book-content">
-            <span class="eyebrow" data-lang="es">10 / Manual oficial</span>
+            <span class="eyebrow" data-lang="es">11 / Manual oficial</span>
             <span class="eyebrow hidden" data-lang="en"
-              >10 / Official manual</span
+              >11 / Official manual</span
             >
             <h2 data-lang="es">
               Domina <em class="serif-accent">el framework.</em>
@@ -1318,8 +1444,8 @@ php spark serve</pre>
       <div class="section-container">
         <div class="community-card">
           <div class="community-grid-bg" aria-hidden="true"></div>
-          <span class="eyebrow" data-lang="es">11 / Comunidad</span>
-          <span class="eyebrow hidden" data-lang="en">11 / Community</span>
+          <span class="eyebrow" data-lang="es">12 / Comunidad</span>
+          <span class="eyebrow hidden" data-lang="en">12 / Community</span>
           <h2 data-lang="es">
             Construyamos <em class="serif-accent">algo enorme.</em>
           </h2>
