@@ -568,7 +568,7 @@ async function crud(url, { create, key, edit, check, deleteBlocked, cleanup }) {
     await page.click('.modal.show [data-role=validate]');
     await page.waitForSelector('.modal.show [data-role=result] .alert');
     const plan = await page.textContent('.modal.show [data-role=result]');
-    if (!plan.includes('Se agregarán 1, se actualizarán 1')) fail(`resumen del modo agregar o actualizar: ${plan.slice(0, 200)}`);
+    if (!plan.includes('se agregarán: 1; que se actualizarán: 1')) fail(`resumen del modo agregar o actualizar: ${plan.slice(0, 200)}`);
     else ok('resumen agregar o actualizar');
     await page.click('.modal.show [data-role=import]');
     await page.waitForSelector('.modal.show', { state: 'detached', timeout: 10000 });
