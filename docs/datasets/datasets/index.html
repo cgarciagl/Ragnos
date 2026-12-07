@@ -669,7 +669,7 @@
 <p>Un dataset puede cargar datos desde un archivo <code>.csv</code> o <code>.xlsx</code>: dar de alta, actualizar o borrar registros en masa. Se activa con una línea:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="x">$this-&gt;setCanImport(true);</span>
 <a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="x">$this-&gt;setImportLimit(2000);    // opcional, 5000 filas por defecto</span>
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="x">$this-&gt;setImportModes(['append', 'append_update']); // opcional: limitar los modos</span>
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="x">$this-&gt;setImportModes(['append', 'append_update', 'delete']); // opcional: elegir los modos</span>
 </code></pre></div>
 <p>Con eso aparece el botón <strong>Importar</strong> junto a <strong>Agregar</strong> en la grilla. El asistente tiene tres pasos:</p>
 <ol>
@@ -733,7 +733,7 @@
 <li><strong>Al actualizar solo cambian las columnas del archivo.</strong> Las demás conservan su valor (no toman el <code>default</code>), y las reglas se aplican como al editar: <code>is_unique</code> no cuenta al propio registro.</li>
 <li><strong>Errores por fila:</strong> clave vacía, clave repetida dentro del archivo o clave que coincide con varios registros.</li>
 <li>Cada fila pasa por el mismo camino que el formulario: <code>_beforeInsert</code>/<code>_afterInsert</code>, <code>_beforeUpdate</code>/<code>_afterUpdate</code> o <code>_beforeDelete</code>/<code>_afterDelete</code>, y la auditoría. La interfaz pide confirmación antes de <strong>Borrar</strong> y <strong>Copiar</strong>.</li>
-<li>Cada modo aparece solo si el usuario tiene su permiso; con <code>setImportModes()</code> el dataset ofrece solo los que indiques.</li>
+<li><strong>Borrar y Copiar vienen apagados.</strong> Sin <code>setImportModes()</code>, el dataset ofrece Agregar, Actualizar, Agregar o actualizar y Agregar sin actualizar. Borrar y Copiar, que quitan registros, solo aparecen si los incluyes en <code>setImportModes()</code>. De los modos del dataset, cada usuario ve los que permita su permiso.</li>
 </ul>
 <p>Detalles de conversión:</p>
 <table>

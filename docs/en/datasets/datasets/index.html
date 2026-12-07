@@ -669,7 +669,7 @@
 <p>A dataset can load data from a <code>.csv</code> or <code>.xlsx</code> file: insert, update or delete records in bulk. Turn it on with one line:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="x">$this-&gt;setCanImport(true);</span>
 <a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="x">$this-&gt;setImportLimit(2000);    // optional, 5000 rows by default</span>
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="x">$this-&gt;setImportModes(['append', 'append_update']); // optional: limit the modes</span>
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="x">$this-&gt;setImportModes(['append', 'append_update', 'delete']); // optional: choose the modes</span>
 </code></pre></div>
 <p>An <strong>Import</strong> button then appears next to <strong>Add</strong> in the grid. The wizard has three steps:</p>
 <ol>
@@ -733,7 +733,7 @@
 <li><strong>Updating only changes the file's columns.</strong> The others keep their value (they don't take the <code>default</code>), and rules apply as when editing: <code>is_unique</code> doesn't count the record itself.</li>
 <li><strong>Row errors:</strong> empty key, key repeated inside the file, or key that matches several records.</li>
 <li>Each row follows the same path as the form: <code>_beforeInsert</code>/<code>_afterInsert</code>, <code>_beforeUpdate</code>/<code>_afterUpdate</code> or <code>_beforeDelete</code>/<code>_afterDelete</code>, and the audit log. The interface asks for confirmation before <strong>Delete</strong> and <strong>Copy</strong>.</li>
-<li>Each mode appears only if the user has its permission; with <code>setImportModes()</code> the dataset offers only the ones you list.</li>
+<li><strong>Delete and Copy are off by default.</strong> Without <code>setImportModes()</code>, the dataset offers Append, Update, Append or update and Append without update. Delete and Copy, which remove records, only appear if you include them in <code>setImportModes()</code>. Of the dataset's modes, each user sees the ones their permissions allow.</li>
 </ul>
 <p>Conversion details:</p>
 <table>
