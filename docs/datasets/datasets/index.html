@@ -666,17 +666,76 @@
 <p>Las mismas reglas: un grupo con ajuste deja de usar lo del código (y el <code>'*'</code>) en ese dataset, <code>setCan*()</code> pone el límite final y los grupos de <code>RagnosConfig::$shieldAdminGroups</code> (<code>superadmin</code>, <code>admin</code>, <code>administrador</code> por omisión) abren la pantalla y no se ajustan. Además, un permiso <code>ragnos.*</code> asignado a una persona con <code>$user-&gt;addPermission()</code> se suma a lo de sus grupos (Shield pide declararlo antes en <code>AuthGroups::$permissions</code>). Recuerda que Shield exige <code>csrfProtection = 'session'</code> en <code>app/Config/Security.php</code>.</p>
 <p><code>checkUserInGroup()</code> sigue funcionando igual: es la forma corta de dar todo a unos grupos y nada a los demás.</p>
 <h2 id="importar-desde-csv-o-excel">Importar desde CSV o Excel</h2>
-<p>Un dataset puede aceptar altas masivas desde un archivo <code>.csv</code> o <code>.xlsx</code>. Se activa con una línea:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="x">$this-&gt;setCanImport(true);      // requiere que setCanInsert siga en true</span>
+<p>Un dataset puede cargar datos desde un archivo <code>.csv</code> o <code>.xlsx</code>: dar de alta, actualizar o borrar registros en masa. Se activa con una línea:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="x">$this-&gt;setCanImport(true);</span>
 <a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="x">$this-&gt;setImportLimit(2000);    // opcional, 5000 filas por defecto</span>
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="x">$this-&gt;setImportModes(['append', 'append_update']); // opcional: limitar los modos</span>
 </code></pre></div>
 <p>Con eso aparece el botón <strong>Importar</strong> junto a <strong>Agregar</strong> en la grilla. El asistente tiene tres pasos:</p>
 <ol>
 <li><strong>Elegir archivo.</strong> CSV (se detecta el separador <code>,</code> <code>;</code> tabulador o <code>|</code>, y archivos en UTF-8 o Windows-1252) o Excel <code>.xlsx</code> (primera hoja). La primera fila son los encabezados. Tamaño máximo 10 MB.</li>
-<li><strong>Relacionar columnas.</strong> Ragnos propone la relación comparando cada encabezado con el nombre y la etiqueta de cada campo (sin importar acentos ni mayúsculas). Puedes cambiarla o ignorar columnas.</li>
-<li><strong>Validar e importar.</strong> Primero se validan <em>todas</em> las filas con las mismas reglas del formulario; si alguna falla verás la lista de errores por fila y campo, y podrás descargarla como CSV. Si todo es válido, <strong>Importar</strong> guarda las filas en una sola transacción: o entran todas o no entra ninguna.</li>
+<li><strong>Elegir el modo y relacionar columnas.</strong> Eliges el modo de importación (ver abajo). Ragnos propone la relación comparando cada encabezado con el nombre y la etiqueta de cada campo (sin importar acentos ni mayúsculas); puedes cambiarla o ignorar columnas. En los modos que buscan registros, marcas los <strong>campos clave</strong>.</li>
+<li><strong>Validar e importar.</strong> Primero se revisan <em>todas</em> las filas con las mismas reglas del formulario; si alguna falla verás la lista de errores por fila y campo, y podrás descargarla como CSV. Si todo está bien, verás cuántas filas se agregarán, actualizarán, borrarán u omitirán. <strong>Importar</strong> hace todo en una sola transacción: o se aplica todo o nada.</li>
 </ol>
-<p>Cada fila pasa por el mismo camino que un alta desde el formulario, así que se ejecutan <code>_beforeInsert</code>, <code>_afterInsert</code> y la auditoría. Detalles de conversión:</p>
+<h3 id="modos-de-importacion">Modos de importación</h3>
+<p>Son los mismos de PyroStudio:</p>
+<table>
+<thead>
+<tr>
+<th>Modo (<code>Ragnos_import_type</code>)</th>
+<th>Fila que ya existe</th>
+<th>Fila que no existe</th>
+<th>Permiso que pide</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Agregar</strong> (<code>append</code>, por defecto)</td>
+<td>Se da de alta otra vez (ver abajo)</td>
+<td>Se da de alta</td>
+<td><code>insert</code></td>
+</tr>
+<tr>
+<td><strong>Actualizar</strong> (<code>update</code>)</td>
+<td>Se actualiza</td>
+<td>Se omite</td>
+<td><code>update</code></td>
+</tr>
+<tr>
+<td><strong>Agregar o actualizar</strong> (<code>append_update</code>)</td>
+<td>Se actualiza</td>
+<td>Se da de alta</td>
+<td><code>insert</code> y <code>update</code></td>
+</tr>
+<tr>
+<td><strong>Agregar sin actualizar</strong> (<code>append_without_update</code>)</td>
+<td>Se omite, sin cambios</td>
+<td>Se da de alta</td>
+<td><code>insert</code></td>
+</tr>
+<tr>
+<td><strong>Borrar</strong> (<code>delete</code>)</td>
+<td>Se borra</td>
+<td>Se omite</td>
+<td><code>delete</code></td>
+</tr>
+<tr>
+<td><strong>Copiar</strong> (<code>copy</code>)</td>
+<td>Primero se borra todo lo que el usuario ve; luego cada fila se da de alta</td>
+<td></td>
+<td><code>delete</code> e <code>insert</code></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Campos clave.</strong> Los modos que buscan (todos menos Agregar y Copiar) encuentran el registro de cada fila por sus campos clave. Por defecto, la llave primaria si el archivo la trae (aunque sea autonumérica); si no, un campo con <code>is_unique</code> que venga en el archivo. Se pueden marcar varios (clave compuesta) y pueden ser campos <code>addSearch</code> escritos por su texto: primero se resuelve el texto a su clave y luego se busca.</li>
+<li><strong>Solo lo que el usuario ve.</strong> La búsqueda respeta <code>_filters()</code>, el maestro activo y el borrado lógico, igual que la grilla. En un detalle, <strong>Copiar</strong> reemplaza solo los renglones del maestro activo.</li>
+<li><strong>Al actualizar solo cambian las columnas del archivo.</strong> Las demás conservan su valor (no toman el <code>default</code>), y las reglas se aplican como al editar: <code>is_unique</code> no cuenta al propio registro.</li>
+<li><strong>Errores por fila:</strong> clave vacía, clave repetida dentro del archivo o clave que coincide con varios registros.</li>
+<li>Cada fila pasa por el mismo camino que el formulario: <code>_beforeInsert</code>/<code>_afterInsert</code>, <code>_beforeUpdate</code>/<code>_afterUpdate</code> o <code>_beforeDelete</code>/<code>_afterDelete</code>, y la auditoría. La interfaz pide confirmación antes de <strong>Borrar</strong> y <strong>Copiar</strong>.</li>
+<li>Cada modo aparece solo si el usuario tiene su permiso; con <code>setImportModes()</code> el dataset ofrece solo los que indiques.</li>
+</ul>
+<p>Detalles de conversión:</p>
 <table>
 <thead>
 <tr>
@@ -707,12 +766,12 @@
 </tr>
 </tbody>
 </table>
-<p>Una celda vacía o una columna sin relacionar usa el valor por defecto del campo. No se importan campos de archivo, campos calculados ni la clave autoincremental.</p>
+<p>Al dar de alta, una celda vacía o una columna sin relacionar usa el valor por defecto del campo. No se importan campos de archivo ni campos calculados; la clave autonumérica solo sirve como campo clave.</p>
 <p>Qué esperar en tres casos frecuentes:</p>
 <ul>
-<li><strong>Quién puede importar.</strong> Se necesitan <code>setCanImport(true)</code> y altas permitidas (<code>setCanInsert</code>). Sin <code>setPermissions()</code>, puede importar cualquiera que pueda entrar al dataset; con <code>setPermissions()</code>, el grupo necesita <code>insert</code> <strong>e</strong> <code>import</code> (en el código, en <em>Grupos de usuarios</em> o, con Shield, <code>ragnos.&lt;dataset&gt;.import</code>). Si falta algo, no hay botón y <code>POST &lt;dataset&gt;/import</code> responde 403.</li>
+<li><strong>Quién puede importar.</strong> Se necesita <code>setCanImport(true)</code> y, con <code>setPermissions()</code>, la acción <code>import</code> (en el código, en <em>Grupos de usuarios</em> o, con Shield, <code>ragnos.&lt;dataset&gt;.import</code>) más el permiso de cada modo (tabla de arriba). Sin <code>setPermissions()</code>, puede importar cualquiera que pueda entrar al dataset, con los modos que permitan <code>setCanInsert/Update/Delete()</code>. Si no queda ningún modo, no hay botón y <code>POST &lt;dataset&gt;/import</code> responde 403.</li>
 <li><strong>Columnas de varias tablas.</strong> Solo se escribe en la tabla del dataset. Una columna de otra tabla sirve si corresponde a un <code>addSearch</code> (se busca la clave o la descripción; si no existe o hay varias, es error de esa fila). Las columnas sin campo se ignoran. Nunca se crean registros relacionados: importa primero los catálogos.</li>
-<li><strong>Filas que ya existen.</strong> Importar siempre da de alta, nunca actualiza. Si el campo que identifica al registro tiene <code>is_unique</code>, la revisión marca la fila y no se guarda nada; si solo lo impide la llave primaria o un índice único de la base, falla al guardar y se deshace todo; si nada lo impide, se crea un duplicado.</li>
+<li><strong>Filas que ya existen.</strong> Elige el modo: <em>Agregar o actualizar</em>, <em>Actualizar</em> o <em>Agregar sin actualizar</em>. En el modo <em>Agregar</em>, una fila repetida se trata como un alta: si el campo que identifica al registro tiene <code>is_unique</code>, la revisión la marca y no se guarda nada; si solo lo impide la llave primaria o un índice único de la base, falla al guardar y se deshace todo; si nada lo impide, se crea un duplicado.</li>
 </ul>
 <p>La importación también está disponible por API: ver <a href="../../avanzado/guia_modo_api/#5-importar-registros-post-multipart">Importar registros</a>.</p>
 <h2 id="acciones-masivas">Acciones masivas</h2>
