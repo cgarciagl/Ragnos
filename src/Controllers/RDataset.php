@@ -367,8 +367,10 @@ abstract class RDataset extends RController
     }
 
     /**
-     * Limita los modos de importación que ofrece el dataset. Por defecto,
-     * todos los que permitan los permisos del usuario:
+     * Elige los modos de importación que ofrece el dataset. Sin llamarlo se
+     * ofrecen append, update, append_update y append_without_update; delete y
+     * copy, que quitan registros, solo si los pides aquí. De la lista, cada
+     * usuario ve los que permitan sus permisos:
      *
      * - append                 agregar: cada fila es un registro nuevo (insert).
      * - update                 actualizar los registros que existen; omite los demás (update).

@@ -311,7 +311,7 @@ Un dataset puede cargar datos desde un archivo `.csv` o `.xlsx`: dar de alta, ac
 ```php
 $this->setCanImport(true);
 $this->setImportLimit(2000);    // opcional, 5000 filas por defecto
-$this->setImportModes(['append', 'append_update']); // opcional: limitar los modos
+$this->setImportModes(['append', 'append_update', 'delete']); // opcional: elegir los modos
 ```
 
 Con eso aparece el botón **Importar** junto a **Agregar** en la grilla. El asistente tiene tres pasos:
@@ -338,7 +338,7 @@ Son los mismos de PyroStudio:
 - **Al actualizar solo cambian las columnas del archivo.** Las demás conservan su valor (no toman el `default`), y las reglas se aplican como al editar: `is_unique` no cuenta al propio registro.
 - **Errores por fila:** clave vacía, clave repetida dentro del archivo o clave que coincide con varios registros.
 - Cada fila pasa por el mismo camino que el formulario: `_beforeInsert`/`_afterInsert`, `_beforeUpdate`/`_afterUpdate` o `_beforeDelete`/`_afterDelete`, y la auditoría. La interfaz pide confirmación antes de **Borrar** y **Copiar**.
-- Cada modo aparece solo si el usuario tiene su permiso; con `setImportModes()` el dataset ofrece solo los que indiques.
+- **Borrar y Copiar vienen apagados.** Sin `setImportModes()`, el dataset ofrece Agregar, Actualizar, Agregar o actualizar y Agregar sin actualizar. Borrar y Copiar, que quitan registros, solo aparecen si los incluyes en `setImportModes()`. De los modos del dataset, cada usuario ve los que permita su permiso.
 
 Detalles de conversión:
 

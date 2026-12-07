@@ -31,6 +31,7 @@ namespace App\Controllers\RagnosTestFixtures {
             $this->setIdField('id');
             $this->setAutoIncrement(true);
             $this->setCanImport(true);
+            $this->setImportModes(['append', 'update', 'append_update', 'append_without_update', 'delete', 'copy']);
             $this->addField('codigo', ['label' => 'Código', 'rules' => 'required|is_unique']);
             $this->addField('nombre', ['label' => 'Nombre', 'rules' => 'required']);
             $this->addField('marca', ['label' => 'Marca', 'rules' => 'required']);
@@ -291,6 +292,11 @@ namespace Tests\Ragnos\Import {
 
             $denied = (new DatasetImporter($controller->getModel()))->run([['P-9', 'X', 'FO']], self::MAP, DatasetImporter::MODE_VALIDATE, 'append');
             $this->assertSame('general_error', $denied['errors'][0]['field']);
+
+            // Sin setImportModes(), borrar y copiar no se ofrecen.
+            $default = new \App\Controllers\RagnosTestFixtures\MarcasModos();
+            $default->setCanImport(true);
+            $this->assertSame(['append', 'update', 'append_update', 'append_without_update'], $default->getModel()->allowedImportTypes());
 
             $limited = new ProductosModos();
             $limited->setImportModes(['append', 'append_without_update']);

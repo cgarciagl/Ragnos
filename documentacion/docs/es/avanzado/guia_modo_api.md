@@ -293,7 +293,7 @@ Si el dataset tiene `setCanImport(true)`, acepta un archivo CSV o XLSX en `POST 
 | `archivo` | El archivo `.csv` o `.xlsx` (máximo 10 MB; primera fila = encabezados). |
 | `Ragnos_import_mode` | `preview` (por defecto), `validate` o `import`. |
 | `Ragnos_import_map` | Opcional. JSON `{"campo": índiceDeColumna}` empezando en 0. Sin él, Ragnos usa la relación sugerida por encabezados. |
-| `Ragnos_import_type` | Opcional. Modo: `append` (por defecto), `update`, `append_update`, `append_without_update`, `delete` o `copy`. Cada uno pide su permiso (ver [Modos de importación](../datasets/datasets.md#modos-de-importacion)). |
+| `Ragnos_import_type` | Opcional. Modo: `append` (por defecto), `update`, `append_update`, `append_without_update`, `delete` o `copy`. `delete` y `copy` solo si el dataset los activa con `setImportModes()`. Cada uno pide su permiso (ver [Modos de importación](../datasets/datasets.md#modos-de-importacion)). |
 | `Ragnos_import_keys` | Opcional. Campos clave para encontrar cada registro, en JSON (`["productCode"]`) o separados por coma. Sin él, la llave primaria si viene en el archivo o un campo `is_unique`. |
 
 ```bash

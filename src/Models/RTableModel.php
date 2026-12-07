@@ -18,7 +18,9 @@ abstract class RTableModel extends Model
     public $canImport = FALSE;
     /** Modos de importación (ver RDataset::setImportModes()). */
     public const IMPORT_TYPES = ['append', 'update', 'append_update', 'append_without_update', 'delete', 'copy'];
-    /** @var list<string>|null Modos que ofrece el dataset; null = todos. */
+    /** Modos que se ofrecen sin setImportModes(): borrar y copiar hay que pedirlos. */
+    public const DEFAULT_IMPORT_TYPES = ['append', 'update', 'append_update', 'append_without_update'];
+    /** @var list<string>|null Modos que ofrece el dataset; null = DEFAULT_IMPORT_TYPES. */
     public $importTypes = null;
     /** Máximo de filas por archivo importado. */
     public $importLimit = 5000;
@@ -56,7 +58,7 @@ abstract class RTableModel extends Model
             'copy'                  => [$this->canDelete, $this->canInsert],
         ];
         $result = [];
-        foreach ($this->importTypes ?? self::IMPORT_TYPES as $type) {
+        foreach ($this->importTypes ?? self::DEFAULT_IMPORT_TYPES as $type) {
             if (isset($needs[$type]) && !in_array(false, array_map('boolval', $needs[$type]), true)) {
                 $result[] = $type;
             }

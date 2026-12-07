@@ -32,6 +32,9 @@ class Productos extends RDatasetController
 
         // Botón "Importar": carga productos desde CSV o Excel (la línea puede venir por nombre).
         $this->setCanImport(true);
+        // Modos de importación: los cuatro de siempre más Borrar y Copiar, que
+        // quitan registros y por eso solo se ofrecen si el dataset los pide.
+        $this->setImportModes(['append', 'update', 'append_update', 'append_without_update', 'delete', 'copy']);
         // Casillas de selección y menú "Seleccionados" (borrar y exportar).
         $this->setBulkActions();
 

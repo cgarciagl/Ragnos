@@ -293,7 +293,7 @@ If the dataset has `setCanImport(true)`, it accepts a CSV or XLSX file at `POST 
 | `archivo` | The `.csv` or `.xlsx` file (10 MB max; first row = headers). |
 | `Ragnos_import_mode` | `preview` (default), `validate` or `import`. |
 | `Ragnos_import_map` | Optional. JSON `{"field": columnIndex}` starting at 0. Without it, Ragnos uses the mapping suggested from the headers. |
-| `Ragnos_import_type` | Optional. Mode: `append` (default), `update`, `append_update`, `append_without_update`, `delete` or `copy`. Each needs its permission (see [Import modes](../datasets/datasets.md#import-modes)). |
+| `Ragnos_import_type` | Optional. Mode: `append` (default), `update`, `append_update`, `append_without_update`, `delete` or `copy`. `delete` and `copy` only if the dataset turns them on with `setImportModes()`. Each needs its permission (see [Import modes](../datasets/datasets.md#import-modes)). |
 | `Ragnos_import_keys` | Optional. Key fields to find each record, as JSON (`["productCode"]`) or comma-separated. Without it, the primary key if the file has it, or an `is_unique` field. |
 
 ```bash

@@ -311,7 +311,7 @@ A dataset can load data from a `.csv` or `.xlsx` file: insert, update or delete 
 ```php
 $this->setCanImport(true);
 $this->setImportLimit(2000);    // optional, 5000 rows by default
-$this->setImportModes(['append', 'append_update']); // optional: limit the modes
+$this->setImportModes(['append', 'append_update', 'delete']); // optional: choose the modes
 ```
 
 An **Import** button then appears next to **Add** in the grid. The wizard has three steps:
@@ -338,7 +338,7 @@ They are the same as in PyroStudio:
 - **Updating only changes the file's columns.** The others keep their value (they don't take the `default`), and rules apply as when editing: `is_unique` doesn't count the record itself.
 - **Row errors:** empty key, key repeated inside the file, or key that matches several records.
 - Each row follows the same path as the form: `_beforeInsert`/`_afterInsert`, `_beforeUpdate`/`_afterUpdate` or `_beforeDelete`/`_afterDelete`, and the audit log. The interface asks for confirmation before **Delete** and **Copy**.
-- Each mode appears only if the user has its permission; with `setImportModes()` the dataset offers only the ones you list.
+- **Delete and Copy are off by default.** Without `setImportModes()`, the dataset offers Append, Update, Append or update and Append without update. Delete and Copy, which remove records, only appear if you include them in `setImportModes()`. Of the dataset's modes, each user sees the ones their permissions allow.
 
 Conversion details:
 
