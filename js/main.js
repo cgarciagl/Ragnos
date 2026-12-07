@@ -57,6 +57,22 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  /* --- Product tour tabs --- */
+  document.querySelectorAll("[data-tour]").forEach((tour) => {
+    const tabs = tour.querySelectorAll(".tour-tab");
+    const shots = tour.querySelectorAll(".tour-shot");
+    tabs.forEach((tab) => {
+      tab.addEventListener("click", () => {
+        const i = Number(tab.dataset.shot);
+        tabs.forEach((t, k) => {
+          t.classList.toggle("is-active", k === i);
+          t.setAttribute("aria-selected", String(k === i));
+        });
+        shots.forEach((s, k) => s.classList.toggle("is-active", k === i));
+      });
+    });
+  });
+
   /* --- Particles Background --- */
   const canvas = document.getElementById("particles-canvas");
   if (canvas) {
