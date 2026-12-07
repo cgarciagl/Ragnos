@@ -262,7 +262,7 @@ abstract class RDataset extends RController
 
     /**
      * Muestra el botón "Importar" (CSV o Excel) en la grilla y habilita la
-     * acción import. Requiere además permiso de inserción.
+     * acción import. Cada modo exige además su permiso (ver setImportModes()).
      */
     function setCanImport(bool $value = true): void
     {
@@ -357,9 +357,36 @@ abstract class RDataset extends RController
         return $granted === null || in_array($action, $granted, true);
     }
 
+    /**
+     * Botón "Importar" disponible: setCanImport(true) y al menos un modo de
+     * importación que el usuario pueda usar con sus permisos.
+     */
     function canImport(): bool
     {
-        return (bool) $this->modelo->canImport && (bool) $this->modelo->canInsert;
+        return (bool) $this->modelo->canImport && $this->modelo->allowedImportTypes() !== [];
+    }
+
+    /**
+     * Limita los modos de importación que ofrece el dataset. Por defecto,
+     * todos los que permitan los permisos del usuario:
+     *
+     * - append                 agregar: cada fila es un registro nuevo (insert).
+     * - update                 actualizar los registros que existen; omite los demás (update).
+     * - append_update          actualizar si existe, si no agregar (insert y update).
+     * - append_without_update  agregar solo los que no existen; omite los demás (insert).
+     * - delete                 borrar los registros que vienen en el archivo (delete).
+     * - copy                   vaciar lo que el usuario ve y volver a llenar (delete e insert).
+     *
+     * @param list<string> $types
+     */
+    function setImportModes(array $types): void
+    {
+        foreach ($types as $type) {
+            if (!in_array($type, \Ragnos\Models\RTableModel::IMPORT_TYPES, true)) {
+                throw new \InvalidArgumentException("Modo de importación desconocido: {$type}. Usa: " . implode(', ', \Ragnos\Models\RTableModel::IMPORT_TYPES));
+            }
+        }
+        $this->modelo->importTypes = array_values(array_unique($types));
     }
 
     /**
@@ -509,6 +536,44 @@ abstract class RDataset extends RController
         }
 
         return $model->builder()->countAllResults() > 0;
+    }
+
+    /**
+     * Llaves primarias de los registros visibles con los filtros del dataset
+     * (_filters(), maestro-detalle, borrado lógico) que cumplen $where
+     * (columna => valor). Lo usa la importación para encontrar el registro de
+     * cada fila (modos de actualizar y borrar) y, sin $where, para saber qué
+     * vacía el modo copy. Solo ve lo que el usuario ve en la grilla.
+     *
+     * @param array<string, mixed> $where
+     *
+     * @return list<string>
+     */
+    public function _visibleKeys(array $where = [], ?int $limit = null): array
+    {
+        $model = $this->modelo;
+        $model->builder()->resetQuery();
+        $this->applyFilters();
+        $model->completeFieldList();
+        $model->checkRelations();
+        $pk = $model->table . '.' . $model->primaryKey;
+        foreach ($where as $column => $value) {
+            $model->builder()->where($model->table . '.' . $column, $value);
+        }
+        $model->builder()->select($pk . ' AS ragnos_import_key');
+        if ($limit !== null) {
+            $model->builder()->limit($limit);
+        }
+
+        if (!empty($model->baseQuerySQL)) {
+            $sql   = " WITH {$model->cteName()} AS ({$model->baseQuerySQL}) " . $model->builder()->getCompiledSelect();
+            $query = $model->db->query($sql);
+        } else {
+            $query = $model->builder()->get();
+        }
+        $rows = $query ? $query->getResultArray() : [];
+
+        return array_map(static fn (array $row): string => (string) $row['ragnos_import_key'], $rows);
     }
 
     /**

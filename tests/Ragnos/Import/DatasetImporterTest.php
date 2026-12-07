@@ -13,6 +13,7 @@ namespace App\Controllers\RagnosTestFixtures {
             $this->setTableName('lineasImport');
             $this->setIdField('codigo');
             $this->setAutoIncrement(false);
+            $this->setCanImport(true);
             $this->addField('codigo', ['label' => 'Código']);
             $this->addField('nombre', ['label' => 'Nombre']);
             $this->setTableFields(['nombre']);
@@ -132,7 +133,9 @@ namespace Tests\Ragnos\Import {
 
             $names = array_column($this->importer->describeFields(), 'name');
             $this->assertNotContains('total', $names, 'Un campo calculado no se importa');
-            $this->assertNotContains('id', $names, 'La clave autonumérica no se importa');
+            $byName = array_column($this->importer->describeFields(), null, 'name');
+            $this->assertTrue($byName['id']['keyOnly'], 'La clave autonumérica no se escribe: solo sirve de clave');
+            $this->assertFalse($byName['nombre']['keyOnly']);
         }
 
         public function testValuesAreConvertedAndImported(): void

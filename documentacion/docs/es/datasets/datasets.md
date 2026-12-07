@@ -306,20 +306,41 @@ Las mismas reglas: un grupo con ajuste deja de usar lo del código (y el `'*'`) 
 
 ## Importar desde CSV o Excel
 
-Un dataset puede aceptar altas masivas desde un archivo `.csv` o `.xlsx`. Se activa con una línea:
+Un dataset puede cargar datos desde un archivo `.csv` o `.xlsx`: dar de alta, actualizar o borrar registros en masa. Se activa con una línea:
 
 ```php
-$this->setCanImport(true);      // requiere que setCanInsert siga en true
+$this->setCanImport(true);
 $this->setImportLimit(2000);    // opcional, 5000 filas por defecto
+$this->setImportModes(['append', 'append_update']); // opcional: limitar los modos
 ```
 
 Con eso aparece el botón **Importar** junto a **Agregar** en la grilla. El asistente tiene tres pasos:
 
 1. **Elegir archivo.** CSV (se detecta el separador `,` `;` tabulador o `|`, y archivos en UTF-8 o Windows-1252) o Excel `.xlsx` (primera hoja). La primera fila son los encabezados. Tamaño máximo 10 MB.
-2. **Relacionar columnas.** Ragnos propone la relación comparando cada encabezado con el nombre y la etiqueta de cada campo (sin importar acentos ni mayúsculas). Puedes cambiarla o ignorar columnas.
-3. **Validar e importar.** Primero se validan *todas* las filas con las mismas reglas del formulario; si alguna falla verás la lista de errores por fila y campo, y podrás descargarla como CSV. Si todo es válido, **Importar** guarda las filas en una sola transacción: o entran todas o no entra ninguna.
+2. **Elegir el modo y relacionar columnas.** Eliges el modo de importación (ver abajo). Ragnos propone la relación comparando cada encabezado con el nombre y la etiqueta de cada campo (sin importar acentos ni mayúsculas); puedes cambiarla o ignorar columnas. En los modos que buscan registros, marcas los **campos clave**.
+3. **Validar e importar.** Primero se revisan *todas* las filas con las mismas reglas del formulario; si alguna falla verás la lista de errores por fila y campo, y podrás descargarla como CSV. Si todo está bien, verás cuántas filas se agregarán, actualizarán, borrarán u omitirán. **Importar** hace todo en una sola transacción: o se aplica todo o nada.
 
-Cada fila pasa por el mismo camino que un alta desde el formulario, así que se ejecutan `_beforeInsert`, `_afterInsert` y la auditoría. Detalles de conversión:
+### Modos de importación
+
+Son los mismos de PyroStudio:
+
+| Modo (`Ragnos_import_type`) | Fila que ya existe | Fila que no existe | Permiso que pide |
+|---|---|---|---|
+| **Agregar** (`append`, por defecto) | Se da de alta otra vez (ver abajo) | Se da de alta | `insert` |
+| **Actualizar** (`update`) | Se actualiza | Se omite | `update` |
+| **Agregar o actualizar** (`append_update`) | Se actualiza | Se da de alta | `insert` y `update` |
+| **Agregar sin actualizar** (`append_without_update`) | Se omite, sin cambios | Se da de alta | `insert` |
+| **Borrar** (`delete`) | Se borra | Se omite | `delete` |
+| **Copiar** (`copy`) | Primero se borra todo lo que el usuario ve; luego cada fila se da de alta | | `delete` e `insert` |
+
+- **Campos clave.** Los modos que buscan (todos menos Agregar y Copiar) encuentran el registro de cada fila por sus campos clave. Por defecto, la llave primaria si el archivo la trae (aunque sea autonumérica); si no, un campo con `is_unique` que venga en el archivo. Se pueden marcar varios (clave compuesta) y pueden ser campos `addSearch` escritos por su texto: primero se resuelve el texto a su clave y luego se busca.
+- **Solo lo que el usuario ve.** La búsqueda respeta `_filters()`, el maestro activo y el borrado lógico, igual que la grilla. En un detalle, **Copiar** reemplaza solo los renglones del maestro activo.
+- **Al actualizar solo cambian las columnas del archivo.** Las demás conservan su valor (no toman el `default`), y las reglas se aplican como al editar: `is_unique` no cuenta al propio registro.
+- **Errores por fila:** clave vacía, clave repetida dentro del archivo o clave que coincide con varios registros.
+- Cada fila pasa por el mismo camino que el formulario: `_beforeInsert`/`_afterInsert`, `_beforeUpdate`/`_afterUpdate` o `_beforeDelete`/`_afterDelete`, y la auditoría. La interfaz pide confirmación antes de **Borrar** y **Copiar**.
+- Cada modo aparece solo si el usuario tiene su permiso; con `setImportModes()` el dataset ofrece solo los que indiques.
+
+Detalles de conversión:
 
 | Tipo de campo | Qué acepta la celda |
 |---|---|
@@ -329,13 +350,13 @@ Cada fila pasa por el mismo camino que un alta desde el formulario, así que se 
 | `date` | `AAAA-MM-DD`, `DD/MM/AAAA` o una fecha de Excel. |
 | `money` | Números con o sin símbolo y separadores de miles (`$1,234.50` o `1.234,50`). |
 
-Una celda vacía o una columna sin relacionar usa el valor por defecto del campo. No se importan campos de archivo, campos calculados ni la clave autoincremental.
+Al dar de alta, una celda vacía o una columna sin relacionar usa el valor por defecto del campo. No se importan campos de archivo ni campos calculados; la clave autonumérica solo sirve como campo clave.
 
 Qué esperar en tres casos frecuentes:
 
-- **Quién puede importar.** Se necesitan `setCanImport(true)` y altas permitidas (`setCanInsert`). Sin `setPermissions()`, puede importar cualquiera que pueda entrar al dataset; con `setPermissions()`, el grupo necesita `insert` **e** `import` (en el código, en *Grupos de usuarios* o, con Shield, `ragnos.<dataset>.import`). Si falta algo, no hay botón y `POST <dataset>/import` responde 403.
+- **Quién puede importar.** Se necesita `setCanImport(true)` y, con `setPermissions()`, la acción `import` (en el código, en *Grupos de usuarios* o, con Shield, `ragnos.<dataset>.import`) más el permiso de cada modo (tabla de arriba). Sin `setPermissions()`, puede importar cualquiera que pueda entrar al dataset, con los modos que permitan `setCanInsert/Update/Delete()`. Si no queda ningún modo, no hay botón y `POST <dataset>/import` responde 403.
 - **Columnas de varias tablas.** Solo se escribe en la tabla del dataset. Una columna de otra tabla sirve si corresponde a un `addSearch` (se busca la clave o la descripción; si no existe o hay varias, es error de esa fila). Las columnas sin campo se ignoran. Nunca se crean registros relacionados: importa primero los catálogos.
-- **Filas que ya existen.** Importar siempre da de alta, nunca actualiza. Si el campo que identifica al registro tiene `is_unique`, la revisión marca la fila y no se guarda nada; si solo lo impide la llave primaria o un índice único de la base, falla al guardar y se deshace todo; si nada lo impide, se crea un duplicado.
+- **Filas que ya existen.** Elige el modo: *Agregar o actualizar*, *Actualizar* o *Agregar sin actualizar*. En el modo *Agregar*, una fila repetida se trata como un alta: si el campo que identifica al registro tiene `is_unique`, la revisión la marca y no se guarda nada; si solo lo impide la llave primaria o un índice único de la base, falla al guardar y se deshace todo; si nada lo impide, se crea un duplicado.
 
 La importación también está disponible por API: ver [Importar registros](../avanzado/guia_modo_api.md#5-importar-registros-post-multipart).
 

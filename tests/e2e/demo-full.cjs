@@ -553,6 +553,39 @@ async function crud(url, { create, key, edit, check, deleteBlocked, cleanup }) {
     await page.click('.modal.show [data-role=import]');
     await page.waitForSelector('.modal.show', { state: 'detached', timeout: 10000 });
     ok('importación terminada');
+
+    // Modo "Agregar o actualizar": el mismo código actualiza el precio y otro código se agrega.
+    const upsert = path.join(dir, 'actualizar.csv');
+    fs.writeFileSync(upsert, header
+      + `ZZ Importado ${RUN};ZZ-IMP-${RUN};Classic Cars;1:18;Ragnos;Desde CSV;7;$2,000.00;2.999,00\n`
+      + `ZZ Nuevo ${RUN};ZZ-IMP-${RUN}-N;Classic Cars;1:18;Ragnos;Desde CSV;1;10;20\n`);
+    await page.click('[id$="_Import"]');
+    await page.waitForSelector('.modal.show input[type=file]');
+    await page.setInputFiles('.modal.show input[type=file]', upsert);
+    await page.waitForSelector('.modal.show input[name=ragnos_import_type][value=append_update]');
+    await page.check('.modal.show input[name=ragnos_import_type][value=append_update]');
+    if (!(await page.isChecked('.modal.show input[data-key="productCode"]'))) fail('la llave no quedó marcada como clave');
+    await page.click('.modal.show [data-role=validate]');
+    await page.waitForSelector('.modal.show [data-role=result] .alert');
+    const plan = await page.textContent('.modal.show [data-role=result]');
+    if (!plan.includes('Se agregarán 1, se actualizarán 1')) fail(`resumen del modo agregar o actualizar: ${plan.slice(0, 200)}`);
+    else ok('resumen agregar o actualizar');
+    await page.click('.modal.show [data-role=import]');
+    await page.waitForSelector('.modal.show', { state: 'detached', timeout: 10000 });
+    ok('agregar o actualizar terminado');
+
+    // Modo "Borrar": quita el producto nuevo por su código.
+    const borrar = path.join(dir, 'borrar.csv');
+    fs.writeFileSync(borrar, `Código\nZZ-IMP-${RUN}-N\n`);
+    await page.click('[id$="_Import"]');
+    await page.waitForSelector('.modal.show input[type=file]');
+    await page.setInputFiles('.modal.show input[type=file]', borrar);
+    await page.waitForSelector('.modal.show input[name=ragnos_import_type][value=delete]');
+    await page.check('.modal.show input[name=ragnos_import_type][value=delete]');
+    await page.click('.modal.show [data-role=import]');
+    await page.click('.swal2-confirm');
+    await page.waitForSelector('.modal.show', { state: 'detached', timeout: 10000 });
+    ok('borrar por archivo terminado');
     fs.rmSync(dir, { recursive: true, force: true });
   });
 

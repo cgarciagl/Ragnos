@@ -23,7 +23,7 @@ Ragnos 2.0 es la versión más grande hasta ahora y se publica junto con **PyroS
 
 | Novedad | Qué te da | Dónde leer más |
 |---|---|---|
-| **Importar CSV o Excel** | `setCanImport()` agrega un botón para subir un archivo, revisar las columnas y guardar todo o nada, con las validaciones y los hooks del dataset. | [Datasets](../datasets/datasets.md#importar-desde-csv-o-excel) |
+| **Importar CSV o Excel** | `setCanImport()` agrega un botón para subir un archivo, revisar las columnas y guardar todo o nada, con las validaciones y los hooks del dataset. Seis modos, los mismos de PyroStudio: agregar, actualizar, agregar o actualizar, agregar sin actualizar, borrar y copiar. | [Datasets](../datasets/datasets.md#importar-desde-csv-o-excel) |
 | **Acciones masivas** | `setBulkActions()` y `addBulkAction()` permiten seleccionar filas y borrarlas, exportarlas o aplicarles una acción propia. | [Datasets](../datasets/datasets.md#acciones-masivas) |
 | **Filtros de la grilla** | Un botón para combinar condiciones por campo y guardarlas como filtros personales que se aplican con un clic. | [Datasets](../datasets/datasets.md#filtros-de-la-grilla) |
 | **Grupos de campos** | `setFieldGroups()` reparte un formulario largo en pestañas o secciones con título. | [Campos](../datasets/campos.md#grupos-de-campos-setfieldgroups) |

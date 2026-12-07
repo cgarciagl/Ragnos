@@ -306,20 +306,41 @@ Same rules: a group with an adjustment stops using the code's entry (and `'*'`) 
 
 ## Importing from CSV or Excel
 
-A dataset can accept bulk inserts from a `.csv` or `.xlsx` file. Turn it on with one line:
+A dataset can load data from a `.csv` or `.xlsx` file: insert, update or delete records in bulk. Turn it on with one line:
 
 ```php
-$this->setCanImport(true);      // requires setCanInsert to stay true
+$this->setCanImport(true);
 $this->setImportLimit(2000);    // optional, 5000 rows by default
+$this->setImportModes(['append', 'append_update']); // optional: limit the modes
 ```
 
 An **Import** button then appears next to **Add** in the grid. The wizard has three steps:
 
 1. **Choose a file.** CSV (the separator `,` `;` tab or `|` is detected, and files in UTF-8 or Windows-1252 are accepted) or Excel `.xlsx` (first sheet). The first row holds the headers. Maximum size 10 MB.
-2. **Map columns.** Ragnos suggests a mapping by comparing each header with each field's name and label (ignoring accents and case). You can change it or ignore columns.
-3. **Validate and import.** First *every* row is validated with the same rules as the form; if any fails you get the list of errors by row and field, and can download it as CSV. When everything is valid, **Import** saves the rows in a single transaction: either all of them go in or none does.
+2. **Choose the mode and map columns.** You pick the import mode (see below). Ragnos suggests a mapping by comparing each header with each field's name and label (ignoring accents and case); you can change it or ignore columns. In the modes that look records up, you mark the **key fields**.
+3. **Validate and import.** First *every* row is reviewed with the same rules as the form; if any fails you get the list of errors by row and field, and can download it as CSV. When everything is fine, you see how many rows will be added, updated, deleted or skipped. **Import** does it all in a single transaction: all of it or nothing.
 
-Each row follows the same path as an insert from the form, so `_beforeInsert`, `_afterInsert` and the audit log run. Conversion details:
+### Import modes
+
+They are the same as in PyroStudio:
+
+| Mode (`Ragnos_import_type`) | Row that already exists | Row that doesn't exist | Permission it needs |
+|---|---|---|---|
+| **Append** (`append`, default) | Inserted again (see below) | Inserted | `insert` |
+| **Update** (`update`) | Updated | Skipped | `update` |
+| **Append or update** (`append_update`) | Updated | Inserted | `insert` and `update` |
+| **Append without update** (`append_without_update`) | Skipped, unchanged | Inserted | `insert` |
+| **Delete** (`delete`) | Deleted | Skipped | `delete` |
+| **Copy** (`copy`) | First everything the user sees is deleted; then every row is inserted | | `delete` and `insert` |
+
+- **Key fields.** The modes that look records up (all but Append and Copy) find each row's record by its key fields. By default, the primary key if the file has it (even if it's auto-increment); otherwise an `is_unique` field present in the file. You can mark several (composite key) and they can be `addSearch` fields written by their text: the text is resolved to its key first, then looked up.
+- **Only what the user sees.** The lookup honors `_filters()`, the active master and soft deletes, just like the grid. In a detail, **Copy** replaces only the active master's lines.
+- **Updating only changes the file's columns.** The others keep their value (they don't take the `default`), and rules apply as when editing: `is_unique` doesn't count the record itself.
+- **Row errors:** empty key, key repeated inside the file, or key that matches several records.
+- Each row follows the same path as the form: `_beforeInsert`/`_afterInsert`, `_beforeUpdate`/`_afterUpdate` or `_beforeDelete`/`_afterDelete`, and the audit log. The interface asks for confirmation before **Delete** and **Copy**.
+- Each mode appears only if the user has its permission; with `setImportModes()` the dataset offers only the ones you list.
+
+Conversion details:
 
 | Field type | What the cell accepts |
 |---|---|
@@ -329,13 +350,13 @@ Each row follows the same path as an insert from the form, so `_beforeInsert`, `
 | `date` | `YYYY-MM-DD`, `DD/MM/YYYY` or an Excel date. |
 | `money` | Numbers with or without a symbol and thousands separators (`$1,234.50` or `1.234,50`). |
 
-An empty cell or an unmapped column uses the field's default value. File fields, computed fields and the auto-increment key are not imported.
+When inserting, an empty cell or an unmapped column uses the field's default value. File fields and computed fields are not imported; the auto-increment key only works as a key field.
 
 What to expect in three common cases:
 
-- **Who can import.** You need `setCanImport(true)` and inserts allowed (`setCanInsert`). Without `setPermissions()`, anyone who can open the dataset can import; with `setPermissions()`, the group needs `insert` **and** `import` (in the code, in *User groups* or, with Shield, `ragnos.<dataset>.import`). If anything is missing, there is no button and `POST <dataset>/import` answers 403.
+- **Who can import.** You need `setCanImport(true)` and, with `setPermissions()`, the `import` action (in the code, in *User groups* or, with Shield, `ragnos.<dataset>.import`) plus each mode's permission (table above). Without `setPermissions()`, anyone who can open the dataset can import, with the modes that `setCanInsert/Update/Delete()` allow. If no mode is left, there is no button and `POST <dataset>/import` answers 403.
 - **Columns from several tables.** Only the dataset's table is written. A column from another table works if it matches an `addSearch` (the key or the description is looked up; if it doesn't exist or several match, that row has an error). Columns without a field are ignored. Related records are never created: import the catalogs first.
-- **Rows that already exist.** Import always inserts, it never updates. If the field that identifies the record has `is_unique`, the review flags the row and nothing is saved; if only the primary key or a unique index in the database stops it, saving fails and everything is rolled back; if nothing stops it, a duplicate is created.
+- **Rows that already exist.** Pick the mode: *Append or update*, *Update* or *Append without update*. In *Append* mode, a repeated row is treated as an insert: if the field that identifies the record has `is_unique`, the review flags it and nothing is saved; if only the primary key or a unique index in the database stops it, saving fails and everything is rolled back; if nothing stops it, a duplicate is created.
 
 Import is also available through the API: see [Import records](../avanzado/guia_modo_api.md#5-import-records-post-multipart).
 

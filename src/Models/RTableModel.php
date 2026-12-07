@@ -16,6 +16,10 @@ abstract class RTableModel extends Model
     public $canInsert = TRUE;
     /** Importar CSV/XLSX (ver RDataset::setCanImport()); apagado por defecto. */
     public $canImport = FALSE;
+    /** Modos de importación (ver RDataset::setImportModes()). */
+    public const IMPORT_TYPES = ['append', 'update', 'append_update', 'append_without_update', 'delete', 'copy'];
+    /** @var list<string>|null Modos que ofrece el dataset; null = todos. */
+    public $importTypes = null;
     /** Máximo de filas por archivo importado. */
     public $importLimit = 5000;
     /** Acciones masivas (setBulkActions / addBulkAction del dataset). */
@@ -30,6 +34,35 @@ abstract class RTableModel extends Model
     function __construct()
     {
         parent::__construct();
+    }
+
+    /**
+     * Modos de importación que el usuario puede usar: los del dataset que
+     * permiten sus permisos (insert, update, delete).
+     *
+     * @return list<string>
+     */
+    public function allowedImportTypes(): array
+    {
+        if (!$this->canImport) {
+            return [];
+        }
+        $needs = [
+            'append'                => [$this->canInsert],
+            'update'                => [$this->canUpdate],
+            'append_update'         => [$this->canInsert, $this->canUpdate],
+            'append_without_update' => [$this->canInsert],
+            'delete'                => [$this->canDelete],
+            'copy'                  => [$this->canDelete, $this->canInsert],
+        ];
+        $result = [];
+        foreach ($this->importTypes ?? self::IMPORT_TYPES as $type) {
+            if (isset($needs[$type]) && !in_array(false, array_map('boolval', $needs[$type]), true)) {
+                $result[] = $type;
+            }
+        }
+
+        return $result;
     }
 
     /**

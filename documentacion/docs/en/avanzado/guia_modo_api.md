@@ -293,6 +293,8 @@ If the dataset has `setCanImport(true)`, it accepts a CSV or XLSX file at `POST 
 | `archivo` | The `.csv` or `.xlsx` file (10 MB max; first row = headers). |
 | `Ragnos_import_mode` | `preview` (default), `validate` or `import`. |
 | `Ragnos_import_map` | Optional. JSON `{"field": columnIndex}` starting at 0. Without it, Ragnos uses the mapping suggested from the headers. |
+| `Ragnos_import_type` | Optional. Mode: `append` (default), `update`, `append_update`, `append_without_update`, `delete` or `copy`. Each needs its permission (see [Import modes](../datasets/datasets.md#import-modes)). |
+| `Ragnos_import_keys` | Optional. Key fields to find each record, as JSON (`["productCode"]`) or comma-separated. Without it, the primary key if the file has it, or an `is_unique` field. |
 
 ```bash
 curl -X POST https://your-domain.com/tienda/productos/import \
@@ -300,9 +302,18 @@ curl -X POST https://your-domain.com/tienda/productos/import \
   -F archivo=@productos.csv -F Ragnos_import_mode=import
 ```
 
-- `preview` returns `headers`, the first 5 rows (`preview`), `total`, the importable fields (`fields`) and the suggested mapping (`mapping`).
+Update prices by code and add the new products:
+
+```bash
+curl -X POST https://your-domain.com/tienda/productos/import \
+  -H "Accept: application/json" -H "Authorization: Bearer $TOKEN" \
+  -F archivo=@precios.xlsx -F Ragnos_import_mode=import \
+  -F Ragnos_import_type=append_update -F Ragnos_import_keys=productCode
+```
+
+- `preview` returns `headers`, the first 5 rows (`preview`), `total`, the importable fields (`fields`, with `keyOnly` for the auto-increment key and `unique`), the suggested mapping (`mapping`), the modes the user can use (`types`) and the suggested keys (`keys`).
 - `validate` checks every row without saving. `import` validates and, if everything is valid, saves it all in a single transaction.
-- Both answer `{"result": "ok", "total": 120, "imported": 120, "errors": []}`. On errors they answer **422** and `errors` holds `{row, field, message}` for each problem (`row` is the file's row number, counting the header as row 1); nothing is saved.
+- Both answer `{"result": "ok", "total": 120, "imported": 120, "inserted": 100, "updated": 20, "deleted": 0, "skipped": 0, "errors": []}`. In `validate`, the counts say what *would* happen (`imported` is 0); in `import`, what was done (`imported` = inserted + updated). On errors they answer **422** and `errors` holds `{row, field, message}` for each problem (`row` is the file's row number, counting the header as row 1); nothing is saved.
 - If the dataset does not allow import the answer is **403**; with no file or an unreadable file, **400**.
 
 ---

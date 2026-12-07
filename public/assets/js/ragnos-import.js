@@ -1,7 +1,10 @@
 /* Ragnos: importar CSV/XLSX a un dataset (botón "Importar" de la grilla).
  *
- * Pasos: 1) elegir archivo → vista previa y mapeo sugerido (columna → campo);
- * 2) "Revisar sin guardar" → errores por fila; 3) "Importar" → todo o nada.
+ * Pasos: 1) elegir archivo → vista previa, modo de importación (agregar,
+ * actualizar, agregar o actualizar, agregar sin actualizar, borrar, copiar),
+ * mapeo sugerido (columna → campo) y campos clave;
+ * 2) "Revisar sin guardar" → errores por fila y resumen de lo que hará;
+ * 3) "Importar" → todo o nada.
  * El servidor es RDatasetController::import(); cada paso vuelve a enviar el
  * archivo, así no se guarda nada en el servidor entre pasos.
  */
@@ -52,12 +55,21 @@ Ragnos.Import = {
 
     const part = (role) => modal.querySelector(`[data-role="${role}"]`);
     let file = null;
+    let types = [];
+
+    const currentType = () => modal.querySelector('input[name="ragnos_import_type"]:checked')?.value || "";
+    const currentKeys = () => Array.from(modal.querySelectorAll("input[data-key]:checked")).map((box) => box.dataset.key);
+    const typeNeedsKeys = () => !!types.find((x) => x.name === currentType())?.keys;
 
     const send = (mode, mapping, callback) => {
       const data = new FormData();
       data.append("archivo", file);
       data.append("Ragnos_import_mode", mode);
       if (mapping) data.append("Ragnos_import_map", JSON.stringify(mapping));
+      if (mode !== "preview" && currentType()) {
+        data.append("Ragnos_import_type", currentType());
+        data.append("Ragnos_import_keys", JSON.stringify(typeNeedsKeys() ? currentKeys() : []));
+      }
       const extra = typeof options.params === "function" ? options.params() : {};
       Object.entries(extra).forEach(([key, value]) => data.append(key, value));
       part("validate").disabled = part("import").disabled = true;
@@ -83,22 +95,38 @@ Ragnos.Import = {
       const options = ['<option value="">' + esc(t.ignore) + "</option>"]
         .concat(r.headers.map((h, i) => `<option value="${i}">${esc(h || "#" + (i + 1))}</option>`))
         .join("");
+      types = r.types || [];
+      const suggested = new Set(r.keys || []);
       const rows = r.fields
         .map(
-          (f) => `<tr><td>${esc(f.label)}${f.required ? ' <span class="text-danger">*</span>' : ""}</td>
-            <td><select class="form-select form-select-sm" data-field="${esc(f.name)}">${options}</select></td></tr>`
+          (f) => `<tr${f.keyOnly ? ' class="text-muted" data-key-only="1"' : ""}><td>${esc(f.label)}${f.required ? ' <span class="text-danger">*</span>' : ""}</td>
+            <td><select class="form-select form-select-sm" data-field="${esc(f.name)}">${options}</select></td>
+            <td class="text-center" data-role="keycell"><input type="checkbox" class="form-check-input" data-key="${esc(f.name)}"${suggested.has(f.name) ? " checked" : ""}></td></tr>`
+        )
+        .join("");
+      const typeOptions = types
+        .map(
+          (x, i) => `<div class="col"><div class="form-check border rounded p-2 ps-4 h-100">
+            <input class="form-check-input" type="radio" name="ragnos_import_type" id="ragnos_import_type_${i}" value="${esc(x.name)}"${i === 0 ? " checked" : ""}>
+            <label class="form-check-label w-100" for="ragnos_import_type_${i}"><strong>${esc(x.label)}</strong>
+              <span class="small text-muted d-block">${esc(x.help)}</span></label></div></div>`
         )
         .join("");
       const sample = r.preview
         .map((row) => "<tr>" + row.map((v) => `<td>${esc(v)}</td>`).join("") + "</tr>")
         .join("");
       part("preview").innerHTML = `
+        <fieldset class="mb-3${types.length > 1 ? "" : " d-none"}" data-role="types">
+          <legend class="fs-6 fw-semibold mb-2">${esc(t.type)}</legend>
+          <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-2">${typeOptions}</div>
+        </fieldset>
         <div class="row g-3">
           <div class="col-lg-5">
             <table class="table table-sm align-middle">
-              <thead><tr><th>${esc(t.field)}</th><th>${esc(t.column)}</th></tr></thead>
+              <thead><tr><th>${esc(t.field)}</th><th>${esc(t.column)}</th><th class="text-center" data-role="keycell" title="${esc(t.keysHint)}">${esc(t.key)}</th></tr></thead>
               <tbody>${rows}</tbody>
             </table>
+            <p class="small text-muted" data-role="keyshint">${esc(t.keysHint)}</p>
           </div>
           <div class="col-lg-7">
             <p class="small mb-1">${esc(fmt(t.rows, r.total))}</p>
@@ -114,11 +142,24 @@ Ragnos.Import = {
         const select = modal.querySelector(`select[data-field="${CSS.escape(field)}"]`);
         if (select) select.value = String(index);
       });
+      // La columna "Clave" y la llave autonumérica solo se muestran en los modos que buscan.
+      const toggleKeys = () => {
+        const show = typeNeedsKeys();
+        modal.querySelectorAll('[data-role="keycell"], [data-role="keyshint"], [data-key-only]').forEach((el) => el.classList.toggle("d-none", !show));
+        part("result").replaceChildren();
+      };
+      modal.querySelectorAll('input[name="ragnos_import_type"]').forEach((radio) => radio.addEventListener("change", toggleKeys));
+      toggleKeys();
     };
 
     const showReport = (r, mode) => {
+      requestAnimationFrame(() => part("result")?.scrollIntoView({ block: "nearest", behavior: "smooth" }));
       if (r.result === "ok") {
-        const text = mode === "import" ? fmt(t.done, r.imported) : fmt(t.valid, r.total);
+        const simple = currentType() === "append" || !currentType();
+        const counts = [r.inserted ?? r.imported, r.updated ?? 0, r.deleted ?? 0, r.skipped ?? 0];
+        const text = simple
+          ? mode === "import" ? fmt(t.done, r.imported) : fmt(t.valid, r.total)
+          : fmt(mode === "import" ? t.summaryDone : t.summaryValid, ...counts);
         part("result").innerHTML = `<div class="alert alert-success mb-0">${esc(text)}</div>`;
         if (mode === "import") {
           window.showToast(text, "success");
@@ -171,6 +212,11 @@ Ragnos.Import = {
       });
     });
     part("validate").addEventListener("click", () => send("validate", currentMapping(), (r) => showReport(r, "validate")));
-    part("import").addEventListener("click", () => send("import", currentMapping(), (r) => showReport(r, "import")));
+    part("import").addEventListener("click", () => {
+      const run = () => send("import", currentMapping(), (r) => showReport(r, "import"));
+      const warning = { copy: t.copyConfirm, delete: t.deleteConfirm }[currentType()];
+      if (!warning) return run();
+      Swal.fire({ icon: "warning", text: warning, showCancelButton: true }).then((answer) => answer.isConfirmed && run());
+    });
   },
 };

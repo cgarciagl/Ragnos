@@ -23,7 +23,7 @@ Ragnos 2.0 is the biggest release so far, and it ships together with **PyroStudi
 
 | Feature | What you get | Read more |
 |---|---|---|
-| **CSV or Excel import** | `setCanImport()` adds a button to upload a file, review the columns and save all or nothing, with the dataset's validations and hooks. | [Datasets](../datasets/datasets.md#importing-from-csv-or-excel) |
+| **CSV or Excel import** | `setCanImport()` adds a button to upload a file, review the columns and save all or nothing, with the dataset's validations and hooks. Six modes, the same as PyroStudio: append, update, append or update, append without update, delete and copy. | [Datasets](../datasets/datasets.md#importing-from-csv-or-excel) |
 | **Bulk actions** | `setBulkActions()` and `addBulkAction()` let users select rows and delete them, export them or run a custom action on them. | [Datasets](../datasets/datasets.md#bulk-actions) |
 | **Grid filters** | A button to combine conditions per field and save them as personal filters applied with one click. | [Datasets](../datasets/datasets.md#grid-filters) |
 | **Field groups** | `setFieldGroups()` splits a long form into tabs or titled sections. | [Fields](../datasets/campos.md#field-groups-setfieldgroups) |

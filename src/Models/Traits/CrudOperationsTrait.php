@@ -675,6 +675,61 @@ trait CrudOperationsTrait
         return $this->errors;
     }
 
+    /**
+     * Valida y actualiza, desde una fila importada, el registro $id (ya
+     * localizado por sus campos clave). Mismo camino que editar en el
+     * formulario: reglas (is_unique excluye al propio registro), hooks
+     * _beforeUpdate/_afterUpdate en la transacción y auditoría de lo que
+     * cambia. Solo se tocan los campos de $values.
+     *
+     * @param array<string, mixed> $values campo => valor (las búsquedas, ya con su clave).
+     *
+     * @return array<string, string> errores (campo => mensaje); vacío si salió bien.
+     */
+    public function importUpdateRecord($id, array $values, bool $save): array
+    {
+        $this->errors = [];
+        setInputOverride(null, null, true);
+        $this->completeFieldList();
+        $current = $this->find($id);
+        if (!$current) {
+            $this->errors['general_error'] = "El registro con ID {$id} no existe.";
+
+            return $this->errors;
+        }
+        // oldValue() lee el registro de la base, no lo que diga el archivo.
+        setOldRecordCache($current, true);
+
+        unset($values[$this->primaryKey]);
+        setInputOverride('Ragnos_action', 'update');
+        setInputOverride($this->primaryKey, (string) $id);
+        foreach ($values as $name => $value) {
+            setInputOverride($name, $value);
+            if (isset($this->ofieldlist[$name]) && $this->ofieldlist[$name] instanceof RSearchField) {
+                setInputOverride('Ragnos_id_' . $name, $value);
+            }
+        }
+
+        $validation = \Config\Services::validation();
+        $validation->reset();
+        if ($this->loadFieldValidationRules(true, array_keys($values)) > 0 && !$validation->run($values)) {
+            foreach ($validation->getErrors() as $field => $error) {
+                $this->errors[$field] = $error;
+            }
+        }
+
+        if ($this->errors === [] && $save && $values !== []) {
+            $this->restrictInputTo = array_keys($values);
+            try {
+                $this->performUpdate();
+            } finally {
+                $this->restrictInputTo = null;
+            }
+        }
+
+        return $this->errors;
+    }
+
     private function completeRules($field)
     {
         $validationRules = $field->getRules();

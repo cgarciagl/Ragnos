@@ -30,6 +30,13 @@ final class DatasetImporter
     public const MODE_VALIDATE = 'validate';
     public const MODE_IMPORT   = 'import';
 
+    public const TYPE_APPEND                = 'append';
+    public const TYPE_UPDATE                = 'update';
+    public const TYPE_APPEND_UPDATE         = 'append_update';
+    public const TYPE_APPEND_WITHOUT_UPDATE = 'append_without_update';
+    public const TYPE_DELETE                = 'delete';
+    public const TYPE_COPY                  = 'copy';
+
     /** @var array<string, array<string, string|null>> caché de búsquedas: campo => valor => clave */
     private array $searchCache = [];
 
@@ -50,7 +57,7 @@ final class DatasetImporter
         $normalized = array_map(self::normalize(...), $headers);
         $mapping    = [];
 
-        foreach ($this->fields() as $name => $field) {
+        foreach ($this->keyableFields() as $name => $field) {
             foreach ([$name, (string) $field->getLabel()] as $candidate) {
                 $index = array_search(self::normalize($candidate), $normalized, true);
                 if ($index !== false && ! in_array($index, $mapping, true)) {
@@ -65,17 +72,23 @@ final class DatasetImporter
 
     /**
      * Campos que se pueden importar, con su etiqueta, para el paso de mapeo.
+     * keyOnly: la llave autonumérica, que solo sirve para encontrar el
+     * registro (no se escribe). unique: tiene is_unique (buena clave).
      *
-     * @return list<array{name: string, label: string, required: bool}>
+     * @return list<array{name: string, label: string, required: bool, keyOnly: bool, unique: bool}>
      */
     public function describeFields(): array
     {
-        $result = [];
-        foreach ($this->fields() as $name => $field) {
+        $result     = [];
+        $importable = $this->fields();
+        foreach ($this->keyableFields() as $name => $field) {
+            $rules    = (string) $field->getRules();
             $result[] = [
                 'name'     => $name,
                 'label'    => (string) $field->getLabel(),
-                'required' => in_array('required', explode('|', (string) $field->getRules()), true),
+                'required' => isset($importable[$name]) && in_array('required', explode('|', $rules), true),
+                'keyOnly'  => ! isset($importable[$name]),
+                'unique'   => $name === $this->model->primaryKey || preg_match('/(^|\|)is_unique(\||\[|$)/', $rules) === 1,
             ];
         }
 
@@ -85,62 +98,264 @@ final class DatasetImporter
     /**
      * @param list<list<string>> $rows
      * @param array<string, int> $mapping campo => índice de columna
+     * @param string             $type    modo de importación (RTableModel::IMPORT_TYPES)
+     * @param list<string>       $keys    campos que identifican al registro (modos que buscan)
      *
-     * @return array{ok: bool, total: int, imported: int, errors: list<array{row: int, field: string, message: string}>}
+     * @return array{ok: bool, total: int, imported: int, inserted: int, updated: int, deleted: int, skipped: int, errors: list<array{row: int, field: string, message: string}>}
      */
-    public function run(array $rows, array $mapping, string $mode): array
+    public function run(array $rows, array $mapping, string $mode, string $type = self::TYPE_APPEND, array $keys = []): array
     {
         $fields  = $this->fields();
-        $mapping = array_filter($mapping, static fn ($i, $f) => isset($fields[$f]) && is_int($i) && $i >= 0, ARRAY_FILTER_USE_BOTH);
-        $errors  = [];
-        $prepared = [];
+        $keyable = $this->keyableFields();
+        $mapping = array_filter($mapping, static fn ($i, $f) => isset($keyable[$f]) && is_int($i) && $i >= 0, ARRAY_FILTER_USE_BOTH);
+        $total   = count($rows);
 
-        // 1. Validar todas las filas sin guardar.
-        foreach ($rows as $i => $row) {
-            $rowNumber = $i + 2; // fila 1 = encabezados
-            [$values, $conversionErrors] = $this->rowValues($row, $mapping, $fields);
-            $rowErrors = $conversionErrors + $this->model->importRecord($values, false);
-            foreach ($rowErrors as $field => $message) {
-                $errors[] = ['row' => $rowNumber, 'field' => (string) $field, 'message' => (string) $message];
+        $general = $this->checkType($type, $mapping, $keys);
+        if ($general !== null) {
+            return $this->report(false, $total, [['row' => 0, 'field' => 'general_error', 'message' => $general]]);
+        }
+        $keys = $this->needsKeys($type) ? $this->effectiveKeys($mapping, $keys) : [];
+
+        // 1. Revisar todas las filas sin guardar. En copy se vacía primero, dentro
+        //    de una transacción que se deshace, para validar contra la tabla vacía.
+        $check = $this->process($rows, $mapping, $fields, $type, $keys, false);
+        if ($mode !== self::MODE_IMPORT || $check['errors'] !== []) {
+            return $this->report($check['errors'] === [], $total, $check['errors'], $check['counts'], false);
+        }
+
+        // 2. Guardar todo en una transacción: o todo o nada.
+        $result = $this->process($rows, $mapping, $fields, $type, $keys, true);
+
+        return $this->report($result['errors'] === [], $total, $result['errors'], $result['counts'], $result['errors'] === []);
+    }
+
+    /** Modos que necesitan campos clave para encontrar el registro de cada fila. */
+    public function needsKeys(string $type): bool
+    {
+        return in_array($type, [self::TYPE_UPDATE, self::TYPE_APPEND_UPDATE, self::TYPE_APPEND_WITHOUT_UPDATE, self::TYPE_DELETE], true);
+    }
+
+    /**
+     * Campos clave propuestos para el mapeo: la llave primaria si el archivo
+     * la trae; si no, los campos con is_unique que vienen en el archivo.
+     *
+     * @param array<string, int> $mapping
+     *
+     * @return list<string>
+     */
+    public function suggestKeys(array $mapping): array
+    {
+        $pk = $this->model->primaryKey;
+        if (isset($mapping[$pk])) {
+            return [$pk];
+        }
+        foreach ($this->fields() as $name => $field) {
+            if (isset($mapping[$name]) && preg_match('/(^|\|)is_unique(\||\[|$)/', (string) $field->getRules()) === 1) {
+                return [$name];
             }
-            $prepared[$rowNumber] = $values;
         }
 
-        if ($mode !== self::MODE_IMPORT || $errors !== []) {
-            return ['ok' => $errors === [], 'total' => count($rows), 'imported' => 0, 'errors' => $errors];
+        return [];
+    }
+
+    /** null si el modo se puede usar con esa relación de columnas; si no, el mensaje. */
+    private function checkType(string $type, array $mapping, array $keys): ?string
+    {
+        if (! in_array($type, \Ragnos\Models\RTableModel::IMPORT_TYPES, true)) {
+            return lang('Ragnos.Ragnos_import_bad_type', [$type]);
+        }
+        if (! in_array($type, $this->model->allowedImportTypes(), true)) {
+            return lang('Ragnos.Ragnos_import_type_not_allowed', [lang('Ragnos.Ragnos_import_type_' . $type)]);
+        }
+        if (! $this->needsKeys($type)) {
+            return null;
+        }
+        $effective = $this->effectiveKeys($mapping, $keys);
+        if ($effective === []) {
+            return lang('Ragnos.Ragnos_import_no_keys');
+        }
+        foreach ($effective as $key) {
+            if (! isset($mapping[$key])) {
+                return lang('Ragnos.Ragnos_import_key_unmapped', [$this->label($key)]);
+            }
         }
 
-        // 2. Guardar todas en una transacción.
-        $db = $this->model->db;
-        $db->transBegin();
-        $imported = 0;
+        return null;
+    }
+
+    /** @return list<string> */
+    private function effectiveKeys(array $mapping, array $keys): array
+    {
+        $keyable = $this->keyableFields();
+        $keys    = array_values(array_unique(array_filter(array_map('strval', $keys), static fn ($k) => isset($keyable[$k]))));
+
+        return $keys !== [] ? $keys : $this->suggestKeys($mapping);
+    }
+
+    /**
+     * Recorre las filas: decide qué hacer con cada una según el modo, la
+     * valida y, con $save, la guarda. Sin $save, copy deshace lo que vació.
+     *
+     * @return array{errors: list<array{row: int, field: string, message: string}>, counts: array<string, int>}
+     */
+    private function process(array $rows, array $mapping, array $fields, string $type, array $keys, bool $save): array
+    {
+        $errors     = [];
+        $counts     = ['inserted' => 0, 'updated' => 0, 'deleted' => 0, 'skipped' => 0];
+        $db         = $this->model->db;
+        $controller = $this->model->controller;
+        $inTx       = $save || $type === self::TYPE_COPY;
+        $seen       = [];
+        $rowNumber  = 0;
+
+        if ($inTx) {
+            $db->transBegin();
+        }
+
         try {
-            foreach ($prepared as $rowNumber => $values) {
-                $rowErrors = $this->model->importRecord($values, true);
-                if ($rowErrors !== []) {
-                    foreach ($rowErrors as $field => $message) {
-                        $errors[] = ['row' => $rowNumber, 'field' => (string) $field, 'message' => (string) $message];
+            if ($type === self::TYPE_COPY) {
+                foreach ($controller->_visibleKeys() as $id) {
+                    $this->model->errors = [];
+                    if (! $this->model->performDelete($id)) {
+                        $errors[] = ['row' => 0, 'field' => 'general_error', 'message' => lang('Ragnos.Ragnos_import_copy_failed', [$id, $this->model->errors['general_error'] ?? ''])];
+                        break;
                     }
-                    break;
+                    $counts['deleted']++;
                 }
-                $imported++;
+            }
+
+            foreach ($errors === [] ? $rows : [] as $i => $row) {
+                $rowNumber = $i + 2; // fila 1 = encabezados
+                // ¿Qué registro es? Solo en los modos que buscan.
+                $id = null;
+                if ($keys !== []) {
+                    [$id, $keyError] = $this->findRecord($row, $mapping, $keys, $seen);
+                    if ($keyError !== null) {
+                        $errors[] = ['row' => $rowNumber, 'field' => $keyError[0], 'message' => $keyError[1]];
+                        if ($save) {
+                            break;
+                        }
+                        continue;
+                    }
+                }
+
+                $action    = $this->actionFor($type, $id);
+                $rowErrors = [];
+                if ($action === 'skip') {
+                    $counts['skipped']++;
+                    continue;
+                }
+                if ($action === 'insert') {
+                    [$values, $rowErrors] = $this->rowValues($row, $mapping, $fields, true);
+                    $rowErrors += $this->model->importRecord($values, $save && $rowErrors === []);
+                } elseif ($action === 'update') {
+                    [$changes, $rowErrors] = $this->rowValues($row, $mapping, $fields, false);
+                    $rowErrors += $this->model->importUpdateRecord($id, $changes, $save && $rowErrors === []);
+                } elseif ($save) { // delete
+                    $this->model->errors = [];
+                    if (! $this->model->performDelete($id)) {
+                        $rowErrors['general_error'] = $this->model->errors['general_error'] ?? lang('Ragnos.Ragnos_import_rolled_back');
+                    }
+                }
+
+                foreach ($rowErrors as $field => $message) {
+                    $errors[] = ['row' => $rowNumber, 'field' => (string) $field, 'message' => (string) $message];
+                }
+                if ($rowErrors !== []) {
+                    if ($save) {
+                        break; // al guardar, el primer error deshace todo
+                    }
+                    continue;
+                }
+                $counts[['insert' => 'inserted', 'update' => 'updated', 'delete' => 'deleted'][$action]]++;
             }
         } catch (Throwable $e) {
-            $errors[] = ['row' => $rowNumber ?? 0, 'field' => 'general_error', 'message' => $e->getMessage()];
+            $errors[] = ['row' => $rowNumber, 'field' => 'general_error', 'message' => $e->getMessage()];
         }
 
-        if ($errors !== [] || ! $db->transStatus()) {
-            $db->transRollback();
-            if ($errors === []) {
-                $errors[] = ['row' => 0, 'field' => 'general_error', 'message' => lang('Ragnos.Ragnos_import_rolled_back')];
+        if ($inTx) {
+            if (! $save || $errors !== [] || ! $db->transStatus()) {
+                $db->transRollback();
+                if ($save && $errors === []) {
+                    $errors[] = ['row' => 0, 'field' => 'general_error', 'message' => lang('Ragnos.Ragnos_import_rolled_back')];
+                }
+            } else {
+                $db->transCommit();
             }
-
-            return ['ok' => false, 'total' => count($rows), 'imported' => 0, 'errors' => $errors];
         }
 
-        $db->transCommit();
+        return ['errors' => $errors, 'counts' => $counts];
+    }
 
-        return ['ok' => true, 'total' => count($rows), 'imported' => $imported, 'errors' => []];
+    /** insert, update, delete o skip, según el modo y si la fila ya existe. */
+    private function actionFor(string $type, ?string $id): string
+    {
+        $exists = $id !== null;
+
+        return match ($type) {
+            self::TYPE_UPDATE                => $exists ? 'update' : 'skip',
+            self::TYPE_APPEND_UPDATE         => $exists ? 'update' : 'insert',
+            self::TYPE_APPEND_WITHOUT_UPDATE => $exists ? 'skip' : 'insert',
+            self::TYPE_DELETE                => $exists ? 'delete' : 'skip',
+            default                          => 'insert', // append, copy
+        };
+    }
+
+    /**
+     * Busca, entre lo que el usuario ve, el registro de la fila por sus campos
+     * clave (un addSearch se resuelve antes: puede venir por su texto).
+     *
+     * @param array<string, true> $seen claves ya vistas en el archivo
+     *
+     * @return array{0: string|null, 1: array{0: string, 1: string}|null} [id, [campo, error]]
+     */
+    private function findRecord(array $row, array $mapping, array $keys, array &$seen): array
+    {
+        $keyable = $this->keyableFields();
+        $where   = [];
+        foreach ($keys as $key) {
+            $raw = trim((string) ($row[$mapping[$key]] ?? ''));
+            if ($raw === '') {
+                return [null, [$key, lang('Ragnos.Ragnos_import_key_empty', [$this->label($key)])]];
+            }
+            try {
+                $where[$key] = (string) $this->convert($keyable[$key], $raw);
+            } catch (ImportValueException $e) {
+                return [null, [$key, $e->getMessage()]];
+            }
+        }
+
+        $signature = json_encode(array_values($where));
+        if (isset($seen[$signature])) {
+            return [null, [implode(', ', $keys), lang('Ragnos.Ragnos_import_key_repeated', [$seen[$signature]])]];
+        }
+
+        $found = $this->model->controller->_visibleKeys($where, 2);
+        $seen[$signature] = implode(' / ', $where);
+
+        return match (count($found)) {
+            0       => [null, null],
+            1       => [$found[0], null],
+            default => [null, [implode(', ', $keys), lang('Ragnos.Ragnos_import_key_ambiguous')]],
+        };
+    }
+
+    /** @param array<array{row: int, field: string, message: string}> $errors */
+    private function report(bool $ok, int $total, array $errors, array $counts = [], bool $saved = false): array
+    {
+        $counts += ['inserted' => 0, 'updated' => 0, 'deleted' => 0, 'skipped' => 0];
+
+        return [
+            'ok'       => $ok,
+            'total'    => $total,
+            'imported' => $saved ? $counts['inserted'] + $counts['updated'] : 0,
+            'inserted' => $counts['inserted'],
+            'updated'  => $counts['updated'],
+            'deleted'  => $counts['deleted'],
+            'skipped'  => $counts['skipped'],
+            'saved'    => $saved,
+            'errors'   => $errors,
+        ];
     }
 
     /**
@@ -149,10 +364,11 @@ final class DatasetImporter
      * @param list<string>          $row
      * @param array<string, int>    $mapping
      * @param array<string, RField> $fields
+     * @param bool                  $withDefaults false al actualizar: solo las columnas del archivo
      *
      * @return array{0: array<string, mixed>, 1: array<string, string>}
      */
-    private function rowValues(array $row, array $mapping, array $fields): array
+    private function rowValues(array $row, array $mapping, array $fields, bool $withDefaults = true): array
     {
         $values = [];
         $errors = [];
@@ -160,8 +376,10 @@ final class DatasetImporter
         foreach ($fields as $name => $field) {
             $default = $field->getDefault();
             $raw     = isset($mapping[$name]) ? trim((string) ($row[$mapping[$name]] ?? '')) : '';
-            if ($raw === '' && $default !== null && $default !== '') {
-                // Celda vacía o columna que no viene: el valor por defecto del campo.
+            if ($withDefaults && $raw === '' && $default !== null && $default !== '') {
+                // Al dar de alta, una celda vacía o una columna que no viene
+                // toma el valor por defecto del campo. Al actualizar, no: solo
+                // cambian las columnas del archivo.
                 $values[$name] = $default;
             } elseif (isset($mapping[$name])) {
                 try {
@@ -334,6 +552,30 @@ final class DatasetImporter
         }
 
         return $value;
+    }
+
+    /**
+     * Campos que pueden servir de clave: los importables y la llave primaria
+     * (aunque sea autonumérica, para encontrar el registro por su número).
+     *
+     * @return array<string, RField>
+     */
+    private function keyableFields(): array
+    {
+        $result = $this->fields();
+        $pk     = $this->model->primaryKey;
+        if (! isset($result[$pk]) && isset($this->model->ofieldlist[$pk])) {
+            $result[$pk] = $this->model->ofieldlist[$pk];
+        }
+
+        return $result;
+    }
+
+    private function label(string $name): string
+    {
+        $field = $this->model->ofieldlist[$name] ?? null;
+
+        return $field !== null ? (string) $field->getLabel() : $name;
     }
 
     /** @return array<string, RField> */

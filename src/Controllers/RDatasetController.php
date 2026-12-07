@@ -315,6 +315,10 @@ abstract class RDatasetController extends RDataset
      * - Ragnos_import_mode = validate: revisa todas las filas, no guarda.
      * - Ragnos_import_mode = import:   guarda todas o ninguna.
      * - Ragnos_import_map: JSON {"campo": índiceDeColumna}; si falta, el sugerido.
+     * - Ragnos_import_type: append (por defecto), update, append_update,
+     *   append_without_update, delete o copy (ver RDataset::setImportModes()).
+     * - Ragnos_import_keys: campos clave para encontrar cada registro (JSON o
+     *   separados por coma); si falta, la llave primaria o un campo is_unique.
      *
      * Sirve igual desde la interfaz y desde el modo API (token Bearer).
      */
@@ -347,6 +351,16 @@ abstract class RDatasetController extends RDataset
         $mapping  = json_decode((string) (getInputValue('Ragnos_import_map') ?? ''), true);
         $mapping  = is_array($mapping) ? array_map('intval', $mapping) : $importer->suggestMapping($table['headers']);
 
+        $types = $this->modelo->allowedImportTypes();
+        $type  = (string) (getInputValue('Ragnos_import_type') ?? '');
+        $type  = $type !== '' ? $type : ($types[0] ?? \Ragnos\Import\DatasetImporter::TYPE_APPEND);
+        $keys  = getInputValue('Ragnos_import_keys');
+        if (is_string($keys)) {
+            $decoded = json_decode($keys, true);
+            $keys    = is_array($decoded) ? $decoded : explode(',', $keys);
+        }
+        $keys = array_values(array_filter(array_map(static fn ($k) => is_scalar($k) ? trim((string) $k) : '', is_array($keys) ? $keys : []), static fn (string $k) => $k !== ''));
+
         if (!in_array($mode, [\Ragnos\Import\DatasetImporter::MODE_VALIDATE, \Ragnos\Import\DatasetImporter::MODE_IMPORT], true)) {
             return $this->respond([
                 'result'  => 'ok',
@@ -355,10 +369,12 @@ abstract class RDatasetController extends RDataset
                 'total'   => count($table['rows']),
                 'fields'  => $importer->describeFields(),
                 'mapping' => $mapping,
+                'types'   => array_map(static fn (string $t) => ['name' => $t, 'label' => lang('Ragnos.Ragnos_import_type_' . $t), 'help' => lang('Ragnos.Ragnos_import_type_' . $t . '_help'), 'keys' => $importer->needsKeys($t)], $types),
+                'keys'    => $importer->suggestKeys($mapping),
             ]);
         }
 
-        $report = $importer->run($table['rows'], $mapping, $mode);
+        $report = $importer->run($table['rows'], $mapping, $mode, $type, $keys);
 
         return $this->respond(['result' => $report['ok'] ? 'ok' : 'error'] + $report, $report['ok'] ? 200 : $status(422));
     }

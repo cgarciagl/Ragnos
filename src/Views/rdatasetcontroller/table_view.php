@@ -87,10 +87,10 @@ $clase              = mapClassToURL($controller_class);
                             </button>
                         <?php endif; ?>
 
-                        <?php if ($modelo->canImport && $modelo->canInsert): ?>
+                        <?php if ($modelo->allowedImportTypes() !== []): ?>
                             <?php
                             $importTexts = [];
-                            foreach (['title', 'choose', 'hint', 'column', 'field', 'ignore', 'rows', 'validate', 'run', 'valid', 'done', 'has_errors', 'download_errors', 'row', 'message'] as $key) {
+                            foreach (['title', 'choose', 'hint', 'column', 'field', 'ignore', 'rows', 'validate', 'run', 'valid', 'done', 'has_errors', 'download_errors', 'row', 'message', 'type', 'keys', 'key', 'keys_hint', 'summary_valid', 'summary_done', 'copy_confirm', 'delete_confirm'] as $key) {
                                 $importTexts[lcfirst(str_replace(' ', '', ucwords(str_replace('_', ' ', $key))))] = lang('Ragnos.Ragnos_import_' . $key);
                             }
                             $importTexts['download']  = $importTexts['downloadErrors'];
