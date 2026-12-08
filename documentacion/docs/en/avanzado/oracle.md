@@ -490,7 +490,7 @@ A regular index does not help a `LIKE '%text%'` (on any engine). On small and me
 
 !!! success "Recommended: PyroStudio, by the author of Ragnos"
 
-    [**PyroStudio**](https://github.com/cgarciagl/PyroStudio), the desktop client by the author of Ragnos, also connects to **Oracle**, besides MariaDB, MySQL, PostgreSQL and SQLite. That way you use the same tool with all four Ragnos engines: queries, table structure, and generating datasets with a right-click on a table. Download it from [Releases](https://github.com/cgarciagl/PyroStudio/releases) and see the [PyroStudio guide](../herramientas/pyrostudio.md).
+    [**PyroStudio**](https://github.com/cgarciagl/PyroStudio), the desktop client by the author of Ragnos, also connects to **Oracle**, besides MariaDB, MySQL, PostgreSQL and SQLite. That way you use the same tool with all four Ragnos engines: queries, table structure, and generating datasets with a right-click on a table. In production, if port 1521 isn't open, it connects through an **HTTP tunnel**: upload `tunnel/pyro_tunnel_oci.php` next to your application and manage the database over HTTPS. That tunnel uses the `oci8` extension, the same one Ragnos uses, and has the same protections as the MySQL one (a token of at least 16 characters, `localhost` only by default). Download it from [Releases](https://github.com/cgarciagl/PyroStudio/releases) and see the [PyroStudio guide](../herramientas/pyrostudio.md).
 
 Other options:
 

@@ -490,7 +490,7 @@ Un índice normal no ayuda a un `LIKE '%texto%'` (en ningún motor). En tablas p
 
 !!! success "Recomendado: PyroStudio, del mismo autor de Ragnos"
 
-    [**PyroStudio**](https://github.com/cgarciagl/PyroStudio), el cliente de escritorio del autor de Ragnos, se conecta también a **Oracle**, además de MariaDB, MySQL, PostgreSQL y SQLite. Así usas la misma herramienta con los cuatro motores de Ragnos: consultas, estructura de las tablas y la generación de datasets con un clic derecho sobre una tabla. Descárgalo desde [Releases](https://github.com/cgarciagl/PyroStudio/releases) y consulta la [guía de PyroStudio](../herramientas/pyrostudio.md).
+    [**PyroStudio**](https://github.com/cgarciagl/PyroStudio), el cliente de escritorio del autor de Ragnos, se conecta también a **Oracle**, además de MariaDB, MySQL, PostgreSQL y SQLite. Así usas la misma herramienta con los cuatro motores de Ragnos: consultas, estructura de las tablas y la generación de datasets con un clic derecho sobre una tabla. En producción, si el puerto 1521 no está abierto, se conecta por un **túnel HTTP**: subes `tunnel/pyro_tunnel_oci.php` junto a tu aplicación y administras la base por HTTPS. Ese túnel usa la extensión `oci8`, la misma que usa Ragnos, y tiene las mismas protecciones que el de MySQL (token de al menos 16 caracteres, solo `localhost` por defecto). Descárgalo desde [Releases](https://github.com/cgarciagl/PyroStudio/releases) y consulta la [guía de PyroStudio](../herramientas/pyrostudio.md).
 
 Otras opciones:
 

@@ -202,6 +202,7 @@ Formato: `AAAA-MM-DD · fase/tarea · qué se hizo · commit`
 
 | Fecha | Tarea | Avance | Commit |
 |---|---|---|---|
+| 2026-12-08 | docs | Túnel de PyroStudio para Oracle (`tunnel/pyro_tunnel_oci.php`, extensión `oci8`, mismas protecciones y formato que `pyro_tunnel.php`, confirmado por Carlos) en docs pyrostudio/oracle/despliegue ES/EN; libro 9755cff (anexos PyroStudio y Oracle, cap19) | este commit |
 | 2026-12-08 | 6.1, 6.2 | Libro: Anexo E «Ragnos con Oracle» ES/EN (es E porque D ya es PyroStudio) con 4 figuras JPG (fuentes en `diagramas-libro/gen_oracle.py`); cap2 §sec-instalacion-oracle, cap9 `portableSql()` en Oracle, cap19 producción sobre Oracle, cap1/índice y menciones de los cuatro motores. Receta del ID puesto por trigger probada (c6d4669); `ragnos:oracle` ya no sugiere `migrate` (d00bbd5) | libro b735d33 |
 | 2026-12-08 | 5.1, 5.2 (+ correcciones) | La regla de nombres pasa a `OracleNames` (sin oci8 la declaración de campos fallaba en los otros motores: CI rojo en 7259675, 2143cfc). Tablas de otro esquema (`saturn.spriden`: `tableExists()`, `insertID()`), tipos de Oracle en `ragnos:make`/`make:query` (1c0d05a), texto de `RAISE_APPLICATION_ERROR` al usuario (aa7d090). Guía `avanzado/oracle.md` ES/EN, instalación, despliegue, helpers, tableros, novedades, README, guía de IA | 597151c |
 | 2026-12-08 | — | Plan creado. Entorno de pruebas: Oracle Database Free 23 en Docker, `oci8` 3.4 con Instant Client 23 | 03a5aa1 |
