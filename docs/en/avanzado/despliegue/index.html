@@ -300,7 +300,7 @@
 </code></pre></div>
 <div class="admonition note">
 <p class="admonition-title">Production with Oracle</p>
-<p>The web server needs the <code>oci8</code> extension with Oracle Instant Client, which almost no shared hosting offers: use your own server, a virtual machine or a container (the Oracle guide includes a <code>Dockerfile</code>). <code>hostname</code> holds the production service (<code>server:1521/service</code>); with heavy traffic, enable DRCP in Oracle and add <code>:POOLED</code> at the end. Give the application user only the privileges its screens need. PyroStudio does not manage Oracle: use SQL Developer, SQLcl or DBeaver. Details in <a href="../oracle/">Ragnos with Oracle</a>.</p>
+<p>The web server needs the <code>oci8</code> extension with Oracle Instant Client, which almost no shared hosting offers: use your own server, a virtual machine or a container (the Oracle guide includes a <code>Dockerfile</code>). <code>hostname</code> holds the production service (<code>server:1521/service</code>); with heavy traffic, enable DRCP in Oracle and add <code>:POOLED</code> at the end. Give the application user only the privileges its screens need. To manage the database use <a href="../../herramientas/pyrostudio/">PyroStudio</a>, which also connects to Oracle (or, if you prefer, SQL Developer or DBeaver). Details in <a href="../oracle/">Ragnos with Oracle</a>.</p>
 </div>
 <h3 id="migrations-and-credentials">Migrations and Credentials</h3>
 <p>Run pending migrations on every deployment. Among other things, they widen the password column to use <code>password_hash()</code>:</p>

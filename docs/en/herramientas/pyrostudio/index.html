@@ -292,7 +292,7 @@
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>   Local MariaDB (development)
 </code></pre></div>
 <ul>
-<li><strong>The same engines as Ragnos.</strong> MariaDB, MySQL, SQLite and <strong>PostgreSQL</strong>.</li>
+<li><strong>The same engines as Ragnos.</strong> MariaDB, MySQL, SQLite, <strong>PostgreSQL</strong> and <strong>Oracle</strong>.</li>
 <li><strong>Production without opening ports.</strong> On shared hosting the MySQL port is almost never open. PyroStudio connects through a <strong>PHP HTTP tunnel</strong>: you upload one file next to your application and manage the database over HTTPS.</li>
 <li><strong>Protects the production database.</strong> Its <strong>Safe Mode</strong> intercepts destructive statements, and connections tagged as <em>Production</em> show reinforced alerts.</li>
 <li><strong>Two-click backups.</strong> Handy for loading the Ragnos scripts and for backing up before each deployment.</li>
@@ -333,6 +333,7 @@
 <li><strong>SSH tunnel:</strong> forwards the port through an SSH server using the OpenSSH installed on your system.</li>
 <li><strong>HTTP tunnel:</strong> for servers you can only reach over the web. See section 4.</li>
 </ul>
+<p><strong>Oracle.</strong> PyroStudio also connects to Oracle, so you manage the Ragnos databases on all four engines with the same tool, including the schemas of existing systems. What Ragnos needs on its side (Instant Client, <code>oci8</code>, <code>.env</code>) is in <a href="../../avanzado/oracle/">Ragnos with Oracle</a>.</p>
 <p>Engine versions PyroStudio declares as supported: MariaDB 10.3 or later, MySQL 5.7 or later, and SQLite 3 files (<code>.db</code>, <code>.sqlite</code>, <code>.sqlite3</code>, <code>.db3</code>).</p>
 <h2 id="3-installation">3. Installation</h2>
 <p>Download the installer for your system from <a href="https://github.com/cgarciagl/PyroStudio/releases">Releases</a>:</p>

@@ -996,15 +996,16 @@
 </ol>
 <p><strong>Conexiones.</strong> Cada petición de PHP abre una conexión. En producción con mucho tráfico, activa <em>Database Resident Connection Pooling</em> (DRCP) en el servidor y agrega <code>:POOLED</code> al final del <code>hostname</code> (<code>servidor:1521/servicio:POOLED</code>).</p>
 <h2 id="13-herramientas-para-administrar-la-base">13. Herramientas para administrar la base</h2>
+<div class="admonition success">
+<p class="admonition-title">Recomendado: PyroStudio, del mismo autor de Ragnos</p>
+<p><a href="https://github.com/cgarciagl/PyroStudio"><strong>PyroStudio</strong></a>, el cliente de escritorio del autor de Ragnos, se conecta también a <strong>Oracle</strong>, además de MariaDB, MySQL, PostgreSQL y SQLite. Así usas la misma herramienta con los cuatro motores de Ragnos: consultas, estructura de las tablas y la generación de datasets con un clic derecho sobre una tabla. Descárgalo desde <a href="https://github.com/cgarciagl/PyroStudio/releases">Releases</a> y consulta la <a href="../../herramientas/pyrostudio/">guía de PyroStudio</a>.</p>
+</div>
+<p>Otras opciones:</p>
 <ul>
 <li><strong>SQL Developer</strong> y <strong>SQLcl</strong>: gratuitos, de Oracle. SQLcl es la consola moderna (sustituye a SQL*Plus) y ejecuta los scripts de <code>sampledatabase/oracle/</code>.</li>
 <li><strong>DBeaver</strong>: gratuito, multiplataforma, sirve para los cuatro motores de Ragnos.</li>
 <li><strong>SQL*Plus</strong>: la consola clásica; viene con el <em>Instant Client SQL*Plus</em>.</li>
 </ul>
-<div class="admonition note">
-<p class="admonition-title">PyroStudio</p>
-<p><a href="../../herramientas/pyrostudio/">PyroStudio</a>, el cliente de escritorio del autor de Ragnos, administra MariaDB, MySQL, PostgreSQL y SQLite. Para Oracle, por ahora, usa una de las herramientas de arriba.</p>
-</div>
 <h2 id="14-solucion-de-problemas">14. Solución de problemas</h2>
 <table>
 <thead>
