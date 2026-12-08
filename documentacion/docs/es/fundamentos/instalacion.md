@@ -281,7 +281,7 @@ Sigue solo la sección de tu motor. Todos los comandos se ejecutan **desde la ca
 
 !!! success "Recomendado: PyroStudio, del mismo autor de Ragnos"
 
-    [**PyroStudio**](https://github.com/cgarciagl/PyroStudio) es el cliente de escritorio para **MariaDB, MySQL, SQLite y PostgreSQL** creado por el autor de Ragnos, pensado para trabajar de la mano con el framework. Es libre (MIT), nativo y ultraligero (Tauri + Rust, sin Electron ni Java) y funciona en Windows, macOS y Linux.
+    [**PyroStudio**](https://github.com/cgarciagl/PyroStudio) es el cliente de escritorio para **MariaDB, MySQL, SQLite, PostgreSQL y Oracle** creado por el autor de Ragnos, pensado para trabajar de la mano con el framework. Es libre (MIT), nativo y ultraligero (Tauri + Rust, sin Electron ni Java) y funciona en Windows, macOS y Linux.
 
     Si prefieres no usar la terminal: crea la base `ragnos`, haz clic derecho sobre ella → *Respaldar / restaurar* → pestaña *Restaurar base de datos* → *Restaurar en BD Existente*, y elige primero `ragnos_base.sql` y después `demo_classicmodels.sql`.
 

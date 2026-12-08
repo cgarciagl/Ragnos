@@ -40,7 +40,7 @@ app.baseURL = 'https://mi-sistema-produccion.com/'
 
 !!! note "Producción con Oracle"
 
-    El servidor web necesita la extensión `oci8` con Oracle Instant Client, que casi ningún hosting compartido ofrece: usa un servidor propio, una máquina virtual o un contenedor (la guía de Oracle trae un `Dockerfile`). En `hostname` va el servicio de producción (`servidor:1521/servicio`); con mucho tráfico, activa DRCP en Oracle y agrega `:POOLED` al final. Dale al usuario de la aplicación solo los permisos que necesitan sus pantallas. PyroStudio no administra Oracle: usa SQL Developer, SQLcl o DBeaver. Detalles en [Ragnos con Oracle](oracle.md).
+    El servidor web necesita la extensión `oci8` con Oracle Instant Client, que casi ningún hosting compartido ofrece: usa un servidor propio, una máquina virtual o un contenedor (la guía de Oracle trae un `Dockerfile`). En `hostname` va el servicio de producción (`servidor:1521/servicio`); con mucho tráfico, activa DRCP en Oracle y agrega `:POOLED` al final. Dale al usuario de la aplicación solo los permisos que necesitan sus pantallas. Para administrar la base usa [PyroStudio](../herramientas/pyrostudio.md), que también se conecta a Oracle (o, si lo prefieres, SQL Developer o DBeaver). Detalles en [Ragnos con Oracle](oracle.md).
 
 ### Migraciones y credenciales
 

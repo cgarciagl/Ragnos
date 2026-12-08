@@ -488,13 +488,16 @@ A regular index does not help a `LIKE '%text%'` (on any engine). On small and me
 
 ## 13. Tools to manage the database
 
+!!! success "Recommended: PyroStudio, by the author of Ragnos"
+
+    [**PyroStudio**](https://github.com/cgarciagl/PyroStudio), the desktop client by the author of Ragnos, also connects to **Oracle**, besides MariaDB, MySQL, PostgreSQL and SQLite. That way you use the same tool with all four Ragnos engines: queries, table structure, and generating datasets with a right-click on a table. Download it from [Releases](https://github.com/cgarciagl/PyroStudio/releases) and see the [PyroStudio guide](../herramientas/pyrostudio.md).
+
+Other options:
+
 - **SQL Developer** and **SQLcl**: free, from Oracle. SQLcl is the modern console (it replaces SQL\*Plus) and runs the scripts in `sampledatabase/oracle/`.
 - **DBeaver**: free, cross-platform, works with all four Ragnos engines.
 - **SQL\*Plus**: the classic console; ships with the *Instant Client SQL\*Plus* package.
 
-!!! note "PyroStudio"
-
-    [PyroStudio](../herramientas/pyrostudio.md), the desktop client by the author of Ragnos, manages MariaDB, MySQL, PostgreSQL and SQLite. For Oracle, for now, use one of the tools above.
 
 ## 14. Troubleshooting
 

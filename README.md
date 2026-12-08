@@ -105,7 +105,7 @@ Never commit `.env`.
   ```
 - **Oracle**: install Oracle Instant Client and the `oci8` extension, set `DBDriver = Ragnos\Database\OCI8` and `hostname = server:1521/service`, then `php spark ragnos:oracle --demo` ([Oracle guide](https://ragnos.build/docs/en/avanzado/oracle/)).
 
-> 💡 Prefer a GUI? Try **[PyroStudio](https://github.com/cgarciagl/PyroStudio)**, the native MariaDB/MySQL/SQLite/PostgreSQL client by the author of Ragnos: right-click the database → *Backup / Restore* → *Restore into Existing DB*. It also opens `writable/ragnos.db` directly and ships an HTTP tunnel for shared hosting.
+> 💡 Prefer a GUI? Try **[PyroStudio](https://github.com/cgarciagl/PyroStudio)**, the native MariaDB/MySQL/SQLite/PostgreSQL/Oracle client by the author of Ragnos: right-click the database → *Backup / Restore* → *Restore into Existing DB*. It also opens `writable/ragnos.db` directly and ships an HTTP tunnel for shared hosting.
 
 ### 5. Open it
 

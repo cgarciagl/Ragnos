@@ -20,7 +20,7 @@ It is free software (MIT license), native and lightweight: it is built with Taur
    Local MariaDB (development)
 ```
 
-- **The same engines as Ragnos.** MariaDB, MySQL, SQLite and **PostgreSQL**.
+- **The same engines as Ragnos.** MariaDB, MySQL, SQLite, **PostgreSQL** and **Oracle**.
 - **Production without opening ports.** On shared hosting the MySQL port is almost never open. PyroStudio connects through a **PHP HTTP tunnel**: you upload one file next to your application and manage the database over HTTPS.
 - **Protects the production database.** Its **Safe Mode** intercepts destructive statements, and connections tagged as *Production* show reinforced alerts.
 - **Two-click backups.** Handy for loading the Ragnos scripts and for backing up before each deployment.
@@ -36,6 +36,8 @@ It is free software (MIT license), native and lightweight: it is built with Taur
 - **Direct connection:** host, port, user, password and database. This is what you use in development, against your local MariaDB or against `writable/ragnos.db` if you work with SQLite.
 - **SSH tunnel:** forwards the port through an SSH server using the OpenSSH installed on your system.
 - **HTTP tunnel:** for servers you can only reach over the web. See section 4.
+
+**Oracle.** PyroStudio also connects to Oracle, so you manage the Ragnos databases on all four engines with the same tool, including the schemas of existing systems. What Ragnos needs on its side (Instant Client, `oci8`, `.env`) is in [Ragnos with Oracle](../avanzado/oracle.md).
 
 Engine versions PyroStudio declares as supported: MariaDB 10.3 or later, MySQL 5.7 or later, and SQLite 3 files (`.db`, `.sqlite`, `.sqlite3`, `.db3`).
 

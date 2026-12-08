@@ -488,13 +488,16 @@ Un índice normal no ayuda a un `LIKE '%texto%'` (en ningún motor). En tablas p
 
 ## 13. Herramientas para administrar la base
 
+!!! success "Recomendado: PyroStudio, del mismo autor de Ragnos"
+
+    [**PyroStudio**](https://github.com/cgarciagl/PyroStudio), el cliente de escritorio del autor de Ragnos, se conecta también a **Oracle**, además de MariaDB, MySQL, PostgreSQL y SQLite. Así usas la misma herramienta con los cuatro motores de Ragnos: consultas, estructura de las tablas y la generación de datasets con un clic derecho sobre una tabla. Descárgalo desde [Releases](https://github.com/cgarciagl/PyroStudio/releases) y consulta la [guía de PyroStudio](../herramientas/pyrostudio.md).
+
+Otras opciones:
+
 - **SQL Developer** y **SQLcl**: gratuitos, de Oracle. SQLcl es la consola moderna (sustituye a SQL\*Plus) y ejecuta los scripts de `sampledatabase/oracle/`.
 - **DBeaver**: gratuito, multiplataforma, sirve para los cuatro motores de Ragnos.
 - **SQL\*Plus**: la consola clásica; viene con el *Instant Client SQL\*Plus*.
 
-!!! note "PyroStudio"
-
-    [PyroStudio](../herramientas/pyrostudio.md), el cliente de escritorio del autor de Ragnos, administra MariaDB, MySQL, PostgreSQL y SQLite. Para Oracle, por ahora, usa una de las herramientas de arriba.
 
 ## 14. Solución de problemas
 

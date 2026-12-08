@@ -259,7 +259,7 @@ sqlite3 writable/ragnos.db ".backup 'respaldos/ragnos-2026-12-04.db'"
 
 !!! success "Recomendado: PyroStudio, del mismo autor de Ragnos"
 
-    [**PyroStudio**](https://github.com/cgarciagl/PyroStudio), el cliente de escritorio del autor de Ragnos, abre bases **SQLite** además de MariaDB, MySQL y PostgreSQL: usas la misma herramienta con cualquiera de los motores de Ragnos. En tu equipo, abre directamente `writable/ragnos.db`.
+    [**PyroStudio**](https://github.com/cgarciagl/PyroStudio), el cliente de escritorio del autor de Ragnos, abre bases **SQLite** además de MariaDB, MySQL, PostgreSQL y Oracle: usas la misma herramienta con cualquiera de los motores de Ragnos. En tu equipo, abre directamente `writable/ragnos.db`.
 
     Para una base SQLite que está en un **servidor**, PyroStudio trae un túnel HTTP propio para este motor: sube `tunnel/pyro_tunnel_sqlite.php` junto a tu aplicación y administras el archivo por HTTPS, sin descargarlo. Descárgalo desde [Releases](https://github.com/cgarciagl/PyroStudio/releases) y consulta la [guía de PyroStudio](../herramientas/pyrostudio.md).
 

@@ -20,7 +20,7 @@ Es software libre (licencia MIT), nativo y ligero: está hecho con Tauri v2 (Rus
    MariaDB local (desarrollo)
 ```
 
-- **Los mismos motores que Ragnos.** MariaDB, MySQL, SQLite y **PostgreSQL**.
+- **Los mismos motores que Ragnos.** MariaDB, MySQL, SQLite, **PostgreSQL** y **Oracle**.
 - **Producción sin abrir puertos.** En un hosting compartido el puerto de MySQL casi nunca está abierto. PyroStudio se conecta mediante un **túnel HTTP en PHP**: subes un archivo junto a tu aplicación y administras la base por HTTPS.
 - **Cuida la base de producción.** Su **Modo Seguro** intercepta sentencias destructivas, y las conexiones marcadas como *Producción* muestran alertas reforzadas.
 - **Respaldos en dos clics.** Útil para cargar los scripts de Ragnos y para respaldar antes de cada despliegue.
@@ -36,6 +36,8 @@ Es software libre (licencia MIT), nativo y ligero: está hecho con Tauri v2 (Rus
 - **Conexión directa:** host, puerto, usuario, contraseña y base. Es la que usas en desarrollo, contra tu MariaDB local o contra `writable/ragnos.db` si trabajas con SQLite.
 - **Túnel SSH:** reenvía el puerto a través de un servidor SSH usando el OpenSSH instalado en tu sistema.
 - **Túnel HTTP:** para servidores a los que solo llegas por web. Lo vemos en la sección 4.
+
+**Oracle.** PyroStudio también se conecta a Oracle, así que administras con la misma herramienta las bases de Ragnos en los cuatro motores, incluidos los esquemas de sistemas que ya existen. Lo que Ragnos necesita de su lado (Instant Client, `oci8`, `.env`) está en [Ragnos con Oracle](../avanzado/oracle.md).
 
 Versiones de motor que PyroStudio declara compatibles: MariaDB 10.3 o superior, MySQL 5.7 o superior y archivos SQLite 3 (`.db`, `.sqlite`, `.sqlite3`, `.db3`).
 
