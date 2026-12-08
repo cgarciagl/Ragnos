@@ -196,4 +196,4 @@ Formato: `AAAA-MM-DD · fase/tarea · qué se hizo · commit`
 | Fecha | Tarea | Avance | Commit |
 |---|---|---|---|
 | 2026-12-08 | — | Plan creado. Entorno de pruebas: Oracle Database Free 23 en Docker, `oci8` 3.4 con Instant Client 23 | 03a5aa1 |
-| 2026-12-08 | 1.1-1.4, 4.1 | Driver `Ragnos\Database\OCI8` (nombres, sesión NLS, CLOB, literales largos enlazados, metadatos, `insertID()` con IDENTITY y secuencias), `OracleSql` (LIMIT, CONCAT, acentos graves), ramas Oracle en búsqueda/orden/filtros/reportes/generador/errores, `RELEASE SAVEPOINT` omitido, alias de tabla sin `AS` (todos los motores). Suite verde en los 4 motores; job `phpunit-oracle` | (este commit) |
+| 2026-12-08 | 1.1-1.4, 4.1 | Driver `Ragnos\Database\OCI8` (nombres, sesión NLS, CLOB, literales largos enlazados, metadatos, `insertID()` con IDENTITY y secuencias), `OracleSql` (LIMIT, CONCAT, acentos graves), ramas Oracle en búsqueda/orden/filtros/reportes/generador/errores, `RELEASE SAVEPOINT` omitido, alias de tabla sin `AS` (todos los motores). Suite verde en los 4 motores; job `phpunit-oracle` | c7318ea |
