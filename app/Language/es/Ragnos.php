@@ -239,4 +239,15 @@ $lang['Ragnos_bulk_unknown'] = 'Acción masiva desconocida.';
 $lang['Ragnos_bulk_no_selection'] = 'No hay registros seleccionados.';
 $lang['Ragnos_bulk_too_many'] = 'Se pueden procesar como máximo {0} registros a la vez.';
 
+// Generador de reportes y reportes impresos
+$lang['Ragnos_report_generator']        = 'Generador de Reportes';
+$lang['Ragnos_group_by_month']          = 'Por Mes';
+$lang['Ragnos_group_by_year']           = 'Por Año';
+$lang['Ragnos_group_exact_value']       = 'Valor exacto';
+$lang['Ragnos_report_active_filters']   = 'Filtros Activos';
+$lang['Ragnos_report_summary']          = 'Resumen General';
+$lang['Ragnos_report_subtotal']         = 'Subtotal';
+$lang['Ragnos_report_records_short']    = 'regs';
+$lang['Ragnos_report_grand_total']      = 'Total General: {0} registros';
+
 return $lang;

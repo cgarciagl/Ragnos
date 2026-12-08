@@ -217,7 +217,7 @@ class RSimpleLevelReport extends BaseController
             : '</tbody><tfoot class="fw-bold text-body bg-body-tertiary border-top"><tr>'; // Subtotales limpios
 
         $totalsSource = $isGrandTotal ? $this->grandTotals : $this->groupTotals;
-        $label        = $isGrandTotal ? 'RESUMEN GENERAL' : 'SUBTOTAL';
+        $label        = $isGrandTotal ? mb_strtoupper(lang('Ragnos.Ragnos_report_summary')) : mb_strtoupper(lang('Ragnos.Ragnos_report_subtotal'));
 
         $isFirstColumn = true;
 
@@ -231,7 +231,7 @@ class RSimpleLevelReport extends BaseController
             if ($isFirstColumn) {
                 $countBadge = $isGrandTotal
                     ? ''
-                    : "<span class='badge bg-body-secondary text-body border fw-normal ms-2'>{$this->grouprecords} regs</span>";
+                    : "<span class='badge bg-body-secondary text-body border fw-normal ms-2'>{$this->grouprecords} " . lang('Ragnos.Ragnos_report_records_short') . "</span>";
 
                 $content       = "<span class='text-uppercase small'>{$label}</span> $countBadge";
                 $isFirstColumn = false;
@@ -394,7 +394,7 @@ class RSimpleLevelReport extends BaseController
         if (!empty($this->descfilter)) {
             $output .= '<div class="alert alert-light bg-body-tertiary border border-secondary border-start-0 border-end-0 border-top-0 border-bottom-0 border-start border-5 border-primary shadow-sm mt-3 mb-0 d-flex align-items-center">';
             $output .= '<div class="fs-4 text-primary me-3">&#9873;</div>'; // Icono Unicode de filtro/bandera o similar si no hay FA
-            $output .= '<div><span class="text-uppercase small fw-bold text-muted d-block">Filtros Activos</span><span class="fs-5 text-body fw-medium">' . htmlspecialchars($this->descfilter) . '</span></div>';
+            $output .= '<div><span class="text-uppercase small fw-bold text-muted d-block">' . lang('Ragnos.Ragnos_report_active_filters') . '</span><span class="fs-5 text-body fw-medium">' . htmlspecialchars($this->descfilter) . '</span></div>';
             $output .= '</div>';
         }
         $output .= '</div>';
@@ -423,14 +423,13 @@ class RSimpleLevelReport extends BaseController
 
         // Generar Tabla de Totales Generales (Resumen)
         if ($this->showTotals && !empty($this->summableFields)) {
-            $output .= '<h4 class="mt-4">Resumen General</h4>';
+            $output .= '<h4 class="mt-4">' . lang('Ragnos.Ragnos_report_summary') . '</h4>';
             $output .= '<div class="table-responsive"><table class="table table-sm table-bordered">';
             // Reutilizamos la lógica del footer pero pasándole flag de GrandTotal
             $output .= $this->generateTableFooter(true);
             $output .= '</table></div>';
         } else if ($this->showTotals) {
-            $output .= '<h4 class="text-end">Total General: ' .
-                htmlspecialchars((string) $this->totalrecords) . ' registros</h4>';
+            $output .= '<h4 class="text-end">' . lang('Ragnos.Ragnos_report_grand_total', [htmlspecialchars((string) $this->totalrecords)]) . '</h4>';
         }
 
         $output .= '</div>';

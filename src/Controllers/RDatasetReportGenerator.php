@@ -155,11 +155,11 @@ class RDatasetReportGenerator
             if ($type === 'date' || $type === 'datetime') {
                 $this->availableGroupings[] = [
                     'value' => "date_month::$field",
-                    'label' => "$label (Por Mes)"
+                    'label' => "$label (" . lang('Ragnos.Ragnos_group_by_month') . ")"
                 ];
                 $this->availableGroupings[] = [
                     'value' => "date_year::$field",
-                    'label' => "$label (Por Año)"
+                    'label' => "$label (" . lang('Ragnos.Ragnos_group_by_year') . ")"
                 ];
             }
             // Agrupar por Relaciones o Enums
@@ -170,7 +170,7 @@ class RDatasetReportGenerator
             ) {
                 $this->availableGroupings[] = [
                     'value' => "raw::$field",
-                    'label' => "$label (Valor exacto)"
+                    'label' => "$label (" . lang('Ragnos.Ragnos_group_exact_value') . ")"
                 ];
             }
         }
@@ -297,7 +297,7 @@ class RDatasetReportGenerator
         }
 
         $data = [
-            'title'            => 'Generador de Reportes: ' . ($this->controller->getTitle() ?? 'Dataset'),
+            'title'            => lang('Ragnos.Ragnos_report_generator') . ': ' . ($this->controller->getTitle() ?? 'Dataset'),
             'action'           => $actionUrl,
             'filters'          => $this->availableFilters,
             'groupingOpts'     => $this->availableGroupings,
@@ -689,7 +689,7 @@ class RDatasetReportGenerator
         $reportCheck->setFieldFormats($fieldFormats);
 
         // Titulo del reporte concatenando filtros para contexto
-        $reportTitle = 'Reporte de ' . $this->controller->getTitle();
+        $reportTitle = lang('Ragnos.Ragnos_report_of') . ' ' . $this->controller->getTitle();
         $descFilter  = $this->buildFilterDescription();
 
         $reportCheck->quickSetup($reportTitle, $data, $listFieldsLabels, $groupsConfig, $descFilter);

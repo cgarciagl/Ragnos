@@ -3,7 +3,7 @@
 $ragnosConfig = config('RagnosConfig');
 $lang         = explode('_', $ragnosConfig->locale)[0];
 ?>
-<html lang="<?= $lang ?>" translate="no" class="notranslate">
+<html lang="<?= $lang ?>" data-ui-lang="<?= esc(service('request')->getLocale()) ?>" translate="no" class="notranslate">
 
 <head>
     <?php

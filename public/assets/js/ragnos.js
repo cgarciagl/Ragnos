@@ -299,7 +299,8 @@ class RagnosSearch {
         ...(globalThis.Ragnos_csrf || {}),
       });
       await new Promise((resolve) => {
-        showModal(content, "Búsqueda", "YSearchModal", () => {
+        const searchTitle = (document.documentElement.dataset.uiLang || "es").startsWith("es") ? "Búsqueda" : "Search";
+        showModal(content, searchTitle, "YSearchModal", () => {
           document
             .getElementById("YSearchModal")
             ?.querySelectorAll("table")
