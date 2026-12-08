@@ -150,6 +150,10 @@
 <li>
     <a href="../sqlite/" class="dropdown-item">SQLite</a>
 </li>
+                                    
+<li>
+    <a href="../oracle/" class="dropdown-item">Oracle</a>
+</li>
                                 </ul>
                             </li>
                             <li class="nav-item dropdown">
@@ -294,6 +298,10 @@
 <p>Make sure <code>app.baseURL</code> is set correctly to your real domain (HTTPS is recommended).</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="na">app.baseURL</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">'https://my-production-system.com/'</span>
 </code></pre></div>
+<div class="admonition note">
+<p class="admonition-title">Production with Oracle</p>
+<p>The web server needs the <code>oci8</code> extension with Oracle Instant Client, which almost no shared hosting offers: use your own server, a virtual machine or a container (the Oracle guide includes a <code>Dockerfile</code>). <code>hostname</code> holds the production service (<code>server:1521/service</code>); with heavy traffic, enable DRCP in Oracle and add <code>:POOLED</code> at the end. Give the application user only the privileges its screens need. PyroStudio does not manage Oracle: use SQL Developer, SQLcl or DBeaver. Details in <a href="../oracle/">Ragnos with Oracle</a>.</p>
+</div>
 <h3 id="migrations-and-credentials">Migrations and Credentials</h3>
 <p>Run pending migrations on every deployment. Among other things, they widen the password column to use <code>password_hash()</code>:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>php<span class="w"> </span>spark<span class="w"> </span>migrate

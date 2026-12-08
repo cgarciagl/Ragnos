@@ -150,6 +150,10 @@
 <li>
     <a href="../../avanzado/sqlite/" class="dropdown-item">SQLite</a>
 </li>
+                                    
+<li>
+    <a href="../../avanzado/oracle/" class="dropdown-item">Oracle</a>
+</li>
                                 </ul>
                             </li>
                             <li class="nav-item dropdown">
@@ -401,7 +405,7 @@
 </code></pre></div>
 <div class="admonition tip">
 <p class="admonition-title">Genera primero los catálogos</p>
-<p>Crea los datasets en el orden de las relaciones: primero los catálogos (<code>grupos</code>), después las tablas que los usan (<code>alumnos</code>). Así cada <code>addSearch()</code> sale listo. Las llaves foráneas se leen igual en MySQL/MariaDB (InnoDB), PostgreSQL y SQLite; las de varias columnas se omiten.</p>
+<p>Crea los datasets en el orden de las relaciones: primero los catálogos (<code>grupos</code>), después las tablas que los usan (<code>alumnos</code>). Así cada <code>addSearch()</code> sale listo. Las llaves foráneas se leen igual en MySQL/MariaDB (InnoDB), PostgreSQL, SQLite y Oracle; las de varias columnas se omiten.</p>
 </div>
 <h3 id="4-desde-una-spec-json-from-spec">4. Desde una spec JSON (<code>--from-spec</code>)</h3>
 <p>Una herramienta puede describir el dataset en un archivo JSON (la <em>spec de dataset</em>) y dejar que Ragnos escriba el controlador. Así el código siempre sigue las convenciones de tu versión de Ragnos, y no hace falta conexión a la base de datos.</p>
@@ -488,7 +492,7 @@
 </tr>
 </tbody>
 </table>
-<p>Funciona igual con MySQL/MariaDB, PostgreSQL y SQLite: los nombres de tipo de cada motor (<code>character varying</code>, <code>int4</code>, <code>VARCHAR(50)</code>, <code>REAL</code>...) se traducen a esta tabla. En SQLite, la longitud sale del tipo declarado (<code>VARCHAR(50)</code> → <code>max_length[50]</code>).</p>
+<p>Funciona igual con MySQL/MariaDB, PostgreSQL, SQLite y Oracle: los nombres de tipo de cada motor (<code>character varying</code>, <code>int4</code>, <code>VARCHAR(50)</code>, <code>REAL</code>, <code>NUMBER(10,2)</code>, <code>VARCHAR2</code>...) se traducen a esta tabla. En SQLite, la longitud sale del tipo declarado (<code>VARCHAR(50)</code> → <code>max_length[50]</code>).</p>
 <hr />
 <h2 id="beneficios">Beneficios</h2>
 <ol>

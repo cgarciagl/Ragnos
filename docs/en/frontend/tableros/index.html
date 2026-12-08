@@ -150,6 +150,10 @@
 <li>
     <a href="../../avanzado/sqlite/" class="dropdown-item">SQLite</a>
 </li>
+                                    
+<li>
+    <a href="../../avanzado/oracle/" class="dropdown-item">Oracle</a>
+</li>
                                 </ul>
                             </li>
                             <li class="nav-item dropdown">
@@ -246,7 +250,7 @@
               <ul class="nav flex-column">
               </ul>
             </li>
-            <li class="nav-item" data-bs-level="2"><a href="#queries-on-all-three-engines" class="nav-link">Queries on all three engines</a>
+            <li class="nav-item" data-bs-level="2"><a href="#queries-on-all-four-engines" class="nav-link">Queries on all four engines</a>
               <ul class="nav flex-column">
               </ul>
             </li>
@@ -410,8 +414,8 @@
 </tr>
 </tbody>
 </table>
-<h2 id="queries-on-all-three-engines">Queries on all three engines</h2>
-<p>Queries go through <code>portableSql()</code>: write names between backticks and Ragnos adapts them to PostgreSQL. For dates, use the helpers in <code>Ragnos\Database\PortableSql</code>, which produce the right function for MySQL, PostgreSQL and SQLite:</p>
+<h2 id="queries-on-all-four-engines">Queries on all four engines</h2>
+<p>Queries go through <code>portableSql()</code>: write names between backticks and Ragnos adapts them to PostgreSQL and Oracle. For dates, use the helpers in <code>Ragnos\Database\PortableSql</code>, which produce the right function for MySQL, PostgreSQL, SQLite and Oracle:</p>
 <table>
 <thead>
 <tr>

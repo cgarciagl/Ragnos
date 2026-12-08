@@ -150,6 +150,10 @@
 <li>
     <a href="../../avanzado/sqlite/" class="dropdown-item">SQLite</a>
 </li>
+                                    
+<li>
+    <a href="../../avanzado/oracle/" class="dropdown-item">Oracle</a>
+</li>
                                 </ul>
                             </li>
                             <li class="nav-item dropdown">
@@ -622,7 +626,7 @@
 <a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="x">]);</span>
 </code></pre></div>
 <h4 id="on-all-three-engines">On All Three Engines</h4>
-<p>The screen and the permission lookup use CodeIgniter's Query Builder, with no engine-specific SQL, so they work the same on <strong>MySQL/MariaDB, PostgreSQL and SQLite</strong>. All three install scripts (<code>sampledatabase/ragnos_base.sql</code>, <code>sampledatabase/postgresql/</code> and <code>sampledatabase/sqlite/</code>) create the table, and the <code>AddPermissionsTable</code> migration adds it to an older database on any of them. <code>php spark ragnos:doctor</code> warns if it's missing.</p>
+<p>The screen and the permission lookup use CodeIgniter's Query Builder, with no engine-specific SQL, so they work the same on <strong>MySQL/MariaDB, PostgreSQL, SQLite and Oracle</strong>. The install scripts of all four engines (<code>sampledatabase/ragnos_base.sql</code>, <code>sampledatabase/postgresql/</code>, <code>sampledatabase/sqlite/</code> and <code>sampledatabase/oracle/</code>) create the table, and the <code>AddPermissionsTable</code> migration adds it to an older database on any of them. <code>php spark ragnos:doctor</code> warns if it's missing.</p>
 <h4 id="with-codeigniter-shield">With CodeIgniter Shield</h4>
 <p>With <code>authDriver = 'shield'</code> the groups are Shield's, so the screen lives in <strong>Administración &gt; Permissions by dataset</strong> (<code>/permisos</code>) and lists the groups in <code>app/Config/AuthGroups.php</code>. It works like the native one, but adjustments are Shield permissions in this format:</p>
 <table>
@@ -874,7 +878,7 @@ If in the <strong>Customers</strong> dataset (<code>Tienda/Clientes</code>) you 
 <li><strong>Save current filter…</strong> saves, under a name, the search text, the field chosen in <em>In</em>, the sort order and the conditions. Filters are <strong>personal</strong> (per user and per catalog) and are applied with one click from the same menu; the trash button deletes them. Saving under an existing name replaces it.</li>
 </ul>
 <p><img alt="Filters menu with a saved filter and the filtered grid" src="../img/filtros_menu.jpg" /></p>
-<p>Saved filters live in the <code>gen_filtros</code> table (created by the base scripts and <code>php spark migrate</code>; <code>php spark ragnos:doctor</code> warns if it's missing). They work on MySQL/MariaDB, PostgreSQL and SQLite, with native authentication and with Shield. Conditions travel in the grid's <code>sConditions</code> parameter, are validated against the grid columns, and numeric or date values are checked before they reach the database.</p>
+<p>Saved filters live in the <code>gen_filtros</code> table (created by the base scripts and <code>php spark migrate</code>; <code>php spark ragnos:doctor</code> warns if it's missing). They work on MySQL/MariaDB, PostgreSQL, SQLite and Oracle, with native authentication and with Shield. Conditions travel in the grid's <code>sConditions</code> parameter, are validated against the grid columns, and numeric or date values are checked before they reach the database.</p>
 <h2 id="lifecycle-hooks">Lifecycle (Hooks)</h2>
 <p>You can step into the data and interface lifecycle through hooks: public methods such as <code>_beforeInsert()</code>, <code>_afterUpdate()</code>, or <code>_filters()</code> that you define in your dataset. The conditions in <code>_filters()</code> limit the grid and the API listing, and also operations by ID (read, edit, delete, and history) and the advanced report: a record that does not pass the filter is treated as nonexistent.</p>
 <p>👉 <strong><a href="../../avanzado/hooks/">See the Complete Hooks and Events Guide</a></strong></p>

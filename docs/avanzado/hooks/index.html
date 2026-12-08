@@ -122,6 +122,9 @@
 <li>
 <a class="dropdown-item" href="../sqlite/">SQLite</a>
 </li>
+<li>
+<a class="dropdown-item" href="../oracle/">Oracle</a>
+</li>
 </ul>
 </li>
 <li class="nav-item dropdown">
@@ -314,7 +317,7 @@ Son el mecanismo principal para <strong>extender comportamiento</strong> sin rom
 <li>Un <code>raise()</code> (o una excepción, o una consulta que falla) en <code>_after*</code> también deshace el registro recién escrito.</li>
 <li>Lo que sale de la base (correos, llamadas a otras APIs, archivos) <strong>no</strong> se deshace. Hazlo al final de <code>_after*</code>, cuando todas tus escrituras terminaron bien, o déjalo en una cola.</li>
 </ul>
-<p>Si una consulta falla, Ragnos muestra un mensaje claro en lugar del error técnico, igual en MySQL/MariaDB, PostgreSQL y SQLite: llave foránea ("No se puede eliminar: hay otros registros que dependen de este." / "Uno de los valores relacionados no existe en su catálogo."), valor duplicado, <code>NOT NULL</code>, texto demasiado largo, número fuera de rango o formato inválido. El detalle queda en <code>writable/logs/</code>.</p>
+<p>Si una consulta falla, Ragnos muestra un mensaje claro en lugar del error técnico, igual en MySQL/MariaDB, PostgreSQL, SQLite y Oracle: llave foránea ("No se puede eliminar: hay otros registros que dependen de este." / "Uno de los valores relacionados no existe en su catálogo."), valor duplicado, <code>NOT NULL</code>, texto demasiado largo, número fuera de rango o formato inválido. El detalle queda en <code>writable/logs/</code>.</p>
 </div>
 <hr/>
 <h2 id="herramientas-y-conceptos-fundamentales">Herramientas y conceptos fundamentales</h2>

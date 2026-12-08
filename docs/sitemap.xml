@@ -50,6 +50,13 @@
         <xhtml:link rel="alternate" hreflang="en" href="https://cgarciagl.github.io/Ragnos/docs/en/avanzado/hooks/"/>
     </url>
     <url>
+        <loc>https://cgarciagl.github.io/Ragnos/docs/avanzado/oracle/</loc>
+        <lastmod>2026-12-08</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="es" href="https://cgarciagl.github.io/Ragnos/docs/avanzado/oracle/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://cgarciagl.github.io/Ragnos/docs/en/avanzado/oracle/"/>
+    </url>
+    <url>
         <loc>https://cgarciagl.github.io/Ragnos/docs/avanzado/postgresql/</loc>
         <lastmod>2026-12-08</lastmod>
         <changefreq>daily</changefreq>
@@ -251,6 +258,13 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="en" href="https://cgarciagl.github.io/Ragnos/docs/en/avanzado/hooks/"/>
         <xhtml:link rel="alternate" hreflang="es" href="https://cgarciagl.github.io/Ragnos/docs/avanzado/hooks/"/>
+    </url>
+    <url>
+        <loc>https://cgarciagl.github.io/Ragnos/docs/en/avanzado/oracle/</loc>
+        <lastmod>2026-12-08</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://cgarciagl.github.io/Ragnos/docs/en/avanzado/oracle/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://cgarciagl.github.io/Ragnos/docs/avanzado/oracle/"/>
     </url>
     <url>
         <loc>https://cgarciagl.github.io/Ragnos/docs/en/avanzado/postgresql/</loc>

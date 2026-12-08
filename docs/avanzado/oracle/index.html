@@ -1,0 +1,1192 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="light">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        
+        
+        <link rel="canonical" href="https://cgarciagl.github.io/Ragnos/docs/avanzado/oracle/">
+        <link rel="shortcut icon" href="../../img/favicon.ico">
+        <title>Oracle - Ragnos Docs</title>
+        <link href="../../css/bootstrap.min.css" rel="stylesheet">
+        <link href="../../css/fontawesome.min.css" rel="stylesheet">
+        <link href="../../css/brands.min.css" rel="stylesheet">
+        <link href="../../css/solid.min.css" rel="stylesheet">
+        <link href="../../css/v4-font-face.min.css" rel="stylesheet">
+        <link href="../../css/base.css" rel="stylesheet">
+        <link id="hljs-light" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/panda-syntax-dark.min.css" >
+        <link id="hljs-dark" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github-dark.min.css" disabled>
+        <link href="../../css/ragnos_style.css" rel="stylesheet">
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+        <script>hljs.highlightAll();</script>
+<!-- Google tag (gtag.js) -->
+<script
+  async
+  src="https://www.googletagmanager.com/gtag/js?id=G-JGEDJD0GZP"
+></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() {
+    dataLayer.push(arguments);
+  }
+  gtag("js", new Date());
+
+  gtag("config", "G-JGEDJD0GZP");
+</script>
+  
+    </head>
+
+    <body>
+        <div class="navbar fixed-top navbar-expand-lg navbar-dark bg-primary">
+            <div class="container">
+                <a class="navbar-brand" href="../..">Ragnos Docs</a>
+                <!-- Expander button -->
+                <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar-collapse" aria-controls="navbar-collapse" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <!-- Expanded navigation -->
+                <div id="navbar-collapse" class="navbar-collapse collapse">
+                        <!-- Main navigation -->
+                        <ul class="nav navbar-nav">
+                            <li class="nav-item">
+                                <a href="../.." class="nav-link">Inicio</a>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Fundamentos</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../fundamentos/novedades/" class="dropdown-item">Novedades de la 2.0</a>
+</li>
+                                    
+<li>
+    <a href="../../fundamentos/instalacion/" class="dropdown-item">Instalación</a>
+</li>
+                                    
+<li>
+    <a href="../../fundamentos/primeros_pasos/" class="dropdown-item">Primeros Pasos</a>
+</li>
+                                    
+<li>
+    <a href="../../fundamentos/base_de_datos_demo/" class="dropdown-item">Base de Datos Demo</a>
+</li>
+                                    
+<li>
+    <a href="../../fundamentos/configuracion/" class="dropdown-item">Configuración</a>
+</li>
+                                    
+<li>
+    <a href="../../fundamentos/plantilla/" class="dropdown-item">Generador CLI</a>
+</li>
+                                    
+<li>
+    <a href="../../fundamentos/actualizacion/" class="dropdown-item">Actualizar Ragnos</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Datasets y Modelos</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../datasets/datasets/" class="dropdown-item">Creando Datasets</a>
+</li>
+                                    
+<li>
+    <a href="../../datasets/campos/" class="dropdown-item">Referencia de Campos</a>
+</li>
+                                    
+<li>
+    <a href="../../datasets/guia_RQueryController/" class="dropdown-item">Consultas Avanzadas (RQuery)</a>
+</li>
+                                    
+<li>
+    <a href="../../datasets/maestro-detalle/" class="dropdown-item">Maestro-Detalle</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle active" aria-current="page" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Backend Avanzado</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../guia_modo_api/" class="dropdown-item">Modo API</a>
+</li>
+                                    
+<li>
+    <a href="../helpers/" class="dropdown-item">Helpers y Utilidades</a>
+</li>
+                                    
+<li>
+    <a href="../hooks/" class="dropdown-item">Hooks y eventos</a>
+</li>
+                                    
+<li>
+    <a href="../autenticacion_integrada/" class="dropdown-item">Autenticación</a>
+</li>
+                                    
+<li>
+    <a href="../auditlog/" class="dropdown-item">Audit Log</a>
+</li>
+                                    
+<li>
+    <a href="../server_side_events/" class="dropdown-item">Server Side Events</a>
+</li>
+                                    
+<li>
+    <a href="../reportes_automaticos/" class="dropdown-item">Reportes Automáticos</a>
+</li>
+                                    
+<li>
+    <a href="../despliegue/" class="dropdown-item">Despliegue</a>
+</li>
+                                    
+<li>
+    <a href="../postgresql/" class="dropdown-item">PostgreSQL</a>
+</li>
+                                    
+<li>
+    <a href="../sqlite/" class="dropdown-item">SQLite</a>
+</li>
+                                    
+<li>
+    <a href="./" class="dropdown-item active" aria-current="page">Oracle</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Frontend y Reportes</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../frontend/personalizacion_ui/" class="dropdown-item">Personalización UI</a>
+</li>
+                                    
+<li>
+    <a href="../../frontend/reportes_simples/" class="dropdown-item">Reportes Simples</a>
+</li>
+                                    
+<li>
+    <a href="../../frontend/tableros/" class="dropdown-item">Tableros</a>
+</li>
+                                    
+<li>
+    <a href="../../frontend/funciones_javascript/" class="dropdown-item">Funciones JavaScript</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Herramientas</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../herramientas/pyrostudio/" class="dropdown-item">PyroStudio</a>
+</li>
+                                    
+<li>
+    <a href="../../herramientas/asistentes_ia/" class="dropdown-item">Asistentes de IA</a>
+</li>
+                                    
+<li>
+    <a href="../../herramientas/mcp/" class="dropdown-item">Servidor MCP</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item">
+                                <a href="https://ragnos.build" class="nav-link">🏠 Sitio web</a>
+                            </li>
+                        </ul>
+
+                    <ul class="nav navbar-nav ms-md-auto">
+                        <li class="nav-item">
+                            <a href="#" class="nav-link" data-bs-toggle="modal" data-bs-target="#mkdocs_search_modal">
+                                <i class="fa fa-search"></i> Buscar
+                            </a>
+                        </li>
+                            <li class="nav-item">
+                                <a rel="prev" href="../sqlite/" class="nav-link">
+                                    <i class="fa fa-arrow-left"></i> Anterior
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a rel="next" href="../../frontend/personalizacion_ui/" class="nav-link">
+                                    Siguiente <i class="fa fa-arrow-right"></i>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="https://github.com/cgarciagl/ragnos" class="nav-link"><i class="fa-brands fa-github"></i> GitHub</a>
+                            </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="row">
+                    <div class="col-md-3"><div class="navbar-expand-md bs-sidebar hidden-print affix" role="complementary">
+    <div class="navbar-header">
+        <button type="button" class="navbar-toggler collapsed" data-bs-toggle="collapse" data-bs-target="#toc-collapse" title="Tabla de contenidos">
+            <span class="fa fa-angle-down"></span>
+        </button>
+    </div>
+
+    
+    <div id="toc-collapse" class="navbar-collapse collapse card bg-body-tertiary">
+        <ul class="nav flex-column">
+            
+            <li class="nav-item" data-bs-level="1"><a href="#ragnos-con-oracle" class="nav-link">Ragnos con Oracle</a>
+              <ul class="nav flex-column">
+            <li class="nav-item" data-bs-level="2"><a href="#en-resumen" class="nav-link">En resumen</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#1-versiones-soportadas" class="nav-link">1. Versiones soportadas</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#2-instalar-oracle-el-instant-client-y-la-extension-oci8" class="nav-link">2. Instalar Oracle, el Instant Client y la extensión oci8</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#3-crear-el-usuario-de-la-aplicacion" class="nav-link">3. Crear el usuario de la aplicación</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#4-configurar-el-env" class="nav-link">4. Configurar el .env</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#5-crear-las-tablas-de-ragnos-y-la-demo" class="nav-link">5. Crear las tablas de Ragnos y la demo</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#6-comprobar-que-todo-funciona" class="nav-link">6. Comprobar que todo funciona</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#7-la-regla-de-los-nombres" class="nav-link">7. La regla de los nombres</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#8-diferencias-con-mysql-que-debes-conocer" class="nav-link">8. Diferencias con MySQL que debes conocer</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#9-funciones-que-cambian-entre-motores" class="nav-link">9. Funciones que cambian entre motores</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#10-sql-propio-con-portablesql" class="nav-link">10. SQL propio con portableSql()</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#11-esquemas-existentes-banner-y-otros-sistemas" class="nav-link">11. Esquemas existentes: Banner y otros sistemas</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#12-rendimiento" class="nav-link">12. Rendimiento</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#13-herramientas-para-administrar-la-base" class="nav-link">13. Herramientas para administrar la base</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#14-solucion-de-problemas" class="nav-link">14. Solución de problemas</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#15-correr-las-pruebas-contra-oracle" class="nav-link">15. Correr las pruebas contra Oracle</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#16-lo-que-ragnos-no-hace-por-ti" class="nav-link">16. Lo que Ragnos no hace por ti</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+              </ul>
+            </li>
+        </ul>
+    </div>
+</div></div>
+                    <div class="col-md-9" role="main">
+
+<h1 id="ragnos-con-oracle">Ragnos con Oracle</h1>
+<p>Ragnos funciona con <strong>Oracle Database 19c o superior</strong> usando el mismo código que con MySQL/MariaDB, PostgreSQL o SQLite. No hay una "versión Oracle" de Ragnos: instalas la extensión <code>oci8</code>, cambias la conexión en el <code>.env</code>, creas las tablas con <code>php spark ragnos:oracle</code> y listo.</p>
+<p>Esta guía explica cómo instalarlo, cómo configurarlo, cómo trabajar sobre <strong>esquemas de Oracle que ya existen</strong> (por ejemplo, el de un sistema universitario como Banner) y qué debes tener en cuenta <strong>cuando escribes tu propio SQL</strong>.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>              Tu aplicación (app/)
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>                      │
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>        ┌─────────────┴──────────────┐
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>        │  SQL que genera Ragnos     │  ← ya funciona en los cuatro motores,
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>        │  (grillas, búsquedas,      │     no tienes que hacer nada
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>        │   reportes, altas, API)    │
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>        ├────────────────────────────┤
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>        │  SQL que escribes tú       │  ← aquí aplican las reglas
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>        │  ('query', setQuery(),     │     de las secciones 7 a 10
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>        │   executeQuery, modelos)   │
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>        └─────────────┬──────────────┘
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>                      │
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>            driver Ragnos\Database\OCI8
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>            (extensión oci8 + Instant Client)
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>                      │
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>              Oracle Database 19c+
+</code></pre></div>
+<div class="admonition info">
+<p class="admonition-title">¿Cuándo elegir Oracle?</p>
+<p>Elige Oracle si tu organización ya lo tiene, si tus datos viven ahí o si vas a construir pantallas nuevas sobre un sistema que corre en Oracle. Para un proyecto nuevo sin esa condición, MySQL/MariaDB, PostgreSQL o SQLite son más fáciles de instalar. Los cuatro motores tienen el mismo soporte: cada cambio a Ragnos se prueba en todos.</p>
+</div>
+<h2 id="en-resumen">En resumen</h2>
+<p>Si ya conoces Oracle, estos son los pasos. Cada uno se explica en detalle más abajo.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a> 1. Oracle 19c+ (o Oracle Database Free)   (sección 2)
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a> 2. Instant Client + extensión oci8        (sección 2)
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a> 3. Usuario de la aplicación               (sección 3)
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a> 4. .env con DBDriver =                    (sección 4)
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>    Ragnos\Database\OCI8
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a> 5. php spark ragnos:oracle --demo         (sección 5)
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a> 6. php spark serve → admin / admin        (sección 6)
+</code></pre></div>
+<h2 id="1-versiones-soportadas">1. Versiones soportadas</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Componente</th>
+<th style="text-align: left;">Versión</th>
+<th style="text-align: left;">Notas</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Oracle Database</td>
+<td style="text-align: left;"><strong>19c, 21c, 23ai</strong> (y Oracle Database Free)</td>
+<td style="text-align: left;">19c es la versión de soporte largo más usada, así que Ragnos no usa nada exclusivo de 23ai. El CI de Ragnos prueba cada cambio con Oracle Database Free 23.</td>
+</tr>
+<tr>
+<td style="text-align: left;">PHP</td>
+<td style="text-align: left;">8.2 o superior</td>
+<td style="text-align: left;">Igual que con los demás motores.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Extensión de PHP</td>
+<td style="text-align: left;"><code>oci8</code> 3.4 o superior</td>
+<td style="text-align: left;"><code>pdo_oci</code> <strong>no</strong> sirve en su lugar.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Oracle Instant Client</td>
+<td style="text-align: left;">19 o superior</td>
+<td style="text-align: left;">Es la biblioteca que usa <code>oci8</code> para hablar con Oracle. Un Instant Client 23 se conecta también a una base 19c.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Driver de Ragnos</td>
+<td style="text-align: left;"><code>Ragnos\Database\OCI8</code></td>
+<td style="text-align: left;">Viene con Ragnos. Extiende el driver <code>OCI8</code> de CodeIgniter con todo lo que Ragnos necesita (sección 7).</td>
+</tr>
+</tbody>
+</table>
+<p>Para saber qué tienes:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>php<span class="w"> </span>-m<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>oci8<span class="w">                 </span><span class="c1"># debe imprimir "oci8" (en Windows: php -m | findstr oci8)</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>php<span class="w"> </span>--ri<span class="w"> </span>oci8<span class="w">                      </span><span class="c1"># versión de oci8 y del Instant Client</span>
+</code></pre></div>
+<p>Y en la base, con cualquier cliente:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">banner_full</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">v$version</span><span class="p">;</span>
+</code></pre></div>
+<h2 id="2-instalar-oracle-el-instant-client-y-la-extension-oci8">2. Instalar Oracle, el Instant Client y la extensión oci8</h2>
+<p><code>oci8</code> no habla con Oracle por sí misma: necesita las bibliotecas de <strong>Oracle Instant Client</strong>. Por eso la instalación tiene dos partes, el Instant Client y la extensión.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>   PHP ── extensión oci8 ── Oracle Instant Client ── red (puerto 1521) ── Oracle Database
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>          (php.ini)         (bibliotecas de Oracle)
+</code></pre></div>
+<h3 id="una-base-oracle-para-desarrollar-oracle-database-free-en-docker">Una base Oracle para desarrollar: Oracle Database Free en Docker</h3>
+<p>Si no tienes un servidor Oracle a mano, Oracle Database Free es gratuita y corre en Docker. La imagen de la comunidad <code>gvenzl/oracle-free</code> arranca en segundos y crea el usuario de la aplicación por ti:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>docker<span class="w"> </span>run<span class="w"> </span>-d<span class="w"> </span>--name<span class="w"> </span>oracle<span class="w"> </span>-p<span class="w"> </span><span class="m">1521</span>:1521<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">  </span>-e<span class="w"> </span><span class="nv">ORACLE_PASSWORD</span><span class="o">=</span>clave-de-system<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">  </span>-e<span class="w"> </span><span class="nv">APP_USER</span><span class="o">=</span>ragnos<span class="w"> </span>-e<span class="w"> </span><span class="nv">APP_USER_PASSWORD</span><span class="o">=</span>cambia-esta-clave<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">  </span>gvenzl/oracle-free:23-slim-faststart
+</code></pre></div>
+<p>Espera a que <code>docker logs oracle</code> diga <em>DATABASE IS READY TO USE!</em>. La base de pruebas se llama <code>FREEPDB1</code> y el usuario <code>ragnos</code> ya existe con los permisos necesarios (puedes saltarte la sección 3). Es la misma imagen que usa el CI de Ragnos.</p>
+<h3 id="linux-ubuntu-debian">Linux (Ubuntu / Debian)</h3>
+<ol>
+<li>
+<p>Descarga de <a href="https://www.oracle.com/database/technologies/instant-client/downloads.html">oracle.com/database/technologies/instant-client</a> los paquetes ZIP <strong>Basic</strong> (o <em>Basic Light</em>) y <strong>SDK</strong> de tu arquitectura, y descomprímelos en <code>/opt/oracle</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>sudo<span class="w"> </span>mkdir<span class="w"> </span>-p<span class="w"> </span>/opt/oracle<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">cd</span><span class="w"> </span>/opt/oracle
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>sudo<span class="w"> </span>unzip<span class="w"> </span>~/Descargas/instantclient-basic-linux.x64-23.*.zip
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>sudo<span class="w"> </span>unzip<span class="w"> </span>~/Descargas/instantclient-sdk-linux.x64-23.*.zip
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="nb">echo</span><span class="w"> </span>/opt/oracle/instantclient_23_26<span class="w"> </span><span class="p">|</span><span class="w"> </span>sudo<span class="w"> </span>tee<span class="w"> </span>/etc/ld.so.conf.d/oracle-instantclient.conf
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>sudo<span class="w"> </span>ldconfig
+</code></pre></div>
+<p>Cambia <code>instantclient_23_26</code> por el nombre de la carpeta que se creó.</p>
+</li>
+<li>
+<p>Instala la biblioteca <code>libaio</code>, que el Instant Client necesita:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> </span>libaio1<span class="w">        </span><span class="c1"># Debian 12, Ubuntu 22.04</span>
+</code></pre></div>
+<div class="admonition warning">
+<p class="admonition-title">Ubuntu 24.04</p>
+<p>En Ubuntu 24.04 el paquete se llama <code>libaio1t64</code> y el archivo cambió de nombre, así que el Instant Client no lo encuentra (<em>libaio.so.1: cannot open shared object file</em>). Crea el enlace:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> </span>libaio1t64
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>sudo<span class="w"> </span>ln<span class="w"> </span>-s<span class="w"> </span>/usr/lib/x86_64-linux-gnu/libaio.so.1t64<span class="w"> </span>/usr/lib/x86_64-linux-gnu/libaio.so.1
+</code></pre></div>
+</div>
+</li>
+<li>
+<p>Compila la extensión con PECL. Cuando pregunte por el Instant Client, responde <code>instantclient,/opt/oracle/instantclient_23_26</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> </span>php-dev<span class="w"> </span>php-pear<span class="w"> </span>build-essential
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>sudo<span class="w"> </span>pecl<span class="w"> </span>install<span class="w"> </span>oci8
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"extension=oci8.so"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>sudo<span class="w"> </span>tee<span class="w"> </span>/etc/php/8.3/mods-available/oci8.ini
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>sudo<span class="w"> </span>phpenmod<span class="w"> </span>oci8
+</code></pre></div>
+<p>Cambia <code>8.3</code> por tu versión de PHP. Para no contestar la pregunta: <code>echo "instantclient,/opt/oracle/instantclient_23_26" | sudo pecl install oci8</code>.</p>
+</li>
+<li>
+<p>Reinicia el servidor web o PHP-FPM y comprueba con <code>php -m | grep oci8</code>.</p>
+</li>
+</ol>
+<p>En Oracle Linux, RHEL o Rocky, el Instant Client también se instala por RPM (<code>dnf install oracle-instantclient-release-el9</code> y luego <code>oracle-instantclient-basic</code> y <code>-devel</code>), y el repositorio de Remi trae <code>php-oci8</code> ya compilado.</p>
+<h3 id="windows-laragon-xampp-o-php-suelto">Windows (Laragon, XAMPP o PHP suelto)</h3>
+<ol>
+<li>Descarga el <strong>Instant Client Basic</strong> para Windows x64 y descomprímelo, por ejemplo en <code>C:\oracle\instantclient_23_26</code>.</li>
+<li>Agrega esa carpeta al <code>PATH</code> de Windows (Configuración → Sistema → Información → Configuración avanzada → Variables de entorno → <code>Path</code> → Nuevo). El Instant Client necesita además el <em>Microsoft Visual C++ Redistributable</em> más reciente, que casi siempre ya está instalado.</li>
+<li>Descarga la extensión desde <a href="https://pecl.php.net/package/oci8">pecl.php.net/package/oci8</a>: entra en el enlace <strong>DLL</strong> de la versión más reciente y elige el ZIP de <strong>tu</strong> versión de PHP, de 64 bits, y <em>Thread Safe</em> (TS) o <em>Non Thread Safe</em> (NTS) según tu PHP (<code>php -i | findstr "Thread"</code>). Laragon y XAMPP con Apache usan TS.</li>
+<li>Copia <code>php_oci8_19.dll</code> del ZIP a la carpeta <code>ext</code> de tu PHP. Ese archivo sirve para el Instant Client 19 y posteriores, incluido el 23.</li>
+<li>Abre <code>php.ini</code> (el que indica <code>php --ini</code>), agrega la línea <code>extension=oci8_19</code> y guarda.</li>
+<li>Reinicia Apache (o todo Laragon) y comprueba con <code>php -m | findstr oci8</code>.</li>
+</ol>
+<div class="admonition tip">
+<p class="admonition-title">Si PHP no carga la extensión en Windows</p>
+<p><em>Unable to load dynamic library 'oci8_19'</em> casi siempre significa que Windows no encuentra el Instant Client: revisa que su carpeta esté en el <code>PATH</code> <strong>del sistema</strong> y reinicia la computadora (Apache no lee el <code>PATH</code> nuevo hasta reiniciar). Si dice <em>The specified module could not be found</em>, revisa que la DLL sea de tu misma versión de PHP y del mismo tipo (TS/NTS).</p>
+</div>
+<h3 id="macos">macOS</h3>
+<p>Oracle publica el Instant Client para macOS (Apple Silicon e Intel) como imagen DMG. Instala los paquetes Basic y SDK siguiendo las instrucciones de la página de descarga y compila con <code>pecl install oci8</code>, respondiendo con la ruta de la carpeta del Instant Client. Para la base, usa Oracle Database Free en Docker (arriba).</p>
+<h3 id="docker-imagen-de-php">Docker (imagen de PHP)</h3>
+<p>Si tu aplicación corre en un contenedor basado en la imagen oficial de PHP:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="k">FROM</span><span class="w"> </span><span class="s">php:8.3-apache</span>
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="k">RUN</span><span class="w"> </span>apt-get<span class="w"> </span>update<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>apt-get<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>unzip<span class="w"> </span>libaio1<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>rm<span class="w"> </span>-rf<span class="w"> </span>/var/lib/apt/lists/*
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="c"># Descarga previa de los ZIP Basic y SDK del Instant Client junto al Dockerfile</span>
+<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="k">COPY</span><span class="w"> </span>instantclient-*.zip<span class="w"> </span>/tmp/
+<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="k">RUN</span><span class="w"> </span>mkdir<span class="w"> </span>-p<span class="w"> </span>/opt/oracle<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">cd</span><span class="w"> </span>/opt/oracle<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>unzip<span class="w"> </span>-q<span class="w"> </span><span class="s1">'/tmp/instantclient-*.zip'</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>rm<span class="w"> </span>/tmp/instantclient-*.zip<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span>/opt/oracle/instantclient_23_26<span class="w"> </span>&gt;<span class="w"> </span>/etc/ld.so.conf.d/oracle.conf<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>ldconfig<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>docker-php-ext-configure<span class="w"> </span>oci8<span class="w"> </span>--with-oci8<span class="o">=</span>instantclient,/opt/oracle/instantclient_23_26<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>docker-php-ext-install<span class="w"> </span>oci8
+</code></pre></div>
+<p>Si la imagen base es Debian 13 o Ubuntu 24.04, aplica el enlace de <code>libaio.so.1</code> del aviso de Linux.</p>
+<h2 id="3-crear-el-usuario-de-la-aplicacion">3. Crear el usuario de la aplicación</h2>
+<p>En Oracle, un <strong>usuario</strong> y su <strong>esquema</strong> son lo mismo: las tablas que crea el usuario <code>ragnos</code> viven en el esquema <code>RAGNOS</code>. Conviene que Ragnos tenga su propio usuario, en lugar de usar <code>SYSTEM</code>.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>   SYSTEM (administrador, solo para crear usuarios)
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>        │
+<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>        │ crea
+<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>        ▼
+<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>   usuario RAGNOS  ════  esquema RAGNOS
+<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>   (lo usa la app)       (tablas de Ragnos y de tu sistema)
+</code></pre></div>
+<p>Conéctate como <code>SYSTEM</code> a la base (en Oracle Free, el servicio <code>FREEPDB1</code>) con SQL*Plus, SQLcl, SQL Developer o DBeaver, y ejecuta:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="k">CREATE</span><span class="w"> </span><span class="k">USER</span><span class="w"> </span><span class="n">ragnos</span><span class="w"> </span><span class="n">IDENTIFIED</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="ss">"cambia-esta-clave"</span>
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="w">  </span><span class="k">DEFAULT</span><span class="w"> </span><span class="n">TABLESPACE</span><span class="w"> </span><span class="n">users</span><span class="w"> </span><span class="n">QUOTA</span><span class="w"> </span><span class="n">UNLIMITED</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">users</span><span class="p">;</span>
+<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>
+<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="k">GRANT</span><span class="w"> </span><span class="k">CREATE</span><span class="w"> </span><span class="k">SESSION</span><span class="p">,</span><span class="w"> </span><span class="k">CREATE</span><span class="w"> </span><span class="k">TABLE</span><span class="p">,</span><span class="w"> </span><span class="k">CREATE</span><span class="w"> </span><span class="n">SEQUENCE</span><span class="p">,</span>
+<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a><span class="w">      </span><span class="k">CREATE</span><span class="w"> </span><span class="k">VIEW</span><span class="p">,</span><span class="w"> </span><span class="k">CREATE</span><span class="w"> </span><span class="k">TRIGGER</span><span class="p">,</span><span class="w"> </span><span class="k">CREATE</span><span class="w"> </span><span class="k">PROCEDURE</span><span class="w"> </span><span class="k">TO</span><span class="w"> </span><span class="n">ragnos</span><span class="p">;</span>
+</code></pre></div>
+<div class="admonition note">
+<p class="admonition-title">Contenedor (CDB) y base enchufable (PDB)</p>
+<p>Desde 12c, una instalación de Oracle es un <em>contenedor</em> con una o más bases <em>enchufables</em>. Las aplicaciones se conectan a la base enchufable (<code>FREEPDB1</code> en Oracle Free, <code>ORCLPDB1</code> en muchas instalaciones), no al contenedor (<code>FREE</code>, <code>ORCLCDB</code>). Si creas el usuario en el contenedor, Oracle te pide que empiece con <code>C##</code>: es la señal de que estás en el lugar equivocado.</p>
+</div>
+<h2 id="4-configurar-el-env">4. Configurar el <code>.env</code></h2>
+<p>El <code>.env.example</code> trae este bloque comentado (opción 4). En tu <code>.env</code>, pon <code>#</code> al inicio de las líneas de MySQL (opción 1), quita el <code>#</code> de las de Oracle y escribe la contraseña del paso 3, porque solo puede haber una conexión <code>default</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="na">database.default.DBDriver</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">Ragnos\Database\OCI8</span>
+<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a><span class="na">database.default.hostname</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">localhost:1521/FREEPDB1</span>
+<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a><span class="na">database.default.username</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">ragnos</span>
+<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a><span class="na">database.default.password</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">cambia-esta-clave</span>
+<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a><span class="na">database.default.DBPrefix</span><span class="w"> </span><span class="o">=</span>
+<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a><span class="na">database.default.charset</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">AL32UTF8</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Clave</th>
+<th style="text-align: left;">Valor para Oracle</th>
+<th style="text-align: left;">Qué cambia respecto a MySQL</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>DBDriver</code></td>
+<td style="text-align: left;"><strong><code>Ragnos\Database\OCI8</code></strong> (con las diagonales invertidas)</td>
+<td style="text-align: left;">En MySQL es <code>MySQLi</code>. No uses el <code>OCI8</code> de CodeIgniter a secas: no conoce la regla de nombres de Ragnos (sección 7) y <code>php spark ragnos:doctor</code> te avisa si lo tienes.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>hostname</code></td>
+<td style="text-align: left;"><code>servidor:puerto/servicio</code></td>
+<td style="text-align: left;">Es una cadena <em>Easy Connect</em>: servidor, puerto (casi siempre <code>1521</code>) y <strong>nombre del servicio</strong> de la base. No hay clave <code>database</code>: el servicio va aquí.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>charset</code></td>
+<td style="text-align: left;"><code>AL32UTF8</code></td>
+<td style="text-align: left;">Es el UTF-8 completo de Oracle (acentos, eñes y emojis).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>port</code>, <code>database</code>, <code>DBCollat</code></td>
+<td style="text-align: left;">no se usan</td>
+<td style="text-align: left;">Todo va en <code>hostname</code>.</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition tip">
+<p class="admonition-title">¿Cuál es el nombre del servicio?</p>
+<p>Pregúntalo a tu administrador de base de datos, o búscalo en tu <code>tnsnames.ora</code> (el valor de <code>SERVICE_NAME</code>). Si tu organización usa alias de <code>tnsnames.ora</code>, también puedes poner en <code>hostname</code> la descripción completa <code>(DESCRIPTION=(ADDRESS=(PROTOCOL=TCP)(HOST=...)(PORT=1521))(CONNECT_DATA=(SERVICE_NAME=...)))</code>.</p>
+</div>
+<h2 id="5-crear-las-tablas-de-ragnos-y-la-demo">5. Crear las tablas de Ragnos y la demo</h2>
+<p>No necesitas SQL*Plus: Ragnos trae un comando que ejecuta los scripts de <code>sampledatabase/oracle/</code> con la conexión del <code>.env</code>.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>php<span class="w"> </span>spark<span class="w"> </span>ragnos:oracle<span class="w"> </span>--demo
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Opción</th>
+<th style="text-align: left;">Qué hace</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">(sin opciones)</td>
+<td style="text-align: left;">Crea solo las tablas de Ragnos (<code>ragnos_base.sql</code>): usuarios, grupos, permisos, filtros guardados y auditoría, con el usuario <code>admin</code> / <code>admin</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>--demo</code></td>
+<td style="text-align: left;">Además crea la tienda de ejemplo Classicmodels (<code>demo_classicmodels.sql</code>) con sus datos.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>--force</code></td>
+<td style="text-align: left;">Si las tablas ya existen, las <strong>borra</strong> y las vuelve a crear. Sin esta opción el comando se detiene para no perder datos.</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition danger">
+<p class="admonition-title"><code>--force</code> borra datos</p>
+<p>Úsalo solo en una base de pruebas. Nunca lo corras sobre la base de producción.</p>
+</div>
+<p>Si prefieres SQL*Plus o SQLcl, los scripts también funcionan ahí: <code>@sampledatabase/oracle/ragnos_base.sql</code>.</p>
+<div class="admonition note">
+<p class="admonition-title">Sesiones y migraciones</p>
+<p>Ragnos guarda las sesiones en archivos (<code>writable/session/</code>), y así debe quedar con Oracle: el manejador de sesiones en base de datos de CodeIgniter no existe para Oracle. Por eso el script no crea la tabla <code>ci_sessions</code>. En una instalación nueva no hace falta <code>php spark migrate</code>: el script ya crea las tablas completas. Correrlo no hace daño.</p>
+</div>
+<h2 id="6-comprobar-que-todo-funciona">6. Comprobar que todo funciona</h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>php<span class="w"> </span>spark<span class="w"> </span>ragnos:doctor
+<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>php<span class="w"> </span>spark<span class="w"> </span>serve
+</code></pre></div>
+<p><code>ragnos:doctor</code> revisa la extensión <code>oci8</code>, el driver, la versión de Oracle y las tablas, y te dice qué falta si algo no está bien. Luego abre <code>http://localhost:8080</code>, entra con <code>admin</code> / <code>admin</code> y <strong>cambia esa contraseña</strong>. Si cargaste la demo, recorre el tablero, los catálogos de la tienda y los reportes: deben verse igual que en MySQL.</p>
+<p>Los generadores también funcionan contra Oracle: <code>php spark ragnos:make</code> lee la tabla, su llave primaria y sus llaves foráneas, y convierte los tipos de Oracle en campos de Ragnos (tabla de la sección 8).</p>
+<h2 id="7-la-regla-de-los-nombres">7. La regla de los nombres</h2>
+<p>Esta es <strong>la diferencia más importante</strong> con los demás motores.</p>
+<p>Oracle guarda en <strong>MAYÚSCULAS</strong> todo nombre que se crea sin comillas dobles: <code>CREATE TABLE spriden (spriden_id ...)</code> crea la tabla <code>SPRIDEN</code> con la columna <code>SPRIDEN_ID</code>. Un nombre creado entre comillas dobles se guarda tal cual: <code>"customerName"</code>.</p>
+<p>El driver de Ragnos aplica una regla sencilla para que tu código se escriba igual que en MySQL:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>  Escribes en Ragnos        Oracle usa               Por qué
+<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>  ──────────────────        ──────────────────       ──────────────────────────────
+<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>  spriden            ──►    SPRIDEN                  todo en minúsculas = nombre
+<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a>  spriden_pidm       ──►    SPRIDEN_PIDM             creado sin comillas
+<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a>  customerNumber     ──►    "customerNumber"         mayúsculas y minúsculas mezcladas
+<a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a>                                                     = nombre creado con comillas
+<a id="__codelineno-16-7" name="__codelineno-16-7" href="#__codelineno-16-7"></a>
+<a id="__codelineno-16-8" name="__codelineno-16-8" href="#__codelineno-16-8"></a>  Oracle devuelve           Ragnos te entrega
+<a id="__codelineno-16-9" name="__codelineno-16-9" href="#__codelineno-16-9"></a>  ──────────────────        ──────────────────
+<a id="__codelineno-16-10" name="__codelineno-16-10" href="#__codelineno-16-10"></a>  SPRIDEN_ID, TOTAL  ──►    spriden_id, total        todo en mayúsculas → minúsculas
+<a id="__codelineno-16-11" name="__codelineno-16-11" href="#__codelineno-16-11"></a>  customerNumber     ──►    customerNumber           lo demás, tal cual
+</code></pre></div>
+<p>Con esta regla:</p>
+<ul>
+<li>Las tablas de Ragnos (<code>gen_usuarios</code>, <code>gen_audit_logs</code>...) y tu código no cambian.</li>
+<li>Un esquema típico de Oracle, creado sin comillas, se escribe <strong>en minúsculas</strong> en tu controlador: <code>setTableName('spriden')</code>, <code>addField('spriden_last_name', ...)</code>.</li>
+<li>Los alias sin comillas (<code>COUNT(*) AS total</code>) llegan como <code>total</code>, igual que en MySQL.</li>
+<li>La demo Classicmodels, con nombres camelCase, se creó con comillas (como en PostgreSQL) y funciona sin cambios.</li>
+</ul>
+<h3 id="campos-declarados-en-mayusculas">Campos declarados en MAYÚSCULAS</h3>
+<p>Si prefieres escribir los nombres como los ves en Oracle, también funciona: un campo declarado como <code>addField('SPRIDEN_LAST_NAME', ...)</code> o <code>setIdField('SPRIDEN_PIDM')</code> llega en MAYÚSCULAS en las filas, porque el driver anota esos nombres al declararlos. Lo que no conviene es <strong>mezclar</strong> los dos estilos en un mismo dataset. El generador escribe minúsculas.</p>
+<p>En SQL escrito a mano, una columna sin comillas llega en minúsculas; si quieres que llegue en mayúsculas, escríbela entre acentos graves (<code>`SPRIDEN_ID`</code>) y pásala por <code>portableSql()</code>.</p>
+<h3 id="lo-que-tienes-que-cuidar-tu">Lo que tienes que cuidar tú</h3>
+<p>Todo el SQL que <strong>genera Ragnos</strong> ya sigue la regla. En el SQL que escribes a mano:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Escribes</th>
+<th style="text-align: center;">Funciona en Oracle</th>
+<th style="text-align: left;">Nota</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>SELECT spriden_id FROM spriden</code></td>
+<td style="text-align: center;">✔</td>
+<td style="text-align: left;">Sin comillas, Oracle lo pasa a mayúsculas. Es la forma natural en un esquema de Oracle.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>SELECT `customerName` FROM customers</code></td>
+<td style="text-align: center;">✔</td>
+<td style="text-align: left;">Los acentos graves se traducen a <code>"customerName"</code> (en <code>'query'</code>, <code>setQuery()</code>, <code>executeQuery()</code>, <code>queryToAssocArray()</code>, <code>getCachedData()</code> y <code>portableSql()</code>).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>SELECT customerName FROM customers</code></td>
+<td style="text-align: center;">✘</td>
+<td style="text-align: left;">Sin comillas, Oracle busca <code>CUSTOMERNAME</code>: <em>ORA-00904: invalid identifier</em>.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>SELECT "spriden_id" FROM spriden</code></td>
+<td style="text-align: center;">✘</td>
+<td style="text-align: left;">Entre comillas dobles y en minúsculas, Oracle busca exactamente <code>spriden_id</code>, que no existe.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="8-diferencias-con-mysql-que-debes-conocer">8. Diferencias con MySQL que debes conocer</h2>
+<p>Ragnos se encarga de estas diferencias en el SQL que genera. <strong>En tu propio SQL</strong> las tienes que tener en cuenta tú.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Tema</th>
+<th style="text-align: left;">MySQL / MariaDB</th>
+<th style="text-align: left;">Oracle</th>
+<th style="text-align: left;">Qué hacer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Texto vacío</strong></td>
+<td style="text-align: left;"><code>''</code> es un texto vacío, distinto de <code>NULL</code></td>
+<td style="text-align: left;"><strong><code>''</code> es <code>NULL</code></strong>. <code>WHERE col = ''</code> nunca es verdadero</td>
+<td style="text-align: left;">Usa <code>IS NULL</code>. En una columna <code>NOT NULL</code>, un texto vacío es un error: si el campo puede ir vacío, la columna debe admitir <code>NULL</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Mayúsculas al comparar</strong></td>
+<td style="text-align: left;"><code>WHERE name = 'ana'</code> encuentra "Ana"</td>
+<td style="text-align: left;"><code>=</code> y <code>LIKE</code> distinguen mayúsculas</td>
+<td style="text-align: left;">Compara con <code>LOWER(col) = LOWER(...)</code>. La búsqueda de la grilla y el filtro "contiene" del reporte ya lo hacen.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Booleanos</strong></td>
+<td style="text-align: left;"><code>TINYINT(1)</code></td>
+<td style="text-align: left;">19c no tiene <code>BOOLEAN</code> en columnas: <code>NUMBER(1)</code> con 1/0</td>
+<td style="text-align: left;">Un campo <code>switch</code> funciona con <code>NUMBER(1)</code>. El generador lo propone solo.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Fechas</strong></td>
+<td style="text-align: left;"><code>DATE</code> (sin hora) y <code>DATETIME</code></td>
+<td style="text-align: left;"><code>DATE</code> guarda <strong>fecha y hora</strong>; <code>TIMESTAMP</code> añade fracciones</td>
+<td style="text-align: left;">Ragnos fija el formato <code>AAAA-MM-DD HH24:MI:SS</code> en cada conexión y un campo <code>date</code> muestra solo la fecha. En tu SQL usa literales <code>DATE '2024-03-15'</code> o <code>TO_DATE(...)</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Textos largos</strong></td>
+<td style="text-align: left;"><code>TEXT</code></td>
+<td style="text-align: left;"><code>VARCHAR2</code> hasta 4000 bytes; más largo, <code>CLOB</code></td>
+<td style="text-align: left;">Ragnos lee y guarda <code>CLOB</code> como texto normal, también de más de 4000 bytes. No compares un <code>CLOB</code> con <code>=</code> ni lo uses en <code>GROUP BY</code> u <code>ORDER BY</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Autonumérico</strong></td>
+<td style="text-align: left;"><code>AUTO_INCREMENT</code></td>
+<td style="text-align: left;"><code>GENERATED AS IDENTITY</code> (12c+) o una secuencia</td>
+<td style="text-align: left;">Ver sección 11.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Paginación</strong></td>
+<td style="text-align: left;"><code>LIMIT 10, 20</code></td>
+<td style="text-align: left;"><code>OFFSET 10 ROWS FETCH NEXT 20 ROWS ONLY</code></td>
+<td style="text-align: left;">En <code>portableSql()</code> y en el SQL de Ragnos, <code>LIMIT n</code>, <code>LIMIT n OFFSET m</code> y <code>LIMIT m, n</code> se traducen solos.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Concatenar</strong></td>
+<td style="text-align: left;"><code>CONCAT(a, b, c)</code></td>
+<td style="text-align: left;"><code>CONCAT</code> acepta solo dos partes; se usa <code>a \|\| b \|\| c</code></td>
+<td style="text-align: left;"><code>CONCAT</code> de tres o más partes y <code>CONCAT_WS</code> se traducen solos en <code>portableSql()</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Alias de tablas</strong></td>
+<td style="text-align: left;"><code>FROM orders AS o</code></td>
+<td style="text-align: left;"><code>AS</code> no se permite en alias de tablas</td>
+<td style="text-align: left;">Escribe <code>FROM orders o</code>. <code>portableSql()</code> quita ese <code>AS</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>SELECT</code> sin tabla</strong></td>
+<td style="text-align: left;"><code>SELECT 1</code></td>
+<td style="text-align: left;">Necesita <code>FROM DUAL</code> (antes de 23ai)</td>
+<td style="text-align: left;"><code>portableSql()</code> agrega <code>FROM DUAL</code> cuando falta.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Palabras reservadas</strong></td>
+<td style="text-align: left;">Pocas</td>
+<td style="text-align: left;"><code>DATE</code>, <code>LEVEL</code>, <code>COMMENT</code>, <code>SIZE</code>, <code>USER</code>, <code>NUMBER</code>, <code>UID</code>... no pueden ser nombres de columna sin comillas</td>
+<td style="text-align: left;">En un esquema nuevo, nómbralas distinto (<code>fecha_alta</code>, <code>nivel</code>).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>DDL y transacciones</strong></td>
+<td style="text-align: left;"><code>CREATE</code>/<code>ALTER</code> hacen commit implícito</td>
+<td style="text-align: left;">Igual</td>
+<td style="text-align: left;">No mezcles DDL dentro de una transacción con datos.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Orden de los <code>NULL</code></strong></td>
+<td style="text-align: left;">Primero en ascendente</td>
+<td style="text-align: left;">Al final en ascendente</td>
+<td style="text-align: left;">En las grillas Ragnos lo iguala a MySQL. En tu SQL usa <code>NULLS FIRST</code> / <code>NULLS LAST</code> si te importa.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Nombres largos</strong></td>
+<td style="text-align: left;">64 caracteres</td>
+<td style="text-align: left;">128 bytes (desde 12.2)</td>
+<td style="text-align: left;">Sin cambios en la práctica.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="como-convierte-el-generador-los-tipos-de-oracle">Cómo convierte el generador los tipos de Oracle</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Tipo de Oracle</th>
+<th style="text-align: left;">Campo de Ragnos</th>
+<th style="text-align: left;">Regla que agrega</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>NUMBER(1)</code></td>
+<td style="text-align: left;"><code>switch</code></td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>NUMBER(p)</code>, <code>NUMBER(p,0)</code>, <code>INTEGER</code></td>
+<td style="text-align: left;"><code>number</code></td>
+<td style="text-align: left;"><code>integer</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>NUMBER(p,s)</code>, <code>NUMBER</code> a secas, <code>BINARY_DOUBLE</code></td>
+<td style="text-align: left;"><code>money</code></td>
+<td style="text-align: left;"><code>decimal</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>VARCHAR2(n)</code>, <code>NVARCHAR2(n)</code>, <code>CHAR(n)</code></td>
+<td style="text-align: left;"><code>text</code></td>
+<td style="text-align: left;"><code>max_length[n]</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>CLOB</code>, <code>NCLOB</code></td>
+<td style="text-align: left;"><code>textarea</code></td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>DATE</code></td>
+<td style="text-align: left;"><code>date</code></td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>TIMESTAMP</code></td>
+<td style="text-align: left;"><code>datetime</code></td>
+<td style="text-align: left;"></td>
+</tr>
+</tbody>
+</table>
+<p>Revisa lo que genera: un <code>NUMBER</code> a secas puede ser en realidad un identificador entero (en Banner, por ejemplo, muchos lo son) y un <code>DATE</code> puede guardar una hora que te interese mostrar (cámbialo a <code>datetime</code>).</p>
+<h3 id="lo-que-ragnos-iguala-en-los-cuatro-motores">Lo que Ragnos iguala en los cuatro motores</h3>
+<p>En las pantallas que genera Ragnos (grilla, formulario, API, importación y reportes) el resultado es el mismo en MySQL/MariaDB, PostgreSQL, SQLite y Oracle:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Tema</th>
+<th style="text-align: left;">Comportamiento en los cuatro motores</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Búsqueda</strong></td>
+<td style="text-align: left;">La grilla, el filtro "contiene" del reporte y <code>sFilter</code> con <code>like</code> no distinguen mayúsculas <strong>ni acentos</strong>: "angel" encuentra "Ángel".</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Orden</strong></td>
+<td style="text-align: left;">Los vacíos (<code>NULL</code>) van primero al ordenar de menor a mayor y al final de mayor a menor, como en MySQL. Si dos filas empatan, desempata la llave primaria.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Números</strong></td>
+<td style="text-align: left;">Llegan como texto con los decimales de su columna (<code>21000.00</code>), y <code>0.5</code> llega como <code>0.5</code> (Oracle lo entrega como <code>.5</code>).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Fechas</strong></td>
+<td style="text-align: left;">Un campo <code>date</code> muestra y guarda <code>AAAA-MM-DD</code>; uno <code>datetime</code>, <code>AAAA-MM-DD HH:MM:SS</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Filtros "vacío" y "no vacío"</strong></td>
+<td style="text-align: left;">Funcionan aunque en Oracle <code>''</code> sea <code>NULL</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Errores de la base</strong></td>
+<td style="text-align: left;">El usuario ve un mensaje claro ("Ya existe un registro con ese valor", "No se puede eliminar: hay otros registros que dependen de este", "El texto es demasiado largo"...) en lugar del <code>ORA-NNNNN</code>. El detalle técnico queda en <code>writable/logs/</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Transacciones</strong></td>
+<td style="text-align: left;">Si falla un hook o la auditoría, el guardado se deshace o se conserva igual en los cuatro motores.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="9-funciones-que-cambian-entre-motores">9. Funciones que cambian entre motores</h2>
+<p><code>portableSql()</code> traduce nombres, <code>LIMIT</code>, <code>CONCAT</code> y alias, pero <strong>no traduce funciones</strong> propias de MySQL. Usa la forma común cuando exista, o una rama por motor.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">MySQL</th>
+<th style="text-align: left;">Oracle</th>
+<th style="text-align: left;">¿Hay forma común?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>IFNULL(a, b)</code></td>
+<td style="text-align: left;"><code>NVL(a, b)</code></td>
+<td style="text-align: left;">Sí: <code>COALESCE(a, b)</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>NOW()</code>, <code>CURDATE()</code></td>
+<td style="text-align: left;"><code>SYSDATE</code>, <code>TRUNC(SYSDATE)</code></td>
+<td style="text-align: left;">Sí: <code>CURRENT_TIMESTAMP</code>, <code>CURRENT_DATE</code> (en Oracle, <code>CURRENT_DATE</code> incluye la hora)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>YEAR(f)</code> / <code>MONTH(f)</code></td>
+<td style="text-align: left;"><code>EXTRACT(YEAR FROM f)</code></td>
+<td style="text-align: left;">Sí: <code>PortableSql::year()</code> y <code>PortableSql::month()</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>DATE_FORMAT(f, '%Y-%m')</code></td>
+<td style="text-align: left;"><code>TO_CHAR(f, 'YYYY-MM')</code></td>
+<td style="text-align: left;">Sí: <code>PortableSql::yearMonth()</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>DATE_SUB(f, INTERVAL 6 MONTH)</code></td>
+<td style="text-align: left;"><code>ADD_MONTHS(f, -6)</code></td>
+<td style="text-align: left;">No: rama por motor</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GROUP_CONCAT(x SEPARATOR ', ')</code></td>
+<td style="text-align: left;"><code>LISTAGG(x, ', ') WITHIN GROUP (ORDER BY x)</code></td>
+<td style="text-align: left;">No: rama por motor</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>IF(c, a, b)</code></td>
+<td style="text-align: left;"><code>CASE WHEN c THEN a ELSE b END</code></td>
+<td style="text-align: left;">Sí: <code>CASE</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>SUBSTRING(s, 1, 3)</code></td>
+<td style="text-align: left;"><code>SUBSTR(s, 1, 3)</code></td>
+<td style="text-align: left;">Sí: <code>SUBSTR</code> también existe en MySQL</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>LENGTH(s)</code> (bytes)</td>
+<td style="text-align: left;"><code>LENGTH(s)</code> (caracteres)</td>
+<td style="text-align: left;">Cuidado: en MySQL usa <code>CHAR_LENGTH</code> si quieres caracteres</td>
+</tr>
+</tbody>
+</table>
+<p>Para una rama por motor, pregunta a la conexión con <code>getPlatform()</code>, que con el driver de Ragnos devuelve <code>'OCI8'</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="x">$desde = match ($this-&gt;db-&gt;getPlatform()) {</span>
+<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a><span class="x">    'OCI8'    =&gt; 'ADD_MONTHS(CURRENT_DATE, -6)',</span>
+<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a><span class="x">    'Postgre' =&gt; "CURRENT_DATE - INTERVAL '6 months'",</span>
+<a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a><span class="x">    'SQLite3' =&gt; "date('now', '-6 months')",</span>
+<a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a><span class="x">    default   =&gt; 'DATE_SUB(CURDATE(), INTERVAL 6 MONTH)',</span>
+<a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a><span class="x">};</span>
+</code></pre></div>
+<p>El modelo <code>app/Models/Dashboard.php</code> de la demo es un ejemplo completo con los cuatro motores.</p>
+<h2 id="10-sql-propio-con-portablesql">10. SQL propio con <code>portableSql()</code></h2>
+<p><code>portableSql()</code> es la forma de escribir una consulta una sola vez para los cuatro motores. Esto es lo que recibe Oracle:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a> Escribes:
+<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>     SELECT o.`orderNumber`, CONCAT(c.`contactFirstName`, ' ', c.`contactLastName`) AS cliente
+<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a>     FROM orders AS o JOIN customers AS c ON c.`customerNumber` = o.`customerNumber`
+<a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a>     ORDER BY o.`orderDate` DESC LIMIT 10
+<a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a>
+<a id="__codelineno-18-6" name="__codelineno-18-6" href="#__codelineno-18-6"></a> Oracle recibe:
+<a id="__codelineno-18-7" name="__codelineno-18-7" href="#__codelineno-18-7"></a>     SELECT o."orderNumber", (c."contactFirstName" || ' ' || c."contactLastName") AS cliente
+<a id="__codelineno-18-8" name="__codelineno-18-8" href="#__codelineno-18-8"></a>     FROM orders o JOIN customers c ON c."customerNumber" = o."customerNumber"
+<a id="__codelineno-18-9" name="__codelineno-18-9" href="#__codelineno-18-9"></a>     ORDER BY o."orderDate" DESC FETCH FIRST 10 ROWS ONLY
+</code></pre></div>
+<p>La traducción no toca lo que está entre comillas simples. Ver <a href="../helpers/#portablesql">Helpers</a>.</p>
+<h2 id="11-esquemas-existentes-banner-y-otros-sistemas">11. Esquemas existentes: Banner y otros sistemas</h2>
+<p>El caso más común con Oracle es construir pantallas nuevas sobre las tablas de un sistema que ya existe. Ragnos lo admite sin tocar ese esquema.</p>
+<h3 id="nombres">Nombres</h3>
+<p>Escribe los nombres en minúsculas, aunque en Oracle estén en mayúsculas:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a><span class="x">class Personas extends RDatasetController</span>
+<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a><span class="x">{</span>
+<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a><span class="x">    public function __construct()</span>
+<a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a><span class="x">    {</span>
+<a id="__codelineno-19-5" name="__codelineno-19-5" href="#__codelineno-19-5"></a><span class="x">        parent::__construct();</span>
+<a id="__codelineno-19-6" name="__codelineno-19-6" href="#__codelineno-19-6"></a><span class="x">        $this-&gt;checkLogin();</span>
+<a id="__codelineno-19-7" name="__codelineno-19-7" href="#__codelineno-19-7"></a><span class="x">        $this-&gt;setTitle('Personas');</span>
+<a id="__codelineno-19-8" name="__codelineno-19-8" href="#__codelineno-19-8"></a><span class="x">        $this-&gt;setTableName('saturn.spriden');   // tabla de otro esquema: dueño.tabla</span>
+<a id="__codelineno-19-9" name="__codelineno-19-9" href="#__codelineno-19-9"></a><span class="x">        $this-&gt;setIdField('spriden_pidm');</span>
+<a id="__codelineno-19-10" name="__codelineno-19-10" href="#__codelineno-19-10"></a><span class="x">        $this-&gt;addField('spriden_id', ['label' =&gt; 'ID', 'rules' =&gt; 'required|max_length[9]']);</span>
+<a id="__codelineno-19-11" name="__codelineno-19-11" href="#__codelineno-19-11"></a><span class="x">        $this-&gt;addField('spriden_last_name', ['label' =&gt; 'Apellido', 'rules' =&gt; 'required']);</span>
+<a id="__codelineno-19-12" name="__codelineno-19-12" href="#__codelineno-19-12"></a><span class="x">        $this-&gt;addField('spriden_first_name', ['label' =&gt; 'Nombre']);</span>
+<a id="__codelineno-19-13" name="__codelineno-19-13" href="#__codelineno-19-13"></a><span class="x">        $this-&gt;setTableFields(['spriden_id', 'spriden_last_name', 'spriden_first_name']);</span>
+<a id="__codelineno-19-14" name="__codelineno-19-14" href="#__codelineno-19-14"></a><span class="x">    }</span>
+<a id="__codelineno-19-15" name="__codelineno-19-15" href="#__codelineno-19-15"></a><span class="x">}</span>
+</code></pre></div>
+<p><code>php spark ragnos:make Banner/Personas --table=saturn.spriden</code> genera un controlador como este.</p>
+<h3 id="tablas-de-otro-esquema">Tablas de otro esquema</h3>
+<p>En sistemas como Banner, las tablas son de un esquema dueño (<code>SATURN</code>, <code>GENERAL</code>...) y la aplicación entra con otro usuario. Escribe el dueño delante de la tabla (<code>saturn.spriden</code>): Ragnos lee las columnas, la llave primaria y las llaves foráneas de ese esquema, y el autonumérico funciona igual. El usuario de la aplicación necesita permisos sobre esas tablas:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="k">GRANT</span><span class="w"> </span><span class="k">SELECT</span><span class="p">,</span><span class="w"> </span><span class="k">INSERT</span><span class="p">,</span><span class="w"> </span><span class="k">UPDATE</span><span class="p">,</span><span class="w"> </span><span class="k">DELETE</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">saturn</span><span class="p">.</span><span class="n">spriden</span><span class="w"> </span><span class="k">TO</span><span class="w"> </span><span class="n">ragnos</span><span class="p">;</span>
+<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a><span class="k">GRANT</span><span class="w"> </span><span class="k">SELECT</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">saturn</span><span class="p">.</span><span class="n">spriden_seq</span><span class="w"> </span><span class="k">TO</span><span class="w"> </span><span class="n">ragnos</span><span class="p">;</span><span class="w">   </span><span class="c1">-- si la tabla usa una secuencia</span>
+</code></pre></div>
+<div class="admonition warning">
+<p class="admonition-title">Sinónimos</p>
+<p>Si tu usuario ve la tabla por un sinónimo (<code>spriden</code> sin dueño), las consultas funcionan, pero Ragnos no encuentra las columnas en el diccionario (el generador no las lee y el autonumérico no se detecta). Escribe siempre <code>dueño.tabla</code>.</p>
+</div>
+<h3 id="autonumericos-identity-secuencias-y-triggers">Autonuméricos: IDENTITY, secuencias y triggers</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Cómo se genera el ID</th>
+<th style="text-align: left;">¿Ragnos lo detecta solo?</th>
+<th style="text-align: left;">Qué hacer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>GENERATED ... AS IDENTITY</code> (12c+)</td>
+<td style="text-align: left;">Sí</td>
+<td style="text-align: left;">Nada. Es lo que usan los scripts de Ragnos.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>DEFAULT mi_secuencia.NEXTVAL</code> (12c+)</td>
+<td style="text-align: left;">Sí</td>
+<td style="text-align: left;">Nada: Ragnos lee el <code>DEFAULT</code> y pide <code>CURRVAL</code> después del alta.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Un trigger <code>BEFORE INSERT</code> que lee la secuencia</td>
+<td style="text-align: left;">No</td>
+<td style="text-align: left;">Asigna el ID tú en <code>_beforeInsert()</code> (abajo), o cambia el trigger por un <code>DEFAULT</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;">La aplicación asigna el ID</td>
+<td style="text-align: left;">No aplica</td>
+<td style="text-align: left;"><code>setAutoIncrement(false)</code> y asigna el valor en <code>_beforeInsert()</code>.</td>
+</tr>
+</tbody>
+</table>
+<p>Con un trigger, el alta funciona, pero Ragnos no puede saber qué número asignó Oracle y no puede abrir el registro recién creado. La solución es pedir el número a la secuencia antes de guardar:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a><span class="x">$this-&gt;setAutoIncrement(false);</span>
+<a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a>
+<a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a><span class="x">public function _beforeInsert(&amp;$data)</span>
+<a id="__codelineno-21-4" name="__codelineno-21-4" href="#__codelineno-21-4"></a><span class="x">{</span>
+<a id="__codelineno-21-5" name="__codelineno-21-5" href="#__codelineno-21-5"></a><span class="x">    $data['spriden_pidm'] = $this-&gt;modelo-&gt;db</span>
+<a id="__codelineno-21-6" name="__codelineno-21-6" href="#__codelineno-21-6"></a><span class="x">        -&gt;query('SELECT saturn.spriden_seq.NEXTVAL AS id FROM DUAL')</span>
+<a id="__codelineno-21-7" name="__codelineno-21-7" href="#__codelineno-21-7"></a><span class="x">        -&gt;getRow()-&gt;id;</span>
+<a id="__codelineno-21-8" name="__codelineno-21-8" href="#__codelineno-21-8"></a><span class="x">}</span>
+</code></pre></div>
+<p>Si el trigger solo asigna el ID cuando viene vacío (<code>IF :NEW.id IS NULL THEN ...</code>, lo más habitual), respeta el valor que le pasas.</p>
+<h3 id="lo-que-conviene-revisar-en-un-esquema-heredado">Lo que conviene revisar en un esquema heredado</h3>
+<ul>
+<li><strong>Columnas <code>NOT NULL</code> que aceptan "vacío".</strong> En Oracle no existen: si un campo puede quedar vacío en el formulario, la columna debe admitir <code>NULL</code>.</li>
+<li><strong>Reglas de negocio en triggers y paquetes PL/SQL.</strong> Se ejecutan igual cuando Ragnos guarda. Si un trigger rechaza un dato con <code>RAISE_APPLICATION_ERROR</code>, el usuario ve el mensaje del error.</li>
+<li><strong>Campos <code>DATE</code> con hora.</strong> Decide si el campo es <code>date</code> o <code>datetime</code>.</li>
+<li><strong>Permisos.</strong> Dale al usuario de Ragnos solo los permisos que necesitan sus pantallas. Una pantalla de consulta solo necesita <code>SELECT</code>.</li>
+</ul>
+<h2 id="12-rendimiento">12. Rendimiento</h2>
+<p><strong>El diccionario de datos.</strong> Ragnos lee las columnas y llaves de cada tabla de las vistas <code>USER_*</code> (o <code>ALL_*</code> para otro esquema) con variables enlazadas, para que Oracle reutilice el plan de ejecución, y guarda el resultado durante la petición. Si una pantalla tarda en abrir <strong>solo la primera vez</strong>, es el análisis de esas consultas; las siguientes van rápido.</p>
+<p><strong>La búsqueda.</strong> Para no distinguir mayúsculas ni acentos, Ragnos busca así:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a><span class="k">TRANSLATE</span><span class="p">(</span><span class="k">LOWER</span><span class="p">((</span><span class="n">SPRIDEN_LAST_NAME</span><span class="p">)),</span><span class="w"> </span><span class="s1">'áéíóúüñàèìòùâêîôûäëïöçÁÉÍÓÚÜÑÀÈÌÒÙÂÊÎÔÛÄËÏÖÇ'</span><span class="p">,</span>
+<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a><span class="w">          </span><span class="s1">'aeiouunaeiouaeiouaeiocaeiouunaeiouaeiouaeioc'</span><span class="p">)</span><span class="w"> </span><span class="k">LIKE</span><span class="w"> </span><span class="s1">'%perez%'</span>
+</code></pre></div>
+<p>Un índice normal no ayuda a un <code>LIKE '%texto%'</code> (en ningún motor). En tablas pequeñas y medianas no se nota. En tablas de millones de filas, como las de un sistema universitario, tienes tres opciones:</p>
+<ol>
+<li>Limitar lo que se busca: <code>setTableFields()</code> solo con las columnas útiles, o un <code>_filters()</code> que acote las filas (por ejemplo, el periodo actual).</li>
+<li>Un índice de texto de <strong>Oracle Text</strong> (<code>CREATE INDEX ... INDEXTYPE IS CTXSYS.CONTEXT</code>) con una búsqueda propia en tu modelo.</li>
+<li>Pantallas de consulta (<code>RQueryController</code>) con condiciones por columna en lugar de búsqueda libre.</li>
+</ol>
+<p><strong>Conexiones.</strong> Cada petición de PHP abre una conexión. En producción con mucho tráfico, activa <em>Database Resident Connection Pooling</em> (DRCP) en el servidor y agrega <code>:POOLED</code> al final del <code>hostname</code> (<code>servidor:1521/servicio:POOLED</code>).</p>
+<h2 id="13-herramientas-para-administrar-la-base">13. Herramientas para administrar la base</h2>
+<ul>
+<li><strong>SQL Developer</strong> y <strong>SQLcl</strong>: gratuitos, de Oracle. SQLcl es la consola moderna (sustituye a SQL*Plus) y ejecuta los scripts de <code>sampledatabase/oracle/</code>.</li>
+<li><strong>DBeaver</strong>: gratuito, multiplataforma, sirve para los cuatro motores de Ragnos.</li>
+<li><strong>SQL*Plus</strong>: la consola clásica; viene con el <em>Instant Client SQL*Plus</em>.</li>
+</ul>
+<div class="admonition note">
+<p class="admonition-title">PyroStudio</p>
+<p><a href="../../herramientas/pyrostudio/">PyroStudio</a>, el cliente de escritorio del autor de Ragnos, administra MariaDB, MySQL, PostgreSQL y SQLite. Para Oracle, por ahora, usa una de las herramientas de arriba.</p>
+</div>
+<h2 id="14-solucion-de-problemas">14. Solución de problemas</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Mensaje</th>
+<th style="text-align: left;">Causa</th>
+<th style="text-align: left;">Solución</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><em>Call to undefined function oci_connect()</em></td>
+<td style="text-align: left;">La extensión <code>oci8</code> no está activa</td>
+<td style="text-align: left;">Actívala (sección 2) y reinicia el servidor web.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><em>libclntsh.so: cannot open shared object file</em></td>
+<td style="text-align: left;">PHP no encuentra el Instant Client</td>
+<td style="text-align: left;"><code>ldconfig</code> con la carpeta del Instant Client (Linux) o agrégala al <code>PATH</code> (Windows) y reinicia.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><em>libaio.so.1: cannot open shared object file</em></td>
+<td style="text-align: left;">Falta <code>libaio</code></td>
+<td style="text-align: left;"><code>apt install libaio1</code>; en Ubuntu 24.04, el enlace de la sección 2.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><em>ORA-12541: TNS:no listener</em> / <em>ORA-12514: listener does not currently know of service</em></td>
+<td style="text-align: left;">Servidor o puerto equivocado, o nombre de servicio incorrecto</td>
+<td style="text-align: left;">Revisa <code>hostname</code>: <code>servidor:1521/servicio</code> (sección 4).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><em>ORA-01017: invalid username/password</em></td>
+<td style="text-align: left;">Usuario o clave incorrectos</td>
+<td style="text-align: left;">Revisa el <code>.env</code>. En Oracle las claves distinguen mayúsculas.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><em>ORA-28000: the account is locked</em></td>
+<td style="text-align: left;">La cuenta se bloqueó tras varios intentos fallidos</td>
+<td style="text-align: left;"><code>ALTER USER ragnos ACCOUNT UNLOCK;</code> como <code>SYSTEM</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><em>ORA-00942: table or view does not exist</em></td>
+<td style="text-align: left;">No creaste las tablas, la tabla es de otro esquema o faltan permisos</td>
+<td style="text-align: left;"><code>php spark ragnos:oracle</code> (sección 5), escribe <code>dueño.tabla</code> y revisa los <code>GRANT</code> (sección 11).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><em>ORA-00904: invalid identifier</em></td>
+<td style="text-align: left;">Un nombre camelCase sin acentos graves, o en minúsculas entre comillas dobles</td>
+<td style="text-align: left;">Sección 7.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><em>ORA-01400: cannot insert NULL</em> al guardar un texto vacío</td>
+<td style="text-align: left;"><code>''</code> es <code>NULL</code> en Oracle</td>
+<td style="text-align: left;">Haz la columna <code>NULL</code> o el campo <code>required</code> (sección 8).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><em>ORA-01704: string literal too long</em> en tu SQL</td>
+<td style="text-align: left;">Un texto de más de 4000 bytes escrito en el SQL</td>
+<td style="text-align: left;">Pásalo como parámetro (<code>?</code>). Los altas de Ragnos ya lo hacen.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><em>ORA-00933: SQL command not properly ended</em></td>
+<td style="text-align: left;"><code>LIMIT</code>, <code>AS</code> en un alias de tabla o un <code>;</code> final en tu SQL</td>
+<td style="text-align: left;">Pasa la consulta por <code>portableSql()</code> (sección 10).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><em>ORA-00923: FROM keyword not found</em></td>
+<td style="text-align: left;"><code>SELECT</code> sin tabla</td>
+<td style="text-align: left;">Agrega <code>FROM DUAL</code> o usa <code>portableSql()</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><em>ORA-00932: inconsistent datatypes: expected - got CLOB</em></td>
+<td style="text-align: left;">Comparas, agrupas u ordenas por un <code>CLOB</code></td>
+<td style="text-align: left;">Usa <code>DBMS_LOB.SUBSTR(col, 4000, 1)</code> o un <code>VARCHAR2</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>ragnos:doctor</code> dice que el driver es <code>OCI8</code></td>
+<td style="text-align: left;">Usas el driver de CodeIgniter a secas</td>
+<td style="text-align: left;"><code>DBDriver = Ragnos\Database\OCI8</code> (sección 4).</td>
+</tr>
+<tr>
+<td style="text-align: left;">Un registro nuevo no se abre después de guardarlo</td>
+<td style="text-align: left;">El ID lo pone un trigger</td>
+<td style="text-align: left;"><code>_beforeInsert()</code> con la secuencia (sección 11).</td>
+</tr>
+</tbody>
+</table>
+<p>Si el error no está en la tabla, revisa <code>writable/logs/</code>: CodeIgniter guarda ahí la consulta completa que falló y el código <code>ORA-</code> de Oracle.</p>
+<h2 id="15-correr-las-pruebas-contra-oracle">15. Correr las pruebas contra Oracle</h2>
+<p>La suite de Ragnos corre por defecto con SQLite en memoria. Para correrla contra Oracle (por ejemplo, la imagen de Docker de la sección 2):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a><span class="nv">RAGNOS_TEST_DB</span><span class="o">=</span>oracle<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a><span class="nv">RAGNOS_ORACLE_HOST</span><span class="o">=</span><span class="m">127</span>.0.0.1<span class="w"> </span><span class="nv">RAGNOS_ORACLE_PORT</span><span class="o">=</span><span class="m">1521</span><span class="w"> </span><span class="nv">RAGNOS_ORACLE_SERVICE</span><span class="o">=</span>FREEPDB1<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-23-3" name="__codelineno-23-3" href="#__codelineno-23-3"></a><span class="nv">RAGNOS_ORACLE_USER</span><span class="o">=</span>ragnos_pruebas<span class="w"> </span><span class="nv">RAGNOS_ORACLE_PASSWORD</span><span class="o">=</span>clave<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-23-4" name="__codelineno-23-4" href="#__codelineno-23-4"></a>vendor/bin/phpunit<span class="w"> </span>--no-coverage
+</code></pre></div>
+<p>Usa un usuario <strong>solo para pruebas</strong>: cada prueba borra sus tablas y secuencias. Con <code>RAGNOS_ORACLE_SYSTEM_PASSWORD</code> también se prueba una tabla de otro esquema, como en Banner. Más detalles en <code>tests/README.md</code>.</p>
+<p>En el CI de Ragnos, cada cambio corre la suite completa en Oracle Database Free 23 y recorre la demo en el navegador sobre Oracle (tablero, catálogos, búsquedas, formularios, reportes y API).</p>
+<h2 id="16-lo-que-ragnos-no-hace-por-ti">16. Lo que Ragnos no hace por ti</h2>
+<p>Para que no haya sorpresas:</p>
+<ul>
+<li><strong>No traduce funciones</strong> de MySQL a Oracle (sección 9).</li>
+<li><strong>No traduce nombres camelCase sin acentos graves</strong> en tu SQL (sección 7).</li>
+<li><strong>No migra datos</strong> entre motores. Para pasar datos a Oracle usa SQL Developer (<em>Migration Workbench</em>), Data Pump o tus propias herramientas de carga.</li>
+<li><strong>No resuelve sinónimos</strong> al leer el diccionario (sección 11).</li>
+<li><strong>No guarda sesiones en Oracle</strong> (sección 5).</li>
+<li><strong>No sustituye a PL/SQL.</strong> Tus paquetes, triggers y procedimientos siguen funcionando; puedes llamarlos desde un hook con <code>$this-&gt;modelo-&gt;db-&gt;query('BEGIN mi_paquete.mi_proc(?); END;', [$valor])</code>.</li>
+</ul>
+<p>Todo lo demás (grillas, búsquedas, formularios, validaciones, reportes, importación, acciones masivas, permisos, 2FA, tableros, auditoría, API, servidor MCP, maestro-detalle y generadores) funciona igual en los cuatro motores.</p></div>
+            </div>
+        </div>
+
+        <footer class="col-md-12">
+            <hr>
+            <p>Documentación construida con <a href="https://www.mkdocs.org/">MkDocs</a>.</p>
+        </footer>
+        <script src="../../js/bootstrap.bundle.min.js"></script>
+        <script>
+            var base_url = "../..",
+                shortcuts = {"help": 191, "next": 78, "previous": 80, "search": 83};
+        </script>
+        <script src="../../js/base.js"></script>
+        <script src="../../back_particles.js"></script>
+        <script src="../../search/main.js"></script>
+
+        <div class="modal" id="mkdocs_search_modal" tabindex="-1" role="dialog" aria-labelledby="searchModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="searchModalLabel">Buscar</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                <p>Desde aquí puede buscar estos documentos. Ingrese sus términos de búsqueda a continuación.</p>
+                <form>
+                    <div class="form-group">
+                        <input type="search" class="form-control" placeholder="Buscando..." id="mkdocs-search-query" title="Escriba el término de búsqueda aquí">
+                    </div>
+                </form>
+                <div id="mkdocs-search-results" data-no-results-text="No se encontraron resultados"></div>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div><div class="modal" id="mkdocs_keyboard_modal" tabindex="-1" role="dialog" aria-labelledby="keyboardModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="keyboardModalLabel">Atajos de teclado</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th style="width: 20%;">Teclas</th>
+                    <th>Acción</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="help shortcut"><kbd>?</kbd></td>
+                    <td>Abrir esta ayuda</td>
+                  </tr>
+                  <tr>
+                    <td class="next shortcut"><kbd>n</kbd></td>
+                    <td>Página siguiente</td>
+                  </tr>
+                  <tr>
+                    <td class="prev shortcut"><kbd>p</kbd></td>
+                    <td>Página anterior</td>
+                  </tr>
+                  <tr>
+                    <td class="search shortcut"><kbd>s</kbd></td>
+                    <td>Buscar</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div>
+
+    </body>
+</html>
