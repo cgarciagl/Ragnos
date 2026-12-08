@@ -5,6 +5,7 @@ namespace Ragnos\Database\OCI8;
 use CodeIgniter\Database\Exceptions\DatabaseException;
 use CodeIgniter\Database\OCI8\Connection as BaseOCI8Connection;
 use CodeIgniter\Database\TableName;
+use Ragnos\Database\OracleNames;
 use stdClass;
 
 /**
@@ -188,54 +189,28 @@ class Connection extends BaseOCI8Connection
     // Nombres
     // ------------------------------------------------------------------
 
-    /**
-     * Nombre tal como lo guarda Oracle: "gen_usuarios" → "GEN_USUARIOS";
-     * "customerNumber" → "customerNumber".
-     */
+    /** Nombre tal como lo guarda Oracle (ver {@see OracleNames}). */
     public static function storedName(string $name): string
     {
-        return preg_match('/^[a-z_][a-z0-9_$#]*$/', $name) === 1 ? strtoupper($name) : $name;
+        return OracleNames::stored($name);
     }
 
-    /**
-     * Anota un nombre que la aplicación declaró en MAYÚSCULAS (un campo
-     * 'MSRP' o 'SPRIDEN_PIDM'): las filas lo devuelven así, no en minúsculas.
-     * Lo llaman la declaración de campos del dataset y portableSql() con
-     * `MSRP` entre acentos graves.
-     */
+    /** @see OracleNames::rememberUpper() */
     public static function rememberUpperName(string $name): void
     {
-        if (preg_match('/^[A-Z_][A-Z0-9_$#]*$/', $name) === 1 && preg_match('/[A-Z]/', $name) === 1 && count(self::$upperNames) < 10000) {
-            self::$upperNames[$name] = true;
-        }
+        OracleNames::rememberUpper($name);
     }
 
     /** @internal Para las pruebas. */
     public static function forgetUpperNames(): void
     {
-        self::$upperNames = [];
+        OracleNames::forgetUpper();
     }
 
-    /**
-     * Nombres que la aplicación escribió en MAYÚSCULAS. Una clave de fila en
-     * mayúsculas se entrega en minúsculas, salvo que sea uno de estos: así
-     * un campo declarado como 'MSRP' o 'SPRIDEN_PIDM' llega con ese nombre.
-     *
-     * @var array<string, true>
-     */
-    private static array $upperNames = [];
-
-    /**
-     * Nombre tal como lo ve Ragnos: "GEN_USUARIOS" → "gen_usuarios";
-     * "customerNumber" → "customerNumber".
-     */
+    /** Nombre tal como lo ve Ragnos (ver {@see OracleNames}). */
     public static function ragnosName(string $name): string
     {
-        if (isset(self::$upperNames[$name])) {
-            return $name;
-        }
-
-        return preg_match('/^[A-Z_][A-Z0-9_$#]*$/', $name) === 1 ? strtolower($name) : $name;
+        return OracleNames::ragnos($name);
     }
 
     public function escapeIdentifier($item): string
@@ -257,17 +232,10 @@ class Connection extends BaseOCI8Connection
         return self::foldQuoted($escaped);
     }
 
-    /**
-     * Pasa a la forma de Oracle cada identificador entre comillas dobles de
-     * un texto ya citado ("gen_usuarios"."usu_id" → "GEN_USUARIOS"."USU_ID").
-     */
+    /** @see OracleNames::foldQuoted() */
     public static function foldQuoted(string $sql): string
     {
-        return preg_replace_callback(
-            '/"((?:[^"]|"")+)"/',
-            static fn (array $m): string => '"' . str_replace('"', '""', self::storedName(str_replace('""', '"', $m[1]))) . '"',
-            $sql
-        ) ?? $sql;
+        return OracleNames::foldQuoted($sql);
     }
 
     // ------------------------------------------------------------------

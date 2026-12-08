@@ -2,7 +2,6 @@
 
 namespace Ragnos\Database;
 
-use Ragnos\Database\OCI8\Connection;
 
 /**
  * Traducción a Oracle del SQL escrito a mano (lo usa PortableSql cuando la
@@ -151,9 +150,9 @@ final class OracleSql
         return self::mapOutsideStrings($sql, static fn (string $part): string => preg_replace_callback(
             '/`([^`]*)`/',
             static function (array $m): string {
-                Connection::rememberUpperName($m[1]);
+                OracleNames::rememberUpper($m[1]);
 
-                return '"' . str_replace('"', '""', Connection::storedName($m[1])) . '"';
+                return '"' . str_replace('"', '""', OracleNames::stored($m[1])) . '"';
             },
             $part
         ) ?? $part);

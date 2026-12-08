@@ -14,7 +14,7 @@ trait FieldManagementTrait
     function addFieldFromArray($fieldName, $array)
     {
         // Oracle: un campo declarado en MAYÚSCULAS ('MSRP') llega así en las filas.
-        \Ragnos\Database\OCI8\Connection::rememberUpperName((string) $fieldName);
+        \Ragnos\Database\OracleNames::rememberUpper((string) $fieldName);
         $array    = $this->normalizeFieldType($array);
         $type     = $array['type'];
         $classMap = [

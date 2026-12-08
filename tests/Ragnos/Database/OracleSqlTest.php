@@ -4,7 +4,7 @@ namespace Tests\Ragnos\Database;
 
 use CodeIgniter\Test\CIUnitTestCase;
 use Ragnos\Database\DbErrorMessage;
-use Ragnos\Database\OCI8\Connection;
+use Ragnos\Database\OracleNames;
 use Ragnos\Database\OCI8\Result;
 use Ragnos\Database\OracleSql;
 
@@ -17,31 +17,31 @@ class OracleSqlTest extends CIUnitTestCase
 {
     public function testReglaDeNombres(): void
     {
-        $this->assertSame('GEN_USUARIOS', Connection::storedName('gen_usuarios'));
-        $this->assertSame('SPRIDEN_PIDM', Connection::storedName('spriden_pidm'));
-        $this->assertSame('customerNumber', Connection::storedName('customerNumber'));
-        $this->assertSame('SPRIDEN', Connection::storedName('SPRIDEN'));
-        $this->assertSame('Órdenes', Connection::storedName('Órdenes'));
+        $this->assertSame('GEN_USUARIOS', OracleNames::stored('gen_usuarios'));
+        $this->assertSame('SPRIDEN_PIDM', OracleNames::stored('spriden_pidm'));
+        $this->assertSame('customerNumber', OracleNames::stored('customerNumber'));
+        $this->assertSame('SPRIDEN', OracleNames::stored('SPRIDEN'));
+        $this->assertSame('Órdenes', OracleNames::stored('Órdenes'));
 
-        $this->assertSame('gen_usuarios', Connection::ragnosName('GEN_USUARIOS'));
-        $this->assertSame('total', Connection::ragnosName('TOTAL'));
-        $this->assertSame('customerNumber', Connection::ragnosName('customerNumber'));
-        $this->assertSame('Órdenes', Connection::ragnosName('Órdenes'));
+        $this->assertSame('gen_usuarios', OracleNames::ragnos('GEN_USUARIOS'));
+        $this->assertSame('total', OracleNames::ragnos('TOTAL'));
+        $this->assertSame('customerNumber', OracleNames::ragnos('customerNumber'));
+        $this->assertSame('Órdenes', OracleNames::ragnos('Órdenes'));
     }
 
     public function testNombreEscritoEnMayusculasVuelveEnMayusculas(): void
     {
-        $this->assertSame('zz_upper_col', Connection::ragnosName('ZZ_UPPER_COL'));
-        Connection::rememberUpperName('ZZ_UPPER_COL');
-        $this->assertSame('ZZ_UPPER_COL', Connection::storedName('ZZ_UPPER_COL'));
-        $this->assertSame('ZZ_UPPER_COL', Connection::ragnosName('ZZ_UPPER_COL'));
-        Connection::forgetUpperNames();
+        $this->assertSame('zz_upper_col', OracleNames::ragnos('ZZ_UPPER_COL'));
+        OracleNames::rememberUpper('ZZ_UPPER_COL');
+        $this->assertSame('ZZ_UPPER_COL', OracleNames::stored('ZZ_UPPER_COL'));
+        $this->assertSame('ZZ_UPPER_COL', OracleNames::ragnos('ZZ_UPPER_COL'));
+        OracleNames::forgetUpper();
     }
 
     public function testComillasDeIdentificadoresYaCitados(): void
     {
-        $this->assertSame('"GEN_USUARIOS"."USU_ID"', Connection::foldQuoted('"gen_usuarios"."usu_id"'));
-        $this->assertSame('"CUSTOMERS"."customerNumber"', Connection::foldQuoted('"customers"."customerNumber"'));
+        $this->assertSame('"GEN_USUARIOS"."USU_ID"', OracleNames::foldQuoted('"gen_usuarios"."usu_id"'));
+        $this->assertSame('"CUSTOMERS"."customerNumber"', OracleNames::foldQuoted('"customers"."customerNumber"'));
     }
 
     public function testAcentosGravesSiguenLaRegla(): void
@@ -97,8 +97,11 @@ class OracleSqlTest extends CIUnitTestCase
 
     public function testLiteralesLargosSeEnlazan(): void
     {
+        if (!extension_loaded('oci8')) {
+            $this->markTestSkipped('El driver de Oracle necesita la extensión oci8.');
+        }
         $long = str_repeat("x'", 2500);
-        [$sql, $values] = Connection::extractLongLiterals("INSERT INTO t (a, b) VALUES ('corto', '" . str_replace("'", "''", $long) . "')");
+        [$sql, $values] = \Ragnos\Database\OCI8\Connection::extractLongLiterals("INSERT INTO t (a, b) VALUES ('corto', '" . str_replace("'", "''", $long) . "')");
         $this->assertSame("INSERT INTO t (a, b) VALUES ('corto', :ragnos_lob0)", $sql);
         $this->assertSame([':ragnos_lob0' => $long], $values);
     }
