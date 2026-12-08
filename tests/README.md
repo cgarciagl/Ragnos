@@ -72,6 +72,10 @@ Los valores mostrados son los predeterminados. Requiere la extensión `oci8` con
 
 The values shown are the defaults. Requires the `oci8` extension with Oracle Instant Client. In GitHub Actions it runs in the `phpunit-oracle` job. Plan and progress: `docs/plans/oracle.md`.
 
+Con `RAGNOS_ORACLE_SYSTEM_PASSWORD` (la clave de `system`), `OracleSchemaTest` también prueba una tabla de otro esquema, como en Banner: crea y borra el usuario `ragnos_saturn`. Sin esa variable, esa prueba se salta.
+
+With `RAGNOS_ORACLE_SYSTEM_PASSWORD` (the `system` password), `OracleSchemaTest` also tests a table owned by another schema, as in Banner: it creates and drops the user `ragnos_saturn`. Without it, that test is skipped.
+
 ## Estructura / Layout
 
 | Carpeta / Folder | Contenido / Contents |

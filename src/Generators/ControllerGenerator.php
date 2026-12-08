@@ -27,7 +27,23 @@ final class ControllerGenerator
             $type = $m[1];
         }
 
+        if ($type === 'number' || $type === 'integer') {
+            // Oracle: NUMBER(1) es un interruptor, NUMBER(p) o NUMBER(p,0) un
+            // entero, NUMBER(p,s) y NUMBER a secas un decimal.
+            $scale = $field->scale ?? null;
+            if ($type === 'integer' || ($scale !== null && $scale !== '' && (int) $scale === 0)) {
+                return (int) ($field->max_length ?? 0) === 1 ? 'tinyint' : 'int';
+            }
+
+            return 'decimal';
+        }
+
         return match (true) {
+            // Oracle.
+            in_array($type, ['varchar2', 'nvarchar2'], true)                    => 'varchar',
+            $type === 'nchar'                                                   => 'char',
+            in_array($type, ['clob', 'nclob'], true)                            => 'text',
+            in_array($type, ['binary_double', 'binary_float'], true)            => 'double',
             // Nombres de tipo de un resultado de MySQLi (getFieldData() de una consulta).
             $type === 'long'                                                    => 'int',
             $type === 'longlong'                                                => 'bigint',

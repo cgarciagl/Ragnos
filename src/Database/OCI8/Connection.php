@@ -290,7 +290,38 @@ class Connection extends BaseOCI8Connection
             return $query !== false && $query->getResultArray() !== [];
         }
 
+        if (str_contains($tableName, '.')) {
+            // Tabla de otro esquema ("saturn.spriden"): tabla o vista visible para el usuario.
+            [$owner, $name] = $this->ownerAndTable($tableName);
+            $rows           = $this->dictionary(
+                'SELECT 1 AS X FROM ALL_TABLES WHERE OWNER = :o AND TABLE_NAME = :t
+                 UNION ALL SELECT 1 FROM ALL_VIEWS WHERE OWNER = :o2 AND VIEW_NAME = :t2',
+                [':o' => $owner, ':t' => $name, ':o2' => $owner, ':t2' => $name]
+            );
+
+            return $rows !== [];
+        }
+
         return in_array(self::ragnosName(self::storedName($this->DBPrefix . $tableName)), $this->listTables() ?: [], true);
+    }
+
+    /**
+     * Tabla de un INSERT, con su dueño si lo lleva ("SATURN"."SPRIDEN" →
+     * SATURN.SPRIDEN), para que insertID() lea el DEFAULT de la tabla correcta.
+     */
+    public function parseInsertTableName(string $sql): string
+    {
+        $sql = (string) preg_replace(['/\/\*(.|\n)*?\*\//m', '/--.+/'], '', $sql);
+        if (!str_starts_with(strtoupper(ltrim($sql)), 'INSERT')) {
+            return '';
+        }
+        if (preg_match('/(?is)\binto\s+("(?:[^"]|"")+"|[\w$#]+)(?:\s*\.\s*("(?:[^"]|"")+"|[\w$#]+))?/', $sql, $m) !== 1) {
+            return '';
+        }
+        $part = static fn (string $p): string => str_starts_with($p, '"') ? str_replace('""', '"', substr($p, 1, -1)) : strtoupper($p);
+        $name = $part($m[1]);
+
+        return isset($m[2]) && $m[2] !== '' ? $name . '.' . $part($m[2]) : $name;
     }
 
     protected function _listColumns($table = ''): string

@@ -213,6 +213,7 @@ jobs:
           RAGNOS_ORACLE_SERVICE: FREEPDB1
           RAGNOS_ORACLE_USER: ragnos
           RAGNOS_ORACLE_PASSWORD: ragnos
+          RAGNOS_ORACLE_SYSTEM_PASSWORD: ragnos
 
   demo-postgres:
     # Recorrido de la demo en el navegador sobre PostgreSQL: demo-smoke (todas

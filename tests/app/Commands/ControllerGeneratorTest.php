@@ -67,6 +67,23 @@ final class ControllerGeneratorTest extends CIUnitTestCase
         $this->assertSame('date', $query('date'));
     }
 
+    public function testOracleTypesMapLikeTheirMysqlEquivalents(): void
+    {
+        $map = fn (array $f) => $this->generator->mapDatasetField((object) ($f + ['name' => 'campo', 'nullable' => true]));
+
+        $this->assertSame('switch', $map(['type' => 'NUMBER', 'max_length' => 1, 'scale' => 0])['type']);
+        $this->assertSame('number', $map(['type' => 'NUMBER', 'max_length' => 8, 'scale' => 0])['type']);
+        $this->assertSame('number', $map(['type' => 'INTEGER', 'max_length' => 22, 'scale' => null])['type']);
+        $this->assertSame('money', $map(['type' => 'NUMBER', 'max_length' => 10, 'scale' => 2])['type']);
+        $this->assertSame('money', $map(['type' => 'NUMBER', 'max_length' => 22, 'scale' => null])['type'], 'NUMBER a secas admite decimales');
+        $this->assertSame('textarea', $map(['type' => 'CLOB', 'max_length' => 4000])['type']);
+        $this->assertSame('date', $map(['type' => 'DATE', 'max_length' => 7])['type']);
+        $this->assertSame('datetime', $map(['type' => 'TIMESTAMP(6)', 'max_length' => 11])['type']);
+        $varchar = $map(['type' => 'VARCHAR2', 'max_length' => 60]);
+        $this->assertSame('text', $varchar['type']);
+        $this->assertStringContainsString('max_length[60]', $varchar['rules']);
+    }
+
     public function testSqliteTypesMapLikeTheirMysqlEquivalents(): void
     {
         // getFieldData() de una tabla en SQLite: tipo declarado, sin max_length

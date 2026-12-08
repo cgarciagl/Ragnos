@@ -123,6 +123,56 @@ class OracleSchemaTest extends RagnosTestCase
         $this->assertSame('556', $this->db->table('oficinas_ora')->where('office_code', '99')->get()->getRowArray()['phone']);
     }
 
+    /**
+     * Como en Banner: las tablas son de otro esquema (SATURN) y la aplicación
+     * entra con su propio usuario. Necesita RAGNOS_ORACLE_SYSTEM_PASSWORD para
+     * crear ese esquema; sin ella la prueba se salta.
+     */
+    public function testTablaDeOtroEsquema(): void
+    {
+        $systemPassword = (string) getenv('RAGNOS_ORACLE_SYSTEM_PASSWORD');
+        if ($systemPassword === '') {
+            $this->markTestSkipped('Define RAGNOS_ORACLE_SYSTEM_PASSWORD para crear el esquema de prueba.');
+        }
+        $user   = strtoupper((string) (getenv('RAGNOS_ORACLE_USER') ?: 'ragnos'));
+        $system = \Config\Database::connect([
+            'DBDriver' => 'Ragnos\\Database\\OCI8',
+            'hostname' => (getenv('RAGNOS_ORACLE_HOST') ?: '127.0.0.1') . ':' . (getenv('RAGNOS_ORACLE_PORT') ?: 1521) . '/' . (getenv('RAGNOS_ORACLE_SERVICE') ?: 'FREEPDB1'),
+            'username' => 'system',
+            'password' => $systemPassword,
+            'charset'  => 'AL32UTF8',
+            'DBDebug'  => true,
+        ], false);
+        $system->query("BEGIN EXECUTE IMMEDIATE 'DROP USER ragnos_saturn CASCADE'; EXCEPTION WHEN OTHERS THEN NULL; END;");
+        $system->query('CREATE USER ragnos_saturn IDENTIFIED BY "Saturn_2026" QUOTA UNLIMITED ON USERS');
+        $system->query('CREATE SEQUENCE ragnos_saturn.spriden_seq START WITH 5000');
+        $system->query('CREATE TABLE ragnos_saturn.spriden (
+            spriden_pidm NUMBER(8) DEFAULT ragnos_saturn.spriden_seq.NEXTVAL PRIMARY KEY,
+            spriden_id VARCHAR2(9) NOT NULL,
+            spriden_last_name VARCHAR2(60) NOT NULL)');
+        $system->query('GRANT SELECT, INSERT, UPDATE, DELETE ON ragnos_saturn.spriden TO ' . $user);
+        $system->query('GRANT SELECT ON ragnos_saturn.spriden_seq TO ' . $user);
+
+        try {
+            $this->assertTrue($this->db->tableExists('ragnos_saturn.spriden'));
+            $this->assertSame(['spriden_pidm', 'spriden_id', 'spriden_last_name'], $this->db->getFieldNames('ragnos_saturn.spriden'));
+
+            $this->initModelOnly('ragnos_saturn.spriden', 'spriden_pidm', ['spriden_id', 'spriden_last_name']);
+            $this->setPost(['spriden_id' => 'A00000003', 'spriden_last_name' => 'Pérez']);
+            $this->model->processFormInput();
+            $this->assertSame([], $this->model->errors);
+            $this->assertSame('5000', (string) $this->model->insertedId, 'El id sale de la secuencia del otro esquema');
+            $this->assertSame('Pérez', $this->model->find(5000)['spriden_last_name']);
+
+            $this->resetRequest();
+            $this->setGet(['search' => ['value' => 'perez']]);
+            $this->assertSame(1, $this->model->getCountForSearch());
+        } finally {
+            $system->query('DROP USER ragnos_saturn CASCADE');
+            $system->close();
+        }
+    }
+
     private function initModelOnly(string $table, string $pk, array $fields): void
     {
         $this->loadRagnosHelpers();

@@ -47,8 +47,15 @@ class Result extends BaseOCI8Result
     public function getFieldData(): array
     {
         $data = parent::getFieldData();
-        foreach ($data as $field) {
+        foreach ($data as $i => $field) {
             $field->name = Connection::ragnosName((string) $field->name);
+            if ($field->type === 'NUMBER') {
+                // NUMBER(p,s): el generador distingue enteros, decimales y NUMBER(1).
+                $precision = (int) oci_field_precision($this->resultID, $i + 1);
+                $scale     = (int) oci_field_scale($this->resultID, $i + 1);
+                $field->max_length = $precision > 0 ? $precision : $field->max_length;
+                $field->scale      = $precision > 0 && $scale >= 0 ? $scale : null;
+            }
         }
 
         return $data;
