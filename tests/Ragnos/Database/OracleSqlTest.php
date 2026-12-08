@@ -29,6 +29,15 @@ class OracleSqlTest extends CIUnitTestCase
         $this->assertSame('Órdenes', Connection::ragnosName('Órdenes'));
     }
 
+    public function testNombreEscritoEnMayusculasVuelveEnMayusculas(): void
+    {
+        $this->assertSame('zz_upper_col', Connection::ragnosName('ZZ_UPPER_COL'));
+        Connection::rememberUpperName('ZZ_UPPER_COL');
+        $this->assertSame('ZZ_UPPER_COL', Connection::storedName('ZZ_UPPER_COL'));
+        $this->assertSame('ZZ_UPPER_COL', Connection::ragnosName('ZZ_UPPER_COL'));
+        Connection::forgetUpperNames();
+    }
+
     public function testComillasDeIdentificadoresYaCitados(): void
     {
         $this->assertSame('"GEN_USUARIOS"."USU_ID"', Connection::foldQuoted('"gen_usuarios"."usu_id"'));
@@ -59,6 +68,30 @@ class OracleSqlTest extends CIUnitTestCase
         $this->assertSame(
             "SUBSTR(CASE WHEN (a) IS NOT NULL THEN ' ' || (a) END || CASE WHEN (b) IS NOT NULL THEN ' ' || (b) END, NVL(LENGTH(' '), 0) + 1)",
             OracleSql::concat("CONCAT_WS(' ', a, b)")
+        );
+    }
+
+    public function testAliasDeTablaSinAsYFromDual(): void
+    {
+        $this->assertSame(
+            'SELECT o.a, (SELECT AVG(t) FROM (SELECT 1 AS t FROM x) "Sub") AS "Promedio" FROM orders o JOIN lines l ON 1 = 1 FROM DUAL',
+            OracleSql::translate('SELECT o.a, (SELECT AVG(t) FROM (SELECT 1 AS t FROM x) AS `Sub`) AS `Promedio` FROM orders AS o JOIN lines AS l ON 1 = 1 FROM DUAL')
+        );
+        // Sin AS también es un alias de columna válido en Oracle.
+        $this->assertSame("SELECT (SELECT COUNT(*) FROM t) total FROM DUAL", OracleSql::translate('SELECT (SELECT COUNT(*) FROM t) AS total;'));
+        $this->assertSame("SELECT 'FROM' AS x FROM DUAL", OracleSql::translate("SELECT 'FROM' AS x"));
+        $this->assertSame(
+            'WITH c AS (SELECT a FROM t ORDER BY a FETCH NEXT 12 ROWS ONLY) SELECT a FROM c',
+            OracleSql::translate('WITH c AS (SELECT a FROM t ORDER BY a LIMIT 12) SELECT a FROM c')
+        );
+    }
+
+    public function testElInstaladorDivideScriptsDeSqlPlus(): void
+    {
+        $script = "-- comentario\nSET DEFINE OFF\nBEGIN\n  NULL;\nEND;\n/\n\nCREATE TABLE t (a VARCHAR2(10)); -- fin\nINSERT INTO t VALUES ('uno;\n\ndos');\nCOMMIT;\n";
+        $this->assertSame(
+            ["BEGIN\n  NULL;\nEND;", 'CREATE TABLE t (a VARCHAR2(10))', "INSERT INTO t VALUES ('uno;\n\ndos')", 'COMMIT'],
+            \Ragnos\Database\OracleInstaller::statements($script)
         );
     }
 

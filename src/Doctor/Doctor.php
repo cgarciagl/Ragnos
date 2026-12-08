@@ -24,7 +24,12 @@ final class Doctor
         'MySQLi'  => 'mysqli',
         'Postgre' => 'pgsql',
         'SQLite3' => 'sqlite3',
+        'OCI8'    => 'oci8',
+        'Ragnos\\Database\\OCI8' => 'oci8',
     ];
+
+    /** Versión mínima de Oracle Database (docs/plans/oracle.md, D1). */
+    public const MIN_ORACLE = '19.0';
 
     /** Tablas que crea ragnos_base.sql en los tres motores. */
     public const BASE_TABLES = ['gen_usuarios', 'gen_gruposdeusuarios', 'gen_audit_logs'];
@@ -87,9 +92,11 @@ final class Doctor
             }
         }
 
+        $results[] = $this->checkOracleDriver();
         $results[] = $this->checkConnection();
 
         if ($this->connection() !== null) {
+            $results[] = $this->checkOracleVersion();
             $tables    = $this->checkBaseTables();
             $results[] = $tables;
             // Sin las tablas base, migraciones y contraseña de admin no aplican:
@@ -266,15 +273,50 @@ final class Doctor
 
     // ── Base de datos ─────────────────────────────────────────────────────
 
+    /**
+     * Oracle con el OCI8 de CodeIgniter a secas: conecta, pero Ragnos no
+     * encuentra sus tablas (mayúsculas), las fechas llegan como 08-DEC-26 y
+     * los textos largos fallan. Hace falta el driver de Ragnos.
+     */
+    public function checkOracleDriver(): ?DoctorResult
+    {
+        if ($this->driver() !== 'OCI8') {
+            return null;
+        }
+
+        return DoctorResult::fail('oracle', lang('Doctor.oracleDriver'), lang('Doctor.oracleDriverHint'));
+    }
+
+    public function checkOracleVersion(): ?DoctorResult
+    {
+        $db = $this->connection();
+        if ($db === null || $db->getPlatform() !== 'OCI8') {
+            return null;
+        }
+        $version = (string) $db->getVersion();
+        if ($version !== '' && version_compare($version, self::MIN_ORACLE, '<')) {
+            return DoctorResult::warn('oracle', lang('Doctor.oracleOld', [$version, self::MIN_ORACLE]), lang('Doctor.oracleOldHint'));
+        }
+
+        return DoctorResult::ok('oracle', lang('Doctor.oracleOk', [$version ?: '?']));
+    }
+
     public function checkConnection(): DoctorResult
     {
         if ($this->connection() !== null) {
-            return DoctorResult::ok('connection', lang('Doctor.connectionOk', [$this->driver(), (string) ($this->dbConfig()['database'] ?? '')]));
+            $config = $this->dbConfig();
+            $target = (string) ($config['database'] ?? '');
+            if (in_array($this->driver(), ['OCI8', 'Ragnos\\Database\\OCI8'], true)) {
+                $target = trim(($config['username'] ?? '') . ' @ ' . (($config['DSN'] ?? '') ?: ($config['hostname'] ?? '')));
+            }
+
+            return DoctorResult::ok('connection', lang('Doctor.connectionOk', [$this->driver(), $target]));
         }
 
         $hint = match ($this->driver()) {
             'Postgre' => lang('Doctor.connectionHintPostgre'),
             'SQLite3' => lang('Doctor.connectionHintSqlite'),
+            'OCI8', 'Ragnos\\Database\\OCI8' => lang('Doctor.connectionHintOracle'),
             default   => lang('Doctor.connectionHintMysql'),
         };
 

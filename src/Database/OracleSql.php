@@ -23,8 +23,92 @@ final class OracleSql
     {
         $sql = self::quoteBackticks($sql);
         $sql = self::concat($sql);
+        [$masked, $literals] = self::maskLiterals($sql);
+        $masked = self::fromDual(self::tableAliases(self::innerLimits($masked)));
+        $sql    = self::limit(strtr($masked, $literals));
 
-        return self::limit($sql);
+        // Oracle rechaza el ";" final por OCI (ORA-00933/ORA-00911).
+        return rtrim(rtrim($sql), ';');
+    }
+
+    /**
+     * Alias de tabla o de subconsulta sin AS (Oracle no lo acepta ahí):
+     * "FROM orders AS o" → "FROM orders o"; ") AS x WHERE" → ") x WHERE".
+     * Un alias de columna ("(SELECT ...) AS total,") no se toca.
+     */
+    public static function tableAliases(string $sql): string
+    {
+        $ident = '(?:"[^"]+"|[A-Za-z_][A-Za-z0-9_$#]*)';
+        $sql   = preg_replace('/\b(FROM|JOIN)(\s+' . $ident . '(?:\.' . $ident . ')?)\s+AS\s+(' . $ident . ')/i', '$1$2 $3', $sql) ?? $sql;
+
+        return preg_replace(
+            '/\)\s+AS\s+(' . $ident . ')(?=\s*(?:\)|;|$|\b(?:WHERE|JOIN|LEFT|RIGHT|INNER|CROSS|FULL|NATURAL|ON|GROUP|ORDER|UNION|HAVING|FETCH|OFFSET)\b))/i',
+            ') $1',
+            $sql
+        ) ?? $sql;
+    }
+
+    /**
+     * Cambia cada cadena '...' por una marca (\x01N\x01) para que las
+     * expresiones regulares no la toquen. Los "identificadores" quedan.
+     *
+     * @return array{0: string, 1: array<string, string>}
+     */
+    private static function maskLiterals(string $sql): array
+    {
+        $literals = [];
+        $masked   = preg_replace_callback("/'(?:[^']|'')*'/", static function (array $m) use (&$literals): string {
+            $key            = "\x01" . count($literals) . "\x01";
+            $literals[$key] = $m[0];
+
+            return $key;
+        }, $sql);
+
+        return [$masked ?? $sql, $literals];
+    }
+
+    /**
+     * Oracle 19c exige FROM: "SELECT (subconsulta) AS a, ..." sin FROM al
+     * nivel superior recibe FROM DUAL. Recibe el SQL con las cadenas ocultas.
+     */
+    public static function fromDual(string $sql): string
+    {
+        $body = preg_replace('/--[^\n]*/', '', $sql) ?? $sql;
+        if (preg_match('/^\s*SELECT\b/i', $body) !== 1) {
+            return $sql;
+        }
+        $depth  = 0;
+        $length = strlen($body);
+        for ($i = 0; $i < $length; $i++) {
+            $char = $body[$i];
+            if ($char === '"') {
+                $end = strpos($body, '"', $i + 1);
+                $i   = $end === false ? $length : $end;
+                continue;
+            }
+            if ($char === '(') {
+                $depth++;
+            } elseif ($char === ')') {
+                $depth--;
+            } elseif ($depth === 0 && ($char === 'F' || $char === 'f') && preg_match('/\GFROM\b/i', $body, $m, 0, $i) === 1
+                && ($i === 0 || !preg_match('/[\w$#]/', $body[$i - 1]))) {
+                return $sql;
+            }
+        }
+        $trimmed = rtrim($sql);
+        $semi    = str_ends_with($trimmed, ';');
+
+        return rtrim($trimmed, ';') . ' FROM DUAL' . ($semi ? ';' : '');
+    }
+
+    /** LIMIT n [OFFSET m] que cierra una subconsulta o un CTE: "LIMIT 12 )". */
+    private static function innerLimits(string $sql): string
+    {
+        return preg_replace_callback(
+            '/\s+LIMIT\s+(\d+)(?:\s+OFFSET\s+(\d+))?(?=\s*\))/i',
+            static fn (array $m): string => (isset($m[2]) && (int) $m[2] > 0 ? " OFFSET {$m[2]} ROWS" : '') . " FETCH NEXT {$m[1]} ROWS ONLY",
+            $sql
+        ) ?? $sql;
     }
 
     /** Recorre el SQL: fuera de cadenas aplica $outside a cada tramo. */
@@ -66,7 +150,11 @@ final class OracleSql
 
         return self::mapOutsideStrings($sql, static fn (string $part): string => preg_replace_callback(
             '/`([^`]*)`/',
-            static fn (array $m): string => '"' . str_replace('"', '""', Connection::storedName($m[1])) . '"',
+            static function (array $m): string {
+                Connection::rememberUpperName($m[1]);
+
+                return '"' . str_replace('"', '""', Connection::storedName($m[1])) . '"';
+            },
             $part
         ) ?? $part);
     }

@@ -92,8 +92,10 @@ Con esta regla:
   escrito a mano sin comillas funciona (`SELECT spriden_id FROM spriden`).
 - Los alias sin comillas (`AS total`) vuelven como `total`, igual que en MySQL.
 - La demo `classicmodels` (camelCase) se crea con comillas, igual que en PostgreSQL.
-- Límite: un nombre guardado en mayúsculas se escribe en minúsculas en Ragnos (no
-  `SPRIDEN_PIDM`), porque la fila llega como `spriden_pidm`. El generador lo hace solo.
+- Un campo declarado en MAYÚSCULAS (`MSRP`, `SPRIDEN_PIDM`) también funciona: el
+  driver anota esos nombres al declararlos y sus filas vuelven en MAYÚSCULAS. En SQL
+  escrito a mano, la clave sale en minúsculas salvo que el nombre vaya entre acentos
+  graves (`` `MSRP` ``) en `portableSql()`. El generador escribe minúsculas.
 
 ## 3. Fases
 
@@ -130,23 +132,28 @@ Con esta regla:
 
 ### Fase 2: Base inicial, instalador y doctor
 
-- [ ] 2.1 `sampledatabase/oracle/ragnos_base.sql` (IDENTITY, NUMBER(1), CLOB).
-- [ ] 2.2 `php spark ragnos:oracle [--demo] [--force]`: ejecuta los scripts con la
+- [x] 2.1 `sampledatabase/oracle/ragnos_base.sql` (IDENTITY, NUMBER(1), CLOB).
+- [x] 2.2 `php spark ragnos:oracle [--demo] [--force]`: ejecuta los scripts con la
       conexión del `.env` (sin SQL\*Plus), como `ragnos:sqlite`.
-- [ ] 2.3 Bloque de Oracle en `.env.example` y claves en `Config\Database`.
-- [ ] 2.4 `ragnos:doctor`: extensión `oci8`, driver `Ragnos\Database\OCI8` (avisa si
+- [x] 2.3 Bloque de Oracle en `.env.example` y claves en `Config\Database`.
+- [x] 2.4 `ragnos:doctor`: extensión `oci8`, driver `Ragnos\Database\OCI8` (avisa si
       se usa el `OCI8` de CI4 a secas), versión mínima, ayuda de conexión.
 
 ### Fase 3: Demo classicmodels y tablero
 
-- [ ] 3.1 `sampledatabase/oracle/demo_classicmodels.sql` (nombres camelCase con comillas).
-- [ ] 3.2 `app/Models/Dashboard.php` y `Tienda/Tablero` con rama Oracle.
-- [ ] 3.3 Demo completa en el navegador: `demo-smoke.cjs` y `demo-full.cjs` sobre Oracle.
+- [x] 3.1 `sampledatabase/oracle/demo_classicmodels.sql` (nombres camelCase con comillas).
+- [x] 3.2 `app/Models/Dashboard.php` y `Tienda/Tablero` con rama Oracle.
+- [x] 3.3 Demo completa en el navegador: `demo-smoke.cjs` y `demo-full.cjs` sobre Oracle.
+      *Hecho: los dos recorridos en verde, también con la caché de Oracle vacía
+      (`ALTER SYSTEM FLUSH SHARED_POOL`). Dos hallazgos: Oracle analiza cada consulta
+      nueva al diccionario en ~1 s, así que los metadatos usan variables enlazadas
+      (de 1 s a 5 ms por tabla); y `demo-full` esperaba la primera respuesta de la
+      grilla, que podía ser la recarga después de guardar (ahora espera la de su búsqueda).*
 
 ### Fase 4: CI
 
 - [x] 4.1 Job `phpunit-oracle` (servicio `gvenzl/oracle-free`, `oci8` con `setup-php`).
-- [ ] 4.2 Job `demo-oracle` (instalador + e2e).
+- [x] 4.2 Job `demo-oracle` (instalador + e2e).
 
 ### Fase 5: Documentación ES/EN
 
@@ -196,4 +203,5 @@ Formato: `AAAA-MM-DD · fase/tarea · qué se hizo · commit`
 | Fecha | Tarea | Avance | Commit |
 |---|---|---|---|
 | 2026-12-08 | — | Plan creado. Entorno de pruebas: Oracle Database Free 23 en Docker, `oci8` 3.4 con Instant Client 23 | 03a5aa1 |
+| 2026-12-08 | 2.1-2.4, 3.1-3.3, 4.2 | `sampledatabase/oracle/` (base y demo, generada con `scripts/pg-demo-to-oracle.py`), `php spark ragnos:oracle [--demo] [--force]`, bloque en `.env.example`, doctor (oci8, driver, versión), tablero con rama Oracle, `OracleSql` con alias sin `AS`, `LIMIT` en CTE, `FROM DUAL` y `;` final; metadatos con variables enlazadas; nombres en MAYÚSCULAS declarados; job `demo-oracle`. Suites: 590 verdes en los 4 motores; demo-smoke y demo-full verdes en Oracle | (este commit) |
 | 2026-12-08 | 1.1-1.4, 4.1 | Driver `Ragnos\Database\OCI8` (nombres, sesión NLS, CLOB, literales largos enlazados, metadatos, `insertID()` con IDENTITY y secuencias), `OracleSql` (LIMIT, CONCAT, acentos graves), ramas Oracle en búsqueda/orden/filtros/reportes/generador/errores, `RELEASE SAVEPOINT` omitido, alias de tabla sin `AS` (todos los motores). Suite verde en los 4 motores; job `phpunit-oracle` | c7318ea |

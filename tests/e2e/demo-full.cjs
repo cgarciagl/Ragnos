@@ -29,7 +29,7 @@ const csrfHeaders = (pg) => pg.evaluate(() => {
   const c = globalThis.Ragnos_csrf_token;
   return c ? { [c.header]: c.hash } : {};
 });
-const ERROR_TEXT = /(DatabaseException|ErrorException|TypeError|Fatal error|SQLSTATE|pg_query|Undefined (index|array key|variable)|Whoops!)/;
+const ERROR_TEXT = /(DatabaseException|ErrorException|TypeError|Fatal error|SQLSTATE|pg_query|ORA-\d{5}|oci_|Undefined (index|array key|variable)|Whoops!)/;
 
 const problems = [];
 const passed = [];
@@ -96,7 +96,10 @@ async function search(id, text) {
     await page.waitForTimeout(300);
   }
   const box = page.locator(`#${id}_Tablediv input[type=search]`).first();
-  const resp = page.waitForResponse((r) => r.url().includes('getAjaxGridData'), { timeout: 15000 }).catch(() => null);
+  // Espera la respuesta de ESTA búsqueda: la grilla también se recarga después
+  // de guardar, y con un motor más lento esa recarga llegaba primero.
+  const resp = page.waitForResponse((r) => r.url().includes('getAjaxGridData')
+    && decodeURIComponent((r.request().postData() || r.url()).replace(/\+/g, ' ')).includes(`search[value]=${text}`), { timeout: 15000 }).catch(() => null);
   await box.fill(text);
   await resp;
   await page.waitForTimeout(400);

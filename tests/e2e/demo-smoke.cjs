@@ -6,7 +6,7 @@
  * da 500 o más, si la página lanza un error de JavaScript o si aparece un
  * error de PHP/SQL en pantalla.
  *
- * Lo corre CI contra PostgreSQL y SQLite (jobs demo-postgres y demo-sqlite en
+ * Lo corre CI contra PostgreSQL, SQLite y Oracle (jobs demo-postgres, demo-sqlite y demo-oracle en
  * .github/workflows/tests.yml),
  * pero sirve con cualquier motor:
  *
@@ -34,7 +34,7 @@ const REPORTS = [
 ];
 
 // Texto que solo aparece cuando PHP o la base de datos fallan.
-const ERROR_TEXT = /(DatabaseException|ErrorException|Fatal error|SQLSTATE|pg_query|Undefined (index|array key|variable)|Whoops!)/;
+const ERROR_TEXT = /(DatabaseException|ErrorException|Fatal error|SQLSTATE|pg_query|ORA-\d{5}|oci_|Undefined (index|array key|variable)|Whoops!)/;
 
 (async () => {
   const browser = await chromium.launch();

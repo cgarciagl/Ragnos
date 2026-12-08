@@ -22,7 +22,9 @@ use stdClass;
  * - Cualquier otro nombre (customerNumber) se cita tal cual: es un nombre
  *   que se creó con comillas.
  * - En las filas, una clave toda en MAYÚSCULAS (TOTAL, USU_LOGIN) se
- *   entrega en minúsculas; las demás, tal cual (ver Result).
+ *   entrega en minúsculas; las demás, tal cual (ver Result). Si la
+ *   aplicación escribió ese nombre en MAYÚSCULAS (MSRP, SPRIDEN_PIDM),
+ *   la clave se entrega en MAYÚSCULAS.
  *
  * Además fija la sesión (fechas ISO, punto decimal), lee los metadatos con
  * esa misma regla y obtiene el último id de columnas IDENTITY.
@@ -196,11 +198,43 @@ class Connection extends BaseOCI8Connection
     }
 
     /**
+     * Anota un nombre que la aplicación declaró en MAYÚSCULAS (un campo
+     * 'MSRP' o 'SPRIDEN_PIDM'): las filas lo devuelven así, no en minúsculas.
+     * Lo llaman la declaración de campos del dataset y portableSql() con
+     * `MSRP` entre acentos graves.
+     */
+    public static function rememberUpperName(string $name): void
+    {
+        if (preg_match('/^[A-Z_][A-Z0-9_$#]*$/', $name) === 1 && preg_match('/[A-Z]/', $name) === 1 && count(self::$upperNames) < 10000) {
+            self::$upperNames[$name] = true;
+        }
+    }
+
+    /** @internal Para las pruebas. */
+    public static function forgetUpperNames(): void
+    {
+        self::$upperNames = [];
+    }
+
+    /**
+     * Nombres que la aplicación escribió en MAYÚSCULAS. Una clave de fila en
+     * mayúsculas se entrega en minúsculas, salvo que sea uno de estos: así
+     * un campo declarado como 'MSRP' o 'SPRIDEN_PIDM' llega con ese nombre.
+     *
+     * @var array<string, true>
+     */
+    private static array $upperNames = [];
+
+    /**
      * Nombre tal como lo ve Ragnos: "GEN_USUARIOS" → "gen_usuarios";
      * "customerNumber" → "customerNumber".
      */
     public static function ragnosName(string $name): string
     {
+        if (isset(self::$upperNames[$name])) {
+            return $name;
+        }
+
         return preg_match('/^[A-Z_][A-Z0-9_$#]*$/', $name) === 1 ? strtolower($name) : $name;
     }
 
@@ -307,72 +341,134 @@ class Connection extends BaseOCI8Connection
         return is_array($names) ? array_map(static fn ($n): string => self::ragnosName((string) $n), $names) : $names;
     }
 
+    /**
+     * Consulta al diccionario con variables enlazadas. Oracle analiza una
+     * consulta nueva al diccionario en cerca de un segundo; con el nombre de
+     * la tabla como literal, cada tabla era una consulta nueva y cada
+     * formulario tardaba segundos. Con :variables se analiza una sola vez.
+     *
+     * @param array<string, string> $binds
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function dictionary(string $sql, array $binds): array
+    {
+        if ($this->connID === false) {
+            $this->initialize();
+        }
+        $stmt = oci_parse($this->connID, $sql);
+        if ($stmt === false) {
+            throw new DatabaseException('Oracle: ' . (oci_error($this->connID)['message'] ?? 'parse error'));
+        }
+        foreach (array_keys($binds) as $name) {
+            oci_bind_by_name($stmt, $name, $binds[$name]);
+        }
+        if (!@oci_execute($stmt, OCI_DEFAULT)) {
+            $error = oci_error($stmt);
+            oci_free_statement($stmt);
+            throw new DatabaseException('Oracle: ' . ($error['message'] ?? 'execute error'));
+        }
+        oci_fetch_all($stmt, $rows, 0, -1, OCI_FETCHSTATEMENT_BY_ROW | OCI_ASSOC | OCI_RETURN_NULLS);
+        oci_free_statement($stmt);
+
+        return $rows;
+    }
+
+    /** ¿La tabla es del usuario de la conexión? Las vistas USER_* son más rápidas que ALL_*. */
+    private function ownsSchema(string $owner): bool
+    {
+        return $owner === strtoupper((string) $this->username);
+    }
+
     protected function _fieldData(string $table): array
     {
         [$owner, $tableName] = $this->ownerAndTable($table);
+        $own   = $this->ownsSchema($owner);
+        $binds = $own ? [':t' => $tableName] : [':o' => $owner, ':t' => $tableName];
 
-        $sql = 'SELECT COLUMN_NAME AS "name", DATA_TYPE AS "type", CHAR_LENGTH AS "char_length",
-                DATA_PRECISION AS "precision", DATA_SCALE AS "scale", DATA_LENGTH AS "data_length",
-                DATA_DEFAULT AS "default", NULLABLE AS "nullable", IDENTITY_COLUMN AS "identity",
-                CASE WHEN EXISTS (
-                    SELECT 1 FROM ALL_CONSTRAINTS C
-                    JOIN ALL_CONS_COLUMNS CC ON CC.OWNER = C.OWNER AND CC.CONSTRAINT_NAME = C.CONSTRAINT_NAME
-                    WHERE C.CONSTRAINT_TYPE = \'P\' AND C.OWNER = T.OWNER AND C.TABLE_NAME = T.TABLE_NAME
-                        AND CC.COLUMN_NAME = T.COLUMN_NAME
-                ) THEN 1 ELSE 0 END AS "primary_key"
-            FROM ALL_TAB_COLUMNS T
-            WHERE OWNER = ' . $this->escape($owner) . ' AND TABLE_NAME = ' . $this->escape($tableName) . '
-            ORDER BY COLUMN_ID';
-
-        if (($query = $this->query($sql)) === false) {
-            throw new DatabaseException(lang('Database.failGetFieldData'));
+        try {
+            $columns = $this->dictionary(
+                'SELECT COLUMN_NAME, DATA_TYPE, CHAR_LENGTH, DATA_PRECISION, DATA_SCALE, DATA_LENGTH,
+                        DATA_DEFAULT, NULLABLE, IDENTITY_COLUMN
+                 FROM ' . ($own ? 'USER_TAB_COLUMNS WHERE TABLE_NAME = :t' : 'ALL_TAB_COLUMNS WHERE OWNER = :o AND TABLE_NAME = :t') . '
+                 ORDER BY COLUMN_ID',
+                $binds
+            );
+            $primary = array_column($this->constraintColumns($owner, $tableName, "'P'"), 'COLUMN_NAME');
+        } catch (\Throwable $e) {
+            throw new DatabaseException(lang('Database.failGetFieldData') . ' ' . $e->getMessage());
         }
 
         $retval = [];
-        foreach ($query->getResultObject() as $row) {
+        foreach ($columns as $row) {
             $field       = new stdClass();
-            $field->name = self::ragnosName((string) $row->name);
-            $field->type = (string) $row->type;
+            $field->name = self::ragnosName((string) $row['COLUMN_NAME']);
+            $field->type = (string) $row['DATA_TYPE'];
 
-            $length            = (int) $row->char_length > 0 ? $row->char_length : $row->precision;
-            $field->max_length = $length ?? $row->data_length;
-            $field->scale      = $row->scale;
-            $field->nullable   = $row->nullable === 'Y';
-            $field->default    = $row->default === null ? null : rtrim((string) $row->default);
-            $field->identity   = $row->identity === 'YES';
-            $field->primary_key = (int) $row->primary_key;
+            $length            = (int) $row['CHAR_LENGTH'] > 0 ? $row['CHAR_LENGTH'] : $row['DATA_PRECISION'];
+            $field->max_length = $length ?? $row['DATA_LENGTH'];
+            $field->scale      = $row['DATA_SCALE'];
+            $field->nullable   = $row['NULLABLE'] === 'Y';
+            $field->default    = $row['DATA_DEFAULT'] === null ? null : rtrim((string) $row['DATA_DEFAULT']);
+            $field->identity   = $row['IDENTITY_COLUMN'] === 'YES';
+            $field->primary_key = in_array($row['COLUMN_NAME'], $primary, true) ? 1 : 0;
             $retval[]          = $field;
         }
 
         return $retval;
     }
 
+    /**
+     * Columnas de las restricciones de la tabla de los tipos dados ('P', 'U', 'R').
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function constraintColumns(string $owner, string $tableName, string $types): array
+    {
+        $own = $this->ownsSchema($owner);
+
+        return $this->dictionary(
+            'SELECT C.CONSTRAINT_NAME, C.CONSTRAINT_TYPE, C.INDEX_NAME, C.R_OWNER, C.R_CONSTRAINT_NAME, C.DELETE_RULE,
+                    CC.COLUMN_NAME, CC.POSITION
+             FROM ' . ($own ? 'USER_CONSTRAINTS C JOIN USER_CONS_COLUMNS CC ON CC.CONSTRAINT_NAME = C.CONSTRAINT_NAME' : 'ALL_CONSTRAINTS C JOIN ALL_CONS_COLUMNS CC ON CC.OWNER = C.OWNER AND CC.CONSTRAINT_NAME = C.CONSTRAINT_NAME') . '
+             WHERE C.TABLE_NAME = :t AND C.CONSTRAINT_TYPE IN (' . $types . ')' . ($own ? '' : ' AND C.OWNER = :o') . '
+             ORDER BY C.CONSTRAINT_TYPE, C.CONSTRAINT_NAME, CC.POSITION',
+            $own ? [':t' => $tableName] : [':o' => $owner, ':t' => $tableName]
+        );
+    }
+
     protected function _indexData(string $table): array
     {
         [$owner, $tableName] = $this->ownerAndTable($table);
+        $own = $this->ownsSchema($owner);
 
-        $sql = 'SELECT AIC.INDEX_NAME AS "index_name", UC.CONSTRAINT_TYPE AS "constraint_type", AIC.COLUMN_NAME AS "column_name"
-            FROM ALL_IND_COLUMNS AIC
-            LEFT JOIN ALL_CONSTRAINTS UC ON AIC.INDEX_NAME = UC.INDEX_NAME AND AIC.TABLE_NAME = UC.TABLE_NAME AND AIC.TABLE_OWNER = UC.OWNER
-            WHERE AIC.TABLE_NAME = ' . $this->escape($tableName) . ' AND AIC.TABLE_OWNER = ' . $this->escape($owner) . '
-            ORDER BY UC.CONSTRAINT_TYPE, AIC.INDEX_NAME, AIC.COLUMN_POSITION';
-
-        if (($query = $this->query($sql)) === false) {
-            throw new DatabaseException(lang('Database.failGetIndexData'));
+        try {
+            $columns = $this->dictionary(
+                'SELECT INDEX_NAME, COLUMN_NAME FROM ' . ($own ? 'USER_IND_COLUMNS WHERE TABLE_NAME = :t' : 'ALL_IND_COLUMNS WHERE TABLE_OWNER = :o AND TABLE_NAME = :t') . '
+                 ORDER BY INDEX_NAME, COLUMN_POSITION',
+                $own ? [':t' => $tableName] : [':o' => $owner, ':t' => $tableName]
+            );
+            $types = [];
+            foreach ($this->constraintColumns($owner, $tableName, "'P', 'U'") as $row) {
+                $types[(string) ($row['INDEX_NAME'] ?? $row['CONSTRAINT_NAME'])] = $row['CONSTRAINT_TYPE'] === 'P' ? 'PRIMARY' : 'UNIQUE';
+            }
+        } catch (\Throwable $e) {
+            throw new DatabaseException(lang('Database.failGetIndexData') . ' ' . $e->getMessage());
         }
 
-        $types  = ['P' => 'PRIMARY', 'U' => 'UNIQUE'];
         $retVal = [];
-        foreach ($query->getResultObject() as $row) {
-            $name = (string) $row->index_name;
+        foreach ($columns as $row) {
+            $name = (string) $row['INDEX_NAME'];
             if (!isset($retVal[$name])) {
                 $retVal[$name]         = new stdClass();
                 $retVal[$name]->name   = $name;
                 $retVal[$name]->fields = [];
-                $retVal[$name]->type   = $types[$row->constraint_type ?? ''] ?? 'INDEX';
+                $retVal[$name]->type   = $types[$name] ?? 'INDEX';
             }
-            $retVal[$name]->fields[] = self::ragnosName((string) $row->column_name);
+            $retVal[$name]->fields[] = self::ragnosName((string) $row['COLUMN_NAME']);
         }
+        // Primero la clave primaria, como en los otros drivers.
+        uasort($retVal, static fn ($a, $b): int => ($b->type === 'PRIMARY') <=> ($a->type === 'PRIMARY'));
 
         return $retVal;
     }
@@ -381,31 +477,32 @@ class Connection extends BaseOCI8Connection
     {
         [$owner, $tableName] = $this->ownerAndTable($table);
 
-        $sql = 'SELECT acc.constraint_name AS "constraint_name", acc.table_name AS "table_name",
-                acc.column_name AS "column_name", ccu.table_name AS "foreign_table_name",
-                accu.column_name AS "foreign_column_name", ac.delete_rule AS "delete_rule"
-            FROM all_cons_columns acc
-            JOIN all_constraints ac ON acc.owner = ac.owner AND acc.constraint_name = ac.constraint_name
-            JOIN all_constraints ccu ON ac.r_owner = ccu.owner AND ac.r_constraint_name = ccu.constraint_name
-            JOIN all_cons_columns accu ON accu.owner = ccu.owner AND accu.constraint_name = ccu.constraint_name
-                AND accu.position = acc.position AND accu.table_name = ccu.table_name
-            WHERE ac.constraint_type = \'R\' AND acc.owner = ' . $this->escape($owner) . '
-                AND acc.table_name = ' . $this->escape($tableName) . '
-            ORDER BY acc.constraint_name, acc.position';
-
-        if (($query = $this->query($sql)) === false) {
-            throw new DatabaseException(lang('Database.failGetForeignKeyData'));
+        try {
+            $rows = $this->dictionary(
+                'SELECT acc.CONSTRAINT_NAME, acc.COLUMN_NAME, ccu.TABLE_NAME AS FOREIGN_TABLE_NAME,
+                        accu.COLUMN_NAME AS FOREIGN_COLUMN_NAME, ac.DELETE_RULE
+                 FROM ALL_CONSTRAINTS ac
+                 JOIN ALL_CONS_COLUMNS acc ON acc.OWNER = ac.OWNER AND acc.CONSTRAINT_NAME = ac.CONSTRAINT_NAME
+                 JOIN ALL_CONSTRAINTS ccu ON ccu.OWNER = ac.R_OWNER AND ccu.CONSTRAINT_NAME = ac.R_CONSTRAINT_NAME
+                 JOIN ALL_CONS_COLUMNS accu ON accu.OWNER = ccu.OWNER AND accu.CONSTRAINT_NAME = ccu.CONSTRAINT_NAME
+                     AND accu.POSITION = acc.POSITION
+                 WHERE ac.CONSTRAINT_TYPE = \'R\' AND ac.OWNER = :o AND ac.TABLE_NAME = :t
+                 ORDER BY acc.CONSTRAINT_NAME, acc.POSITION',
+                [':o' => $owner, ':t' => $tableName]
+            );
+        } catch (\Throwable $e) {
+            throw new DatabaseException(lang('Database.failGetForeignKeyData') . ' ' . $e->getMessage());
         }
 
         $indexes = [];
-        foreach ($query->getResultObject() as $row) {
-            $name = (string) $row->constraint_name;
+        foreach ($rows as $row) {
+            $name = (string) $row['CONSTRAINT_NAME'];
             $indexes[$name]['constraint_name']       = $name;
-            $indexes[$name]['table_name']            = self::ragnosName((string) $row->table_name);
-            $indexes[$name]['column_name'][]         = self::ragnosName((string) $row->column_name);
-            $indexes[$name]['foreign_table_name']    = self::ragnosName((string) $row->foreign_table_name);
-            $indexes[$name]['foreign_column_name'][] = self::ragnosName((string) $row->foreign_column_name);
-            $indexes[$name]['on_delete']             = $row->delete_rule;
+            $indexes[$name]['table_name']            = self::ragnosName($tableName);
+            $indexes[$name]['column_name'][]         = self::ragnosName((string) $row['COLUMN_NAME']);
+            $indexes[$name]['foreign_table_name']    = self::ragnosName((string) $row['FOREIGN_TABLE_NAME']);
+            $indexes[$name]['foreign_column_name'][] = self::ragnosName((string) $row['FOREIGN_COLUMN_NAME']);
+            $indexes[$name]['on_delete']             = $row['DELETE_RULE'];
             $indexes[$name]['on_update']             = null;
             $indexes[$name]['match']                 = null;
         }

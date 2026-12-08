@@ -469,3 +469,90 @@ jobs:
         run: |
           tail -n 100 /tmp/serve.log || true
           tail -n 200 writable/logs/*.log || true
+
+  demo-oracle:
+    # Los mismos recorridos de la demo en el navegador sobre Oracle Database
+    # Free 23, con las tablas creadas por el instalador (php spark
+    # ragnos:oracle --demo). Ver docs/plans/oracle.md (tarea 4.2).
+    name: Demo en Oracle (navegador)
+    runs-on: ubuntu-latest
+
+    services:
+      oracle:
+        image: gvenzl/oracle-free:23-slim-faststart
+        env:
+          ORACLE_PASSWORD: ragnos
+          APP_USER: ragnos
+          APP_USER_PASSWORD: ragnos
+        ports:
+          - 1521:1521
+        options: >-
+          --health-cmd healthcheck.sh
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: intl, json, mbstring, oci8
+          tools: composer
+          coverage: none
+
+      - name: Cache Composer dependencies
+        uses: actions/cache@v5
+        with:
+          path: vendor
+          key: composer-${{ hashFiles('composer.lock') }}
+
+      - name: Install dependencies
+        run: composer install --prefer-dist --no-progress
+
+      - name: Configure, create the tables and start the demo
+        run: |
+          cat > .env <<'ENV'
+          CI_ENVIRONMENT = development
+          app.baseURL = 'http://localhost:8080/'
+          database.default.DBDriver = Ragnos\Database\OCI8
+          database.default.hostname = localhost:1521/FREEPDB1
+          database.default.username = ragnos
+          database.default.password = ragnos
+          database.default.DBPrefix =
+          database.default.charset = AL32UTF8
+          ENV
+          php spark ragnos:oracle --demo --force
+          php spark migrate
+          php spark ragnos:doctor || true
+          php spark serve --port 8080 > /tmp/serve.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf -o /dev/null http://localhost:8080/admin/login && break; sleep 1; done
+
+      - name: Setup Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+
+      - name: Install Playwright
+        run: |
+          npm install --no-save --no-package-lock playwright
+          npx playwright install --with-deps chromium
+
+      - name: Run demo smoke test
+        run: node tests/e2e/demo-smoke.cjs
+        env:
+          RAGNOS_BASE_URL: http://localhost:8080/
+
+      - name: Run full demo walkthrough (altas, ediciones, borrados, API)
+        run: node tests/e2e/demo-full.cjs
+        env:
+          RAGNOS_BASE_URL: http://localhost:8080/
+
+      - name: Show logs on failure
+        if: failure()
+        run: |
+          tail -n 100 /tmp/serve.log || true
+          tail -n 200 writable/logs/*.log || true

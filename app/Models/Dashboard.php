@@ -8,8 +8,8 @@ class Dashboard extends Model
 {
 
     /*
-     * Funciones de fecha de MySQL con su equivalente en PostgreSQL y SQLite,
-     * para que la demo corra en los tres motores. Los nombres camelCase van
+     * Funciones de fecha de MySQL con su equivalente en PostgreSQL, SQLite y
+     * Oracle, para que la demo corra en los cuatro motores. Los nombres camelCase van
      * entre acentos graves: Ragnos los convierte a comillas dobles en
      * PostgreSQL (ver portableSql() y Ragnos\Database\PortableSql); SQLite
      * los acepta tal cual y Ragnos le agrega CONCAT() si su versión no lo trae.
@@ -24,6 +24,7 @@ class Dashboard extends Model
         return match ($this->motor()) {
             'Postgre' => "CAST(EXTRACT(YEAR FROM {$col}) AS INTEGER)",
             'SQLite3' => "CAST(strftime('%Y', {$col}) AS INTEGER)",
+            'OCI8'    => "EXTRACT(YEAR FROM {$col})",
             default   => "YEAR({$col})",
         };
     }
@@ -33,6 +34,7 @@ class Dashboard extends Model
         return match ($this->motor()) {
             'Postgre' => "CAST(EXTRACT(MONTH FROM {$col}) AS INTEGER)",
             'SQLite3' => "CAST(strftime('%m', {$col}) AS INTEGER)",
+            'OCI8'    => "EXTRACT(MONTH FROM {$col})",
             default   => "MONTH({$col})",
         };
     }
@@ -51,7 +53,12 @@ class Dashboard extends Model
             return "(CASE {$this->mes($col)}{$casos} END)";
         }
 
-        return $this->motor() === 'Postgre' ? "TO_CHAR({$col}, 'FMMonth')" : "MONTHNAME({$col})";
+        return match ($this->motor()) {
+            'Postgre' => "TO_CHAR({$col}, 'FMMonth')",
+            // En inglés sin importar el idioma de la sesión, como MONTHNAME().
+            'OCI8'    => "TO_CHAR({$col}, 'FMMonth', 'NLS_DATE_LANGUAGE=ENGLISH')",
+            default   => "MONTHNAME({$col})",
+        };
     }
 
     private function etiquetaMes(string $col): string
@@ -101,6 +108,8 @@ class Dashboard extends Model
             // PostgreSQL dan el último día del mes (28 de febrero). Se recorta igual.
             'SQLite3' => "MIN(date({$expr}, 'start of month', '-{$meses} months', '+' || (CAST(strftime('%d', {$expr}) AS INTEGER) - 1) || ' days'), "
                 . "date({$expr}, 'start of month', '-" . ($meses - 1) . " months', '-1 day'))",
+            // ADD_MONTHS recorta al fin de mes, como MySQL y PostgreSQL.
+            'OCI8'    => "ADD_MONTHS({$expr}, -{$meses})",
             default   => "DATE_SUB({$expr}, INTERVAL {$meses} MONTH)",
         };
     }

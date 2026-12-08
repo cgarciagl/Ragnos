@@ -98,6 +98,7 @@ abstract class RDataset extends RController
      */
     function setIdField($fieldName)
     {
+        \Ragnos\Database\OCI8\Connection::rememberUpperName((string) $fieldName);
         $this->modelo->primaryKey = $fieldName;
     }
 

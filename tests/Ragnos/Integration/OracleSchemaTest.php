@@ -103,6 +103,26 @@ class OracleSchemaTest extends RagnosTestCase
         $this->assertSame(['orderNumber' => '1', 'mes' => '2025-01', 'amount' => '0.5'], $row);
     }
 
+    public function testEdicionConClaveDeTexto(): void
+    {
+        $this->db->query('CREATE TABLE oficinas_ora (office_code VARCHAR2(10) PRIMARY KEY, phone VARCHAR2(20) NOT NULL, city VARCHAR2(50))');
+        $this->testTable = 'oficinas_ora';
+        $this->db->table('oficinas_ora')->insert(['office_code' => '99', 'phone' => '555', 'city' => 'Morelia']);
+        $this->initModelOnly('oficinas_ora', 'office_code', ['office_code', 'phone', 'city']);
+
+        $this->setPost([
+            'office_code'                  => '99',
+            'phone'                        => '556',
+            'city'                         => 'Morelia',
+            'Ragnos_value_ant_office_code' => '99',
+            'Ragnos_value_ant_phone'       => '555',
+            'Ragnos_value_ant_city'        => 'Morelia',
+        ]);
+        $this->model->processFormInput();
+        $this->assertSame([], $this->model->errors);
+        $this->assertSame('556', $this->db->table('oficinas_ora')->where('office_code', '99')->get()->getRowArray()['phone']);
+    }
+
     private function initModelOnly(string $table, string $pk, array $fields): void
     {
         $this->loadRagnosHelpers();

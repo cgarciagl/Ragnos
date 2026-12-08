@@ -69,6 +69,19 @@ final class DoctorTest extends CIUnitTestCase
         $this->assertStringNotContainsString('intl', $missing[0]->message);
     }
 
+    public function testOracleNeedsOci8AndTheRagnosDriver(): void
+    {
+        $ragnos = $this->doctor(['DBDriver' => 'Ragnos\\Database\\OCI8']);
+        $this->assertSame(DoctorResult::FAIL, $ragnos->checkExtensions(['intl', 'mbstring', 'json'])[0]->status);
+        $this->assertSame(DoctorResult::OK, $ragnos->checkExtensions(['intl', 'mbstring', 'json', 'oci8'])[0]->status);
+        $this->assertNull($ragnos->checkOracleDriver());
+
+        // El OCI8 de CodeIgniter a secas no basta.
+        $plain = $this->doctor(['DBDriver' => 'OCI8']);
+        $this->assertSame(DoctorResult::FAIL, $plain->checkOracleDriver()->status);
+        $this->assertStringContainsString('Ragnos\\Database\\OCI8', (string) $plain->checkOracleDriver()->hint);
+    }
+
     public function testEnvFile(): void
     {
         $this->assertSame(DoctorResult::FAIL, $this->doctor()->checkEnvFile()->status);
