@@ -1,0 +1,194 @@
+# Plan: soporte para Oracle en Ragnos
+
+| | |
+|---|---|
+| **Estado** | En curso |
+| **Alcance** | Completo (fases 1 a 6), pedido por Carlos el 2026-12-08 |
+| **Esfuerzo total estimado** | 5 a 8 días |
+| **Creado** | 2026-12-08 |
+| **Responsable** | Carlos García |
+| **Modelos** | [Plan de PostgreSQL](postgresql.md), [Plan de SQLite](sqlite.md) |
+
+Este documento es la base del trabajo y el lugar donde se registran los avances
+(ver [Bitácora](#bitácora-de-avances) al final). Cada vez que se termine una tarea,
+se marca con `[x]` y se agrega una entrada a la bitácora con fecha y commit.
+
+---
+
+## 1. Objetivo
+
+Que una aplicación Ragnos pueda usar Oracle Database como cuarto motor, junto a
+MySQL/MariaDB, PostgreSQL y SQLite, con **todas** las funciones de Ragnos 2.0:
+CRUD, maestro-detalle, búsqueda, filtros, reportes, importación (6 modos),
+acciones masivas, permisos, 2FA, tableros, auditoría y explorador, servidor MCP,
+API y generadores.
+
+Motivo: Carlos evalúa, a mediano plazo, usar Ragnos para reemplazar Banner
+(Ellucian) en una universidad. Banner vive en Oracle, así que Ragnos debe poder:
+
+1. **Crear aplicaciones nuevas** sobre Oracle (base de Ragnos + demo).
+2. **Trabajar sobre esquemas existentes** de Oracle, con tablas y columnas en
+   mayúsculas (`SPRIDEN`, `SPRIDEN_PIDM`), secuencias y tipos propios de Oracle.
+
+```
+                 ┌────────────────────────────┐
+                 │   Aplicación Ragnos (app/) │
+                 └─────────────┬──────────────┘
+                 ┌─────────────▼──────────────┐
+                 │   Núcleo Ragnos (src/)     │
+                 │   Query Builder de CI4     │
+                 └──┬───────┬───────┬───────┬─┘
+                    │       │       │       │
+              ┌─────▼──┐ ┌──▼────┐ ┌▼──────┐ ┌▼──────────────────────────┐
+              │ MySQLi │ │Postgre│ │SQLite3│ │ Ragnos\Database\OCI8      │
+              └────────┘ └───────┘ └───────┘ │ (extiende el OCI8 de CI4) │
+                                             └───────────────────────────┘
+```
+
+## 2. Punto de partida (evaluación 2026-12-08)
+
+CodeIgniter 4.7 trae un driver `OCI8` (extensión `oci8` + Oracle Instant Client).
+Probado aquí contra Oracle Database Free 23 en Docker, el driver tal cual **no
+alcanza** para Ragnos:
+
+| Problema | Detalle | Fase |
+|---|---|---|
+| Mayúsculas | Oracle guarda en MAYÚSCULAS los nombres creados sin comillas. El Query Builder cita todo (`"gen_usuarios"`), así que no encuentra `GEN_USUARIOS` | 1 |
+| Claves de las filas | Los alias sin comillas vuelven en mayúsculas: `COUNT(*) AS total` llega como `TOTAL`, y el núcleo lee `total` | 1 |
+| Metadatos | `getFieldData()` compara con `UPPER()`, `getIndexData()` con `strtolower()`: inconsistente; las claves de sus consultas internas son mayúsculas | 1 |
+| Sesión | El driver no fija `NLS_DATE_FORMAT`: las fechas llegan como `08-DEC-26` | 1 |
+| Números | `oci8` devuelve `0.5` como `.5` | 1 |
+| CLOB | Llegan como objetos `OCILob` si no se piden como texto | 1 |
+| `''` es NULL | En Oracle la cadena vacía es NULL: `campo = ''` nunca es verdadero | 1 |
+| `RELEASE SAVEPOINT` | No existe en Oracle (la auditoría lo usa) | 1 |
+| `LIMIT`, `CONCAT(a,b,c)`, `CONCAT_WS` | No existen en Oracle (`CONCAT` solo acepta 2 argumentos) | 1 |
+| Búsqueda y orden | `LIKE` y el orden distinguen mayúsculas (`NLS_SORT=BINARY`); NULL al final en ascendente | 1 |
+| Booleanos | Oracle 19c no tiene `BOOLEAN` en columnas: `NUMBER(1)` | 1 |
+| Autonumérico | `IDENTITY` (12c+) o secuencia + trigger; `insertID()` de CI4 solo lee `DATA_DEFAULT` | 1 |
+| Base inicial, demo, tablero | Solo scripts para los otros tres motores | 2, 3 |
+| CI | Sin job de Oracle | 4 |
+| Doctor | No conoce `oci8` ni el Instant Client | 2 |
+
+### Decisión central: cómo se escriben los nombres (D2)
+
+```
+  Nombre en Ragnos          Nombre en Oracle         Por qué
+  ──────────────────        ──────────────────       ──────────────────────────────
+  gen_usuarios       ──►    GEN_USUARIOS             minúsculas = nombre sin comillas
+  spriden_pidm       ──►    SPRIDEN_PIDM             (lo normal en Oracle y en Banner)
+  customerNumber     ──►    "customerNumber"         mayúsculas y minúsculas mezcladas
+                                                     = nombre creado con comillas
+
+  Fila que devuelve Oracle  Clave que ve Ragnos
+  ──────────────────        ──────────────────
+  TOTAL, USU_LOGIN   ──►    total, usu_login         todo en mayúsculas → minúsculas
+  customerNumber     ──►    customerNumber           lo demás, tal cual
+```
+
+Con esta regla:
+
+- El núcleo y las tablas de Ragnos (`gen_usuarios`, `gen_audit_logs`...) no cambian.
+- Un esquema de Banner se escribe en minúsculas (`spriden`, `spriden_pidm`) y SQL
+  escrito a mano sin comillas funciona (`SELECT spriden_id FROM spriden`).
+- Los alias sin comillas (`AS total`) vuelven como `total`, igual que en MySQL.
+- La demo `classicmodels` (camelCase) se crea con comillas, igual que en PostgreSQL.
+- Límite: un nombre guardado en mayúsculas se escribe en minúsculas en Ragnos (no
+  `SPRIDEN_PIDM`), porque la fila llega como `spriden_pidm`. El generador lo hace solo.
+
+## 3. Fases
+
+```
+ Fase 1: Núcleo (driver + portabilidad)   ████████████  ~2-3 días
+ Fase 2: Base inicial, instalador, doctor ████          ~1 día
+ Fase 3: Demo classicmodels y tablero     █████         ~1 día
+ Fase 4: CI con Oracle Database Free      ███           ~0.5 día
+ Fase 5: Documentación ES/EN              ████          ~1 día
+ Fase 6: Libro ES/EN                      █████         ~1-2 días
+```
+
+### Fase 1: Núcleo
+
+**Meta:** la suite de pruebas pasa contra Oracle, sin cambios en los otros motores.
+
+- [ ] 1.1 Driver `Ragnos\Database\OCI8` (Connection, Builder, Result, Forge, Utils,
+      PreparedQuery) que extiende el de CI4: regla de nombres (D2), sesión NLS
+      (fechas ISO, punto decimal), CLOB como texto, `0.5` en vez de `.5`,
+      metadatos coherentes, `insertID()` con `IDENTITY` y `getPlatform() = 'OCI8'`.
+- [ ] 1.2 `PortableSql` para Oracle: acentos graves con la regla D2, `LIMIT n
+      [OFFSET m]` → `FETCH FIRST`, `CONCAT` de 3 o más partes y `CONCAT_WS`,
+      `year()`, `month()`, `yearMonth()`, búsqueda sin mayúsculas ni acentos.
+- [ ] 1.3 Ramas del núcleo: búsqueda, orden (minúsculas, NULL como MySQL), filtros
+      (`''` es NULL), auditoría sin `RELEASE SAVEPOINT`, importación, reportes,
+      generadores (tipos de Oracle, `NUMBER(1)` como interruptor), mensajes de error.
+- [ ] 1.4 Pruebas: `RAGNOS_TEST_DB=oracle` + `RAGNOS_ORACLE_*`; la suite completa
+      contra Oracle Database Free 23, más pruebas propias de Oracle (nombres,
+      fechas, CLOB, NUMBER(1), IDENTITY, esquema estilo Banner).
+
+### Fase 2: Base inicial, instalador y doctor
+
+- [ ] 2.1 `sampledatabase/oracle/ragnos_base.sql` (IDENTITY, NUMBER(1), CLOB).
+- [ ] 2.2 `php spark ragnos:oracle [--demo] [--force]`: ejecuta los scripts con la
+      conexión del `.env` (sin SQL\*Plus), como `ragnos:sqlite`.
+- [ ] 2.3 Bloque de Oracle en `.env.example` y claves en `Config\Database`.
+- [ ] 2.4 `ragnos:doctor`: extensión `oci8`, driver `Ragnos\Database\OCI8` (avisa si
+      se usa el `OCI8` de CI4 a secas), versión mínima, ayuda de conexión.
+
+### Fase 3: Demo classicmodels y tablero
+
+- [ ] 3.1 `sampledatabase/oracle/demo_classicmodels.sql` (nombres camelCase con comillas).
+- [ ] 3.2 `app/Models/Dashboard.php` y `Tienda/Tablero` con rama Oracle.
+- [ ] 3.3 Demo completa en el navegador: `demo-smoke.cjs` y `demo-full.cjs` sobre Oracle.
+
+### Fase 4: CI
+
+- [ ] 4.1 Job `phpunit-oracle` (servicio `gvenzl/oracle-free`, `oci8` con `setup-php`).
+- [ ] 4.2 Job `demo-oracle` (instalador + e2e).
+
+### Fase 5: Documentación ES/EN
+
+- [ ] 5.1 Guía `documentacion/*/avanzado/oracle.md`: instalación del Instant Client y
+      `oci8` (Windows, Linux, Docker), `.env`, regla de nombres, `''` = NULL, tipos,
+      secuencias, esquemas existentes (Banner), límites honestos.
+- [ ] 5.2 Instalación, despliegue, generador, `portableSql()`, README.
+
+### Fase 6: Libro ES/EN
+
+- [ ] 6.1 Anexo D «Ragnos con Oracle», más detallado que la guía, con figuras JPG.
+- [ ] 6.2 Secciones en cap2 (instalación), cap9 (`portableSql`) y cap19 (despliegue);
+      menciones de los cuatro motores.
+
+## 4. Decisiones
+
+Tomadas por Claude (solo afectan a Oracle):
+
+- **D1 Versión mínima: Oracle 19c** (la versión de soporte largo que usa Banner).
+  CI con Oracle Database Free 23. No se usan funciones exclusivas de 23ai
+  (`BOOLEAN`, `SELECT` sin `FROM`, `IF EXISTS`).
+- **D2 Nombres:** la regla de la sección 2.
+- **D3 Driver propio por nombre de clase:** `database.default.DBDriver =
+  Ragnos\Database\OCI8`, que CI4 admite para drivers propios. No requiere
+  dependencias nuevas de Composer.
+- **D4 Conexión:** cadena Easy Connect en `hostname` o `DSN`
+  (`localhost:1521/FREEPDB1`), juego de caracteres `AL32UTF8`.
+
+Abiertas (para Carlos):
+
+- **A1 PyroStudio:** ¿PyroStudio 2.0 tendrá túnel u conexión para Oracle? Mientras
+  no se sepa, la documentación no lo promete.
+
+## 5. Fuera de alcance
+
+- Migrar datos de otros motores a Oracle.
+- Oracle anterior a 19c, PDO_OCI.
+- Lo demás que pediría reemplazar Banner (SSO, colas, flujos de aprobación...):
+  son planes aparte.
+
+---
+
+## Bitácora de avances
+
+Formato: `AAAA-MM-DD · fase/tarea · qué se hizo · commit`
+
+| Fecha | Tarea | Avance | Commit |
+|---|---|---|---|
+| 2026-12-08 | — | Plan creado. Entorno de pruebas: Oracle Database Free 23 en Docker, `oci8` 3.4 con Instant Client 23 | (este commit) |
