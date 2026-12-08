@@ -79,6 +79,15 @@ final class DbErrorMessage
     {
         $kind = self::classify($error, $operation);
 
+        if ($kind === 'application') {
+            // Oracle: RAISE_APPLICATION_ERROR(-20xxx, 'texto') de un trigger o
+            // paquete PL/SQL. El texto lo escribió el sistema para el usuario.
+            $text = self::applicationMessage((string) ($error['message'] ?? ''));
+            if ($text !== '') {
+                return $text;
+            }
+        }
+
         return match ($kind) {
             'referenced'  => $operation === self::DELETE
                 ? 'No se puede eliminar: hay otros registros que dependen de este.'
@@ -95,6 +104,19 @@ final class DbErrorMessage
     }
 
     /**
+     * Texto de un RAISE_APPLICATION_ERROR: lo que sigue a "ORA-20xxx: ", sin
+     * las líneas de la pila (ORA-06512: at ...).
+     */
+    public static function applicationMessage(string $message): string
+    {
+        if (preg_match('/\bORA-20\d{3}:\s*(.*?)(?=\s*(?:\bORA-\d{5}|$))/s', $message, $m) !== 1) {
+            return '';
+        }
+
+        return trim($m[1]);
+    }
+
+    /**
      * Tipo de error, o null si no se reconoce.
      */
     public static function classify(array $error, string $operation = self::SAVE): ?string
@@ -105,6 +127,9 @@ final class DbErrorMessage
 
         // Oracle: el texto empieza con ORA-NNNNN, que no cambia con el idioma.
         if (preg_match('/\bORA-(\d{5})\b/', $message, $ora) === 1) {
+            if (str_starts_with($ora[1], '20')) {
+                return 'application';
+            }
             $byOra = [
                 '00001' => 'unique',
                 '02292' => 'referenced',

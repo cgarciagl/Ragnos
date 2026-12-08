@@ -123,6 +123,25 @@ class OracleSchemaTest extends RagnosTestCase
         $this->assertSame('556', $this->db->table('oficinas_ora')->where('office_code', '99')->get()->getRowArray()['phone']);
     }
 
+    public function testTriggerConRaiseApplicationErrorYBloquePlsql(): void
+    {
+        $this->bannerTable();
+        $this->db->query("CREATE OR REPLACE TRIGGER spriden_valida BEFORE INSERT ON spriden FOR EACH ROW
+            BEGIN
+              IF :NEW.spriden_last_name = 'X' THEN
+                RAISE_APPLICATION_ERROR(-20001, 'El apellido no es válido.');
+              END IF;
+            END;");
+        $this->initModelOnly('spriden', 'spriden_pidm', ['spriden_id', 'spriden_last_name']);
+        $this->setPost(['spriden_id' => 'A00000009', 'spriden_last_name' => 'X']);
+        $this->model->processFormInput();
+        $this->assertStringContainsString('El apellido no es válido.', implode(' ', (array) $this->model->errors));
+
+        // Un bloque PL/SQL con parámetros, como se llamaría a un paquete desde un hook.
+        $this->db->query('BEGIN INSERT INTO spriden (spriden_id, spriden_last_name) VALUES (?, ?); END;', ['A00000010', 'Plsql']);
+        $this->assertSame(1, $this->db->table('spriden')->where('spriden_id', 'A00000010')->countAllResults());
+    }
+
     /**
      * Como en Banner: las tablas son de otro esquema (SATURN) y la aplicación
      * entra con su propio usuario. Necesita RAGNOS_ORACLE_SYSTEM_PASSWORD para

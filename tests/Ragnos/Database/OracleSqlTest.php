@@ -121,4 +121,12 @@ class OracleSqlTest extends CIUnitTestCase
         $this->assertSame('not_null', DbErrorMessage::classify(['code' => 1400, 'message' => 'ORA-01400: cannot insert NULL into ("RAGNOS"."T"."A")']));
         $this->assertSame('too_long', DbErrorMessage::classify(['code' => 12899, 'message' => 'ORA-12899: value too large for column']));
     }
+
+    public function testRaiseApplicationErrorLlegaAlUsuario(): void
+    {
+        $error = ['code' => 20001, 'message' => "ORA-20001: La persona ya tiene una inscripción activa.\nORA-06512: at \"SATURN.TRG_SPRIDEN\", line 4\nORA-04088: error during execution of trigger"];
+        $this->assertSame('application', DbErrorMessage::classify($error));
+        $this->assertSame('La persona ya tiene una inscripción activa.', DbErrorMessage::friendly($error, DbErrorMessage::SAVE, 'Error'));
+        $this->assertSame('Error', DbErrorMessage::friendly(['code' => 20001, 'message' => 'ORA-20001: '], DbErrorMessage::SAVE, 'Error'));
+    }
 }
