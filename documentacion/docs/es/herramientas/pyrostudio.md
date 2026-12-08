@@ -95,7 +95,7 @@ La tabla completa de variables `PYRO_TUNNEL_*` está en el [SECURITY.md de PyroS
 
 - **SQLite:** sube `tunnel/pyro_tunnel_sqlite.php`. Usa la misma extensión `sqlite3` que Ragnos; la ruta absoluta del archivo la escribes en la conexión y el archivo debe existir (el túnel nunca crea uno vacío). Con `PYRO_TUNNEL_SQLITE_DIR` limitas los archivos a la carpeta `writable/`. Detalles en [Ragnos con SQLite](../avanzado/sqlite.md).
 - **PostgreSQL:** sube `tunnel/pyro_tunnel_pgsql.php`. Usa la extensión nativa `pgsql` de PHP, la misma que usa Ragnos, así que no necesitas activar nada más. Detalles en [Ragnos con PostgreSQL](../avanzado/postgresql.md).
-- **Oracle:** sube `tunnel/pyro_tunnel_oci.php`. Usa la extensión `oci8` de PHP, la misma que usa Ragnos, así que si tu aplicación ya funciona en el servidor no necesitas instalar nada más. Tiene las mismas protecciones que `pyro_tunnel.php` (token de al menos 16 caracteres, solo `localhost` por defecto, bloqueo de IP tras fallos repetidos) y responde en el mismo formato. Detalles en [Ragnos con Oracle](../avanzado/oracle.md).
+- **Oracle:** sube `tunnel/pyro_tunnel_oci.php`. Usa la extensión `oci8` de PHP, la misma que usa Ragnos, así que si tu aplicación ya funciona en el servidor no necesitas instalar nada más. Tiene las mismas protecciones que `pyro_tunnel.php` (token de al menos 16 caracteres, solo `localhost` por defecto, bloqueo de IP tras fallos repetidos) y responde en el mismo formato. Por defecto solo permite el puerto 1521, el habitual de Oracle; como la base de Oracle casi nunca está en el mismo servidor, agrega su host a `PYRO_TUNNEL_ALLOWED_DB_HOSTS`. Detalles en [Ragnos con Oracle](../avanzado/oracle.md).
 
 ## 5. Modo Seguro y entorno de producción
 
