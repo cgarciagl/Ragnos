@@ -388,7 +388,7 @@ El modelo `app/Models/Dashboard.php` de la demo es un ejemplo completo con los c
  Oracle recibe:
      SELECT o."orderNumber", (c."contactFirstName" || ' ' || c."contactLastName") AS cliente
      FROM orders o JOIN customers c ON c."customerNumber" = o."customerNumber"
-     ORDER BY o."orderDate" DESC FETCH FIRST 10 ROWS ONLY
+     ORDER BY o."orderDate" DESC FETCH NEXT 10 ROWS ONLY
 ```
 
 La traducción no toca lo que está entre comillas simples. Ver [Helpers](helpers.md#portablesql).
@@ -446,11 +446,13 @@ GRANT SELECT ON saturn.spriden_seq TO ragnos;   -- si la tabla usa una secuencia
 Con un trigger, el alta funciona, pero Ragnos no puede saber qué número asignó Oracle y no puede abrir el registro recién creado. La solución es pedir el número a la secuencia antes de guardar:
 
 ```php
+// en el constructor
 $this->setAutoIncrement(false);
 
+// en la misma clase
 public function _beforeInsert(&$data)
 {
-    $data['spriden_pidm'] = $this->modelo->db
+    $data['spriden_pidm'] = db_connect()
         ->query('SELECT saturn.spriden_seq.NEXTVAL AS id FROM DUAL')
         ->getRow()->id;
 }
@@ -540,6 +542,6 @@ Para que no haya sorpresas:
 - **No migra datos** entre motores. Para pasar datos a Oracle usa SQL Developer (*Migration Workbench*), Data Pump o tus propias herramientas de carga.
 - **No resuelve sinónimos** al leer el diccionario (sección 11).
 - **No guarda sesiones en Oracle** (sección 5).
-- **No sustituye a PL/SQL.** Tus paquetes, triggers y procedimientos siguen funcionando; puedes llamarlos desde un hook con `$this->modelo->db->query('BEGIN mi_paquete.mi_proc(?); END;', [$valor])`.
+- **No sustituye a PL/SQL.** Tus paquetes, triggers y procedimientos siguen funcionando; puedes llamarlos desde un hook con `db_connect()->query('BEGIN mi_paquete.mi_proc(?); END;', [$valor])`.
 
 Todo lo demás (grillas, búsquedas, formularios, validaciones, reportes, importación, acciones masivas, permisos, 2FA, tableros, auditoría, API, servidor MCP, maestro-detalle y generadores) funciona igual en los cuatro motores.

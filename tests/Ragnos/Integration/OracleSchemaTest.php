@@ -123,6 +123,33 @@ class OracleSchemaTest extends RagnosTestCase
         $this->assertSame('556', $this->db->table('oficinas_ora')->where('office_code', '99')->get()->getRowArray()['phone']);
     }
 
+    /**
+     * ID puesto por un trigger: la receta de la guía (setAutoIncrement(false)
+     * y NEXTVAL en _beforeInsert) deja a Ragnos con el ID del registro nuevo.
+     */
+    public function testIdDeTriggerConBeforeInsert(): void
+    {
+        $this->db->query('CREATE SEQUENCE trg_seq START WITH 700');
+        $this->db->query('CREATE TABLE trg_personas (persona_id NUMBER(8) PRIMARY KEY, nombre VARCHAR2(60) NOT NULL)');
+        $this->db->query("CREATE OR REPLACE TRIGGER trg_personas_id BEFORE INSERT ON trg_personas FOR EACH ROW
+            BEGIN
+              IF :NEW.persona_id IS NULL THEN
+                :NEW.persona_id := trg_seq.NEXTVAL;
+              END IF;
+            END;");
+        $this->testTable = 'trg_personas';
+        $this->initModelOnly('trg_personas', 'persona_id', ['nombre']);
+        $this->model->setAutoIncrement(false);
+        $this->controller->onBeforeInsert = static function (array &$data): void {
+            $data['persona_id'] = db_connect()->query('SELECT trg_seq.NEXTVAL AS id FROM DUAL')->getRow()->id;
+        };
+        $this->setPost(['nombre' => 'Lucía']);
+        $this->model->processFormInput();
+        $this->assertSame([], $this->model->errors);
+        $this->assertSame('700', (string) $this->model->insertedId);
+        $this->assertSame('Lucía', $this->model->find(700)['nombre']);
+    }
+
     public function testTriggerConRaiseApplicationErrorYBloquePlsql(): void
     {
         $this->bannerTable();

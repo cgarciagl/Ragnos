@@ -388,7 +388,7 @@ The demo model `app/Models/Dashboard.php` is a complete example with all four en
  Oracle receives:
      SELECT o."orderNumber", (c."contactFirstName" || ' ' || c."contactLastName") AS customer
      FROM orders o JOIN customers c ON c."customerNumber" = o."customerNumber"
-     ORDER BY o."orderDate" DESC FETCH FIRST 10 ROWS ONLY
+     ORDER BY o."orderDate" DESC FETCH NEXT 10 ROWS ONLY
 ```
 
 The translation leaves single-quoted text alone. See [Helpers](helpers.md#portablesql).
@@ -446,11 +446,13 @@ GRANT SELECT ON saturn.spriden_seq TO ragnos;   -- if the table uses a sequence
 With a trigger, the insert works, but Ragnos cannot know which number Oracle assigned and cannot open the new record. The fix is to ask the sequence for the number before saving:
 
 ```php
+// in the constructor
 $this->setAutoIncrement(false);
 
+// in the same class
 public function _beforeInsert(&$data)
 {
-    $data['spriden_pidm'] = $this->modelo->db
+    $data['spriden_pidm'] = db_connect()
         ->query('SELECT saturn.spriden_seq.NEXTVAL AS id FROM DUAL')
         ->getRow()->id;
 }
@@ -540,6 +542,6 @@ So there are no surprises:
 - **It does not migrate data** between engines. To move data into Oracle use SQL Developer (*Migration Workbench*), Data Pump or your own load tools.
 - **It does not resolve synonyms** when reading the data dictionary (section 11).
 - **It does not store sessions in Oracle** (section 5).
-- **It does not replace PL/SQL.** Your packages, triggers and procedures keep working; you can call them from a hook with `$this->modelo->db->query('BEGIN my_package.my_proc(?); END;', [$value])`.
+- **It does not replace PL/SQL.** Your packages, triggers and procedures keep working; you can call them from a hook with `db_connect()->query('BEGIN my_package.my_proc(?); END;', [$value])`.
 
 Everything else (grids, searches, forms, validation, reports, import, bulk actions, permissions, 2FA, dashboards, audit, API, MCP server, master-detail and generators) works the same on all four engines.
