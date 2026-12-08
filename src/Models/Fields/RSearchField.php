@@ -133,7 +133,8 @@ class RSearchField extends RFieldDecorator
         if (! $baseSQL && $this->tableAlreadyUsed($model, $tablename, $tablefield)) {
             $inner   = 'rs_' . $this->getFieldName();
             $expr    = $sql ? "({$sql})" : $model->qi("{$inner}.{$fieldToShow}");
-            $display = "(SELECT {$expr} FROM " . $model->qi($tablename) . ' AS ' . $model->qi($inner)
+            // Alias de tabla sin AS: Oracle no lo acepta y los demás motores no lo piden.
+            $display = "(SELECT {$expr} FROM " . $model->qi($tablename) . ' ' . $model->qi($inner)
                 . ' WHERE ' . $model->qi("{$inner}.{$primaryKey}") . ' = ' . $model->qi("{$tablefield}.{$this->getFieldName()}") . ')';
             $alias   = "{$fieldToShow}_{$this->getFieldName()}";
             $db->select("{$display} as " . $model->qi($alias), false);
@@ -146,7 +147,7 @@ class RSearchField extends RFieldDecorator
         // Si el controlador es un RQueryController (tiene baseQuerySQL), se usa
         // un subquery JOIN en lugar de un JOIN a una tabla que no existe.
         if ($baseSQL) {
-            $db->join("({$baseSQL}) AS {$tablename}", $joincondition, 'left');
+            $db->join("({$baseSQL}) {$tablename}", $joincondition, 'left');
         } else {
             $db->join($tablename, $joincondition, 'left');
         }

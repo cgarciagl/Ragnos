@@ -156,7 +156,7 @@ namespace Tests\Ragnos\Import {
             $this->assertSame(3, $result['imported']);
 
             $saved = $this->db->table('productosImport')->orderBy('id')->get()->getResultArray();
-            $this->assertSame(['CL', 'A', '1', '2024-01-15'], [$saved[0]['linea'], $saved[0]['estado'], (string) $saved[0]['publicado'], $saved[0]['alta']]);
+            $this->assertSame(['CL', 'A', '1', '2024-01-15'], [$saved[0]['linea'], $saved[0]['estado'], (string) $saved[0]['publicado'], substr((string) $saved[0]['alta'], 0, 10)]);
             $this->assertEqualsWithDelta(1234.5, (float) $saved[0]['precio'], 0.001);
             $this->assertSame(['MO', 'D', '0'], [$saved[1]['linea'], $saved[1]['estado'], (string) $saved[1]['publicado']]);
             $this->assertEqualsWithDelta(99.9, (float) $saved[1]['precio'], 0.001);

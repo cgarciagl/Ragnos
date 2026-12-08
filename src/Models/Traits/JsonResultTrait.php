@@ -196,7 +196,7 @@ trait JsonResultTrait
      */
     private function addPortableOrderBy(string $column, string $orderDir): void
     {
-        if (!$this->isPostgres() && !$this->isSqlite()) {
+        if (!$this->isPostgres() && !$this->isSqlite() && !$this->isOracle()) {
             $this->builder()->orderBy($column, $orderDir);
             return;
         }
@@ -212,7 +212,7 @@ trait JsonResultTrait
             $expression = "LOWER({$textExpression})";
         }
         $direction = strtoupper($orderDir);
-        if ($this->isPostgres()) {
+        if ($this->isPostgres() || $this->isOracle()) {
             $direction .= $orderDir === 'asc' ? ' NULLS FIRST' : ' NULLS LAST';
         }
         $this->builder()->orderBy("{$expression} {$direction}", '', false);

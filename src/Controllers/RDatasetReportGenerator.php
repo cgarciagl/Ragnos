@@ -732,7 +732,7 @@ class RDatasetReportGenerator
 
         // Sin distinguir mayúsculas ni acentos en los tres motores, igual que
         // la búsqueda de la grilla (ver PortableSql::foldExpression()).
-        if ($this->model->isPostgres() || $this->model->isSqlite()) {
+        if ($this->model->foldsSearchInSql()) {
             if ($this->model->isSqlite()) {
                 \Ragnos\Database\PortableSql::prepareSqlite($db);
             }

@@ -17,6 +17,11 @@ use CodeIgniter\Database\BaseConnection;
  * 'query' de los campos: Ragnos las agrega a la conexión (ver
  * prepareSqlite()).
  *
+ * En Oracle (ver OracleSql) los acentos graves siguen la regla de nombres
+ * del driver Ragnos\Database\OCI8 (`gen_usuarios` → "GEN_USUARIOS",
+ * `customerNumber` → "customerNumber"), LIMIT pasa a FETCH FIRST y
+ * CONCAT()/CONCAT_WS() de varias partes pasan a ||.
+ *
  * No toca el contenido de cadenas entre comillas simples ni de
  * identificadores ya citados con comillas dobles.
  */
@@ -37,6 +42,10 @@ final class PortableSql
             self::prepareSqlite($db);
 
             return $sql;
+        }
+
+        if ($platform === 'OCI8') {
+            return OracleSql::translate($sql);
         }
 
         if ($platform !== 'Postgre' || !str_contains($sql, '`')) {
@@ -89,6 +98,7 @@ final class PortableSql
         return match (($db ?? db_connect())->getPlatform()) {
             'Postgre' => "CAST(EXTRACT(YEAR FROM {$column}) AS INTEGER)",
             'SQLite3' => "CAST(strftime('%Y', {$column}) AS INTEGER)",
+            'OCI8'    => "EXTRACT(YEAR FROM {$column})",
             default   => "YEAR({$column})",
         };
     }
@@ -99,6 +109,7 @@ final class PortableSql
         return match (($db ?? db_connect())->getPlatform()) {
             'Postgre' => "CAST(EXTRACT(MONTH FROM {$column}) AS INTEGER)",
             'SQLite3' => "CAST(strftime('%m', {$column}) AS INTEGER)",
+            'OCI8'    => "EXTRACT(MONTH FROM {$column})",
             default   => "MONTH({$column})",
         };
     }
@@ -107,7 +118,7 @@ final class PortableSql
     public static function yearMonth(string $column, ?BaseConnection $db = null): string
     {
         return match (($db ?? db_connect())->getPlatform()) {
-            'Postgre' => "TO_CHAR({$column}, 'YYYY-MM')",
+            'Postgre', 'OCI8' => "TO_CHAR({$column}, 'YYYY-MM')",
             'SQLite3' => "strftime('%Y-%m', {$column})",
             default   => "DATE_FORMAT({$column}, '%Y-%m')",
         };
@@ -173,6 +184,7 @@ final class PortableSql
         return match ($db->getPlatform()) {
             'SQLite3' => "RAGNOS_FOLD(({$expression}))",
             'Postgre' => "TRANSLATE(LOWER(CAST(({$expression}) AS TEXT)), '" . self::FOLD_FROM . "', '" . self::FOLD_TO . "')",
+            'OCI8'    => "TRANSLATE(LOWER(({$expression})), '" . self::FOLD_FROM . "', '" . self::FOLD_TO . "')",
             default   => $expression,
         };
     }

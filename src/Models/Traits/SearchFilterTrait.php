@@ -74,6 +74,10 @@ trait SearchFilterTrait
      */
     private function emptyStringFitsColumn(string $column): bool
     {
+        if ($this->isOracle()) {
+            // En Oracle '' es NULL: compararlo con '' nunca es verdadero.
+            return false;
+        }
         if (!$this->isPostgres()) {
             return true;
         }
@@ -111,7 +115,7 @@ trait SearchFilterTrait
         // ("jose" encuentra "José"): en PostgreSQL con lower() + translate()
         // y en SQLite con la función RAGNOS_FOLD (su LIKE solo ignora
         // mayúsculas en ASCII). La cláusula ESCAPE va después del patrón.
-        if ($this->isPostgres() || $this->isSqlite()) {
+        if ($this->foldsSearchInSql()) {
             if ($this->isSqlite()) {
                 \Ragnos\Database\PortableSql::prepareSqlite($db);
             }
@@ -133,6 +137,21 @@ trait SearchFilterTrait
     {
         $db = $this->db ?? db_connect();
         return $db->getPlatform() === 'SQLite3';
+    }
+
+    function isOracle(): bool
+    {
+        $db = $this->db ?? db_connect();
+        return $db->getPlatform() === 'OCI8';
+    }
+
+    /**
+     * Motores cuyo LIKE distingue mayúsculas o acentos: la búsqueda pasa
+     * columna y texto por PortableSql::fold() (en MySQL lo hace la collation).
+     */
+    function foldsSearchInSql(): bool
+    {
+        return $this->isPostgres() || $this->isSqlite() || $this->isOracle();
     }
 
     /**
@@ -237,7 +256,7 @@ trait SearchFilterTrait
             [$expression, $isColumn] = $this->conditionExpression($field);
 
             if ($op === 'empty' || $op === 'notempty') {
-                $textual = !$this->isPostgres() || ($isColumn && $this->emptyStringFitsColumn($this->realField($field->getFieldName())));
+                $textual = $this->isOracle() ? false : !$this->isPostgres() || ($isColumn && $this->emptyStringFitsColumn($this->realField($field->getFieldName())));
                 $sql     = $textual ? "({$expression} IS NULL OR {$expression} = '')" : "({$expression} IS NULL)";
                 $this->builder()->where($op === 'empty' ? $sql : "NOT {$sql}", null, false);
                 continue;
@@ -288,7 +307,7 @@ trait SearchFilterTrait
                 in_array($filter['field'], $allowedFields, true) &&
                 in_array($filter['op'], $allowedOperators, true)
             ) {
-                if ($filter['op'] === 'like' && ($this->isPostgres() || $this->isSqlite())) {
+                if ($filter['op'] === 'like' && $this->foldsSearchInSql()) {
                     // Igual que en MySQL (collation _ci): sin distinguir
                     // mayúsculas ni acentos. El patrón (% y _) es del filtro.
                     $db = $this->db ?? db_connect();

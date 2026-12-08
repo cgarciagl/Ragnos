@@ -45,7 +45,7 @@ final class GridConditionsTest extends RagnosTestCase
         SavedFilters::reset();
 
         $this->createTestTable('articulos_filtro', [
-            'nombre'    => ['type' => 'TEXT'],
+            'nombre'    => ['type' => 'TEXT', 'null' => true], // en Oracle '' es NULL
             'categoria' => ['type' => 'TEXT'],
             'precio'    => ['type' => 'REAL'],
             'alta'      => ['type' => 'DATE', 'null' => true],

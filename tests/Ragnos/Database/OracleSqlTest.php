@@ -1,0 +1,88 @@
+<?php
+
+namespace Tests\Ragnos\Database;
+
+use CodeIgniter\Test\CIUnitTestCase;
+use Ragnos\Database\DbErrorMessage;
+use Ragnos\Database\OCI8\Connection;
+use Ragnos\Database\OCI8\Result;
+use Ragnos\Database\OracleSql;
+
+/**
+ * Traducción a Oracle y regla de nombres del driver Ragnos\Database\OCI8.
+ * No necesita un servidor Oracle: corre en todos los motores.
+ * Ver docs/plans/oracle.md.
+ */
+class OracleSqlTest extends CIUnitTestCase
+{
+    public function testReglaDeNombres(): void
+    {
+        $this->assertSame('GEN_USUARIOS', Connection::storedName('gen_usuarios'));
+        $this->assertSame('SPRIDEN_PIDM', Connection::storedName('spriden_pidm'));
+        $this->assertSame('customerNumber', Connection::storedName('customerNumber'));
+        $this->assertSame('SPRIDEN', Connection::storedName('SPRIDEN'));
+        $this->assertSame('Órdenes', Connection::storedName('Órdenes'));
+
+        $this->assertSame('gen_usuarios', Connection::ragnosName('GEN_USUARIOS'));
+        $this->assertSame('total', Connection::ragnosName('TOTAL'));
+        $this->assertSame('customerNumber', Connection::ragnosName('customerNumber'));
+        $this->assertSame('Órdenes', Connection::ragnosName('Órdenes'));
+    }
+
+    public function testComillasDeIdentificadoresYaCitados(): void
+    {
+        $this->assertSame('"GEN_USUARIOS"."USU_ID"', Connection::foldQuoted('"gen_usuarios"."usu_id"'));
+        $this->assertSame('"CUSTOMERS"."customerNumber"', Connection::foldQuoted('"customers"."customerNumber"'));
+    }
+
+    public function testAcentosGravesSiguenLaRegla(): void
+    {
+        $this->assertSame(
+            'SELECT "customerNumber", "CITY" FROM "CUSTOMERS" WHERE note = \'`no`\'',
+            OracleSql::quoteBackticks('SELECT `customerNumber`, `city` FROM `customers` WHERE note = \'`no`\'')
+        );
+    }
+
+    public function testLimitPasaAFetchFirst(): void
+    {
+        $this->assertSame('SELECT a FROM t ORDER BY a FETCH NEXT 10 ROWS ONLY', OracleSql::limit('SELECT a FROM t ORDER BY a LIMIT 10'));
+        $this->assertSame('SELECT a FROM t OFFSET 20 ROWS FETCH NEXT 10 ROWS ONLY', OracleSql::limit('SELECT a FROM t LIMIT 10 OFFSET 20;'));
+        $this->assertSame('SELECT a FROM t OFFSET 5 ROWS FETCH NEXT 3 ROWS ONLY', OracleSql::limit('SELECT a FROM t LIMIT 5, 3'));
+        $this->assertSame('SELECT a FROM t', OracleSql::limit('SELECT a FROM t'));
+    }
+
+    public function testConcatDeVariasPartes(): void
+    {
+        $this->assertSame("SELECT (a || ', ' || b) AS n", OracleSql::concat("SELECT CONCAT(a, ', ', b) AS n"));
+        $this->assertSame('SELECT CONCAT(a, b)', OracleSql::concat('SELECT CONCAT(a, b)'));
+        $this->assertSame("SELECT 'CONCAT(a,b,c)'", OracleSql::concat("SELECT 'CONCAT(a,b,c)'"));
+        $this->assertSame(
+            "SUBSTR(CASE WHEN (a) IS NOT NULL THEN ' ' || (a) END || CASE WHEN (b) IS NOT NULL THEN ' ' || (b) END, NVL(LENGTH(' '), 0) + 1)",
+            OracleSql::concat("CONCAT_WS(' ', a, b)")
+        );
+    }
+
+    public function testLiteralesLargosSeEnlazan(): void
+    {
+        $long = str_repeat("x'", 2500);
+        [$sql, $values] = Connection::extractLongLiterals("INSERT INTO t (a, b) VALUES ('corto', '" . str_replace("'", "''", $long) . "')");
+        $this->assertSame("INSERT INTO t (a, b) VALUES ('corto', :ragnos_lob0)", $sql);
+        $this->assertSame([':ragnos_lob0' => $long], $values);
+    }
+
+    public function testNumerosConCeroInicial(): void
+    {
+        $this->assertSame('0.5', Result::fixNumber('.5'));
+        $this->assertSame('-0.25', Result::fixNumber('-.25'));
+        $this->assertSame('12.5', Result::fixNumber('12.5'));
+    }
+
+    public function testErroresDeOracleConMensajeClaro(): void
+    {
+        $this->assertSame('unique', DbErrorMessage::classify(['code' => 1, 'message' => 'ORA-00001: unique constraint (RAGNOS.SYS_C1) violated']));
+        $this->assertSame('referenced', DbErrorMessage::classify(['code' => 2292, 'message' => 'ORA-02292: integrity constraint violated - child record found'], DbErrorMessage::DELETE));
+        $this->assertSame('missing_ref', DbErrorMessage::classify(['code' => 2291, 'message' => 'ORA-02291: integrity constraint violated - parent key not found']));
+        $this->assertSame('not_null', DbErrorMessage::classify(['code' => 1400, 'message' => 'ORA-01400: cannot insert NULL into ("RAGNOS"."T"."A")']));
+        $this->assertSame('too_long', DbErrorMessage::classify(['code' => 12899, 'message' => 'ORA-12899: value too large for column']));
+    }
+}

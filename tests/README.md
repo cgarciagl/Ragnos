@@ -53,6 +53,25 @@ Los valores mostrados son los predeterminados. Requiere la extensión `mysqli`. 
 
 The values shown are the defaults. Requires the `mysqli` extension. In GitHub Actions it runs in the `phpunit-mariadb` job.
 
+## Oracle
+
+También puede correr contra Oracle Database 19c o posterior (en CI, Oracle Database Free 23). El usuario debe ser **solo para pruebas**: cada prueba borra todas sus tablas y secuencias. La conexión de pruebas (`tests/Ragnos/Support/OracleTest`) traduce a Oracle el DDL que escriben las pruebas (`TEXT`, `DATETIME`, autonuméricos).
+
+It can also run against Oracle Database 19c or later (in CI, Oracle Database Free 23). The user must be **test-only**: each test drops all of its tables and sequences. The test connection (`tests/Ragnos/Support/OracleTest`) translates the tests' DDL to Oracle.
+
+```bash
+docker run -d -p 1521:1521 -e ORACLE_PASSWORD=ragnos -e APP_USER=ragnos -e APP_USER_PASSWORD=ragnos gvenzl/oracle-free:23-slim-faststart
+
+RAGNOS_TEST_DB=oracle \
+RAGNOS_ORACLE_HOST=127.0.0.1 RAGNOS_ORACLE_PORT=1521 RAGNOS_ORACLE_SERVICE=FREEPDB1 \
+RAGNOS_ORACLE_USER=ragnos RAGNOS_ORACLE_PASSWORD=ragnos \
+vendor/bin/phpunit --no-coverage
+```
+
+Los valores mostrados son los predeterminados. Requiere la extensión `oci8` con Oracle Instant Client. En GitHub Actions corre en el job `phpunit-oracle`. Plan y avances: `docs/plans/oracle.md`.
+
+The values shown are the defaults. Requires the `oci8` extension with Oracle Instant Client. In GitHub Actions it runs in the `phpunit-oracle` job. Plan and progress: `docs/plans/oracle.md`.
+
 ## Estructura / Layout
 
 | Carpeta / Folder | Contenido / Contents |

@@ -409,7 +409,7 @@ trait CrudOperationsTrait
         // se guardaba como 0 o como fecha 0000-00-00 (que la grilla mostraba
         // como 30/11/-0001) y, en una llave foránea, el 0 no apunta a nada.
         // En una columna NOT NULL se deja el comportamiento de siempre.
-        $onlyNullable = !($this->isPostgres() || $this->isSqlite());
+        $onlyNullable = !($this->isPostgres() || $this->isSqlite() || $this->isOracle());
 
         $textColumns = $this->textColumnsOfTable();
         foreach ($data as $column => $value) {
@@ -440,6 +440,9 @@ trait CrudOperationsTrait
                 $this->nullableColumns[$field->name] = (bool) ($field->nullable ?? true);
                 if (preg_match('/(?:decimal|numeric)\s*\(\s*\d+\s*,\s*(\d+)\s*\)/i', (string) $field->type, $m)) {
                     $this->decimalScales[$field->name] = (int) $m[1];
+                } elseif ($type === 'number' && (int) ($field->scale ?? 0) > 0) {
+                    // Oracle: NUMBER(p,s) llega con su escala aparte.
+                    $this->decimalScales[$field->name] = (int) $field->scale;
                 }
                 $this->textColumnsCache[$field->name] = $type === ''
                     || str_contains($type, 'char') || str_contains($type, 'text') || str_contains($type, 'clob');
@@ -459,6 +462,9 @@ trait CrudOperationsTrait
      */
     public function portableRow(array $row): array
     {
+        if ($this->isOracle()) {
+            return $this->portableOracleRow($row);
+        }
         if (!$this->isSqlite()) {
             return $row;
         }
@@ -477,6 +483,34 @@ trait CrudOperationsTrait
                 $row[$column] = (string) $value;
             }
         }
+        return $row;
+    }
+
+    /**
+     * Oracle entrega NUMBER(10,2) sin ceros a la derecha ("21000", "0.5");
+     * MySQL y PostgreSQL, con los decimales de la columna ("21000.00").
+     */
+    private function portableOracleRow(array $row): array
+    {
+        try {
+            $this->textColumnsOfTable();
+        } catch (\Throwable) {
+            // Sin tabla física (RQueryController): sin decimales declarados.
+        }
+        foreach ($row as $column => $value) {
+            if (!is_string($value)) {
+                continue;
+            }
+            if (isset($this->decimalScales[$column]) && is_numeric($value)) {
+                $row[$column] = number_format((float) $value, $this->decimalScales[$column], '.', '');
+            } elseif (strlen($value) === 19 && str_ends_with($value, ' 00:00:00')
+                && isset($this->ofieldlist[$column]) && $this->ofieldlist[$column]->getType() === 'date') {
+                // DATE de Oracle siempre trae hora: un campo 'date' de Ragnos
+                // la muestra y la recibe como AAAA-MM-DD, igual que en los otros motores.
+                $row[$column] = substr($value, 0, 10);
+            }
+        }
+
         return $row;
     }
 
@@ -920,17 +954,19 @@ trait CrudOperationsTrait
         }
 
         $statusBefore = $this->db->transStatus();
+        // Oracle no tiene RELEASE SAVEPOINT: el punto se libera al terminar la transacción.
+        $release      = !$this->isOracle();
         $this->db->simpleQuery('SAVEPOINT ragnos_audit');
         $ok = false;
         try {
             $ok = $auditModel->insert($row) !== false;
         } finally {
             if ($ok) {
-                $this->db->simpleQuery('RELEASE SAVEPOINT ragnos_audit');
+                $release && $this->db->simpleQuery('RELEASE SAVEPOINT ragnos_audit');
             } else {
                 $error = DbErrorMessage::capture($this->db);
                 $this->db->simpleQuery('ROLLBACK TO SAVEPOINT ragnos_audit');
-                $this->db->simpleQuery('RELEASE SAVEPOINT ragnos_audit');
+                $release && $this->db->simpleQuery('RELEASE SAVEPOINT ragnos_audit');
                 if ($statusBefore) {
                     $this->db->resetTransStatus();
                 }

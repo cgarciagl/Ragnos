@@ -14,8 +14,9 @@ use CodeIgniter\Database\ConnectionInterface;
  * un valor duplicado o un dato demasiado largo dan el mismo mensaje claro en
  * los tres motores. Lo que no se reconoce conserva el mensaje genérico.
  *
- * Se reconoce por código (MySQL), por SQLSTATE (PostgreSQL, ver prepare()) y
- * por el texto en inglés del motor (SQLite y PostgreSQL sin SQLSTATE).
+ * Se reconoce por código (MySQL), por SQLSTATE (PostgreSQL, ver prepare()),
+ * por el código ORA-NNNNN (Oracle) y por el texto en inglés del motor
+ * (SQLite y PostgreSQL sin SQLSTATE).
  */
 final class DbErrorMessage
 {
@@ -101,6 +102,34 @@ final class DbErrorMessage
         $code    = (string) ($error['code'] ?? '');
         $message = (string) ($error['message'] ?? '');
         $lower   = strtolower($message);
+
+        // Oracle: el texto empieza con ORA-NNNNN, que no cambia con el idioma.
+        if (preg_match('/\bORA-(\d{5})\b/', $message, $ora) === 1) {
+            $byOra = [
+                '00001' => 'unique',
+                '02292' => 'referenced',
+                '02291' => 'missing_ref',
+                '01400' => 'not_null',
+                '01407' => 'not_null',
+                '12899' => 'too_long',
+                '01401' => 'too_long',
+                '01438' => 'range',
+                '01426' => 'range',
+                '01722' => 'format',
+                '01858' => 'format',
+                '01861' => 'format',
+                '01830' => 'format',
+                '01839' => 'format',
+                '01840' => 'format',
+                '01841' => 'format',
+                '01843' => 'format',
+                '01847' => 'format',
+                '02290' => 'check',
+            ];
+            if (isset($byOra[$ora[1]])) {
+                return $byOra[$ora[1]];
+            }
+        }
 
         // SQLSTATE que PostgreSQL pone en el texto con prepare().
         $state = preg_match('/\b(23503|23505|23502|23514|22001|22003|22007|22008|22P02)\b/', $message, $m) ? $m[1] : '';

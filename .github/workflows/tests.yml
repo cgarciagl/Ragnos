@@ -162,6 +162,58 @@ jobs:
           RAGNOS_MYSQL_USER: root
           RAGNOS_MYSQL_PASSWORD: root
 
+  phpunit-oracle:
+    # Soporte de Oracle (docs/plans/oracle.md). Oracle Database Free 23 en
+    # la imagen gvenzl/oracle-free; setup-php instala oci8 con el Instant Client.
+    name: PHPUnit Oracle Free 23
+    runs-on: ubuntu-latest
+
+    services:
+      oracle:
+        image: gvenzl/oracle-free:23-slim-faststart
+        env:
+          ORACLE_PASSWORD: ragnos
+          APP_USER: ragnos
+          APP_USER_PASSWORD: ragnos
+        ports:
+          - 1521:1521
+        options: >-
+          --health-cmd healthcheck.sh
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: intl, sqlite3, json, mbstring, oci8
+          tools: composer
+          coverage: none
+
+      - name: Cache Composer dependencies
+        uses: actions/cache@v5
+        with:
+          path: vendor
+          key: composer-${{ hashFiles('composer.lock') }}
+
+      - name: Install dependencies
+        run: composer install --prefer-dist --no-progress
+
+      - name: Run PHPUnit against Oracle
+        run: vendor/bin/phpunit --no-coverage
+        env:
+          RAGNOS_TEST_DB: oracle
+          RAGNOS_ORACLE_HOST: 127.0.0.1
+          RAGNOS_ORACLE_PORT: 1521
+          RAGNOS_ORACLE_SERVICE: FREEPDB1
+          RAGNOS_ORACLE_USER: ragnos
+          RAGNOS_ORACLE_PASSWORD: ragnos
+
   demo-postgres:
     # Recorrido de la demo en el navegador sobre PostgreSQL: demo-smoke (todas
     # las pantallas) y demo-full (altas, ediciones, borrados, maestro-detalle,

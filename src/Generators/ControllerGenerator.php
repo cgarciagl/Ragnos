@@ -184,6 +184,15 @@ final class ControllerGenerator
                         }
                     }
                     return false;
+                case 'OCI8':
+                    // IDENTITY (12c+) o DEFAULT secuencia.NEXTVAL. Una secuencia
+                    // que asigna un trigger no se ve aquí: el generador no la marca.
+                    foreach ($fields as $field) {
+                        if ($field->name === $column) {
+                            return !empty($field->identity) || str_contains(strtolower((string) ($field->default ?? '')), 'nextval');
+                        }
+                    }
+                    return false;
                 case 'SQLite3':
                     // INTEGER PRIMARY KEY es el rowid: se numera solo.
                     foreach ($fields as $field) {

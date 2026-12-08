@@ -24,7 +24,9 @@ class AddPermissionsTable extends Migration
             'per_id'       => ['type' => 'INTEGER', 'auto_increment' => true],
             'per_grupo'    => ['type' => 'INTEGER'],
             'per_dataset'  => ['type' => 'VARCHAR', 'constraint' => 150],
-            'per_acciones' => ['type' => 'VARCHAR', 'constraint' => 100, 'default' => ''],
+            // Admite NULL: en Oracle '' es NULL, y una fila sin acciones ('')
+            // es la que quita el acceso.
+            'per_acciones' => ['type' => 'VARCHAR', 'constraint' => 100, 'default' => '', 'null' => true],
         ]);
         $this->forge->addPrimaryKey('per_id');
         $this->forge->addUniqueKey(['per_grupo', 'per_dataset']);

@@ -110,19 +110,23 @@ Con esta regla:
 
 **Meta:** la suite de pruebas pasa contra Oracle, sin cambios en los otros motores.
 
-- [ ] 1.1 Driver `Ragnos\Database\OCI8` (Connection, Builder, Result, Forge, Utils,
+- [x] 1.1 Driver `Ragnos\Database\OCI8` (Connection, Builder, Result, Forge, Utils,
       PreparedQuery) que extiende el de CI4: regla de nombres (D2), sesión NLS
       (fechas ISO, punto decimal), CLOB como texto, `0.5` en vez de `.5`,
       metadatos coherentes, `insertID()` con `IDENTITY` y `getPlatform() = 'OCI8'`.
-- [ ] 1.2 `PortableSql` para Oracle: acentos graves con la regla D2, `LIMIT n
+- [x] 1.2 `PortableSql` para Oracle: acentos graves con la regla D2, `LIMIT n
       [OFFSET m]` → `FETCH FIRST`, `CONCAT` de 3 o más partes y `CONCAT_WS`,
       `year()`, `month()`, `yearMonth()`, búsqueda sin mayúsculas ni acentos.
-- [ ] 1.3 Ramas del núcleo: búsqueda, orden (minúsculas, NULL como MySQL), filtros
+- [x] 1.3 Ramas del núcleo: búsqueda, orden (minúsculas, NULL como MySQL), filtros
       (`''` es NULL), auditoría sin `RELEASE SAVEPOINT`, importación, reportes,
       generadores (tipos de Oracle, `NUMBER(1)` como interruptor), mensajes de error.
-- [ ] 1.4 Pruebas: `RAGNOS_TEST_DB=oracle` + `RAGNOS_ORACLE_*`; la suite completa
+- [x] 1.4 Pruebas: `RAGNOS_TEST_DB=oracle` + `RAGNOS_ORACLE_*`; la suite completa
       contra Oracle Database Free 23, más pruebas propias de Oracle (nombres,
       fechas, CLOB, NUMBER(1), IDENTITY, esquema estilo Banner).
+      *Hecho: 586 pruebas verdes en SQLite, MariaDB, PostgreSQL 16 y Oracle Free 23.
+      La conexión de pruebas `tests/Ragnos/Support/OracleTest` traduce el DDL de las
+      pruebas; `OracleSqlTest` (sin servidor) y `OracleSchemaTest` (esquema Banner,
+      CLOB > 4000 bytes, secuencia, IDENTITY, camelCase).*
 
 ### Fase 2: Base inicial, instalador y doctor
 
@@ -141,7 +145,7 @@ Con esta regla:
 
 ### Fase 4: CI
 
-- [ ] 4.1 Job `phpunit-oracle` (servicio `gvenzl/oracle-free`, `oci8` con `setup-php`).
+- [x] 4.1 Job `phpunit-oracle` (servicio `gvenzl/oracle-free`, `oci8` con `setup-php`).
 - [ ] 4.2 Job `demo-oracle` (instalador + e2e).
 
 ### Fase 5: Documentación ES/EN
@@ -191,4 +195,5 @@ Formato: `AAAA-MM-DD · fase/tarea · qué se hizo · commit`
 
 | Fecha | Tarea | Avance | Commit |
 |---|---|---|---|
-| 2026-12-08 | — | Plan creado. Entorno de pruebas: Oracle Database Free 23 en Docker, `oci8` 3.4 con Instant Client 23 | (este commit) |
+| 2026-12-08 | — | Plan creado. Entorno de pruebas: Oracle Database Free 23 en Docker, `oci8` 3.4 con Instant Client 23 | 03a5aa1 |
+| 2026-12-08 | 1.1-1.4, 4.1 | Driver `Ragnos\Database\OCI8` (nombres, sesión NLS, CLOB, literales largos enlazados, metadatos, `insertID()` con IDENTITY y secuencias), `OracleSql` (LIMIT, CONCAT, acentos graves), ramas Oracle en búsqueda/orden/filtros/reportes/generador/errores, `RELEASE SAVEPOINT` omitido, alias de tabla sin `AS` (todos los motores). Suite verde en los 4 motores; job `phpunit-oracle` | (este commit) |

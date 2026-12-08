@@ -159,7 +159,8 @@ final class PermissionStore
             ->where('p.per_grupo !=', self::PROTECTED_GROUP)
             ->get()->getResultArray();
 
-        return array_column($rows, 'per_acciones', 'gru_nombre');
+        // En Oracle una fila sin acciones llega como NULL ('' es NULL allí).
+        return array_map(static fn ($v): string => (string) $v, array_column($rows, 'per_acciones', 'gru_nombre'));
     }
 
     /**
