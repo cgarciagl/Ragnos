@@ -65,6 +65,8 @@ Instead of writing boilerplate code, you define your data structure and business
 | **Composer** | `php spark ragnos:sqlite --demo` | Create the database, import 2 scripts | Create user + database, import 2 scripts |
 | Best for | Learning, demos, small systems | Most projects; the book's examples | Teams already on PostgreSQL |
 
+> 🔶 **Oracle 19c+** also works: it needs the `oci8` extension with Oracle Instant Client, and `php spark ragnos:oracle --demo` creates the tables ([Oracle guide](https://ragnos.build/docs/en/avanzado/oracle/)).
+
 > 🟢 **First time?** Use **ZIP + SQLite**: nothing to install besides PHP 8.2+, and the demo is ready to go.
 
 ### 2. Get the code

@@ -98,7 +98,7 @@ No Composer, no Git and no terminal. Ideal to get started in minutes and for sha
 
 !!! success "All-inclusive"
 
-    The ZIP already includes the Ragnos core, CodeIgniter 4 and every dependency in `vendor/`, the SQL scripts for all three engines in `sampledatabase/` and a **ready SQLite database with the demo** in `writable/ragnos.db`. You don't need to run `composer install`.
+    The ZIP already includes the Ragnos core, CodeIgniter 4 and every dependency in `vendor/`, the SQL scripts for all four engines in `sampledatabase/` and a **ready SQLite database with the demo** in `writable/ragnos.db`. You don't need to run `composer install`.
 
 !!! warning "Don't use GitHub's «Code → Download ZIP» button"
 

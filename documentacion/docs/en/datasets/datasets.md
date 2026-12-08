@@ -262,7 +262,7 @@ In the demo, where the *Productos* code gives CAPTURISTA `read,insert,update,imp
 | 3 (INVITADO) | `Tienda\Clientes` | *(empty)* | No longer gets into customers: 403. |
 | 2 (CAPTURISTA) | `Tienda\Clientes` | *(no row)* | Uses what the code says. |
 
-You'd normally edit it from the screen, but they're ordinary rows: you can load them with a seeder at deploy time. Use the Query Builder, which works the same on all three engines (in hand-written SQL, MySQL treats `\` as an escape and you'd have to double it):
+You'd normally edit it from the screen, but they're ordinary rows: you can load them with a seeder at deploy time. Use the Query Builder, which works the same on all four engines (in hand-written SQL, MySQL treats `\` as an escape and you'd have to double it):
 
 ```php
 db_connect()->table('gen_permisos')->insert([
@@ -272,7 +272,7 @@ db_connect()->table('gen_permisos')->insert([
 ]);
 ```
 
-#### On All Three Engines
+#### On All Four Engines
 
 The screen and the permission lookup use CodeIgniter's Query Builder, with no engine-specific SQL, so they work the same on **MySQL/MariaDB, PostgreSQL, SQLite and Oracle**. The install scripts of all four engines (`sampledatabase/ragnos_base.sql`, `sampledatabase/postgresql/`, `sampledatabase/sqlite/` and `sampledatabase/oracle/`) create the table, and the `AddPermissionsTable` migration adds it to an older database on any of them. `php spark ragnos:doctor` warns if it's missing.
 

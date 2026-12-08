@@ -262,7 +262,7 @@ Con la demo, si el código de *Productos* da a CAPTURISTA `read,insert,update,im
 | 3 (INVITADO) | `Tienda\Clientes` | *(vacía)* | Ya no entra a clientes: 403. |
 | 2 (CAPTURISTA) | `Tienda\Clientes` | *(sin fila)* | Usa lo que dice el código. |
 
-Lo normal es editarla desde la pantalla, pero son filas comunes: puedes cargarlas con un seeder al desplegar. Usa el Query Builder, que sirve igual en los tres motores (en SQL escrito a mano, MySQL trata la `\` como escape y habría que duplicarla):
+Lo normal es editarla desde la pantalla, pero son filas comunes: puedes cargarlas con un seeder al desplegar. Usa el Query Builder, que sirve igual en los cuatro motores (en SQL escrito a mano, MySQL trata la `\` como escape y habría que duplicarla):
 
 ```php
 db_connect()->table('gen_permisos')->insert([
@@ -272,7 +272,7 @@ db_connect()->table('gen_permisos')->insert([
 ]);
 ```
 
-#### En los tres motores
+#### En los cuatro motores
 
 La pantalla y la lectura de permisos usan el Query Builder de CodeIgniter, sin SQL propio de ningún motor, así que funcionan igual en **MySQL/MariaDB, PostgreSQL, SQLite y Oracle**. Los scripts de instalación de los cuatro motores (`sampledatabase/ragnos_base.sql`, `sampledatabase/postgresql/`, `sampledatabase/sqlite/` y `sampledatabase/oracle/`) crean la tabla, y la migración `AddPermissionsTable` la agrega a una base anterior en cualquiera de ellos. `php spark ragnos:doctor` avisa si falta.
 

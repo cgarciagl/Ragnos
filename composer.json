@@ -91,7 +91,7 @@
     "post-create-project-cmd": [
       "@php -r \"file_exists('.env') || copy('.env.example', '.env');\"",
       "@php spark key:generate --force",
-      "@php -r \"echo PHP_EOL . '🚀 Ragnos project created successfully!' . PHP_EOL . '👉 Next steps: choose your database in .env (MySQL, PostgreSQL or SQLite). Quickest: php spark ragnos:sqlite --demo. Guide: https://ragnos.build/docs/fundamentos/instalacion/' . PHP_EOL . PHP_EOL;\""
+      "@php -r \"echo PHP_EOL . '🚀 Ragnos project created successfully!' . PHP_EOL . '👉 Next steps: choose your database in .env (MySQL, PostgreSQL, SQLite or Oracle). Quickest: php spark ragnos:sqlite --demo. Guide: https://ragnos.build/docs/fundamentos/instalacion/' . PHP_EOL . PHP_EOL;\""
     ]
   }
 }

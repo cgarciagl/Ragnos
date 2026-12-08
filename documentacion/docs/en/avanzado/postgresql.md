@@ -373,11 +373,11 @@ Ragnos handles these differences in the SQL it generates. **In your own SQL** yo
 | **`ENUM`** | Column type | Does not exist as in MySQL | Use `VARCHAR` with a `CHECK` constraint, or a Ragnos dropdown with its options. |
 | **Errors in a transaction** | The transaction goes on | After an error, everything else fails with *current transaction is aborted* until `ROLLBACK` | Look for the **first** error in the log: the rest are consequences. |
 
-### What Ragnos makes the same on all three engines
+### What Ragnos makes the same on all four engines
 
-On the screens Ragnos generates (grid, form, API and reports) the result is the same on MySQL/MariaDB, PostgreSQL and SQLite:
+On the screens Ragnos generates (grid, form, API and reports) the result is the same on MySQL/MariaDB, PostgreSQL, SQLite and Oracle (the [Oracle](oracle.md) guide covers its specifics):
 
-| Topic | Behaviour on all three engines |
+| Topic | Behaviour on all four engines |
 | :-- | :-- |
 | **Search** | The grid, the report's "contains" filter and `sFilter` with `like` ignore case **and accents**: "angel" finds "Ángel". |
 | **Sorting** | Text columns sort case-insensitively. Empty values (`NULL`) come first in ascending order and last in descending order, as in MySQL. When two rows tie, the primary key breaks the tie, so pages never repeat or skip rows. |
@@ -385,7 +385,7 @@ On the screens Ragnos generates (grid, form, API and reports) the result is the 
 | **Numbers** | They arrive as text, with their column's decimals (`21000.00`), as in MySQL. |
 | **Dates and money** | A `date`/`datetime` field only accepts real dates and stores them as `YYYY-MM-DD`; a money field only accepts numbers. An empty value is stored as `NULL` if the column allows it. |
 | **Database errors** | The user sees a clear message (a duplicate value, a record other records depend on, a missing required value...). The technical detail goes to `writable/logs/`. |
-| **Transactions** | If a hook or the audit fails, the save is rolled back or kept the same way on all three engines (PostgreSQL could lose the record silently before). |
+| **Transactions** | If a hook or the audit fails, the save is rolled back or kept the same way on all four engines (PostgreSQL could lose the record silently before). |
 
 !!! note "Changes you will also notice on MySQL"
     To make the engines match, on MySQL an empty field in a nullable number or date column is now stored as `NULL` (before: `0` or a zero date), and date and money fields are validated even if you give them no rules.

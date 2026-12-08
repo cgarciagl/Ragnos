@@ -196,12 +196,12 @@ Si en `writable/logs/` empiezas a ver *database is locked* con frecuencia, aunqu
 
 Todo el SQL que genera Ragnos (grillas, búsquedas, formularios, reportes, API, auditoría, maestro-detalle) ya funciona en SQLite. Esto es lo que debes saber cuando escribes el tuyo:
 
-- **Los nombres no distinguen mayúsculas.** `customerName`, `customername` y `CUSTOMERNAME` son la misma columna, como en MySQL. Puedes escribirlos entre acentos graves (`` `customerName` ``) igual que para PostgreSQL: SQLite los acepta tal cual. Así tu SQL sirve en los tres motores.
+- **Los nombres no distinguen mayúsculas.** `customerName`, `customername` y `CUSTOMERNAME` son la misma columna, como en MySQL. Puedes escribirlos entre acentos graves (`` `customerName` ``) igual que para PostgreSQL: SQLite los acepta tal cual. Así tu SQL sirve en los cuatro motores.
 - **Tipos flexibles.** SQLite no impide guardar texto en una columna `INTEGER` ni respeta la longitud de `VARCHAR(50)`. Las validaciones de Ragnos (`rules`) son tu verdadera protección; declara los tipos de todos modos, porque deciden cómo se ordena y se compara.
 - **Campos vacíos.** En columnas numéricas o de fecha, Ragnos guarda un campo vacío como `NULL`, igual que en PostgreSQL. Si no lo hiciera, SQLite guardaría `''` como texto: ordenaría mal y, con llaves foráneas, un `''` no apunta a ningún registro y la escritura falla. En tu propio SQL usa `NULL`, no `''`.
 - **Fechas como texto.** SQLite guarda las fechas como texto `AAAA-MM-DD` (o `AAAA-MM-DD HH:MM:SS`). Con ese formato se ordenan y comparan bien; las funciones de fecha cambian (sección 10).
 - **`LIKE` no distingue mayúsculas solo en letras sin acento.** En tu SQL, buscar "ana" encuentra "Ana", pero "ángel" no encuentra "Ángel". Las búsquedas de Ragnos (grilla, reportes, `sFilter`) sí ignoran mayúsculas y acentos, con la función `RAGNOS_FOLD()` que Ragnos registra en la conexión; puedes usarla en tu SQL: `RAGNOS_FOLD(nombre) LIKE '%angel%'`.
-- **Mismo resultado que en MySQL y PostgreSQL.** Orden, vacíos, números, fechas, montos y mensajes de error se comportan igual en los tres motores; el detalle está en [Lo que Ragnos iguala en los tres motores](postgresql.md#lo-que-ragnos-iguala-en-los-tres-motores).
+- **Mismo resultado que en MySQL, PostgreSQL y Oracle.** Orden, vacíos, números, fechas, montos y mensajes de error se comportan igual en los cuatro motores; el detalle está en [Lo que Ragnos iguala en los cuatro motores](postgresql.md#lo-que-ragnos-iguala-en-los-cuatro-motores).
 - **`RIGHT JOIN` y `FULL JOIN` solo desde SQLite 3.39**, y `ALTER TABLE ... ALTER COLUMN` no existe. Para cambiar una columna en una migración, CodeIgniter recrea la tabla por ti.
 - **Decimales.** `DECIMAL(10,2)` se guarda como número de punto flotante. Para montos de una tienda pequeña es suficiente; para contabilidad estricta, prefiere MySQL o PostgreSQL.
 
@@ -282,11 +282,11 @@ Otras opciones:
 
 - **DB Browser for SQLite**: gratuito y multiplataforma, pensado solo para SQLite.
 - **sqlite3**: la consola oficial; útil para scripts y servidores.
-- **DBeaver**: gratuito, sirve para los tres motores.
+- **DBeaver**: gratuito, sirve para los cuatro motores de Ragnos.
 
 ## 13. Cuando la aplicación crezca: pasar a MySQL o PostgreSQL
 
-Ragnos no migra datos entre motores, pero tu código casi no cambia: la misma aplicación corre en los tres. El camino:
+Ragnos no migra datos entre motores, pero tu código casi no cambia: la misma aplicación corre en los cuatro motores. El camino:
 
 1. Crea la base nueva con los scripts de ese motor (`sampledatabase/ragnos_base.sql` o `sampledatabase/postgresql/ragnos_base.sql`) y las tablas de tu sistema.
 2. Copia los datos. Para PostgreSQL, [pgloader](https://pgloader.io/) lee SQLite directamente (`pgloader sqlite:///ruta/ragnos.db postgresql://...`). Para MySQL, exporta cada tabla a CSV (PyroStudio, DB Browser o `sqlite3 -csv`) e impórtala.

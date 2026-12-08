@@ -373,11 +373,11 @@ Ragnos se encarga de estas diferencias en el SQL que genera. **En tu propio SQL*
 | **`ENUM`** | Tipo de columna | No existe como en MySQL | Usa `VARCHAR` con una restricción `CHECK`, o un dropdown de Ragnos con sus opciones. |
 | **Errores en una transacción** | La transacción sigue | Tras un error, todo lo demás falla con *current transaction is aborted* hasta el `ROLLBACK` | Busca el **primer** error en el log: los siguientes son consecuencia. |
 
-### Lo que Ragnos iguala en los tres motores
+### Lo que Ragnos iguala en los cuatro motores
 
-En las pantallas que genera Ragnos (grilla, formulario, API y reportes) el resultado es el mismo en MySQL/MariaDB, PostgreSQL y SQLite:
+En las pantallas que genera Ragnos (grilla, formulario, API y reportes) el resultado es el mismo en MySQL/MariaDB, PostgreSQL, SQLite y Oracle (la guía de [Oracle](oracle.md) explica sus particularidades):
 
-| Tema | Comportamiento en los tres motores |
+| Tema | Comportamiento en los cuatro motores |
 | :-- | :-- |
 | **Búsqueda** | La grilla, el filtro "contiene" del reporte y `sFilter` con `like` no distinguen mayúsculas **ni acentos**: "angel" encuentra "Ángel". |
 | **Orden** | Las columnas de texto se ordenan sin distinguir mayúsculas. Los vacíos (`NULL`) van primero al ordenar de menor a mayor y al final de mayor a menor, como en MySQL. Si dos filas empatan, desempata la llave primaria, así que las páginas no repiten ni saltan filas. |
@@ -385,7 +385,7 @@ En las pantallas que genera Ragnos (grilla, formulario, API y reportes) el resul
 | **Números** | Llegan como texto, con los decimales de su columna (`21000.00`), igual que en MySQL. |
 | **Fechas y montos** | Un campo `date`/`datetime` solo acepta fechas reales y las guarda como `AAAA-MM-DD`; un campo de dinero solo acepta números. Un vacío se guarda como `NULL` si la columna lo admite. |
 | **Errores de la base** | El usuario ve un mensaje claro ("Ya existe un registro con ese valor; debe ser único", "No se puede eliminar: hay otros registros que dependen de este", "Falta un valor obligatorio"...). El detalle técnico queda en `writable/logs/`. |
-| **Transacciones** | Si falla un hook o la auditoría, el guardado se deshace o se conserva igual en los tres motores (antes PostgreSQL podía perder el registro sin avisar). |
+| **Transacciones** | Si falla un hook o la auditoría, el guardado se deshace o se conserva igual en los cuatro motores (antes PostgreSQL podía perder el registro sin avisar). |
 
 !!! note "Cambios que también notarás en MySQL"
     Para igualar los motores, en MySQL un campo vacío en una columna de número o fecha que admite `NULL` ahora se guarda como `NULL` (antes `0` o fecha cero), y los campos de fecha y dinero se validan aunque no les pongas reglas.

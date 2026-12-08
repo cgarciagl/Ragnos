@@ -57,7 +57,7 @@ The Ragnos core travels **inside your project** (`src/` and `public/assets/`), n
 Version 1.2 was never released on its own: everything it had ships in 2.0.
 
 - **CSRF and secure headers enabled by default.** Bring into your `app/Config/Filters.php` the alias `'csrf' => \Ragnos\Filters\RagnosCsrf::class`, `'csrf' => ['except' => ['admin/login']]` in `globals['before']`, and `'secureheaders'` in `globals['after']`; in `app/Config/Security.php`, `$regenerate = false` and `$expires = 0`. If you have your own `fetch()` calls with `POST`, add `Ragnos.Http.csrfHeaders()`. Details in [Configuration](configuracion.md#security-csrf-and-secure-headers).
-- PostgreSQL and SQLite support (the `ragnos:sqlite` command, in `app/Commands/`).
+- PostgreSQL, SQLite and Oracle support (the `ragnos:sqlite` and `ragnos:oracle` commands, in `app/Commands/`).
 - New `multiselect` field type.
 - **Database**: `php spark migrate` adds the two-step verification columns and the `gen_permisos` table (the migrations don't fail if they already exist).
 - **Editable group permissions**: for the *Permissions by dataset* screen, copy `Controllers/Gruposdeusuarios.php`, `Views/admin/permisos.php` and the `perm_*` keys in `Language/{es,en}/Admin.php`.
