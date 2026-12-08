@@ -326,6 +326,12 @@
 <td style="text-align: left;">Sí</td>
 <td style="text-align: left;"><code>tunnel/pyro_tunnel_pgsql.php</code> (extensión <code>pgsql</code>)</td>
 </tr>
+<tr>
+<td style="text-align: left;">Oracle</td>
+<td style="text-align: left;">Sí (TCP)</td>
+<td style="text-align: left;">Sí</td>
+<td style="text-align: left;"><code>tunnel/pyro_tunnel_oci.php</code> (extensión <code>oci8</code>)</td>
+</tr>
 </tbody>
 </table>
 <ul>
@@ -333,7 +339,7 @@
 <li><strong>Túnel SSH:</strong> reenvía el puerto a través de un servidor SSH usando el OpenSSH instalado en tu sistema.</li>
 <li><strong>Túnel HTTP:</strong> para servidores a los que solo llegas por web. Lo vemos en la sección 4.</li>
 </ul>
-<p><strong>Oracle.</strong> PyroStudio también se conecta a Oracle, así que administras con la misma herramienta las bases de Ragnos en los cuatro motores, incluidos los esquemas de sistemas que ya existen. Lo que Ragnos necesita de su lado (Instant Client, <code>oci8</code>, <code>.env</code>) está en <a href="../../avanzado/oracle/">Ragnos con Oracle</a>.</p>
+<p><strong>Oracle.</strong> PyroStudio también se conecta a Oracle, directo o por su túnel <code>pyro_tunnel_oci.php</code>, así que administras con la misma herramienta las bases de Ragnos en los cuatro motores, incluidos los esquemas de sistemas que ya existen. Lo que Ragnos necesita de su lado (Instant Client, <code>oci8</code>, <code>.env</code>) está en <a href="../../avanzado/oracle/">Ragnos con Oracle</a>.</p>
 <p>Versiones de motor que PyroStudio declara compatibles: MariaDB 10.3 o superior, MySQL 5.7 o superior y archivos SQLite 3 (<code>.db</code>, <code>.sqlite</code>, <code>.sqlite3</code>, <code>.db3</code>).</p>
 <h2 id="3-instalacion">3. Instalación</h2>
 <p>Descarga el instalador de tu sistema desde <a href="https://github.com/cgarciagl/PyroStudio/releases">Releases</a>:</p>
@@ -378,10 +384,11 @@
 <li><strong>Usa HTTPS</strong> y <strong>retira el archivo</strong> del servidor cuando no lo necesites.</li>
 </ul>
 <p>La tabla completa de variables <code>PYRO_TUNNEL_*</code> está en el <a href="https://github.com/cgarciagl/PyroStudio/blob/main/SECURITY.md">SECURITY.md de PyroStudio</a>.</p>
-<h3 id="sqlite-y-postgresql">SQLite y PostgreSQL</h3>
+<h3 id="sqlite-postgresql-y-oracle">SQLite, PostgreSQL y Oracle</h3>
 <ul>
 <li><strong>SQLite:</strong> sube <code>tunnel/pyro_tunnel_sqlite.php</code>. Usa la misma extensión <code>sqlite3</code> que Ragnos; la ruta absoluta del archivo la escribes en la conexión y el archivo debe existir (el túnel nunca crea uno vacío). Con <code>PYRO_TUNNEL_SQLITE_DIR</code> limitas los archivos a la carpeta <code>writable/</code>. Detalles en <a href="../../avanzado/sqlite/">Ragnos con SQLite</a>.</li>
 <li><strong>PostgreSQL:</strong> sube <code>tunnel/pyro_tunnel_pgsql.php</code>. Usa la extensión nativa <code>pgsql</code> de PHP, la misma que usa Ragnos, así que no necesitas activar nada más. Detalles en <a href="../../avanzado/postgresql/">Ragnos con PostgreSQL</a>.</li>
+<li><strong>Oracle:</strong> sube <code>tunnel/pyro_tunnel_oci.php</code>. Usa la extensión <code>oci8</code> de PHP, la misma que usa Ragnos, así que si tu aplicación ya funciona en el servidor no necesitas instalar nada más. Tiene las mismas protecciones que <code>pyro_tunnel.php</code> (token de al menos 16 caracteres, solo <code>localhost</code> por defecto, bloqueo de IP tras fallos repetidos) y responde en el mismo formato. Detalles en <a href="../../avanzado/oracle/">Ragnos con Oracle</a>.</li>
 </ul>
 <h2 id="5-modo-seguro-y-entorno-de-produccion">5. Modo Seguro y entorno de producción</h2>
 <p><img alt="Modo Seguro de PyroStudio deteniendo un DELETE sin WHERE" src="../img/modo-seguro.png" /></p>
