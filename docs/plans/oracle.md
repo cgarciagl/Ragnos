@@ -157,10 +157,10 @@ Con esta regla:
 
 ### Fase 5: Documentación ES/EN
 
-- [ ] 5.1 Guía `documentacion/*/avanzado/oracle.md`: instalación del Instant Client y
+- [x] 5.1 Guía `documentacion/*/avanzado/oracle.md`: instalación del Instant Client y
       `oci8` (Windows, Linux, Docker), `.env`, regla de nombres, `''` = NULL, tipos,
       secuencias, esquemas existentes (Banner), límites honestos.
-- [ ] 5.2 Instalación, despliegue, generador, `portableSql()`, README.
+- [x] 5.2 Instalación, despliegue, generador, `portableSql()`, README.
 
 ### Fase 6: Libro ES/EN
 
@@ -202,6 +202,7 @@ Formato: `AAAA-MM-DD · fase/tarea · qué se hizo · commit`
 
 | Fecha | Tarea | Avance | Commit |
 |---|---|---|---|
+| 2026-12-08 | 5.1, 5.2 (+ correcciones) | La regla de nombres pasa a `OracleNames` (sin oci8 la declaración de campos fallaba en los otros motores: CI rojo en 7259675, 2143cfc). Tablas de otro esquema (`saturn.spriden`: `tableExists()`, `insertID()`), tipos de Oracle en `ragnos:make`/`make:query` (1c0d05a), texto de `RAISE_APPLICATION_ERROR` al usuario (aa7d090). Guía `avanzado/oracle.md` ES/EN, instalación, despliegue, helpers, tableros, novedades, README, guía de IA | 597151c |
 | 2026-12-08 | — | Plan creado. Entorno de pruebas: Oracle Database Free 23 en Docker, `oci8` 3.4 con Instant Client 23 | 03a5aa1 |
 | 2026-12-08 | 2.1-2.4, 3.1-3.3, 4.2 | `sampledatabase/oracle/` (base y demo, generada con `scripts/pg-demo-to-oracle.py`), `php spark ragnos:oracle [--demo] [--force]`, bloque en `.env.example`, doctor (oci8, driver, versión), tablero con rama Oracle, `OracleSql` con alias sin `AS`, `LIMIT` en CTE, `FROM DUAL` y `;` final; metadatos con variables enlazadas; nombres en MAYÚSCULAS declarados; job `demo-oracle`. Suites: 590 verdes en los 4 motores; demo-smoke y demo-full verdes en Oracle | 787014d |
 | 2026-12-08 | 1.1-1.4, 4.1 | Driver `Ragnos\Database\OCI8` (nombres, sesión NLS, CLOB, literales largos enlazados, metadatos, `insertID()` con IDENTITY y secuencias), `OracleSql` (LIMIT, CONCAT, acentos graves), ramas Oracle en búsqueda/orden/filtros/reportes/generador/errores, `RELEASE SAVEPOINT` omitido, alias de tabla sin `AS` (todos los motores). Suite verde en los 4 motores; job `phpunit-oracle` | c7318ea |
