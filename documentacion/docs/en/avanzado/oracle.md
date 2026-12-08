@@ -228,7 +228,7 @@ php spark ragnos:oracle --demo
 | :-- | :-- |
 | (no options) | Creates only the Ragnos tables (`ragnos_base.sql`): users, groups, permissions, saved filters and audit, with user `admin` / `admin`. |
 | `--demo` | Also creates the Classicmodels sample store (`demo_classicmodels.sql`) with its data. |
-| `--force` | If the tables exist, **drops** and recreates them. Without it the command stops so no data is lost. |
+| `--force` | If the tables exist, **drops** and recreates them without asking. Without it, the command asks before replacing them. |
 
 !!! danger "`--force` deletes data"
 

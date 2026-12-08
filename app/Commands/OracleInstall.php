@@ -56,7 +56,6 @@ class OracleInstall extends BaseCommand
         CLI::write('Base Oracle lista / Oracle database ready: ' . CLI::color((string) $db->username . ' @ ' . ($db->DSN ?: $db->hostname), 'green'));
         CLI::write('Scripts: ' . implode(', ', $scripts));
         CLI::newLine();
-        CLI::write('Siguiente paso / Next step: php spark migrate', 'yellow');
         CLI::write('Usuario / User: admin · Contraseña / Password: admin (¡cámbiala! / change it!)');
 
         return EXIT_SUCCESS;
