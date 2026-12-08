@@ -897,7 +897,7 @@
 <a id="__codelineno-18-6" name="__codelineno-18-6" href="#__codelineno-18-6"></a> Oracle receives:
 <a id="__codelineno-18-7" name="__codelineno-18-7" href="#__codelineno-18-7"></a>     SELECT o."orderNumber", (c."contactFirstName" || ' ' || c."contactLastName") AS customer
 <a id="__codelineno-18-8" name="__codelineno-18-8" href="#__codelineno-18-8"></a>     FROM orders o JOIN customers c ON c."customerNumber" = o."customerNumber"
-<a id="__codelineno-18-9" name="__codelineno-18-9" href="#__codelineno-18-9"></a>     ORDER BY o."orderDate" DESC FETCH FIRST 10 ROWS ONLY
+<a id="__codelineno-18-9" name="__codelineno-18-9" href="#__codelineno-18-9"></a>     ORDER BY o."orderDate" DESC FETCH NEXT 10 ROWS ONLY
 </code></pre></div>
 <p>The translation leaves single-quoted text alone. See <a href="../helpers/#portablesql">Helpers</a>.</p>
 <h2 id="11-existing-schemas-banner-and-other-systems">11. Existing schemas: Banner and other systems</h2>
@@ -963,14 +963,16 @@
 </tbody>
 </table>
 <p>With a trigger, the insert works, but Ragnos cannot know which number Oracle assigned and cannot open the new record. The fix is to ask the sequence for the number before saving:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a><span class="x">$this-&gt;setAutoIncrement(false);</span>
-<a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a>
-<a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a><span class="x">public function _beforeInsert(&amp;$data)</span>
-<a id="__codelineno-21-4" name="__codelineno-21-4" href="#__codelineno-21-4"></a><span class="x">{</span>
-<a id="__codelineno-21-5" name="__codelineno-21-5" href="#__codelineno-21-5"></a><span class="x">    $data['spriden_pidm'] = $this-&gt;modelo-&gt;db</span>
-<a id="__codelineno-21-6" name="__codelineno-21-6" href="#__codelineno-21-6"></a><span class="x">        -&gt;query('SELECT saturn.spriden_seq.NEXTVAL AS id FROM DUAL')</span>
-<a id="__codelineno-21-7" name="__codelineno-21-7" href="#__codelineno-21-7"></a><span class="x">        -&gt;getRow()-&gt;id;</span>
-<a id="__codelineno-21-8" name="__codelineno-21-8" href="#__codelineno-21-8"></a><span class="x">}</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a><span class="x">// in the constructor</span>
+<a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a><span class="x">$this-&gt;setAutoIncrement(false);</span>
+<a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a>
+<a id="__codelineno-21-4" name="__codelineno-21-4" href="#__codelineno-21-4"></a><span class="x">// in the same class</span>
+<a id="__codelineno-21-5" name="__codelineno-21-5" href="#__codelineno-21-5"></a><span class="x">public function _beforeInsert(&amp;$data)</span>
+<a id="__codelineno-21-6" name="__codelineno-21-6" href="#__codelineno-21-6"></a><span class="x">{</span>
+<a id="__codelineno-21-7" name="__codelineno-21-7" href="#__codelineno-21-7"></a><span class="x">    $data['spriden_pidm'] = db_connect()</span>
+<a id="__codelineno-21-8" name="__codelineno-21-8" href="#__codelineno-21-8"></a><span class="x">        -&gt;query('SELECT saturn.spriden_seq.NEXTVAL AS id FROM DUAL')</span>
+<a id="__codelineno-21-9" name="__codelineno-21-9" href="#__codelineno-21-9"></a><span class="x">        -&gt;getRow()-&gt;id;</span>
+<a id="__codelineno-21-10" name="__codelineno-21-10" href="#__codelineno-21-10"></a><span class="x">}</span>
 </code></pre></div>
 <p>If the trigger only assigns the ID when it is empty (<code>IF :NEW.id IS NULL THEN ...</code>, the most common case), it keeps the value you pass.</p>
 <h3 id="what-to-review-in-a-legacy-schema">What to review in a legacy schema</h3>
@@ -1108,7 +1110,7 @@
 <li><strong>It does not migrate data</strong> between engines. To move data into Oracle use SQL Developer (<em>Migration Workbench</em>), Data Pump or your own load tools.</li>
 <li><strong>It does not resolve synonyms</strong> when reading the data dictionary (section 11).</li>
 <li><strong>It does not store sessions in Oracle</strong> (section 5).</li>
-<li><strong>It does not replace PL/SQL.</strong> Your packages, triggers and procedures keep working; you can call them from a hook with <code>$this-&gt;modelo-&gt;db-&gt;query('BEGIN my_package.my_proc(?); END;', [$value])</code>.</li>
+<li><strong>It does not replace PL/SQL.</strong> Your packages, triggers and procedures keep working; you can call them from a hook with <code>db_connect()-&gt;query('BEGIN my_package.my_proc(?); END;', [$value])</code>.</li>
 </ul>
 <p>Everything else (grids, searches, forms, validation, reports, import, bulk actions, permissions, 2FA, dashboards, audit, API, MCP server, master-detail and generators) works the same on all four engines.</p></div>
             </div>

@@ -897,7 +897,7 @@
 <a id="__codelineno-18-6" name="__codelineno-18-6" href="#__codelineno-18-6"></a> Oracle recibe:
 <a id="__codelineno-18-7" name="__codelineno-18-7" href="#__codelineno-18-7"></a>     SELECT o."orderNumber", (c."contactFirstName" || ' ' || c."contactLastName") AS cliente
 <a id="__codelineno-18-8" name="__codelineno-18-8" href="#__codelineno-18-8"></a>     FROM orders o JOIN customers c ON c."customerNumber" = o."customerNumber"
-<a id="__codelineno-18-9" name="__codelineno-18-9" href="#__codelineno-18-9"></a>     ORDER BY o."orderDate" DESC FETCH FIRST 10 ROWS ONLY
+<a id="__codelineno-18-9" name="__codelineno-18-9" href="#__codelineno-18-9"></a>     ORDER BY o."orderDate" DESC FETCH NEXT 10 ROWS ONLY
 </code></pre></div>
 <p>La traducción no toca lo que está entre comillas simples. Ver <a href="../helpers/#portablesql">Helpers</a>.</p>
 <h2 id="11-esquemas-existentes-banner-y-otros-sistemas">11. Esquemas existentes: Banner y otros sistemas</h2>
@@ -963,14 +963,16 @@
 </tbody>
 </table>
 <p>Con un trigger, el alta funciona, pero Ragnos no puede saber qué número asignó Oracle y no puede abrir el registro recién creado. La solución es pedir el número a la secuencia antes de guardar:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a><span class="x">$this-&gt;setAutoIncrement(false);</span>
-<a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a>
-<a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a><span class="x">public function _beforeInsert(&amp;$data)</span>
-<a id="__codelineno-21-4" name="__codelineno-21-4" href="#__codelineno-21-4"></a><span class="x">{</span>
-<a id="__codelineno-21-5" name="__codelineno-21-5" href="#__codelineno-21-5"></a><span class="x">    $data['spriden_pidm'] = $this-&gt;modelo-&gt;db</span>
-<a id="__codelineno-21-6" name="__codelineno-21-6" href="#__codelineno-21-6"></a><span class="x">        -&gt;query('SELECT saturn.spriden_seq.NEXTVAL AS id FROM DUAL')</span>
-<a id="__codelineno-21-7" name="__codelineno-21-7" href="#__codelineno-21-7"></a><span class="x">        -&gt;getRow()-&gt;id;</span>
-<a id="__codelineno-21-8" name="__codelineno-21-8" href="#__codelineno-21-8"></a><span class="x">}</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a><span class="x">// en el constructor</span>
+<a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a><span class="x">$this-&gt;setAutoIncrement(false);</span>
+<a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a>
+<a id="__codelineno-21-4" name="__codelineno-21-4" href="#__codelineno-21-4"></a><span class="x">// en la misma clase</span>
+<a id="__codelineno-21-5" name="__codelineno-21-5" href="#__codelineno-21-5"></a><span class="x">public function _beforeInsert(&amp;$data)</span>
+<a id="__codelineno-21-6" name="__codelineno-21-6" href="#__codelineno-21-6"></a><span class="x">{</span>
+<a id="__codelineno-21-7" name="__codelineno-21-7" href="#__codelineno-21-7"></a><span class="x">    $data['spriden_pidm'] = db_connect()</span>
+<a id="__codelineno-21-8" name="__codelineno-21-8" href="#__codelineno-21-8"></a><span class="x">        -&gt;query('SELECT saturn.spriden_seq.NEXTVAL AS id FROM DUAL')</span>
+<a id="__codelineno-21-9" name="__codelineno-21-9" href="#__codelineno-21-9"></a><span class="x">        -&gt;getRow()-&gt;id;</span>
+<a id="__codelineno-21-10" name="__codelineno-21-10" href="#__codelineno-21-10"></a><span class="x">}</span>
 </code></pre></div>
 <p>Si el trigger solo asigna el ID cuando viene vacío (<code>IF :NEW.id IS NULL THEN ...</code>, lo más habitual), respeta el valor que le pasas.</p>
 <h3 id="lo-que-conviene-revisar-en-un-esquema-heredado">Lo que conviene revisar en un esquema heredado</h3>
@@ -1108,7 +1110,7 @@
 <li><strong>No migra datos</strong> entre motores. Para pasar datos a Oracle usa SQL Developer (<em>Migration Workbench</em>), Data Pump o tus propias herramientas de carga.</li>
 <li><strong>No resuelve sinónimos</strong> al leer el diccionario (sección 11).</li>
 <li><strong>No guarda sesiones en Oracle</strong> (sección 5).</li>
-<li><strong>No sustituye a PL/SQL.</strong> Tus paquetes, triggers y procedimientos siguen funcionando; puedes llamarlos desde un hook con <code>$this-&gt;modelo-&gt;db-&gt;query('BEGIN mi_paquete.mi_proc(?); END;', [$valor])</code>.</li>
+<li><strong>No sustituye a PL/SQL.</strong> Tus paquetes, triggers y procedimientos siguen funcionando; puedes llamarlos desde un hook con <code>db_connect()-&gt;query('BEGIN mi_paquete.mi_proc(?); END;', [$valor])</code>.</li>
 </ul>
 <p>Todo lo demás (grillas, búsquedas, formularios, validaciones, reportes, importación, acciones masivas, permisos, 2FA, tableros, auditoría, API, servidor MCP, maestro-detalle y generadores) funciona igual en los cuatro motores.</p></div>
             </div>
