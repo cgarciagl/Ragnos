@@ -33,6 +33,10 @@ Before you start you need to make **two choices**: how you get the code and whic
 | **Composer** | `php spark ragnos:sqlite --demo` | Create the database and import 2 scripts | Create a user and database and import 2 scripts |
 | Best for | Learning, demos, small systems | Most projects; the book's examples | Organizations that already use PostgreSQL |
 
+!!! note "Oracle?"
+
+    Ragnos also runs on **Oracle Database 19c or later** (including Oracle Database Free). It needs the `oci8` extension with Oracle Instant Client, installed separately, and a user created by your administrator; the tables are created with `php spark ragnos:oracle --demo`. Because installation has more steps, it has its own guide: [Ragnos with Oracle](../avanzado/oracle.md). On this page it only appears in steps 1 and 3.
+
 !!! tip "First time? ZIP + SQLite"
 
     It's the shortest path: unzip, copy one configuration file, change four lines and sign in. No database to install, no scripts to run. Later you can move to MySQL/MariaDB or PostgreSQL without changing your code.
@@ -53,9 +57,9 @@ Ragnos is based on **CodeIgniter 4**, so it shares its minimum requirements:
 
 - **PHP 8.2 or higher** (required by CodeIgniter 4.7).
 - **Always-needed PHP extensions:** `intl` and `mbstring` (`json` is always included in PHP 8).
-- **Your engine's extension** (just one): `mysqli` for MySQL/MariaDB, `pgsql` for PostgreSQL or `sqlite3` for SQLite.
+- **Your engine's extension** (just one): `mysqli` for MySQL/MariaDB, `pgsql` for PostgreSQL, `sqlite3` for SQLite or `oci8` (with Oracle Instant Client) for Oracle.
 - **Composer 2.x**, only if you choose Option A.
-- **Your database engine:** MariaDB 10.2.1+ or MySQL 8.0+ (`RQueryController` uses `WITH`, which arrived in those versions), PostgreSQL 15+, or SQLite 3.35+ (bundled with PHP).
+- **Your database engine:** MariaDB 10.2.1+ or MySQL 8.0+ (`RQueryController` uses `WITH`, which arrived in those versions), PostgreSQL 15+, SQLite 3.35+ (bundled with PHP) or Oracle 19c+.
 - **Optional extensions:** `curl` (if you call external services with `CURLRequest`), `fileinfo` (recommended if you use file fields) and `gd` (if you use the `Image` class).
 
 Check what you have with:
@@ -143,12 +147,13 @@ app.baseURL = 'http://localhost/my-project/public/'
 
 ### 3.2 The database
 
-`.env.example` has **three blocks**, one per engine. The MySQL/MariaDB block is active; the PostgreSQL and SQLite blocks are commented out (each line starts with `#`). Leave **only** your engine's block active:
+`.env.example` has **four blocks**, one per engine. The MySQL/MariaDB block is active; the PostgreSQL, SQLite and Oracle blocks are commented out (each line starts with `#`). Leave **only** your engine's block active:
 
 ```
  MySQL/MariaDB  → don't change the blocks; just set user and password
  PostgreSQL     → put # before the 7 MySQL lines and remove the # from the PostgreSQL ones
  SQLite         → put # before the 7 MySQL lines and remove the # from the SQLite ones
+ Oracle         → put # before the 7 MySQL lines and remove the # from the Oracle ones
 ```
 
 This is how the section looks for each engine (lines not shown stay with `#`):
@@ -195,6 +200,19 @@ database.default.busyTimeout = 5000
 
 `ragnos.db` with no folder means `writable/ragnos.db`. There is no user or password.
 
+**Oracle**
+
+```ini
+database.default.DBDriver = Ragnos\Database\OCI8
+database.default.hostname = localhost:1521/FREEPDB1
+database.default.username = ragnos
+database.default.password = change-this-password
+database.default.DBPrefix =
+database.default.charset = AL32UTF8
+```
+
+`hostname` holds the server, port and service name. Then create the tables with `php spark ragnos:oracle --demo`. All the steps are in [Ragnos with Oracle](../avanzado/oracle.md).
+
 !!! warning "Only one active `DBDriver`"
 
     If lines from two engines stay active, **the first one in the file wins** (CodeIgniter doesn't replace a value it already read). Since the MySQL block comes first, if you forget to comment it out Ragnos keeps trying to reach MySQL even though you enabled SQLite or PostgreSQL, and the connection fails in confusing ways. If something «won't connect», first check that there's a single `database.default.DBDriver` without `#`.
@@ -215,7 +233,8 @@ Ragnos splits its tables into two scripts per engine:
  ├── ragnos_base.sql            ← MySQL / MariaDB
  ├── demo_classicmodels.sql     ← MySQL / MariaDB
  ├── postgresql/                ← the same two scripts for PostgreSQL
- └── sqlite/                    ← the same two scripts for SQLite
+ ├── sqlite/                    ← the same two scripts for SQLite
+ └── oracle/                    ← the same two scripts for Oracle (php spark ragnos:oracle)
 ```
 
 Follow only your engine's section. Run every command **from the project folder** (`my-project/`).

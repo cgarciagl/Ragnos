@@ -74,9 +74,9 @@ Widgets are laid out on a 12-column grid, in the order you declare them.
 | `nameMap` | `map` | | Name on the map => name in your data, e.g. `['United States' => 'USA']` |
 | `formats` | table | | Per-column format: `['Total' => 'money']` |
 
-## Queries on all three engines
+## Queries on all four engines
 
-Queries go through `portableSql()`: write names between backticks and Ragnos adapts them to PostgreSQL. For dates, use the helpers in `Ragnos\Database\PortableSql`, which produce the right function for MySQL, PostgreSQL and SQLite:
+Queries go through `portableSql()`: write names between backticks and Ragnos adapts them to PostgreSQL and Oracle. For dates, use the helpers in `Ragnos\Database\PortableSql`, which produce the right function for MySQL, PostgreSQL, SQLite and Oracle:
 
 | Helper | Result |
 |---|---|

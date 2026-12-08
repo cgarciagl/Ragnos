@@ -58,7 +58,7 @@ Ragnos exposes the following hooks, all of them optional:
     - A `raise()` (or an exception, or a failing query) in `_after*` also rolls back the record that was just written.
     - Whatever leaves the database (emails, calls to other APIs, files) is **not** rolled back. Do it at the end of `_after*`, once all your writes have succeeded, or put it in a queue.
 
-    If a query fails, Ragnos shows a clear message instead of the technical error, the same in MySQL/MariaDB, PostgreSQL, and SQLite: foreign key ("No se puede eliminar: hay otros registros que dependen de este." / "Uno de los valores relacionados no existe en su catálogo."), duplicate value, `NOT NULL`, text too long, number out of range, or invalid format. The details go to `writable/logs/`.
+    If a query fails, Ragnos shows a clear message instead of the technical error, the same in MySQL/MariaDB, PostgreSQL, SQLite, and Oracle: foreign key ("No se puede eliminar: hay otros registros que dependen de este." / "Uno de los valores relacionados no existe en su catálogo."), duplicate value, `NOT NULL`, text too long, number out of range, or invalid format. The details go to `writable/logs/`.
 
 ---
 

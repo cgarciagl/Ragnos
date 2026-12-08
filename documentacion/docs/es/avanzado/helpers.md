@@ -52,7 +52,7 @@ public function obtenerMetricas()
 
 ### `portableSql()`
 
-Adapta SQL escrito a mano al motor en uso. Escribe los nombres camelCase entre acentos graves, como en MySQL; en PostgreSQL se cambian por comillas dobles; en MySQL/MariaDB y SQLite el SQL queda igual (en SQLite, además, Ragnos agrega `CONCAT()` y `CONCAT_WS()` si la versión no las trae). No toca las cadenas entre comillas simples.
+Adapta SQL escrito a mano al motor en uso. Escribe los nombres camelCase entre acentos graves, como en MySQL; en PostgreSQL se cambian por comillas dobles; en MySQL/MariaDB y SQLite el SQL queda igual (en SQLite, además, Ragnos agrega `CONCAT()` y `CONCAT_WS()` si la versión no las trae). En Oracle sigue la regla de nombres del driver (`` `customerName` `` → `"customerName"`, `` `gen_usuarios` `` → `"GEN_USUARIOS"`) y además traduce `LIMIT`, `CONCAT()` de tres o más partes, `CONCAT_WS()` y los `AS` de los alias de tabla, y agrega `FROM DUAL` a un `SELECT` sin tabla. No toca las cadenas entre comillas simples.
 
 ```php
 function portableSql(string $sql): string
@@ -65,7 +65,7 @@ $sql = 'SELECT `customerName` AS `Cliente` FROM customers WHERE `creditLimit` > 
 $rows = $this->db->query(portableSql($sql), [50000])->getResultArray();
 ```
 
-Más detalles en [Ragnos con PostgreSQL](postgresql.md) y [Ragnos con SQLite](sqlite.md).
+Más detalles en [Ragnos con PostgreSQL](postgresql.md), [Ragnos con SQLite](sqlite.md) y [Ragnos con Oracle](oracle.md).
 
 ### `queryToAssocArray()`
 

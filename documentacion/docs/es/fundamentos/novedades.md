@@ -8,6 +8,7 @@ Ragnos 2.0 es la versión más grande hasta ahora y se publica junto con **PyroS
 |---|---|---|
 | **PostgreSQL** | Ragnos funciona igual sobre PostgreSQL 15 o posterior, con scripts de instalación y demo propios. | [PostgreSQL](../avanzado/postgresql.md) |
 | **SQLite** | Una base en un solo archivo, sin servidor: `php spark ragnos:sqlite` la crea con datos de ejemplo. | [SQLite](../avanzado/sqlite.md) |
+| **Oracle** | Ragnos funciona sobre Oracle 19c o posterior, también sobre esquemas existentes (tablas de otro esquema, secuencias, triggers): `php spark ragnos:oracle` crea las tablas y la demo. | [Oracle](../avanzado/oracle.md) |
 | **`ragnos:doctor`** | Revisa PHP, el `.env`, la conexión, las tablas, las migraciones y la contraseña de ejemplo, y dice cómo arreglar cada problema. | [Instalación](instalacion.md#si-algo-falla) |
 
 ## Desarrollo más rápido

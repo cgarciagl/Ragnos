@@ -33,6 +33,10 @@ Antes de empezar tienes que tomar **dos decisiones**: cómo obtienes el código 
 | **Composer** | `php spark ragnos:sqlite --demo` | Creas la base e importas 2 scripts | Creas usuario y base e importas 2 scripts |
 | Ideal para | Aprender, demos, sistemas pequeños | La mayoría de los proyectos; los ejemplos del libro | Organizaciones que ya usan PostgreSQL |
 
+!!! note "¿Oracle?"
+
+    Ragnos también funciona con **Oracle Database 19c o superior** (incluida Oracle Database Free). Necesita la extensión `oci8` con Oracle Instant Client, que se instala aparte, y un usuario creado por tu administrador; las tablas se crean con `php spark ragnos:oracle --demo`. Como la instalación tiene más pasos, tiene su propia guía: [Ragnos con Oracle](../avanzado/oracle.md). En esta página aparece solo en los puntos 1 y 3.
+
 !!! tip "¿Es tu primera vez? ZIP + SQLite"
 
     Es el camino más corto: descomprimes, copias un archivo de configuración, cambias cuatro líneas y entras. No instalas base de datos ni ejecutas scripts. Después puedes pasar a MySQL/MariaDB o PostgreSQL sin cambiar tu código.
@@ -53,9 +57,9 @@ Ragnos está basado en **CodeIgniter 4**, por lo que comparte sus requisitos mí
 
 - **PHP 8.2 o superior** (la exige CodeIgniter 4.7).
 - **Extensiones de PHP de siempre:** `intl` y `mbstring` (`json` siempre viene incluida en PHP 8).
-- **La extensión de tu motor** (solo una): `mysqli` para MySQL/MariaDB, `pgsql` para PostgreSQL o `sqlite3` para SQLite.
+- **La extensión de tu motor** (solo una): `mysqli` para MySQL/MariaDB, `pgsql` para PostgreSQL, `sqlite3` para SQLite u `oci8` (con Oracle Instant Client) para Oracle.
 - **Composer 2.x**, solo si eliges la Opción A.
-- **Tu motor de base de datos:** MariaDB 10.2.1+ o MySQL 8.0+ (`RQueryController` usa `WITH`, que llegó en esas versiones), PostgreSQL 15+, o SQLite 3.35+ (viene dentro de PHP).
+- **Tu motor de base de datos:** MariaDB 10.2.1+ o MySQL 8.0+ (`RQueryController` usa `WITH`, que llegó en esas versiones), PostgreSQL 15+, SQLite 3.35+ (viene dentro de PHP) u Oracle 19c+.
 - **Extensiones opcionales:** `curl` (si consumes servicios externos con `CURLRequest`), `fileinfo` (recomendada si usas campos de archivo) y `gd` (si usas la clase `Image`).
 
 Comprueba lo que tienes con:
@@ -143,12 +147,13 @@ app.baseURL = 'http://localhost/mi-proyecto/public/'
 
 ### 3.2 La base de datos
 
-`.env.example` trae **tres bloques**, uno por motor. El de MySQL/MariaDB está activo; los de PostgreSQL y SQLite están comentados (cada línea empieza con `#`). Deja activo **solo** el bloque de tu motor:
+`.env.example` trae **cuatro bloques**, uno por motor. El de MySQL/MariaDB está activo; los de PostgreSQL, SQLite y Oracle están comentados (cada línea empieza con `#`). Deja activo **solo** el bloque de tu motor:
 
 ```
  MySQL/MariaDB  → no cambies nada en los bloques; solo ajusta usuario y contraseña
  PostgreSQL     → pon # delante de las 7 líneas de MySQL y quita el # de las de PostgreSQL
  SQLite         → pon # delante de las 7 líneas de MySQL y quita el # de las de SQLite
+ Oracle         → pon # delante de las 7 líneas de MySQL y quita el # de las de Oracle
 ```
 
 Así queda la sección para cada motor (las líneas que no aparecen se quedan con `#`):
@@ -195,6 +200,19 @@ database.default.busyTimeout = 5000
 
 `ragnos.db` sin carpeta significa `writable/ragnos.db`. No hay usuario ni contraseña.
 
+**Oracle**
+
+```ini
+database.default.DBDriver = Ragnos\Database\OCI8
+database.default.hostname = localhost:1521/FREEPDB1
+database.default.username = ragnos
+database.default.password = cambia-esta-clave
+database.default.DBPrefix =
+database.default.charset = AL32UTF8
+```
+
+`hostname` lleva servidor, puerto y nombre del servicio. Después crea las tablas con `php spark ragnos:oracle --demo`. Todos los pasos, en [Ragnos con Oracle](../avanzado/oracle.md).
+
 !!! warning "Solo un `DBDriver` activo"
 
     Si quedan activas líneas de dos motores, **gana la primera del archivo** (CodeIgniter no reemplaza un valor que ya leyó). Como el bloque de MySQL va primero, si olvidas comentarlo Ragnos sigue intentando conectarse a MySQL aunque hayas activado SQLite o PostgreSQL, y la conexión falla de formas confusas. Si algo «no se conecta», busca primero que haya un solo `database.default.DBDriver` sin `#`.
@@ -215,7 +233,8 @@ Ragnos separa sus tablas en dos scripts por motor:
  ├── ragnos_base.sql            ← MySQL / MariaDB
  ├── demo_classicmodels.sql     ← MySQL / MariaDB
  ├── postgresql/                ← los mismos dos scripts para PostgreSQL
- └── sqlite/                    ← los mismos dos scripts para SQLite
+ ├── sqlite/                    ← los mismos dos scripts para SQLite
+ └── oracle/                    ← los mismos dos scripts para Oracle (php spark ragnos:oracle)
 ```
 
 Sigue solo la sección de tu motor. Todos los comandos se ejecutan **desde la carpeta del proyecto** (`mi-proyecto/`).

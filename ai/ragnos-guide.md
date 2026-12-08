@@ -19,8 +19,10 @@ Book: "Ragnos from Zero to Pro" / "Ragnos de Cero a Pro".
 4. The table must already exist. Ragnos does not create tables.
 5. Business rules go in **hooks** (`_beforeInsert`, `_afterUpdate`, ...). Stop an
    operation with **`raise('message')`**, never with `die`, `exit` or `echo`.
-6. Write SQL that runs on **MySQL/MariaDB, PostgreSQL and SQLite**. Prefer the Query
-   Builder; for raw SQL with backtick identifiers wrap it in `portableSql()`.
+6. Write SQL that runs on **MySQL/MariaDB, PostgreSQL, SQLite and Oracle**. Prefer the
+   Query Builder; for raw SQL with backtick identifiers wrap it in `portableSql()`.
+   On Oracle, write table and column names in lowercase (`spriden_pidm`), even if
+   the schema shows them in uppercase; a table in another schema is `owner.table`.
 7. Never build SQL by concatenating user input. Use the Query Builder or bindings.
 8. Comments and UI labels in this project are usually in Spanish; follow the
    language already used in the file.
@@ -254,6 +256,7 @@ php spark ragnos:make:query Ns/Name          # RQueryController from a query
 php spark ragnos:mcp --no-header --user=admin [--write] [--dev]  # MCP server (stdio) for AI clients; with Shield, --user is the Shield username or email
 php spark ragnos:openapi                     # OpenAPI document
 php spark ragnos:sqlite --demo               # SQLite database with the demo
+php spark ragnos:oracle --demo               # Ragnos tables (+ demo) on the Oracle connection
 php spark ragnos:doctor --lang en            # check the installation (exit 1 on errors)
 vendor/bin/phpunit --no-coverage             # tests
 ```
@@ -266,5 +269,6 @@ vendor/bin/phpunit --no-coverage             # tests
   from catalogs toward transactions.
 - Using `$_POST` directly: use `newValue()` in hooks or `getInputValue()` in actions.
 - MySQL-only SQL (`IFNULL`, `DATE_FORMAT`, backticks without `portableSql()`):
-  breaks on PostgreSQL and SQLite. Prefer the Query Builder.
+  breaks on PostgreSQL, SQLite and Oracle. Prefer the Query Builder.
+- On Oracle, `''` is `NULL`: never compare with `= ''`, use `IS NULL`.
 - Validating in JavaScript only: declare `rules`, they run on the server.

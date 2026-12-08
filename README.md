@@ -52,7 +52,7 @@ Instead of writing boilerplate code, you define your data structure and business
 - **AdminLTE 4** — Modern dashboard UI built on Bootstrap 5, fully customizable and responsive
 - **Vanilla JavaScript & DataTables 3** — Robust client-side data manipulation without jQuery or build complexity
 - **Bootstrap** — Responsive design framework for consistent, professional appearance
-- **MariaDB/MySQL, PostgreSQL or SQLite** — The same code runs on all three engines
+- **MariaDB/MySQL, PostgreSQL, SQLite or Oracle** — The same code runs on all four engines
 
 ## 🚀 Quick Start
 
@@ -84,7 +84,7 @@ With the ZIP, copy the template: `cp .env.example .env` (Windows: `copy .env.exa
 1. **`app.baseURL`**: the exact address you'll type in the browser, ending in `/`:
    - Laragon / XAMPP / Apache: `http://localhost/my-project/public/`
    - `php spark serve`: `http://localhost:8080/`
-2. **Database**: `.env.example` has three blocks (MySQL active, PostgreSQL and SQLite commented out). Leave **only one** active: for PostgreSQL or SQLite, put `#` in front of the 7 MySQL lines and remove the `#` from your engine's lines.
+2. **Database**: `.env.example` has four blocks (MySQL active, PostgreSQL, SQLite and Oracle commented out). Leave **only one** active: for PostgreSQL, SQLite or Oracle, put `#` in front of the 7 MySQL lines and remove the `#` from your engine's lines.
 
 Never commit `.env`.
 
@@ -103,6 +103,7 @@ Never commit `.env`.
   psql -h localhost -U ragnos -d ragnos -f sampledatabase/postgresql/ragnos_base.sql
   psql -h localhost -U ragnos -d ragnos -f sampledatabase/postgresql/demo_classicmodels.sql   # optional demo
   ```
+- **Oracle**: install Oracle Instant Client and the `oci8` extension, set `DBDriver = Ragnos\Database\OCI8` and `hostname = server:1521/service`, then `php spark ragnos:oracle --demo` ([Oracle guide](https://ragnos.build/docs/en/avanzado/oracle/)).
 
 > 💡 Prefer a GUI? Try **[PyroStudio](https://github.com/cgarciagl/PyroStudio)**, the native MariaDB/MySQL/SQLite/PostgreSQL client by the author of Ragnos: right-click the database → *Backup / Restore* → *Restore into Existing DB*. It also opens `writable/ragnos.db` directly and ships an HTTP tunnel for shared hosting.
 
@@ -197,11 +198,12 @@ class Tasks extends RDatasetController
 
 ## ⚙️ Requirements
 
-- **PHP 8.2** or higher (required by CodeIgniter 4.7), with the `intl` and `mbstring` extensions plus your engine's: `mysqli`, `pgsql` or `sqlite3`
+- **PHP 8.2** or higher (required by CodeIgniter 4.7), with the `intl` and `mbstring` extensions plus your engine's: `mysqli`, `pgsql`, `sqlite3` or `oci8`
 - **Composer** 2.x
 - **MariaDB 10.2.1+** or **MySQL 8.0+** (`RQueryController` relies on common table expressions, `WITH`)
 - **PostgreSQL 15+** (tested with 15 and 18): needs the `pgsql` extension and `DBDriver = Postgre`. See the [installation guide](https://ragnos.build/docs/) for the details
 - **SQLite 3.35+** (no server; one file in `writable/`): needs the `sqlite3` extension and `DBDriver = SQLite3`. For development, demos and small systems, since writes go one at a time. See the [SQLite guide](https://ragnos.build/docs/avanzado/sqlite/)
+- **Oracle Database 19c+** (tested with Oracle Database Free 23): needs the `oci8` extension with Oracle Instant Client and `DBDriver = Ragnos\Database\OCI8`. Works on existing schemas too (tables in another schema, sequences, triggers). See the [Oracle guide](https://ragnos.build/docs/avanzado/oracle/)
 
 ## 🛠️ Available Commands
 
@@ -217,6 +219,9 @@ php spark ragnos:make:query Dashboard/Reports -query "SELECT * FROM users"
 
 # Create the SQLite database (writable/ragnos.db); --demo adds the demo
 php spark ragnos:sqlite --demo
+
+# Create the Ragnos tables on Oracle (.env connection); --demo adds the demo
+php spark ragnos:oracle --demo
 
 # Validate or export the OpenAPI specification (json or yaml)
 php spark ragnos:openapi --format yaml --output writable/openapi.yaml

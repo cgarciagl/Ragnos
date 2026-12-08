@@ -58,7 +58,7 @@ Ragnos expone los siguientes hooks, todos opcionales:
     - Un `raise()` (o una excepción, o una consulta que falla) en `_after*` también deshace el registro recién escrito.
     - Lo que sale de la base (correos, llamadas a otras APIs, archivos) **no** se deshace. Hazlo al final de `_after*`, cuando todas tus escrituras terminaron bien, o déjalo en una cola.
 
-    Si una consulta falla, Ragnos muestra un mensaje claro en lugar del error técnico, igual en MySQL/MariaDB, PostgreSQL y SQLite: llave foránea ("No se puede eliminar: hay otros registros que dependen de este." / "Uno de los valores relacionados no existe en su catálogo."), valor duplicado, `NOT NULL`, texto demasiado largo, número fuera de rango o formato inválido. El detalle queda en `writable/logs/`.
+    Si una consulta falla, Ragnos muestra un mensaje claro en lugar del error técnico, igual en MySQL/MariaDB, PostgreSQL, SQLite y Oracle: llave foránea ("No se puede eliminar: hay otros registros que dependen de este." / "Uno de los valores relacionados no existe en su catálogo."), valor duplicado, `NOT NULL`, texto demasiado largo, número fuera de rango o formato inválido. El detalle queda en `writable/logs/`.
 
 ---
 

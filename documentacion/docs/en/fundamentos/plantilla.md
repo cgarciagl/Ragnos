@@ -117,7 +117,7 @@ If that dataset doesn't exist yet, it leaves the relation commented out with the
 
 !!! tip "Generate the catalogs first"
 
-    Create datasets following the relations: first the catalogs (`groups`), then the tables that use them (`students`). That way every `addSearch()` comes out ready. Foreign keys are read the same way on MySQL/MariaDB (InnoDB), PostgreSQL and SQLite; multi-column keys are skipped.
+    Create datasets following the relations: first the catalogs (`groups`), then the tables that use them (`students`). That way every `addSearch()` comes out ready. Foreign keys are read the same way on MySQL/MariaDB (InnoDB), PostgreSQL, SQLite and Oracle; multi-column keys are skipped.
 
 ### 4. From a JSON spec (`--from-spec`)
 
@@ -170,7 +170,7 @@ Ragnos chooses the component according to your DB:
 | `VARCHAR`    | `text`      | `required \| max_length[n]` |
 | Name containing `image` or `foto` | `imageupload` | `permit_empty` |
 
-It works the same with MySQL/MariaDB, PostgreSQL and SQLite: each engine's type names (`character varying`, `int4`, `VARCHAR(50)`, `REAL`...) are translated to this table. On SQLite, the length comes from the declared type (`VARCHAR(50)` → `max_length[50]`).
+It works the same with MySQL/MariaDB, PostgreSQL, SQLite and Oracle: each engine's type names (`character varying`, `int4`, `VARCHAR(50)`, `REAL`, `NUMBER(10,2)`, `VARCHAR2`...) are translated to this table. On SQLite, the length comes from the declared type (`VARCHAR(50)` → `max_length[50]`).
 
 ---
 

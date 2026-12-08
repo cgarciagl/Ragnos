@@ -117,7 +117,7 @@ Si todavía no existe ese dataset, la deja comentada con el comando para crearlo
 
 !!! tip "Genera primero los catálogos"
 
-    Crea los datasets en el orden de las relaciones: primero los catálogos (`grupos`), después las tablas que los usan (`alumnos`). Así cada `addSearch()` sale listo. Las llaves foráneas se leen igual en MySQL/MariaDB (InnoDB), PostgreSQL y SQLite; las de varias columnas se omiten.
+    Crea los datasets en el orden de las relaciones: primero los catálogos (`grupos`), después las tablas que los usan (`alumnos`). Así cada `addSearch()` sale listo. Las llaves foráneas se leen igual en MySQL/MariaDB (InnoDB), PostgreSQL, SQLite y Oracle; las de varias columnas se omiten.
 
 ### 4. Desde una spec JSON (`--from-spec`)
 
@@ -170,7 +170,7 @@ Ragnos elige el componente según tu BD:
 | `VARCHAR`    | `text`      | `required \| max_length[n]` |
 | Nombre con `image` o `foto` | `imageupload` | `permit_empty` |
 
-Funciona igual con MySQL/MariaDB, PostgreSQL y SQLite: los nombres de tipo de cada motor (`character varying`, `int4`, `VARCHAR(50)`, `REAL`...) se traducen a esta tabla. En SQLite, la longitud sale del tipo declarado (`VARCHAR(50)` → `max_length[50]`).
+Funciona igual con MySQL/MariaDB, PostgreSQL, SQLite y Oracle: los nombres de tipo de cada motor (`character varying`, `int4`, `VARCHAR(50)`, `REAL`, `NUMBER(10,2)`, `VARCHAR2`...) se traducen a esta tabla. En SQLite, la longitud sale del tipo declarado (`VARCHAR(50)` → `max_length[50]`).
 
 ---
 
