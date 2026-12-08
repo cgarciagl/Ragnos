@@ -618,14 +618,14 @@
 </tr>
 </tbody>
 </table>
-<p>You'd normally edit it from the screen, but they're ordinary rows: you can load them with a seeder at deploy time. Use the Query Builder, which works the same on all three engines (in hand-written SQL, MySQL treats <code>\</code> as an escape and you'd have to double it):</p>
+<p>You'd normally edit it from the screen, but they're ordinary rows: you can load them with a seeder at deploy time. Use the Query Builder, which works the same on all four engines (in hand-written SQL, MySQL treats <code>\</code> as an escape and you'd have to double it):</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="x">db_connect()-&gt;table('gen_permisos')-&gt;insert([</span>
 <a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="x">    'per_grupo'    =&gt; 2,</span>
 <a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="x">    'per_dataset'  =&gt; 'Tienda\Productos',</span>
 <a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="x">    'per_acciones' =&gt; 'read,export',</span>
 <a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="x">]);</span>
 </code></pre></div>
-<h4 id="on-all-three-engines">On All Three Engines</h4>
+<h4 id="on-all-four-engines">On All Four Engines</h4>
 <p>The screen and the permission lookup use CodeIgniter's Query Builder, with no engine-specific SQL, so they work the same on <strong>MySQL/MariaDB, PostgreSQL, SQLite and Oracle</strong>. The install scripts of all four engines (<code>sampledatabase/ragnos_base.sql</code>, <code>sampledatabase/postgresql/</code>, <code>sampledatabase/sqlite/</code> and <code>sampledatabase/oracle/</code>) create the table, and the <code>AddPermissionsTable</code> migration adds it to an older database on any of them. <code>php spark ragnos:doctor</code> warns if it's missing.</p>
 <h4 id="with-codeigniter-shield">With CodeIgniter Shield</h4>
 <p>With <code>authDriver = 'shield'</code> the groups are Shield's, so the screen lives in <strong>Administración &gt; Permissions by dataset</strong> (<code>/permisos</code>) and lists the groups in <code>app/Config/AuthGroups.php</code>. It works like the native one, but adjustments are Shield permissions in this format:</p>

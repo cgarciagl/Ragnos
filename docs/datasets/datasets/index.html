@@ -618,14 +618,14 @@
 </tr>
 </tbody>
 </table>
-<p>Lo normal es editarla desde la pantalla, pero son filas comunes: puedes cargarlas con un seeder al desplegar. Usa el Query Builder, que sirve igual en los tres motores (en SQL escrito a mano, MySQL trata la <code>\</code> como escape y habría que duplicarla):</p>
+<p>Lo normal es editarla desde la pantalla, pero son filas comunes: puedes cargarlas con un seeder al desplegar. Usa el Query Builder, que sirve igual en los cuatro motores (en SQL escrito a mano, MySQL trata la <code>\</code> como escape y habría que duplicarla):</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="x">db_connect()-&gt;table('gen_permisos')-&gt;insert([</span>
 <a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="x">    'per_grupo'    =&gt; 2,</span>
 <a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="x">    'per_dataset'  =&gt; 'Tienda\Productos',</span>
 <a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="x">    'per_acciones' =&gt; 'read,export',</span>
 <a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="x">]);</span>
 </code></pre></div>
-<h4 id="en-los-tres-motores">En los tres motores</h4>
+<h4 id="en-los-cuatro-motores">En los cuatro motores</h4>
 <p>La pantalla y la lectura de permisos usan el Query Builder de CodeIgniter, sin SQL propio de ningún motor, así que funcionan igual en <strong>MySQL/MariaDB, PostgreSQL, SQLite y Oracle</strong>. Los scripts de instalación de los cuatro motores (<code>sampledatabase/ragnos_base.sql</code>, <code>sampledatabase/postgresql/</code>, <code>sampledatabase/sqlite/</code> y <code>sampledatabase/oracle/</code>) crean la tabla, y la migración <code>AddPermissionsTable</code> la agrega a una base anterior en cualquiera de ellos. <code>php spark ragnos:doctor</code> avisa si falta.</p>
 <h4 id="con-codeigniter-shield">Con CodeIgniter Shield</h4>
 <p>Con <code>authDriver = 'shield'</code> los grupos son los de Shield, así que la pantalla vive en <strong>Administración &gt; Permisos por dataset</strong> (<code>/permisos</code>) y lista los grupos de <code>app/Config/AuthGroups.php</code>. Funciona igual que la nativa, pero los ajustes son permisos de Shield con este formato:</p>

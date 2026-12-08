@@ -1,6 +1,6 @@
 # Ragnos Framework
 
-> Ragnos is a declarative PHP framework on top of CodeIgniter 4 (PHP 8.2+) for building admin panels and management systems. A short controller declaration (a "dataset") becomes a complete module: grid, form (optionally split into tabs or sections), server-side validation, contextual search, saved grid filters, reports, Excel/CSV export and import, bulk actions, per-group permissions, audit log with an admin explorer, and a token-protected JSON API with OpenAPI. Apps also get TOTP two-step login, declarative dashboards and an MCP server for AI assistants. The same code runs on MySQL/MariaDB, PostgreSQL and SQLite. UI: AdminLTE 4, Bootstrap 5, vanilla JavaScript and DataTables (no jQuery).
+> Ragnos is a declarative PHP framework on top of CodeIgniter 4 (PHP 8.2+) for building admin panels and management systems. A short controller declaration (a "dataset") becomes a complete module: grid, form (optionally split into tabs or sections), server-side validation, contextual search, saved grid filters, reports, Excel/CSV export and import, bulk actions, per-group permissions, audit log with an admin explorer, and a token-protected JSON API with OpenAPI. Apps also get TOTP two-step login, declarative dashboards and an MCP server for AI assistants. The same code runs on MySQL/MariaDB, PostgreSQL, Oracle and SQLite. UI: AdminLTE 4, Bootstrap 5, vanilla JavaScript and DataTables (no jQuery).
 
 Ragnos is built to work with AI coding agents: the agent writes the declarative dataset classes and a person only reviews those few dozen lines per module, while the framework supplies validation, security, permissions, API and audit log. Its MCP server connects existing Ragnos systems to AI assistants under a user's permissions.
 
@@ -43,7 +43,7 @@ The documentation is bilingual: Spanish at `/docs/`, English at `/docs/en/`.
 - [Dashboards](https://ragnos.build/docs/en/frontend/tableros/): `RDashboardController` with KPIs, charts and tables.
 - [Server-sent events](https://ragnos.build/docs/en/avanzado/server_side_events/): long processes with progress (`RProcessController`).
 - [Helpers](https://ragnos.build/docs/en/avanzado/helpers/): global functions.
-- [PostgreSQL](https://ragnos.build/docs/en/avanzado/postgresql/) and [SQLite](https://ragnos.build/docs/en/avanzado/sqlite/): engine-specific notes.
+- [PostgreSQL](https://ragnos.build/docs/en/avanzado/postgresql/), [Oracle](https://ragnos.build/docs/en/avanzado/oracle/) and [SQLite](https://ragnos.build/docs/en/avanzado/sqlite/): engine-specific notes.
 - [Deployment](https://ragnos.build/docs/en/avanzado/despliegue/): production checklist.
 
 ## Frontend
@@ -54,7 +54,7 @@ The documentation is bilingual: Spanish at `/docs/`, English at `/docs/en/`.
 
 ## Tools
 
-- [PyroStudio](https://ragnos.build/docs/en/herramientas/pyrostudio/): native MariaDB/MySQL/PostgreSQL/SQLite desktop client by the author of Ragnos, with SSH and HTTP tunnel for shared hosting and a "Generate Ragnos dataset" command (`ragnos:make --from-spec`); part of the Ragnos + PyroStudio ecosystem.
+- [PyroStudio](https://ragnos.build/docs/en/herramientas/pyrostudio/): native MariaDB/MySQL/PostgreSQL/Oracle/SQLite desktop client by the author of Ragnos, with SSH and HTTP tunnel for shared hosting and a "Generate Ragnos dataset" command (`ragnos:make --from-spec`); part of the Ragnos + PyroStudio ecosystem.
 - [MCP server](https://ragnos.build/docs/en/herramientas/mcp/): `php spark ragnos:mcp --no-header --user=<login>` lets AI assistants read (and with `--write`, change) datasets with that user's permissions.
 - [AI assistants](https://ragnos.build/docs/en/herramientas/asistentes_ia/): the AGENTS.md kit every project ships.
 

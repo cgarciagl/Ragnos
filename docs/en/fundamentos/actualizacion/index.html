@@ -351,7 +351,7 @@
 <p>Version 1.2 was never released on its own: everything it had ships in 2.0.</p>
 <ul>
 <li><strong>CSRF and secure headers enabled by default.</strong> Bring into your <code>app/Config/Filters.php</code> the alias <code>'csrf' =&gt; \Ragnos\Filters\RagnosCsrf::class</code>, <code>'csrf' =&gt; ['except' =&gt; ['admin/login']]</code> in <code>globals['before']</code>, and <code>'secureheaders'</code> in <code>globals['after']</code>; in <code>app/Config/Security.php</code>, <code>$regenerate = false</code> and <code>$expires = 0</code>. If you have your own <code>fetch()</code> calls with <code>POST</code>, add <code>Ragnos.Http.csrfHeaders()</code>. Details in <a href="../configuracion/#security-csrf-and-secure-headers">Configuration</a>.</li>
-<li>PostgreSQL and SQLite support (the <code>ragnos:sqlite</code> command, in <code>app/Commands/</code>).</li>
+<li>PostgreSQL, SQLite and Oracle support (the <code>ragnos:sqlite</code> and <code>ragnos:oracle</code> commands, in <code>app/Commands/</code>).</li>
 <li>New <code>multiselect</code> field type.</li>
 <li><strong>Database</strong>: <code>php spark migrate</code> adds the two-step verification columns and the <code>gen_permisos</code> table (the migrations don't fail if they already exist).</li>
 <li><strong>Editable group permissions</strong>: for the <em>Permissions by dataset</em> screen, copy <code>Controllers/Gruposdeusuarios.php</code>, <code>Views/admin/permisos.php</code> and the <code>perm_*</code> keys in <code>Language/{es,en}/Admin.php</code>.</li>
