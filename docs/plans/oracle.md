@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Estado** | En curso |
+| **Estado** | Completo (pendiente de revisión de Carlos) |
 | **Alcance** | Completo (fases 1 a 6), pedido por Carlos el 2026-12-08 |
 | **Esfuerzo total estimado** | 5 a 8 días |
 | **Creado** | 2026-12-08 |
@@ -164,8 +164,8 @@ Con esta regla:
 
 ### Fase 6: Libro ES/EN
 
-- [ ] 6.1 Anexo D «Ragnos con Oracle», más detallado que la guía, con figuras JPG.
-- [ ] 6.2 Secciones en cap2 (instalación), cap9 (`portableSql`) y cap19 (despliegue);
+- [x] 6.1 Anexo E «Ragnos con Oracle», más detallado que la guía, con figuras JPG.
+- [x] 6.2 Secciones en cap2 (instalación), cap9 (`portableSql`) y cap19 (despliegue);
       menciones de los cuatro motores.
 
 ## 4. Decisiones
@@ -202,6 +202,7 @@ Formato: `AAAA-MM-DD · fase/tarea · qué se hizo · commit`
 
 | Fecha | Tarea | Avance | Commit |
 |---|---|---|---|
+| 2026-12-08 | 6.1, 6.2 | Libro: Anexo E «Ragnos con Oracle» ES/EN (es E porque D ya es PyroStudio) con 4 figuras JPG (fuentes en `diagramas-libro/gen_oracle.py`); cap2 §sec-instalacion-oracle, cap9 `portableSql()` en Oracle, cap19 producción sobre Oracle, cap1/índice y menciones de los cuatro motores. Receta del ID puesto por trigger probada (c6d4669); `ragnos:oracle` ya no sugiere `migrate` (d00bbd5) | libro b735d33 |
 | 2026-12-08 | 5.1, 5.2 (+ correcciones) | La regla de nombres pasa a `OracleNames` (sin oci8 la declaración de campos fallaba en los otros motores: CI rojo en 7259675, 2143cfc). Tablas de otro esquema (`saturn.spriden`: `tableExists()`, `insertID()`), tipos de Oracle en `ragnos:make`/`make:query` (1c0d05a), texto de `RAISE_APPLICATION_ERROR` al usuario (aa7d090). Guía `avanzado/oracle.md` ES/EN, instalación, despliegue, helpers, tableros, novedades, README, guía de IA | 597151c |
 | 2026-12-08 | — | Plan creado. Entorno de pruebas: Oracle Database Free 23 en Docker, `oci8` 3.4 con Instant Client 23 | 03a5aa1 |
 | 2026-12-08 | 2.1-2.4, 3.1-3.3, 4.2 | `sampledatabase/oracle/` (base y demo, generada con `scripts/pg-demo-to-oracle.py`), `php spark ragnos:oracle [--demo] [--force]`, bloque en `.env.example`, doctor (oci8, driver, versión), tablero con rama Oracle, `OracleSql` con alias sin `AS`, `LIMIT` en CTE, `FROM DUAL` y `;` final; metadatos con variables enlazadas; nombres en MAYÚSCULAS declarados; job `demo-oracle`. Suites: 590 verdes en los 4 motores; demo-smoke y demo-full verdes en Oracle | 787014d |
