@@ -53,17 +53,24 @@ class RagnosConfig extends BaseConfig
 | `$authDriver` | `string` | Authentication driver: `native` (default) or `shield`. It can be set in `.env` with `ragnos.authDriver`. See [Authentication](../avanzado/autenticacion_integrada.md). |
 | `$Ragnos_openapi_*` | various | Enable and configure the OpenAPI documentation (`enabled`, `public`, `title`, `version`, `controllers`). See [API Mode](../avanzado/guia_modo_api.md#openapi-documentation). |
 
-## Routing (Auto Routing Legacy)
+## Routing: the URL Comes from the File
 
-Ragnos comes pre-configured by default to operate under CodeIgniter 4's **Auto Routing (Legacy)** mode. This automatic routing mechanism refers to the framework's core ability to directly map HTTP requests (URLs) to controller classes and their respective methods based on simple naming conventions, entirely eliminating the need to explicitly define or register each route within the `Routes.php` configuration file. When a request enters the system, the routing component parses the uniform resource identifier's segments: typically, the first segment matches the controller's name, while the second segment subsequently delegates execution to a specific method defined within that class.
+In Ragnos you never write routes by hand: the URL of every screen comes from the path of its file in `app/Controllers` (`Tienda/Productos.php` → `tienda/productos`), and each public method the controller declares adds a segment (`tienda/ordenes/calculatotal`).
 
-The defining characteristics of the Auto Routing mode lie in its transparency and agility. By removing the tedious burden of maintaining a massive list of routes and closures for every new module or endpoint added to the application, developers are free to immediately focus entirely on writing business logic and leveraging the rapid Dataset controllers that Ragnos provides out of the box. This deeply aligns with the framework's overarching "Low Code" philosophy, where robust CRUDs and advanced reports are spun up almost instantaneously, making their methods publicly accessible just by generating the file. Furthermore, it is a robust approach that has matured substantially over time, historically serving as the classic foundation in earlier iterations of CodeIgniter.
+Ragnos **does not need** CodeIgniter 4's Auto Routing (Legacy) to fulfill that convention. There are two mechanisms and both produce exactly the same URLs:
 
-The most notable advantages of utilizing the Legacy Auto Routing environment in Ragnos revolve around significantly reducing setup time and establishing vastly predictable URL structures. This proves to be invaluable for management platforms, administrative dashboards, and internal data applications interconnected seamlessly, where the volume of distinct controllers usually expands extremely fast. It naturally facilitates quick prototyping without forcing constant context switches between routing configuration layers and the actual controllers holding the logic. Crucially, leveraging auto-routing does not severely bottleneck the system's flexibility; developers can effectively embrace a hybrid model by continuing to manually write specific secure routes conventionally in the registry whenever strict control is necessary over particular parameterized URIs, successfully blending peak productivity speed with granular protective control when demanded.
+| | Auto Routing (Legacy) | Explicit routes (`RagnosRoutes::discover`) |
+| :-- | :-- | :-- |
+| When it acts | `$autoRoute = true` in `app/Config/Routing.php` (installation value) | `$autoRoute = false`; the call already ships in `app/Config/Routes.php` |
+| What is reachable | Any public method, even inherited ones | Only Ragnos actions and the methods your controller declares |
+| Routes you write | None | None |
+| Recommended for | Development | Production |
+
+The installation ships with Auto Routing on (CodeIgniter ships it off) only for convenience while developing: any controller you create answers right away. No Ragnos feature depends on it; turning it off removes no screens, menus, searches, reports or API mode.
 
 ### Working Without Auto Routing (Explicit Routes)
 
-If your security policy requires disabling Auto Routing, Ragnos keeps working fully. Just change one line in `app/Config/Routing.php`:
+For production, or when your security policy forbids Auto Routing, just change one line in `app/Config/Routing.php`:
 
 ```php
 public bool $autoRoute = false;

@@ -68,7 +68,7 @@ Antes de abrir el sistema, cambia la contraseña de `admin` desde el menú de us
 
 Apunta el *Document Root* del servidor a la carpeta pública de Ragnos (`public`). Si tu hosting exige otro nombre (`content`, `public_html`, `www`), renómbrala y actualiza `$publicDirectory` en `app/Config/Paths.php`; consulta [Configuración](../fundamentos/configuracion.md#carpeta-publica-public).
 
-Para mayor seguridad puedes desactivar el Auto Routing (`$autoRoute = false`): Ragnos registrará rutas explícitas solo para sus acciones. Consulta [Trabajar sin Auto Routing](../fundamentos/configuracion.md#trabajar-sin-auto-routing-rutas-explicitas).
+Desactiva el Auto Routing (`$autoRoute = false`). Ragnos no lo necesita: registrará rutas explícitas solo para sus acciones y los métodos que declares, con las mismas URLs. Consulta [Trabajar sin Auto Routing](../fundamentos/configuracion.md#trabajar-sin-auto-routing-rutas-explicitas).
 
 ## 5. Eliminar archivos de desarrollo
 
