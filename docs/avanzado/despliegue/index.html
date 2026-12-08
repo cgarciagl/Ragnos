@@ -319,7 +319,7 @@
 </div>
 <h2 id="4-carpeta-publica-y-servidor-web">4. Carpeta pública y servidor web</h2>
 <p>Apunta el <em>Document Root</em> del servidor a la carpeta pública de Ragnos (<code>public</code>). Si tu hosting exige otro nombre (<code>content</code>, <code>public_html</code>, <code>www</code>), renómbrala y actualiza <code>$publicDirectory</code> en <code>app/Config/Paths.php</code>; consulta <a href="../../fundamentos/configuracion/#carpeta-publica-public">Configuración</a>.</p>
-<p>Para mayor seguridad puedes desactivar el Auto Routing (<code>$autoRoute = false</code>): Ragnos registrará rutas explícitas solo para sus acciones. Consulta <a href="../../fundamentos/configuracion/#trabajar-sin-auto-routing-rutas-explicitas">Trabajar sin Auto Routing</a>.</p>
+<p>Desactiva el Auto Routing (<code>$autoRoute = false</code>). Ragnos no lo necesita: registrará rutas explícitas solo para sus acciones y los métodos que declares, con las mismas URLs. Consulta <a href="../../fundamentos/configuracion/#trabajar-sin-auto-routing-rutas-explicitas">Trabajar sin Auto Routing</a>.</p>
 <h2 id="5-eliminar-archivos-de-desarrollo">5. Eliminar archivos de desarrollo</h2>
 <p>Se recomienda no subir archivos innecesarios al servidor de producción:</p>
 <ul>

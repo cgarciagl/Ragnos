@@ -319,7 +319,7 @@
 </div>
 <h2 id="4-public-folder-and-web-server">4. Public Folder and Web Server</h2>
 <p>Point the server's <em>Document Root</em> to the Ragnos public folder (<code>public</code>). If your hosting requires another name (<code>content</code>, <code>public_html</code>, <code>www</code>), rename it and update <code>$publicDirectory</code> in <code>app/Config/Paths.php</code>; see <a href="../../fundamentos/configuracion/#public-folder-public">Configuration</a>.</p>
-<p>For extra security you can disable Auto Routing (<code>$autoRoute = false</code>): Ragnos will register explicit routes for its actions only. See <a href="../../fundamentos/configuracion/#working-without-auto-routing-explicit-routes">Working Without Auto Routing</a>.</p>
+<p>Turn off Auto Routing (<code>$autoRoute = false</code>). Ragnos does not need it: it will register explicit routes only for its actions and the methods you declare, with the same URLs. See <a href="../../fundamentos/configuracion/#working-without-auto-routing-explicit-routes">Working Without Auto Routing</a>.</p>
 <h2 id="5-remove-development-files">5. Remove Development Files</h2>
 <p>We recommend not uploading files that are unnecessary in production:</p>
 <ul>

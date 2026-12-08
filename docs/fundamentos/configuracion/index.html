@@ -246,7 +246,7 @@
               <ul class="nav flex-column">
               </ul>
             </li>
-            <li class="nav-item" data-bs-level="2"><a href="#enrutamiento-auto-routing-legacy" class="nav-link">Enrutamiento (Auto Routing Legacy)</a>
+            <li class="nav-item" data-bs-level="2"><a href="#enrutamiento-la-url-sale-del-archivo" class="nav-link">Enrutamiento: la URL sale del archivo</a>
               <ul class="nav flex-column">
               </ul>
             </li>
@@ -381,12 +381,43 @@
 </tr>
 </tbody>
 </table>
-<h2 id="enrutamiento-auto-routing-legacy">Enrutamiento (Auto Routing Legacy)</h2>
-<p>Ragnos viene preconfigurado por defecto para funcionar bajo el modo <strong>Auto Routing (Legacy)</strong> de CodeIgniter 4. Este mecanismo de enrutamiento automático se refiere a la capacidad del framework para mapear directamente las solicitudes HTTP (URLs) hacia las clases y métodos de los controladores basándose en simples convenciones de nomenclatura, sin la necesidad de definir o registrar cada ruta de manera explícita en el archivo de configuración <code>Routes.php</code>. Cuando una petición ingresa al sistema, el componente encargado de las rutas analiza los segmentos de la URL: el primer segmento corresponde al nombre del controlador y el segundo segmento invoca al método específico a ejecutar dentro de esa clase.</p>
-<p>Las características principales del modo Auto Routing radican en su transparencia y agilidad. Al evitar la labor tediosa de mantener un listado robusto de rutas y cierres (closures) por cada nuevo endpoint o módulo que se crea, el desarrollador puede centrarse inmediatamente en escribir la lógica de negocio y los controladores tipo Dataset que Ragnos facilita. Esto se alinea de forma natural con la filosofía "Low Code" del framework, donde la creación de componentes CRUD completos o reportes avanzados se logra prácticamente al instante, publicando automáticamente los métodos necesarios directamente a partir de su existencia en el archivo. Además, es un modo que ha madurado a lo largo del tiempo e históricamente ha sido la forma clásica de trabajo en versiones previas de CodeIgniter.</p>
-<p>Las ventajas más destacables de usar el entorno Legacy Auto Routing en Ragnos incluyen una drástica reducción del tiempo de configuración y un enrutamiento altamente predecible. Esto resulta invaluable para proyectos de gestión, paneles administrativos y utilidades internas interconectadas, en donde la cantidad de controladores tiende a crecer con gran rapidez. Permite también la rápida visualización y prototipado sin tener que alternar constantemente entre archivos de mapeo de rutas y los propios controladores. Es fundamental mencionar que esto no limita la flexibilidad de la plataforma; el desarrollador puede, en un modelo híbrido, seguir definiendo excepciones o rutas seguras de manera convencional en la configuración en los casos donde necesite control estricto sobre URI paramétricas específicas, manteniendo lo mejor de ambos mundos: rapidez productiva y control granular cuando la capa de seguridad o restricciones lo requieran.</p>
+<h2 id="enrutamiento-la-url-sale-del-archivo">Enrutamiento: la URL sale del archivo</h2>
+<p>En Ragnos nunca escribes rutas a mano: la URL de cada pantalla sale de la ruta de su archivo en <code>app/Controllers</code> (<code>Tienda/Productos.php</code> → <code>tienda/productos</code>) y cada método público propio agrega un segmento (<code>tienda/ordenes/calculatotal</code>).</p>
+<p>Ragnos <strong>no necesita</strong> el Auto Routing (Legacy) de CodeIgniter 4 para cumplir esa convención. Hay dos mecanismos y ambos producen exactamente las mismas URLs:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;"></th>
+<th style="text-align: left;">Auto Routing (Legacy)</th>
+<th style="text-align: left;">Rutas explícitas (<code>RagnosRoutes::discover</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Cuándo actúa</td>
+<td style="text-align: left;"><code>$autoRoute = true</code> en <code>app/Config/Routing.php</code> (valor de la instalación)</td>
+<td style="text-align: left;"><code>$autoRoute = false</code>; la llamada ya está en <code>app/Config/Routes.php</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Qué queda expuesto</td>
+<td style="text-align: left;">Cualquier método público, incluso heredado</td>
+<td style="text-align: left;">Solo las acciones de Ragnos y los métodos que declara tu controlador</td>
+</tr>
+<tr>
+<td style="text-align: left;">Rutas que escribes</td>
+<td style="text-align: left;">Ninguna</td>
+<td style="text-align: left;">Ninguna</td>
+</tr>
+<tr>
+<td style="text-align: left;">Recomendado para</td>
+<td style="text-align: left;">Desarrollo</td>
+<td style="text-align: left;">Producción</td>
+</tr>
+</tbody>
+</table>
+<p>La instalación trae el Auto Routing encendido (CodeIgniter lo trae apagado de fábrica) solo por comodidad durante el desarrollo: cualquier controlador que crees responde al instante. Ninguna función de Ragnos depende de él; apagarlo no quita pantallas, menús, búsquedas, reportes ni el modo API.</p>
 <h3 id="trabajar-sin-auto-routing-rutas-explicitas">Trabajar sin Auto Routing (rutas explícitas)</h3>
-<p>Si tu política de seguridad exige desactivar el Auto Routing, Ragnos sigue funcionando completo. Basta con cambiar una línea en <code>app/Config/Routing.php</code>:</p>
+<p>Para producción, o si tu política de seguridad prohíbe el Auto Routing, basta con cambiar una línea en <code>app/Config/Routing.php</code>:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="x">public bool $autoRoute = false;</span>
 </code></pre></div>
 <p>Al detectarlo, <code>app/Config/Routes.php</code> llama a <code>Ragnos\Routing\RagnosRoutes::discover($routes)</code>, que recorre <code>app/Controllers</code> y registra, para cada controlador:</p>
