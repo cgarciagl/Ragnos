@@ -133,7 +133,7 @@ class RagnosSearch {
         });
       } catch (error) {
         console.error("Simple search error:", error);
-        showToast("No fue posible completar la búsqueda", "error");
+        showToast(globalThis.Ragnos_lang?.searchFailed || "The search could not be completed", "error");
       }
     };
 
@@ -299,7 +299,7 @@ class RagnosSearch {
         ...(globalThis.Ragnos_csrf || {}),
       });
       await new Promise((resolve) => {
-        const searchTitle = (document.documentElement.dataset.uiLang || "es").startsWith("es") ? "Búsqueda" : "Search";
+        const searchTitle = globalThis.Ragnos_lang?.searchTitle || "Search";
         showModal(content, searchTitle, "YSearchModal", () => {
           document
             .getElementById("YSearchModal")
