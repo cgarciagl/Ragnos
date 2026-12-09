@@ -57,14 +57,14 @@ $appTitle     = $ragnosConfig->Ragnos_all_to_uppercase ? strtoupper($ragnosConfi
         <ul class="navbar-nav ms-auto align-items-center flex-row gap-2">
             <!-- Dark / Light Theme Toggle -->
             <li class="nav-item">
-                <button class="nav-link btn btn-link border-0 p-2 text-body" id="ragnos-theme-toggle" type="button" title="Alternar tema claro/oscuro" aria-label="Alternar tema">
+                <button class="nav-link btn btn-link border-0 p-2 text-body" id="ragnos-theme-toggle" type="button" title="<?= esc(lang('Admin.topbar_toggle_theme'), 'attr') ?>" aria-label="<?= esc(lang('Admin.topbar_toggle_theme_aria'), 'attr') ?>">
                     <i class="bi bi-moon-stars-fill theme-icon-active fs-5"></i>
                 </button>
             </li>
 
             <!-- Fullscreen Toggle -->
             <li class="nav-item d-none d-sm-block">
-                <a class="nav-link p-2 text-body" href="#" data-lte-toggle="fullscreen" title="Pantalla completa">
+                <a class="nav-link p-2 text-body" href="#" data-lte-toggle="fullscreen" title="<?= esc(lang('Admin.topbar_fullscreen'), 'attr') ?>">
                     <i data-lte-icon="maximize" class="bi bi-arrows-fullscreen fs-5" style="display: none;"></i>
                     <i data-lte-icon="minimize" class="bi bi-fullscreen-exit fs-5" style="display: block;"></i>
                 </a>
@@ -80,25 +80,25 @@ $appTitle     = $ragnosConfig->Ragnos_all_to_uppercase ? strtoupper($ragnosConfi
                     <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-2" style="min-width: 230px;">
                         <li class="px-3 py-2 border-bottom bg-body-tertiary rounded-top">
                             <div class="fw-bold text-body"><?= esc($auth->name()); ?></div>
-                            <small class="text-muted text-truncate d-block">Usuario del sistema</small>
+                            <small class="text-muted text-truncate d-block"><?= lang('Admin.topbar_system_user') ?></small>
                         </li>
                         <li>
                             <a href="<?= site_url('/admin/perfil'); ?>" class="dropdown-item d-flex align-items-center gap-2 py-2">
                                 <i class="bi bi-person-circle text-primary"></i>
-                                <span>Mi Perfil</span>
+                                <span><?= lang('Admin.topbar_my_profile') ?></span>
                             </a>
                         </li>
                         <li>
                             <a href="javascript:void(0);" class="dropdown-item d-flex align-items-center gap-2 py-2" id="btn-cambiar-password-propio">
                                 <i class="bi bi-key text-warning"></i>
-                                <span>Cambiar Contraseña</span>
+                                <span><?= lang('Admin.topbar_change_password') ?></span>
                             </a>
                         </li>
                         <li><hr class="dropdown-divider my-1"></li>
                         <li>
                             <a href="<?= site_url('admin/logout'); ?>" class="dropdown-item d-flex align-items-center gap-2 py-2 text-danger">
                                 <i class="bi bi-door-closed text-danger"></i>
-                                <span>Cerrar Sesión</span>
+                                <span><?= lang('Admin.topbar_logout') ?></span>
                             </a>
                         </li>
                     </ul>
@@ -137,20 +137,20 @@ $appTitle     = $ragnosConfig->Ragnos_all_to_uppercase ? strtoupper($ragnosConfi
     // Modal para cambio de contraseña propio
     document.getElementById('btn-cambiar-password-propio')?.addEventListener('click', function () {
         Swal.fire({
-            title: 'Cambiar contraseña',
+            title: <?= json_encode(lang('Admin.pw_title')) ?>,
             html: `
                 <div class="text-start">
-                    <label for="pw-actual" class="form-label small mb-1">Contraseña actual</label>
+                    <label for="pw-actual" class="form-label small mb-1"><?= esc(lang('Admin.pw_current')) ?></label>
                     <input type="password" id="pw-actual" class="form-control mb-3" autocomplete="current-password">
-                    <label for="pw-nueva" class="form-label small mb-1">Nueva contraseña (mínimo 8 caracteres)</label>
+                    <label for="pw-nueva" class="form-label small mb-1"><?= esc(lang('Admin.pw_new')) ?></label>
                     <input type="password" id="pw-nueva" class="form-control mb-3" autocomplete="new-password">
-                    <label for="pw-confirma" class="form-label small mb-1">Confirmar nueva contraseña</label>
+                    <label for="pw-confirma" class="form-label small mb-1"><?= esc(lang('Admin.pw_confirm')) ?></label>
                     <input type="password" id="pw-confirma" class="form-control" autocomplete="new-password">
                 </div>`,
             focusConfirm: false,
             showCancelButton: true,
-            confirmButtonText: 'Cambiar',
-            cancelButtonText: 'Cancelar',
+            confirmButtonText: <?= json_encode(lang('Admin.pw_change')) ?>,
+            cancelButtonText: <?= json_encode(lang('Admin.pw_cancel')) ?>,
             showLoaderOnConfirm: true,
             didOpen: () => document.getElementById('pw-actual')?.focus(),
             preConfirm: () => {
@@ -158,22 +158,22 @@ $appTitle     = $ragnosConfig->Ragnos_all_to_uppercase ? strtoupper($ragnosConfi
                 const password = document.getElementById('pw-nueva').value;
                 const confirma = document.getElementById('pw-confirma').value;
                 if (!actual || !password) {
-                    Swal.showValidationMessage('Completa todos los campos');
+                    Swal.showValidationMessage(<?= json_encode(lang('Admin.pw_fill_all')) ?>);
                     return false;
                 }
                 if (password.length < 8) {
-                    Swal.showValidationMessage('La nueva contraseña debe tener al menos 8 caracteres');
+                    Swal.showValidationMessage(<?= json_encode(lang('Admin.pw_min_length')) ?>);
                     return false;
                 }
                 if (password !== confirma) {
-                    Swal.showValidationMessage('Las contraseñas no coinciden');
+                    Swal.showValidationMessage(<?= json_encode(lang('Admin.pw_mismatch')) ?>);
                     return false;
                 }
                 return getObject('admin/cambiar_password', { actual: actual, password: password })
                     .then(data => {
                         if (data.result === 'error') {
                             const errors = data.errors || {};
-                            throw new Error(errors.actual || errors.password || 'Error al cambiar la contraseña');
+                            throw new Error(errors.actual || errors.password || <?= json_encode(lang('Admin.pw_error')) ?>);
                         }
                         return data;
                     })
@@ -186,8 +186,8 @@ $appTitle     = $ragnosConfig->Ragnos_all_to_uppercase ? strtoupper($ragnosConfi
             if (result.isConfirmed) {
                 Swal.fire({
                     icon: 'success',
-                    title: '¡Éxito!',
-                    text: 'Tu contraseña ha sido cambiada correctamente.',
+                    title: <?= json_encode(lang('Admin.pw_success_title')) ?>,
+                    text: <?= json_encode(lang('Admin.pw_success_text')) ?>,
                     timer: 2000,
                     showConfirmButton: false
                 });

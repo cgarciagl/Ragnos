@@ -14,19 +14,19 @@ class ClientesOrdenes extends RDatasetController
     {
         parent::__construct();
         $this->setPermissions(['*' => 'read,export']);
-        $this->setTitle('Órdenes');
+        $this->setTitle(lang('Demo.orders'));
         $this->setTableName('orders');
         $this->setIdField('orderNumber');
         $this->setAutoIncrement(false);
 
-        $this->addField('customerNumber', ['label' => 'Cliente', 'type' => 'hidden', 'default' => $this->master]);
-        $this->addField('orderNumber', ['label' => 'Número de orden']);
-        $this->addField('orderDate', ['label' => 'Fecha de orden', 'type' => 'date']);
-        $this->addField('requiredDate', ['label' => 'Fecha requerida', 'type' => 'date']);
-        $this->addField('shippedDate', ['label' => 'Fecha de envío', 'type' => 'date']);
-        $this->addField('status', ['label' => 'Estado', 'type' => 'dropdown', 'options' => Ordenes::STATUSES]);
+        $this->addField('customerNumber', ['label' => lang('Demo.customer'), 'type' => 'hidden', 'default' => $this->master]);
+        $this->addField('orderNumber', ['label' => lang('Demo.order_number')]);
+        $this->addField('orderDate', ['label' => lang('Demo.order_date'), 'type' => 'date']);
+        $this->addField('requiredDate', ['label' => lang('Demo.required_date'), 'type' => 'date']);
+        $this->addField('shippedDate', ['label' => lang('Demo.shipped_date'), 'type' => 'date']);
+        $this->addField('status', ['label' => lang('Demo.status'), 'type' => 'dropdown', 'options' => Ordenes::statuses()]);
         $this->addField('total', [
-            'label' => 'Total',
+            'label' => lang('Demo.total'),
             'rules' => 'disabled|money',
             'query' => 'select sum(od.`quantityOrdered` * od.`priceEach`) from orderdetails od where od.`orderNumber` = orders.`orderNumber`',
         ]);

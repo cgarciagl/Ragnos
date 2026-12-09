@@ -13,15 +13,15 @@
  * @var string|null                                                  $aviso
  */
 $acciones = [
-    'INSERT' => ['Alta', 'text-bg-success'],
-    'UPDATE' => ['Edición', 'text-bg-primary'],
-    'DELETE' => ['Baja', 'text-bg-danger'],
+    'INSERT' => [lang('Admin.action_insert'), 'text-bg-success'],
+    'UPDATE' => [lang('Admin.action_update'), 'text-bg-primary'],
+    'DELETE' => [lang('Admin.action_delete'), 'text-bg-danger'],
 ];
 $tarjetas = [
-    ['Usuarios registrados', $contadores['usuarios'], 'bi-people-fill', '#007bff'],
-    ['Usuarios activos', $contadores['activos'], 'bi-person-check-fill', '#28a745'],
-    ['Grupos de usuarios', $contadores['grupos'], 'bi-diagram-3-fill', '#3f51b5'],
-    ['Cambios (últimos 7 días)', $contadores['cambios7dias'], 'bi-clock-history', '#fd7e14'],
+    [lang('Admin.home_card_users'), $contadores['usuarios'], 'bi-people-fill', '#007bff'],
+    [lang('Admin.home_card_active'), $contadores['activos'], 'bi-person-check-fill', '#28a745'],
+    [lang('Admin.home_card_groups'), $contadores['grupos'], 'bi-diagram-3-fill', '#3f51b5'],
+    [lang('Admin.home_card_changes'), $contadores['cambios7dias'], 'bi-clock-history', '#fd7e14'],
 ];
 ?>
 
@@ -31,8 +31,8 @@ $tarjetas = [
 
 <div class="d-flex justify-content-between align-items-center mb-4">
     <div>
-        <h3 class="mb-1 fw-bold text-body animate__animated animate__fadeInDown">Bienvenido a Ragnos</h3>
-        <p class="text-muted small mb-0">Resumen del sistema y actividad reciente</p>
+        <h3 class="mb-1 fw-bold text-body animate__animated animate__fadeInDown"><?= lang('Admin.home_welcome') ?></h3>
+        <p class="text-muted small mb-0"><?= lang('Admin.home_subtitle') ?></p>
     </div>
 </div>
 
@@ -63,24 +63,24 @@ $tarjetas = [
     <div class="col-lg-8 mb-4">
         <div class="card h-100 shadow-sm">
             <div class="card-header">
-                <h3 class="card-title mb-0"><i class="bi bi-activity me-2"></i>Actividad reciente</h3>
+                <h3 class="card-title mb-0"><i class="bi bi-activity me-2"></i><?= lang('Admin.home_recent') ?></h3>
             </div>
             <div class="card-body p-0">
                 <?php if (empty($actividad)): ?>
                     <div class="text-center text-muted py-5">
                         <i class="bi bi-inbox fs-1 d-block mb-2"></i>
-                        Aún no hay cambios registrados en la bitácora de auditoría.
+                        <?= lang('Admin.home_no_changes') ?>
                     </div>
                 <?php else: ?>
                     <div class="table-responsive">
                         <table class="table table-hover align-middle mb-0">
                             <thead>
                                 <tr>
-                                    <th>Fecha</th>
-                                    <th>Usuario</th>
-                                    <th>Acción</th>
-                                    <th>Tabla</th>
-                                    <th class="text-end">Registro</th>
+                                    <th><?= lang('Admin.col_date') ?></th>
+                                    <th><?= lang('Admin.col_user') ?></th>
+                                    <th><?= lang('Admin.col_action') ?></th>
+                                    <th><?= lang('Admin.col_table') ?></th>
+                                    <th class="text-end"><?= lang('Admin.col_record') ?></th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -88,7 +88,7 @@ $tarjetas = [
                                     <?php [$etiqueta, $clase] = $acciones[$fila['action']] ?? [$fila['action'], 'text-bg-secondary']; ?>
                                     <tr>
                                         <td class="text-nowrap small"><?= esc((string) $fila['created_at']) ?></td>
-                                        <td><?= esc($fila['usu_nombre'] ?? 'Sistema') ?></td>
+                                        <td><?= esc($fila['usu_nombre'] ?? lang('Admin.audit_system_user')) ?></td>
                                         <td><span class="badge <?= $clase ?>"><?= esc($etiqueta) ?></span></td>
                                         <td><code><?= esc($fila['table_name']) ?></code></td>
                                         <td class="text-end"><?= esc((string) $fila['record_id']) ?></td>
@@ -106,17 +106,17 @@ $tarjetas = [
         <?php if ($esAdministrador): ?>
             <div class="card shadow-sm mb-4">
                 <div class="card-header">
-                    <h3 class="card-title mb-0"><i class="bi bi-lightning-charge me-2"></i>Accesos rápidos</h3>
+                    <h3 class="card-title mb-0"><i class="bi bi-lightning-charge me-2"></i><?= lang('Admin.home_quick') ?></h3>
                 </div>
                 <div class="list-group list-group-flush">
                     <a class="list-group-item list-group-item-action" href="<?= site_url('usuarios') ?>">
-                        <i class="bi bi-person-circle me-2"></i>Usuarios
+                        <i class="bi bi-person-circle me-2"></i><?= lang('Admin.menu_users') ?>
                     </a>
                     <a class="list-group-item list-group-item-action" href="<?= site_url('gruposdeusuarios') ?>">
-                        <i class="bi bi-people me-2"></i>Grupos de usuarios
+                        <i class="bi bi-people me-2"></i><?= lang('Admin.home_card_groups') ?>
                     </a>
                     <a class="list-group-item list-group-item-action" href="<?= site_url('admin/perfil') ?>">
-                        <i class="bi bi-person-badge-fill me-2"></i>Mi perfil
+                        <i class="bi bi-person-badge-fill me-2"></i><?= lang('Admin.profile_title') ?>
                     </a>
                 </div>
             </div>
@@ -124,15 +124,15 @@ $tarjetas = [
 
         <div class="card shadow-sm">
             <div class="card-header">
-                <h3 class="card-title mb-0"><i class="bi bi-rocket-takeoff me-2"></i>Primeros pasos</h3>
+                <h3 class="card-title mb-0"><i class="bi bi-rocket-takeoff me-2"></i><?= lang('Admin.home_first_steps') ?></h3>
             </div>
             <div class="card-body small">
-                <p class="mb-2">Genera tu primer módulo CRUD a partir de una tabla:</p>
+                <p class="mb-2"><?= lang('Admin.home_gen_module') ?></p>
                 <pre class="bg-body-tertiary rounded p-2 mb-3 text-wrap text-break"><code>php spark ragnos:make</code></pre>
-                <p class="mb-2">¿Quieres ver Ragnos en acción con datos reales? Importa la demo de la tienda de modelos a escala:</p>
+                <p class="mb-2"><?= lang('Admin.home_demo') ?></p>
                 <pre class="bg-body-tertiary rounded p-2 mb-3 text-wrap text-break"><code>mysql -u root -p ragnos &lt; sampledatabase/demo_classicmodels.sql</code></pre>
                 <a href="https://ragnos.build/docs/" target="_blank" rel="noopener" class="btn btn-sm btn-outline-primary">
-                    <i class="bi bi-book me-1"></i>Documentación
+                    <i class="bi bi-book me-1"></i><?= lang('Admin.home_docs') ?>
                 </a>
             </div>
         </div>

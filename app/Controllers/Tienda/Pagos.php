@@ -10,14 +10,14 @@ class Pagos extends RDatasetController
     {
         parent::__construct();
         $this->checkLogin();
-        $this->setTitle('Pagos');
+        $this->setTitle(lang('Demo.payments'));
         $this->setTableName('payments');
         $this->setIdField('idPayment');
-        $this->addField('customerNumber', ['label' => 'Cliente', 'rules' => 'required']);
+        $this->addField('customerNumber', ['label' => lang('Demo.customer'), 'rules' => 'required']);
         $this->addSearch('customerNumber', 'Tienda\Clientes');
-        $this->addField('checkNumber', ['label' => 'Número de cheque', 'rules' => 'required']);
-        $this->addField('paymentDate', ['label' => 'Fecha de pago', 'rules' => 'required', 'type' => 'date']);
-        $this->addField('amount', ['label' => 'Monto', 'rules' => 'required|numeric|money|greater_than[0]']);
+        $this->addField('checkNumber', ['label' => lang('Demo.check_number'), 'rules' => 'required']);
+        $this->addField('paymentDate', ['label' => lang('Demo.payment_date'), 'rules' => 'required', 'type' => 'date']);
+        $this->addField('amount', ['label' => lang('Demo.amount'), 'rules' => 'required|numeric|money|greater_than[0]']);
 
         $this->setTableFields(['customerNumber', 'checkNumber', 'paymentDate', 'amount']);
 

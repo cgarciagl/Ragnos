@@ -9,11 +9,11 @@
                 <div class="card-header">
                     <h3 class="card-title">
                         <i class="bi bi-gear spinner-border" id="girando"></i>
-                        <span id="textotitulo">Procesando...</span>
+                        <span id="textotitulo"><?= lang('Ragnos.Ragnos_processing') ?></span>
                     </h3>
                 </div>
                 <div class="card-body">
-                    <h4 id="textopbar">Iniciando proceso...</h4>
+                    <h4 id="textopbar"><?= lang('Ragnos.Ragnos_process_starting') ?></h4>
 
                     <div class="progress">
                         <div class="progress-bar" role="progressbar" id="pbar" style="width: 0%;">
@@ -48,7 +48,7 @@
                 allowEscapeKey: false
             }).then((result) => {
                 if (result.isConfirmed) {
-                    document.getElementById('textopbar').innerText = 'Iniciando proceso...';
+                    document.getElementById('textopbar').innerText = '<?= lang('Ragnos.Ragnos_process_starting') ?>';
                     document.getElementById('girando').classList.add('spinner-border');
                     tracker.start();
                 } else {

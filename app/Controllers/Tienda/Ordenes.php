@@ -6,48 +6,52 @@ use Ragnos\Controllers\RDatasetController;
 
 class Ordenes extends RDatasetController
 {
-    public const STATUSES = [
-        'Shipped'    => 'Enviado',
-        'Resolved'   => 'Resuelto',
-        'Cancelled'  => 'Cancelado',
-        'On Hold'    => 'En espera',
-        'Disputed'   => 'Disputado',
-        'In Process' => 'En proceso'
-    ];
+    /** Etiquetas de estado en el idioma de la interfaz; las claves son los valores guardados. */
+    public static function statuses(): array
+    {
+        return [
+            'Shipped'    => lang('Demo.status_shipped'),
+            'Resolved'   => lang('Demo.status_resolved'),
+            'Cancelled'  => lang('Demo.status_cancelled'),
+            'On Hold'    => lang('Demo.status_on_hold'),
+            'Disputed'   => lang('Demo.status_disputed'),
+            'In Process' => lang('Demo.status_in_process'),
+        ];
+    }
 
     function __construct()
     {
         parent::__construct();
         $this->checkLogin();
-        $this->setTitle('Ordenes de compra');
+        $this->setTitle(lang('Demo.purchase_orders'));
         $this->setTableName('orders');
         $this->setIdField('orderNumber');
         $this->setAutoIncrement(false);
 
-        $this->addField('orderNumber', ['label' => 'Número de orden', 'rules' => 'required|is_unique']);
-        $this->addField('orderDate', ['label' => 'Fecha de orden', 'rules' => 'required', 'type' => 'date']);
+        $this->addField('orderNumber', ['label' => lang('Demo.order_number'), 'rules' => 'required|is_unique']);
+        $this->addField('orderDate', ['label' => lang('Demo.order_date'), 'rules' => 'required', 'type' => 'date']);
         // requiredDate es NOT NULL en la tabla: sin 'required', MySQL guardaba una
         // fecha cero y PostgreSQL rechazaba el alta.
-        $this->addField('requiredDate', ['label' => 'Fecha requerida', 'rules' => 'required', 'type' => 'date']);
-        $this->addField('shippedDate', ['label' => 'Fecha de envío', 'rules' => '', 'type' => 'date']);
+        $this->addField('requiredDate', ['label' => lang('Demo.required_date'), 'rules' => 'required', 'type' => 'date']);
+        $this->addField('shippedDate', ['label' => lang('Demo.shipped_date'), 'rules' => '', 'type' => 'date']);
 
         $this->addField('status', [
-            'label'   => 'Estado',
+            'label'   => lang('Demo.status'),
             'rules'   => 'required',
             'type'    => 'dropdown',
             'default' => 'In Process',
-            'options' => self::STATUSES
+            'options' => self::statuses()
         ]);
 
-        $this->addField('customerNumber', ['label' => 'Cliente', 'rules' => 'required']);
+        $this->addField('customerNumber', ['label' => lang('Demo.customer'), 'rules' => 'required']);
         $this->addSearch('customerNumber', 'Tienda\Clientes');
 
-        $this->addField('comments', ['label' => 'Comentarios', 'type' => 'textarea']);
+        $this->addField('comments', ['label' => lang('Demo.comments'), 'type' => 'textarea']);
 
         $this->addField(
             'total',
             [
-                'label' => 'Total',
+                'label' => lang('Demo.total'),
                 'rules' => 'disabled|money',
                 'query' => 'select sum(od.`quantityOrdered` * od.`priceEach`) from orderdetails od where od.`orderNumber` = orders.`orderNumber`',
             ]
@@ -60,7 +64,7 @@ class Ordenes extends RDatasetController
 
         // Acciones masivas: casillas en la grilla y el menú "Seleccionados"
         // (Borrar, Exportar y esta acción propia).
-        $this->addBulkAction('marcarEnviadas', 'Marcar como enviadas', 'marcarEnviada', ['icon' => 'bi-truck']);
+        $this->addBulkAction('marcarEnviadas', lang('Demo.mark_shipped'), 'marcarEnviada', ['icon' => 'bi-truck']);
     }
 
     /**
@@ -71,7 +75,7 @@ class Ordenes extends RDatasetController
     public function marcarEnviada($id, array $orden)
     {
         if ($orden['status'] === 'Cancelled') {
-            return 'Está cancelada; no se puede enviar.';
+            return lang('Demo.cancelled_cannot_ship');
         }
         if ($orden['status'] !== 'Shipped') {
             $this->db->table('orders')
@@ -93,7 +97,7 @@ class Ordenes extends RDatasetController
 
         // Validate input
         if (empty($orderNumber)) {
-            return $this->respondWithError(400, 'El número de orden es requerido');
+            return $this->respondWithError(400, lang('Demo.order_number_required'));
         }
 
         try {
@@ -114,7 +118,7 @@ class Ordenes extends RDatasetController
             ]);
         } catch (\Exception $e) {
             log_message('error', 'Error al calcular el total de la orden: ' . $e->getMessage());
-            return $this->respondWithError(500, 'Error al calcular el total');
+            return $this->respondWithError(500, lang('Demo.total_error'));
         }
     }
 
@@ -139,7 +143,7 @@ class Ordenes extends RDatasetController
             $ordenActual = $this->modelo->find($id);
             if ($ordenActual['status'] === 'Shipped') {
                 // Ragnos capturará esto y mostrará un error bonito
-                raise("No puedes cancelar una orden que ya fue enviada. Haz una devolución.");
+                raise(lang('Demo.cannot_cancel_shipped'));
             }
         }
 
@@ -155,7 +159,7 @@ class Ordenes extends RDatasetController
         // No permitir borrar órdenes enviadas, solo cancelarlas
         $orden = $this->modelo->find($id);
         if ($orden && $orden['status'] === 'Shipped') {
-            raise("Por seguridad y auditoría, las órdenes enviadas no se pueden eliminar.");
+            raise(lang('Demo.cannot_delete_shipped'));
         }
     }
 }

@@ -35,7 +35,7 @@ trait CrudOperationsTrait
     private function performInsert(): void
     {
         if (!$this->canInsert) {
-            $this->errors['general_error'] = 'No tiene permisos para crear registros.';
+            $this->errors['general_error'] = lang('Ragnos.Ragnos_no_permission_create');
             return;
         }
 
@@ -52,7 +52,7 @@ trait CrudOperationsTrait
             $this->controller->_beforeInsert($inputDataArray);
             $primaryKey = $this->runWriteStatement(fn () => $this->insert($inputDataArray));
             if ($primaryKey === false) {
-                throw $this->dbFailure(DbErrorMessage::SAVE, 'No se pudo insertar el registro.');
+                throw $this->dbFailure(DbErrorMessage::SAVE, lang('Ragnos.Ragnos_insert_failed'));
             }
 
             setInputOverride($this->primaryKey, $primaryKey);
@@ -60,7 +60,7 @@ trait CrudOperationsTrait
             $this->logAudit('INSERT', $primaryKey, ['new' => $inputDataArray]);
             $this->controller->_afterInsert();
 
-            $this->commitWriteTransaction(DbErrorMessage::SAVE, 'No se pudo confirmar la inserción.');
+            $this->commitWriteTransaction(DbErrorMessage::SAVE, lang('Ragnos.Ragnos_commit_insert_failed'));
         } catch (\Throwable $e) {
             $this->db->transRollback();
             $this->insertedId = null;
@@ -74,7 +74,7 @@ trait CrudOperationsTrait
     private function performUpdate(): void
     {
         if (!$this->canUpdate) {
-            $this->errors['general_error'] = 'No tiene permisos para actualizar registros.';
+            $this->errors['general_error'] = lang('Ragnos.Ragnos_no_permission_update');
             return;
         }
 
@@ -102,7 +102,7 @@ trait CrudOperationsTrait
                 }
 
                 if (!$this->runWriteStatement(fn () => $this->update($id, $inputDataArray))) {
-                    throw $this->dbFailure(DbErrorMessage::SAVE, 'No se pudo actualizar el registro.');
+                    throw $this->dbFailure(DbErrorMessage::SAVE, lang('Ragnos.Ragnos_update_failed'));
                 }
 
                 $datosQueCambian = [];
@@ -123,7 +123,7 @@ trait CrudOperationsTrait
 
                 $this->controller->_afterUpdate();
 
-                $this->commitWriteTransaction(DbErrorMessage::SAVE, 'No se pudo confirmar la actualización.');
+                $this->commitWriteTransaction(DbErrorMessage::SAVE, lang('Ragnos.Ragnos_commit_update_failed'));
             }
         } catch (\Throwable $e) {
             $this->db->transRollback();
@@ -149,7 +149,7 @@ trait CrudOperationsTrait
 
                 $currentRecord = $this->find($id);
                 if (!$currentRecord) {
-                    throw new \RuntimeException("El registro con ID {$id} no existe.");
+                    throw new \RuntimeException(lang('Ragnos.Ragnos_record_id_not_found', [$id]));
                 }
                 // En un borrado, oldValue() devuelve lo que hay en la base de
                 // datos y no los Ragnos_value_ant_ que mande el cliente.
@@ -163,11 +163,11 @@ trait CrudOperationsTrait
 
                 $band = $this->runWriteStatement(fn () => $this->where($this->primaryKey, $id)->delete());
                 if (!$band) {
-                    throw $this->dbFailure(DbErrorMessage::DELETE, 'No se pudo eliminar el registro.');
+                    throw $this->dbFailure(DbErrorMessage::DELETE, lang('Ragnos.Ragnos_delete_failed'));
                 }
 
                 $this->controller->_afterDelete();
-                $this->commitWriteTransaction(DbErrorMessage::DELETE, 'No se pudo confirmar la eliminación.');
+                $this->commitWriteTransaction(DbErrorMessage::DELETE, lang('Ragnos.Ragnos_commit_delete_failed'));
             } catch (\Throwable $e) {
                 $this->db->transRollback();
                 $band = false;
@@ -177,7 +177,7 @@ trait CrudOperationsTrait
                 $this->endWriteTransaction();
             }
         } else {
-            $this->errors['general_error'] = 'No tiene permisos para eliminar registros.';
+            $this->errors['general_error'] = lang('Ragnos.Ragnos_no_permission_delete');
         }
         return $band;
     }
@@ -197,7 +197,7 @@ trait CrudOperationsTrait
             $this->assertRecordVisible($id);
             $record = $this->find($id);
             if (!$record) {
-                throw new \RuntimeException("El registro con ID {$id} no existe.");
+                throw new \RuntimeException(lang('Ragnos.Ragnos_record_id_not_found', [$id]));
             }
             setOldRecordCache($record, true);
 
@@ -730,7 +730,7 @@ trait CrudOperationsTrait
         $this->completeFieldList();
         $current = $this->find($id);
         if (!$current) {
-            $this->errors['general_error'] = "El registro con ID {$id} no existe.";
+            $this->errors['general_error'] = lang('Ragnos.Ragnos_record_id_not_found', [$id]);
 
             return $this->errors;
         }

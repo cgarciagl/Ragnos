@@ -13,17 +13,17 @@ class Usuarios extends RDatasetController
 
         $this->checkUserInGroup('Administrador');
 
-        $this->setTitle('👨🏻‍💻 Usuarios');
+        $this->setTitle('👨🏻‍💻 ' . lang('Admin.menu_users'));
 
         $this->setTableName('gen_usuarios');
         $this->setIdField('usu_id');
 
-        $this->addField('usu_nombre', ['label' => 'Nombre', 'rules' => 'required']);
-        $this->addField('usu_login', ['label' => 'Login', 'rules' => 'required|is_unique']);
+        $this->addField('usu_nombre', ['label' => lang('Admin.users_name'), 'rules' => 'required']);
+        $this->addField('usu_login', ['label' => lang('Admin.users_login'), 'rules' => 'required|is_unique']);
         $this->addField(
             'usu_pword',
             [
-                'label'   => 'Password',
+                'label'   => lang('Admin.users_password'),
                 'rules'   => 'required',
                 'type'    => 'password',
                 'default' => 'pword123',
@@ -42,18 +42,18 @@ class Usuarios extends RDatasetController
         // );
 
         $this->addField('usu_activo', [
-            'label'    => 'Activo',
+            'label'    => lang('Admin.users_active'),
             'type'     => 'switch',
             'default'  => 'N',
             'onValue'  => 'S',
             'offValue' => 'N'
         ]);
 
-        $this->addField('usu_grupo', ['label' => 'Grupo', 'rules' => 'required']);
+        $this->addField('usu_grupo', ['label' => lang('Admin.users_group'), 'rules' => 'required']);
         $this->addSearch('usu_grupo', 'Gruposdeusuarios');
 
         $this->addField('usu_avatar', [
-            'label'      => 'Foto de Perfil',
+            'label'      => lang('Admin.users_photo'),
             'type'       => 'imageupload',
             'uploadPath' => 'assets/img/usuarios',
             'rules'      => 'is_image[usu_avatar]',
@@ -80,9 +80,9 @@ class Usuarios extends RDatasetController
         $auth = service('Admin_aut');
         $id   = oldValue('usu_id');
         if ($id == 1) {
-            raise('No puede borrar al superusuario...');
+            raise(lang('Admin.users_no_delete_super'));
         } elseif ($id == $auth->id()) {
-            raise('No puede borrar su propia cuenta...');
+            raise(lang('Admin.users_no_delete_self'));
         }
     }
 
@@ -102,7 +102,7 @@ class Usuarios extends RDatasetController
             $builder->where('usu_id <>', $id);
         }
         if ($builder->countAllResults() > 0) {
-            raise('Ya existe un usuario con ese login');
+            raise(lang('Admin.users_login_exists'));
         }
     }
 
@@ -110,7 +110,7 @@ class Usuarios extends RDatasetController
     {
         $id = oldValue('usu_id');
         if ($id == 1) {
-            raise('No puede modificar al superusuario...');
+            raise(lang('Admin.users_no_edit_super'));
         }
         $this->assertLoginLibre($userData, $id);
         if (isset($userData['usu_pword'])) {

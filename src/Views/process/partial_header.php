@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="<?= esc(service('request')->getLocale()) ?>">
 
 <head>
     <meta charset="utf-8">

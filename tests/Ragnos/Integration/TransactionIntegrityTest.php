@@ -88,7 +88,7 @@ class TransactionIntegrityTest extends RagnosTestCase
 
             $this->assertFalse($this->model->performDelete($id));
             $this->assertSame(
-                'No se puede eliminar: hay otros registros que dependen de este.',
+                lang('Ragnos.Ragnos_db_referenced_delete'),
                 $this->model->errors['general_error'] ?? null,
             );
             $this->assertSame(1, $this->rows());
@@ -106,7 +106,7 @@ class TransactionIntegrityTest extends RagnosTestCase
         $this->model->processFormInput();
 
         $this->assertSame(
-            'Ya existe un registro con ese valor; debe ser único.',
+            lang('Ragnos.Ragnos_db_unique'),
             $this->model->errors['general_error'] ?? null,
         );
         $this->assertSame(1, $this->rows());

@@ -11,19 +11,19 @@ class Ordenesdetalles extends RDatasetController
         parent::__construct();
         $this->checkLogin();
 
-        $this->setTitle('Detalles de orden');
+        $this->setTitle(lang('Demo.order_details'));
         $this->setTableName('orderdetails');
         $this->setIdField('idDetail');
-        $this->addField('orderNumber', ['label' => 'Número de orden', 'rules' => 'required', 'default' => $this->master, 'type' => 'hidden']);
+        $this->addField('orderNumber', ['label' => lang('Demo.order_number'), 'rules' => 'required', 'default' => $this->master, 'type' => 'hidden']);
 
         // Oculto: lo asigna _beforeInsert(). Se declara para que el modelo lo guarde.
-        $this->addField('orderLineNumber', ['label' => 'Renglón', 'type' => 'hidden']);
+        $this->addField('orderLineNumber', ['label' => lang('Demo.line_number'), 'type' => 'hidden']);
 
-        $this->addField('productCode', ['label' => 'Producto', 'rules' => 'required']);
+        $this->addField('productCode', ['label' => lang('Demo.group_product'), 'rules' => 'required']);
         $this->addSearch('productCode', 'Tienda\Productos');
 
-        $this->addField('quantityOrdered', ['label' => 'Cantidad ordenada', 'rules' => 'required']);
-        $this->addField('priceEach', ['label' => 'Precio unitario', 'rules' => 'required|money']);
+        $this->addField('quantityOrdered', ['label' => lang('Demo.quantity_ordered'), 'rules' => 'required']);
+        $this->addField('priceEach', ['label' => lang('Demo.unit_price'), 'rules' => 'required|money']);
 
         $this->setTableFields(['productCode', 'quantityOrdered', 'priceEach']);
     }

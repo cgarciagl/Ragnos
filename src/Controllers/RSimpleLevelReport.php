@@ -454,7 +454,7 @@ class RSimpleLevelReport extends BaseController
         }
 
         $html = $this->generate();
-        return htmlToXLSXFile($html, $fileName, $download, $this->title ?: 'Reporte', $options);
+        return htmlToXLSXFile($html, $fileName, $download, $this->title ?: lang('Ragnos.Ragnos_report'), $options);
     }
 
     /**
@@ -470,7 +470,7 @@ class RSimpleLevelReport extends BaseController
 
         if (empty(trim($html))) {
             log_message('error', 'exportHtmlToXlsx: Petición recibida sin contenido HTML.');
-            return service('response')->setStatusCode(400)->setBody('Contenido HTML no proporcionado');
+            return service('response')->setStatusCode(400)->setBody(lang('Ragnos.Ragnos_html_missing'));
         }
 
         if (!preg_match('/\.xlsx$/i', $fileName)) {
@@ -495,7 +495,7 @@ class RSimpleLevelReport extends BaseController
         }
 
         log_message('error', 'exportHtmlToXlsx: Falló la generación del archivo Excel. Longitud HTML recibido: ' . strlen($html));
-        return service('response')->setStatusCode(500)->setBody('Error generando el archivo Excel');
+        return service('response')->setStatusCode(500)->setBody(lang('Ragnos.Ragnos_excel_generation_failed'));
     }
 
     public function render(string $rutadevuelta = 'admin/index')

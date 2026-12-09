@@ -168,7 +168,7 @@ class CrudOperationsTraitTest extends RagnosTestCase
         // performDelete sale temprano si canDelete=false (sin tocar BD).
         $result = $this->model->performDelete(1);
         $this->assertFalse($result);
-        $this->assertSame('No tiene permisos para eliminar registros.', $this->model->errors['general_error']);
+        $this->assertSame(lang('Ragnos.Ragnos_no_permission_delete'), $this->model->errors['general_error']);
     }
 
     public function testInsertBloqueadoCuandoCanInsertFalso(): void
@@ -180,7 +180,7 @@ class CrudOperationsTraitTest extends RagnosTestCase
         $this->model->processFormInput();
         $this->assertTableCount('productos_crud', 0);
         $this->assertNull($this->model->insertedId);
-        $this->assertSame('No tiene permisos para crear registros.', $this->model->errors['general_error']);
+        $this->assertSame(lang('Ragnos.Ragnos_no_permission_create'), $this->model->errors['general_error']);
     }
 
     public function testInsertaLlavePrimariaNaturalCuandoNoEsAutoincremental(): void

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="<?= esc(service('request')->getLocale()) ?>">
 
 <head>
     <meta charset="utf-8">
@@ -29,12 +29,9 @@
 <body class="">
     <div class="container">
         <noscript>
-            <h1 class='error'>Para utilizar las funcionalidades completas de este sitio es necesario tener JavaScript
-                habilitado.</h1>
+            <h1 class='error'><?= lang('Ragnos.Ragnos_noscript_required') ?></h1>
 
-            <h1>Aquí están las <a href="http://www.enable-javascript.com/es/" target="_blank"> instrucciones para
-                    habilitar
-                    JavaScript en tu navegador web</a>.</h1>
+            <h1><?= lang('Ragnos.Ragnos_noscript_instructions') ?></h1>
         </noscript>
         <div>
             <div>

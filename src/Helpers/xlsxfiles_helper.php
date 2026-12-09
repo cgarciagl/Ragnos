@@ -533,7 +533,7 @@ if (!function_exists('htmlToXLSXFile')) {
         string $html,
         string $fileName = 'reporte.xlsx',
         bool $download = true,
-        string $sheetName = 'Reporte',
+        string $sheetName = '',
         array $options = []
     ): bool {
         if (empty(trim($html))) {
@@ -589,7 +589,7 @@ if (!function_exists('htmlToXLSXFile')) {
 
             // Sanitizar nombre de hoja
             $cleanSheetName = preg_replace('/[\\\\\/\?\*\[\]\:]/', '', $sheetName);
-            $cleanSheetName = mb_substr(trim($cleanSheetName) !== '' ? $cleanSheetName : 'Reporte', 0, 31, 'UTF-8');
+            $cleanSheetName = mb_substr(trim($cleanSheetName) !== '' ? $cleanSheetName : lang('Ragnos.Ragnos_report'), 0, 31, 'UTF-8');
             $cleanSheetNameXml = htmlspecialchars($cleanSheetName, ENT_QUOTES | ENT_XML1, 'UTF-8');
 
             // Extraer metadatos del reporte (Título, filtros, fecha)
@@ -1019,7 +1019,7 @@ if (!function_exists('htmlToExcelFile')) {
         string $html,
         string $fileName = 'reporte.xlsx',
         bool $download = true,
-        string $sheetName = 'Reporte',
+        string $sheetName = '',
         array $options = []
     ): bool {
         return htmlToXLSXFile($html, $fileName, $download, $sheetName, $options);

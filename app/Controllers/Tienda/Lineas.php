@@ -10,20 +10,20 @@ class Lineas extends RDatasetController
     {
         parent::__construct();
         $this->checkLogin();
-        $this->setTitle('Lineas de productos');
+        $this->setTitle(lang('Demo.product_lines'));
         $this->setTableName('productlines');
         $this->setIdField('productLine');
         $this->setAutoIncrement(false);
-        $this->addField('productLine', ['label' => 'Línea de producto', 'rules' => 'required|is_unique']);
-        $this->addField('textDescription', ['label' => 'Descripción', 'rules' => 'required', 'type' => 'textarea']);
-        $this->addField('htmlDescription', ['label' => 'Descripción HTML', 'rules' => '', 'type' => 'htmltextarea']);
+        $this->addField('productLine', ['label' => lang('Demo.product_line'), 'rules' => 'required|is_unique']);
+        $this->addField('textDescription', ['label' => lang('Demo.description'), 'rules' => 'required', 'type' => 'textarea']);
+        $this->addField('htmlDescription', ['label' => lang('Demo.html_description'), 'rules' => '', 'type' => 'htmltextarea']);
 
         $this->setTableFields(['productLine', 'textDescription']);
     }
 
     function _beforeDelete()
     {
-        raise('No se pueden eliminar líneas de productos');
+        raise(lang('Demo.lines_no_delete'));
     }
 
 }

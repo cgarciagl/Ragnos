@@ -107,10 +107,10 @@ class Admin extends BaseController
         }
 
         $needsCode = false;
-        $validation->setRule('usuario', 'Usuario', 'required');
+        $validation->setRule('usuario', lang('Admin.username_label'), 'required');
         $validation->setRule(
             'pword',
-            'Contraseña',
+            lang('Admin.password_label'),
             [
                 'required',
                 function ($value, $data, &$error, $field) use (&$needsCode) {
@@ -131,7 +131,7 @@ class Admin extends BaseController
                     $cuenta = $query->getFirstRow('array');
 
                     if ($cuenta === null || ! Passwords::verify($password, (string) $cuenta['usu_pword'])) {
-                        $error = 'Usuario ó contraseña incorrectos!';
+                        $error = lang('Admin.login_invalid');
                         return false;
                     }
 
@@ -304,18 +304,18 @@ class Admin extends BaseController
         $nueva  = (string) getInputValue('password');
 
         if (mb_strlen($nueva) < 8) {
-            returnAsJSON(['result' => 'error', 'errors' => ['password' => 'La nueva contraseña debe tener al menos 8 caracteres']]);
+            returnAsJSON(['result' => 'error', 'errors' => ['password' => lang('Admin.pw_min_length')]]);
         }
 
         $db     = db_connect();
         $cuenta = $db->table('gen_usuarios')->select('usu_pword')->where('usu_id', $id)->get()->getFirstRow('array');
 
         if ($cuenta === null || ! Passwords::verify($actual, (string) $cuenta['usu_pword'])) {
-            returnAsJSON(['result' => 'error', 'errors' => ['actual' => 'La contraseña actual no es correcta']]);
+            returnAsJSON(['result' => 'error', 'errors' => ['actual' => lang('Admin.pw_wrong_current')]]);
         }
 
         if (! Passwords::storageSupportsModernHashes()) {
-            returnAsJSON(['result' => 'error', 'errors' => ['password' => 'Ejecuta "php spark migrate" para habilitar el cambio de contraseña']]);
+            returnAsJSON(['result' => 'error', 'errors' => ['password' => lang('Admin.pw_migrate')]]);
         }
 
         $db->table('gen_usuarios')

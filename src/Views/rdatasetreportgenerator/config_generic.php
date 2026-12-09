@@ -215,7 +215,7 @@
                 <span class="badge bg-primary bg-opacity-10 text-primary fw-bold f-label px-2 py-1">
                     <i class="bi bi-fonts me-1"></i> {label}
                 </span>
-                <button type="button" class="btn btn-icon btn-sm text-muted ms-auto p-0 btn-remove-filter hover-danger" title="Eliminar filtro" aria-label="Eliminar filtro">
+                <button type="button" class="btn btn-icon btn-sm text-muted ms-auto p-0 btn-remove-filter hover-danger" title="<?= lang('Ragnos.Ragnos_remove_filter') ?>" aria-label="<?= lang('Ragnos.Ragnos_remove_filter') ?>">
                     <i class="bi bi-x-lg"></i>
                 </button>
             </div>
@@ -249,7 +249,7 @@
                 <span class="badge bg-success bg-opacity-10 text-success fw-bold f-label px-2 py-1">
                     <i class="bi bi-list-nested me-1"></i> {label}
                 </span>
-                <button type="button" class="btn btn-icon btn-sm text-muted ms-auto p-0 btn-remove-filter hover-danger" aria-label="Eliminar filtro">
+                <button type="button" class="btn btn-icon btn-sm text-muted ms-auto p-0 btn-remove-filter hover-danger" aria-label="<?= lang('Ragnos.Ragnos_remove_filter') ?>">
                     <i class="bi bi-x-lg"></i>
                 </button>
             </div>
@@ -276,7 +276,7 @@
                 <span class="badge bg-info bg-opacity-10 text-info fw-bold f-label px-2 py-1">
                     <i class="bi bi-toggle-on me-1"></i> {label}
                 </span>
-                <button type="button" class="btn btn-icon btn-sm text-muted ms-auto p-0 btn-remove-filter hover-danger" aria-label="Eliminar filtro">
+                <button type="button" class="btn btn-icon btn-sm text-muted ms-auto p-0 btn-remove-filter hover-danger" aria-label="<?= lang('Ragnos.Ragnos_remove_filter') ?>">
                     <i class="bi bi-x-lg"></i>
                 </button>
             </div>
@@ -303,7 +303,7 @@
                 <span class="badge bg-warning bg-opacity-10 text-warning-emphasis fw-bold f-label px-2 py-1">
                     <i class="bi bi-calendar-range me-1"></i> {label}
                 </span>
-                <button type="button" class="btn btn-icon btn-sm text-muted ms-auto p-0 btn-remove-filter hover-danger" aria-label="Eliminar filtro">
+                <button type="button" class="btn btn-icon btn-sm text-muted ms-auto p-0 btn-remove-filter hover-danger" aria-label="<?= lang('Ragnos.Ragnos_remove_filter') ?>">
                     <i class="bi bi-x-lg"></i>
                 </button>
             </div>
@@ -338,7 +338,7 @@
                 <span class="badge bg-secondary bg-opacity-10 text-secondary fw-bold f-label px-2 py-1">
                     <i class="bi bi-123 me-1"></i> {label}
                 </span>
-                <button type="button" class="btn btn-icon btn-sm text-muted ms-auto p-0 btn-remove-filter hover-danger" aria-label="Eliminar filtro">
+                <button type="button" class="btn btn-icon btn-sm text-muted ms-auto p-0 btn-remove-filter hover-danger" aria-label="<?= lang('Ragnos.Ragnos_remove_filter') ?>">
                     <i class="bi bi-x-lg"></i>
                 </button>
             </div>
@@ -373,7 +373,7 @@
                 <span class="badge bg-secondary bg-opacity-10 text-body fw-bold f-label px-2 py-1">
                     <i class="bi bi-search me-1"></i> {label}
                 </span>
-                <button type="button" class="btn btn-icon btn-sm text-muted ms-auto p-0 btn-remove-filter hover-danger" aria-label="Eliminar filtro">
+                <button type="button" class="btn btn-icon btn-sm text-muted ms-auto p-0 btn-remove-filter hover-danger" aria-label="<?= lang('Ragnos.Ragnos_remove_filter') ?>">
                     <i class="bi bi-x-lg"></i>
                 </button>
             </div>

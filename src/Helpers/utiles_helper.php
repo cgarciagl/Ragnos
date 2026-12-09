@@ -54,7 +54,7 @@ if (!function_exists('dbgDie')) {
                 log_message('error', 'dbgDie: Error al codificar datos a JSON. Error: ' . json_last_error_msg());
                 $errorData  = [
                     'error'   => 'Fallo al serializar datos de depuración.',
-                    'message' => ENVIRONMENT === 'development' ? json_last_error_msg() : 'Error interno.',
+                    'message' => ENVIRONMENT === 'development' ? json_last_error_msg() : lang('Ragnos.Ragnos_internal_error'),
                 ];
                 $jsonOutput = json_encode($errorData, $options);
             }
@@ -63,7 +63,7 @@ if (!function_exists('dbgDie')) {
             log_message('critical', 'dbgDie: Excepción inesperada durante la codificación JSON: ' . $e->getMessage());
             $errorData  = [
                 'error'   => 'Excepción durante la serialización de datos.',
-                'message' => ENVIRONMENT === 'development' ? $e->getMessage() : 'Error interno.',
+                'message' => ENVIRONMENT === 'development' ? $e->getMessage() : lang('Ragnos.Ragnos_internal_error'),
             ];
             $jsonOutput = json_encode($errorData, $options);
         }
@@ -311,7 +311,7 @@ if (!function_exists('redirectAndDie')) {
     {
         $url = strpos($url, 'http') === 0 ? $url : site_url($url);
 
-        \Ragnos\Mcp\McpRuntime::haltIfActive($statusCode >= 400 ? (int) $statusCode : 403, ['error' => 'Acceso denegado']);
+        \Ragnos\Mcp\McpRuntime::haltIfActive($statusCode >= 400 ? (int) $statusCode : 403, ['error' => lang('Ragnos.Ragnos_access_denied')]);
 
         if (ENVIRONMENT === 'testing') {
             $redirectResponse = redirect()->to($url, null, $statusCode);

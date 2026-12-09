@@ -1,6 +1,12 @@
 // Initialize Ragnos namespace
 window.Ragnos = window.Ragnos || {};
 
+// UI texts rendered by the server for the current locale (see headerscript.php)
+Ragnos.lang = new Proxy(
+  {},
+  { get: (_, key) => (globalThis.Ragnos_lang || {})[key] },
+);
+
 // Set base_url if not defined
 if (typeof globalThis.base_url !== "string" || !globalThis.base_url) {
   try {
@@ -459,13 +465,13 @@ Ragnos.Http = {
 
   manejaError(responseOrError) {
     const errorMessages = {
-      401: "Su sesión ha expirado, por favor inicie sesión nuevamente.",
-      403: "No tiene permiso para realizar esta acción.",
-      404: "No se encontró la página solicitada.",
-      500: "Error interno del servidor.",
+      401: Ragnos.lang.http401 || "Your session has expired, please sign in again.",
+      403: Ragnos.lang.http403 || "You do not have permission to perform this action.",
+      404: Ragnos.lang.http404 || "The requested page was not found.",
+      500: Ragnos.lang.http500 || "Internal server error.",
     };
     let status = responseOrError && responseOrError.status;
-    let message = errorMessages[status] || "Error desconocido";
+    let message = errorMessages[status] || Ragnos.lang.unknownError || "Unknown error";
 
     Ragnos.UI.showToast(message, "error");
 
@@ -473,7 +479,7 @@ Ragnos.Http = {
       if (window.Swal) {
         Swal.fire({
           icon: "error",
-          title: "Error",
+          title: Ragnos.lang.error || "Error",
           text: errorMessages[401],
           timer: 2000,
           didClose: () => {
@@ -526,18 +532,18 @@ Ragnos.Table = {
       pagingType: "numbers",
       order: [],
       language: {
-        processing: "Procesando...",
-        lengthMenu: "Mostrar _MENU_ registros",
-        zeroRecords: "No se encontraron registros",
-        info: "Mostrando desde _START_ hasta _END_ de _TOTAL_ registros",
-        infoEmpty: "Mostrando desde 0 hasta 0 de 0 registros",
+        processing: Ragnos.lang.processing || "Processing...",
+        lengthMenu: Ragnos.lang.lengthMenu || "Show _MENU_ records",
+        zeroRecords: Ragnos.lang.zeroRecords || "No records found",
+        info: Ragnos.lang.info || "Showing _START_ to _END_ of _TOTAL_ records",
+        infoEmpty: Ragnos.lang.infoEmpty || "Showing 0 to 0 of 0 records",
         infoFiltered: "",
-        search: "Buscar:",
+        search: Ragnos.lang.search || "Search:",
         paginate: {
-          first: "Primero",
-          previous: "Anterior",
-          next: "Siguiente",
-          last: "Último",
+          first: Ragnos.lang.first || "First",
+          previous: Ragnos.lang.previous || "Previous",
+          next: Ragnos.lang.next || "Next",
+          last: Ragnos.lang.last || "Last",
         },
       },
     };
@@ -587,7 +593,7 @@ Ragnos.Table = {
       const td = document.createElement("td");
       td.classList.add("total");
       td.style.fontWeight = "bold";
-      td.textContent = i === 0 ? "Total" : Ragnos.Table.calcularColumnaTotal(rows, i);
+      td.textContent = i === 0 ? Ragnos.lang.total || "Total" : Ragnos.Table.calcularColumnaTotal(rows, i);
       totalRow.appendChild(td);
     }
     tbody.appendChild(totalRow);
@@ -600,7 +606,7 @@ Ragnos.Table = {
       const th = document.createElement("th");
       th.classList.add("total");
       th.style.fontWeight = "bold";
-      th.textContent = "Total";
+      th.textContent = Ragnos.lang.total || "Total";
       theadRow.appendChild(th);
     }
     rows.forEach((row) => {
@@ -732,7 +738,7 @@ Ragnos.Table = {
       return true;
     } catch (error) {
       console.error("Error exporting to Excel (.xlsx):", error);
-      Ragnos.UI.showToast("Error al exportar a Excel", "error");
+      Ragnos.UI.showToast(Ragnos.lang.exportFailed || "Error exporting to Excel", "error");
       return false;
     }
   },
@@ -771,7 +777,7 @@ Ragnos.Table = {
       return tableHtml;
     } catch (error) {
       console.error("Error in tablaCompleta:", error);
-      Ragnos.UI.showToast("Error al generar la tabla", "error");
+      Ragnos.UI.showToast(Ragnos.lang.tableFailed || "Error building the table", "error");
       return "";
     }
   },
@@ -979,7 +985,7 @@ Ragnos.UI = {
       return modalElement;
     } catch (error) {
       console.error("Error showing modal:", error);
-      Ragnos.UI.showToast("Error al mostrar la ventana modal", "error");
+      Ragnos.UI.showToast(Ragnos.lang.modalFailed || "Error showing the modal window", "error");
       return null;
     }
   },

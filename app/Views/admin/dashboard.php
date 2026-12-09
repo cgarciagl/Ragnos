@@ -11,8 +11,8 @@
 
 <div class="d-flex justify-content-between align-items-center mb-4">
     <div>
-        <h3 class="mb-1 fw-bold text-body animate__animated animate__fadeInDown">Administración</h3>
-        <p class="text-muted small mb-0">Panel de control y métricas clave del sistema</p>
+        <h3 class="mb-1 fw-bold text-body animate__animated animate__fadeInDown"><?= lang('Admin.menu_administration') ?></h3>
+        <p class="text-muted small mb-0"><?= lang('Demo.dash_subtitle') ?></p>
     </div>
 </div>
 
@@ -45,7 +45,7 @@
                     <i class="bi bi-currency-dollar"></i>
                 </div>
                 <div class="text-content">
-                    <p>Ventas (Último Semestre)</p>
+                    <p><?= lang('Demo.kpi_sales_6m') ?></p>
                     <h3><?= esc(moneyFormat((float) $datos['VentasUltimoSemestre'])) ?></h3>
                 </div>
             </div>
@@ -57,7 +57,7 @@
                     <i class="bi bi-graph-up"></i>
                 </div>
                 <div class="text-content">
-                    <p>Margen Bruto (Último Semestre)</p>
+                    <p><?= lang('Demo.kpi_margin_6m') ?></p>
                     <h3><?= esc($formatoNumero($datos['MargenPromedioSemestral'], 2)) ?><sup style="font-size: 1rem">%</sup></h3>
                 </div>
             </div>
@@ -69,7 +69,7 @@
                     <i class="bi bi-bag-check"></i>
                 </div>
                 <div class="text-content">
-                    <p>Valor Promedio Orden (Semestre)</p>
+                    <p><?= lang('Demo.kpi_avg_order') ?></p>
                     <h3><?= esc(moneyFormat((float) $datos['ValorPromedioOrdenSemestral'])) ?></h3>
                 </div>
             </div>
@@ -81,7 +81,7 @@
                     <i class="bi bi-truck"></i>
                 </div>
                 <div class="text-content">
-                    <p>Órdenes Enviadas (Semestre)</p>
+                    <p><?= lang('Demo.kpi_shipped_6m') ?></p>
                     <h3><?= esc($formatoNumero($datos['OrdenesEnviadasSemestre'])) ?></h3>
                 </div>
             </div>
@@ -95,11 +95,11 @@
     <div class="col-lg-5 animate__animated animate__fadeInLeft" style="animation-delay: 0.6s;">
         <div class="card card-success card-outline mb-4">
             <div class="card-header border-0 d-flex justify-content-between align-items-center">
-                <h3 class="card-title">Ventas</h3>
+                <h3 class="card-title"><?= lang('Demo.sales') ?></h3>
                 <div class="card-tools ms-auto">
                     <a role="button"
                         class="link-primary link-offset-2 link-underline-opacity-25 link-underline-opacity-100-hover me-2"
-                        id="btnVerReporteDeVentas">Ver Reporte</a>
+                        id="btnVerReporteDeVentas"><?= lang('Demo.view_report') ?></a>
                     <button type="button" class="btn btn-tool" data-lte-toggle="card-collapse">
                         <i class="bi bi-dash-lg"></i>
                     </button>
@@ -115,11 +115,10 @@
         <div class="card card-info card-outline mb-4 animate__animated animate__fadeInLeft"
             style="animation-delay: 0.7s;">
             <div class="card-header border-0 d-flex justify-content-between align-items-center">
-                <h3 class="card-title">Ventas por línea</h3>
+                <h3 class="card-title"><?= lang('Demo.sales_by_line') ?></h3>
                 <div class="card-tools ms-auto">
                     <a href="<?= site_url('tienda/reportes/ventasporlinea') ?>"
-                        class="link-primary link-offset-2 link-underline-opacity-25 link-underline-opacity-100-hover me-2">Ver
-                        Reporte</a>
+                        class="link-primary link-offset-2 link-underline-opacity-25 link-underline-opacity-100-hover me-2"><?= lang('Demo.view_report') ?></a>
                     <button type="button" class="btn btn-tool" data-lte-toggle="card-collapse">
                         <i class="bi bi-dash-lg"></i>
                     </button>
@@ -135,11 +134,10 @@
         <div class="card card-success card-outline mb-4 animate__animated animate__fadeInLeft"
             style="animation-delay: 0.8s;">
             <div class="card-header border-0 d-flex justify-content-between align-items-center">
-                <h3 class="card-title">Empleados con más ventas en los últimos 3 meses</h3>
+                <h3 class="card-title"><?= lang('Demo.top_employees_3m') ?></h3>
                 <div class="card-tools ms-auto">
                     <a href="<?= site_url('tienda/reportes/mejoresempleados') ?>"
-                        class="link-primary link-offset-2 link-underline-opacity-25 link-underline-opacity-100-hover me-2">Ver
-                        Reporte</a>
+                        class="link-primary link-offset-2 link-underline-opacity-25 link-underline-opacity-100-hover me-2"><?= lang('Demo.view_report') ?></a>
                     <button type="button" class="btn btn-tool" data-lte-toggle="card-collapse">
                         <i class="bi bi-dash-lg"></i>
                     </button>
@@ -151,10 +149,10 @@
                         id="tableEmpleadosMasVentas">
                         <thead>
                             <tr>
-                                <th>Número de empleado</th>
-                                <th>Empleado</th>
-                                <th>Oficina</th>
-                                <th>Ventas</th>
+                                <th><?= lang('Demo.employee_number') ?></th>
+                                <th><?= lang('Demo.employee') ?></th>
+                                <th><?= lang('Demo.office') ?></th>
+                                <th><?= lang('Demo.sales') ?></th>
                             </tr>
                         </thead>
                         <tbody>
@@ -194,11 +192,10 @@
         <div class="card card-primary card-outline mb-4 animate__animated animate__fadeInLeft"
             style="animation-delay: 0.9s;">
             <div class="card-header border-0 d-flex justify-content-between align-items-center">
-                <h3 class="card-title">Margen de ganancia por línea en los últimos 6 meses</h3>
+                <h3 class="card-title"><?= lang('Demo.margin_by_line_6m') ?></h3>
                 <div class="card-tools ms-auto">
                     <a href="<?= site_url('tienda/reportes/margenporlinea') ?>"
-                        class="link-primary link-offset-2 link-underline-opacity-25 link-underline-opacity-100-hover me-2">Ver
-                        Reporte</a>
+                        class="link-primary link-offset-2 link-underline-opacity-25 link-underline-opacity-100-hover me-2"><?= lang('Demo.view_report') ?></a>
                     <button type="button" class="btn btn-tool" data-lte-toggle="card-collapse">
                         <i class="bi bi-dash-lg"></i>
                     </button>
@@ -209,9 +206,9 @@
                     id="tableMargenPorLinea">
                     <thead>
                         <tr>
-                            <th>Línea</th>
-                            <th>Margen Total</th>
-                            <th>Margen %</th>
+                            <th><?= lang('Demo.line') ?></th>
+                            <th><?= lang('Demo.total_margin') ?></th>
+                            <th><?= lang('Demo.margin_pct') ?></th>
                         </tr>
                     </thead>
                     <tbody>
@@ -246,12 +243,11 @@
     <div class="col-lg-7 animate__animated animate__fadeInRight" style="animation-delay: 0.6s;">
         <div class="card card-warning card-outline mb-4">
             <div class="card-header border-0 d-flex justify-content-between align-items-center">
-                <h3 class="card-title">Estados de cuenta</h3>
+                <h3 class="card-title"><?= lang('Demo.account_statements') ?></h3>
                 <div class="card-tools ms-auto d-flex align-items-center">
-                    <span class="badge rounded-pill text-bg-info me-2">Clientes con deuda*</span>
+                    <span class="badge rounded-pill text-bg-info me-2"><?= lang('Demo.customers_with_debt') ?></span>
                     <a href="<?= site_url('tienda/reportes/estadosdecuenta') ?>"
-                        class="link-primary link-offset-2 link-underline-opacity-25 link-underline-opacity-100-hover me-2">Ver
-                        Reporte</a>
+                        class="link-primary link-offset-2 link-underline-opacity-25 link-underline-opacity-100-hover me-2"><?= lang('Demo.view_report') ?></a>
                     <button type="button" class="btn btn-tool" data-lte-toggle="card-collapse">
                         <i class="bi bi-dash-lg"></i>
                     </button>
@@ -263,11 +259,11 @@
                         id="tableclientescondeuda">
                         <thead>
                             <tr>
-                                <th>Cliente</th>
-                                <th>Comprado</th>
-                                <th>Pagado</th>
-                                <th>Deuda</th>
-                                <th>Limite de crédito</th>
+                                <th><?= lang('Demo.customer') ?></th>
+                                <th><?= lang('Demo.bought') ?></th>
+                                <th><?= lang('Demo.paid') ?></th>
+                                <th><?= lang('Demo.debt') ?></th>
+                                <th><?= lang('Demo.credit_limit_col') ?></th>
                             </tr>
                         </thead>
                         <tbody>
@@ -284,9 +280,9 @@
                                     <td>
                                         <?= moneyFormat($item['LimiteDeCredito']) ?>
                                         <?php if ($item['Deuda'] > $item['LimiteDeCredito']): ?>
-                                            <span class="badge rounded-pill text-bg-warning">Sobregiro</span>
+                                            <span class="badge rounded-pill text-bg-warning"><?= lang('Demo.overdraft') ?></span>
                                         <?php elseif ($item['Deuda'] < 0): ?>
-                                            <span class="badge rounded-pill text-bg-success">Saldo a favor</span>
+                                            <span class="badge rounded-pill text-bg-success"><?= lang('Demo.credit_balance') ?></span>
                                         <?php endif; ?>
                                     </td>
                                 </tr>
@@ -310,11 +306,10 @@
         <div class="card card-warning card-outline mb-4 animate__animated animate__fadeInRight"
             style="animation-delay: 0.7s;">
             <div class="card-header border-0 d-flex justify-content-between align-items-center">
-                <h3 class="card-title">Productos de menor rotación en los últimos 6 meses</h3>
+                <h3 class="card-title"><?= lang('Demo.slow_movers_6m') ?></h3>
                 <div class="card-tools ms-auto">
                     <a href="<?= site_url('tienda/reportes/menorrotacion') ?>"
-                        class="link-primary link-offset-2 link-underline-opacity-25 link-underline-opacity-100-hover me-2">Ver
-                        Reporte</a>
+                        class="link-primary link-offset-2 link-underline-opacity-25 link-underline-opacity-100-hover me-2"><?= lang('Demo.view_report') ?></a>
                     <button type="button" class="btn btn-tool" data-lte-toggle="card-collapse">
                         <i class="bi bi-dash-lg"></i>
                     </button>
@@ -326,11 +321,11 @@
                         id="tableProductosMenorRotacion">
                         <thead>
                             <tr>
-                                <th>Código</th>
-                                <th>Producto</th>
-                                <th>Línea</th>
-                                <th>Cantidad en stock</th>
-                                <th>Ventas</th>
+                                <th><?= lang('Demo.code') ?></th>
+                                <th><?= lang('Demo.product') ?></th>
+                                <th><?= lang('Demo.line') ?></th>
+                                <th><?= lang('Demo.quantity_in_stock') ?></th>
+                                <th><?= lang('Demo.sales') ?></th>
                             </tr>
                         </thead>
                         <tbody>
@@ -383,6 +378,36 @@
             ponTotalesEnTabla('#tableMargenPorLinea');
             quitaTotaldeColumna('#tableMargenPorLinea', 2);
         });
+
+        // Textos de la interfaz en el idioma activo
+        const L = <?= json_encode([
+            'chart_sales_12m' => lang('Demo.chart_sales_12m'),
+            'sales_by_line_month' => lang('Demo.sales_by_line_month'),
+            'margin_contribution' => lang('Demo.margin_contribution'),
+            'margin' => lang('Demo.margin'),
+            'sales_quarter' => lang('Demo.sales_quarter'),
+            'inventory_matrix' => lang('Demo.inventory_matrix'),
+            'stock_vs_sales' => lang('Demo.stock_vs_sales'),
+            'stock' => lang('Demo.stock'),
+            'units_abbr' => lang('Demo.units_abbr'),
+            'sales_usd' => lang('Demo.sales_usd'),
+            'current_stock' => lang('Demo.current_stock'),
+            'critical_zone' => lang('Demo.critical_zone'),
+            'pareto_title' => lang('Demo.pareto_title'),
+            'pareto_sub' => lang('Demo.pareto_sub'),
+            'accumulated' => lang('Demo.accumulated'),
+            'of_total' => lang('Demo.of_total'),
+            'cum_pct' => lang('Demo.cum_pct'),
+            'cum_pct_short' => lang('Demo.cum_pct_short'),
+            'cutoff_80' => lang('Demo.cutoff_80'),
+            'impact_80' => lang('Demo.impact_80'),
+            'save' => lang('Demo.save'),
+            'print' => lang('Demo.print'),
+            'accept' => lang('Demo.accept'),
+            'sales' => lang('Demo.sales'),
+            'debt' => lang('Demo.debt'),
+            'line' => lang('Demo.line'),
+        ], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
 
         // Obtención de datos desde PHP
         let ventasultimos12meses = <?= json_encode($ventasultimos12meses) ?>;
@@ -457,7 +482,7 @@
                 chartVentas = echarts.init(chartVentasDom, theme);
                 const optionVentas = {
                     backgroundColor: 'transparent',
-                    title: { text: 'Ventas últimos 12 meses', textStyle: { fontSize: 13 } },
+                    title: { text: L.chart_sales_12m, textStyle: { fontSize: 13 } },
                     tooltip: commonTooltip,
                     grid: commonGrid,
                     xAxis: {
@@ -474,7 +499,7 @@
                         }
                     },
                     series: [{
-                        name: 'Ventas',
+                        name: L.sales,
                         type: 'line',
                         smooth: true,
                         data: datosVentasTotales,
@@ -493,12 +518,12 @@
                         }).join('');
 
                         Swal.fire({
-                            title: `Ventas por línea para el mes de ${mes}`,
+                            title: L.sales_by_line_month.replace('{0}', mes),
                             html: `<table class="table table-hover table-borderless table-striped table-vcenter table-sm">
                                 <thead>
                                     <tr>
-                                        <th>Línea</th>
-                                        <th>Ventas</th>
+                                        <th><?= lang('Demo.line') ?></th>
+                                        <th><?= lang('Demo.sales') ?></th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -519,7 +544,7 @@
                 chartLineas = echarts.init(chartLineasDom, theme);
                 const optionLineas = {
                     backgroundColor: 'transparent',
-                    title: { text: 'Ventas por línea', textStyle: { fontSize: 13 } },
+                    title: { text: L.sales_by_line, textStyle: { fontSize: 13 } },
                     tooltip: commonTooltip,
                     legend: {
                         data: serieslineas.map(s => s.name),
@@ -553,7 +578,7 @@
                 const optionMargen = {
                     backgroundColor: 'transparent',
                     title: {
-                        text: 'Aportación al Margen Total',
+                        text: L.margin_contribution,
                         left: 'center',
                         textStyle: { fontSize: 13 }
                     },
@@ -569,7 +594,7 @@
                     },
                     series: [
                         {
-                            name: 'Margen',
+                            name: L.margin,
                             type: 'pie',
                             radius: ['40%', '70%'],
                             avoidLabelOverlap: false,
@@ -642,7 +667,7 @@
                     },
                     series: [
                         {
-                            name: 'Ventas Trimestre',
+                            name: L.sales_quarter,
                             type: 'bar',
                             data: datosEmpleados.map(item => parseFloat(item.TotalVentasTrimestre)),
                             itemStyle: {
@@ -684,8 +709,8 @@
                 const optionInv = {
                     backgroundColor: 'transparent',
                     title: {
-                        text: 'Matriz de Rotación de Inventario',
-                        subtext: 'Relación Stock vs. Ventas',
+                        text: L.inventory_matrix,
+                        subtext: L.stock_vs_sales,
                         left: 'center',
                         top: 0,
                         textStyle: { fontSize: 13 },
@@ -697,8 +722,8 @@
                         textStyle: { color: isDark ? '#f8fafc' : '#1e293b' },
                         formatter: function (params) {
                             return `<b>${params.data[2]}</b><br/>` +
-                                `Stock: <b>${params.data[1]}</b> u.<br/>` +
-                                `Ventas: <b>${typeof moneyFormat === 'function' ? moneyFormat(params.data[0], currency) : '$' + params.data[0]}</b>`;
+                                `${L.stock}: <b>${params.data[1]}</b> ${L.units_abbr}<br/>` +
+                                `${L.sales}: <b>${typeof moneyFormat === 'function' ? moneyFormat(params.data[0], currency) : '$' + params.data[0]}</b>`;
                         }
                     },
                     grid: {
@@ -709,7 +734,7 @@
                         containLabel: true
                     },
                     xAxis: {
-                        name: 'Ventas ($)',
+                        name: L.sales_usd,
                         nameLocation: 'middle',
                         nameGap: 26,
                         type: 'value',
@@ -721,7 +746,7 @@
                         }
                     },
                     yAxis: {
-                        name: 'Stock Actual',
+                        name: L.current_stock,
                         nameLocation: 'end',
                         type: 'value',
                         splitLine: { show: true, lineStyle: { type: 'dashed', opacity: 0.15 } }
@@ -755,7 +780,7 @@
                             },
                             data: [[
                                 {
-                                    name: 'Zona Crítica (Alto Stock / Baja Venta)',
+                                    name: L.critical_zone,
                                     xAxis: 0,
                                     yAxis: 5000
                                 },
@@ -803,8 +828,8 @@
                 const optionPareto = {
                     backgroundColor: 'transparent',
                     title: {
-                        text: 'Análisis de Cartera Vencida (Pareto)',
-                        subtext: 'Regla 80/20: Prioridad de Cobranza',
+                        text: L.pareto_title,
+                        subtext: L.pareto_sub,
                         left: 'center',
                         top: 0,
                         textStyle: { fontSize: 13 },
@@ -821,12 +846,12 @@
                             var percent = params[1];
                             var valDeuda = typeof moneyFormat === 'function' ? moneyFormat(deuda.value, currency) : deuda.value;
                             return `<b>${deuda.name}</b><br/>` +
-                                `Deuda: <b>${valDeuda}</b><br/>` +
-                                `Acumulado: <b>${percent.value}%</b> del total`;
+                                `${L.debt}: <b>${valDeuda}</b><br/>` +
+                                `${L.accumulated}: <b>${percent.value}%</b> ${L.of_total}`;
                         }
                     },
                     toolbox: {
-                        feature: { saveAsImage: { show: true, title: 'Guardar' } }
+                        feature: { saveAsImage: { show: true, title: L.save } }
                     },
                     grid: {
                         top: '22%',
@@ -847,7 +872,7 @@
                     yAxis: [
                         {
                             type: 'value',
-                            name: 'Deuda',
+                            name: L.debt,
                             position: 'left',
                             axisLabel: {
                                 formatter: function (value) {
@@ -857,7 +882,7 @@
                         },
                         {
                             type: 'value',
-                            name: '% Acum.',
+                            name: L.cum_pct_short,
                             min: 0,
                             max: 100,
                             position: 'right',
@@ -868,7 +893,7 @@
                     ],
                     series: [
                         {
-                            name: 'Deuda',
+                            name: L.debt,
                             type: 'bar',
                             data: valoresDeuda,
                             yAxisIndex: 0,
@@ -876,7 +901,7 @@
                             barMaxWidth: 45
                         },
                         {
-                            name: '% Acumulado',
+                            name: L.cum_pct,
                             type: 'line',
                             data: porcentajesAcumulados,
                             yAxisIndex: 1,
@@ -886,9 +911,9 @@
                             itemStyle: { color: '#38bdf8' },
                             lineStyle: { width: 3, color: '#38bdf8' },
                             markLine: {
-                                data: [{ yAxis: 80, name: 'Corte 80%' }],
+                                data: [{ yAxis: 80, name: L.cutoff_80 }],
                                 lineStyle: { type: 'dashed', color: '#f59e0b' },
-                                label: { formatter: '80% Impacto' }
+                                label: { formatter: L.impact_80 }
                             }
                         }
                     ]
@@ -931,13 +956,13 @@
                 return match;
             });
             Swal.fire({
-                title: 'Ventas últimos 12 meses',
+                title: L.chart_sales_12m,
                 html: tabla,
                 showCloseButton: true,
                 showConfirmButton: true,
-                confirmButtonText: 'Imprimir',
+                confirmButtonText: L.print,
                 showCancelButton: true,
-                cancelButtonText: 'Aceptar'
+                cancelButtonText: L.accept
             }).then((result) => {
                 if (result.isConfirmed) {
                     redirectByPost('tienda/reportes/ventaspormes', {}, false);

@@ -14,12 +14,12 @@ class Gruposdeusuarios extends RDatasetController
 
         $this->checkUserInGroup('Administrador');
 
-        $this->setTitle('Grupos de Usuarios');
+        $this->setTitle(lang('Admin.menu_groups'));
 
         $this->setTableName('gen_gruposdeusuarios');
         $this->setIdField('gru_id');
 
-        $this->addField('gru_nombre', ['label' => 'Grupo', 'rules' => 'required|is_unique']);
+        $this->addField('gru_nombre', ['label' => lang('Admin.groups_name'), 'rules' => 'required|is_unique']);
     }
 
     /** Botón hacia la tabla de permisos editable, en el formulario de un grupo. */
@@ -73,7 +73,7 @@ class Gruposdeusuarios extends RDatasetController
     {
         $id = oldValue('gru_id');
         if ($id == 1) {
-            raise('No se puede borrar el grupo de administradores');
+            raise(lang('Admin.groups_no_delete_admin'));
         } else {
             $this->checkAssociatedUsers($id);
         }
@@ -91,14 +91,14 @@ class Gruposdeusuarios extends RDatasetController
         $db        = db_connect();
         $userCount = $db->table('gen_usuarios')->where('usu_grupo', $groupId)->countAllResults();
         if ($userCount > 0) {
-            raise('No se puede borrar porque tiene usuarios asociados');
+            raise(lang('Admin.groups_no_delete_users'));
         }
     }
 
     public function _beforeUpdate(&$a)
     {
         if (oldValue('gru_id') == 1) {
-            raise('No se puede modificar el grupo de administradores');
+            raise(lang('Admin.groups_no_edit_admin'));
         }
     }
 }

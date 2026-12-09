@@ -7,27 +7,28 @@ use Ragnos\Controllers\RProcessController;
 class Proceso extends RProcessController
 {
     public $requireConfirmation = true;
-    public $confirmationMessage = '¿Estás completamente seguro de iniciar el recálculo de precios? Esta acción no se puede deshacer.';
+    public $confirmationMessage = '';
 
     public function __construct()
     {
         parent::__construct();
+        $this->confirmationMessage = lang('Demo.process_confirm');
         // Los procesos modifican datos: solo usuarios con sesión iniciada.
         $this->checkLogin();
     }
 
     public function start()
     {
-        processStart('Recalculando precios');
+        processStart(lang('Demo.process_title'));
         $numberOfItems = 100;
         for ($i = 1; $i <= $numberOfItems; $i++) {
             setProgressOf($i, $numberOfItems);
-            setProgressText('Procesando producto ' . $i . ' de ' . $numberOfItems);
+            setProgressText(lang('Demo.process_progress', [$i, $numberOfItems]));
             usleep(150000);
         }
 
         endProcess([
-            'message'        => 'Proceso completado exitosamente',
+            'message'        => lang('Demo.process_done'),
             'itemsProcessed' => $numberOfItems
         ]);
     }

@@ -17,15 +17,15 @@ class ClientesPagos extends RDatasetController
             'Administrador' => 'all',
             'Capturista'    => 'read,insert,update,export',
         ]);
-        $this->setTitle('Pagos');
+        $this->setTitle(lang('Demo.payments'));
         $this->setTableName('payments');
         $this->setIdField('idPayment');
 
         // La llave del maestro: oculta y con el cliente abierto como valor.
-        $this->addField('customerNumber', ['label' => 'Cliente', 'rules' => 'required', 'type' => 'hidden', 'default' => $this->master]);
-        $this->addField('checkNumber', ['label' => 'Número de cheque', 'rules' => 'required']);
-        $this->addField('paymentDate', ['label' => 'Fecha de pago', 'rules' => 'required', 'type' => 'date']);
-        $this->addField('amount', ['label' => 'Monto', 'rules' => 'required|numeric|money|greater_than[0]']);
+        $this->addField('customerNumber', ['label' => lang('Demo.customer'), 'rules' => 'required', 'type' => 'hidden', 'default' => $this->master]);
+        $this->addField('checkNumber', ['label' => lang('Demo.check_number'), 'rules' => 'required']);
+        $this->addField('paymentDate', ['label' => lang('Demo.payment_date'), 'rules' => 'required', 'type' => 'date']);
+        $this->addField('amount', ['label' => lang('Demo.amount'), 'rules' => 'required|numeric|money|greater_than[0]']);
 
         $this->setTableFields(['checkNumber', 'paymentDate', 'amount']);
         $this->setSortingField('paymentDate', 'desc');

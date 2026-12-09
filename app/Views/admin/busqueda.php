@@ -1,6 +1,6 @@
 <div class="row">
     <div id="formbusqueda" style="width: 90%;">
-        <label for="buscando">Buscando: </label>
+        <label for="buscando"><?= esc(lang('Admin.search_label')) ?></label>
         <input type="text" name="buscando" id="buscando" value="<?= @$valorabuscar ?>" style="width: 90%">
     </div>
 </div>

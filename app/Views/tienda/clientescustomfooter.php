@@ -8,8 +8,8 @@
                         <div class="mb-3">
                             <i class="bi bi-basket2 h1 text-muted opacity-25" style="font-size: 4rem;"></i>
                         </div>
-                        <h4 class="fw-bold text-secondary mb-2">Sin historial de compras</h4>
-                        <p class="text-muted mb-4">Este cliente aún no ha iniciado su actividad comercial.</p>
+                        <h4 class="fw-bold text-secondary mb-2"><?= lang('Demo.hist_empty_title') ?></h4>
+                        <p class="text-muted mb-4"><?= lang('Demo.hist_empty_text') ?></p>
                     </div>
                 </div>
             </div>
@@ -35,9 +35,8 @@
                     <div
                         class="card-header bg-transparent border-0 pt-4 px-4 d-flex justify-content-between align-items-center">
                         <div>
-                            <h5 class="fw-bold text-body mb-0"><i class="bi bi-clock-history me-2 text-primary"></i>Últimas
-                                Órdenes</h5>
-                            <small class="text-muted">Resumen de actividad reciente</small>
+                            <h5 class="fw-bold text-body mb-0"><i class="bi bi-clock-history me-2 text-primary"></i><?= lang('Demo.hist_latest_orders') ?></h5>
+                            <small class="text-muted"><?= lang('Demo.hist_recent_summary') ?></small>
                         </div>
                     </div>
                     <div class="card-body px-0 pb-2">
@@ -46,10 +45,10 @@
                                 style="border-collapse: separate; border-spacing: 0 8px;">
                                 <thead class="text-secondary small text-uppercase">
                                     <tr>
-                                        <th class="border-0 fw-semibold ps-0">Orden</th>
-                                        <th class="border-0 fw-semibold">Fecha</th>
-                                        <th class="border-0 fw-semibold">Estado</th>
-                                        <th class="border-0 fw-semibold text-end pe-0">Total</th>
+                                        <th class="border-0 fw-semibold ps-0"><?= lang('Demo.hist_order') ?></th>
+                                        <th class="border-0 fw-semibold"><?= lang('Demo.hist_date') ?></th>
+                                        <th class="border-0 fw-semibold"><?= lang('Demo.hist_status') ?></th>
+                                        <th class="border-0 fw-semibold text-end pe-0"><?= lang('Demo.hist_total') ?></th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -101,9 +100,8 @@
             <div class="col-lg-6">
                 <div class="card border-0 shadow-sm rounded-4 h-100">
                     <div class="card-header bg-transparent border-0 pt-4 px-4">
-                        <h5 class="fw-bold text-body mb-0"><i class="bi bi-graph-up-arrow me-2 text-success"></i>Tendencia
-                            de Ventas</h5>
-                        <small class="text-muted">Desempeño histórico</small>
+                        <h5 class="fw-bold text-body mb-0"><i class="bi bi-graph-up-arrow me-2 text-success"></i><?= lang('Demo.hist_trend') ?></h5>
+                        <small class="text-muted"><?= lang('Demo.hist_performance') ?></small>
                     </div>
                     <div class="card-body p-4 d-flex align-items-center justify-content-center">
                         <div id="chartVentasPedidos" style="width: 100%; height: 300px;"></div>
@@ -148,7 +146,7 @@
                             var valor = typeof moneyFormat === 'function' ? moneyFormat(rawItem.TotalVenta) : '$' + rawItem.TotalVenta;
                             return `<div class="p-1">
                                 <div class="small text-muted mb-1">${rawItem.fechaTexto}</div>
-                                <div class="fw-bold mb-1">Orden #${rawItem.orderNumber}</div>
+                                <div class="fw-bold mb-1"><?= esc(lang('Demo.hist_order_hash')) ?>${rawItem.orderNumber}</div>
                                 <div class="text-primary fw-bold fs-6">${valor}</div>
                             </div>`;
                         }
@@ -168,7 +166,7 @@
                         axisLabel: { color: '#adb5bd', fontSize: 11 }
                     },
                     series: [{
-                        name: 'Venta',
+                        name: <?= json_encode(lang('Demo.hist_sale')) ?>,
                         type: 'line',
                         data: montos,
                         smooth: 0.4,

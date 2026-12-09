@@ -248,6 +248,67 @@ $lang['Ragnos_report_active_filters']   = 'Filtros Activos';
 $lang['Ragnos_report_summary']          = 'Resumen General';
 $lang['Ragnos_report_subtotal']         = 'Subtotal';
 $lang['Ragnos_report_records_short']    = 'regs';
+$lang['Ragnos_report']                  = 'Reporte';
+$lang['Ragnos_remove_filter']           = 'Eliminar filtro';
+$lang['Ragnos_select_placeholder']      = 'Seleccione:';
+
+// Campos de archivo e imagen
+$lang['Ragnos_remove_current_file']     = 'Eliminar archivo actual';
+$lang['Ragnos_remove_current_image']    = 'Eliminar imagen actual';
+$lang['Ragnos_upload_replace']          = 'Click o arrastra para reemplazar';
+$lang['Ragnos_upload_drop_file']        = 'Arrastra tu archivo aquí';
+$lang['Ragnos_upload_click_browse']     = 'o haz click para buscar';
+$lang['Ragnos_upload_drop_image']       = 'Arrastra o selecciona imagen';
+$lang['Ragnos_image_load_error']        = 'Error cargando imagen';
+
+// Página y progreso de procesos
+$lang['Ragnos_noscript_required']       = 'Para utilizar las funcionalidades completas de este sitio es necesario tener JavaScript habilitado.';
+$lang['Ragnos_noscript_instructions']   = 'Aquí están las <a href="http://www.enable-javascript.com/es/" target="_blank">instrucciones para habilitar JavaScript en tu navegador web</a>.';
+$lang['Ragnos_process_starting']        = 'Iniciando proceso...';
+$lang['Ragnos_process_completed']       = 'Proceso Completado';
+$lang['Ragnos_back_home']               = 'Volver al Inicio';
+$lang['Ragnos_seconds']                 = 'segundos';
+
+// Mensajes del lado del cliente (JavaScript)
+$lang['Ragnos_search_title']            = 'Búsqueda';
+$lang['Ragnos_search_failed']           = 'No fue posible completar la búsqueda';
+$lang['Ragnos_http_401']                = 'Su sesión ha expirado, por favor inicie sesión nuevamente.';
+$lang['Ragnos_http_403']                = 'No tiene permiso para realizar esta acción.';
+$lang['Ragnos_http_404']                = 'No se encontró la página solicitada.';
+$lang['Ragnos_http_500']                = 'Error interno del servidor.';
+$lang['Ragnos_unknown_error']           = 'Error desconocido';
+$lang['Ragnos_export_excel_failed']     = 'Error al exportar a Excel';
+$lang['Ragnos_table_failed']            = 'Error al generar la tabla';
+$lang['Ragnos_modal_failed']            = 'Error al mostrar la ventana modal';
+
+// Mensajes del servidor
+$lang['Ragnos_id_missing']              = 'ID no proporcionado';
+$lang['Ragnos_delete_failed_or_missing'] = 'No se pudo eliminar el registro o no existe.';
+$lang['Ragnos_delete_error']            = 'Error al eliminar: {0}';
+$lang['Ragnos_record_not_found']        = 'Registro no encontrado.';
+$lang['Ragnos_record_id_not_found']     = 'El registro con ID {0} no existe.';
+$lang['Ragnos_no_permission_create']    = 'No tiene permisos para crear registros.';
+$lang['Ragnos_no_permission_update']    = 'No tiene permisos para actualizar registros.';
+$lang['Ragnos_no_permission_delete']    = 'No tiene permisos para eliminar registros.';
+$lang['Ragnos_insert_failed']           = 'No se pudo insertar el registro.';
+$lang['Ragnos_update_failed']           = 'No se pudo actualizar el registro.';
+$lang['Ragnos_delete_failed']           = 'No se pudo eliminar el registro.';
+$lang['Ragnos_commit_insert_failed']    = 'No se pudo confirmar la inserción.';
+$lang['Ragnos_commit_update_failed']    = 'No se pudo confirmar la actualización.';
+$lang['Ragnos_commit_delete_failed']    = 'No se pudo confirmar la eliminación.';
+$lang['Ragnos_html_missing']            = 'Contenido HTML no proporcionado';
+$lang['Ragnos_excel_generation_failed'] = 'Error generando el archivo Excel';
+$lang['Ragnos_access_denied']           = 'Acceso denegado';
+$lang['Ragnos_internal_error']          = 'Error interno.';
+$lang['Ragnos_db_referenced_delete']    = 'No se puede eliminar: hay otros registros que dependen de este.';
+$lang['Ragnos_db_referenced_key']       = 'No se puede cambiar la clave: hay otros registros que dependen de este.';
+$lang['Ragnos_db_missing_ref']          = 'Uno de los valores relacionados no existe en su catálogo.';
+$lang['Ragnos_db_unique']               = 'Ya existe un registro con ese valor; debe ser único.';
+$lang['Ragnos_db_not_null']             = 'Falta un valor obligatorio.';
+$lang['Ragnos_db_too_long']             = 'Un valor es más largo de lo que admite su campo.';
+$lang['Ragnos_db_range']                = 'Un número está fuera del rango que admite su campo.';
+$lang['Ragnos_db_format']               = 'Un valor no tiene el formato esperado (por ejemplo, una fecha o un número).';
+$lang['Ragnos_db_check']                = 'Un valor no cumple una regla de la base de datos.';
 $lang['Ragnos_report_grand_total']      = 'Total General: {0} registros';
 
 return $lang;

@@ -39,7 +39,7 @@ class MenuBuilder
 
         // 1. Inicio / Dashboard
         $menu[] = [
-            'title' => 'Inicio',
+            'title' => lang('Admin.menu_home'),
             'url'   => site_url('admin'),
             'icon'  => 'bi-house-door',
         ];
@@ -48,42 +48,42 @@ class MenuBuilder
         if ($this->isDemoInstalled()) {
             // 2. Catálogos
             $menu[] = [
-                'title'    => 'Catálogos',
+                'title'    => lang('Demo.menu_catalogs'),
                 'icon'     => 'bi-file-spreadsheet-fill',
                 'children' => [
                     [
-                        'title' => 'Oficinas',
+                        'title' => lang('Demo.menu_offices'),
                         'url'   => site_url('tienda/oficinas'),
                         'icon'  => 'bi-building',
                     ],
                     [
-                        'title' => 'Empleados',
+                        'title' => lang('Demo.menu_employees'),
                         'url'   => site_url('tienda/empleados'),
                         'icon'  => 'bi-person-badge',
                     ],
                     [
-                        'title' => 'Líneas',
+                        'title' => lang('Demo.menu_lines'),
                         'url'   => site_url('tienda/lineas'),
                         'icon'  => 'bi-tags',
                     ],
                     [
-                        'title' => 'Productos',
+                        'title' => lang('Demo.menu_products'),
                         'url'   => site_url('tienda/productos'),
                         'icon'  => 'bi-car-front',
                     ],
                     [
-                        'title' => 'Clientes',
+                        'title' => lang('Demo.menu_customers'),
                         'url'   => site_url('tienda/clientes'),
                         'icon'  => 'bi-person',
                     ],
                     ['divider' => true],
                     [
-                        'title' => 'Pagos',
+                        'title' => lang('Demo.menu_payments'),
                         'url'   => site_url('tienda/pagos'),
                         'icon'  => 'bi-cash',
                     ],
                     [
-                        'title' => 'Órdenes',
+                        'title' => lang('Demo.menu_orders'),
                         'url'   => site_url('tienda/ordenes'),
                         'icon'  => 'bi-send',
                     ],
@@ -92,53 +92,53 @@ class MenuBuilder
 
             // 3. Reportes
             $menu[] = [
-                'title'    => 'Reportes',
+                'title'    => lang('Demo.menu_reports'),
                 'icon'     => 'bi-graph-up',
                 'children' => [
                     [
-                        'title' => 'Tablero de ventas',
+                        'title' => lang('Demo.menu_sales_dashboard'),
                         'url'   => site_url('tienda/tablero'),
                         'icon'  => 'bi-speedometer2',
                     ],
                     ['divider' => true],
                     [
-                        'title' => 'Ventas por Mes',
+                        'title' => lang('Demo.menu_sales_by_month'),
                         'url'   => site_url('tienda/reportes/ventaspormes'),
                         'icon'  => 'bi-calendar2-week',
                     ],
                     [
-                        'title' => 'Ventas por País',
+                        'title' => lang('Demo.menu_sales_by_country'),
                         'url'   => site_url('tienda/reportes/ventasporpais'),
                         'icon'  => 'bi-globe-americas',
                     ],
                     [
-                        'title' => 'Ventas por Línea',
+                        'title' => lang('Demo.menu_sales_by_line'),
                         'url'   => site_url('tienda/reportes/ventasporlinea'),
                         'icon'  => 'bi-box-seam',
                     ],
                     [
-                        'title' => 'Margen de Ganancia',
+                        'title' => lang('Demo.menu_profit_margin'),
                         'url'   => site_url('tienda/reportes/margenporlinea'),
                         'icon'  => 'bi-graph-up-arrow',
                     ],
                     [
-                        'title' => 'Estados de Cuenta',
+                        'title' => lang('Demo.menu_account_statements'),
                         'url'   => site_url('tienda/reportes/estadosdecuenta'),
                         'icon'  => 'bi-cash-coin',
                     ],
                     [
-                        'title' => 'Mejores Empleados',
+                        'title' => lang('Demo.menu_top_employees'),
                         'url'   => site_url('tienda/reportes/mejoresempleados'),
                         'icon'  => 'bi-person-check',
                     ],
                     [
-                        'title' => 'Prod. Menor Rotación',
+                        'title' => lang('Demo.menu_slow_movers'),
                         'url'   => site_url('tienda/reportes/menorrotacion'),
                         'icon'  => 'bi-hourglass-bottom',
                     ],
                     ['divider' => true],
                     [
-                        'title' => 'Reporte de Pagos Avanzado',
+                        'title' => lang('Demo.menu_advanced_payments'),
                         'url'   => site_url('tienda/reportes/reporte_avanzado'),
                         'icon'  => 'bi-sliders',
                     ],
@@ -147,11 +147,11 @@ class MenuBuilder
 
             // 4. Procesos
             $menu[] = [
-                'title'    => 'Procesos',
+                'title'    => lang('Demo.menu_processes'),
                 'icon'     => 'bi-gear-wide-connected',
                 'children' => [
                     [
-                        'title' => 'Ajuste de Precios',
+                        'title' => lang('Demo.menu_price_adjustment'),
                         'url'   => site_url('proceso/showprogress'),
                         'icon'  => 'bi-arrow-repeat',
                     ],
@@ -166,22 +166,22 @@ class MenuBuilder
         $adminGroups = \Ragnos\Auth\Drivers\ShieldAuthDriver::isActive() ? \Ragnos\Auth\PermissionStore::shieldAdminGroups() : ['administrador'];
         if (array_filter($adminGroups, static fn ($g) => $auth->isUserInGroup($g)) !== []) {
             $menu[] = [
-                'title'    => 'Administración',
+                'title'    => lang('Admin.menu_administration'),
                 'icon'     => 'bi-shield-lock',
                 'children' => [
                     [
-                        'title' => 'Usuarios',
+                        'title' => lang('Admin.menu_users'),
                         'url'   => site_url('usuarios'),
                         'icon'  => 'bi-person-circle',
                     ],
                     \Ragnos\Auth\Drivers\ShieldAuthDriver::isActive()
                         ? [
-                            'title' => 'Permisos por dataset',
+                            'title' => lang('Admin.perm_button'),
                             'url'   => site_url('permisos'),
                             'icon'  => 'bi-shield-check',
                         ]
                         : [
-                            'title' => 'Grupos de Usuarios',
+                            'title' => lang('Admin.menu_groups'),
                             'url'   => site_url('gruposdeusuarios'),
                             'icon'  => 'bi-people',
                         ],
@@ -192,7 +192,7 @@ class MenuBuilder
                     ],
                     ['divider' => true],
                     [
-                        'title' => 'Perfil de Usuario',
+                        'title' => lang('Admin.menu_profile'),
                         'url'   => site_url('admin/perfil'),
                         'icon'  => 'bi-person-badge-fill',
                     ],

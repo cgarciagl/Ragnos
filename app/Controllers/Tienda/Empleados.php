@@ -10,7 +10,7 @@ class Empleados extends RDatasetController
     {
         parent::__construct();
         $this->checkLogin();
-        $this->setTitle('Empleados');
+        $this->setTitle(lang('Demo.employees'));
         $this->setTableName('employees');
         $this->setIdField('employeeNumber');
         $this->setAutoIncrement(false);
@@ -25,20 +25,20 @@ class Empleados extends RDatasetController
         $this->addField(
             'nombreCompleto',
             [
-                'label' => 'Nombre completo',
+                'label' => lang('Demo.full_name'),
                 'rules' => 'readonly',
                 'query' => "concat(`lastName`, ', ', `firstName`)",
                 'type'  => 'hidden'
             ]
         );
 
-        $this->addField('employeeNumber', ['label' => 'Número de empleado', 'rules' => 'required|is_unique']);
-        $this->addField('lastName', ['label' => 'Apellido', 'rules' => 'required']);
-        $this->addField('firstName', ['label' => 'Nombre', 'rules' => 'required']);
-        $this->addField('extension', ['label' => 'Extension', 'rules' => '']);
-        $this->addField('email', ['label' => 'Email', 'rules' => '', 'type' => 'email']);
-        $this->addField('officeCode', ['label' => 'Oficina', 'rules' => 'required', 'placeholder' => 'Selecciona una oficina']);
-        $this->addField('jobTitle', ['label' => 'Puesto', 'rules' => 'required']);
+        $this->addField('employeeNumber', ['label' => lang('Demo.employee_number'), 'rules' => 'required|is_unique']);
+        $this->addField('lastName', ['label' => lang('Demo.last_name'), 'rules' => 'required']);
+        $this->addField('firstName', ['label' => lang('Demo.name'), 'rules' => 'required']);
+        $this->addField('extension', ['label' => lang('Demo.extension'), 'rules' => '']);
+        $this->addField('email', ['label' => lang('Demo.email'), 'rules' => '', 'type' => 'email']);
+        $this->addField('officeCode', ['label' => lang('Demo.office'), 'rules' => 'required', 'placeholder' => lang('Demo.select_office')]);
+        $this->addField('jobTitle', ['label' => lang('Demo.job_title'), 'rules' => 'required']);
         $this->setTableFields(['nombreCompleto', 'employeeNumber', 'officeCode', 'reportsTo']);
     }
 
@@ -54,11 +54,11 @@ class Empleados extends RDatasetController
             'employeeNumber',
             'name'
         );
-        $empleados = ['' => 'Nadie'] + $empleados;
+        $empleados = ['' => lang('Demo.nobody')] + $empleados;
         $this->addField(
             'reportsTo',
             [
-                'label'   => 'Reporta a',
+                'label'   => lang('Demo.reports_to'),
                 'type'    => 'dropdown',
                 'options' => $empleados
             ]

@@ -26,7 +26,7 @@
 
             const control = new TomSelect(select, {
                 plugins: ['remove_button'],
-                placeholder: 'Seleccione:'
+                placeholder: <?= json_encode(lang('Ragnos.Ragnos_select_placeholder')) ?>
             });
             control.on('change', () => {
                 hidden.value = control.items.join(',');

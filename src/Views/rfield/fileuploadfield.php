@@ -17,11 +17,11 @@
                 <?php if (!empty($value)): ?>
                     <div class="mb-2 fs-2">📄</div>
                     <div class="text-break fw-bold"><?= esc($value) ?></div>
-                    <div class="small text-muted mt-1">Click o arrastra para reemplazar</div>
+                    <div class="small text-muted mt-1"><?= lang('Ragnos.Ragnos_upload_replace') ?></div>
                 <?php else: ?>
                     <div class="mb-2 fs-2">📂</div>
-                    <div class="fw-bold">Arrastra tu archivo aquí</div>
-                    <div class="small text-muted">o haz click para buscar</div>
+                    <div class="fw-bold"><?= lang('Ragnos.Ragnos_upload_drop_file') ?></div>
+                    <div class="small text-muted"><?= lang('Ragnos.Ragnos_upload_click_browse') ?></div>
                 <?php endif; ?>
             </div>
 
@@ -37,7 +37,7 @@
                     <input class="form-check-input" type="checkbox" id="delete_<?= $name ?>" name="delete_<?= $name ?>"
                         value="1">
                     <label class="form-check-label text-danger small" for="delete_<?= $name ?>">
-                        Eliminar archivo actual
+                        <?= lang('Ragnos.Ragnos_remove_current_file') ?>
                     </label>
                 </div>
             </div>

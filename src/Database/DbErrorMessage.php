@@ -90,15 +90,15 @@ final class DbErrorMessage
 
         return match ($kind) {
             'referenced'  => $operation === self::DELETE
-                ? 'No se puede eliminar: hay otros registros que dependen de este.'
-                : 'No se puede cambiar la clave: hay otros registros que dependen de este.',
-            'missing_ref' => 'Uno de los valores relacionados no existe en su catálogo.',
-            'unique'      => 'Ya existe un registro con ese valor; debe ser único.',
-            'not_null'    => 'Falta un valor obligatorio.',
-            'too_long'    => 'Un valor es más largo de lo que admite su campo.',
-            'range'       => 'Un número está fuera del rango que admite su campo.',
-            'format'      => 'Un valor no tiene el formato esperado (por ejemplo, una fecha o un número).',
-            'check'       => 'Un valor no cumple una regla de la base de datos.',
+                ? lang('Ragnos.Ragnos_db_referenced_delete')
+                : lang('Ragnos.Ragnos_db_referenced_key'),
+            'missing_ref' => lang('Ragnos.Ragnos_db_missing_ref'),
+            'unique'      => lang('Ragnos.Ragnos_db_unique'),
+            'not_null'    => lang('Ragnos.Ragnos_db_not_null'),
+            'too_long'    => lang('Ragnos.Ragnos_db_too_long'),
+            'range'       => lang('Ragnos.Ragnos_db_range'),
+            'format'      => lang('Ragnos.Ragnos_db_format'),
+            'check'       => lang('Ragnos.Ragnos_db_check'),
             default       => $fallback,
         };
     }

@@ -20,11 +20,11 @@
                 <?php if (!empty($value)): ?>
                     <img src="<?= esc($value) ?>" id="img_prev_<?= $name ?>" class="img-fluid rounded shadow-sm"
                         style="max-height: 180px; z-index: 1;"
-                        onerror="this.onerror=null;this.src='';this.parentElement.innerHTML='<div class=\'text-danger\'>Error cargando imagen</div>';">
+                        onerror="this.onerror=null;this.src='';this.parentElement.innerHTML='<div class=\'text-danger\'><?= esc(lang('Ragnos.Ragnos_image_load_error'), 'attr') ?></div>';">
                 <?php else: ?>
                     <div id="placeholder_icon_<?= $name ?>" class="text-muted">
                         <div class="fs-1">🖼️</div>
-                        <small>Arrastra o selecciona imagen</small>
+                        <small><?= lang('Ragnos.Ragnos_upload_drop_image') ?></small>
                     </div>
                 <?php endif; ?>
                 <img id="new_img_prev_<?= $name ?>" class="img-fluid rounded shadow-sm d-none"
@@ -38,7 +38,7 @@
                     <input class="form-check-input" type="checkbox" id="delete_<?= $name ?>" name="delete_<?= $name ?>"
                         value="1">
                     <label class="form-check-label text-danger small" for="delete_<?= $name ?>">
-                        Eliminar imagen actual
+                        <?= lang('Ragnos.Ragnos_remove_current_image') ?>
                     </label>
                 </div>
             </div>

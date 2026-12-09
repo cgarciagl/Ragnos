@@ -1,7 +1,11 @@
 <!DOCTYPE html>
 <?php
 $ragnosConfig = config('RagnosConfig');
-$lang         = explode('_', $ragnosConfig->locale)[0];
+$lang         = explode('_', service('request')->getLocale())[0];
+// El pie por defecto de RagnosConfig se muestra en el idioma de la interfaz.
+$footerText   = $ragnosConfig->Ragnos_footer_text === lang('Admin.footer_text', [], 'es')
+    ? lang('Admin.footer_text')
+    : $ragnosConfig->Ragnos_footer_text;
 ?>
 <html lang="<?= $lang ?>" data-ui-lang="<?= esc(service('request')->getLocale()) ?>" translate="no" class="notranslate">
 
@@ -74,7 +78,7 @@ $lang         = explode('_', $ragnosConfig->locale)[0];
             <div
                 class="container-fluid px-3 px-lg-4 d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
                 <div class="text-body-secondary small">
-                    <?= $ragnosConfig->Ragnos_footer_text ?>
+                    <?= $footerText ?>
                 </div>
                 <div class="text-body-secondary small">
                     Ragnos Framework · CodeIgniter <?= CodeIgniter\CodeIgniter::CI_VERSION ?>

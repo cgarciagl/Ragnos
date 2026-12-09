@@ -249,5 +249,66 @@ $lang['Ragnos_report_summary']          = 'Summary';
 $lang['Ragnos_report_subtotal']         = 'Subtotal';
 $lang['Ragnos_report_records_short']    = 'recs';
 $lang['Ragnos_report_grand_total']      = 'Grand total: {0} records';
+$lang['Ragnos_report']                  = 'Report';
+$lang['Ragnos_remove_filter']           = 'Remove filter';
+$lang['Ragnos_select_placeholder']      = 'Select:';
+
+// File and image fields
+$lang['Ragnos_remove_current_file']     = 'Delete current file';
+$lang['Ragnos_remove_current_image']    = 'Delete current image';
+$lang['Ragnos_upload_replace']          = 'Click or drag to replace';
+$lang['Ragnos_upload_drop_file']        = 'Drag your file here';
+$lang['Ragnos_upload_click_browse']     = 'or click to browse';
+$lang['Ragnos_upload_drop_image']       = 'Drag or select an image';
+$lang['Ragnos_image_load_error']        = 'Error loading image';
+
+// Page and process progress
+$lang['Ragnos_noscript_required']       = 'To use the full functionality of this site, JavaScript must be enabled.';
+$lang['Ragnos_noscript_instructions']   = 'Here are the <a href="https://www.enable-javascript.com/" target="_blank">instructions to enable JavaScript in your web browser</a>.';
+$lang['Ragnos_process_starting']        = 'Starting process...';
+$lang['Ragnos_process_completed']       = 'Process completed';
+$lang['Ragnos_back_home']               = 'Back to home';
+$lang['Ragnos_seconds']                 = 'seconds';
+
+// Client-side (JavaScript) messages
+$lang['Ragnos_search_title']            = 'Search';
+$lang['Ragnos_search_failed']           = 'The search could not be completed';
+$lang['Ragnos_http_401']                = 'Your session has expired, please sign in again.';
+$lang['Ragnos_http_403']                = 'You do not have permission to perform this action.';
+$lang['Ragnos_http_404']                = 'The requested page was not found.';
+$lang['Ragnos_http_500']                = 'Internal server error.';
+$lang['Ragnos_unknown_error']           = 'Unknown error';
+$lang['Ragnos_export_excel_failed']     = 'Error exporting to Excel';
+$lang['Ragnos_table_failed']            = 'Error building the table';
+$lang['Ragnos_modal_failed']            = 'Error showing the modal window';
+
+// Server messages
+$lang['Ragnos_id_missing']              = 'ID not provided';
+$lang['Ragnos_delete_failed_or_missing'] = 'The record could not be deleted or does not exist.';
+$lang['Ragnos_delete_error']            = 'Error deleting: {0}';
+$lang['Ragnos_record_not_found']        = 'Record not found.';
+$lang['Ragnos_record_id_not_found']     = 'The record with ID {0} does not exist.';
+$lang['Ragnos_no_permission_create']    = 'You do not have permission to create records.';
+$lang['Ragnos_no_permission_update']    = 'You do not have permission to update records.';
+$lang['Ragnos_no_permission_delete']    = 'You do not have permission to delete records.';
+$lang['Ragnos_insert_failed']           = 'The record could not be inserted.';
+$lang['Ragnos_update_failed']           = 'The record could not be updated.';
+$lang['Ragnos_delete_failed']           = 'The record could not be deleted.';
+$lang['Ragnos_commit_insert_failed']    = 'The insert could not be committed.';
+$lang['Ragnos_commit_update_failed']    = 'The update could not be committed.';
+$lang['Ragnos_commit_delete_failed']    = 'The delete could not be committed.';
+$lang['Ragnos_html_missing']            = 'HTML content not provided';
+$lang['Ragnos_excel_generation_failed'] = 'Error generating the Excel file';
+$lang['Ragnos_access_denied']           = 'Access denied';
+$lang['Ragnos_internal_error']          = 'Internal error.';
+$lang['Ragnos_db_referenced_delete']    = 'Cannot delete: other records depend on this one.';
+$lang['Ragnos_db_referenced_key']       = 'Cannot change the key: other records depend on this one.';
+$lang['Ragnos_db_missing_ref']          = 'One of the related values does not exist in its catalog.';
+$lang['Ragnos_db_unique']               = 'A record with that value already exists; it must be unique.';
+$lang['Ragnos_db_not_null']             = 'A required value is missing.';
+$lang['Ragnos_db_too_long']             = 'A value is longer than its field allows.';
+$lang['Ragnos_db_range']                = 'A number is outside the range its field allows.';
+$lang['Ragnos_db_format']               = 'A value does not have the expected format (for example, a date or a number).';
+$lang['Ragnos_db_check']                = 'A value does not meet a database rule.';
 
 return $lang;

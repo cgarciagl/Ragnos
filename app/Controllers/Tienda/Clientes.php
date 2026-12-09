@@ -15,41 +15,41 @@ class Clientes extends RDatasetController
             'Capturista'    => 'read,insert,update',
             'Invitado'      => 'read',
         ]);
-        $this->setTitle('Clientes');
+        $this->setTitle(lang('Demo.customers'));
         $this->setTableName('customers');
         $this->setIdField('customerNumber');
         $this->setAutoIncrement(false);
-        $this->addField('customerName', ['label' => 'Nombre', 'rules' => 'required']);
-        $this->addField('contactLastName', ['label' => 'Apellido de contacto', 'rules' => 'required']);
-        $this->addField('contactFirstName', ['label' => 'Nombre de contacto', 'rules' => 'required']);
+        $this->addField('customerName', ['label' => lang('Demo.name'), 'rules' => 'required']);
+        $this->addField('contactLastName', ['label' => lang('Demo.contact_last_name'), 'rules' => 'required']);
+        $this->addField('contactFirstName', ['label' => lang('Demo.contact_first_name'), 'rules' => 'required']);
 
         $this->addField('Contacto', [
-            'label' => 'Contacto',
+            'label' => lang('Demo.contact'),
             'rules' => 'readonly',
             'query' => "concat(`contactLastName`, ', ', `contactFirstName`)",
             'type'  => 'hidden'
         ]);
 
-        $this->addField('phone', ['label' => 'Teléfono', 'rules' => 'required']);
-        $this->addField('addressLine1', ['label' => 'Dirección 1', 'rules' => 'required']);
-        $this->addField('addressLine2', ['label' => 'Dirección 2', 'rules' => '']);
-        $this->addField('city', ['label' => 'Ciudad', 'rules' => 'required']);
-        $this->addField('state', ['label' => 'Estado', 'rules' => '']);
-        $this->addField('postalCode', ['label' => 'Código postal', 'rules' => 'required']);
-        $this->addField('country', ['label' => 'País', 'rules' => 'required']);
+        $this->addField('phone', ['label' => lang('Demo.phone'), 'rules' => 'required']);
+        $this->addField('addressLine1', ['label' => lang('Demo.address_1'), 'rules' => 'required']);
+        $this->addField('addressLine2', ['label' => lang('Demo.address_2'), 'rules' => '']);
+        $this->addField('city', ['label' => lang('Demo.city'), 'rules' => 'required']);
+        $this->addField('state', ['label' => lang('Demo.state'), 'rules' => '']);
+        $this->addField('postalCode', ['label' => lang('Demo.postal_code'), 'rules' => 'required']);
+        $this->addField('country', ['label' => lang('Demo.country'), 'rules' => 'required']);
 
-        $this->addField('salesRepEmployeeNumber', ['label' => 'Empleado a cargo', 'rules' => '']);
+        $this->addField('salesRepEmployeeNumber', ['label' => lang('Demo.sales_rep'), 'rules' => '']);
         $this->addSearch('salesRepEmployeeNumber', 'Tienda\Empleados');
 
-        $this->addField('creditLimit', ['label' => 'Límite de crédito', 'rules' => 'required|money']);
+        $this->addField('creditLimit', ['label' => lang('Demo.credit_limit'), 'rules' => 'required|money']);
 
         $this->setTableFields(['customerName', 'Contacto', 'salesRepEmployeeNumber']);
 
         // El formulario, en tres pestañas; conviven con las de Resumen y los detalles.
         $this->setFieldGroups([
-            'Datos generales' => ['customerName', 'contactFirstName', 'contactLastName', 'phone'],
-            'Dirección'       => ['addressLine1', 'addressLine2', 'city', 'state', 'postalCode', 'country'],
-            'Crédito'         => ['salesRepEmployeeNumber', 'creditLimit'],
+            lang('Demo.group_general') => ['customerName', 'contactFirstName', 'contactLastName', 'phone'],
+            lang('Demo.group_address') => ['addressLine1', 'addressLine2', 'city', 'state', 'postalCode', 'country'],
+            lang('Demo.group_credit')  => ['salesRepEmployeeNumber', 'creditLimit'],
         ]);
 
         // Maestro con dos detalles: cada uno en su pestaña debajo del formulario.
@@ -93,7 +93,7 @@ class Clientes extends RDatasetController
         $dashboardModel = new \App\Models\Dashboard();
         $data           = [
             'historial'     => $dashboardModel->ventasDelCliente($idCliente),
-            'orderStatuses' => \App\Controllers\Tienda\Ordenes::STATUSES
+            'orderStatuses' => \App\Controllers\Tienda\Ordenes::statuses()
         ];
         return view('tienda/clientescustomfooter', $data);
     }

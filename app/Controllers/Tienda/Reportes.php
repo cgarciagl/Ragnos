@@ -29,7 +29,7 @@ class Reportes extends BaseController
         }
         $reporte = new RSimpleLevelReport();
         $reporte->setShowTotals(true);
-        $reporte->quickSetup('Ventas por mes', $datos, ['Mes', 'Total']);
+        $reporte->quickSetup(lang('Demo.rep_sales_by_month'), $datos, ['Mes' => lang('Demo.rc_month'), 'Total' => lang('Demo.rc_total')]);
         $contenido = $reporte->render();
         return view('admin/reporte_view', ['contenido' => $contenido]);
     }
@@ -50,7 +50,14 @@ class Reportes extends BaseController
 
         $reporte = new RSimpleLevelReport();
         $reporte->setShowTotals(true);
-        $reporte->quickSetup('Estados de Cuenta', $datos, ['customerNumber', 'customerName', 'Comprado', 'Pagado', 'Deuda', 'LimiteDeCredito']);
+        $reporte->quickSetup(lang('Demo.rep_account_statements'), $datos, [
+            'customerNumber' => lang('Demo.rc_customer_number'),
+            'customerName'   => lang('Demo.rc_customer_name'),
+            'Comprado'       => lang('Demo.rc_bought'),
+            'Pagado'         => lang('Demo.rc_paid'),
+            'Deuda'          => lang('Demo.rc_debt'),
+            'LimiteDeCredito' => lang('Demo.rc_credit_limit'),
+        ]);
         $contenido = $reporte->render();
         return view('admin/reporte_view', ['contenido' => $contenido]);
     }
@@ -73,7 +80,7 @@ class Reportes extends BaseController
 
         $reporte = new RSimpleLevelReport();
         $reporte->setShowTotals(true);
-        $reporte->quickSetup('Ventas por Línea', $datos, ['Mes', 'Total'], ['productLine' => ['label' => 'Línea']]);
+        $reporte->quickSetup(lang('Demo.rep_sales_by_line'), $datos, ['Mes' => lang('Demo.rc_month'), 'Total' => lang('Demo.rc_total')], ['productLine' => ['label' => lang('Demo.rc_line')]]);
         $contenido = $reporte->render();
         return view('admin/reporte_view', ['contenido' => $contenido]);
     }
@@ -96,7 +103,11 @@ class Reportes extends BaseController
 
         $reporte = new RSimpleLevelReport();
         $reporte->setShowTotals(true);
-        $reporte->quickSetup('Mejores Empleados (Último Trimestre)', $datos, ['employeeNumber', 'Empleado', 'TotalVentasTrimestre'], ['Oficina' => ['label' => 'Oficina']]);
+        $reporte->quickSetup(lang('Demo.rep_top_employees'), $datos, [
+            'employeeNumber'       => lang('Demo.rc_employee_number'),
+            'Empleado'             => lang('Demo.rc_employee'),
+            'TotalVentasTrimestre' => lang('Demo.rc_quarter_sales'),
+        ], ['Oficina' => ['label' => lang('Demo.rc_office')]]);
         $contenido = $reporte->render();
         return view('admin/reporte_view', ['contenido' => $contenido]);
     }
@@ -115,7 +126,12 @@ class Reportes extends BaseController
 
         $reporte = new RSimpleLevelReport();
         $reporte->setShowTotals(true);
-        $reporte->quickSetup('Productos con Menor Rotación', $datos, ['productCode', 'productName', 'quantityInStock', 'TotalVendidoUltimos6Meses'], ['productLine' => ['label' => 'Línea']]);
+        $reporte->quickSetup(lang('Demo.rep_slow_movers'), $datos, [
+            'productCode'               => lang('Demo.rc_product_code'),
+            'productName'               => lang('Demo.rc_product_name'),
+            'quantityInStock'           => lang('Demo.rc_stock'),
+            'TotalVendidoUltimos6Meses' => lang('Demo.rc_sold_6m'),
+        ], ['productLine' => ['label' => lang('Demo.rc_line')]]);
         $contenido = $reporte->render();
         return view('admin/reporte_view', ['contenido' => $contenido]);
     }
@@ -134,7 +150,11 @@ class Reportes extends BaseController
 
         $reporte = new RSimpleLevelReport();
         $reporte->setShowTotals(true);
-        $reporte->quickSetup('Margen por Línea', $datos, ['productLine', 'MargenTotal', 'PorcentajeMargen']);
+        $reporte->quickSetup(lang('Demo.rep_margin_by_line'), $datos, [
+            'productLine'      => lang('Demo.rc_product_line'),
+            'MargenTotal'      => lang('Demo.rc_total_margin'),
+            'PorcentajeMargen' => lang('Demo.rc_margin_pct'),
+        ]);
         $contenido = $reporte->render();
         return view('admin/reporte_view', ['contenido' => $contenido]);
     }

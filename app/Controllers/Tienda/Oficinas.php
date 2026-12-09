@@ -10,7 +10,7 @@ class Oficinas extends RDatasetController
     {
         parent::__construct();
         $this->checkLogin();
-        $this->setTitle('Oficinas');
+        $this->setTitle(lang('Demo.offices'));
         $this->setTableName('offices');
         $this->setIdField('officeCode');
         $this->setAutoIncrement(false);
@@ -18,22 +18,22 @@ class Oficinas extends RDatasetController
         $this->addField(
             'nombreCiudad',
             [
-                'label' => 'Nombre ciudad',
+                'label' => lang('Demo.city_name'),
                 'rules' => 'readonly',
                 'query' => "concat(city, ', ', country)",
                 'type'  => 'hidden'
             ]
         );
 
-        $this->addField('city', ['label' => 'Ciudad', 'rules' => 'required|is_unique']);
-        $this->addField('officeCode', ['label' => 'Código', 'rules' => 'required|is_unique']);
-        $this->addField('phone', ['label' => 'Teléfono', 'rules' => 'required']);
-        $this->addField('addressLine1', ['label' => 'Dirección 1', 'rules' => 'required']);
-        $this->addField('addressLine2', ['label' => 'Dirección 2', 'rules' => '']);
-        $this->addField('state', ['label' => 'Estado', 'rules' => '', 'type' => 'pillbox']);
-        $this->addField('country', ['label' => 'País', 'rules' => 'required']);
-        $this->addField('postalCode', ['label' => 'Código postal', 'rules' => 'required']);
-        $this->addField('territory', ['label' => 'Territorio', 'rules' => 'required']);
+        $this->addField('city', ['label' => lang('Demo.city'), 'rules' => 'required|is_unique']);
+        $this->addField('officeCode', ['label' => lang('Demo.code'), 'rules' => 'required|is_unique']);
+        $this->addField('phone', ['label' => lang('Demo.phone'), 'rules' => 'required']);
+        $this->addField('addressLine1', ['label' => lang('Demo.address_1'), 'rules' => 'required']);
+        $this->addField('addressLine2', ['label' => lang('Demo.address_2'), 'rules' => '']);
+        $this->addField('state', ['label' => lang('Demo.state'), 'rules' => '', 'type' => 'pillbox']);
+        $this->addField('country', ['label' => lang('Demo.country'), 'rules' => 'required']);
+        $this->addField('postalCode', ['label' => lang('Demo.postal_code'), 'rules' => 'required']);
+        $this->addField('territory', ['label' => lang('Demo.territory'), 'rules' => 'required']);
 
         $this->setTableFields(['nombreCiudad', 'state', 'territory']);
     }

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ES" translate="no" class="notranslate">
+<html lang="<?= strtoupper(explode('_', service('request')->getLocale())[0]) ?>" translate="no" class="notranslate">
 
 <head>
     <?php

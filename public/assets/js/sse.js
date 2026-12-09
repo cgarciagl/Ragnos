@@ -77,10 +77,10 @@ class SSEProgressTracker {
       const backButton = document.createElement("div");
       const message =
         data.additionalData?.message ||
-        (window.language === "en" ? "Process Completed" : "Proceso Completado");
+        (window.Ragnos_lang?.processDone || "Process completed");
       const backButtonText =
-        window.language === "en" ? "Back to Home" : "Volver al Inicio";
-      const timeText = window.language === "en" ? "seconds" : "segundos";
+        window.Ragnos_lang?.backHome || "Back to home";
+      const timeText = window.Ragnos_lang?.seconds || "seconds";
 
       backButton.innerHTML = `
             <hr>

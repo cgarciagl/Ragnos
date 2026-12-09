@@ -10,15 +10,17 @@ class Searchusuarios extends RQueryController
     {
         parent::__construct();
         $this->checkUserInGroup('Administrador');
-        $this->setTitle('🔎 Usuarios');
+        $this->setTitle('🔎 ' . lang('Admin.menu_users'));
         $this->setQuery('SELECT usu_id, usu_nombre as `Nombre`, usu_login as `Login`, usu_activo as `Activo`, usu_grupo FROM gen_usuarios');
         $this->setIdField('usu_id');
+        $this->addField('Nombre', ['label' => lang('Admin.users_name')]);
+        $this->addField('Login', ['label' => lang('Admin.users_login')]);
         $this->addField('Activo', [
-            'label'   => 'Activo',
+            'label'   => lang('Admin.users_active'),
             'type'    => 'dropdown',
-            'options' => ['S' => 'SI', 'N' => 'NO'],
+            'options' => ['S' => lang('Admin.users_yes'), 'N' => lang('Admin.users_no')],
         ]);
-        $this->addField('usu_grupo', ['label' => 'Grupo']);
+        $this->addField('usu_grupo', ['label' => lang('Admin.users_group')]);
         $this->addSearch('usu_grupo', 'Gruposdeusuarios');
         $this->setTableFields(['Nombre', 'Login', 'Activo', 'usu_grupo']);
     }

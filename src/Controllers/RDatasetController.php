@@ -749,7 +749,7 @@ abstract class RDatasetController extends RDataset
             if (isApiCall()) {
                 return $this->failServerError($e->getMessage());
             }
-            return redirect()->back()->withInput()->with('error', 'Error: ' . $e->getMessage());
+            return redirect()->back()->withInput()->with('error', lang('Ragnos.Ragnos_error') . ': ' . $e->getMessage());
         }
     }
 
@@ -765,8 +765,8 @@ abstract class RDatasetController extends RDataset
 
         if (!$id) {
             return isApiCall()
-                ? $this->fail('ID no proporcionado', 400)
-                : redirect()->back()->with('error', 'ID no proporcionado');
+                ? $this->fail(lang('Ragnos.Ragnos_id_missing'), 400)
+                : redirect()->back()->with('error', lang('Ragnos.Ragnos_id_missing'));
         }
 
         try {
@@ -778,7 +778,7 @@ abstract class RDatasetController extends RDataset
                 // sin permiso o un raise() de _beforeDelete). Es un rechazo del
                 // borrado, no una falla del servidor: la API responde 400 con ese
                 // mensaje en lugar de un 500 genérico.
-                $motivo = $this->modelo->errors['general_error'] ?? 'No se pudo eliminar el registro o no existe.';
+                $motivo = $this->modelo->errors['general_error'] ?? lang('Ragnos.Ragnos_delete_failed_or_missing');
                 if (isApiCall()) {
                     return $this->fail($motivo, 400);
                 }
@@ -787,10 +787,10 @@ abstract class RDatasetController extends RDataset
 
             // Respuesta
             if (isApiCall()) {
-                return $this->respondDeleted(['id' => $id, 'message' => 'Registro eliminado']);
+                return $this->respondDeleted(['id' => $id, 'message' => lang('Ragnos.Ragnos_record_deleted')]);
             }
 
-            return redirect()->to(current_url())->with('success', 'Registro eliminado correctamente.');
+            return redirect()->to(current_url())->with('success', lang('Ragnos.Ragnos_record_deleted'));
 
         } catch (\Exception $e) {
 
@@ -798,7 +798,7 @@ abstract class RDatasetController extends RDataset
                 return $this->failServerError($e->getMessage());
             }
 
-            return redirect()->back()->with('error', 'Error al eliminar: ' . $e->getMessage());
+            return redirect()->back()->with('error', lang('Ragnos.Ragnos_delete_error', [$e->getMessage()]));
         }
     }
 
@@ -807,7 +807,7 @@ abstract class RDatasetController extends RDataset
         checkApiCall();
 
         if (!$this->_isRecordVisible($id)) {
-            return $this->failNotFound('Registro no encontrado.');
+            return $this->failNotFound(lang('Ragnos.Ragnos_record_not_found'));
         }
 
         $auditModel = new \Ragnos\Models\AuditLogModel();

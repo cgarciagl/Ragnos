@@ -49,7 +49,7 @@
 <script>
     onReady(() => {
         document.getElementById('imprimirbtn').addEventListener('click', () => {
-            printElement('#imprimible', 'Reporte <?= uniqid() ?>');
+            printElement('#imprimible', <?= json_encode(lang('Ragnos.Ragnos_report') . ' ' . uniqid()) ?>);
         });
 
         document.getElementById('exporttoexcel').addEventListener('click', () => {
