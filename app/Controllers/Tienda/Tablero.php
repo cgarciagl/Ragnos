@@ -42,8 +42,8 @@ class Tablero extends RDashboardController
             SELECT {$mes} AS `{$cMes}`, SUM({$venta}) AS `{$cVentas}`
             FROM `orders` `o` JOIN `orderdetails` `d` ON `d`.`orderNumber` = `o`.`orderNumber`
             GROUP BY {$mes} ORDER BY 1", ['width' => 8, 'format' => 'money']);
-        $this->addChart('estados', lang('Demo.tb_orders_by_status'), 'doughnut', '
-            SELECT `status` AS `{$cEstado}`, COUNT(*) AS `{$cOrdenes}` FROM `orders` GROUP BY `status` ORDER BY 2 DESC', ['width' => 4]);
+        $this->addChart('estados', lang('Demo.tb_orders_by_status'), 'doughnut', "
+            SELECT `status` AS `{$cEstado}`, COUNT(*) AS `{$cOrdenes}` FROM `orders` GROUP BY `status` ORDER BY 2 DESC", ['width' => 4]);
         $this->addChart('lineas', lang('Demo.tb_sales_by_line'), 'hbar', "
             SELECT `p`.`productLine` AS `{$cLinea}`, SUM({$venta}) AS `{$cVentas}`
             FROM `orderdetails` `d` JOIN `products` `p` ON `p`.`productCode` = `d`.`productCode`

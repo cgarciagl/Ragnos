@@ -48,7 +48,7 @@
                 allowEscapeKey: false
             }).then((result) => {
                 if (result.isConfirmed) {
-                    document.getElementById('textopbar').innerText = '<?= lang('Ragnos.Ragnos_process_starting') ?>';
+                    document.getElementById('textopbar').innerText = <?= json_encode(lang('Ragnos.Ragnos_process_starting'), JSON_UNESCAPED_UNICODE) ?>;
                     document.getElementById('girando').classList.add('spinner-border');
                     tracker.start();
                 } else {
