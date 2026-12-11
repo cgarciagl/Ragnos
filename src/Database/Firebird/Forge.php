@@ -26,9 +26,6 @@ class Forge extends BaseForge
 
     protected $unsigned = false;
 
-    /** Firebird no acepta NULL como restricción de columna. */
-    protected $null = '';
-
     protected $renameTableStr = false;
 
     protected $dropConstraintStr = 'ALTER TABLE %s DROP CONSTRAINT %s';
@@ -123,12 +120,15 @@ class Forge extends BaseForge
 
     protected function _processColumn(array $processedField): string
     {
+        // Firebird no acepta NULL como restricción de columna (solo NOT NULL).
+        $null = str_contains(strtoupper((string) $processedField['null']), 'NOT') ? $processedField['null'] : '';
+
         // Firebird: nombre tipo [IDENTITY] [DEFAULT] [NOT NULL] [UNIQUE].
         return $this->db->escapeIdentifiers($processedField['name'])
             . ' ' . $processedField['type'] . $processedField['length']
             . $processedField['auto_increment']
             . $processedField['default']
-            . $processedField['null']
+            . $null
             . $processedField['unique'];
     }
 
@@ -151,7 +151,7 @@ class Forge extends BaseForge
                 $parts[] = 'ADD ' . ($field['_literal'] !== false ? $field['_literal'] : $this->_processColumn($field));
             }
 
-            return $sql . ' ' . implode(', ', $parts);
+            return [$sql . ' ' . implode(', ', $parts)];
         }
 
         // CHANGE / MODIFY: tipo, valor por omisión, nulabilidad y nombre, una

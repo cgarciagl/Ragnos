@@ -75,13 +75,14 @@ Probado contra Firebird 5.0.4 (Docker `firebirdsql/firebird:5`) con
 
 **Meta:** la suite de pruebas pasa contra Firebird, sin cambios en los otros motores.
 
-- [ ] 1.1 *(borrador en main, ver sección 5)* Driver `Ragnos\Database\Firebird` (Connection, Builder, Result, Forge,
+- [x] 1.1 Driver `Ragnos\Database\Firebird` (Connection, Builder, Result, Forge,
       Utils, PreparedQuery) sobre `pdo_firebird`: conexión, transacciones y
       savepoints, regla de nombres (D2), `LIMIT` → `OFFSET/FETCH`, `insertID()`
-      con `RETURNING`, metadatos (`RDB$`), `getPlatform() = 'Firebird'`.
-- [ ] 1.2 `PortableSql` para Firebird (`FirebirdSql`): acentos graves con la regla
+      con `RETURNING`, `isWriteType()`, `insertBatch()` con `EXECUTE BLOCK`,
+      `SET BIND` a `LEGACY`, metadatos (`RDB$`), `getPlatform() = 'Firebird'`.
+- [x] 1.2 `PortableSql` para Firebird (`FirebirdSql`): acentos graves con la regla
       D2, `LIMIT`, `CONCAT`/`CONCAT_WS`, `FROM RDB$DATABASE`, `year()`, `month()`,
-      `yearMonth()`, búsqueda sin mayúsculas ni acentos.
+      `yearMonth()`, búsqueda sin mayúsculas ni acentos (`UNICODE_CI_AI`).
 - [ ] 1.3 Ramas del núcleo: búsqueda, orden, filtros, auditoría, importación,
       reportes, generadores (tipos de Firebird, `BOOLEAN` y `SMALLINT` con CHECK
       como interruptor), mensajes de error.
@@ -127,9 +128,9 @@ Probado contra Firebird 5.0.4 (Docker `firebirdsql/firebird:5`) con
 
 Tomadas por Claude (solo afectan a Firebird):
 
-- **D1 Versión mínima: Firebird 3.0** (primera con `BOOLEAN`, `IDENTITY` y
-  `OFFSET/FETCH`; muchos sistemas heredados siguen en 3.0). CI con 3.0 y 5.0.
-  En 3.0 los nombres miden 31 caracteres como máximo.
+- **D1 Versión mínima: Firebird 4.0** (compatible con `SET BIND` a `LEGACY`,
+  `BOOLEAN`, `IDENTITY`, `OFFSET/FETCH` e identificadores de hasta 63 bytes).
+  CI con Firebird 5.0.
 - **D2 Nombres:** la regla de Oracle (ver [oracle.md](oracle.md), D2): un nombre
   en minúsculas en Ragnos es un nombre sin comillas, que Firebird guarda en
   MAYÚSCULAS; uno con mayúsculas y minúsculas mezcladas se cita tal cual.
@@ -208,6 +209,7 @@ Probados con Firebird 3.0 y 5.0.4 en Docker y `pdo_firebird` de PHP 8.3.6:
 
 | Fecha | Tarea | Avance | Commit |
 |---|---|---|---|
-| 2026-12-11 | 1.1 (borrador) | Borrador del driver y de la conexión de pruebas en `main`, a pedido de Carlos, para que Antigravity lo continúe. Suite SQLite verde; con Firebird, 103 de 596 con fallas | este commit |
+| 2026-12-11 | 1.1, 1.2 | Driver `Ragnos\Database\Firebird` completado (`isWriteType()` con `RETURNING`/`EXECUTE BLOCK`, `_insertBatch()`, `Forge`, `SET BIND TO LEGACY` para Firebird 4+, limpieza de caché DDL) y `FirebirdSql` + `PortableSql` (`year`, `month`, `yearMonth`, `foldExpression` con `UNICODE_CI_AI`) | pendiente |
+| 2026-12-11 | 1.1 (borrador) | Borrador del driver y de la conexión de pruebas en `main`, a pedido de Carlos, para que Antigravity lo continúe. Suite SQLite verde; con Firebird, 103 de 596 con fallas | d95ea66 |
 | 2026-12-11 | — | Carlos decide que otro agente (Antigravity) implemente y Claude revise. Hallazgos verificados en la sección 5 | c37a378 |
 | 2026-12-11 | — | Plan creado. Entorno de pruebas: Firebird 3.0 y 5.0.4 en Docker, `pdo_firebird` de PHP 8.3 (`php8.3-interbase`) | 1d9a261 |

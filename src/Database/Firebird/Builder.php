@@ -125,9 +125,16 @@ class Builder extends BaseBuilder
 
     protected function _insertBatch(string $table, array $keys, array $values): string
     {
+        $booleans = $this->db->booleanColumns(self::metadataTable($table));
+        if ($booleans !== []) {
+            foreach ($values as $i => $row) {
+                $mapped = $this->booleanValues($table, array_combine($keys, $row) ?: []);
+                $values[$i] = array_values($mapped);
+            }
+        }
+
         $statements = [];
-        foreach ($values as $row) {
-            // $row llega como "(v1, v2, ...)".
+        foreach ($this->formatValues($values) as $row) {
             $statements[] = 'INSERT INTO ' . $table . ' (' . implode(', ', $keys) . ') VALUES ' . $row . ';';
         }
 

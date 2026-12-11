@@ -48,6 +48,10 @@ final class PortableSql
             return OracleSql::translate($sql);
         }
 
+        if ($platform === 'Firebird') {
+            return FirebirdSql::translate($sql);
+        }
+
         if ($platform !== 'Postgre' || !str_contains($sql, '`')) {
             return $sql;
         }
@@ -96,10 +100,10 @@ final class PortableSql
     public static function year(string $column, ?BaseConnection $db = null): string
     {
         return match (($db ?? db_connect())->getPlatform()) {
-            'Postgre' => "CAST(EXTRACT(YEAR FROM {$column}) AS INTEGER)",
-            'SQLite3' => "CAST(strftime('%Y', {$column}) AS INTEGER)",
-            'OCI8'    => "EXTRACT(YEAR FROM {$column})",
-            default   => "YEAR({$column})",
+            'Postgre'          => "CAST(EXTRACT(YEAR FROM {$column}) AS INTEGER)",
+            'SQLite3'          => "CAST(strftime('%Y', {$column}) AS INTEGER)",
+            'OCI8', 'Firebird' => "EXTRACT(YEAR FROM {$column})",
+            default            => "YEAR({$column})",
         };
     }
 
@@ -107,10 +111,10 @@ final class PortableSql
     public static function month(string $column, ?BaseConnection $db = null): string
     {
         return match (($db ?? db_connect())->getPlatform()) {
-            'Postgre' => "CAST(EXTRACT(MONTH FROM {$column}) AS INTEGER)",
-            'SQLite3' => "CAST(strftime('%m', {$column}) AS INTEGER)",
-            'OCI8'    => "EXTRACT(MONTH FROM {$column})",
-            default   => "MONTH({$column})",
+            'Postgre'          => "CAST(EXTRACT(MONTH FROM {$column}) AS INTEGER)",
+            'SQLite3'          => "CAST(strftime('%m', {$column}) AS INTEGER)",
+            'OCI8', 'Firebird' => "EXTRACT(MONTH FROM {$column})",
+            default            => "MONTH({$column})",
         };
     }
 
@@ -119,8 +123,9 @@ final class PortableSql
     {
         return match (($db ?? db_connect())->getPlatform()) {
             'Postgre', 'OCI8' => "TO_CHAR({$column}, 'YYYY-MM')",
-            'SQLite3' => "strftime('%Y-%m', {$column})",
-            default   => "DATE_FORMAT({$column}, '%Y-%m')",
+            'Firebird'        => "SUBSTRING(CAST({$column} AS VARCHAR(10)) FROM 1 FOR 7)",
+            'SQLite3'         => "strftime('%Y-%m', {$column})",
+            default           => "DATE_FORMAT({$column}, '%Y-%m')",
         };
     }
 
@@ -182,10 +187,11 @@ final class PortableSql
     public static function foldExpression(string $expression, BaseConnection $db): string
     {
         return match ($db->getPlatform()) {
-            'SQLite3' => "RAGNOS_FOLD(({$expression}))",
-            'Postgre' => "TRANSLATE(LOWER(CAST(({$expression}) AS TEXT)), '" . self::FOLD_FROM . "', '" . self::FOLD_TO . "')",
-            'OCI8'    => "TRANSLATE(LOWER(({$expression})), '" . self::FOLD_FROM . "', '" . self::FOLD_TO . "')",
-            default   => $expression,
+            'SQLite3'  => "RAGNOS_FOLD(({$expression}))",
+            'Postgre'  => "TRANSLATE(LOWER(CAST(({$expression}) AS TEXT)), '" . self::FOLD_FROM . "', '" . self::FOLD_TO . "')",
+            'OCI8'     => "TRANSLATE(LOWER(({$expression})), '" . self::FOLD_FROM . "', '" . self::FOLD_TO . "')",
+            'Firebird' => "CAST(({$expression}) AS VARCHAR(8191) CHARACTER SET UTF8) COLLATE UNICODE_CI_AI",
+            default    => $expression,
         };
     }
 

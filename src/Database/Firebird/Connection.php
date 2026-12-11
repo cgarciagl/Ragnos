@@ -116,12 +116,32 @@ class Connection extends BaseConnection
         }
 
         try {
-            return new PDO($this->buildDSN(), $this->username, $this->password, [
-                PDO::ATTR_ERRMODE      => PDO::ERRMODE_EXCEPTION,
-                PDO::ATTR_AUTOCOMMIT   => false,
-                PDO::ATTR_PERSISTENT   => $persistent,
+            $pdo = new PDO($this->buildDSN(), $this->username, $this->password, [
+                PDO::ATTR_ERRMODE           => PDO::ERRMODE_EXCEPTION,
+                PDO::ATTR_AUTOCOMMIT        => false,
+                PDO::ATTR_PERSISTENT        => $persistent,
                 PDO::ATTR_STRINGIFY_FETCHES => false,
             ]);
+            // Firebird 4+ promueve SUM(DECIMAL) a INT128 y tiene DECFLOAT y
+            // tipos con zona horaria que libfbclient 3 / pdo_firebird rechazan
+            // con -204 ("Data type unknown"). LEGACY los entrega como texto exacto.
+            try {
+                $pdo->beginTransaction();
+                $pdo->exec('SET BIND OF INT128 TO LEGACY');
+                $pdo->exec('SET BIND OF DECFLOAT TO LEGACY');
+                $pdo->exec('SET BIND OF TIME WITH TIME ZONE TO LEGACY');
+                $pdo->exec('SET BIND OF TIMESTAMP WITH TIME ZONE TO LEGACY');
+                $pdo->commit();
+            } catch (\Throwable) {
+                if ($pdo->inTransaction()) {
+                    try {
+                        $pdo->rollBack();
+                    } catch (\Throwable) {
+                    }
+                }
+            }
+
+            return $pdo;
         } catch (PDOException $e) {
             $message = str_replace([(string) $this->password], '****', $e->getMessage());
 
@@ -187,6 +207,10 @@ class Connection extends BaseConnection
 
             if ($own) {
                 $pdo->commit();
+            }
+
+            if (preg_match('/^\s*(CREATE|RECREATE|ALTER|DROP)\b/i', $sql) === 1) {
+                $this->resetDataCache();
             }
 
             return $result;
@@ -285,6 +309,15 @@ class Connection extends BaseConnection
         $message = (string) preg_replace('/^SQLSTATE\[\w+\]:\s*General error:\s*/', '', $message);
 
         return trim((string) preg_replace('/\s+/', ' ', $message));
+    }
+
+    public function isWriteType($sql): bool
+    {
+        if (parent::isWriteType($sql)) {
+            return true;
+        }
+
+        return (bool) preg_match('/^\s*(INSERT\s+INTO|UPDATE\s+OR\s+INSERT|EXECUTE\s+BLOCK|RECREATE)\b/is', (string) $sql);
     }
 
     public function affectedRows(): int
