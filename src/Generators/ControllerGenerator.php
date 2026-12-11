@@ -149,12 +149,12 @@ final class ControllerGenerator
         $warning = null;
         if ($pkColumns === []) {
             $name    = 'id';
-            $warning = "La tabla no tiene clave primaria; se usó 'id'. Revisa setIdField().";
+            $warning = Msg::t('pkMissing');
         } elseif (count($pkColumns) === 1) {
             $name = $pkColumns[0];
         } else {
             $name = $this->singleColumnUniqueKey($db, $table) ?? $pkColumns[0];
-            $warning = 'La clave primaria es compuesta (' . implode(', ', $pkColumns) . "). Ragnos usa una sola columna: se eligió '{$name}'.";
+            $warning = Msg::t('pkComposite', implode(', ', $pkColumns), $name);
         }
 
         return [
@@ -385,7 +385,7 @@ final class ControllerGenerator
         $normalized = rtrim(trim($query), " \t\r\n;");
 
         if ($normalized === '') {
-            throw new InvalidArgumentException('La consulta SQL no puede estar vacía.');
+            throw new InvalidArgumentException(Msg::t('emptyQuery'));
         }
 
         return $normalized . ' LIMIT ' . max(0, $limit);

@@ -5,6 +5,7 @@ namespace App\Commands;
 use CodeIgniter\CLI\BaseCommand;
 use CodeIgniter\CLI\CLI;
 use Ragnos\Generators\ControllerGenerator;
+use Ragnos\Generators\Msg;
 
 class MakeDataset extends BaseCommand
 {
@@ -36,6 +37,20 @@ class MakeDataset extends BaseCommand
         '-dry-run'   => 'Con --from-spec: valida la spec y muestra el PHP sin escribir nada',
         '-menu'  => 'Agrega el dataset al menú (app/Config/RagnosMenu.php); con valor, dentro de ese desplegable: --menu "Catálogos"',
     ];
+
+    /** La ayuda de `php spark help ragnos:make` sale en el idioma de la aplicación. */
+    public function __construct(...$args)
+    {
+        parent::__construct(...$args);
+        $this->description = Msg::t('descDataset');
+        $this->arguments   = ['name' => Msg::t('argName')];
+        $this->options     = [
+            '-table'     => Msg::t('optTable'),
+            '-from-spec' => Msg::t('optFromSpec'),
+            '-dry-run'   => Msg::t('optDryRun'),
+            '-menu'      => Msg::t('optMenu'),
+        ];
+    }
 
     /** Valor de --menu: null si no se pidió, '' si va en la barra, o el título del desplegable. */
     private function menuOption(): ?string
@@ -95,9 +110,9 @@ class MakeDataset extends BaseCommand
         ]);
 
         match ($result) {
-            'added'  => CLI::write("Menú: '{$title}' agregado en app/Config/RagnosMenu.php" . ($parent !== '' ? " (dentro de '{$parent}')" : ''), 'green'),
-            'exists' => CLI::write("Menú: ya había una entrada para {$url}.", 'yellow'),
-            default  => CLI::write('Menú: no encontré app/Config/RagnosMenu.php o su línea "// ragnos:make agrega..."; agrega la entrada a mano.', 'yellow'),
+            'added'  => CLI::write(Msg::t('menuAdded', $title) . ($parent !== '' ? Msg::t('menuInside', $parent) : ''), 'green'),
+            'exists' => CLI::write(Msg::t('menuExists', $url), 'yellow'),
+            default  => CLI::write(Msg::t('menuMissing'), 'yellow'),
         };
     }
 
@@ -114,7 +129,7 @@ class MakeDataset extends BaseCommand
         $controllerName = array_shift($params);
 
         if (empty($controllerName)) {
-            $controllerName = CLI::prompt('Nombre del Controlador (ej. Tienda/Clientes)');
+            $controllerName = CLI::prompt(Msg::t('promptController'));
         }
 
         // Normalizar rutas y namespaces
@@ -129,18 +144,18 @@ class MakeDataset extends BaseCommand
         $tableName = $this->optionValue('table');
         if (empty($tableName)) {
             // Intentar adivinar el nombre de la tabla (plural minúsculas) si no se provee
-            $tableName = CLI::prompt('Nombre de la Tabla en BD', strtolower($className));
+            $tableName = CLI::prompt(Msg::t('promptTable'), strtolower($className));
         }
 
         // 3. Conectar a BD y obtener metadata
         $db = \Config\Database::connect();
 
         if (!$db->tableExists($tableName)) {
-            CLI::error("Error: La tabla '{$tableName}' no existe en la base de datos.");
+            CLI::error(Msg::t('tableMissing', $tableName));
             return;
         }
 
-        CLI::write("Analizando esquema de la tabla '{$tableName}'...", 'yellow');
+        CLI::write(Msg::t('analyzingTable', $tableName), 'yellow');
 
         $fields          = $generator->withEnumTypes($db, $tableName, $db->getFieldData($tableName));
         $pkInfo     = $generator->detectPrimaryKey($db, $tableName, $fields);
@@ -155,8 +170,8 @@ class MakeDataset extends BaseCommand
 
         foreach ($built['searches'] as $column => $controller) {
             CLI::write($controller !== null
-                ? "Relación: {$column} → addSearch('{$column}', '{$controller}')"
-                : "Relación: {$column} apunta a una tabla sin dataset; quedó comentada con el comando para crearlo.", 'light_gray');
+                ? Msg::t('relation', $column, $controller)
+                : Msg::t('relationNoDataset', $column), 'light_gray');
         }
 
         // 5. Generar el contenido del archivo
@@ -180,18 +195,18 @@ class MakeDataset extends BaseCommand
         $filePath = $savePath . $className . '.php';
 
         if (file_exists($filePath)) {
-            CLI::error("Error: El archivo ya existe en {$filePath}");
+            CLI::error(Msg::t('fileExists', $filePath));
             return;
         }
 
         helper('file');
         if (write_file($filePath, $template)) {
-            CLI::write('¡Éxito! Dataset creado en:', 'green');
+            CLI::write(Msg::t('success'), 'green');
             CLI::write($filePath);
-            CLI::write('Recuerda ajustar las etiquetas y reglas según sea necesario.', 'white');
+            CLI::write(Msg::t('adjustLabels'), 'white');
             $this->addToMenu($generator, $className, $namespaceSuffix);
         } else {
-            CLI::error("Error al escribir el archivo.");
+            CLI::error(Msg::t('writeError'));
         }
     }
 
@@ -209,7 +224,7 @@ class MakeDataset extends BaseCommand
             }
         }
         if (! is_file($specFile) || ! is_readable($specFile)) {
-            CLI::error("No encuentro la spec '{$specFile}'.");
+            CLI::error(Msg::t('specMissing', $specFile));
 
             return EXIT_ERROR;
         }
@@ -221,7 +236,7 @@ class MakeDataset extends BaseCommand
             }
             $result = $generator->renderFromSpec($spec, APPPATH . 'Controllers');
         } catch (\InvalidArgumentException $e) {
-            CLI::error("La spec '{$specFile}' tiene errores:");
+            CLI::error(Msg::t('specErrors', $specFile));
             foreach (explode("\n", $e->getMessage()) as $line) {
                 CLI::write('  - ' . $line, 'red');
             }
@@ -232,32 +247,32 @@ class MakeDataset extends BaseCommand
         $d = $spec->data;
         foreach ($result['searches'] as $column => $controller) {
             CLI::write($controller !== null
-                ? "Relación: {$column} → addSearch('{$column}', '{$controller}')"
-                : "Relación: {$column} apunta a una tabla sin dataset; quedó comentada con el comando para crearlo.", 'light_gray');
+                ? Msg::t('relation', $column, $controller)
+                : Msg::t('relationNoDataset', $column), 'light_gray');
         }
 
         // Aviso, no error: la spec puede generarse antes de crear la tabla.
         try {
             $db = \Config\Database::connect();
             if (! $db->tableExists($d['table'])) {
-                CLI::write("Aviso: la tabla '{$d['table']}' no existe en la base de datos configurada.", 'yellow');
+                CLI::write(Msg::t('tableMissingWarn', $d['table']), 'yellow');
             }
         } catch (\Throwable) {
-            CLI::write('Aviso: sin conexión a la base de datos; no pude comprobar la tabla.', 'yellow');
+            CLI::write(Msg::t('noDbWarn'), 'yellow');
         }
 
         $savePath = APPPATH . 'Controllers/' . ($d['namespaceSuffix'] !== '' ? str_replace('\\', '/', $d['namespaceSuffix']) . '/' : '');
         $filePath = $savePath . $d['className'] . '.php';
 
         if ($this->hasFlag('dry-run')) {
-            CLI::write("Spec válida. Se crearía {$filePath}" . (is_file($filePath) ? ' (ya existe: no se sobrescribiría)' : '') . ':', 'green');
+            CLI::write(Msg::t('dryRun', $filePath, is_file($filePath) ? Msg::t('dryRunExists') : ''), 'green');
             CLI::write($result['source']);
 
             return is_file($filePath) ? EXIT_ERROR : EXIT_SUCCESS;
         }
 
         if (is_file($filePath)) {
-            CLI::error("Error: El archivo ya existe en {$filePath}");
+            CLI::error(Msg::t('fileExists', $filePath));
 
             return EXIT_ERROR;
         }
@@ -265,12 +280,12 @@ class MakeDataset extends BaseCommand
             mkdir($savePath, 0755, true);
         }
         if (file_put_contents($filePath, $result['source']) === false) {
-            CLI::error('Error al escribir el archivo.');
+            CLI::error(Msg::t('writeError'));
 
             return EXIT_ERROR;
         }
 
-        CLI::write('¡Éxito! Dataset creado en:', 'green');
+        CLI::write(Msg::t('success'), 'green');
         CLI::write($filePath);
         // Con access.groups, la entrada del menú solo la ven esos grupos.
         $this->addToMenu($generator, $d['className'], $d['namespaceSuffix'], $d['menu'] !== null ? $d['menu'] + ['groups' => $d['groups']] : null);

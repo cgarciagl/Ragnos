@@ -5,6 +5,7 @@ namespace App\Commands;
 use CodeIgniter\CLI\BaseCommand;
 use CodeIgniter\CLI\CLI;
 use Ragnos\Generators\ControllerGenerator;
+use Ragnos\Generators\Msg;
 
 class MakeQuery extends BaseCommand
 {
@@ -34,6 +35,15 @@ class MakeQuery extends BaseCommand
         '-query' => 'La consulta SQL (entre comillas)',
     ];
 
+    /** La ayuda de `php spark help ragnos:make:query` sale en el idioma de la aplicación. */
+    public function __construct(...$args)
+    {
+        parent::__construct(...$args);
+        $this->description = Msg::t('descQuery');
+        $this->arguments   = ['name' => Msg::t('argQueryName')];
+        $this->options     = ['-query' => Msg::t('optQuery')];
+    }
+
     public function run(array $params)
     {
         $generator = new ControllerGenerator();
@@ -42,7 +52,7 @@ class MakeQuery extends BaseCommand
         $controllerName = array_shift($params);
 
         if (empty($controllerName)) {
-            $controllerName = CLI::prompt('Nombre del Controlador (ej. Dashboard/Ventas)');
+            $controllerName = CLI::prompt(Msg::t('promptQueryController'));
         }
 
         // Normalizar rutas y namespaces
@@ -54,7 +64,7 @@ class MakeQuery extends BaseCommand
         // 2. Obtener Query
         $sql = CLI::getOption('query');
         if (empty($sql)) {
-            $sql = CLI::prompt('Escribe la Consulta SQL (ej. SELECT id, nombre FROM mi_tabla)');
+            $sql = CLI::prompt(Msg::t('promptQuery'));
         }
 
         // 3. Conectar a BD y validar query (obtener metadata)
@@ -71,11 +81,11 @@ class MakeQuery extends BaseCommand
             $fields      = $queryResult->getFieldData();
             $sampleRow   = $limit > 0 ? ($queryResult->getRowArray() ?? []) : [];
         } catch (\Throwable $th) {
-            CLI::error("Error ejecutando la consulta: " . $th->getMessage());
+            CLI::error(Msg::t('queryError', $th->getMessage()));
             return;
         }
 
-        CLI::write("Analizando resultado de la consulta...", 'yellow');
+        CLI::write(Msg::t('analyzingQuery'), 'yellow');
 
         $primaryKey      = 'id'; // Placeholder o intentar detectar
         $generatedFields = [];
@@ -106,7 +116,7 @@ class MakeQuery extends BaseCommand
         // o, si no hay, la primera, igual en los tres motores.
         if ($primaryKey === 'id' && $fields !== [] && !in_array('id', array_column($fields, 'name'), true)) {
             $primaryKey = $fields[0]->name;
-            CLI::write("Clave del dataset: '{$primaryKey}' (la primera columna). Revisa setIdField().", 'yellow');
+            CLI::write(Msg::t('queryKey', $primaryKey), 'yellow');
         }
 
         // 5. Generar el contenido del archivo
@@ -129,17 +139,17 @@ class MakeQuery extends BaseCommand
         $filePath = $savePath . $className . '.php';
 
         if (file_exists($filePath)) {
-            CLI::error("Error: El archivo ya existe en {$filePath}");
+            CLI::error(Msg::t('fileExists', $filePath));
             return;
         }
 
         helper('file');
         if (write_file($filePath, $template)) {
-            CLI::write('¡Éxito! Query Dataset creado en:', 'green');
+            CLI::write(Msg::t('successQuery'), 'green');
             CLI::write($filePath);
-            CLI::write('Recuerda ajustar las etiquetas y reglas según sea necesario.', 'white');
+            CLI::write(Msg::t('adjustLabels'), 'white');
         } else {
-            CLI::error("Error al escribir el archivo.");
+            CLI::error(Msg::t('writeError'));
         }
     }
 
