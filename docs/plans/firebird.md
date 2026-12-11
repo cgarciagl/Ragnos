@@ -220,7 +220,7 @@ Probados con Firebird 3.0 y 5.0.4 en Docker y `pdo_firebird` de PHP 8.3.6:
 
 | Fecha | Tarea | Avance | Commit |
 |---|---|---|---|
-| 2026-12-11 | 5.1, 5.2 | Guía `documentacion/{es,en}/avanzado/firebird.md`, navegación en `mkdocs.yml`, actualizaciones bilingües ES/EN en instalación, despliegue, `helpers.md` (`portableSql()`), `pyrostudio.md` (túnel Firebird marcado como pendiente), `novedades.md`, `index.md`, más `README.md`, `ai/ragnos-guide.md` y `AGENTS.md` | pendiente |
+| 2026-12-11 | 5.1, 5.2 | Guía `documentacion/{es,en}/avanzado/firebird.md`, navegación en `mkdocs.yml`, actualizaciones bilingües ES/EN en instalación, despliegue, `helpers.md` (`portableSql()`), `pyrostudio.md` (túnel Firebird marcado como pendiente), `novedades.md`, `index.md`, más `README.md`, `ai/ragnos-guide.md` y `AGENTS.md` | f4e664c |
 | 2026-12-11 | 4.1, 4.2 | Jobs `phpunit-firebird` y `demo-firebird` agregados a `.github/workflows/tests.yml` (Docker `firebirdsql/firebird:5` con base UTF8 + `pdo_firebird`) | a9418e3 |
 | 2026-12-11 | 3.1–3.3 | `scripts/pg-demo-to-firebird.py` y `sampledatabase/firebird/demo_classicmodels.sql`, rama Firebird en `app/Models/Dashboard.php`, respaldo `IDENTITY` en `singlePrimaryKey()` para PK compuesta (`payments`/`orderdetails`), agrupación de INSERTs en transacción en `FirebirdInstaller`, fix de carrera en `demo-full.cjs`. `demo-smoke.cjs` y `demo-full.cjs` 100% verdes en Firebird 5.0.4 | c6c9dbd |
 | 2026-12-11 | 2.1–2.4 | `sampledatabase/firebird/ragnos_base.sql`, `FirebirdInstaller`, comando `php spark ragnos:firebird [--demo] [--force]`, bloque Firebird 4.0+ en `.env.example` y revisiones Firebird en `ragnos:doctor` (ES/EN). Probado en vivo contra Firebird 5.0.4 (10 bien, 0 errores) | 5b80a85 |
