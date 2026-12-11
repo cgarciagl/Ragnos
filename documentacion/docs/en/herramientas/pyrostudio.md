@@ -33,12 +33,15 @@ It is free software (MIT license), native and lightweight: it is built with Taur
 | SQLite | Yes (local file) | Not applicable | `tunnel/pyro_tunnel_sqlite.php` (`sqlite3` extension) |
 | PostgreSQL | Yes (TCP) | Yes | `tunnel/pyro_tunnel_pgsql.php` (`pgsql` extension) |
 | Oracle | Yes (TCP) | Yes | `tunnel/pyro_tunnel_oci.php` (`oci8` extension) |
+| Firebird | Planned / pending | Planned / pending | HTTP tunnel for Firebird *(details pending confirmation)* |
 
 - **Direct connection:** host, port, user, password and database. This is what you use in development, against your local MariaDB or against `writable/ragnos.db` if you work with SQLite.
 - **SSH tunnel:** forwards the port through an SSH server using the OpenSSH installed on your system.
 - **HTTP tunnel:** for servers you can only reach over the web. See section 4.
 
-**Oracle.** PyroStudio also connects to Oracle, directly or through its `pyro_tunnel_oci.php` tunnel, so you manage the Ragnos databases on all four engines with the same tool, including the schemas of existing systems. What Ragnos needs on its side (Instant Client, `oci8`, `.env`) is in [Ragnos with Oracle](../avanzado/oracle.md).
+**Oracle.** PyroStudio also connects to Oracle, directly or through its `pyro_tunnel_oci.php` tunnel, so you manage the Ragnos databases on those engines with the same tool, including the schemas of existing systems. What Ragnos needs on its side (Instant Client, `oci8`, `.env`) is in [Ragnos with Oracle](../avanzado/oracle.md).
+
+**Firebird.** PyroStudio is the recommended tool to manage Firebird databases and will include an HTTP tunnel for Firebird *(technical details of the tunnel —script name, configuration, and requirements— are pending confirmation)*. What Ragnos needs on its side (`pdo_firebird`, `UTF8` database, `.env`) is in [Ragnos with Firebird](../avanzado/firebird.md).
 
 Engine versions PyroStudio declares as supported: MariaDB 10.3 or later, MySQL 5.7 or later, and SQLite 3 files (`.db`, `.sqlite`, `.sqlite3`, `.db3`).
 

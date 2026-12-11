@@ -9,6 +9,7 @@ Ragnos 2.0 is the biggest release so far, and it ships together with **PyroStudi
 | **PostgreSQL** | Ragnos works the same on PostgreSQL 15 or later, with its own install and demo scripts. | [PostgreSQL](../avanzado/postgresql.md) |
 | **SQLite** | A single-file database with no server: `php spark ragnos:sqlite` creates it with sample data. | [SQLite](../avanzado/sqlite.md) |
 | **Oracle** | Ragnos runs on Oracle 19c or later, also on existing schemas (tables in another schema, sequences, triggers): `php spark ragnos:oracle` creates the tables and the demo. | [Oracle](../avanzado/oracle.md) |
+| **Firebird** | Ragnos runs on Firebird 4.0 or later (built-in driver over `pdo_firebird`), also on existing UPPERCASE databases with generator + trigger: `php spark ragnos:firebird` creates the tables and the demo. | [Firebird](../avanzado/firebird.md) |
 | **`ragnos:doctor`** | Checks PHP, the `.env`, the connection, the tables, the migrations and the sample password, and tells you how to fix each problem. | [Installation](instalacion.md#if-something-fails) |
 
 ## Faster development

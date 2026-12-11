@@ -18,7 +18,7 @@ Short version:
 - Business rules go in hooks (`_beforeInsert(&$data)`, `_afterUpdate()`, ...); stop
   an operation with `raise('message')`.
 - Generate a starting point with `php spark ragnos:make Ns/Name --table table_name`.
-- SQL must work on MySQL/MariaDB, PostgreSQL, SQLite and Oracle (use `portableSql()` for hand-written SQL).
+- SQL must work on MySQL/MariaDB, PostgreSQL, SQLite, Oracle and Firebird (use `portableSql()` for hand-written SQL).
 - Tests: `vendor/bin/phpunit --no-coverage`.
 
 ## Working on the Ragnos framework itself
@@ -48,5 +48,5 @@ The text of each GitHub release comes from `docs/RELEASE_NOTES_X.Y.Z.md`
 ### Technical standards
 
 - Framework: Ragnos (CodeIgniter 4 based).
-- Database: MariaDB, PostgreSQL, SQLite and Oracle (the same code runs on the four).
+- Database: MariaDB, PostgreSQL, SQLite, Oracle and Firebird (the same code runs on the five).
 - Formatting: Structured Compact SQL.

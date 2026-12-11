@@ -42,6 +42,10 @@ app.baseURL = 'https://my-production-system.com/'
 
     The web server needs the `oci8` extension with Oracle Instant Client, which almost no shared hosting offers: use your own server, a virtual machine or a container (the Oracle guide includes a `Dockerfile`). `hostname` holds the production service (`server:1521/service`); with heavy traffic, enable DRCP in Oracle and add `:POOLED` at the end. Give the application user only the privileges its screens need. To manage the database use [PyroStudio](../herramientas/pyrostudio.md), which also connects to Oracle, directly or through its `tunnel/pyro_tunnel_oci.php` HTTP tunnel (it uses the same `oci8` extension as Ragnos). SQL Developer and DBeaver are alternatives. Details in [Ragnos with Oracle](oracle.md).
 
+!!! note "Production with Firebird"
+
+    The web server needs the `pdo_firebird` extension (`php-interbase` on Linux; `fbclient.dll` on Windows) and the `.fdb` database created with `DEFAULT CHARACTER SET UTF8`. The recommended administration tool is [PyroStudio](../herramientas/pyrostudio.md), which will include an HTTP tunnel for Firebird (*tunnel technical details pending confirmation*). Local alternatives include `isql`, FlameRobin and DBeaver. Details in [Ragnos with Firebird](firebird.md).
+
 ### Migrations and Credentials
 
 Run pending migrations on every deployment. Among other things, they widen the password column to use `password_hash()`:

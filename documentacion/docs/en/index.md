@@ -10,7 +10,7 @@ Ragnos is a modern and lightweight framework for web application development. It
 
 !!! success "Ragnos 2.0"
 
-    PostgreSQL, SQLite and Oracle, Excel import, bulk actions, per-group permissions, two-step verification, declarative dashboards and an MCP server for AI assistants. All of it in [What's new in 2.0](fundamentos/novedades.md).
+    PostgreSQL, SQLite, Oracle and Firebird, Excel import, bulk actions, per-group permissions, two-step verification, declarative dashboards and an MCP server for AI assistants. All of it in [What's new in 2.0](fundamentos/novedades.md).
 
 ## Features
 

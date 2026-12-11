@@ -33,12 +33,15 @@ Es software libre (licencia MIT), nativo y ligero: está hecho con Tauri v2 (Rus
 | SQLite | Sí (archivo local) | No aplica | `tunnel/pyro_tunnel_sqlite.php` (extensión `sqlite3`) |
 | PostgreSQL | Sí (TCP) | Sí | `tunnel/pyro_tunnel_pgsql.php` (extensión `pgsql`) |
 | Oracle | Sí (TCP) | Sí | `tunnel/pyro_tunnel_oci.php` (extensión `oci8`) |
+| Firebird | Próximamente / pendiente | Próximamente / pendiente | Túnel HTTP para Firebird *(detalles pendientes de confirmación)* |
 
 - **Conexión directa:** host, puerto, usuario, contraseña y base. Es la que usas en desarrollo, contra tu MariaDB local o contra `writable/ragnos.db` si trabajas con SQLite.
 - **Túnel SSH:** reenvía el puerto a través de un servidor SSH usando el OpenSSH instalado en tu sistema.
 - **Túnel HTTP:** para servidores a los que solo llegas por web. Lo vemos en la sección 4.
 
-**Oracle.** PyroStudio también se conecta a Oracle, directo o por su túnel `pyro_tunnel_oci.php`, así que administras con la misma herramienta las bases de Ragnos en los cuatro motores, incluidos los esquemas de sistemas que ya existen. Lo que Ragnos necesita de su lado (Instant Client, `oci8`, `.env`) está en [Ragnos con Oracle](../avanzado/oracle.md).
+**Oracle.** PyroStudio también se conecta a Oracle, directo o por su túnel `pyro_tunnel_oci.php`, así que administras con la misma herramienta las bases de Ragnos en esos motores, incluidos los esquemas de sistemas que ya existen. Lo que Ragnos necesita de su lado (Instant Client, `oci8`, `.env`) está en [Ragnos con Oracle](../avanzado/oracle.md).
+
+**Firebird.** PyroStudio es la herramienta recomendada para administrar bases Firebird y contará con túnel HTTP para Firebird *(los detalles técnicos del túnel —nombre del script, configuración y requisitos— quedan pendientes de confirmación)*. Lo que Ragnos necesita de su lado (`pdo_firebird`, base en `UTF8`, `.env`) está en [Ragnos con Firebird](../avanzado/firebird.md).
 
 Versiones de motor que PyroStudio declara compatibles: MariaDB 10.3 o superior, MySQL 5.7 o superior y archivos SQLite 3 (`.db`, `.sqlite`, `.sqlite3`, `.db3`).
 

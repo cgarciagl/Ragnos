@@ -33,9 +33,9 @@ Before you start you need to make **two choices**: how you get the code and whic
 | **Composer** | `php spark ragnos:sqlite --demo` | Create the database and import 2 scripts | Create a user and database and import 2 scripts |
 | Best for | Learning, demos, small systems | Most projects; the book's examples | Organizations that already use PostgreSQL |
 
-!!! note "Oracle?"
+!!! note "Oracle or Firebird?"
 
-    Ragnos also runs on **Oracle Database 19c or later** (including Oracle Database Free). It needs the `oci8` extension with Oracle Instant Client, installed separately, and a user created by your administrator; the tables are created with `php spark ragnos:oracle --demo`. Because installation has more steps, it has its own guide: [Ragnos with Oracle](../avanzado/oracle.md). On this page it only appears in steps 1 and 3.
+    Ragnos also runs on **Oracle Database 19c or later** (`oci8` + Instant Client, `php spark ragnos:oracle --demo`) and **Firebird 4.0 or later** (`pdo_firebird`, `UTF8` database, `php spark ragnos:firebird --demo`). Because each requires its own steps, they have dedicated guides: [Ragnos with Oracle](../avanzado/oracle.md) and [Ragnos with Firebird](../avanzado/firebird.md). On this page they appear in steps 1 and 3.
 
 !!! tip "First time? ZIP + SQLite"
 
@@ -57,9 +57,9 @@ Ragnos is based on **CodeIgniter 4**, so it shares its minimum requirements:
 
 - **PHP 8.2 or higher** (required by CodeIgniter 4.7).
 - **Always-needed PHP extensions:** `intl` and `mbstring` (`json` is always included in PHP 8).
-- **Your engine's extension** (just one): `mysqli` for MySQL/MariaDB, `pgsql` for PostgreSQL, `sqlite3` for SQLite or `oci8` (with Oracle Instant Client) for Oracle.
+- **Your engine's extension** (just one): `mysqli` for MySQL/MariaDB, `pgsql` for PostgreSQL, `sqlite3` for SQLite, `oci8` (with Oracle Instant Client) for Oracle or `pdo_firebird` (`php-interbase` / `fbclient.dll`) for Firebird.
 - **Composer 2.x**, only if you choose Option A.
-- **Your database engine:** MariaDB 10.2.1+ or MySQL 8.0+ (`RQueryController` uses `WITH`, which arrived in those versions), PostgreSQL 15+, SQLite 3.35+ (bundled with PHP) or Oracle 19c+.
+- **Your database engine:** MariaDB 10.2.1+ or MySQL 8.0+ (`RQueryController` uses `WITH`, which arrived in those versions), PostgreSQL 15+, SQLite 3.35+ (bundled with PHP), Oracle 19c+ or Firebird 4.0+.
 - **Optional extensions:** `curl` (if you call external services with `CURLRequest`), `fileinfo` (recommended if you use file fields) and `gd` (if you use the `Image` class).
 
 Check what you have with:
@@ -213,6 +213,21 @@ database.default.charset = AL32UTF8
 
 `hostname` holds the server, port and service name. Then create the tables with `php spark ragnos:oracle --demo`. All the steps are in [Ragnos with Oracle](../avanzado/oracle.md).
 
+**Firebird**
+
+```ini
+database.default.DBDriver = Ragnos\Database\Firebird
+database.default.hostname = localhost
+database.default.port = 3050
+database.default.database = /var/lib/firebird/data/ragnos.fdb
+database.default.username = ragnos
+database.default.password = change-this-password
+database.default.DBPrefix =
+database.default.charset = UTF8
+```
+
+The `.fdb` database must be created with `DEFAULT CHARACTER SET UTF8`. Then create the tables with `php spark ragnos:firebird --demo`. All the steps are in [Ragnos with Firebird](../avanzado/firebird.md).
+
 !!! warning "Only one active `DBDriver`"
 
     If lines from two engines stay active, **the first one in the file wins** (CodeIgniter doesn't replace a value it already read). Since the MySQL block comes first, if you forget to comment it out Ragnos keeps trying to reach MySQL even though you enabled SQLite or PostgreSQL, and the connection fails in confusing ways. If something «won't connect», first check that there's a single `database.default.DBDriver` without `#`.
@@ -234,7 +249,8 @@ Ragnos splits its tables into two scripts per engine:
  ├── demo_classicmodels.sql     ← MySQL / MariaDB
  ├── postgresql/                ← the same two scripts for PostgreSQL
  ├── sqlite/                    ← the same two scripts for SQLite
- └── oracle/                    ← the same two scripts for Oracle (php spark ragnos:oracle)
+ ├── oracle/                    ← the same two scripts for Oracle (php spark ragnos:oracle)
+ └── firebird/                  ← the same two scripts for Firebird (php spark ragnos:firebird)
 ```
 
 Follow only your engine's section. Run every command **from the project folder** (`my-project/`).

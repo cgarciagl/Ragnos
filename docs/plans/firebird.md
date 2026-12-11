@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Estado** | Plan listo; la implementación la hace otro agente (Antigravity) y Claude la revisa |
+| **Estado** | Fases 1 a 5 completadas (pendiente de revisión de Carlos; Fase 6 libro después de la revisión) |
 | **Alcance** | Completo (fases 1 a 6), aprobado por Carlos el 2026-12-11 |
 | **Esfuerzo total estimado** | 6 a 9 días |
 | **Creado** | 2026-12-11 |
@@ -122,11 +122,12 @@ Probado contra Firebird 5.0.4 (Docker `firebirdsql/firebird:5`) con
 
 ### Fase 5: Documentación ES/EN
 
-- [ ] 5.1 Guía `documentacion/*/avanzado/firebird.md`: instalación de
+- [x] 5.1 Guía `documentacion/*/avanzado/firebird.md`: instalación de
       `pdo_firebird` (Windows, Linux, Docker), `.env`, regla de nombres, tipos,
       generadores, bases existentes, límites honestos.
-- [ ] 5.2 Instalación, despliegue, túnel de PyroStudio, generador, `portableSql()`,
-      README, guía de IA.
+- [x] 5.2 Instalación, despliegue, túnel de PyroStudio (detalles marcados como
+      pendientes), `portableSql()`, novedades, índice, `mkdocs.yml`, `README.md`,
+      `ai/ragnos-guide.md`, `AGENTS.md`.
 
 ### Fase 6: Libro ES/EN
 
@@ -219,7 +220,8 @@ Probados con Firebird 3.0 y 5.0.4 en Docker y `pdo_firebird` de PHP 8.3.6:
 
 | Fecha | Tarea | Avance | Commit |
 |---|---|---|---|
-| 2026-12-11 | 4.1, 4.2 | Jobs `phpunit-firebird` y `demo-firebird` agregados a `.github/workflows/tests.yml` (Docker `firebirdsql/firebird:5` con base UTF8 + `pdo_firebird`) | pendiente |
+| 2026-12-11 | 5.1, 5.2 | Guía `documentacion/{es,en}/avanzado/firebird.md`, navegación en `mkdocs.yml`, actualizaciones bilingües ES/EN en instalación, despliegue, `helpers.md` (`portableSql()`), `pyrostudio.md` (túnel Firebird marcado como pendiente), `novedades.md`, `index.md`, más `README.md`, `ai/ragnos-guide.md` y `AGENTS.md` | pendiente |
+| 2026-12-11 | 4.1, 4.2 | Jobs `phpunit-firebird` y `demo-firebird` agregados a `.github/workflows/tests.yml` (Docker `firebirdsql/firebird:5` con base UTF8 + `pdo_firebird`) | a9418e3 |
 | 2026-12-11 | 3.1–3.3 | `scripts/pg-demo-to-firebird.py` y `sampledatabase/firebird/demo_classicmodels.sql`, rama Firebird en `app/Models/Dashboard.php`, respaldo `IDENTITY` en `singlePrimaryKey()` para PK compuesta (`payments`/`orderdetails`), agrupación de INSERTs en transacción en `FirebirdInstaller`, fix de carrera en `demo-full.cjs`. `demo-smoke.cjs` y `demo-full.cjs` 100% verdes en Firebird 5.0.4 | c6c9dbd |
 | 2026-12-11 | 2.1–2.4 | `sampledatabase/firebird/ragnos_base.sql`, `FirebirdInstaller`, comando `php spark ragnos:firebird [--demo] [--force]`, bloque Firebird 4.0+ en `.env.example` y revisiones Firebird en `ragnos:doctor` (ES/EN). Probado en vivo contra Firebird 5.0.4 (10 bien, 0 errores) | 5b80a85 |
 | 2026-12-11 | 1.3, 1.4 | Ramas Firebird en núcleo (`SearchFilterTrait`, `JsonResultTrait`, `CrudOperationsTrait`, `ControllerGenerator` con `SMALLINT CHECK (0,1)` y tipos Firebird, `DbErrorMessage`), fix de binds `BOOLEAN` en `Builder`; `FirebirdSqlTest` y `FirebirdSchemaTest`. Suite: 605/605 verde en Firebird 5 y SQLite, PHPStan 0 errores | 2fc9733 |
