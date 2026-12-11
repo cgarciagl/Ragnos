@@ -115,4 +115,18 @@ class FirebirdSqlTest extends CIUnitTestCase
             'message' => 'Operation violates CHECK constraint INTEG_5 on view or table ARTICULOS',
         ]));
     }
+
+    public function testElInstaladorDivideScriptsConSetTerm(): void
+    {
+        $script = "-- comentario\nSET TERM ^ ;\nEXECUTE BLOCK AS BEGIN\n  EXECUTE STATEMENT 'DROP TABLE \"T\"';\nEND^\nSET TERM ; ^\n\nCREATE TABLE t (a VARCHAR(10)); -- fin\nINSERT INTO t VALUES ('uno;\n\ndos');\nCOMMIT;\n";
+        $this->assertSame(
+            [
+                "EXECUTE BLOCK AS BEGIN\n  EXECUTE STATEMENT 'DROP TABLE \"T\"';\nEND",
+                'CREATE TABLE t (a VARCHAR(10))',
+                "INSERT INTO t VALUES ('uno;\n\ndos')",
+                'COMMIT',
+            ],
+            \Ragnos\Database\FirebirdInstaller::statements($script)
+        );
+    }
 }

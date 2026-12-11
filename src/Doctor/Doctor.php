@@ -21,17 +21,22 @@ final class Doctor
 
     /** Extensión de PHP que necesita cada driver de CodeIgniter. */
     public const DRIVER_EXTENSIONS = [
-        'MySQLi'  => 'mysqli',
-        'Postgre' => 'pgsql',
-        'SQLite3' => 'sqlite3',
-        'OCI8'    => 'oci8',
-        'Ragnos\\Database\\OCI8' => 'oci8',
+        'MySQLi'                    => 'mysqli',
+        'Postgre'                   => 'pgsql',
+        'SQLite3'                   => 'sqlite3',
+        'OCI8'                      => 'oci8',
+        'Ragnos\\Database\\OCI8'    => 'oci8',
+        'Firebird'                  => 'pdo_firebird',
+        'Ragnos\\Database\\Firebird' => 'pdo_firebird',
     ];
 
     /** Versión mínima de Oracle Database (docs/plans/oracle.md, D1). */
     public const MIN_ORACLE = '19.0';
 
-    /** Tablas que crea ragnos_base.sql en los tres motores. */
+    /** Versión mínima de Firebird (docs/plans/firebird.md, D1). */
+    public const MIN_FIREBIRD = '4.0';
+
+    /** Tablas que crea ragnos_base.sql en los cinco motores. */
     public const BASE_TABLES = ['gen_usuarios', 'gen_gruposdeusuarios', 'gen_audit_logs'];
 
     /** @var (callable(): ConnectionInterface)|null */
@@ -93,10 +98,12 @@ final class Doctor
         }
 
         $results[] = $this->checkOracleDriver();
+        $results[] = $this->checkFirebirdDriver();
         $results[] = $this->checkConnection();
 
         if ($this->connection() !== null) {
             $results[] = $this->checkOracleVersion();
+            $results[] = $this->checkFirebirdVersion();
             $tables    = $this->checkBaseTables();
             $results[] = $tables;
             // Sin las tablas base, migraciones y contraseña de admin no aplican:
@@ -301,6 +308,29 @@ final class Doctor
         return DoctorResult::ok('oracle', lang('Doctor.oracleOk', [$version ?: '?']));
     }
 
+    public function checkFirebirdDriver(): ?DoctorResult
+    {
+        if ($this->driver() !== 'Firebird') {
+            return null;
+        }
+
+        return DoctorResult::fail('firebird', lang('Doctor.firebirdDriver'), lang('Doctor.firebirdDriverHint'));
+    }
+
+    public function checkFirebirdVersion(): ?DoctorResult
+    {
+        $db = $this->connection();
+        if ($db === null || $db->getPlatform() !== 'Firebird') {
+            return null;
+        }
+        $version = (string) $db->getVersion();
+        if ($version !== '' && version_compare($version, self::MIN_FIREBIRD, '<')) {
+            return DoctorResult::warn('firebird', lang('Doctor.firebirdOld', [$version, self::MIN_FIREBIRD]), lang('Doctor.firebirdOldHint'));
+        }
+
+        return DoctorResult::ok('firebird', lang('Doctor.firebirdOk', [$version ?: '?']));
+    }
+
     public function checkConnection(): DoctorResult
     {
         if ($this->connection() !== null) {
@@ -308,16 +338,21 @@ final class Doctor
             $target = (string) ($config['database'] ?? '');
             if (in_array($this->driver(), ['OCI8', 'Ragnos\\Database\\OCI8'], true)) {
                 $target = trim(($config['username'] ?? '') . ' @ ' . (($config['DSN'] ?? '') ?: ($config['hostname'] ?? '')));
+            } elseif (in_array($this->driver(), ['Firebird', 'Ragnos\\Database\\Firebird'], true)) {
+                $host   = (string) ($config['hostname'] ?? '');
+                $port   = (string) ($config['port'] ?? '');
+                $target = (string) (($config['DSN'] ?? '') ?: (($host !== '' ? $host . ($port !== '' ? '/' . $port : '') . ':' : '') . $target));
             }
 
             return DoctorResult::ok('connection', lang('Doctor.connectionOk', [$this->driver(), $target]));
         }
 
         $hint = match ($this->driver()) {
-            'Postgre' => lang('Doctor.connectionHintPostgre'),
-            'SQLite3' => lang('Doctor.connectionHintSqlite'),
-            'OCI8', 'Ragnos\\Database\\OCI8' => lang('Doctor.connectionHintOracle'),
-            default   => lang('Doctor.connectionHintMysql'),
+            'Postgre'                            => lang('Doctor.connectionHintPostgre'),
+            'SQLite3'                            => lang('Doctor.connectionHintSqlite'),
+            'OCI8', 'Ragnos\\Database\\OCI8'     => lang('Doctor.connectionHintOracle'),
+            'Firebird', 'Ragnos\\Database\\Firebird' => lang('Doctor.connectionHintFirebird'),
+            default                              => lang('Doctor.connectionHintMysql'),
         };
 
         return DoctorResult::fail('connection', lang('Doctor.connectionFail', [$this->connectionError ?? '?']), $hint);
