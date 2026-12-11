@@ -75,7 +75,7 @@ Probado contra Firebird 5.0.4 (Docker `firebirdsql/firebird:5`) con
 
 **Meta:** la suite de pruebas pasa contra Firebird, sin cambios en los otros motores.
 
-- [ ] 1.1 Driver `Ragnos\Database\Firebird` (Connection, Builder, Result, Forge,
+- [ ] 1.1 *(borrador en main, ver sección 5)* Driver `Ragnos\Database\Firebird` (Connection, Builder, Result, Forge,
       Utils, PreparedQuery) sobre `pdo_firebird`: conexión, transacciones y
       savepoints, regla de nombres (D2), `LIMIT` → `OFFSET/FETCH`, `insertID()`
       con `RETURNING`, metadatos (`RDB$`), `getPlatform() = 'Firebird'`.
@@ -186,9 +186,15 @@ Probados con Firebird 3.0 y 5.0.4 en Docker y `pdo_firebird` de PHP 8.3.6:
   `isql` dentro del contenedor y `DEFAULT CHARACTER SET UTF8`.
 - **Borrador de driver:** hay un primer borrador (driver PDO con transacciones
   cortas, metadatos `RDB$`, Builder con `RETURNING`, conexión de pruebas que traduce
-  el DDL) en los archivos del proyecto: `firebird/driver-borrador.patch`. Con él, la
-  suite daba 596 pruebas, 103 con fallas, casi todas por el punto de `RETURNING` y de
-  `insertBatch` de arriba. No está en `main`.
+  el DDL) ya está en `main`, a pedido de Carlos, para que Antigravity lo continúe:
+  `src/Database/Firebird/` y `tests/Ragnos/Support/FirebirdTest/`, más la rama
+  `RAGNOS_TEST_DB=firebird` en `tests/Ragnos/RagnosTestCase.php`. Nada lo carga si el
+  `.env` no lo pide, así que los otros motores no cambian (suite SQLite verde).
+  Con `RAGNOS_TEST_DB=firebird` daba 596 pruebas, 103 con fallas: unas 80 por los
+  puntos de `RETURNING`/`isWriteType()` e `insertBatch` de arriba; el resto, ramas
+  del núcleo que aún no conocen la plataforma `'Firebird'` (búsqueda, orden, filtros,
+  reportes, tablero, generador). Base de pruebas: `/var/lib/firebird/data/ragnos_tests.fdb`
+  (variables `RAGNOS_FIREBIRD_HOST/PORT/DATABASE/USER/PASSWORD`).
 
 ## 6. Fuera de alcance
 
@@ -202,5 +208,6 @@ Probados con Firebird 3.0 y 5.0.4 en Docker y `pdo_firebird` de PHP 8.3.6:
 
 | Fecha | Tarea | Avance | Commit |
 |---|---|---|---|
-| 2026-12-11 | — | Carlos decide que otro agente (Antigravity) implemente y Claude revise. Hallazgos verificados en la sección 5; borrador del driver fuera de `main` | este commit |
+| 2026-12-11 | 1.1 (borrador) | Borrador del driver y de la conexión de pruebas en `main`, a pedido de Carlos, para que Antigravity lo continúe. Suite SQLite verde; con Firebird, 103 de 596 con fallas | este commit |
+| 2026-12-11 | — | Carlos decide que otro agente (Antigravity) implemente y Claude revise. Hallazgos verificados en la sección 5 | c37a378 |
 | 2026-12-11 | — | Plan creado. Entorno de pruebas: Firebird 3.0 y 5.0.4 en Docker, `pdo_firebird` de PHP 8.3 (`php8.3-interbase`) | 1d9a261 |
