@@ -19,8 +19,8 @@ $lang['Ragnos_print']  = 'Print';
 $lang['Ragnos_excel']  = 'Save to Excel';
 
 $lang['Ragnos_show_n_records']   = 'Show _MENU_ records';
-$lang['Ragnos_showing_from_to']  = 'Showing from _START_ to _END_ of _TOTAL_ records';
-$lang['Ragnos_info_empty']       = 'Showing from 0 to 0 of 0 records';
+$lang['Ragnos_showing_from_to']  = 'Showing _START_ to _END_ of _TOTAL_ records';
+$lang['Ragnos_info_empty']       = 'Showing 0 to 0 of 0 records';
 $lang['Ragnos_no_records_found'] = 'No records found';
 
 /* pagination */
