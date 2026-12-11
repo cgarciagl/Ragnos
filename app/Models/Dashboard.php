@@ -22,27 +22,27 @@ class Dashboard extends Model
     private function anio(string $col): string
     {
         return match ($this->motor()) {
-            'Postgre' => "CAST(EXTRACT(YEAR FROM {$col}) AS INTEGER)",
-            'SQLite3' => "CAST(strftime('%Y', {$col}) AS INTEGER)",
-            'OCI8'    => "EXTRACT(YEAR FROM {$col})",
-            default   => "YEAR({$col})",
+            'Postgre'          => "CAST(EXTRACT(YEAR FROM {$col}) AS INTEGER)",
+            'SQLite3'          => "CAST(strftime('%Y', {$col}) AS INTEGER)",
+            'OCI8', 'Firebird' => "EXTRACT(YEAR FROM {$col})",
+            default            => "YEAR({$col})",
         };
     }
 
     private function mes(string $col): string
     {
         return match ($this->motor()) {
-            'Postgre' => "CAST(EXTRACT(MONTH FROM {$col}) AS INTEGER)",
-            'SQLite3' => "CAST(strftime('%m', {$col}) AS INTEGER)",
-            'OCI8'    => "EXTRACT(MONTH FROM {$col})",
-            default   => "MONTH({$col})",
+            'Postgre'          => "CAST(EXTRACT(MONTH FROM {$col}) AS INTEGER)",
+            'SQLite3'          => "CAST(strftime('%m', {$col}) AS INTEGER)",
+            'OCI8', 'Firebird' => "EXTRACT(MONTH FROM {$col})",
+            default            => "MONTH({$col})",
         };
     }
 
     private function nombreMes(string $col): string
     {
-        if ($this->motor() === 'SQLite3') {
-            // SQLite no tiene nombres de mes: los mismos que MONTHNAME() de MySQL.
+        if (in_array($this->motor(), ['SQLite3', 'Firebird'], true)) {
+            // SQLite y Firebird no tienen nombres de mes: los mismos que MONTHNAME() de MySQL.
             $meses = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
                 'August', 'September', 'October', 'November', 'December'];
             $casos = '';
@@ -103,14 +103,15 @@ class Dashboard extends Model
     private function mesesAntes(string $expr, int $meses): string
     {
         return match ($this->motor()) {
-            'Postgre' => "({$expr} - INTERVAL '{$meses} months')",
+            'Postgre'  => "({$expr} - INTERVAL '{$meses} months')",
             // date(x, '-3 months') sobre el 31 de mayo da 3 de marzo; MySQL y
             // PostgreSQL dan el último día del mes (28 de febrero). Se recorta igual.
-            'SQLite3' => "MIN(date({$expr}, 'start of month', '-{$meses} months', '+' || (CAST(strftime('%d', {$expr}) AS INTEGER) - 1) || ' days'), "
+            'SQLite3'  => "MIN(date({$expr}, 'start of month', '-{$meses} months', '+' || (CAST(strftime('%d', {$expr}) AS INTEGER) - 1) || ' days'), "
                 . "date({$expr}, 'start of month', '-" . ($meses - 1) . " months', '-1 day'))",
-            // ADD_MONTHS recorta al fin de mes, como MySQL y PostgreSQL.
-            'OCI8'    => "ADD_MONTHS({$expr}, -{$meses})",
-            default   => "DATE_SUB({$expr}, INTERVAL {$meses} MONTH)",
+            // ADD_MONTHS y DATEADD recortan al fin de mes, como MySQL y PostgreSQL.
+            'OCI8'     => "ADD_MONTHS({$expr}, -{$meses})",
+            'Firebird' => "DATEADD(-{$meses} MONTH TO {$expr})",
+            default    => "DATE_SUB({$expr}, INTERVAL {$meses} MONTH)",
         };
     }
 

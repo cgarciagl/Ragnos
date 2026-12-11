@@ -51,9 +51,23 @@ final class FirebirdInstaller
             if ($sql === false) {
                 throw new RuntimeException("No se encontró el script / Script not found: {$path}");
             }
+            $inBatch = false;
             foreach (self::statements($sql) as $n => $statement) {
-                if (preg_match('/^COMMIT(\s+WORK)?$/i', trim($statement)) === 1) {
+                $trimmed = trim($statement);
+                if (preg_match('/^COMMIT(\s+WORK)?$/i', $trimmed) === 1) {
+                    if ($inBatch) {
+                        $db->transCommit();
+                        $inBatch = false;
+                    }
                     continue;
+                }
+                $isInsert = preg_match('/^INSERT\s+INTO\b/i', $trimmed) === 1;
+                if ($isInsert && !$inBatch) {
+                    $db->transBegin();
+                    $inBatch = true;
+                } elseif (!$isInsert && $inBatch) {
+                    $db->transCommit();
+                    $inBatch = false;
                 }
                 try {
                     $ok    = $db->query($statement) !== false;
@@ -62,9 +76,15 @@ final class FirebirdInstaller
                     [$ok, $error] = [false, $e->getMessage()];
                 }
                 if (!$ok) {
+                    if ($inBatch) {
+                        $db->transRollback();
+                    }
                     $start = mb_substr(preg_replace('/\s+/', ' ', $statement) ?? '', 0, 120);
                     throw new RuntimeException("{$script}, sentencia " . ($n + 1) . " ({$start}…): {$error}");
                 }
+            }
+            if ($inBatch) {
+                $db->transCommit();
             }
         }
 

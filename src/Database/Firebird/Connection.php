@@ -818,8 +818,9 @@ class Connection extends BaseConnection
     }
 
     /**
-     * Columna de la clave primaria cuando es una sola (para RETURNING), en
-     * la forma de Firebird; null si no hay o es compuesta.
+     * Columna de la clave primaria cuando es una sola (para RETURNING), o la
+     * columna IDENTITY cuando la clave primaria es compuesta (p. ej. payments,
+     * orderdetails), en la forma de Firebird; null si no hay ninguna.
      */
     public function singlePrimaryKey(string $table): ?string
     {
@@ -834,7 +835,22 @@ class Connection extends BaseConnection
             $columns = [];
         }
 
-        return $this->dataCache[$key] = count($columns) === 1 ? (string) $columns[0] : null;
+        if (count($columns) === 1) {
+            return $this->dataCache[$key] = (string) $columns[0];
+        }
+
+        try {
+            $ident = $this->dictionary(
+                'SELECT RDB$FIELD_NAME AS NAME FROM RDB$RELATION_FIELDS WHERE RDB$RELATION_NAME = ? AND RDB$IDENTITY_TYPE IS NOT NULL ORDER BY RDB$FIELD_POSITION',
+                [$this->storedTable($table)]
+            );
+            if ($ident !== []) {
+                return $this->dataCache[$key] = (string) $ident[0]['NAME'];
+            }
+        } catch (\Throwable) {
+        }
+
+        return $this->dataCache[$key] = null;
     }
 
     /**

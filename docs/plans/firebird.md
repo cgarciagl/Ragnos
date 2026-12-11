@@ -104,9 +104,16 @@ Probado contra Firebird 5.0.4 (Docker `firebirdsql/firebird:5`) con
 
 ### Fase 3: Demo classicmodels y tablero
 
-- [ ] 3.1 `sampledatabase/firebird/demo_classicmodels.sql` (camelCase con comillas).
-- [ ] 3.2 `app/Models/Dashboard.php` con rama Firebird.
-- [ ] 3.3 Demo completa en el navegador: `demo-smoke.cjs` y `demo-full.cjs`.
+- [x] 3.1 `sampledatabase/firebird/demo_classicmodels.sql` (camelCase con comillas,
+      generada con `scripts/pg-demo-to-firebird.py`).
+- [x] 3.2 `app/Models/Dashboard.php` con rama Firebird (`EXTRACT`, `CASE` de mes,
+      `DATEADD`).
+- [x] 3.3 Demo completa en el navegador: `demo-smoke.cjs` y `demo-full.cjs`.
+      *Hecho: ambos recorridos en verde sobre Firebird 5.0.4 (`Demo OK` y
+      `Demo completa OK`). Dos hallazgos: `singlePrimaryKey()` ahora respalda
+      con `RDB$IDENTITY_TYPE` en tablas de PK compuesta (`payments.idPayment`,
+      `orderdetails.idDetail`), y `FirebirdInstaller` agrupa INSERTs en una
+      transacción (~7 s para toda la demo).*
 
 ### Fase 4: CI
 
@@ -212,7 +219,8 @@ Probados con Firebird 3.0 y 5.0.4 en Docker y `pdo_firebird` de PHP 8.3.6:
 
 | Fecha | Tarea | Avance | Commit |
 |---|---|---|---|
-| 2026-12-11 | 2.1–2.4 | `sampledatabase/firebird/ragnos_base.sql`, `FirebirdInstaller`, comando `php spark ragnos:firebird [--demo] [--force]`, bloque Firebird 4.0+ en `.env.example` y revisiones Firebird en `ragnos:doctor` (ES/EN). Probado en vivo contra Firebird 5.0.4 (10 bien, 0 errores) | pendiente |
+| 2026-12-11 | 3.1–3.3 | `scripts/pg-demo-to-firebird.py` y `sampledatabase/firebird/demo_classicmodels.sql`, rama Firebird en `app/Models/Dashboard.php`, respaldo `IDENTITY` en `singlePrimaryKey()` para PK compuesta (`payments`/`orderdetails`), agrupación de INSERTs en transacción en `FirebirdInstaller`, fix de carrera en `demo-full.cjs`. `demo-smoke.cjs` y `demo-full.cjs` 100% verdes en Firebird 5.0.4 | pendiente |
+| 2026-12-11 | 2.1–2.4 | `sampledatabase/firebird/ragnos_base.sql`, `FirebirdInstaller`, comando `php spark ragnos:firebird [--demo] [--force]`, bloque Firebird 4.0+ en `.env.example` y revisiones Firebird en `ragnos:doctor` (ES/EN). Probado en vivo contra Firebird 5.0.4 (10 bien, 0 errores) | 5b80a85 |
 | 2026-12-11 | 1.3, 1.4 | Ramas Firebird en núcleo (`SearchFilterTrait`, `JsonResultTrait`, `CrudOperationsTrait`, `ControllerGenerator` con `SMALLINT CHECK (0,1)` y tipos Firebird, `DbErrorMessage`), fix de binds `BOOLEAN` en `Builder`; `FirebirdSqlTest` y `FirebirdSchemaTest`. Suite: 605/605 verde en Firebird 5 y SQLite, PHPStan 0 errores | 2fc9733 |
 | 2026-12-11 | 1.1, 1.2 | Driver `Ragnos\Database\Firebird` completado (`isWriteType()` con `RETURNING`/`EXECUTE BLOCK`, `_insertBatch()`, `Forge`, `SET BIND TO LEGACY` para Firebird 4+, limpieza de caché DDL) y `FirebirdSql` + `PortableSql` (`year`, `month`, `yearMonth`, `foldExpression` con `UNICODE_CI_AI`) | 41c8bd1 |
 | 2026-12-11 | 1.1 (borrador) | Borrador del driver y de la conexión de pruebas en `main`, a pedido de Carlos, para que Antigravity lo continúe. Suite SQLite verde; con Firebird, 103 de 596 con fallas | d95ea66 |

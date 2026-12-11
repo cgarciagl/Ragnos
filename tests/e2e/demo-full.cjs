@@ -172,9 +172,12 @@ async function pickSearch(id, name, text) {
     const modal = page.locator('.modal.show');
     if (await modal.count()) {
       const row = modal.locator('table tbody tr').first();
-      await row.locator('td').first().waitFor({ timeout: 10000 });
-      await row.dblclick();
-      await page.locator('.modal.show').waitFor({ state: 'hidden', timeout: 10000 }).catch(() => {});
+      await row.locator('td').first().waitFor({ timeout: 10000 }).catch(() => {});
+      if (await hidden.inputValue()) return;
+      if (await modal.count()) {
+        await row.dblclick({ timeout: 5000 }).catch(() => {});
+        await page.locator('.modal.show').waitFor({ state: 'hidden', timeout: 10000 }).catch(() => {});
+      }
     }
     await page.waitForTimeout(300);
   }
