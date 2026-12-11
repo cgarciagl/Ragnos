@@ -218,21 +218,25 @@ jobs:
   phpunit-firebird:
     # Soporte de Firebird (docs/plans/firebird.md). Firebird 5 en Docker con
     # base UTF8 y extensión pdo_firebird vía setup-php.
-    name: PHPUnit Firebird 5
+    name: PHPUnit Firebird ${{ matrix.firebird }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        firebird: ["4", "5"]
 
     steps:
       - name: Checkout
         uses: actions/checkout@v5
 
-      - name: Start Firebird 5 (UTF8 database)
+      - name: Start Firebird (UTF8 database)
         run: |
           docker run -d --name fb -p 3050:3050 \
             -e FIREBIRD_ROOT_PASSWORD=masterkey \
             -e FIREBIRD_USER=ragnos \
             -e FIREBIRD_PASSWORD=ragnos \
             -e FIREBIRD_DATABASE=ragnos.fdb \
-            firebirdsql/firebird:5
+            firebirdsql/firebird:${{ matrix.firebird }}
           for i in $(seq 1 30); do
             docker exec fb /opt/firebird/bin/isql -q -u ragnos -p ragnos localhost/3050:/var/lib/firebird/data/ragnos.fdb -i /dev/null 2>/dev/null && break
             sleep 1

@@ -209,7 +209,7 @@ class Tasks extends RDatasetController
 - **PostgreSQL 15+** (tested with 15 and 18): needs the `pgsql` extension and `DBDriver = Postgre`. See the [installation guide](https://ragnos.build/docs/) for the details
 - **SQLite 3.35+** (no server; one file in `writable/`): needs the `sqlite3` extension and `DBDriver = SQLite3`. For development, demos and small systems, since writes go one at a time. See the [SQLite guide](https://ragnos.build/docs/avanzado/sqlite/)
 - **Oracle Database 19c+** (tested with Oracle Database Free 23): needs the `oci8` extension with Oracle Instant Client and `DBDriver = Ragnos\Database\OCI8`. Works on existing schemas too (tables in another schema, sequences, triggers). See the [Oracle guide](https://ragnos.build/docs/avanzado/oracle/)
-- **Firebird 4.0+** (tested with Firebird 5.0): needs the `pdo_firebird` extension (`php-interbase` on Linux, `fbclient.dll` on Windows), a `UTF8` database, and `DBDriver = Ragnos\Database\Firebird`. Works on existing databases too (UPPERCASE names, generator + trigger). See the [Firebird guide](https://ragnos.build/docs/avanzado/firebird/)
+- **Firebird 4.0+** (tested with Firebird 4 and 5): needs the `pdo_firebird` extension (`php-interbase` on Linux, `fbclient.dll` on Windows), a `UTF8` database, and `DBDriver = Ragnos\Database\Firebird`. Works on existing databases too (UPPERCASE names, generator + trigger). See the [Firebird guide](https://ragnos.build/docs/avanzado/firebird/)
 
 ## 🛠️ Available Commands
 
