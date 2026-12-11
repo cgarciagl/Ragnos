@@ -111,15 +111,19 @@ final class AuditExplorerTest extends RagnosTestCase
     {
         $root = sys_get_temp_dir() . '/ragnos_labels_' . uniqid();
         mkdir($root . '/Tienda', 0777, true);
-        file_put_contents($root . '/Tienda/Clientes.php', "<?php\nclass Clientes {\n function __construct() {\n \$this->setTitle('Clientes');\n \$this->setTableName('customers');\n \$this->addField('phone', ['label' => 'Teléfono', 'rules' => 'required']);\n \$this->addField('creditLimit', [\n 'rules' => 'money',\n 'label' => 'Límite de crédito',\n ]);\n \$this->addField('state');\n \$this->addField('city', ['label' => lang('App.city')]);\n }\n}\n");
+        file_put_contents($root . '/Tienda/Clientes.php', "<?php\nclass Clientes {\n function __construct() {\n \$this->setTitle('Clientes');\n \$this->setTableName('customers');\n \$this->addField('phone', ['label' => 'Teléfono', 'rules' => 'required']);\n \$this->addField('creditLimit', [\n 'rules' => 'money',\n 'label' => 'Límite de crédito',\n ]);\n \$this->addField('state');\n \$this->addField('city', ['label' => lang('Demo.city')]);\n }\n}\n");
+        file_put_contents($root . '/Tienda/Pagos.php', "<?php\nclass Pagos {\n function __construct() {\n \$this->setTitle(lang('Demo.payments'));\n \$this->setTableName('payments');\n \$this->addField('amount', ['label' => lang( 'Demo.amount' ), 'rules' => 'money']);\n }\n}\n");
         $labels = new AuditLabels($root);
         $this->assertSame('Clientes', $labels->title('customers'));
         $this->assertSame('Teléfono', $labels->field('customers', 'phone'));
         $this->assertSame('Límite de crédito', $labels->field('customers', 'creditLimit'));
         $this->assertNull($labels->field('customers', 'state'), 'Sin etiqueta: se muestra la columna');
-        $this->assertNull($labels->field('customers', 'city'), 'Una etiqueta con lang() no se adivina');
+        $this->assertSame(lang('Demo.city'), $labels->field('customers', 'city'), 'lang() se traduce al idioma de la interfaz');
+        $this->assertSame(lang('Demo.payments'), $labels->title('payments'));
+        $this->assertSame(lang('Demo.amount'), $labels->field('payments', 'amount'));
+        $this->assertNotSame('Demo.amount', $labels->field('payments', 'amount'));
         $this->assertNull($labels->title('orders'));
-        array_map('unlink', [$root . '/Tienda/Clientes.php']);
+        array_map('unlink', [$root . '/Tienda/Clientes.php', $root . '/Tienda/Pagos.php']);
         rmdir($root . '/Tienda');
         rmdir($root);
     }

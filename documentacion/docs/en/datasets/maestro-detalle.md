@@ -65,7 +65,7 @@ This is the "parent" of the relationship. Here we define the invoice header.
   This tells Ragnos that the `Ordenesdetalles` controller will handle the details related to each order.
 
   **For multiple details (Tabs):**
-  If your main record has several kinds of details, pass an array of controllers. Ragnos creates one tab per detail, titled with each one's `setTitle()`. In the demo, *Clientes* shows its orders and its payments:
+  If your main record has several kinds of details, pass an array of controllers. Ragnos creates one tab per detail, titled with each one's `setTitle()`. In the demo, *Customers* shows its orders and its payments:
 
   ```php
   $this->setDetailsController(['Tienda\ClientesOrdenes', 'Tienda\ClientesPagos']);

@@ -14,9 +14,15 @@ namespace Ragnos\Audit;
  * etiquetas de addField(). No se instancia ningún dataset (eso dispararía sus
  * permisos y consultas): es una lectura de texto, y si algo no se reconoce se
  * muestra el nombre de la columna, como antes.
+ *
+ * Un título o etiqueta escrito como lang('Archivo.clave') se traduce al
+ * mostrarlo, en el idioma de la interfaz.
  */
 final class AuditLabels
 {
+    /** Un texto literal ('Clientes') o una clave de idioma (lang('Demo.customers')). */
+    private const VALUE = '(?:[\'"]([^\'"]+)[\'"]|lang\(\s*[\'"]([\w.]+)[\'"]\s*\))';
+
     /** @var array<string, array{title: string, fields: array<string, string>}>|null */
     private ?array $map = null;
 
@@ -28,12 +34,26 @@ final class AuditLabels
     {
         $title = $this->map()[$table]['title'] ?? '';
 
-        return $title !== '' ? $title : null;
+        return $title !== '' ? self::text($title) : null;
     }
 
     public function field(string $table, string $field): ?string
     {
-        return $this->map()[$table]['fields'][$field] ?? null;
+        $label = $this->map()[$table]['fields'][$field] ?? null;
+
+        return $label !== null ? self::text($label) : null;
+    }
+
+    /** Las claves de idioma se guardan como "lang:Archivo.clave" y se traducen aquí. */
+    private static function text(string $value): string
+    {
+        return str_starts_with($value, 'lang:') ? lang(substr($value, 5)) : $value;
+    }
+
+    /** @param array<int, string> $m */
+    private static function value(array $m): string
+    {
+        return ($m[2] ?? '') !== '' ? 'lang:' . $m[2] : $m[1];
     }
 
     /** @return array<string, array{title: string, fields: array<string, string>}> */
@@ -64,8 +84,8 @@ final class AuditLabels
             $table = $table[1];
             $entry = $this->map[$table] ?? ['title' => '', 'fields' => []];
 
-            if ($entry['title'] === '' && preg_match('/->setTitle\(\s*[\'"]([^\'"]+)[\'"]\s*\)/', $code, $title)) {
-                $entry['title'] = $title[1];
+            if ($entry['title'] === '' && preg_match('/->setTitle\(\s*' . self::VALUE . '\s*\)/', $code, $title)) {
+                $entry['title'] = self::value($title);
             }
             if (preg_match_all('/->addField\(\s*[\'"](\w+)[\'"]\s*,/', $code, $fields, PREG_OFFSET_CAPTURE)) {
                 foreach ($fields[1] as [$name, $offset]) {
@@ -73,8 +93,8 @@ final class AuditLabels
                     $chunk = substr($code, $offset, 400);
                     $next  = strpos($chunk, '->addField(');
                     $chunk = $next === false ? $chunk : substr($chunk, 0, $next);
-                    if (! isset($entry['fields'][$name]) && preg_match('/[\'"]label[\'"]\s*=>\s*[\'"]([^\'"]+)[\'"]/', $chunk, $label)) {
-                        $entry['fields'][$name] = $label[1];
+                    if (! isset($entry['fields'][$name]) && preg_match('/[\'"]label[\'"]\s*=>\s*' . self::VALUE . '/', $chunk, $label)) {
+                        $entry['fields'][$name] = self::value($label);
                     }
                 }
             }

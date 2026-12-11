@@ -110,14 +110,14 @@ The audit mechanism does not depend on where the request comes from. The `getCur
 
 ## Audit Explorer
 
-Administrators get a screen to read the log without writing SQL: **Administración > Auditoría** (`/auditoria`).
+Administrators get a screen to read the log without writing SQL: **Administration > Audit** (`/auditoria`).
 
 ![Audit explorer filtered to one customer, with the before/after details open](img/auditoria_explorador.jpg)
 
 - **Filters:** catalog, record, user, action (insert, update, delete) and date range. The catalog and user lists only show those with changes.
 - **Server-side paging:** 25 changes per page, newest first. It works the same with ten rows or a million.
 - **Details:** the *Detalle* button shows each field with its **before** and **after** value, plus the IP address and browser. Fields holding passwords, tokens or secrets are shown as `••••••`.
-- **Readable names:** the catalog and fields appear with your dataset's title and labels (*Clientes*, *Límite de crédito*), with the technical name next to them. Ragnos gets them by reading `setTableName()`, `setTitle()` and the `addField()` labels in `app/Controllers`; if a label uses `lang()`, the column name is shown.
+- **Readable names:** the catalog and fields appear with your dataset's title and labels (*Customers*, *Credit limit*), with the technical name next to them. Ragnos gets them by reading `setTableName()`, `setTitle()` and the `addField()` labels in `app/Controllers`; a title or label written as `lang('File.key')` is shown translated into the interface language, and anything else that isn't a plain text shows the column name.
 - **Links:** each row's user, catalog and record are links that filter by that value.
 
 ### The History Icon in Every Record
@@ -133,7 +133,7 @@ In each record's form, administrators see a small grey clock in the bottom-right
 
 | Authentication | Administrators |
 |---|---|
-| Native | The *Administrador* group (the same one that sees the Administración menu) |
+| Native | The *Administrador* group (the same one that sees the Administration menu) |
 | CodeIgniter Shield | The groups in `RagnosConfig::$shieldAdminGroups` (by default `superadmin`, `admin`, `administrador`) |
 
 With Shield, the *User* column shows the `username` from Shield's users table. Any other user opening `/auditoria` is sent back to the home page.

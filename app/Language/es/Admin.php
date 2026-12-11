@@ -126,7 +126,7 @@ return [
     'pw_success_text' => 'Tu contraseña ha sido cambiada correctamente.',
     'pw_wrong_current' => 'La contraseña actual no es correcta',
     'pw_migrate' => 'Ejecuta "php spark migrate" para habilitar el cambio de contraseña',
-    'login_invalid' => 'Usuario ó contraseña incorrectos!',
+    'login_invalid' => '¡Usuario o contraseña incorrectos!',
 
     // Profile and home
     'col_date' => 'Fecha',

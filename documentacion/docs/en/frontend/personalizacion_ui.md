@@ -95,7 +95,7 @@ This allows adding new navigation options simply by editing `MenuBuilder` withou
 ## Declarative Menu (`RagnosMenu`) {#declarative-menu-ragnosmenu}
 
 To add your modules to the menu you don't need to touch `MenuBuilder`: declare them in
-📂 `app/Config/RagnosMenu.php`. Each entry appears after the demo menus and before *Administración*:
+📂 `app/Config/RagnosMenu.php`. Each entry appears after the demo menus and before *Administration*:
 
 ```php
 public array $items = [

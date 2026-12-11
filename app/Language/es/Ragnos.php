@@ -38,7 +38,7 @@ $lang['Ragnos_accept'] = 'Aceptar';
 $lang['Ragnos_cancel'] = 'Cancelar';
 
 $lang['Ragnos_delete_message'] = '¿Esta seguro de borrar este registro?';
-$lang['Ragnos_yes']            = 'Si';
+$lang['Ragnos_yes']            = 'Sí';
 $lang['Ragnos_no']             = 'No';
 
 $lang['Ragnos_wait'] = 'Espere';

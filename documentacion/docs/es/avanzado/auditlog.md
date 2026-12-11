@@ -117,7 +117,7 @@ Los administradores tienen una pantalla para leer la bitácora sin escribir SQL:
 - **Filtros:** catálogo, registro, usuario, acción (alta, cambio, baja) y rango de fechas. Las listas de catálogos y usuarios solo muestran los que tienen movimientos.
 - **Paginación en el servidor:** 25 movimientos por página, del más reciente al más antiguo. Sirve igual con diez filas que con un millón.
 - **Detalle:** el botón *Detalle* despliega cada campo con su valor **antes** y **después**, además de la IP y el navegador. Los campos con contraseñas, tokens o secretos se muestran como `••••••`.
-- **Nombres legibles:** el catálogo y los campos aparecen con el título y las etiquetas de tu dataset (*Clientes*, *Límite de crédito*), y a un lado el nombre técnico. Ragnos los obtiene leyendo `setTableName()`, `setTitle()` y las etiquetas de `addField()` en `app/Controllers`; si una etiqueta usa `lang()`, se muestra el nombre de la columna.
+- **Nombres legibles:** el catálogo y los campos aparecen con el título y las etiquetas de tu dataset (*Clientes*, *Límite de crédito*), y a un lado el nombre técnico. Ragnos los obtiene leyendo `setTableName()`, `setTitle()` y las etiquetas de `addField()` en `app/Controllers`; un título o etiqueta escrito como `lang('Archivo.clave')` se muestra traducido al idioma de la interfaz, y cualquier otra cosa que no sea un texto fijo muestra el nombre de la columna.
 - **Enlaces:** el usuario, el catálogo y el registro de cada fila son enlaces que filtran por ese valor.
 
 ### El ícono de historial en cada ficha

@@ -222,7 +222,7 @@ $this->setPermissions([
 
 ### Adjusting Permissions from the Admin Screens
 
-An administrator can change the matrix without touching the code: in **Administración > Grupos de usuarios**, open a group and click **Permissions by dataset**. The screen lists the datasets in `app/Controllers` that call `setPermissions()` and, for each one, lets you choose between *What the code says* or *Custom* permissions with a checkbox per action.
+An administrator can change the matrix without touching the code: in **Administration > User Groups**, open a group and click **Permissions by dataset**. The screen lists the datasets in `app/Controllers` that call `setPermissions()` and, for each one, lets you choose between *What the code says* or *Custom* permissions with a checkbox per action.
 
 ![Permissions of the CAPTURISTA group](img/permisos_grupo.jpg)
 
@@ -254,7 +254,7 @@ One row per group and dataset (the `per_grupo` + `per_dataset` pair is unique):
 | `per_dataset` | Dataset class without `App\Controllers\`, for example `Tienda\Productos`. |
 | `per_acciones` | Comma-separated actions (`read`, `insert`, `update`, `delete`, `export`, `import`, `bulk`). Empty = no access. |
 
-In the demo, where the *Productos* code gives CAPTURISTA `read,insert,update,import,export`, these rows mean:
+In the demo, where the *Products* code gives CAPTURISTA `read,insert,update,import,export`, these rows mean:
 
 | per_grupo | per_dataset | per_acciones | Effect |
 |---|---|---|---|
@@ -278,7 +278,7 @@ The screen and the permission lookup use CodeIgniter's Query Builder, with no en
 
 #### With CodeIgniter Shield
 
-With `authDriver = 'shield'` the groups are Shield's, so the screen lives in **Administración > Permissions by dataset** (`/permisos`) and lists the groups in `app/Config/AuthGroups.php`. It works like the native one, but adjustments are Shield permissions in this format:
+With `authDriver = 'shield'` the groups are Shield's, so the screen lives in **Administration > Permissions by dataset** (`/permisos`) and lists the groups in `app/Config/AuthGroups.php`. It works like the native one, but adjustments are Shield permissions in this format:
 
 | Shield permission | Meaning |
 |---|---|

@@ -32,18 +32,18 @@
         const tracker = new SSEProgressTracker('<?= $url ?>');
 
         <?php if (isset($requireConfirmation) && $requireConfirmation): ?>
-            document.getElementById('textopbar').innerText = '<?= lang('Ragnos.Ragnos_waiting_confirmation') ?>';
+            document.getElementById('textopbar').innerText = <?= json_encode(lang('Ragnos.Ragnos_waiting_confirmation'), JSON_UNESCAPED_UNICODE) ?>;
             document.getElementById('girando').classList.remove('spinner-border');
 
             Swal.fire({
-                title: '<?= lang('Ragnos.Ragnos_confirmation_title') ?>',
+                title: <?= json_encode(lang('Ragnos.Ragnos_confirmation_title'), JSON_UNESCAPED_UNICODE) ?>,
                 text: <?= json_encode($confirmationMessage) ?>,
                 icon: 'warning',
                 showCancelButton: true,
                 confirmButtonColor: '#3085d6',
                 cancelButtonColor: '#d33',
-                confirmButtonText: '<?= lang('Ragnos.Ragnos_yes') ?>',
-                cancelButtonText: '<?= lang('Ragnos.Ragnos_cancel') ?>',
+                confirmButtonText: <?= json_encode(lang('Ragnos.Ragnos_yes'), JSON_UNESCAPED_UNICODE) ?>,
+                cancelButtonText: <?= json_encode(lang('Ragnos.Ragnos_cancel'), JSON_UNESCAPED_UNICODE) ?>,
                 allowOutsideClick: false,
                 allowEscapeKey: false
             }).then((result) => {
@@ -52,7 +52,7 @@
                     document.getElementById('girando').classList.add('spinner-border');
                     tracker.start();
                 } else {
-                    document.getElementById('textopbar').innerText = '<?= lang('Ragnos.Ragnos_process_cancelled') ?>';
+                    document.getElementById('textopbar').innerText = <?= json_encode(lang('Ragnos.Ragnos_process_cancelled'), JSON_UNESCAPED_UNICODE) ?>;
                     // Optional: go back
                     setTimeout(() => { if (window.history.length > 1) window.history.back(); else window.close(); }, 1000);
                 }

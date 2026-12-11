@@ -44,7 +44,7 @@ class Tablero extends RDashboardController
 }
 ```
 
-The URL is the controller's (`tienda/tablero`). Add it to the menu in `app/Config/RagnosMenu.php`. The demo ships this full dashboard under *Reportes > Tablero de ventas* (`app/Controllers/Tienda/Tablero.php`).
+The URL is the controller's (`tienda/tablero`). Add it to the menu in `app/Config/RagnosMenu.php`. The demo ships this full dashboard under *Reports > Sales dashboard* (`app/Controllers/Tienda/Tablero.php`).
 
 ## Widget types
 
