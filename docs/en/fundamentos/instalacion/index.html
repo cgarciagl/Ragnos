@@ -154,6 +154,10 @@
 <li>
     <a href="../../avanzado/oracle/" class="dropdown-item">Oracle</a>
 </li>
+                                    
+<li>
+    <a href="../../avanzado/firebird/" class="dropdown-item">Firebird</a>
+</li>
                                 </ul>
                             </li>
                             <li class="nav-item dropdown">
@@ -345,8 +349,8 @@
 </tbody>
 </table>
 <div class="admonition note">
-<p class="admonition-title">Oracle?</p>
-<p>Ragnos also runs on <strong>Oracle Database 19c or later</strong> (including Oracle Database Free). It needs the <code>oci8</code> extension with Oracle Instant Client, installed separately, and a user created by your administrator; the tables are created with <code>php spark ragnos:oracle --demo</code>. Because installation has more steps, it has its own guide: <a href="../../avanzado/oracle/">Ragnos with Oracle</a>. On this page it only appears in steps 1 and 3.</p>
+<p class="admonition-title">Oracle or Firebird?</p>
+<p>Ragnos also runs on <strong>Oracle Database 19c or later</strong> (<code>oci8</code> + Instant Client, <code>php spark ragnos:oracle --demo</code>) and <strong>Firebird 4.0 or later</strong> (<code>pdo_firebird</code>, <code>UTF8</code> database, <code>php spark ragnos:firebird --demo</code>). Because each requires its own steps, they have dedicated guides: <a href="../../avanzado/oracle/">Ragnos with Oracle</a> and <a href="../../avanzado/firebird/">Ragnos with Firebird</a>. On this page they appear in steps 1 and 3.</p>
 </div>
 <div class="admonition tip">
 <p class="admonition-title">First time? ZIP + SQLite</p>
@@ -364,9 +368,9 @@
 <ul>
 <li><strong>PHP 8.2 or higher</strong> (required by CodeIgniter 4.7).</li>
 <li><strong>Always-needed PHP extensions:</strong> <code>intl</code> and <code>mbstring</code> (<code>json</code> is always included in PHP 8).</li>
-<li><strong>Your engine's extension</strong> (just one): <code>mysqli</code> for MySQL/MariaDB, <code>pgsql</code> for PostgreSQL, <code>sqlite3</code> for SQLite or <code>oci8</code> (with Oracle Instant Client) for Oracle.</li>
+<li><strong>Your engine's extension</strong> (just one): <code>mysqli</code> for MySQL/MariaDB, <code>pgsql</code> for PostgreSQL, <code>sqlite3</code> for SQLite, <code>oci8</code> (with Oracle Instant Client) for Oracle or <code>pdo_firebird</code> (<code>php-interbase</code> / <code>fbclient.dll</code>) for Firebird.</li>
 <li><strong>Composer 2.x</strong>, only if you choose Option A.</li>
-<li><strong>Your database engine:</strong> MariaDB 10.2.1+ or MySQL 8.0+ (<code>RQueryController</code> uses <code>WITH</code>, which arrived in those versions), PostgreSQL 15+, SQLite 3.35+ (bundled with PHP) or Oracle 19c+.</li>
+<li><strong>Your database engine:</strong> MariaDB 10.2.1+ or MySQL 8.0+ (<code>RQueryController</code> uses <code>WITH</code>, which arrived in those versions), PostgreSQL 15+, SQLite 3.35+ (bundled with PHP), Oracle 19c+ or Firebird 4.0+.</li>
 <li><strong>Optional extensions:</strong> <code>curl</code> (if you call external services with <code>CURLRequest</code>), <code>fileinfo</code> (recommended if you use file fields) and <code>gd</code> (if you use the <code>Image</code> class).</li>
 </ul>
 <p>Check what you have with:</p>
@@ -493,6 +497,17 @@
 <a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a><span class="na">database.default.charset</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">AL32UTF8</span>
 </code></pre></div>
 <p><code>hostname</code> holds the server, port and service name. Then create the tables with <code>php spark ragnos:oracle --demo</code>. All the steps are in <a href="../../avanzado/oracle/">Ragnos with Oracle</a>.</p>
+<p><strong>Firebird</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="na">database.default.DBDriver</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">Ragnos\Database\Firebird</span>
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="na">database.default.hostname</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">localhost</span>
+<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="na">database.default.port</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">3050</span>
+<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="na">database.default.database</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">/var/lib/firebird/data/ragnos.fdb</span>
+<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a><span class="na">database.default.username</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">ragnos</span>
+<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a><span class="na">database.default.password</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">change-this-password</span>
+<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a><span class="na">database.default.DBPrefix</span><span class="w"> </span><span class="o">=</span>
+<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a><span class="na">database.default.charset</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">UTF8</span>
+</code></pre></div>
+<p>The <code>.fdb</code> database must be created with <code>DEFAULT CHARACTER SET UTF8</code>. Then create the tables with <code>php spark ragnos:firebird --demo</code>. All the steps are in <a href="../../avanzado/firebird/">Ragnos with Firebird</a>.</p>
 <div class="admonition warning">
 <p class="admonition-title">Only one active <code>DBDriver</code></p>
 <p>If lines from two engines stay active, <strong>the first one in the file wins</strong> (CodeIgniter doesn't replace a value it already read). Since the MySQL block comes first, if you forget to comment it out Ragnos keeps trying to reach MySQL even though you enabled SQLite or PostgreSQL, and the connection fails in confusing ways. If something «won't connect», first check that there's a single <code>database.default.DBDriver</code> without <code>#</code>.</p>
@@ -521,12 +536,13 @@
 </tr>
 </tbody>
 </table>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a> sampledatabase/
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a> ├── ragnos_base.sql            ← MySQL / MariaDB
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a> ├── demo_classicmodels.sql     ← MySQL / MariaDB
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a> ├── postgresql/                ← the same two scripts for PostgreSQL
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a> ├── sqlite/                    ← the same two scripts for SQLite
-<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a> └── oracle/                    ← the same two scripts for Oracle (php spark ragnos:oracle)
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a> sampledatabase/
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a> ├── ragnos_base.sql            ← MySQL / MariaDB
+<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a> ├── demo_classicmodels.sql     ← MySQL / MariaDB
+<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a> ├── postgresql/                ← the same two scripts for PostgreSQL
+<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a> ├── sqlite/                    ← the same two scripts for SQLite
+<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a> ├── oracle/                    ← the same two scripts for Oracle (php spark ragnos:oracle)
+<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a> └── firebird/                  ← the same two scripts for Firebird (php spark ragnos:firebird)
 </code></pre></div>
 <p>Follow only your engine's section. Run every command <strong>from the project folder</strong> (<code>my-project/</code>).</p>
 <div class="admonition warning">
@@ -537,29 +553,29 @@
 <ol>
 <li>
 <p>Create an empty database named as in your <code>.env</code> (<code>ragnos</code>):</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>mysql<span class="w"> </span>-u<span class="w"> </span>root<span class="w"> </span>-p<span class="w"> </span>-e<span class="w"> </span><span class="s2">"CREATE DATABASE ragnos CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>mysql<span class="w"> </span>-u<span class="w"> </span>root<span class="w"> </span>-p<span class="w"> </span>-e<span class="w"> </span><span class="s2">"CREATE DATABASE ragnos CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"</span>
 </code></pre></div>
 <p><code>-p</code> makes it ask for the <code>root</code> password. On Laragon and XAMPP <code>root</code> has no password: drop <code>-p</code> or just press Enter.</p>
 </li>
 <li>
 <p>Import the system tables:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>mysql<span class="w"> </span>-u<span class="w"> </span>root<span class="w"> </span>-p<span class="w"> </span>ragnos<span class="w"> </span>&lt;<span class="w"> </span>sampledatabase/ragnos_base.sql
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>mysql<span class="w"> </span>-u<span class="w"> </span>root<span class="w"> </span>-p<span class="w"> </span>ragnos<span class="w"> </span>&lt;<span class="w"> </span>sampledatabase/ragnos_base.sql
 </code></pre></div>
 </li>
 <li>
 <p>Import the demo (optional, but recommended to explore):</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>mysql<span class="w"> </span>-u<span class="w"> </span>root<span class="w"> </span>-p<span class="w"> </span>ragnos<span class="w"> </span>&lt;<span class="w"> </span>sampledatabase/demo_classicmodels.sql
+<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>mysql<span class="w"> </span>-u<span class="w"> </span>root<span class="w"> </span>-p<span class="w"> </span>ragnos<span class="w"> </span>&lt;<span class="w"> </span>sampledatabase/demo_classicmodels.sql
 </code></pre></div>
 </li>
 </ol>
 <div class="admonition note">
 <p class="admonition-title">On Linux (Ubuntu, Debian): create a user for Ragnos</p>
 <p>On these distributions the MariaDB/MySQL <code>root</code> user can only sign in from the system's <code>root</code> account (<code>sudo</code>), so PHP gets <em>Access denied for user 'root'@'localhost'</em> even with an empty password. Create your own user:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>sudo<span class="w"> </span>mysql<span class="w"> </span>-e<span class="w"> </span><span class="s2">"CREATE DATABASE ragnos CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"</span>
-<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>sudo<span class="w"> </span>mysql<span class="w"> </span>-e<span class="w"> </span><span class="s2">"CREATE USER 'ragnos'@'localhost' IDENTIFIED BY 'change-this-password'"</span>
-<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>sudo<span class="w"> </span>mysql<span class="w"> </span>-e<span class="w"> </span><span class="s2">"GRANT ALL PRIVILEGES ON ragnos.* TO 'ragnos'@'localhost'"</span>
-<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a>mysql<span class="w"> </span>-u<span class="w"> </span>ragnos<span class="w"> </span>-p<span class="w"> </span>ragnos<span class="w"> </span>&lt;<span class="w"> </span>sampledatabase/ragnos_base.sql
-<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a>mysql<span class="w"> </span>-u<span class="w"> </span>ragnos<span class="w"> </span>-p<span class="w"> </span>ragnos<span class="w"> </span>&lt;<span class="w"> </span>sampledatabase/demo_classicmodels.sql
+<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>sudo<span class="w"> </span>mysql<span class="w"> </span>-e<span class="w"> </span><span class="s2">"CREATE DATABASE ragnos CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"</span>
+<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>sudo<span class="w"> </span>mysql<span class="w"> </span>-e<span class="w"> </span><span class="s2">"CREATE USER 'ragnos'@'localhost' IDENTIFIED BY 'change-this-password'"</span>
+<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>sudo<span class="w"> </span>mysql<span class="w"> </span>-e<span class="w"> </span><span class="s2">"GRANT ALL PRIVILEGES ON ragnos.* TO 'ragnos'@'localhost'"</span>
+<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a>mysql<span class="w"> </span>-u<span class="w"> </span>ragnos<span class="w"> </span>-p<span class="w"> </span>ragnos<span class="w"> </span>&lt;<span class="w"> </span>sampledatabase/ragnos_base.sql
+<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a>mysql<span class="w"> </span>-u<span class="w"> </span>ragnos<span class="w"> </span>-p<span class="w"> </span>ragnos<span class="w"> </span>&lt;<span class="w"> </span>sampledatabase/demo_classicmodels.sql
 </code></pre></div>
 <p>And in <code>.env</code> set <code>username = ragnos</code> and <code>password = change-this-password</code>.</p>
 </div>
@@ -579,15 +595,15 @@
 <ol>
 <li>
 <p>Open the PostgreSQL console as superuser: on Linux <code>sudo -u postgres psql</code>, on macOS <code>psql postgres</code>, on Windows <em>SQL Shell (psql)</em> from the Start menu. Create the Ragnos user and database (use the same password you put in <code>.env</code>):</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="k">CREATE</span><span class="w"> </span><span class="k">ROLE</span><span class="w"> </span><span class="n">ragnos</span><span class="w"> </span><span class="n">LOGIN</span><span class="w"> </span><span class="n">PASSWORD</span><span class="w"> </span><span class="s1">'change-this-password'</span><span class="p">;</span>
-<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a><span class="k">CREATE</span><span class="w"> </span><span class="k">DATABASE</span><span class="w"> </span><span class="n">ragnos</span><span class="w"> </span><span class="k">OWNER</span><span class="w"> </span><span class="n">ragnos</span><span class="w"> </span><span class="k">ENCODING</span><span class="w"> </span><span class="s1">'UTF8'</span><span class="p">;</span>
-<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a><span class="err">\</span><span class="n">q</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="k">CREATE</span><span class="w"> </span><span class="k">ROLE</span><span class="w"> </span><span class="n">ragnos</span><span class="w"> </span><span class="n">LOGIN</span><span class="w"> </span><span class="n">PASSWORD</span><span class="w"> </span><span class="s1">'change-this-password'</span><span class="p">;</span>
+<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a><span class="k">CREATE</span><span class="w"> </span><span class="k">DATABASE</span><span class="w"> </span><span class="n">ragnos</span><span class="w"> </span><span class="k">OWNER</span><span class="w"> </span><span class="n">ragnos</span><span class="w"> </span><span class="k">ENCODING</span><span class="w"> </span><span class="s1">'UTF8'</span><span class="p">;</span>
+<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a><span class="err">\</span><span class="n">q</span>
 </code></pre></div>
 </li>
 <li>
 <p>Back in your regular terminal, in the project folder, import the system tables and the demo (it asks for the <code>ragnos</code> user's password):</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>psql<span class="w"> </span>-h<span class="w"> </span>localhost<span class="w"> </span>-U<span class="w"> </span>ragnos<span class="w"> </span>-d<span class="w"> </span>ragnos<span class="w"> </span>-f<span class="w"> </span>sampledatabase/postgresql/ragnos_base.sql
-<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>psql<span class="w"> </span>-h<span class="w"> </span>localhost<span class="w"> </span>-U<span class="w"> </span>ragnos<span class="w"> </span>-d<span class="w"> </span>ragnos<span class="w"> </span>-f<span class="w"> </span>sampledatabase/postgresql/demo_classicmodels.sql
+<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>psql<span class="w"> </span>-h<span class="w"> </span>localhost<span class="w"> </span>-U<span class="w"> </span>ragnos<span class="w"> </span>-d<span class="w"> </span>ragnos<span class="w"> </span>-f<span class="w"> </span>sampledatabase/postgresql/ragnos_base.sql
+<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>psql<span class="w"> </span>-h<span class="w"> </span>localhost<span class="w"> </span>-U<span class="w"> </span>ragnos<span class="w"> </span>-d<span class="w"> </span>ragnos<span class="w"> </span>-f<span class="w"> </span>sampledatabase/postgresql/demo_classicmodels.sql
 </code></pre></div>
 <p>You'll see lines like <code>CREATE TABLE</code> or <code>INSERT 0 1</code>: that's normal.</p>
 </li>
@@ -598,7 +614,7 @@
 <li><strong>With the ZIP:</strong> do nothing. <code>writable/ragnos.db</code> already has the Ragnos tables, the <code>admin</code> user and the demo.</li>
 <li>
 <p><strong>With Composer:</strong> create the database with one command. You don't need the <code>sqlite3</code> program, only the PHP extension:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>php<span class="w"> </span>spark<span class="w"> </span>ragnos:sqlite<span class="w"> </span>--demo
+<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>php<span class="w"> </span>spark<span class="w"> </span>ragnos:sqlite<span class="w"> </span>--demo
 </code></pre></div>
 <p>Without <code>--demo</code> it creates only the system tables. If the file already exists, it asks before replacing it.</p>
 </li>
@@ -628,12 +644,12 @@
 <p>To learn about the default user permissions and explore the sample data (<strong>Classicmodels</strong>), see <a href="../demo_database/">Demo Database</a>.</p>
 <h2 id="if-something-fails">If Something Fails</h2>
 <p>First run the Ragnos doctor in the project folder. It checks the PHP version and extensions, the <code>.env</code> (including that <strong>only one</strong> database block is active), <code>app.baseURL</code>, <code>writable/</code> permissions, the connection, the base tables, migrations, and whether <code>admin</code> still has the sample password. Every problem comes with how to fix it:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>php<span class="w"> </span>spark<span class="w"> </span>ragnos:doctor<span class="w"> </span>--lang<span class="w"> </span>en<span class="w">   </span><span class="c1"># Spanish by default</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a>php<span class="w"> </span>spark<span class="w"> </span>ragnos:doctor<span class="w"> </span>--lang<span class="w"> </span>en<span class="w">   </span><span class="c1"># Spanish by default</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a> ✔ PHP 8.3.6
-<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a> ✔ PHP extensions: intl, mbstring, json, sqlite3
-<a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a> ✘ More than one database.default.DBDriver is active in .env: MySQLi (line 40), SQLite3 (line 63). Only the first one counts, so the app uses MySQLi.
-<a id="__codelineno-20-4" name="__codelineno-20-4" href="#__codelineno-20-4"></a>     → Keep only your engine's block active and put # in front of the other blocks' lines.
+<div class="highlight"><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a> ✔ PHP 8.3.6
+<a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a> ✔ PHP extensions: intl, mbstring, json, sqlite3
+<a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a> ✘ More than one database.default.DBDriver is active in .env: MySQLi (line 40), SQLite3 (line 63). Only the first one counts, so the app uses MySQLi.
+<a id="__codelineno-21-4" name="__codelineno-21-4" href="#__codelineno-21-4"></a>     → Keep only your engine's block active and put # in front of the other blocks' lines.
 </code></pre></div>
 <p>If the doctor finds nothing, look for the symptom in this table:</p>
 <table>
@@ -714,9 +730,9 @@
 <hr />
 <h2 id="contributing-to-ragnos">Contributing to Ragnos</h2>
 <p>If your goal is not building an application but contributing to the framework core, improving the documentation, or updating the official website, clone the full repository from GitHub:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/cgarciagl/Ragnos.git
-<a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a><span class="nb">cd</span><span class="w"> </span>Ragnos
-<a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a>composer<span class="w"> </span>install
+<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/cgarciagl/Ragnos.git
+<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a><span class="nb">cd</span><span class="w"> </span>Ragnos
+<a id="__codelineno-22-3" name="__codelineno-22-3" href="#__codelineno-22-3"></a>composer<span class="w"> </span>install
 </code></pre></div>
 <p><em>(Note: Cloning via Git downloads the entire repository, including internal documentation, the official website, and test suites).</em></p></div>
             </div>

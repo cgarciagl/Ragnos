@@ -154,6 +154,10 @@
 <li>
     <a href="../oracle/" class="dropdown-item">Oracle</a>
 </li>
+                                    
+<li>
+    <a href="../firebird/" class="dropdown-item">Firebird</a>
+</li>
                                 </ul>
                             </li>
                             <li class="nav-item dropdown">
@@ -301,6 +305,10 @@
 <div class="admonition note">
 <p class="admonition-title">Production with Oracle</p>
 <p>The web server needs the <code>oci8</code> extension with Oracle Instant Client, which almost no shared hosting offers: use your own server, a virtual machine or a container (the Oracle guide includes a <code>Dockerfile</code>). <code>hostname</code> holds the production service (<code>server:1521/service</code>); with heavy traffic, enable DRCP in Oracle and add <code>:POOLED</code> at the end. Give the application user only the privileges its screens need. To manage the database use <a href="../../herramientas/pyrostudio/">PyroStudio</a>, which also connects to Oracle, directly or through its <code>tunnel/pyro_tunnel_oci.php</code> HTTP tunnel (it uses the same <code>oci8</code> extension as Ragnos). SQL Developer and DBeaver are alternatives. Details in <a href="../oracle/">Ragnos with Oracle</a>.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Production with Firebird</p>
+<p>The web server needs the <code>pdo_firebird</code> extension (<code>php-interbase</code> on Linux; <code>fbclient.dll</code> on Windows) and the <code>.fdb</code> database created with <code>DEFAULT CHARACTER SET UTF8</code>. The recommended administration tool is <a href="../../herramientas/pyrostudio/">PyroStudio</a>, which will include an HTTP tunnel for Firebird (<em>tunnel technical details pending confirmation</em>). Local alternatives include <code>isql</code>, FlameRobin and DBeaver. Details in <a href="../firebird/">Ragnos with Firebird</a>.</p>
 </div>
 <h3 id="migrations-and-credentials">Migrations and Credentials</h3>
 <p>Run pending migrations on every deployment. Among other things, they widen the password column to use <code>password_hash()</code>:</p>

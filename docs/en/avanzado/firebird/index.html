@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        
+        
+        <link rel="canonical" href="https://cgarciagl.github.io/Ragnos/docs/en/avanzado/firebird/">
+        <link rel="shortcut icon" href="../../../img/favicon.ico">
+        <title>Firebird - Ragnos Docs</title>
+        <link href="../../../css/bootstrap.min.css" rel="stylesheet">
+        <link href="../../../css/fontawesome.min.css" rel="stylesheet">
+        <link href="../../../css/brands.min.css" rel="stylesheet">
+        <link href="../../../css/solid.min.css" rel="stylesheet">
+        <link href="../../../css/v4-font-face.min.css" rel="stylesheet">
+        <link href="../../../css/base.css" rel="stylesheet">
+        <link id="hljs-light" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/panda-syntax-dark.min.css" >
+        <link id="hljs-dark" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github-dark.min.css" disabled>
+        <link href="../../../css/ragnos_style.css" rel="stylesheet">
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+        <script>hljs.highlightAll();</script>
+<!-- Google tag (gtag.js) -->
+<script
+  async
+  src="https://www.googletagmanager.com/gtag/js?id=G-JGEDJD0GZP"
+></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() {
+    dataLayer.push(arguments);
+  }
+  gtag("js", new Date());
+
+  gtag("config", "G-JGEDJD0GZP");
+</script>
+  
+    </head>
+
+    <body>
+        <div class="navbar fixed-top navbar-expand-lg navbar-dark bg-primary">
+            <div class="container">
+                <a class="navbar-brand" href="../../">Ragnos Docs</a>
+                <!-- Expander button -->
+                <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar-collapse" aria-controls="navbar-collapse" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <!-- Expanded navigation -->
+                <div id="navbar-collapse" class="navbar-collapse collapse">
+                        <!-- Main navigation -->
+                        <ul class="nav navbar-nav">
+                            <li class="nav-item">
+                                <a href="../../" class="nav-link">Home</a>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Fundamentals</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../fundamentos/novedades/" class="dropdown-item">What's new in 2.0</a>
+</li>
+                                    
+<li>
+    <a href="../../fundamentos/instalacion/" class="dropdown-item">Installation</a>
+</li>
+                                    
+<li>
+    <a href="../../fundamentos/primeros_pasos/" class="dropdown-item">Getting Started</a>
+</li>
+                                    
+<li>
+    <a href="../../fundamentos/demo_database/" class="dropdown-item">Demo Database</a>
+</li>
+                                    
+<li>
+    <a href="../../fundamentos/configuracion/" class="dropdown-item">Configuration</a>
+</li>
+                                    
+<li>
+    <a href="../../fundamentos/plantilla/" class="dropdown-item">CLI Generator</a>
+</li>
+                                    
+<li>
+    <a href="../../fundamentos/actualizacion/" class="dropdown-item">Upgrading Ragnos</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Datasets & Models</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../datasets/datasets/" class="dropdown-item">Creating Datasets</a>
+</li>
+                                    
+<li>
+    <a href="../../datasets/campos/" class="dropdown-item">Field Reference</a>
+</li>
+                                    
+<li>
+    <a href="../../datasets/guia_RQueryController/" class="dropdown-item">Advanced Queries (RQuery)</a>
+</li>
+                                    
+<li>
+    <a href="../../datasets/maestro-detalle/" class="dropdown-item">Master-Detail</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle active" aria-current="page" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Advanced Backend</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../guia_modo_api/" class="dropdown-item">API Mode</a>
+</li>
+                                    
+<li>
+    <a href="../helpers/" class="dropdown-item">Helpers & Utilities</a>
+</li>
+                                    
+<li>
+    <a href="../hooks/" class="dropdown-item">Hooks & Events</a>
+</li>
+                                    
+<li>
+    <a href="../autenticacion_integrada/" class="dropdown-item">Authentication</a>
+</li>
+                                    
+<li>
+    <a href="../auditlog/" class="dropdown-item">Audit Log</a>
+</li>
+                                    
+<li>
+    <a href="../server_side_events/" class="dropdown-item">Server Side Events</a>
+</li>
+                                    
+<li>
+    <a href="../reportes_automaticos/" class="dropdown-item">Automatic Reports</a>
+</li>
+                                    
+<li>
+    <a href="../despliegue/" class="dropdown-item">Deployment</a>
+</li>
+                                    
+<li>
+    <a href="../postgresql/" class="dropdown-item">PostgreSQL</a>
+</li>
+                                    
+<li>
+    <a href="../sqlite/" class="dropdown-item">SQLite</a>
+</li>
+                                    
+<li>
+    <a href="../oracle/" class="dropdown-item">Oracle</a>
+</li>
+                                    
+<li>
+    <a href="./" class="dropdown-item active" aria-current="page">Firebird</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Frontend & Reports</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../frontend/personalizacion_ui/" class="dropdown-item">UI Customization</a>
+</li>
+                                    
+<li>
+    <a href="../../frontend/reportes_simples/" class="dropdown-item">Simple Reports</a>
+</li>
+                                    
+<li>
+    <a href="../../frontend/tableros/" class="dropdown-item">Dashboards</a>
+</li>
+                                    
+<li>
+    <a href="../../frontend/funciones_javascript/" class="dropdown-item">JavaScript Functions</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Tools</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../herramientas/pyrostudio/" class="dropdown-item">PyroStudio</a>
+</li>
+                                    
+<li>
+    <a href="../../herramientas/asistentes_ia/" class="dropdown-item">AI assistants</a>
+</li>
+                                    
+<li>
+    <a href="../../herramientas/mcp/" class="dropdown-item">MCP server</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item">
+                                <a href="https://ragnos.build" class="nav-link">🏠 Website</a>
+                            </li>
+                        </ul>
+
+                    <ul class="nav navbar-nav ms-md-auto">
+                        <li class="nav-item">
+                            <a href="#" class="nav-link" data-bs-toggle="modal" data-bs-target="#mkdocs_search_modal">
+                                <i class="fa fa-search"></i> Search
+                            </a>
+                        </li>
+                            <li class="nav-item">
+                                <a rel="prev" href="../oracle/" class="nav-link">
+                                    <i class="fa fa-arrow-left"></i> Previous
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a rel="next" href="../../frontend/personalizacion_ui/" class="nav-link">
+                                    Next <i class="fa fa-arrow-right"></i>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="https://github.com/cgarciagl/ragnos" class="nav-link"><i class="fa-brands fa-github"></i> GitHub</a>
+                            </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="row">
+                    <div class="col-md-3"><div class="navbar-expand-md bs-sidebar hidden-print affix" role="complementary">
+    <div class="navbar-header">
+        <button type="button" class="navbar-toggler collapsed" data-bs-toggle="collapse" data-bs-target="#toc-collapse" title="Table of Contents">
+            <span class="fa fa-angle-down"></span>
+        </button>
+    </div>
+
+    
+    <div id="toc-collapse" class="navbar-collapse collapse card bg-body-tertiary">
+        <ul class="nav flex-column">
+            
+            <li class="nav-item" data-bs-level="1"><a href="#ragnos-with-firebird" class="nav-link">Ragnos with Firebird</a>
+              <ul class="nav flex-column">
+            <li class="nav-item" data-bs-level="2"><a href="#quick-summary" class="nav-link">Quick summary</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#1-supported-versions" class="nav-link">1. Supported versions</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#2-installing-firebird-and-pdo_firebird" class="nav-link">2. Installing Firebird and pdo_firebird</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#3-configuring-env" class="nav-link">3. Configuring .env</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#4-creating-the-ragnos-tables-and-demo" class="nav-link">4. Creating the Ragnos tables and demo</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#5-checking-the-installation" class="nav-link">5. Checking the installation</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#6-the-naming-rule" class="nav-link">6. The naming rule</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#7-differences-from-mysql-to-keep-in-mind" class="nav-link">7. Differences from MySQL to keep in mind</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#8-hand-written-sql-with-portablesql" class="nav-link">8. Hand-written SQL with portableSql()</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#9-existing-databases-legacy-delphi-systems" class="nav-link">9. Existing databases (legacy / Delphi systems)</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#10-database-administration-tools" class="nav-link">10. Database administration tools</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#11-troubleshooting" class="nav-link">11. Troubleshooting</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#12-running-the-test-suite-against-firebird" class="nav-link">12. Running the test suite against Firebird</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#13-honest-limits" class="nav-link">13. Honest limits</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+              </ul>
+            </li>
+        </ul>
+    </div>
+</div></div>
+                    <div class="col-md-9" role="main">
+
+<h1 id="ragnos-with-firebird">Ragnos with Firebird</h1>
+<p>Ragnos runs on <strong>Firebird 4.0 or later</strong> (tested on Firebird 5.0) with every Ragnos 2.0 feature: CRUD, master-detail, case- and accent-insensitive search, grid filters, reports, CSV/Excel import, bulk actions, per-group permissions, two-step verification, dashboards, audit trail, REST API, MCP server, and code generators (<code>ragnos:make</code> and <code>ragnos:make:query</code>).</p>
+<p>It works both for <strong>new applications</strong> (Ragnos base tables + sample store) and for <strong>existing Firebird databases</strong> —common in legacy accounting, ERP, and Delphi desktop systems— with UPPERCASE tables/columns and generator + trigger auto-increment keys.</p>
+<p>CodeIgniter 4 <strong>does not ship a Firebird driver</strong>. Ragnos includes its own driver (<code>Ragnos\Database\Firebird</code>) built on PHP's standard <code>pdo_firebird</code> extension, with no extra Composer dependencies.</p>
+<h2 id="quick-summary">Quick summary</h2>
+<ol>
+<li>Install PHP's <code>pdo_firebird</code> extension (and <code>libfbclient</code> / <code>fbclient.dll</code> on Windows).</li>
+<li>Create the <code>.fdb</code> database with <strong><code>DEFAULT CHARACTER SET UTF8</code></strong>.</li>
+<li>Configure <code>.env</code> with <code>database.default.DBDriver = Ragnos\Database\Firebird</code>, <code>hostname</code>, <code>port = 3050</code>, <code>database</code>, <code>username</code>, <code>password</code>, and <code>charset = UTF8</code>.</li>
+<li>Run <code>php spark ragnos:firebird</code> (add <code>--demo</code> to also load the Classicmodels sample store).</li>
+<li>Verify everything with <code>php spark ragnos:doctor</code>.</li>
+</ol>
+<hr />
+<h2 id="1-supported-versions">1. Supported versions</h2>
+<ul>
+<li><strong>Minimum supported:</strong> <strong>Firebird 4.0</strong> (supports <code>SET BIND TO LEGACY</code>, <code>OFFSET/FETCH</code>, <code>GENERATED BY DEFAULT AS IDENTITY</code>, <code>BOOLEAN</code>, and 63-byte identifiers).</li>
+<li><strong>Tested in CI:</strong> <strong>Firebird 5.0</strong> with PHP 8.3 and <code>pdo_firebird</code>.</li>
+<li><strong>Dialect:</strong> <strong>Dialect 3</strong> (required; the driver requests it explicitly in the DSN).</li>
+<li><strong>Out of scope:</strong> Firebird 2.5 and 3.0, embedded Firebird, and Dialect 1 databases.</li>
+</ul>
+<hr />
+<h2 id="2-installing-firebird-and-pdo_firebird">2. Installing Firebird and <code>pdo_firebird</code></h2>
+<h3 id="a-local-firebird-server-for-development-docker">A local Firebird server for development (Docker)</h3>
+<p>The fastest way to spin up Firebird 5 locally:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>docker<span class="w"> </span>run<span class="w"> </span>-d<span class="w"> </span>--name<span class="w"> </span>fb<span class="w"> </span>-p<span class="w"> </span><span class="m">3050</span>:3050<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span>-e<span class="w"> </span><span class="nv">FIREBIRD_ROOT_PASSWORD</span><span class="o">=</span>masterkey<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>-e<span class="w"> </span><span class="nv">FIREBIRD_USER</span><span class="o">=</span>ragnos<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span>-e<span class="w"> </span><span class="nv">FIREBIRD_PASSWORD</span><span class="o">=</span>ragnos<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span>-e<span class="w"> </span><span class="nv">FIREBIRD_DATABASE</span><span class="o">=</span>ragnos.fdb<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span>firebirdsql/firebird:5
+</code></pre></div>
+<blockquote>
+<p><strong>Important about character sets:</strong> the Docker image creates its initial database with character set <code>NONE</code>. Ragnos requires <strong><code>UTF8</code></strong> so case- and accent-insensitive searches (<code>COLLATE UNICODE_CI_AI</code>) work properly. Create (or recreate) the database with <code>DEFAULT CHARACTER SET UTF8</code>:</p>
+</blockquote>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>docker<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>fb<span class="w"> </span>bash<span class="w"> </span>-c<span class="w"> </span><span class="s1">'rm -f /var/lib/firebird/data/ragnos.fdb &amp;&amp; \</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="s1">  printf "CREATE DATABASE '</span><span class="se">\'</span><span class="s1">'/var/lib/firebird/data/ragnos.fdb'</span><span class="se">\'</span><span class="s1">' USER '</span><span class="se">\'</span><span class="s1">'ragnos'</span><span class="se">\'</span><span class="s1">' PASSWORD '</span><span class="se">\'</span><span class="s1">'ragnos'</span><span class="se">\'</span><span class="s1">' DEFAULT CHARACTER SET UTF8;\nQUIT;\n" | /opt/firebird/bin/isql -q &amp;&amp; \</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="s1">  chown firebird:firebird /var/lib/firebird/data/ragnos.fdb'</span>
+</code></pre></div>
+<h3 id="linux-ubuntu-debian">Linux (Ubuntu / Debian)</h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>sudo<span class="w"> </span>apt-get<span class="w"> </span>update
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>sudo<span class="w"> </span>apt-get<span class="w"> </span>install<span class="w"> </span>php8.3-interbase
+</code></pre></div>
+<p>The <code>php8.3-interbase</code> package installs <code>libfbclient2</code> and enables <code>pdo_firebird</code>. Check with:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>php<span class="w"> </span>-m<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>firebird
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="c1"># PDO_Firebird</span>
+</code></pre></div>
+<p>Restart Apache or PHP-FPM if you are using a web server.</p>
+<h3 id="windows-laragon-xampp-or-standalone-php">Windows (Laragon, XAMPP, or standalone PHP)</h3>
+<ol>
+<li>Enable the extension in <code>php.ini</code> by removing the leading <code>;</code>:
+   <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="na">extension</span><span class="o">=</span><span class="s">pdo_firebird</span>
+</code></pre></div></li>
+<li><code>pdo_firebird</code> requires the <strong><code>fbclient.dll</code></strong> client library (matching your PHP x64/x86 architecture), included with the Firebird installer or the <em>Firebird Client</em> package.</li>
+<li>Copy <code>fbclient.dll</code> next to <code>php.exe</code> (or add the Firebird folder to your system <code>PATH</code>) and restart the web server.</li>
+<li>Run <code>php -m</code> and verify <code>PDO_Firebird</code> is listed.</li>
+</ol>
+<h3 id="docker-php-image">Docker (PHP image)</h3>
+<p>In a <code>Dockerfile</code> based on <code>php:8.3-fpm</code> or <code>php:8.3-apache</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="k">RUN</span><span class="w"> </span>apt-get<span class="w"> </span>update<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>apt-get<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>firebird-dev<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">    </span><span class="o">&amp;&amp;</span><span class="w"> </span>docker-php-ext-install<span class="w"> </span>pdo_firebird<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">    </span><span class="o">&amp;&amp;</span><span class="w"> </span>rm<span class="w"> </span>-rf<span class="w"> </span>/var/lib/apt/lists/*
+</code></pre></div>
+<hr />
+<h2 id="3-configuring-env">3. Configuring <code>.env</code></h2>
+<p>Enable the Firebird block in <code>.env</code> (and comment out the other engines):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="na">database.default.DBDriver</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">Ragnos\Database\Firebird</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="na">database.default.hostname</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">localhost</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="na">database.default.port</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">3050</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="na">database.default.database</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">/var/lib/firebird/data/ragnos.fdb</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="na">database.default.username</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">ragnos</span>
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="na">database.default.password</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">ragnos</span>
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="na">database.default.DBPrefix</span><span class="w"> </span><span class="o">=</span>
+<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="na">database.default.charset</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">UTF8</span>
+</code></pre></div>
+<ul>
+<li><code>database</code> can be the absolute path to the <code>.fdb</code> file <strong>on the Firebird server</strong> or an <strong>alias</strong> defined in <code>databases.conf</code>.</li>
+<li>You can also provide a full PDO <code>DSN</code> (<code>firebird:dbname=host/3050:alias;charset=UTF8;dialect=3</code>) in <code>database.default.DSN</code>.</li>
+<li><strong>Always use <code>Ragnos\Database\Firebird</code></strong> as <code>DBDriver</code> (CodeIgniter 4 has no built-in <code>Firebird</code> driver).</li>
+</ul>
+<hr />
+<h2 id="4-creating-the-ragnos-tables-and-demo">4. Creating the Ragnos tables and demo</h2>
+<p>The installer uses the <code>.env</code> connection and <strong>does not require <code>isql</code></strong>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Base Ragnos tables only (users, groups, permissions, saved filters, audit logs)</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>php<span class="w"> </span>spark<span class="w"> </span>ragnos:firebird
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="c1"># Base tables + Classicmodels sample store</span>
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>php<span class="w"> </span>spark<span class="w"> </span>ragnos:firebird<span class="w"> </span>--demo
+<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>
+<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="c1"># Replace existing tables (deletes their data)</span>
+<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>php<span class="w"> </span>spark<span class="w"> </span>ragnos:firebird<span class="w"> </span>--demo<span class="w"> </span>--force
+</code></pre></div>
+<p>The equivalent SQL scripts live in <code>sampledatabase/firebird/ragnos_base.sql</code> and <code>sampledatabase/firebird/demo_classicmodels.sql</code> (they can also be run directly with <code>isql</code>).</p>
+<p>Initial login: user <strong><code>admin</code></strong>, password <strong><code>admin</code></strong> (change it before going live).</p>
+<hr />
+<h2 id="5-checking-the-installation">5. Checking the installation</h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>php<span class="w"> </span>spark<span class="w"> </span>ragnos:doctor
+</code></pre></div>
+<p>Doctor checks <code>pdo_firebird</code>, verifies that the driver is <code>Ragnos\Database\Firebird</code>, tests the <code>.fdb</code> connection, checks the minimum Firebird version (<code>4.0</code>), and inspects the base tables and migrations.</p>
+<hr />
+<h2 id="6-the-naming-rule">6. The naming rule</h2>
+<p>Just like Oracle, Firebird stores unquoted identifiers in <strong>UPPERCASE</strong> (<code>CREATE TABLE customers (id ...)</code> is stored as <code>CUSTOMERS</code> and <code>ID</code>) and preserves mixed case only when created with double quotes (<code>"customerNumber"</code>).</p>
+<p>The Firebird driver shares the same naming rule as Oracle (<code>Ragnos\Database\OracleNames</code>):</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">In your Ragnos controller</th>
+<th style="text-align: left;">In Firebird</th>
+<th style="text-align: left;">Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>gen_usuarios</code>, <code>usu_login</code></td>
+<td style="text-align: left;"><code>"GEN_USUARIOS"</code>, <code>"USU_LOGIN"</code></td>
+<td style="text-align: left;">All-lowercase = unquoted identifier in Firebird</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>customerNumber</code></td>
+<td style="text-align: left;"><code>"customerNumber"</code></td>
+<td style="text-align: left;">Mixed case = quoted as-is</td>
+</tr>
+<tr>
+<td style="text-align: left;">Returned row key <code>TOTAL</code>, <code>USU_LOGIN</code></td>
+<td style="text-align: left;"><code>total</code>, <code>usu_login</code></td>
+<td style="text-align: left;">All-UPPERCASE → lowercase in PHP</td>
+</tr>
+<tr>
+<td style="text-align: left;">Returned row key <code>customerNumber</code></td>
+<td style="text-align: left;"><code>customerNumber</code></td>
+<td style="text-align: left;">Preserved as-is</td>
+</tr>
+</tbody>
+</table>
+<p>If an existing table field is explicitly declared in UPPERCASE in your controller (<code>MSRP</code>), the driver remembers it and returns that key in UPPERCASE.</p>
+<hr />
+<h2 id="7-differences-from-mysql-to-keep-in-mind">7. Differences from MySQL to keep in mind</h2>
+<ul>
+<li><strong>Switches (booleans):</strong> Firebird's <code>BOOLEAN</code> column only accepts <code>TRUE</code>/<code>FALSE</code> (it rejects <code>'1'</code>/<code>'0'</code> with error <code>-413</code>). The base schema and demo use <strong><code>SMALLINT</code></strong> (and <code>ragnos:make</code> recognizes <code>SMALLINT</code> with <code>CHECK (col IN (0, 1))</code> as a <code>switch</code>). If an existing database already has <code>BOOLEAN</code> columns, the Firebird Query Builder automatically converts <code>'1'</code>/<code>'0'</code> to <code>TRUE</code>/<code>FALSE</code> on writes and returns <code>1</code>/<code>0</code> on reads.</li>
+<li><strong>Transactions and <code>SAVEPOINT</code>:</strong> in <code>pdo_firebird</code>, autocommit mode breaks <code>rollBack()</code> and <code>SAVEPOINT</code>. The driver disables <code>PDO::ATTR_AUTOCOMMIT</code> and wraps each standalone statement in a short transaction, fetching the full result set before committing. Inside <code>transStart()</code> / <code>transComplete()</code>, transactions and savepoints (including audit logging) work reliably.</li>
+<li><strong>Auto-increment (<code>insertID()</code>):</strong> the Builder appends <code>RETURNING &lt;key&gt;</code> to every <code>INSERT</code> on tables with a single-column primary key (or an <code>IDENTITY</code> column when the primary key is composite, such as <code>payments</code> and <code>orderdetails</code>), and overrides <code>isWriteType()</code> so <code>insert()</code> still returns <code>true</code>. This works identically for <code>GENERATED BY DEFAULT AS IDENTITY</code> and legacy <strong>generator + <code>BEFORE INSERT</code> trigger</strong> tables.</li>
+<li><strong>Firebird 4+ types (<code>INT128</code>, <code>DECFLOAT</code>, time zones):</strong> Firebird 4/5 promotes aggregates such as <code>SUM(DECIMAL)</code> to <code>INT128</code>, which <code>libfbclient</code> 3 / <code>pdo_firebird</code> reject with <code>-204 Data type unknown</code>. Upon connecting, the driver runs <code>SET BIND OF INT128 TO LEGACY</code> (and likewise for <code>DECFLOAT</code> and <code>TIME/TIMESTAMP WITH TIME ZONE</code>) so exact values are returned without errors.</li>
+<li><strong>Long text (<code>BLOB SUB_TYPE TEXT</code>):</strong> string literals larger than 30 KB are automatically extracted and bound as <code>?</code> parameters to avoid Firebird's literal/statement size limits.</li>
+<li><strong>Empty string <code>''</code>:</strong> unlike Oracle, <code>''</code> is <strong>not</strong> <code>NULL</code> in Firebird (same as PostgreSQL).</li>
+<li><strong>Sessions:</strong> Ragnos uses file-based sessions (no <code>ci_sessions</code> table).</li>
+</ul>
+<h3 id="how-ragnosmake-maps-firebird-types">How <code>ragnos:make</code> maps Firebird types</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Firebird type</th>
+<th style="text-align: left;">Generated controller field type</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>VARCHAR</code>, <code>CHAR</code></td>
+<td style="text-align: left;"><code>text</code> (or <code>textarea</code> when long)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>BLOB SUB_TYPE TEXT</code>, <code>BLOB</code></td>
+<td style="text-align: left;"><code>textarea</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>INTEGER</code>, <code>SMALLINT</code>, <code>BIGINT</code>, <code>INT128</code></td>
+<td style="text-align: left;"><code>number</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>NUMERIC</code>, <code>DECIMAL</code>, <code>DECFLOAT</code>, <code>FLOAT</code>, <code>DOUBLE PRECISION</code></td>
+<td style="text-align: left;"><code>money</code> / decimal</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>BOOLEAN</code> or <code>SMALLINT CHECK (col IN (0, 1))</code></td>
+<td style="text-align: left;"><code>switch</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>DATE</code>, <code>TIMESTAMP</code>, <code>TIME</code></td>
+<td style="text-align: left;"><code>date</code>, <code>datetime</code>, <code>time</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>IDENTITY</code> or <code>BEFORE INSERT</code> trigger with <code>GEN_ID</code> / <code>NEXT VALUE FOR</code></td>
+<td style="text-align: left;"><code>setAutoIncrement(true)</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="8-hand-written-sql-with-portablesql">8. Hand-written SQL with <code>portableSql()</code></h2>
+<p>Wrap hand-written queries in <code>portableSql()</code> (or <code>Ragnos\Database\PortableSql</code>) so they run across all five engines:</p>
+<ul>
+<li><strong>Backticks</strong> (<code>`table`</code>, <code>`customerNumber`</code>) → follow the naming rule (<code>"TABLE"</code>, <code>"customerNumber"</code>).</li>
+<li><strong><code>LIMIT n [OFFSET m]</code></strong> and <strong><code>LIMIT m, n</code></strong> (outer or closing subqueries/CTEs) → <code>OFFSET m ROWS FETCH NEXT n ROWS ONLY</code>.</li>
+<li><strong><code>CONCAT(a, b, ...)</code></strong> → <code>(COALESCE(a, '') || COALESCE(b, '') ...)</code>.</li>
+<li><strong><code>CONCAT_WS(sep, a, b, ...)</code></strong> → non-null parts joined with <code>sep</code> via <code>SUBSTRING(... FROM CHAR_LENGTH(sep) + 1)</code>.</li>
+<li><strong><code>SELECT</code> without <code>FROM</code></strong> → appends <code>FROM RDB$DATABASE</code>.</li>
+<li><strong>Portable date helpers:</strong> <code>PortableSql::year($col)</code>, <code>PortableSql::month($col)</code>, and <code>PortableSql::yearMonth($col)</code> (<code>SUBSTRING(CAST(col AS VARCHAR(10)) FROM 1 FOR 7)</code>).</li>
+<li><strong>Case- and accent-insensitive search:</strong> <code>PortableSql::foldExpression($expr, $db)</code> uses <code>CAST((expr) AS VARCHAR(8191) CHARACTER SET UTF8) COLLATE UNICODE_CI_AI</code>.</li>
+</ul>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="x">$sql = portableSql("</span>
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="x">    SELECT `orderNumber`, CONCAT(`customerName`, ' (', `city`, ')') AS customer</span>
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="x">    FROM `orders` o</span>
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="x">    JOIN `customers` c ON c.`customerNumber` = o.`customerNumber`</span>
+<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="x">    ORDER BY o.`orderDate` DESC</span>
+<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="x">    LIMIT 10</span>
+<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="x">");</span>
+</code></pre></div>
+<hr />
+<h2 id="9-existing-databases-legacy-delphi-systems">9. Existing databases (legacy / Delphi systems)</h2>
+<p>To point Ragnos at an existing Firebird database:</p>
+<ol>
+<li><strong>Check the character set:</strong> if text columns are <code>UTF8</code> (or the database uses <code>DEFAULT CHARACTER SET UTF8</code>), <code>UNICODE_CI_AI</code> search works out of the box. For <code>WIN1252</code> or <code>ISO8859_1</code> columns, the driver casts to <code>VARCHAR(8191) CHARACTER SET UTF8</code>; it only fails if a column uses <code>NONE</code> with invalid UTF-8 bytes.</li>
+<li><strong>Write identifiers in lowercase:</strong> if your table is <code>INVOICES</code> with columns <code>INV_ID</code>, <code>INV_CUSTOMER</code>, write <code>setTableName('invoices')</code>, <code>setIdField('inv_id')</code>, <code>addField('inv_customer', ...)</code> in your Ragnos controller.</li>
+<li><strong>Generators and triggers:</strong> if a <code>BEFORE INSERT</code> trigger assigns <code>NEW.INV_ID = GEN_ID(GEN_INVOICES_ID, 1)</code> or <code>NEXT VALUE FOR GEN_INVOICES_ID</code>, <code>ragnos:make</code> automatically detects it as auto-increment and <code>insertID()</code> reads the generated value via <code>RETURNING</code>.</li>
+<li><strong>Scaffold the starting controller:</strong>
+   <div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>php<span class="w"> </span>spark<span class="w"> </span>ragnos:make<span class="w"> </span>Sales/Invoices<span class="w"> </span>--table<span class="w"> </span>invoices
+</code></pre></div></li>
+</ol>
+<hr />
+<h2 id="10-database-administration-tools">10. Database administration tools</h2>
+<ul>
+<li><strong><a href="../../herramientas/pyrostudio/">PyroStudio</a></strong> is the recommended tool for managing Ragnos databases. PyroStudio will include Firebird support and an <strong>HTTP tunnel for Firebird</strong> (<em>tunnel technical details —script name, configuration, and requirements— are pending confirmation</em>).</li>
+<li>For local CLI or desktop administration, you can also use <code>isql</code> (bundled with Firebird), FlameRobin, or DBeaver.</li>
+</ul>
+<hr />
+<h2 id="11-troubleshooting">11. Troubleshooting</h2>
+<ul>
+<li><strong><code>falta la extensión pdo_firebird de PHP</code>:</strong> on Linux install <code>php8.3-interbase</code>; on Windows enable <code>extension=pdo_firebird</code> in <code>php.ini</code> and verify that <code>fbclient.dll</code> (matching your PHP architecture) is on <code>PATH</code> or next to <code>php.exe</code>.</li>
+<li><strong><code>COLLATION UNICODE_CI_AI for CHARACTER SET NONE is not installed</code>:</strong> the database was created with character set <code>NONE</code> (the Docker image default). Recreate it with <code>DEFAULT CHARACTER SET UTF8</code>.</li>
+<li><strong><code>-204 Data type unknown</code> on aggregates (<code>SUM</code>):</strong> make sure you are running Firebird 4.0+ and <code>Ragnos\Database\Firebird</code> (which runs <code>SET BIND OF INT128 TO LEGACY</code> on connect).</li>
+<li><strong><code>DBDriver = Firebird</code> fails:</strong> CodeIgniter 4 has no built-in <code>Firebird</code> driver. Use <code>database.default.DBDriver = Ragnos\Database\Firebird</code>.</li>
+</ul>
+<hr />
+<h2 id="12-running-the-test-suite-against-firebird">12. Running the test suite against Firebird</h2>
+<p>With the Docker container from section 2 and a UTF8 test database (<code>/var/lib/firebird/data/ragnos_tests.fdb</code>):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="nv">RAGNOS_TEST_DB</span><span class="o">=</span>firebird<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="nv">RAGNOS_FIREBIRD_HOST</span><span class="o">=</span><span class="m">127</span>.0.0.1<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="nv">RAGNOS_FIREBIRD_PORT</span><span class="o">=</span><span class="m">3050</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="nv">RAGNOS_FIREBIRD_DATABASE</span><span class="o">=</span>/var/lib/firebird/data/ragnos_tests.fdb<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a><span class="nv">RAGNOS_FIREBIRD_USER</span><span class="o">=</span>ragnos<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a><span class="nv">RAGNOS_FIREBIRD_PASSWORD</span><span class="o">=</span>ragnos<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a>vendor/bin/phpunit<span class="w"> </span>--no-coverage
+</code></pre></div>
+<hr />
+<h2 id="13-honest-limits">13. Honest limits</h2>
+<ul>
+<li><strong>Firebird 2.5 and 3.0:</strong> not supported (minimum Firebird 4.0).</li>
+<li><strong>Dialect 1 and embedded Firebird:</strong> out of scope.</li>
+<li><strong>Cross-engine data migration:</strong> Ragnos provides clean installation scripts per engine, not an ETL tool to migrate data from MySQL/PostgreSQL into Firebird.</li>
+<li><strong>Database sessions (<code>ci_sessions</code>):</strong> use file-based sessions (Ragnos's default).</li>
+</ul></div>
+            </div>
+        </div>
+
+        <footer class="col-md-12">
+            <hr>
+            <p>Documentation built with <a href="https://www.mkdocs.org/">MkDocs</a>.</p>
+        </footer>
+        <script src="../../../js/bootstrap.bundle.min.js"></script>
+        <script>
+            var base_url = "../../..",
+                shortcuts = {"help": 191, "next": 78, "previous": 80, "search": 83};
+        </script>
+        <script src="../../../js/base.js"></script>
+        <script src="../../../back_particles.js"></script>
+        <script src="../../../search/main.js"></script>
+
+        <div class="modal" id="mkdocs_search_modal" tabindex="-1" role="dialog" aria-labelledby="searchModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="searchModalLabel">Search</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>From here you can search these documents. Enter your search terms below.</p>
+                <form>
+                    <div class="form-group">
+                        <input type="search" class="form-control" placeholder="Search..." id="mkdocs-search-query" title="Type search term here">
+                    </div>
+                </form>
+                <div id="mkdocs-search-results" data-no-results-text="No results found"></div>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div><div class="modal" id="mkdocs_keyboard_modal" tabindex="-1" role="dialog" aria-labelledby="keyboardModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="keyboardModalLabel">Keyboard Shortcuts</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th style="width: 20%;">Keys</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="help shortcut"><kbd>?</kbd></td>
+                    <td>Open this help</td>
+                  </tr>
+                  <tr>
+                    <td class="next shortcut"><kbd>n</kbd></td>
+                    <td>Next page</td>
+                  </tr>
+                  <tr>
+                    <td class="prev shortcut"><kbd>p</kbd></td>
+                    <td>Previous page</td>
+                  </tr>
+                  <tr>
+                    <td class="search shortcut"><kbd>s</kbd></td>
+                    <td>Search</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div>
+
+    </body>
+</html>

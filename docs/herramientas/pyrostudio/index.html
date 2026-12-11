@@ -154,6 +154,10 @@
 <li>
     <a href="../../avanzado/oracle/" class="dropdown-item">Oracle</a>
 </li>
+                                    
+<li>
+    <a href="../../avanzado/firebird/" class="dropdown-item">Firebird</a>
+</li>
                                 </ul>
                             </li>
                             <li class="nav-item dropdown">
@@ -332,6 +336,12 @@
 <td style="text-align: left;">Sí</td>
 <td style="text-align: left;"><code>tunnel/pyro_tunnel_oci.php</code> (extensión <code>oci8</code>)</td>
 </tr>
+<tr>
+<td style="text-align: left;">Firebird</td>
+<td style="text-align: left;">Próximamente / pendiente</td>
+<td style="text-align: left;">Próximamente / pendiente</td>
+<td style="text-align: left;">Túnel HTTP para Firebird <em>(detalles pendientes de confirmación)</em></td>
+</tr>
 </tbody>
 </table>
 <ul>
@@ -339,7 +349,8 @@
 <li><strong>Túnel SSH:</strong> reenvía el puerto a través de un servidor SSH usando el OpenSSH instalado en tu sistema.</li>
 <li><strong>Túnel HTTP:</strong> para servidores a los que solo llegas por web. Lo vemos en la sección 4.</li>
 </ul>
-<p><strong>Oracle.</strong> PyroStudio también se conecta a Oracle, directo o por su túnel <code>pyro_tunnel_oci.php</code>, así que administras con la misma herramienta las bases de Ragnos en los cuatro motores, incluidos los esquemas de sistemas que ya existen. Lo que Ragnos necesita de su lado (Instant Client, <code>oci8</code>, <code>.env</code>) está en <a href="../../avanzado/oracle/">Ragnos con Oracle</a>.</p>
+<p><strong>Oracle.</strong> PyroStudio también se conecta a Oracle, directo o por su túnel <code>pyro_tunnel_oci.php</code>, así que administras con la misma herramienta las bases de Ragnos en esos motores, incluidos los esquemas de sistemas que ya existen. Lo que Ragnos necesita de su lado (Instant Client, <code>oci8</code>, <code>.env</code>) está en <a href="../../avanzado/oracle/">Ragnos con Oracle</a>.</p>
+<p><strong>Firebird.</strong> PyroStudio es la herramienta recomendada para administrar bases Firebird y contará con túnel HTTP para Firebird <em>(los detalles técnicos del túnel —nombre del script, configuración y requisitos— quedan pendientes de confirmación)</em>. Lo que Ragnos necesita de su lado (<code>pdo_firebird</code>, base en <code>UTF8</code>, <code>.env</code>) está en <a href="../../avanzado/firebird/">Ragnos con Firebird</a>.</p>
 <p>Versiones de motor que PyroStudio declara compatibles: MariaDB 10.3 o superior, MySQL 5.7 o superior y archivos SQLite 3 (<code>.db</code>, <code>.sqlite</code>, <code>.sqlite3</code>, <code>.db3</code>).</p>
 <h2 id="3-instalacion">3. Instalación</h2>
 <p>Descarga el instalador de tu sistema desde <a href="https://github.com/cgarciagl/PyroStudio/releases">Releases</a>:</p>

@@ -29,6 +29,13 @@
         <xhtml:link rel="alternate" hreflang="en" href="https://cgarciagl.github.io/Ragnos/docs/en/avanzado/despliegue/"/>
     </url>
     <url>
+        <loc>https://cgarciagl.github.io/Ragnos/docs/avanzado/firebird/</loc>
+        <lastmod>2026-12-11</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="es" href="https://cgarciagl.github.io/Ragnos/docs/avanzado/firebird/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://cgarciagl.github.io/Ragnos/docs/en/avanzado/firebird/"/>
+    </url>
+    <url>
         <loc>https://cgarciagl.github.io/Ragnos/docs/avanzado/guia_modo_api/</loc>
         <lastmod>2026-12-11</lastmod>
         <changefreq>daily</changefreq>
@@ -237,6 +244,13 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="en" href="https://cgarciagl.github.io/Ragnos/docs/en/avanzado/despliegue/"/>
         <xhtml:link rel="alternate" hreflang="es" href="https://cgarciagl.github.io/Ragnos/docs/avanzado/despliegue/"/>
+    </url>
+    <url>
+        <loc>https://cgarciagl.github.io/Ragnos/docs/en/avanzado/firebird/</loc>
+        <lastmod>2026-12-11</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://cgarciagl.github.io/Ragnos/docs/en/avanzado/firebird/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://cgarciagl.github.io/Ragnos/docs/avanzado/firebird/"/>
     </url>
     <url>
         <loc>https://cgarciagl.github.io/Ragnos/docs/en/avanzado/guia_modo_api/</loc>

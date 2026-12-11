@@ -154,6 +154,10 @@
 <li>
     <a href="../oracle/" class="dropdown-item">Oracle</a>
 </li>
+                                    
+<li>
+    <a href="../firebird/" class="dropdown-item">Firebird</a>
+</li>
                                 </ul>
                             </li>
                             <li class="nav-item dropdown">
@@ -301,6 +305,10 @@
 <div class="admonition note">
 <p class="admonition-title">Producción con Oracle</p>
 <p>El servidor web necesita la extensión <code>oci8</code> con Oracle Instant Client, que casi ningún hosting compartido ofrece: usa un servidor propio, una máquina virtual o un contenedor (la guía de Oracle trae un <code>Dockerfile</code>). En <code>hostname</code> va el servicio de producción (<code>servidor:1521/servicio</code>); con mucho tráfico, activa DRCP en Oracle y agrega <code>:POOLED</code> al final. Dale al usuario de la aplicación solo los permisos que necesitan sus pantallas. Para administrar la base usa <a href="../../herramientas/pyrostudio/">PyroStudio</a>, que también se conecta a Oracle, directo o con su túnel HTTP <code>tunnel/pyro_tunnel_oci.php</code> (usa la misma extensión <code>oci8</code> que Ragnos). SQL Developer y DBeaver son alternativas. Detalles en <a href="../oracle/">Ragnos con Oracle</a>.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Producción con Firebird</p>
+<p>El servidor web necesita la extensión <code>pdo_firebird</code> (<code>php-interbase</code> en Linux; <code>fbclient.dll</code> en Windows) y la base <code>.fdb</code> creada con <code>DEFAULT CHARACTER SET UTF8</code>. Para administrar la base la herramienta recomendada es <a href="../../herramientas/pyrostudio/">PyroStudio</a>, que contará con túnel HTTP para Firebird (<em>detalles técnicos del túnel pendientes de confirmación</em>). Como alternativas locales puedes usar <code>isql</code>, FlameRobin o DBeaver. Detalles en <a href="../firebird/">Ragnos con Firebird</a>.</p>
 </div>
 <h3 id="migraciones-y-credenciales">Migraciones y credenciales</h3>
 <p>Ejecuta las migraciones pendientes en cada despliegue. Entre otras cosas, amplían la columna de contraseñas para usar <code>password_hash()</code>:</p>

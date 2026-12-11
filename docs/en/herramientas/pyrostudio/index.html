@@ -154,6 +154,10 @@
 <li>
     <a href="../../avanzado/oracle/" class="dropdown-item">Oracle</a>
 </li>
+                                    
+<li>
+    <a href="../../avanzado/firebird/" class="dropdown-item">Firebird</a>
+</li>
                                 </ul>
                             </li>
                             <li class="nav-item dropdown">
@@ -332,6 +336,12 @@
 <td style="text-align: left;">Yes</td>
 <td style="text-align: left;"><code>tunnel/pyro_tunnel_oci.php</code> (<code>oci8</code> extension)</td>
 </tr>
+<tr>
+<td style="text-align: left;">Firebird</td>
+<td style="text-align: left;">Planned / pending</td>
+<td style="text-align: left;">Planned / pending</td>
+<td style="text-align: left;">HTTP tunnel for Firebird <em>(details pending confirmation)</em></td>
+</tr>
 </tbody>
 </table>
 <ul>
@@ -339,7 +349,8 @@
 <li><strong>SSH tunnel:</strong> forwards the port through an SSH server using the OpenSSH installed on your system.</li>
 <li><strong>HTTP tunnel:</strong> for servers you can only reach over the web. See section 4.</li>
 </ul>
-<p><strong>Oracle.</strong> PyroStudio also connects to Oracle, directly or through its <code>pyro_tunnel_oci.php</code> tunnel, so you manage the Ragnos databases on all four engines with the same tool, including the schemas of existing systems. What Ragnos needs on its side (Instant Client, <code>oci8</code>, <code>.env</code>) is in <a href="../../avanzado/oracle/">Ragnos with Oracle</a>.</p>
+<p><strong>Oracle.</strong> PyroStudio also connects to Oracle, directly or through its <code>pyro_tunnel_oci.php</code> tunnel, so you manage the Ragnos databases on those engines with the same tool, including the schemas of existing systems. What Ragnos needs on its side (Instant Client, <code>oci8</code>, <code>.env</code>) is in <a href="../../avanzado/oracle/">Ragnos with Oracle</a>.</p>
+<p><strong>Firebird.</strong> PyroStudio is the recommended tool to manage Firebird databases and will include an HTTP tunnel for Firebird <em>(technical details of the tunnel —script name, configuration, and requirements— are pending confirmation)</em>. What Ragnos needs on its side (<code>pdo_firebird</code>, <code>UTF8</code> database, <code>.env</code>) is in <a href="../../avanzado/firebird/">Ragnos with Firebird</a>.</p>
 <p>Engine versions PyroStudio declares as supported: MariaDB 10.3 or later, MySQL 5.7 or later, and SQLite 3 files (<code>.db</code>, <code>.sqlite</code>, <code>.sqlite3</code>, <code>.db3</code>).</p>
 <h2 id="3-installation">3. Installation</h2>
 <p>Download the installer for your system from <a href="https://github.com/cgarciagl/PyroStudio/releases">Releases</a>:</p>
