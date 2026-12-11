@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Estado** | En curso |
+| **Estado** | Plan listo; la implementación la hace otro agente (Antigravity) y Claude la revisa |
 | **Alcance** | Completo (fases 1 a 6), aprobado por Carlos el 2026-12-11 |
 | **Esfuerzo total estimado** | 6 a 9 días |
 | **Creado** | 2026-12-11 |
@@ -143,7 +143,54 @@ Abiertas (para Carlos):
 - **A1 Firebird 2.5:** sin `BOOLEAN`, `IDENTITY` ni `OFFSET/FETCH`. Queda fuera
   salvo que Carlos lo necesite (por ejemplo, para un sistema heredado concreto).
 
-## 5. Fuera de alcance
+## 5. Hallazgos verificados (2026-12-11, para quien implemente)
+
+Probados con Firebird 3.0 y 5.0.4 en Docker y `pdo_firebird` de PHP 8.3.6:
+
+- **pdo_firebird y transacciones (crítico).** En modo autocommit (el de PDO por
+  omisión), después de cualquier sentencia `inTransaction()` queda en `true`,
+  `beginTransaction()` falla con "There is already an active transaction", un
+  `rollBack()` no deshace nada y los `SAVEPOINT` "no existen". Lo que sí funciona:
+  conectar con `PDO::ATTR_AUTOCOMMIT => false` y abrir siempre la transacción a
+  mano. El driver debe abrir una transacción corta para cada sentencia fuera de
+  una transacción de CI4 (`beginTransaction` → ejecutar → leer filas →
+  `commit`), y por eso leer el resultado completo antes de confirmar. Así
+  funcionan rollback, savepoints y `RELEASE SAVEPOINT`.
+- **`BOOLEAN` no acepta `'1'`/`'0'` ni `1`/`0`** (error -413 "conversion error
+  from string"), ni al escribir ni al comparar (`b = '1'`). Solo `TRUE`/`FALSE`.
+  Recomendación: la base y la demo usan `SMALLINT` para los interruptores (como
+  `NUMBER(1)` en Oracle); para columnas `BOOLEAN` de bases existentes, el Builder
+  convierte `'1'`/`'0'` en `TRUE`/`FALSE` (con los metadatos de la tabla).
+- **`INSERT … RETURNING`**: `isWriteType()` de CI4 excluye las sentencias con
+  `RETURNING`, así que `insert()` del Builder devolvería un Result en vez de
+  `true`. Si el Builder agrega `RETURNING <clave>` para `insertID()`, hay que
+  sobrescribir `isWriteType()` para esas sentencias.
+- **`insertBatch`**: en CI4 4.7, `_insertBatch()` recibe `$values` como arreglo de
+  arreglos (usar `formatValues()`); Firebird no acepta `VALUES (...), (...)`:
+  `EXECUTE BLOCK` con un INSERT por fila.
+- **Palabras reservadas** como alias en consultas a `RDB$`: `CHAR_LENGTH` falla.
+- **Juego de caracteres:** la imagen Docker crea la base con `NONE` por omisión;
+  `COLLATE UNICODE_CI_AI` falla en columnas `NONE`. Crear las bases con
+  `DEFAULT CHARACTER SET UTF8`. La búsqueda sin acentos que funcionó:
+  `CAST(expr AS VARCHAR(8191) CHARACTER SET UTF8) COLLATE UNICODE_CI_AI LIKE '%texto%'`
+  (no hay `TRANSLATE`; `UPPER()` no iguala "José" con "jose").
+- **Otros:** sin `CONCAT()`, `||` con un NULL da NULL (usar `COALESCE`); `''` no es
+  NULL; NULL va primero en `ASC` (como MySQL); `SELECT` exige `FROM RDB$DATABASE`;
+  `ORDER BY nombre COLLATE UNICODE_CI` también exige columna UTF8; los nombres de
+  `RDB$` vienen rellenados con espacios (`TRIM`); el generador de una IDENTITY está
+  en `RDB$RELATION_FIELDS.RDB$GENERATOR_NAME`; `pdo_firebird` no informa el tipo SQL
+  de las columnas de un resultado (solo `pdo_type`, `len`, `precision`).
+- **Entorno de pruebas en la nube:** `apt-get install php8.3-interbase` y
+  `docker run -d -p 3050:3050 -e FIREBIRD_ROOT_PASSWORD=masterkey -e FIREBIRD_USER=ragnos
+  -e FIREBIRD_PASSWORD=ragnos firebirdsql/firebird:5` (también `:3`). Crear la base con
+  `isql` dentro del contenedor y `DEFAULT CHARACTER SET UTF8`.
+- **Borrador de driver:** hay un primer borrador (driver PDO con transacciones
+  cortas, metadatos `RDB$`, Builder con `RETURNING`, conexión de pruebas que traduce
+  el DDL) en los archivos del proyecto: `firebird/driver-borrador.patch`. Con él, la
+  suite daba 596 pruebas, 103 con fallas, casi todas por el punto de `RETURNING` y de
+  `insertBatch` de arriba. No está en `main`.
+
+## 6. Fuera de alcance
 
 - Migrar datos de otros motores a Firebird.
 - Firebird 2.5 y anteriores (ver A1), Firebird embebido.
@@ -155,4 +202,5 @@ Abiertas (para Carlos):
 
 | Fecha | Tarea | Avance | Commit |
 |---|---|---|---|
-| 2026-12-11 | — | Plan creado. Entorno de pruebas: Firebird 3.0 y 5.0.4 en Docker, `pdo_firebird` de PHP 8.3 (`php8.3-interbase`) | este commit |
+| 2026-12-11 | — | Carlos decide que otro agente (Antigravity) implemente y Claude revise. Hallazgos verificados en la sección 5; borrador del driver fuera de `main` | este commit |
+| 2026-12-11 | — | Plan creado. Entorno de pruebas: Firebird 3.0 y 5.0.4 en Docker, `pdo_firebird` de PHP 8.3 (`php8.3-interbase`) | 1d9a261 |
