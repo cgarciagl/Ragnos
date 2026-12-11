@@ -387,13 +387,13 @@
 <li><strong>Fallback:</strong> If the user cannot be identified, it logs ID <code>0</code> (System/Anonymous).</li>
 </ol>
 <h2 id="audit-explorer">Audit Explorer</h2>
-<p>Administrators get a screen to read the log without writing SQL: <strong>Administración &gt; Auditoría</strong> (<code>/auditoria</code>).</p>
+<p>Administrators get a screen to read the log without writing SQL: <strong>Administration &gt; Audit</strong> (<code>/auditoria</code>).</p>
 <p><img alt="Audit explorer filtered to one customer, with the before/after details open" src="../img/auditoria_explorador.jpg" /></p>
 <ul>
 <li><strong>Filters:</strong> catalog, record, user, action (insert, update, delete) and date range. The catalog and user lists only show those with changes.</li>
 <li><strong>Server-side paging:</strong> 25 changes per page, newest first. It works the same with ten rows or a million.</li>
 <li><strong>Details:</strong> the <em>Detalle</em> button shows each field with its <strong>before</strong> and <strong>after</strong> value, plus the IP address and browser. Fields holding passwords, tokens or secrets are shown as <code>••••••</code>.</li>
-<li><strong>Readable names:</strong> the catalog and fields appear with your dataset's title and labels (<em>Clientes</em>, <em>Límite de crédito</em>), with the technical name next to them. Ragnos gets them by reading <code>setTableName()</code>, <code>setTitle()</code> and the <code>addField()</code> labels in <code>app/Controllers</code>; if a label uses <code>lang()</code>, the column name is shown.</li>
+<li><strong>Readable names:</strong> the catalog and fields appear with your dataset's title and labels (<em>Customers</em>, <em>Credit limit</em>), with the technical name next to them. Ragnos gets them by reading <code>setTableName()</code>, <code>setTitle()</code> and the <code>addField()</code> labels in <code>app/Controllers</code>; a title or label written as <code>lang('File.key')</code> is shown translated into the interface language, and anything else that isn't a plain text shows the column name.</li>
 <li><strong>Links:</strong> each row's user, catalog and record are links that filter by that value.</li>
 </ul>
 <h3 id="the-history-icon-in-every-record">The History Icon in Every Record</h3>
@@ -414,7 +414,7 @@
 <tbody>
 <tr>
 <td>Native</td>
-<td>The <em>Administrador</em> group (the same one that sees the Administración menu)</td>
+<td>The <em>Administrador</em> group (the same one that sees the Administration menu)</td>
 </tr>
 <tr>
 <td>CodeIgniter Shield</td>

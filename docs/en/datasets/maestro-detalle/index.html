@@ -278,7 +278,7 @@
 </code></pre></div>
 <p>This tells Ragnos that the <code>Ordenesdetalles</code> controller will handle the details related to each order.</p>
 <p><strong>For multiple details (Tabs):</strong>
-  If your main record has several kinds of details, pass an array of controllers. Ragnos creates one tab per detail, titled with each one's <code>setTitle()</code>. In the demo, <em>Clientes</em> shows its orders and its payments:</p>
+  If your main record has several kinds of details, pass an array of controllers. Ragnos creates one tab per detail, titled with each one's <code>setTitle()</code>. In the demo, <em>Customers</em> shows its orders and its payments:</p>
 <div class="highlight"><pre><span></span><code><a href="#__codelineno-1-1" id="__codelineno-1-1" name="__codelineno-1-1"></a><span class="x">$this-&gt;setDetailsController(['Tienda\ClientesOrdenes', 'Tienda\ClientesPagos']);</span>
 </code></pre></div>
 <p><img alt="Customer with the Órdenes and Pagos tabs" src="../img/detalles_pestanas.jpg"/></p>

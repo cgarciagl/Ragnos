@@ -541,7 +541,7 @@
 <li>To hide the menu entry from users without access, use <code>groups</code> in <code>app/Config/RagnosMenu.php</code> (see <a href="../../frontend/personalizacion_ui/#declarative-menu-ragnosmenu">declarative menu</a>).</li>
 </ul>
 <h3 id="adjusting-permissions-from-the-admin-screens">Adjusting Permissions from the Admin Screens</h3>
-<p>An administrator can change the matrix without touching the code: in <strong>Administración &gt; Grupos de usuarios</strong>, open a group and click <strong>Permissions by dataset</strong>. The screen lists the datasets in <code>app/Controllers</code> that call <code>setPermissions()</code> and, for each one, lets you choose between <em>What the code says</em> or <em>Custom</em> permissions with a checkbox per action.</p>
+<p>An administrator can change the matrix without touching the code: in <strong>Administration &gt; User Groups</strong>, open a group and click <strong>Permissions by dataset</strong>. The screen lists the datasets in <code>app/Controllers</code> that call <code>setPermissions()</code> and, for each one, lets you choose between <em>What the code says</em> or <em>Custom</em> permissions with a checkbox per action.</p>
 <p><img alt="Permissions of the CAPTURISTA group" src="../img/permisos_grupo.jpg" /></p>
 <ul>
 <li>Custom permissions <strong>replace</strong> what the code says for that group, or grant it if the code didn't mention it. Custom with no boxes checked takes away that group's access.</li>
@@ -587,7 +587,7 @@
 </tr>
 </tbody>
 </table>
-<p>In the demo, where the <em>Productos</em> code gives CAPTURISTA <code>read,insert,update,import,export</code>, these rows mean:</p>
+<p>In the demo, where the <em>Products</em> code gives CAPTURISTA <code>read,insert,update,import,export</code>, these rows mean:</p>
 <table>
 <thead>
 <tr>
@@ -628,7 +628,7 @@
 <h4 id="on-all-four-engines">On All Four Engines</h4>
 <p>The screen and the permission lookup use CodeIgniter's Query Builder, with no engine-specific SQL, so they work the same on <strong>MySQL/MariaDB, PostgreSQL, SQLite and Oracle</strong>. The install scripts of all four engines (<code>sampledatabase/ragnos_base.sql</code>, <code>sampledatabase/postgresql/</code>, <code>sampledatabase/sqlite/</code> and <code>sampledatabase/oracle/</code>) create the table, and the <code>AddPermissionsTable</code> migration adds it to an older database on any of them. <code>php spark ragnos:doctor</code> warns if it's missing.</p>
 <h4 id="with-codeigniter-shield">With CodeIgniter Shield</h4>
-<p>With <code>authDriver = 'shield'</code> the groups are Shield's, so the screen lives in <strong>Administración &gt; Permissions by dataset</strong> (<code>/permisos</code>) and lists the groups in <code>app/Config/AuthGroups.php</code>. It works like the native one, but adjustments are Shield permissions in this format:</p>
+<p>With <code>authDriver = 'shield'</code> the groups are Shield's, so the screen lives in <strong>Administration &gt; Permissions by dataset</strong> (<code>/permisos</code>) and lists the groups in <code>app/Config/AuthGroups.php</code>. It works like the native one, but adjustments are Shield permissions in this format:</p>
 <table>
 <thead>
 <tr>
