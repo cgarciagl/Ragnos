@@ -117,8 +117,8 @@ Probado contra Firebird 5.0.4 (Docker `firebirdsql/firebird:5`) con
 
 ### Fase 4: CI
 
-- [ ] 4.1 Job `phpunit-firebird` (Docker `firebirdsql/firebird`, `pdo_firebird`).
-- [ ] 4.2 Job `demo-firebird` (instalador + e2e).
+- [x] 4.1 Job `phpunit-firebird` (Docker `firebirdsql/firebird:5`, base UTF8, `pdo_firebird`).
+- [x] 4.2 Job `demo-firebird` (instalador `ragnos:firebird --demo` + `demo-smoke.cjs` y `demo-full.cjs`).
 
 ### Fase 5: Documentación ES/EN
 
@@ -219,7 +219,8 @@ Probados con Firebird 3.0 y 5.0.4 en Docker y `pdo_firebird` de PHP 8.3.6:
 
 | Fecha | Tarea | Avance | Commit |
 |---|---|---|---|
-| 2026-12-11 | 3.1–3.3 | `scripts/pg-demo-to-firebird.py` y `sampledatabase/firebird/demo_classicmodels.sql`, rama Firebird en `app/Models/Dashboard.php`, respaldo `IDENTITY` en `singlePrimaryKey()` para PK compuesta (`payments`/`orderdetails`), agrupación de INSERTs en transacción en `FirebirdInstaller`, fix de carrera en `demo-full.cjs`. `demo-smoke.cjs` y `demo-full.cjs` 100% verdes en Firebird 5.0.4 | pendiente |
+| 2026-12-11 | 4.1, 4.2 | Jobs `phpunit-firebird` y `demo-firebird` agregados a `.github/workflows/tests.yml` (Docker `firebirdsql/firebird:5` con base UTF8 + `pdo_firebird`) | pendiente |
+| 2026-12-11 | 3.1–3.3 | `scripts/pg-demo-to-firebird.py` y `sampledatabase/firebird/demo_classicmodels.sql`, rama Firebird en `app/Models/Dashboard.php`, respaldo `IDENTITY` en `singlePrimaryKey()` para PK compuesta (`payments`/`orderdetails`), agrupación de INSERTs en transacción en `FirebirdInstaller`, fix de carrera en `demo-full.cjs`. `demo-smoke.cjs` y `demo-full.cjs` 100% verdes en Firebird 5.0.4 | c6c9dbd |
 | 2026-12-11 | 2.1–2.4 | `sampledatabase/firebird/ragnos_base.sql`, `FirebirdInstaller`, comando `php spark ragnos:firebird [--demo] [--force]`, bloque Firebird 4.0+ en `.env.example` y revisiones Firebird en `ragnos:doctor` (ES/EN). Probado en vivo contra Firebird 5.0.4 (10 bien, 0 errores) | 5b80a85 |
 | 2026-12-11 | 1.3, 1.4 | Ramas Firebird en núcleo (`SearchFilterTrait`, `JsonResultTrait`, `CrudOperationsTrait`, `ControllerGenerator` con `SMALLINT CHECK (0,1)` y tipos Firebird, `DbErrorMessage`), fix de binds `BOOLEAN` en `Builder`; `FirebirdSqlTest` y `FirebirdSchemaTest`. Suite: 605/605 verde en Firebird 5 y SQLite, PHPStan 0 errores | 2fc9733 |
 | 2026-12-11 | 1.1, 1.2 | Driver `Ragnos\Database\Firebird` completado (`isWriteType()` con `RETURNING`/`EXECUTE BLOCK`, `_insertBatch()`, `Forge`, `SET BIND TO LEGACY` para Firebird 4+, limpieza de caché DDL) y `FirebirdSql` + `PortableSql` (`year`, `month`, `yearMonth`, `foldExpression` con `UNICODE_CI_AI`) | 41c8bd1 |

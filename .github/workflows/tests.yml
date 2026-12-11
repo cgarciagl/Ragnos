@@ -215,6 +215,58 @@ jobs:
           RAGNOS_ORACLE_PASSWORD: ragnos
           RAGNOS_ORACLE_SYSTEM_PASSWORD: ragnos
 
+  phpunit-firebird:
+    # Soporte de Firebird (docs/plans/firebird.md). Firebird 5 en Docker con
+    # base UTF8 y extensión pdo_firebird vía setup-php.
+    name: PHPUnit Firebird 5
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Start Firebird 5 (UTF8 database)
+        run: |
+          docker run -d --name fb -p 3050:3050 \
+            -e FIREBIRD_ROOT_PASSWORD=masterkey \
+            -e FIREBIRD_USER=ragnos \
+            -e FIREBIRD_PASSWORD=ragnos \
+            -e FIREBIRD_DATABASE=ragnos.fdb \
+            firebirdsql/firebird:5
+          for i in $(seq 1 30); do
+            docker exec fb /opt/firebird/bin/isql -q -u ragnos -p ragnos localhost/3050:/var/lib/firebird/data/ragnos.fdb -i /dev/null 2>/dev/null && break
+            sleep 1
+          done
+          docker exec fb bash -c 'printf "CREATE DATABASE '\''/var/lib/firebird/data/ragnos_tests.fdb'\'' USER '\''ragnos'\'' PASSWORD '\''ragnos'\'' DEFAULT CHARACTER SET UTF8;\nQUIT;\n" | /opt/firebird/bin/isql -q'
+          docker exec fb chown firebird:firebird /var/lib/firebird/data/ragnos_tests.fdb
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: intl, sqlite3, json, mbstring, pdo_firebird
+          tools: composer
+          coverage: none
+
+      - name: Cache Composer dependencies
+        uses: actions/cache@v5
+        with:
+          path: vendor
+          key: composer-${{ hashFiles('composer.lock') }}
+
+      - name: Install dependencies
+        run: composer install --prefer-dist --no-progress
+
+      - name: Run PHPUnit against Firebird
+        run: vendor/bin/phpunit --no-coverage
+        env:
+          RAGNOS_TEST_DB: firebird
+          RAGNOS_FIREBIRD_HOST: 127.0.0.1
+          RAGNOS_FIREBIRD_PORT: 3050
+          RAGNOS_FIREBIRD_DATABASE: /var/lib/firebird/data/ragnos_tests.fdb
+          RAGNOS_FIREBIRD_USER: ragnos
+          RAGNOS_FIREBIRD_PASSWORD: ragnos
+
   demo-postgres:
     # Recorrido de la demo en el navegador sobre PostgreSQL: demo-smoke (todas
     # las pantallas) y demo-full (altas, ediciones, borrados, maestro-detalle,
@@ -527,6 +579,95 @@ jobs:
           database.default.charset = AL32UTF8
           ENV
           php spark ragnos:oracle --demo --force
+          php spark migrate
+          php spark ragnos:doctor || true
+          php spark serve --port 8080 > /tmp/serve.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf -o /dev/null http://localhost:8080/admin/login && break; sleep 1; done
+
+      - name: Setup Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+
+      - name: Install Playwright
+        run: |
+          npm install --no-save --no-package-lock playwright
+          npx playwright install --with-deps chromium
+
+      - name: Run demo smoke test
+        run: node tests/e2e/demo-smoke.cjs
+        env:
+          RAGNOS_BASE_URL: http://localhost:8080/
+
+      - name: Run full demo walkthrough (altas, ediciones, borrados, API)
+        run: node tests/e2e/demo-full.cjs
+        env:
+          RAGNOS_BASE_URL: http://localhost:8080/
+
+      - name: Show logs on failure
+        if: failure()
+        run: |
+          tail -n 100 /tmp/serve.log || true
+          tail -n 200 writable/logs/*.log || true
+
+  demo-firebird:
+    # Recorridos de la demo en el navegador sobre Firebird 5, con las tablas
+    # creadas por el instalador (php spark ragnos:firebird --demo).
+    # Ver docs/plans/firebird.md (tarea 4.2).
+    name: Demo en Firebird (navegador)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Start Firebird 5 (UTF8 database)
+        run: |
+          docker run -d --name fb -p 3050:3050 \
+            -e FIREBIRD_ROOT_PASSWORD=masterkey \
+            -e FIREBIRD_USER=ragnos \
+            -e FIREBIRD_PASSWORD=ragnos \
+            -e FIREBIRD_DATABASE=init.fdb \
+            firebirdsql/firebird:5
+          for i in $(seq 1 30); do
+            docker exec fb /opt/firebird/bin/isql -q -u ragnos -p ragnos localhost/3050:/var/lib/firebird/data/init.fdb -i /dev/null 2>/dev/null && break
+            sleep 1
+          done
+          docker exec fb bash -c 'printf "CREATE DATABASE '\''/var/lib/firebird/data/ragnos.fdb'\'' USER '\''ragnos'\'' PASSWORD '\''ragnos'\'' DEFAULT CHARACTER SET UTF8;\nQUIT;\n" | /opt/firebird/bin/isql -q'
+          docker exec fb chown firebird:firebird /var/lib/firebird/data/ragnos.fdb
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: intl, json, mbstring, pdo_firebird
+          tools: composer
+          coverage: none
+
+      - name: Cache Composer dependencies
+        uses: actions/cache@v5
+        with:
+          path: vendor
+          key: composer-${{ hashFiles('composer.lock') }}
+
+      - name: Install dependencies
+        run: composer install --prefer-dist --no-progress
+
+      - name: Configure, create the tables and start the demo
+        run: |
+          cat > .env <<'ENV'
+          CI_ENVIRONMENT = development
+          app.baseURL = 'http://localhost:8080/'
+          database.default.DBDriver = Ragnos\Database\Firebird
+          database.default.hostname = 127.0.0.1
+          database.default.port = 3050
+          database.default.database = /var/lib/firebird/data/ragnos.fdb
+          database.default.username = ragnos
+          database.default.password = ragnos
+          database.default.DBPrefix =
+          database.default.charset = UTF8
+          ENV
+          php spark ragnos:firebird --demo --force
           php spark migrate
           php spark ragnos:doctor || true
           php spark serve --port 8080 > /tmp/serve.log 2>&1 &
