@@ -409,7 +409,7 @@ trait CrudOperationsTrait
         // se guardaba como 0 o como fecha 0000-00-00 (que la grilla mostraba
         // como 30/11/-0001) y, en una llave foránea, el 0 no apunta a nada.
         // En una columna NOT NULL se deja el comportamiento de siempre.
-        $onlyNullable = !($this->isPostgres() || $this->isSqlite() || $this->isOracle());
+        $onlyNullable = !($this->isPostgres() || $this->isSqlite() || $this->isOracle() || $this->isFirebird());
 
         $textColumns = $this->textColumnsOfTable();
         foreach ($data as $column => $value) {
@@ -440,8 +440,8 @@ trait CrudOperationsTrait
                 $this->nullableColumns[$field->name] = (bool) ($field->nullable ?? true);
                 if (preg_match('/(?:decimal|numeric)\s*\(\s*\d+\s*,\s*(\d+)\s*\)/i', (string) $field->type, $m)) {
                     $this->decimalScales[$field->name] = (int) $m[1];
-                } elseif ($type === 'number' && (int) ($field->scale ?? 0) > 0) {
-                    // Oracle: NUMBER(p,s) llega con su escala aparte.
+                } elseif (in_array($type, ['number', 'numeric', 'decimal'], true) && (int) ($field->scale ?? 0) > 0) {
+                    // Oracle/Firebird: NUMBER(p,s) / NUMERIC(p,s) / DECIMAL(p,s) llegan con su escala aparte.
                     $this->decimalScales[$field->name] = (int) $field->scale;
                 }
                 $this->textColumnsCache[$field->name] = $type === ''
@@ -453,19 +453,17 @@ trait CrudOperationsTrait
     }
 
     /**
-     * En SQLite los números llegan como int/float de PHP; MySQL y PostgreSQL
-     * los entregan como texto ("103", "21000.00"). Para que la API, el
-     * formulario y los hooks vean lo mismo en los tres motores, en SQLite se
-     * pasan a texto, con los decimales de su columna DECIMAL(p,s). Además,
-     * oldValue() comparaba 112 (int) con "112" del formulario y todo campo
-     * numérico contaba como cambiado en una edición por API.
+     * En SQLite y Firebird los números llegan como int/float de PHP; MySQL y
+     * PostgreSQL los entregan como texto ("103", "21000.00"). Para que la API,
+     * el formulario y los hooks vean lo mismo en todos los motores, se pasan a
+     * texto, con los decimales de su columna DECIMAL(p,s).
      */
     public function portableRow(array $row): array
     {
         if ($this->isOracle()) {
             return $this->portableOracleRow($row);
         }
-        if (!$this->isSqlite()) {
+        if (!$this->isSqlite() && !$this->isFirebird()) {
             return $row;
         }
         try {

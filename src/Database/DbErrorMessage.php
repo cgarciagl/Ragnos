@@ -159,6 +159,32 @@ final class DbErrorMessage
         // SQLSTATE que PostgreSQL pone en el texto con prepare().
         $state = preg_match('/\b(23503|23505|23502|23514|22001|22003|22007|22008|22P02)\b/', $message, $m) ? $m[1] : '';
 
+        // Firebird: códigos SQL negativos y mensajes en inglés de libfbclient.
+        if (str_contains($lower, 'foreign key references are present')) {
+            return 'referenced';
+        }
+        if (str_contains($lower, 'foreign key reference target does not exist')) {
+            return 'missing_ref';
+        }
+        if ($code === '-530' || str_contains($lower, 'violation of foreign key constraint')) {
+            return $operation === self::DELETE ? 'referenced' : 'missing_ref';
+        }
+        if ($code === '-803' || str_contains($lower, 'violation of primary or unique key constraint')) {
+            return 'unique';
+        }
+        if (($code === '-625' || str_contains($lower, 'validation error for column')) && str_contains($lower, '*** null ***')) {
+            return 'not_null';
+        }
+        if ($code === '-297' || str_contains($lower, 'operation violates check constraint')) {
+            return 'check';
+        }
+        if ($code === '-303' || str_contains($lower, 'string right truncation')) {
+            return str_contains($lower, 'string right truncation') ? 'too_long' : 'range';
+        }
+        if ($code === '-413' || str_contains($lower, 'conversion error from string')) {
+            return 'format';
+        }
+
         // Llave foránea: MySQL distingue los dos casos por código, PostgreSQL
         // por el texto; SQLite da el mismo mensaje para ambos, así que se
         // decide por la operación (al borrar, otro registro depende de este).

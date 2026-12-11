@@ -81,6 +81,15 @@ class Connection extends RagnosFirebirdConnection
                 . "IF (was_pk = 1) THEN EXECUTE STATEMENT '{$eAddPk}'; END";
         }
 
+        if (preg_match('/^INSERT\s+INTO\s+(.+?)\s+VALUES\s+(\(.+\))$/is', $trimmed, $m) === 1
+            && preg_match('/\)\s*,\s*\(/', $m[2]) === 1) {
+            $prefix = 'INSERT INTO ' . $m[1] . ' VALUES ';
+            $tuples = preg_split('/\)\s*,\s*\(/', substr($m[2], 1, -1)) ?: [];
+            $stmts  = array_map(static fn (string $t): string => $prefix . '(' . $t . ');', $tuples);
+
+            return "EXECUTE BLOCK AS BEGIN\n" . implode("\n", $stmts) . "\nEND";
+        }
+
         if (preg_match('/^(CREATE|ALTER)\s+TABLE\b/i', $trimmed) !== 1) {
             return $sql;
         }

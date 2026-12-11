@@ -22,6 +22,10 @@ final class ControllerGenerator
      */
     public function normalizeType(object $field): string
     {
+        if (!empty($field->is_boolean)) {
+            return 'boolean';
+        }
+
         $type = strtolower(trim((string) ($field->type_name ?? $field->type ?? 'varchar')));
         if (preg_match('/^([a-z][a-z ]*?)\s*\(\s*\d+\s*(?:,\s*\d+\s*)?\)$/', $type, $m)) {
             $type = $m[1];
@@ -44,6 +48,10 @@ final class ControllerGenerator
             $type === 'nchar'                                                   => 'char',
             in_array($type, ['clob', 'nclob'], true)                            => 'text',
             in_array($type, ['binary_double', 'binary_float'], true)            => 'double',
+            // Firebird.
+            $type === 'blob sub_type text'                                      => 'text',
+            $type === 'decfloat'                                                => 'decimal',
+            $type === 'int128'                                                  => 'bigint',
             // Nombres de tipo de un resultado de MySQLi (getFieldData() de una consulta).
             $type === 'long'                                                    => 'int',
             $type === 'longlong'                                                => 'bigint',
@@ -60,6 +68,7 @@ final class ControllerGenerator
             in_array($type, ['character', 'bpchar'], true)                      => 'char',
             in_array($type, ['double precision', 'float8', 'float4', 'real'], true) => 'double',
             str_starts_with($type, 'timestamp')                                 => 'timestamp',
+            str_starts_with($type, 'time')                                      => 'time',
             in_array($type, ['bool', 'boolean'], true)                          => 'boolean',
             default                                                             => $type,
         };
@@ -201,8 +210,8 @@ final class ControllerGenerator
                     }
                     return false;
                 case 'OCI8':
-                    // IDENTITY (12c+) o DEFAULT secuencia.NEXTVAL. Una secuencia
-                    // que asigna un trigger no se ve aquí: el generador no la marca.
+                case 'Firebird':
+                    // IDENTITY o DEFAULT secuencia.NEXTVAL (Oracle) / generador + trigger (Firebird).
                     foreach ($fields as $field) {
                         if ($field->name === $column) {
                             return !empty($field->identity) || str_contains(strtolower((string) ($field->default ?? '')), 'nextval');

@@ -68,14 +68,34 @@ class Builder extends BaseBuilder
         }
 
         foreach ($values as $column => $value) {
-            if (!isset($booleans[self::plainName((string) $column)]) || !is_scalar($value)) {
+            if (!isset($booleans[self::plainName((string) $column)])) {
                 continue;
             }
-            $text = strtolower(trim((string) $value, " '"));
-            if (in_array($text, ['1', 'true', 't', 's', 'y', 'yes', 'si', 'on'], true)) {
-                $values[$column] = 'TRUE';
-            } elseif (in_array($text, ['0', 'false', 'f', 'n', 'no', 'off', ''], true) && strtoupper(trim((string) $value)) !== 'NULL') {
-                $values[$column] = 'FALSE';
+            $bindKey = null;
+            $raw     = $value;
+            if (is_string($value) && preg_match('/^:([^:]+):$/', $value, $m) === 1 && isset($this->binds[$m[1]])) {
+                $bindKey = $m[1];
+                $raw     = $this->binds[$bindKey][0];
+            }
+            if (!is_scalar($raw)) {
+                continue;
+            }
+            if (is_bool($raw)) {
+                $boolLiteral = $raw ? 'TRUE' : 'FALSE';
+            } else {
+                $text = strtolower(trim((string) $raw, " '"));
+                if (in_array($text, ['1', 'true', 't', 's', 'y', 'yes', 'si', 'on'], true)) {
+                    $boolLiteral = 'TRUE';
+                } elseif (in_array($text, ['0', 'false', 'f', 'n', 'no', 'off', ''], true) && strtoupper(trim((string) $raw)) !== 'NULL') {
+                    $boolLiteral = 'FALSE';
+                } else {
+                    continue;
+                }
+            }
+            if ($bindKey !== null) {
+                $this->binds[$bindKey] = [$boolLiteral, false];
+            } else {
+                $values[$column] = $boolLiteral;
             }
         }
 

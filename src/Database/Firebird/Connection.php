@@ -647,12 +647,60 @@ class Connection extends BaseConnection
         return $filled;
     }
 
+    /**
+     * Columnas SMALLINT con restricción CHECK (col IN (0, 1)) o (1, 0):
+     * convención de interruptores en Firebird (como NUMBER(1) en Oracle).
+     *
+     * @param list<string> $smallintColumns nombres en forma de Firebird
+     *
+     * @return array<string, true>
+     */
+    private function checkBooleanColumns(string $table, array $smallintColumns): array
+    {
+        if ($smallintColumns === []) {
+            return [];
+        }
+
+        try {
+            $checks = $this->dictionary(
+                "SELECT CAST(T.RDB\$TRIGGER_SOURCE AS VARCHAR(2000)) AS SRC
+                 FROM RDB\$RELATION_CONSTRAINTS RC
+                 JOIN RDB\$CHECK_CONSTRAINTS CC ON CC.RDB\$CONSTRAINT_NAME = RC.RDB\$CONSTRAINT_NAME
+                 JOIN RDB\$TRIGGERS T ON T.RDB\$TRIGGER_NAME = CC.RDB\$TRIGGER_NAME
+                 WHERE RC.RDB\$RELATION_NAME = ? AND RC.RDB\$CONSTRAINT_TYPE = 'CHECK'",
+                [$this->storedTable($table)]
+            );
+        } catch (\Throwable) {
+            return [];
+        }
+
+        $booleans = [];
+        foreach ($checks as $check) {
+            $source = (string) ($check['SRC'] ?? '');
+            foreach ($smallintColumns as $column) {
+                $quoted = preg_quote($column, '/');
+                if (preg_match('/\b("' . $quoted . '"|' . $quoted . ')\s+IN\s*\(\s*(?:0\s*,\s*1|1\s*,\s*0)\s*\)/i', $source) === 1) {
+                    $booleans[$column] = true;
+                }
+            }
+        }
+
+        return $booleans;
+    }
+
     protected function _fieldData(string $table): array
     {
         try {
-            $columns = $this->columnRows($table);
-            $primary = array_column($this->constraintColumns($table, 'PRIMARY KEY'), 'COLUMN_NAME');
+            $columns   = $this->columnRows($table);
+            $primary   = array_column($this->constraintColumns($table, 'PRIMARY KEY'), 'COLUMN_NAME');
             $byTrigger = $primary === [] ? [] : $this->triggerFilledColumns($table, $primary);
+            $smallints = [];
+            foreach ($columns as $row) {
+                if (self::typeName($row) === 'SMALLINT') {
+                    $smallints[] = (string) $row['NAME'];
+                }
+            }
+            $checkBooleans = $this->checkBooleanColumns($table, $smallints);
         } catch (\Throwable $e) {
             throw new DatabaseException(lang('Database.failGetFieldData') . ' ' . $e->getMessage());
         }
@@ -687,6 +735,7 @@ class Connection extends BaseConnection
             $field->nullable    = (int) $row['NOT_NULL'] === 0;
             $field->default     = $default;
             $field->identity    = $row['IDENTITY_TYPE'] !== null || isset($byTrigger[$name]);
+            $field->is_boolean  = isset($checkBooleans[$name]);
             $field->primary_key = in_array($name, $primary, true) ? 1 : 0;
             $retval[]           = $field;
         }

@@ -83,12 +83,15 @@ Probado contra Firebird 5.0.4 (Docker `firebirdsql/firebird:5`) con
 - [x] 1.2 `PortableSql` para Firebird (`FirebirdSql`): acentos graves con la regla
       D2, `LIMIT`, `CONCAT`/`CONCAT_WS`, `FROM RDB$DATABASE`, `year()`, `month()`,
       `yearMonth()`, búsqueda sin mayúsculas ni acentos (`UNICODE_CI_AI`).
-- [ ] 1.3 Ramas del núcleo: búsqueda, orden, filtros, auditoría, importación,
+- [x] 1.3 Ramas del núcleo: búsqueda, orden, filtros, auditoría, importación,
       reportes, generadores (tipos de Firebird, `BOOLEAN` y `SMALLINT` con CHECK
       como interruptor), mensajes de error.
-- [ ] 1.4 Pruebas: `RAGNOS_TEST_DB=firebird` + `RAGNOS_FIREBIRD_*`; la suite
+- [x] 1.4 Pruebas: `RAGNOS_TEST_DB=firebird` + `RAGNOS_FIREBIRD_*`; la suite
       completa contra Firebird, más pruebas propias (nombres, generador + trigger,
       BLOB de texto, mayúsculas).
+      *Hecho: 605 pruebas en verde en Firebird 5 y SQLite, PHPStan sin errores.
+      `FirebirdSqlTest` (sin servidor) y `FirebirdSchemaTest` (generador + trigger,
+      BLOB > 32 KB, BOOLEAN nativo, SMALLINT con CHECK, camelCase, savepoints).*
 
 ### Fase 2: Base inicial, instalador y doctor
 
@@ -209,7 +212,8 @@ Probados con Firebird 3.0 y 5.0.4 en Docker y `pdo_firebird` de PHP 8.3.6:
 
 | Fecha | Tarea | Avance | Commit |
 |---|---|---|---|
-| 2026-12-11 | 1.1, 1.2 | Driver `Ragnos\Database\Firebird` completado (`isWriteType()` con `RETURNING`/`EXECUTE BLOCK`, `_insertBatch()`, `Forge`, `SET BIND TO LEGACY` para Firebird 4+, limpieza de caché DDL) y `FirebirdSql` + `PortableSql` (`year`, `month`, `yearMonth`, `foldExpression` con `UNICODE_CI_AI`) | pendiente |
+| 2026-12-11 | 1.3, 1.4 | Ramas Firebird en núcleo (`SearchFilterTrait`, `JsonResultTrait`, `CrudOperationsTrait`, `ControllerGenerator` con `SMALLINT CHECK (0,1)` y tipos Firebird, `DbErrorMessage`), fix de binds `BOOLEAN` en `Builder`; `FirebirdSqlTest` y `FirebirdSchemaTest`. Suite: 605/605 verde en Firebird 5 y SQLite, PHPStan 0 errores | pendiente |
+| 2026-12-11 | 1.1, 1.2 | Driver `Ragnos\Database\Firebird` completado (`isWriteType()` con `RETURNING`/`EXECUTE BLOCK`, `_insertBatch()`, `Forge`, `SET BIND TO LEGACY` para Firebird 4+, limpieza de caché DDL) y `FirebirdSql` + `PortableSql` (`year`, `month`, `yearMonth`, `foldExpression` con `UNICODE_CI_AI`) | 41c8bd1 |
 | 2026-12-11 | 1.1 (borrador) | Borrador del driver y de la conexión de pruebas en `main`, a pedido de Carlos, para que Antigravity lo continúe. Suite SQLite verde; con Firebird, 103 de 596 con fallas | d95ea66 |
 | 2026-12-11 | — | Carlos decide que otro agente (Antigravity) implemente y Claude revise. Hallazgos verificados en la sección 5 | c37a378 |
 | 2026-12-11 | — | Plan creado. Entorno de pruebas: Firebird 3.0 y 5.0.4 en Docker, `pdo_firebird` de PHP 8.3 (`php8.3-interbase`) | 1d9a261 |
