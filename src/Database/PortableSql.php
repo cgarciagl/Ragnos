@@ -190,7 +190,7 @@ final class PortableSql
             'SQLite3'  => "RAGNOS_FOLD(({$expression}))",
             'Postgre'  => "TRANSLATE(LOWER(CAST(({$expression}) AS TEXT)), '" . self::FOLD_FROM . "', '" . self::FOLD_TO . "')",
             'OCI8'     => "TRANSLATE(LOWER(({$expression})), '" . self::FOLD_FROM . "', '" . self::FOLD_TO . "')",
-            'Firebird' => "CAST(({$expression}) AS VARCHAR(8191) CHARACTER SET UTF8) COLLATE UNICODE_CI_AI",
+            'Firebird' => "CAST(({$expression}) AS BLOB SUB_TYPE TEXT CHARACTER SET UTF8) COLLATE UNICODE_CI_AI",
             default    => $expression,
         };
     }

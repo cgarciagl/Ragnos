@@ -141,7 +141,9 @@ Tomadas por Claude (solo afectan a Firebird):
 
 - **D1 Versión mínima: Firebird 4.0** (compatible con `SET BIND` a `LEGACY`,
   `BOOLEAN`, `IDENTITY`, `OFFSET/FETCH` e identificadores de hasta 63 bytes).
-  CI con Firebird 5.0.
+  CI con Firebird 4.0 y 5.0. (Revisado por Claude el 2026-12-12: en Firebird 3.0 la
+  suite pasa, pero la grilla de la demo falla porque Ragnos arma alias de más de
+  31 bytes, como `nombreCompleto_salesRepEmployeeNumber`; el mínimo 4.0 se queda.)
 - **D2 Nombres:** la regla de Oracle (ver [oracle.md](oracle.md), D2): un nombre
   en minúsculas en Ragnos es un nombre sin comillas, que Firebird guarda en
   MAYÚSCULAS; uno con mayúsculas y minúsculas mezcladas se cita tal cual.
@@ -220,6 +222,7 @@ Probados con Firebird 3.0 y 5.0.4 en Docker y `pdo_firebird` de PHP 8.3.6:
 
 | Fecha | Tarea | Avance | Commit |
 |---|---|---|---|
+| 2026-12-12 | Revisión | Revisión de Claude: suite 606/606 en Firebird 4 y 5, SQLite y CI completo en verde; demo-smoke y demo-full verdes en Firebird 5. Corregido: la búsqueda fallaba en toda la grilla si un texto pasaba de 8191 caracteres (`foldExpression` ahora usa `CAST(... AS BLOB SUB_TYPE TEXT ...)`; prueba en `FirebirdSchemaTest`); la prueba del generador ya no depende de la versión. Confirmado el mínimo 4.0 (en 3.0 fallan alias de más de 31 bytes); docs: CI con 4.0 y 5.0 | este commit |
 | 2026-12-11 | 5.1, 5.2 | Guía `documentacion/{es,en}/avanzado/firebird.md`, navegación en `mkdocs.yml`, actualizaciones bilingües ES/EN en instalación, despliegue, `helpers.md` (`portableSql()`), `pyrostudio.md` (túnel Firebird marcado como pendiente), `novedades.md`, `index.md`, más `README.md`, `ai/ragnos-guide.md` y `AGENTS.md` | f4e664c |
 | 2026-12-11 | 4.1, 4.2 | Jobs `phpunit-firebird` y `demo-firebird` agregados a `.github/workflows/tests.yml` (Docker `firebirdsql/firebird:5` con base UTF8 + `pdo_firebird`) | a9418e3 |
 | 2026-12-11 | 3.1–3.3 | `scripts/pg-demo-to-firebird.py` y `sampledatabase/firebird/demo_classicmodels.sql`, rama Firebird en `app/Models/Dashboard.php`, respaldo `IDENTITY` en `singlePrimaryKey()` para PK compuesta (`payments`/`orderdetails`), agrupación de INSERTs en transacción en `FirebirdInstaller`, fix de carrera en `demo-full.cjs`. `demo-smoke.cjs` y `demo-full.cjs` 100% verdes en Firebird 5.0.4 | c6c9dbd |

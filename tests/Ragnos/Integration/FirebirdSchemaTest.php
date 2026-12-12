@@ -69,14 +69,24 @@ class FirebirdSchemaTest extends RagnosTestCase
         $this->setPost(['fac_cliente' => 'José Núñez', 'fac_notas' => $notes, 'fac_activa' => '1']);
         $this->model->processFormInput();
         $this->assertSame([], $this->model->errors);
-        $this->assertSame('1000', (string) $this->model->insertedId, 'insertID() lee RETURNING del generador + trigger');
+        // Firebird 3 entrega 1001 después de RESTART WITH 1000 y Firebird 4+ entrega 1000:
+        // se compara con el valor actual del generador.
+        $current = (string) $this->db->query('SELECT GEN_ID(GEN_FACTURAS_ID, 0) AS v FROM RDB$DATABASE')->getRow()->v;
+        $this->assertGreaterThanOrEqual(1000, (int) $current);
+        $this->assertSame($current, (string) $this->model->insertedId, 'insertID() lee RETURNING del generador + trigger');
 
-        $saved = $this->model->find(1000);
+        $saved = $this->model->find((int) $current);
         $this->assertSame($notes, $saved['fac_notas'], 'BLOB SUB_TYPE TEXT > 32 KB de ida y vuelta');
 
         $this->resetRequest();
         $this->setGet(['search' => ['value' => 'JOSE NUNEZ']]);
         $this->assertSame(1, $this->model->getCountForSearch(), 'Búsqueda sin mayúsculas ni acentos (UNICODE_CI_AI)');
+
+        // Un texto de más de 8191 caracteres no debe romper la búsqueda (antes:
+        // CAST a VARCHAR(8191) daba "string right truncation" en toda la grilla).
+        $this->resetRequest();
+        $this->setGet(['search' => ['value' => 'NANDU']]);
+        $this->assertSame(1, $this->model->getCountForSearch(), 'Búsqueda dentro de un BLOB de texto largo');
     }
 
     public function testGeneradorReconoceTriggerYSmallintConCheckComoSwitch(): void
