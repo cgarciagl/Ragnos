@@ -261,6 +261,10 @@ We welcome contributions! Please feel free to submit pull requests or open issue
 
 This project is licensed under the **MIT License** — see [LICENSE](LICENSE) file for details.
 
+## 🔒 Security
+
+Please do not report vulnerabilities in public issues. See [SECURITY.md](SECURITY.md) ([español](SECURITY.es.md)) for how to report them privately.
+
 ## 💡 Philosophy: Configuration Over Programming
 
 Ragnos embodies the principle that **configuration should be preferred over writing repetitive code**. By declaratively describing what you need, the framework handles the implementation details, allowing developers to focus on business logic and user experience.
