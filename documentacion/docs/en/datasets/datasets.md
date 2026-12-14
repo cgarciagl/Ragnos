@@ -262,7 +262,7 @@ In the demo, where the *Products* code gives CAPTURISTA `read,insert,update,impo
 | 3 (INVITADO) | `Tienda\Clientes` | *(empty)* | No longer gets into customers: 403. |
 | 2 (CAPTURISTA) | `Tienda\Clientes` | *(no row)* | Uses what the code says. |
 
-You'd normally edit it from the screen, but they're ordinary rows: you can load them with a seeder at deploy time. Use the Query Builder, which works the same on all four engines (in hand-written SQL, MySQL treats `\` as an escape and you'd have to double it):
+You'd normally edit it from the screen, but they're ordinary rows: you can load them with a seeder at deploy time. Use the Query Builder, which works the same on all five engines (in hand-written SQL, MySQL treats `\` as an escape and you'd have to double it):
 
 ```php
 db_connect()->table('gen_permisos')->insert([
@@ -272,9 +272,9 @@ db_connect()->table('gen_permisos')->insert([
 ]);
 ```
 
-#### On All Four Engines
+#### On All Five Engines
 
-The screen and the permission lookup use CodeIgniter's Query Builder, with no engine-specific SQL, so they work the same on **MySQL/MariaDB, PostgreSQL, SQLite and Oracle**. The install scripts of all four engines (`sampledatabase/ragnos_base.sql`, `sampledatabase/postgresql/`, `sampledatabase/sqlite/` and `sampledatabase/oracle/`) create the table, and the `AddPermissionsTable` migration adds it to an older database on any of them. `php spark ragnos:doctor` warns if it's missing.
+The screen and the permission lookup use CodeIgniter's Query Builder, with no engine-specific SQL, so they work the same on **MySQL/MariaDB, PostgreSQL, SQLite, Oracle and Firebird**. The install scripts of all five engines (`sampledatabase/ragnos_base.sql`, `sampledatabase/postgresql/`, `sampledatabase/sqlite/`, `sampledatabase/oracle/` and `sampledatabase/firebird/`) create the table, and the `AddPermissionsTable` migration adds it to an older database on any of them. `php spark ragnos:doctor` warns if it's missing.
 
 #### With CodeIgniter Shield
 
@@ -484,7 +484,7 @@ Every grid has a **Filters** button (the funnel). There's nothing to code: it wo
 
 ![Filters menu with a saved filter and the filtered grid](img/filtros_menu.jpg)
 
-Saved filters live in the `gen_filtros` table (created by the base scripts and `php spark migrate`; `php spark ragnos:doctor` warns if it's missing). They work on MySQL/MariaDB, PostgreSQL, SQLite and Oracle, with native authentication and with Shield. Conditions travel in the grid's `sConditions` parameter, are validated against the grid columns, and numeric or date values are checked before they reach the database.
+Saved filters live in the `gen_filtros` table (created by the base scripts and `php spark migrate`; `php spark ragnos:doctor` warns if it's missing). They work on MySQL/MariaDB, PostgreSQL, SQLite, Oracle and Firebird, with native authentication and with Shield. Conditions travel in the grid's `sConditions` parameter, are validated against the grid columns, and numeric or date values are checked before they reach the database.
 
 ## Lifecycle (Hooks)
 

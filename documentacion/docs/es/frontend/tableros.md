@@ -74,9 +74,9 @@ Los widgets se acomodan en una cuadrícula de 12 columnas, en el orden en que lo
 | `nameMap` | `map` | | Nombre en el mapa => nombre en tus datos, p. ej. `['United States' => 'USA']` |
 | `formats` | tabla | | Formato por columna: `['Total' => 'money']` |
 
-## Consultas en los cuatro motores
+## Consultas en los cinco motores
 
-Las consultas pasan por `portableSql()`: escribe los nombres con acentos graves y Ragnos los adapta a PostgreSQL y Oracle. Para fechas usa los ayudantes de `Ragnos\Database\PortableSql`, que generan la función correcta para MySQL, PostgreSQL, SQLite y Oracle:
+Las consultas pasan por `portableSql()`: escribe los nombres con acentos graves y Ragnos los adapta a PostgreSQL, Oracle y Firebird. Para fechas usa los ayudantes de `Ragnos\Database\PortableSql`, que generan la función correcta para MySQL, PostgreSQL, SQLite, Oracle y Firebird:
 
 | Ayudante | Resultado |
 |---|---|
