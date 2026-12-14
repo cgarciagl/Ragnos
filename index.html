@@ -6,7 +6,7 @@
     <title>Ragnos — Moderniza tus sistemas con IA · Framework PHP declarativo</title>
     <meta
       name="description"
-      content="Ragnos: moderniza tus sistemas con IA. Tu agente escribe la aplicación, tú revisas unas cuantas líneas declarativas por módulo, y el servidor MCP conecta tus sistemas con los asistentes de IA. Framework PHP sobre CodeIgniter 4 para MySQL, PostgreSQL y SQLite, con PyroStudio."
+      content="Ragnos: moderniza tus sistemas con IA. Tu agente escribe la aplicación, tú revisas unas cuantas líneas declarativas por módulo, y el servidor MCP conecta tus sistemas con los asistentes de IA. Framework PHP sobre CodeIgniter 4 para MySQL, PostgreSQL, Oracle, Firebird y SQLite, con PyroStudio."
     />
     <link rel="icon" type="image/webp" href="./assets/img/logo.webp" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -98,7 +98,7 @@
             la validación, la seguridad, los permisos, la API y la auditoría ya
             los pone Ragnos. Y con su <strong>servidor MCP</strong>, tus sistemas
             hablan con los asistentes de IA de tu organización. Sobre CodeIgniter
-            4, con MySQL, PostgreSQL, Oracle o SQLite.
+            4, con MySQL, PostgreSQL, Oracle, Firebird o SQLite.
           </p>
           <p class="lead hidden" data-lang="en">
             Your AI agent writes the application; you review
@@ -106,7 +106,7 @@
             validation, security, permissions, the API and the audit log come
             from Ragnos. And with its <strong>MCP server</strong>, your systems
             talk to your organization's AI assistants. On CodeIgniter 4, with
-            MySQL, PostgreSQL, Oracle or SQLite.
+            MySQL, PostgreSQL, Oracle, Firebird or SQLite.
           </p>
 
           <div class="btn-group">
@@ -147,10 +147,10 @@
               </div>
             </div>
             <div class="stat">
-              <div class="stat-num">4<span data-lang="es">BD</span><span data-lang="en" class="hidden">DB</span></div>
-              <div class="stat-label" data-lang="es">MySQL · PostgreSQL · Oracle · SQLite</div>
+              <div class="stat-num">5<span data-lang="es">BD</span><span data-lang="en" class="hidden">DB</span></div>
+              <div class="stat-label" data-lang="es">MySQL · PostgreSQL · Oracle · Firebird · SQLite</div>
               <div class="stat-label hidden" data-lang="en">
-                MySQL · PostgreSQL · Oracle · SQLite
+                MySQL · PostgreSQL · Oracle · Firebird · SQLite
               </div>
             </div>
             <div class="stat">
@@ -199,6 +199,7 @@
           <span class="trust-chip trust-chip-db">MySQL / MariaDB</span>
           <span class="trust-chip trust-chip-db">PostgreSQL</span>
           <span class="trust-chip trust-chip-db">Oracle</span>
+          <span class="trust-chip trust-chip-db">Firebird</span>
           <span class="trust-chip trust-chip-db">SQLite</span>
         </div>
       </div>
@@ -306,11 +307,11 @@
             <span class="review-label hidden" data-lang="en">With Ragnos</span>
             <ul data-lang="es">
               <li>Un controlador declarativo por módulo</li>
-              <li>El resto lo pone el framework, probado en los cuatro motores</li>
+              <li>El resto lo pone el framework, probado en los cinco motores</li>
             </ul>
             <ul class="hidden" data-lang="en">
               <li>One declarative controller per module</li>
-              <li>The framework does the rest, tested on all four engines</li>
+              <li>The framework does the rest, tested on all five engines</li>
             </ul>
             <div class="review-figure">
               <span class="review-big">36</span>
@@ -794,11 +795,11 @@
             Your engine, your install, <em class="serif-accent">the same code.</em>
           </h2>
           <p data-lang="es">
-            Empieza con SQLite en minutos y pasa a MySQL, PostgreSQL u Oracle cuando
+            Empieza con SQLite en minutos y pasa a MySQL, PostgreSQL, Oracle o Firebird cuando
             lo necesites, sin cambiar tus datasets.
           </p>
           <p data-lang="en" class="hidden">
-            Start with SQLite in minutes and move to MySQL, PostgreSQL or Oracle
+            Start with SQLite in minutes and move to MySQL, PostgreSQL, Oracle or Firebird
             when you need to, without touching your datasets.
           </p>
         </div>
@@ -821,6 +822,12 @@
             <p data-lang="es">Para trabajar sobre los esquemas que ya tiene tu organización, incluidas tablas de otros sistemas.</p>
             <p data-lang="en" class="hidden">To build on the schemas your organization already has, including other systems' tables.</p>
             <code>oci8</code>
+          </article>
+          <article class="engine-card">
+            <span class="engine-name">Firebird 4+</span>
+            <p data-lang="es">Driver propio sobre <code>pdo_firebird</code>. Ideal para modernizar sistemas administrativos y de escritorio (Delphi).</p>
+            <p data-lang="en" class="hidden">Built-in driver over <code>pdo_firebird</code>. Ideal for modernizing administrative and desktop (Delphi) systems.</p>
+            <code>pdo_firebird</code>
           </article>
           <article class="engine-card">
             <span class="engine-name">SQLite</span>
@@ -914,8 +921,8 @@ php spark serve</pre>
             <ul class="eco-list">
               <li data-lang="es"><strong>Genera datasets con un clic derecho.</strong> Sobre cualquier tabla, <em>Generar dataset Ragnos...</em> crea la spec y <code>ragnos:make --from-spec</code> escribe el controlador.</li>
               <li data-lang="en" class="hidden"><strong>Generate datasets with a right-click.</strong> On any table, <em>Generate Ragnos dataset...</em> writes the spec and <code>ragnos:make --from-spec</code> writes the controller.</li>
-              <li data-lang="es"><strong>Los mismos motores que Ragnos:</strong> MariaDB, MySQL, PostgreSQL, Oracle y SQLite.</li>
-              <li data-lang="en" class="hidden"><strong>The same engines as Ragnos:</strong> MariaDB, MySQL, PostgreSQL, Oracle and SQLite.</li>
+              <li data-lang="es"><strong>Los mismos motores que Ragnos:</strong> MariaDB, MySQL, PostgreSQL, Oracle, Firebird y SQLite.</li>
+              <li data-lang="en" class="hidden"><strong>The same engines as Ragnos:</strong> MariaDB, MySQL, PostgreSQL, Oracle, Firebird and SQLite.</li>
               <li data-lang="es"><strong>Producción sin abrir puertos.</strong> Un túnel HTTP en PHP junto a tu app (uno por motor, también para Oracle) para administrar la base de un hosting compartido o detrás de un firewall, o conexión por SSH.</li>
               <li data-lang="en" class="hidden"><strong>Production without opening ports.</strong> A PHP HTTP tunnel next to your app (one per engine, Oracle included) to manage a database on shared hosting or behind a firewall, or connect over SSH.</li>
               <li data-lang="es"><strong>Cuida producción.</strong> Modo Seguro ante sentencias destructivas, alertas en conexiones de <em>Producción</em> y respaldos en dos clics.</li>
@@ -1412,8 +1419,8 @@ php spark serve</pre>
               </li>
               <li data-lang="es">Workflow asistido por IA y servidor MCP</li>
               <li data-lang="en" class="hidden">AI-assisted workflow and MCP server</li>
-              <li data-lang="es">MySQL, PostgreSQL, Oracle, SQLite y PyroStudio</li>
-              <li data-lang="en" class="hidden">MySQL, PostgreSQL, Oracle, SQLite and PyroStudio</li>
+              <li data-lang="es">MySQL, PostgreSQL, Oracle, Firebird, SQLite y PyroStudio</li>
+              <li data-lang="en" class="hidden">MySQL, PostgreSQL, Oracle, Firebird, SQLite and PyroStudio</li>
             </ul>
             <div class="book-cta-row">
               <a
