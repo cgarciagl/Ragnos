@@ -46,6 +46,10 @@ app.baseURL = 'https://mi-sistema-produccion.com/'
 
     El servidor web necesita la extensión `pdo_firebird` (`php-interbase` en Linux; `fbclient.dll` en Windows) y la base `.fdb` creada con `DEFAULT CHARACTER SET UTF8`. Para administrar la base la herramienta recomendada es [PyroStudio](../herramientas/pyrostudio.md), que contará con túnel HTTP para Firebird (*detalles técnicos del túnel pendientes de confirmación*). Como alternativas locales puedes usar `isql`, FlameRobin o DBeaver. Detalles en [Ragnos con Firebird](firebird.md).
 
+!!! note "Producción con SQL Server"
+
+    El servidor web necesita el driver **Microsoft ODBC Driver 17/18** y la extensión `sqlsrv` de PHP (`DBDriver = Ragnos\Database\SQLSRV`). Con ODBC 18 y certificados autofirmados fija `encrypt = true` y `trustServerCertificate = true`; en producción con certificado válido (o Azure SQL) deja `trustServerCertificate = false`. Para administrar la base, [PyroStudio](../herramientas/pyrostudio.md) contará con túnel HTTP para SQL Server; también puedes usar SSMS, Azure Data Studio o `sqlcmd`. Detalles en [Ragnos con SQL Server](sqlserver.md).
+
 ### Migraciones y credenciales
 
 Ejecuta las migraciones pendientes en cada despliegue. Entre otras cosas, amplían la columna de contraseñas para usar `password_hash()`:

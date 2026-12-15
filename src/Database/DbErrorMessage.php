@@ -185,6 +185,37 @@ final class DbErrorMessage
             return 'format';
         }
 
+        // SQL Server: CI4 entrega code como "SQLSTATE/código" (p. ej. "23000/2627", "23000/547").
+        $sqlsrvCode = str_contains($code, '/') ? substr($code, (int) strrpos($code, '/') + 1) : $code;
+        if (in_array($sqlsrvCode, ['2627', '2601'], true)) {
+            return 'unique';
+        }
+        if ($sqlsrvCode === '547') {
+            if (str_contains($lower, 'check constraint')) {
+                return 'check';
+            }
+            if (str_contains($lower, 'reference constraint') || str_contains($lower, 'delete statement conflicted')) {
+                return 'referenced';
+            }
+            if (str_contains($lower, 'foreign key constraint')) {
+                return $operation === self::DELETE ? 'referenced' : 'missing_ref';
+            }
+
+            return $operation === self::DELETE ? 'referenced' : 'missing_ref';
+        }
+        if ($sqlsrvCode === '515') {
+            return 'not_null';
+        }
+        if (in_array($sqlsrvCode, ['8152', '2628'], true)) {
+            return 'too_long';
+        }
+        if (in_array($sqlsrvCode, ['8115', '220', '232'], true)) {
+            return 'range';
+        }
+        if (in_array($sqlsrvCode, ['245', '241', '242', '8114'], true)) {
+            return 'format';
+        }
+
         // Llave foránea: MySQL distingue los dos casos por código, PostgreSQL
         // por el texto; SQLite da el mismo mensaje para ambos, así que se
         // decide por la operación (al borrar, otro registro depende de este).

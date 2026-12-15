@@ -33,9 +33,9 @@ Antes de empezar tienes que tomar **dos decisiones**: cómo obtienes el código 
 | **Composer** | `php spark ragnos:sqlite --demo` | Creas la base e importas 2 scripts | Creas usuario y base e importas 2 scripts |
 | Ideal para | Aprender, demos, sistemas pequeños | La mayoría de los proyectos; los ejemplos del libro | Organizaciones que ya usan PostgreSQL |
 
-!!! note "¿Oracle o Firebird?"
+!!! note "¿Oracle, Firebird o SQL Server?"
 
-    Ragnos también funciona con **Oracle Database 19c o superior** (`oci8` + Instant Client, `php spark ragnos:oracle --demo`) y con **Firebird 4.0 o superior** (`pdo_firebird`, base en `UTF8`, `php spark ragnos:firebird --demo`). Como requieren pasos propios, cada uno tiene su guía: [Ragnos con Oracle](../avanzado/oracle.md) y [Ragnos con Firebird](../avanzado/firebird.md). En esta página aparecen en los puntos 1 y 3.
+    Ragnos también funciona con **Oracle Database 19c o superior** (`oci8` + Instant Client, `php spark ragnos:oracle --demo`), **Firebird 4.0 o superior** (`pdo_firebird`, base en `UTF8`, `php spark ragnos:firebird --demo`) y **Microsoft SQL Server 2017 o superior** (`sqlsrv` + ODBC Driver 17/18, `php spark ragnos:sqlserver --demo`). Como requieren pasos propios, cada uno tiene su guía: [Ragnos con Oracle](../avanzado/oracle.md), [Ragnos con Firebird](../avanzado/firebird.md) y [Ragnos con SQL Server](../avanzado/sqlserver.md). En esta página aparecen en los puntos 1 y 3.
 
 !!! tip "¿Es tu primera vez? ZIP + SQLite"
 
@@ -57,9 +57,9 @@ Ragnos está basado en **CodeIgniter 4**, por lo que comparte sus requisitos mí
 
 - **PHP 8.2 o superior** (la exige CodeIgniter 4.7).
 - **Extensiones de PHP de siempre:** `intl` y `mbstring` (`json` siempre viene incluida en PHP 8).
-- **La extensión de tu motor** (solo una): `mysqli` para MySQL/MariaDB, `pgsql` para PostgreSQL, `sqlite3` para SQLite, `oci8` (con Oracle Instant Client) para Oracle o `pdo_firebird` (`php-interbase` / `fbclient.dll`) para Firebird.
+- **La extensión de tu motor** (solo una): `mysqli` para MySQL/MariaDB, `pgsql` para PostgreSQL, `sqlite3` para SQLite, `oci8` (con Oracle Instant Client) para Oracle, `pdo_firebird` (`php-interbase` / `fbclient.dll`) para Firebird o `sqlsrv` (con Microsoft ODBC Driver 17/18) para SQL Server.
 - **Composer 2.x**, solo si eliges la Opción A.
-- **Tu motor de base de datos:** MariaDB 10.2.1+ o MySQL 8.0+ (`RQueryController` usa `WITH`, que llegó en esas versiones), PostgreSQL 15+, SQLite 3.35+ (viene dentro de PHP), Oracle 19c+ o Firebird 4.0+.
+- **Tu motor de base de datos:** MariaDB 10.2.1+ o MySQL 8.0+ (`RQueryController` usa `WITH`, que llegó en esas versiones), PostgreSQL 15+, SQLite 3.35+ (viene dentro de PHP), Oracle 19c+, Firebird 4.0+ o SQL Server 2017+.
 - **Extensiones opcionales:** `curl` (si consumes servicios externos con `CURLRequest`), `fileinfo` (recomendada si usas campos de archivo) y `gd` (si usas la clase `Image`).
 
 Comprueba lo que tienes con:
@@ -228,6 +228,24 @@ database.default.charset = UTF8
 
 La base `.fdb` debe estar creada con `DEFAULT CHARACTER SET UTF8`. Después crea las tablas con `php spark ragnos:firebird --demo`. Todos los pasos, en [Ragnos con Firebird](../avanzado/firebird.md).
 
+**SQL Server**
+
+```ini
+database.default.DBDriver = Ragnos\Database\SQLSRV
+database.default.hostname = localhost
+database.default.port = 1433
+database.default.database = ragnos
+database.default.username = sa
+database.default.password = cambia-esta-clave
+database.default.DBPrefix =
+database.default.schema = dbo
+database.default.charset = utf8
+database.default.encrypt = true
+database.default.trustServerCertificate = true
+```
+
+Requiere el driver ODBC 17/18 de Microsoft y la extensión `sqlsrv`. Después crea las tablas con `php spark ragnos:sqlserver --demo`. Todos los pasos, en [Ragnos con SQL Server](../avanzado/sqlserver.md).
+
 !!! warning "Solo un `DBDriver` activo"
 
     Si quedan activas líneas de dos motores, **gana la primera del archivo** (CodeIgniter no reemplaza un valor que ya leyó). Como el bloque de MySQL va primero, si olvidas comentarlo Ragnos sigue intentando conectarse a MySQL aunque hayas activado SQLite o PostgreSQL, y la conexión falla de formas confusas. Si algo «no se conecta», busca primero que haya un solo `database.default.DBDriver` sin `#`.
@@ -250,7 +268,8 @@ Ragnos separa sus tablas en dos scripts por motor:
  ├── postgresql/                ← los mismos dos scripts para PostgreSQL
  ├── sqlite/                    ← los mismos dos scripts para SQLite
  ├── oracle/                    ← los mismos dos scripts para Oracle (php spark ragnos:oracle)
- └── firebird/                  ← los mismos dos scripts para Firebird (php spark ragnos:firebird)
+ ├── firebird/                  ← los mismos dos scripts para Firebird (php spark ragnos:firebird)
+ └── sqlserver/                 ← los mismos dos scripts para SQL Server (php spark ragnos:sqlserver)
 ```
 
 Sigue solo la sección de tu motor. Todos los comandos se ejecutan **desde la carpeta del proyecto** (`mi-proyecto/`).

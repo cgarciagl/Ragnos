@@ -78,7 +78,7 @@ trait SearchFilterTrait
             // En Oracle '' es NULL: compararlo con '' nunca es verdadero.
             return false;
         }
-        if (!$this->isPostgres() && !$this->isFirebird()) {
+        if (!$this->isPostgres() && !$this->isFirebird() && !$this->isSqlsrv()) {
             return true;
         }
         try {
@@ -151,13 +151,19 @@ trait SearchFilterTrait
         return $db->getPlatform() === 'Firebird';
     }
 
+    function isSqlsrv(): bool
+    {
+        $db = $this->db ?? db_connect();
+        return $db->getPlatform() === 'SQLSRV';
+    }
+
     /**
      * Motores cuyo LIKE distingue mayúsculas o acentos: la búsqueda pasa
      * columna y texto por PortableSql::fold() (en MySQL lo hace la collation).
      */
     function foldsSearchInSql(): bool
     {
-        return $this->isPostgres() || $this->isSqlite() || $this->isOracle() || $this->isFirebird();
+        return $this->isPostgres() || $this->isSqlite() || $this->isOracle() || $this->isFirebird() || $this->isSqlsrv();
     }
 
     /**
@@ -264,7 +270,7 @@ trait SearchFilterTrait
             if ($op === 'empty' || $op === 'notempty') {
                 $textual = $this->isOracle()
                     ? false
-                    : (!($this->isPostgres() || $this->isFirebird()) || ($isColumn && $this->emptyStringFitsColumn($this->realField($field->getFieldName()))));
+                    : (!($this->isPostgres() || $this->isFirebird() || $this->isSqlsrv()) || ($isColumn && $this->emptyStringFitsColumn($this->realField($field->getFieldName()))));
                 $sql     = $textual ? "({$expression} IS NULL OR {$expression} = '')" : "({$expression} IS NULL)";
                 $this->builder()->where($op === 'empty' ? $sql : "NOT {$sql}", null, false);
                 continue;

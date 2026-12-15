@@ -2,7 +2,8 @@
 
 namespace Tests\Ragnos\Support\SqlsrvTest;
 
-/** Ver Connection: driver de SQL Server para la suite de pruebas. */
-class Builder extends \CodeIgniter\Database\SQLSRV\Builder
+use Ragnos\Database\SQLSRV\Builder as RagnosSqlsrvBuilder;
+
+class Builder extends RagnosSqlsrvBuilder
 {
 }

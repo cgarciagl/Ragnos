@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| **Estado** | Evaluación hecha; pendiente de aprobación de Carlos |
-| **Alcance** | Completo (fases 1 a 6), por aprobar |
+| **Estado** | Implementado completo (fases 1 a 6) |
+| **Alcance** | Completo (fases 1 a 6) |
 | **Esfuerzo total estimado** | 5 a 7 días |
 | **Creado** | 2026-12-15 |
 | **Responsable** | Carlos García |
@@ -73,51 +73,51 @@ con `sqlsrv` 5.13.3, ODBC Driver 18 y PHP 8.3.6:
 
 **Meta:** la suite de pruebas pasa contra SQL Server, sin cambios en los otros motores.
 
-- [ ] 1.1 Driver `Ragnos\Database\SQLSRV` (subclase del de CI4, `getPlatform()` sigue
+- [x] 1.1 Driver `Ragnos\Database\SQLSRV` (subclase del de CI4, `getPlatform()` sigue
       siendo `'SQLSRV'`): `IDENTITY_INSERT` cuando el INSERT trae la clave, quitar la
       clave `IDENTITY` del `SET` de un UPDATE, `TrustServerCertificate` configurable
       (ODBC 18 cifra por omisión), esquema distinto de `dbo`, savepoints.
-- [ ] 1.2 `PortableSql` para SQL Server: acentos graves → `[x]`, `LIMIT` → `OFFSET/FETCH`,
+- [x] 1.2 `PortableSql` para SQL Server: acentos graves → `[x]`, `LIMIT` → `OFFSET/FETCH`,
       `year()`, `month()`, `yearMonth()`, búsqueda sin mayúsculas ni acentos.
-- [ ] 1.3 Ramas del núcleo: búsqueda, orden (NULL primero, como MySQL), filtros,
+- [x] 1.3 Ramas del núcleo: búsqueda, orden (NULL primero, como MySQL), filtros,
       auditoría, importación, reportes, generador (tipos de SQL Server, `BIT` como
       interruptor, `IDENTITY`), mensajes de error.
-- [ ] 1.4 Pruebas: `RAGNOS_TEST_DB=sqlsrv` + `RAGNOS_SQLSRV_*`; la suite completa
+- [x] 1.4 Pruebas: `RAGNOS_TEST_DB=sqlsrv` + `RAGNOS_SQLSRV_*`; la suite completa
       contra SQL Server, más pruebas propias (esquema propio, `IDENTITY` explícito,
       `NVARCHAR(MAX)`, collation que distingue acentos).
 
 ### Fase 2: Base inicial, instalador y doctor
 
-- [ ] 2.1 `sampledatabase/sqlserver/ragnos_base.sql`.
-- [ ] 2.2 `php spark ragnos:sqlserver [--demo] [--force]` con la conexión del `.env`
+- [x] 2.1 `sampledatabase/sqlserver/ragnos_base.sql`.
+- [x] 2.2 `php spark ragnos:sqlserver [--demo] [--force]` con la conexión del `.env`
       (sin `sqlcmd`), como `ragnos:oracle` y `ragnos:firebird`.
-- [ ] 2.3 Bloque de SQL Server en `.env.example` y claves en `Config\Database`.
-- [ ] 2.4 `ragnos:doctor`: extensión `sqlsrv`, driver ODBC, versión mínima, ayuda de
+- [x] 2.3 Bloque de SQL Server en `.env.example` y claves en `Config\Database`.
+- [x] 2.4 `ragnos:doctor`: extensión `sqlsrv`, driver ODBC, versión mínima, ayuda de
       conexión (certificado, autenticación de Windows).
 
 ### Fase 3: Demo classicmodels y tablero
 
-- [ ] 3.1 `sampledatabase/sqlserver/demo_classicmodels.sql` (camelCase sin comillas).
-- [ ] 3.2 `app/Models/Dashboard.php` con rama `SQLSRV`.
-- [ ] 3.3 Demo completa en el navegador: `demo-smoke.cjs` y `demo-full.cjs`.
+- [x] 3.1 `sampledatabase/sqlserver/demo_classicmodels.sql` (camelCase sin comillas).
+- [x] 3.2 `app/Models/Dashboard.php` con rama `SQLSRV`.
+- [x] 3.3 Demo completa en el navegador: `demo-smoke.cjs` y `demo-full.cjs`.
 
 ### Fase 4: CI
 
-- [ ] 4.1 Job `phpunit-sqlserver` (Docker con SQL Server 2019 y 2022, `sqlsrv` de PECL).
-- [ ] 4.2 Job `demo-sqlserver` (instalador `ragnos:sqlserver --demo` + recorridos e2e).
+- [x] 4.1 Job `phpunit-sqlserver` (Docker con SQL Server 2019 y 2022, `sqlsrv` de PECL).
+- [x] 4.2 Job `demo-sqlserver` (instalador `ragnos:sqlserver --demo` + recorridos e2e).
 
 ### Fase 5: Documentación ES/EN
 
-- [ ] 5.1 Guía `documentacion/*/avanzado/sqlserver.md`: instalación de `sqlsrv`
+- [x] 5.1 Guía `documentacion/*/avanzado/sqlserver.md`: instalación de `sqlsrv`
       (Windows, Linux, Docker), `.env`, certificado, tipos, `IDENTITY`, esquemas,
       bases existentes, límites honestos.
-- [ ] 5.2 Instalación, despliegue, PyroStudio, `portableSql()`, novedades, índice,
+- [x] 5.2 Instalación, despliegue, PyroStudio, `portableSql()`, novedades, índice,
       `mkdocs.yml`, `README.md`, `ai/ragnos-guide.md`, `AGENTS.md`, web.
 
 ### Fase 6: Libro ES/EN
 
-- [ ] 6.1 Anexo «Ragnos con SQL Server», más detallado que la guía, con figuras JPG.
-- [ ] 6.2 Secciones en cap2 (instalación), cap9 (`portableSql`) y cap19 (despliegue);
+- [x] 6.1 Anexo «Ragnos con SQL Server», más detallado que la guía, con figuras JPG.
+- [x] 6.2 Secciones en cap2 (instalación), cap9 (`portableSql`) y cap19 (despliegue);
       menciones de los seis motores.
 
 ## 4. Decisiones
@@ -183,5 +183,6 @@ Abiertas (para Carlos):
 
 | Fecha | Tarea | Avance | Commit |
 |---|---|---|---|
-| 2026-12-15 | — | Carlos confirma que PyroStudio tendrá túnel para SQL Server (D0) | este commit |
+| 2026-12-15 | 1.1–6.2 | Driver `Ragnos\Database\SQLSRV`, `SqlsrvSql`, núcleo, errores, generador, suite PHPUnit 614/614 verde en SQL Server 2022 y SQLite; base inicial + demo + `ragnos:sqlserver` + `ragnos:doctor`; `demo-smoke.cjs` y `demo-full.cjs` 100% verdes; CI (`phpunit-sqlserver` 2019/2022 + `demo-sqlserver`); documentación ES/EN, web y libro ES/EN (Anexo SQL Server + 3 figuras JPG) | este commit |
+| 2026-12-15 | — | Carlos confirma que PyroStudio tendrá túnel para SQL Server (D0) | f8479fd |
 | 2026-12-15 | — | Plan creado. Evaluación con SQL Server 2022 en Docker, `sqlsrv` 5.13.3 y ODBC 18: 34 de 606 pruebas con fallas usando el driver de CI4 sin cambios | 3e0786e |

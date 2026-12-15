@@ -26,8 +26,10 @@ final class Doctor
         'SQLite3'                   => 'sqlite3',
         'OCI8'                      => 'oci8',
         'Ragnos\\Database\\OCI8'    => 'oci8',
-        'Firebird'                  => 'pdo_firebird',
+        'Firebird'                   => 'pdo_firebird',
         'Ragnos\\Database\\Firebird' => 'pdo_firebird',
+        'SQLSRV'                     => 'sqlsrv',
+        'Ragnos\\Database\\SQLSRV'   => 'sqlsrv',
     ];
 
     /** Versión mínima de Oracle Database (docs/plans/oracle.md, D1). */
@@ -36,7 +38,10 @@ final class Doctor
     /** Versión mínima de Firebird (docs/plans/firebird.md, D1). */
     public const MIN_FIREBIRD = '4.0';
 
-    /** Tablas que crea ragnos_base.sql en los cinco motores. */
+    /** Versión mínima de SQL Server: 2017 = 14.0 (docs/plans/sqlserver.md, D1). */
+    public const MIN_SQLSRV = '14.0';
+
+    /** Tablas que crea ragnos_base.sql en los seis motores. */
     public const BASE_TABLES = ['gen_usuarios', 'gen_gruposdeusuarios', 'gen_audit_logs'];
 
     /** @var (callable(): ConnectionInterface)|null */
@@ -99,11 +104,13 @@ final class Doctor
 
         $results[] = $this->checkOracleDriver();
         $results[] = $this->checkFirebirdDriver();
+        $results[] = $this->checkSqlsrvDriver();
         $results[] = $this->checkConnection();
 
         if ($this->connection() !== null) {
             $results[] = $this->checkOracleVersion();
             $results[] = $this->checkFirebirdVersion();
+            $results[] = $this->checkSqlsrvVersion();
             $tables    = $this->checkBaseTables();
             $results[] = $tables;
             // Sin las tablas base, migraciones y contraseña de admin no aplican:
@@ -331,6 +338,29 @@ final class Doctor
         return DoctorResult::ok('firebird', lang('Doctor.firebirdOk', [$version ?: '?']));
     }
 
+    public function checkSqlsrvDriver(): ?DoctorResult
+    {
+        if ($this->driver() !== 'SQLSRV') {
+            return null;
+        }
+
+        return DoctorResult::fail('sqlsrv', lang('Doctor.sqlsrvDriver'), lang('Doctor.sqlsrvDriverHint'));
+    }
+
+    public function checkSqlsrvVersion(): ?DoctorResult
+    {
+        $db = $this->connection();
+        if ($db === null || $db->getPlatform() !== 'SQLSRV') {
+            return null;
+        }
+        $version = (string) $db->getVersion();
+        if ($version !== '' && version_compare($version, self::MIN_SQLSRV, '<')) {
+            return DoctorResult::warn('sqlsrv', lang('Doctor.sqlsrvOld', [$version, self::MIN_SQLSRV]), lang('Doctor.sqlsrvOldHint'));
+        }
+
+        return DoctorResult::ok('sqlsrv', lang('Doctor.sqlsrvOk', [$version ?: '?']));
+    }
+
     public function checkConnection(): DoctorResult
     {
         if ($this->connection() !== null) {
@@ -348,11 +378,12 @@ final class Doctor
         }
 
         $hint = match ($this->driver()) {
-            'Postgre'                            => lang('Doctor.connectionHintPostgre'),
-            'SQLite3'                            => lang('Doctor.connectionHintSqlite'),
-            'OCI8', 'Ragnos\\Database\\OCI8'     => lang('Doctor.connectionHintOracle'),
+            'Postgre'                                => lang('Doctor.connectionHintPostgre'),
+            'SQLite3'                                => lang('Doctor.connectionHintSqlite'),
+            'OCI8', 'Ragnos\\Database\\OCI8'         => lang('Doctor.connectionHintOracle'),
             'Firebird', 'Ragnos\\Database\\Firebird' => lang('Doctor.connectionHintFirebird'),
-            default                              => lang('Doctor.connectionHintMysql'),
+            'SQLSRV', 'Ragnos\\Database\\SQLSRV'     => lang('Doctor.connectionHintSqlsrv'),
+            default                                  => lang('Doctor.connectionHintMysql'),
         };
 
         return DoctorResult::fail('connection', lang('Doctor.connectionFail', [$this->connectionError ?? '?']), $hint);

@@ -57,7 +57,7 @@ El núcleo de Ragnos viaja **dentro de tu proyecto** (`src/` y `public/assets/`)
 La versión 1.2 no se publicó por separado: todo lo que traía viene en la 2.0.
 
 - **CSRF y cabeceras seguras activos por defecto.** Lleva a tu `app/Config/Filters.php` el alias `'csrf' => \Ragnos\Filters\RagnosCsrf::class`, `'csrf' => ['except' => ['admin/login']]` en `globals['before']` y `'secureheaders'` en `globals['after']`; en `app/Config/Security.php`, `$regenerate = false` y `$expires = 0`. Si tienes `fetch()` propios con `POST`, agrega `Ragnos.Http.csrfHeaders()`. Detalles en [Configuración](configuracion.md#seguridad-csrf-y-cabeceras-seguras).
-- Soporte para PostgreSQL, SQLite, Oracle y Firebird (comandos `ragnos:sqlite`, `ragnos:oracle` y `ragnos:firebird`, en `app/Commands/`).
+- Soporte para PostgreSQL, SQLite, Oracle, Firebird y SQL Server (comandos `ragnos:sqlite`, `ragnos:oracle`, `ragnos:firebird` y `ragnos:sqlserver`, en `app/Commands/`).
 - Nuevo tipo de campo `multiselect`.
 - **Base de datos**: `php spark migrate` agrega las columnas de la verificación en dos pasos y la tabla `gen_permisos` (las migraciones no fallan si ya existen).
 - **Permisos editables por grupo**: para la pantalla *Permisos por dataset*, copia `Controllers/Gruposdeusuarios.php`, `Views/admin/permisos.php` y las claves `perm_*` de `Language/{es,en}/Admin.php`.

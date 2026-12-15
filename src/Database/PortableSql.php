@@ -52,6 +52,10 @@ final class PortableSql
             return FirebirdSql::translate($sql);
         }
 
+        if ($platform === 'SQLSRV') {
+            return SqlsrvSql::translate($sql);
+        }
+
         if ($platform !== 'Postgre' || !str_contains($sql, '`')) {
             return $sql;
         }
@@ -124,6 +128,7 @@ final class PortableSql
         return match (($db ?? db_connect())->getPlatform()) {
             'Postgre', 'OCI8' => "TO_CHAR({$column}, 'YYYY-MM')",
             'Firebird'        => "SUBSTRING(CAST({$column} AS VARCHAR(10)) FROM 1 FOR 7)",
+            'SQLSRV'          => "FORMAT({$column}, 'yyyy-MM')",
             'SQLite3'         => "strftime('%Y-%m', {$column})",
             default           => "DATE_FORMAT({$column}, '%Y-%m')",
         };
@@ -191,6 +196,7 @@ final class PortableSql
             'Postgre'  => "TRANSLATE(LOWER(CAST(({$expression}) AS TEXT)), '" . self::FOLD_FROM . "', '" . self::FOLD_TO . "')",
             'OCI8'     => "TRANSLATE(LOWER(({$expression})), '" . self::FOLD_FROM . "', '" . self::FOLD_TO . "')",
             'Firebird' => "CAST(({$expression}) AS BLOB SUB_TYPE TEXT CHARACTER SET UTF8) COLLATE UNICODE_CI_AI",
+            'SQLSRV'   => "CAST(({$expression}) AS NVARCHAR(MAX)) COLLATE Latin1_General_CI_AI",
             default    => $expression,
         };
     }

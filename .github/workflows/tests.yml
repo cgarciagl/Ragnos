@@ -271,6 +271,68 @@ jobs:
           RAGNOS_FIREBIRD_USER: ragnos
           RAGNOS_FIREBIRD_PASSWORD: ragnos
 
+  phpunit-sqlserver:
+    # Soporte de SQL Server (docs/plans/sqlserver.md, tarea 4.1). SQL Server
+    # 2019 y 2022 en Docker con extensión sqlsrv vía setup-php.
+    name: PHPUnit SQL Server ${{ matrix.sqlserver }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        sqlserver: ["2019-latest", "2022-latest"]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: intl, sqlite3, json, mbstring, sqlsrv
+          tools: composer
+          coverage: none
+
+      - name: Start SQL Server and create test database
+        run: |
+          docker run -d --name mssql -p 1433:1433 \
+            -e ACCEPT_EULA=Y \
+            -e MSSQL_SA_PASSWORD='Ragnos#2026' \
+            mcr.microsoft.com/mssql/server:${{ matrix.sqlserver }}
+          php -r '
+            $ok = false;
+            for ($i = 0; $i < 60; $i++) {
+                $c = @sqlsrv_connect("127.0.0.1, 1433", ["UID" => "sa", "PWD" => "Ragnos#2026", "Encrypt" => 1, "TrustServerCertificate" => 1]);
+                if ($c !== false) {
+                    sqlsrv_query($c, "IF DB_ID(N'\''ragnos_tests'\'') IS NULL CREATE DATABASE [ragnos_tests]");
+                    sqlsrv_close($c);
+                    $ok = true;
+                    break;
+                }
+                sleep(2);
+            }
+            if (!$ok) { fwrite(STDERR, "SQL Server did not become ready\n"); exit(1); }
+          '
+
+      - name: Cache Composer dependencies
+        uses: actions/cache@v5
+        with:
+          path: vendor
+          key: composer-${{ hashFiles('composer.lock') }}
+
+      - name: Install dependencies
+        run: composer install --prefer-dist --no-progress
+
+      - name: Run PHPUnit against SQL Server
+        run: vendor/bin/phpunit --no-coverage
+        env:
+          RAGNOS_TEST_DB: sqlsrv
+          RAGNOS_SQLSRV_HOST: 127.0.0.1
+          RAGNOS_SQLSRV_PORT: 1433
+          RAGNOS_SQLSRV_DATABASE: ragnos_tests
+          RAGNOS_SQLSRV_USER: sa
+          RAGNOS_SQLSRV_PASSWORD: "Ragnos#2026"
+
   demo-postgres:
     # Recorrido de la demo en el navegador sobre PostgreSQL: demo-smoke (todas
     # las pantallas) y demo-full (altas, ediciones, borrados, maestro-detalle,
@@ -672,6 +734,104 @@ jobs:
           database.default.charset = UTF8
           ENV
           php spark ragnos:firebird --demo --force
+          php spark migrate
+          php spark ragnos:doctor || true
+          php spark serve --port 8080 > /tmp/serve.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf -o /dev/null http://localhost:8080/admin/login && break; sleep 1; done
+
+      - name: Setup Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+
+      - name: Install Playwright
+        run: |
+          npm install --no-save --no-package-lock playwright
+          npx playwright install --with-deps chromium
+
+      - name: Run demo smoke test
+        run: node tests/e2e/demo-smoke.cjs
+        env:
+          RAGNOS_BASE_URL: http://localhost:8080/
+
+      - name: Run full demo walkthrough (altas, ediciones, borrados, API)
+        run: node tests/e2e/demo-full.cjs
+        env:
+          RAGNOS_BASE_URL: http://localhost:8080/
+
+      - name: Show logs on failure
+        if: failure()
+        run: |
+          tail -n 100 /tmp/serve.log || true
+          tail -n 200 writable/logs/*.log || true
+
+  demo-sqlserver:
+    # Recorridos de la demo en el navegador sobre SQL Server 2022, con las
+    # tablas creadas por el instalador (php spark ragnos:sqlserver --demo).
+    # Ver docs/plans/sqlserver.md (tarea 4.2).
+    name: Demo en SQL Server (navegador)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: intl, json, mbstring, sqlsrv
+          tools: composer
+          coverage: none
+
+      - name: Start SQL Server 2022 and create database
+        run: |
+          docker run -d --name mssql -p 1433:1433 \
+            -e ACCEPT_EULA=Y \
+            -e MSSQL_SA_PASSWORD='Ragnos#2026' \
+            mcr.microsoft.com/mssql/server:2022-latest
+          php -r '
+            $ok = false;
+            for ($i = 0; $i < 60; $i++) {
+                $c = @sqlsrv_connect("127.0.0.1, 1433", ["UID" => "sa", "PWD" => "Ragnos#2026", "Encrypt" => 1, "TrustServerCertificate" => 1]);
+                if ($c !== false) {
+                    sqlsrv_query($c, "IF DB_ID(N'\''ragnos'\'') IS NULL CREATE DATABASE [ragnos]");
+                    sqlsrv_close($c);
+                    $ok = true;
+                    break;
+                }
+                sleep(2);
+            }
+            if (!$ok) { fwrite(STDERR, "SQL Server did not become ready\n"); exit(1); }
+          '
+
+      - name: Cache Composer dependencies
+        uses: actions/cache@v5
+        with:
+          path: vendor
+          key: composer-${{ hashFiles('composer.lock') }}
+
+      - name: Install dependencies
+        run: composer install --prefer-dist --no-progress
+
+      - name: Configure, create the tables and start the demo
+        run: |
+          cat > .env <<'ENV'
+          CI_ENVIRONMENT = development
+          app.baseURL = 'http://localhost:8080/'
+          database.default.DBDriver = Ragnos\Database\SQLSRV
+          database.default.hostname = 127.0.0.1
+          database.default.port = 1433
+          database.default.database = ragnos
+          database.default.username = sa
+          database.default.password = Ragnos#2026
+          database.default.DBPrefix =
+          database.default.schema = dbo
+          database.default.charset = utf8
+          database.default.encrypt = true
+          database.default.trustServerCertificate = true
+          ENV
+          php spark ragnos:sqlserver --demo --force
           php spark migrate
           php spark ragnos:doctor || true
           php spark serve --port 8080 > /tmp/serve.log 2>&1 &

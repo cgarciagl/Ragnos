@@ -47,9 +47,12 @@ class Database extends Config
         // Solo SQLite (los demás drivers los ignoran). Se declaran aquí para
         // poder fijarlos desde el .env: database.default.foreignKeys = true,
         // database.default.busyTimeout = 5000 (ms que espera si otro escribe).
-        'foreignKeys'  => false,
-        'busyTimeout'  => 0,
-        'dateFormat'   => [
+        'foreignKeys'            => false,
+        'busyTimeout'            => 0,
+        // Solo SQL Server (los demás drivers la ignoran). Permite fijar
+        // database.default.trustServerCertificate = true desde el .env (ODBC 18).
+        'trustServerCertificate' => false,
+        'dateFormat'             => [
             'date'     => 'Y-m-d',
             'datetime' => 'Y-m-d H:i:s',
             'time'     => 'H:i:s',

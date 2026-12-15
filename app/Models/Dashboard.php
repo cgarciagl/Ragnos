@@ -57,6 +57,7 @@ class Dashboard extends Model
             'Postgre' => "TO_CHAR({$col}, 'FMMonth')",
             // En inglés sin importar el idioma de la sesión, como MONTHNAME().
             'OCI8'    => "TO_CHAR({$col}, 'FMMonth', 'NLS_DATE_LANGUAGE=ENGLISH')",
+            'SQLSRV'  => "FORMAT({$col}, 'MMMM', 'en-US')",
             default   => "MONTHNAME({$col})",
         };
     }
@@ -111,6 +112,7 @@ class Dashboard extends Model
             // ADD_MONTHS y DATEADD recortan al fin de mes, como MySQL y PostgreSQL.
             'OCI8'     => "ADD_MONTHS({$expr}, -{$meses})",
             'Firebird' => "DATEADD(-{$meses} MONTH TO {$expr})",
+            'SQLSRV'   => "DATEADD(MONTH, -{$meses}, {$expr})",
             default    => "DATE_SUB({$expr}, INTERVAL {$meses} MONTH)",
         };
     }

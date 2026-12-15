@@ -58,6 +58,7 @@ plugins:
                 - SQLite: avanzado/sqlite.md
                 - Oracle: avanzado/oracle.md
                 - Firebird: avanzado/firebird.md
+                - SQL Server: avanzado/sqlserver.md
             - Frontend y Reportes:
                 - Personalización UI: frontend/personalizacion_ui.md
                 - Reportes Simples: frontend/reportes_simples.md
@@ -99,6 +100,7 @@ plugins:
                 - SQLite: avanzado/sqlite.md
                 - Oracle: avanzado/oracle.md
                 - Firebird: avanzado/firebird.md
+                - SQL Server: avanzado/sqlserver.md
             - Frontend & Reports:
                 - UI Customization: frontend/personalizacion_ui.md
                 - Simple Reports: frontend/reportes_simples.md

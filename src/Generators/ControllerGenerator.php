@@ -43,6 +43,14 @@ final class ControllerGenerator
         }
 
         return match (true) {
+            // SQL Server.
+            in_array($type, ['nvarchar', 'varchar'], true) && ($field->max_length ?? null) === 'max' => 'text',
+            $type === 'nvarchar'                                                => 'varchar',
+            $type === 'ntext'                                                   => 'text',
+            $type === 'bit'                                                     => 'boolean',
+            in_array($type, ['datetime2', 'smalldatetime', 'datetimeoffset'], true) => 'datetime',
+            in_array($type, ['money', 'smallmoney'], true)                      => 'decimal',
+            $type === 'uniqueidentifier'                                        => 'varchar',
             // Oracle.
             in_array($type, ['varchar2', 'nvarchar2'], true)                    => 'varchar',
             $type === 'nchar'                                                   => 'char',
@@ -211,6 +219,7 @@ final class ControllerGenerator
                     return false;
                 case 'OCI8':
                 case 'Firebird':
+                case 'SQLSRV':
                     // IDENTITY o DEFAULT secuencia.NEXTVAL (Oracle) / generador + trigger (Firebird).
                     foreach ($fields as $field) {
                         if ($field->name === $column) {

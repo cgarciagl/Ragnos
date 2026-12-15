@@ -409,7 +409,7 @@ trait CrudOperationsTrait
         // se guardaba como 0 o como fecha 0000-00-00 (que la grilla mostraba
         // como 30/11/-0001) y, en una llave foránea, el 0 no apunta a nada.
         // En una columna NOT NULL se deja el comportamiento de siempre.
-        $onlyNullable = !($this->isPostgres() || $this->isSqlite() || $this->isOracle() || $this->isFirebird());
+        $onlyNullable = !($this->isPostgres() || $this->isSqlite() || $this->isOracle() || $this->isFirebird() || $this->isSqlsrv());
 
         $textColumns = $this->textColumnsOfTable();
         foreach ($data as $column => $value) {
@@ -463,7 +463,7 @@ trait CrudOperationsTrait
         if ($this->isOracle()) {
             return $this->portableOracleRow($row);
         }
-        if (!$this->isSqlite() && !$this->isFirebird()) {
+        if (!$this->isSqlite() && !$this->isFirebird() && !$this->isSqlsrv()) {
             return $row;
         }
         try {
@@ -952,9 +952,10 @@ trait CrudOperationsTrait
         }
 
         $statusBefore = $this->db->transStatus();
-        // Oracle no tiene RELEASE SAVEPOINT: el punto se libera al terminar la transacción.
-        $release      = !$this->isOracle();
-        $this->db->simpleQuery('SAVEPOINT ragnos_audit');
+        // Oracle y SQL Server no tienen RELEASE SAVEPOINT: el punto se libera al terminar la transacción.
+        $isSqlsrv = $this->isSqlsrv();
+        $release  = !$this->isOracle() && !$isSqlsrv;
+        $this->db->simpleQuery($isSqlsrv ? 'SAVE TRANSACTION ragnos_audit' : 'SAVEPOINT ragnos_audit');
         $ok = false;
         try {
             $ok = $auditModel->insert($row) !== false;
@@ -963,7 +964,7 @@ trait CrudOperationsTrait
                 $release && $this->db->simpleQuery('RELEASE SAVEPOINT ragnos_audit');
             } else {
                 $error = DbErrorMessage::capture($this->db);
-                $this->db->simpleQuery('ROLLBACK TO SAVEPOINT ragnos_audit');
+                $this->db->simpleQuery($isSqlsrv ? 'ROLLBACK TRANSACTION ragnos_audit' : 'ROLLBACK TO SAVEPOINT ragnos_audit');
                 $release && $this->db->simpleQuery('RELEASE SAVEPOINT ragnos_audit');
                 if ($statusBefore) {
                     $this->db->resetTransStatus();

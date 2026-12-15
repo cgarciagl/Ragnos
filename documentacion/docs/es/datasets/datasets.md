@@ -272,9 +272,9 @@ db_connect()->table('gen_permisos')->insert([
 ]);
 ```
 
-#### En los cinco motores
+#### En los seis motores
 
-La pantalla y la lectura de permisos usan el Query Builder de CodeIgniter, sin SQL propio de ningún motor, así que funcionan igual en **MySQL/MariaDB, PostgreSQL, SQLite, Oracle y Firebird**. Los scripts de instalación de los cinco motores (`sampledatabase/ragnos_base.sql`, `sampledatabase/postgresql/`, `sampledatabase/sqlite/`, `sampledatabase/oracle/` y `sampledatabase/firebird/`) crean la tabla, y la migración `AddPermissionsTable` la agrega a una base anterior en cualquiera de ellos. `php spark ragnos:doctor` avisa si falta.
+La pantalla y la lectura de permisos usan el Query Builder de CodeIgniter, sin SQL propio de ningún motor, así que funcionan igual en **MySQL/MariaDB, PostgreSQL, SQLite, Oracle, Firebird y SQL Server**. Los scripts de instalación de los seis motores (`sampledatabase/ragnos_base.sql`, `sampledatabase/postgresql/`, `sampledatabase/sqlite/`, `sampledatabase/oracle/`, `sampledatabase/firebird/` y `sampledatabase/sqlserver/`) crean la tabla, y la migración `AddPermissionsTable` la agrega a una base anterior en cualquiera de ellos. `php spark ragnos:doctor` avisa si falta.
 
 #### Con CodeIgniter Shield
 
@@ -484,7 +484,7 @@ Toda grilla trae un botón **Filtros** (el embudo). No hay que programar nada: t
 
 ![Menú Filtros con un filtro guardado y la grilla filtrada](img/filtros_menu.jpg)
 
-Los filtros guardados viven en la tabla `gen_filtros` (la crean los scripts base y `php spark migrate`; `php spark ragnos:doctor` avisa si falta). Funcionan en MySQL/MariaDB, PostgreSQL, SQLite, Oracle y Firebird, con la autenticación nativa y con Shield. Las condiciones viajan en el parámetro `sConditions` de la grilla, se validan contra las columnas de la grilla y los valores numéricos o de fecha se revisan antes de llegar a la base de datos.
+Los filtros guardados viven en la tabla `gen_filtros` (la crean los scripts base y `php spark migrate`; `php spark ragnos:doctor` avisa si falta). Funcionan en MySQL/MariaDB, PostgreSQL, SQLite, Oracle, Firebird y SQL Server, con la autenticación nativa y con Shield. Las condiciones viajan en el parámetro `sConditions` de la grilla, se validan contra las columnas de la grilla y los valores numéricos o de fecha se revisan antes de llegar a la base de datos.
 
 ## Ciclo de vida (Hooks)
 

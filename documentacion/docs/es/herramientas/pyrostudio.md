@@ -34,6 +34,7 @@ Es software libre (licencia MIT), nativo y ligero: está hecho con Tauri v2 (Rus
 | PostgreSQL | Sí (TCP) | Sí | `tunnel/pyro_tunnel_pgsql.php` (extensión `pgsql`) |
 | Oracle | Sí (TCP) | Sí | `tunnel/pyro_tunnel_oci.php` (extensión `oci8`) |
 | Firebird | Próximamente / pendiente | Próximamente / pendiente | Túnel HTTP para Firebird *(detalles pendientes de confirmación)* |
+| SQL Server | Próximamente / pendiente | Próximamente / pendiente | Túnel HTTP para SQL Server *(detalles pendientes de confirmación)* |
 
 - **Conexión directa:** host, puerto, usuario, contraseña y base. Es la que usas en desarrollo, contra tu MariaDB local o contra `writable/ragnos.db` si trabajas con SQLite.
 - **Túnel SSH:** reenvía el puerto a través de un servidor SSH usando el OpenSSH instalado en tu sistema.
@@ -42,6 +43,8 @@ Es software libre (licencia MIT), nativo y ligero: está hecho con Tauri v2 (Rus
 **Oracle.** PyroStudio también se conecta a Oracle, directo o por su túnel `pyro_tunnel_oci.php`, así que administras con la misma herramienta las bases de Ragnos en esos motores, incluidos los esquemas de sistemas que ya existen. Lo que Ragnos necesita de su lado (Instant Client, `oci8`, `.env`) está en [Ragnos con Oracle](../avanzado/oracle.md).
 
 **Firebird.** PyroStudio es la herramienta recomendada para administrar bases Firebird y contará con túnel HTTP para Firebird *(los detalles técnicos del túnel —nombre del script, configuración y requisitos— quedan pendientes de confirmación)*. Lo que Ragnos necesita de su lado (`pdo_firebird`, base en `UTF8`, `.env`) está en [Ragnos con Firebird](../avanzado/firebird.md).
+
+**SQL Server.** PyroStudio también contará con túnel HTTP para SQL Server *(los detalles técnicos del túnel —nombre del archivo y extensión— quedan pendientes de confirmación)*. Lo que Ragnos necesita de su lado (`sqlsrv`, ODBC Driver 17/18, `.env`) está en [Ragnos con SQL Server](../avanzado/sqlserver.md).
 
 Versiones de motor que PyroStudio declara compatibles: MariaDB 10.3 o superior, MySQL 5.7 o superior y archivos SQLite 3 (`.db`, `.sqlite`, `.sqlite3`, `.db3`).
 
