@@ -158,6 +158,10 @@
 <li>
     <a href="../firebird/" class="dropdown-item">Firebird</a>
 </li>
+                                    
+<li>
+    <a href="../sqlserver/" class="dropdown-item">SQL Server</a>
+</li>
                                 </ul>
                             </li>
                             <li class="nav-item dropdown">
@@ -309,6 +313,10 @@
 <div class="admonition note">
 <p class="admonition-title">Production with Firebird</p>
 <p>The web server needs the <code>pdo_firebird</code> extension (<code>php-interbase</code> on Linux; <code>fbclient.dll</code> on Windows) and the <code>.fdb</code> database created with <code>DEFAULT CHARACTER SET UTF8</code>. The recommended administration tool is <a href="../../herramientas/pyrostudio/">PyroStudio</a>, which will include an HTTP tunnel for Firebird (<em>tunnel technical details pending confirmation</em>). Local alternatives include <code>isql</code>, FlameRobin and DBeaver. Details in <a href="../firebird/">Ragnos with Firebird</a>.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Production with SQL Server</p>
+<p>The web server needs <strong>Microsoft ODBC Driver 17/18</strong> and the PHP <code>sqlsrv</code> extension (<code>DBDriver = Ragnos\Database\SQLSRV</code>). With ODBC 18 and self-signed certificates set <code>encrypt = true</code> and <code>trustServerCertificate = true</code>; in production with a valid certificate (or Azure SQL) keep <code>trustServerCertificate = false</code>. To manage the database, <a href="../../herramientas/pyrostudio/">PyroStudio</a> will include an HTTP tunnel for SQL Server; local alternatives include SSMS, Azure Data Studio and <code>sqlcmd</code>. Details in <a href="../sqlserver/">Ragnos with SQL Server</a>.</p>
 </div>
 <h3 id="migrations-and-credentials">Migrations and Credentials</h3>
 <p>Run pending migrations on every deployment. Among other things, they widen the password column to use <code>password_hash()</code>:</p>

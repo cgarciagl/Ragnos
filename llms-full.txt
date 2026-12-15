@@ -19,13 +19,15 @@ Book: "Ragnos from Zero to Pro" / "Ragnos de Cero a Pro".
 4. The table must already exist. Ragnos does not create tables.
 5. Business rules go in **hooks** (`_beforeInsert`, `_afterUpdate`, ...). Stop an
    operation with **`raise('message')`**, never with `die`, `exit` or `echo`.
-6. Write SQL that runs on **MySQL/MariaDB, PostgreSQL, SQLite, Oracle and Firebird**.
+6. Write SQL that runs on **MySQL/MariaDB, PostgreSQL, SQLite, Oracle, Firebird and SQL Server**.
    Prefer the Query Builder; for raw SQL with backtick identifiers wrap it in
    `portableSql()`. On Oracle and Firebird, write table and column names in
    lowercase (`spriden_pidm`, `fac_id`), even if the schema shows them in
    uppercase; on Oracle a table in another schema is `owner.table`. On Firebird,
    create databases with `DEFAULT CHARACTER SET UTF8` and prefer `SMALLINT`
-   (with `CHECK (col IN (0, 1))`) for switches.
+   (with `CHECK (col IN (0, 1))`) for switches. On SQL Server, use
+   `DBDriver = Ragnos\Database\SQLSRV`, `NVARCHAR`/`NVARCHAR(MAX)`, and qualify
+   non-`dbo` tables as `schema.table` (or set `database.default.schema`).
 7. Never build SQL by concatenating user input. Use the Query Builder or bindings.
 8. Comments and UI labels in this project are usually in Spanish; follow the
    language already used in the file.
@@ -261,6 +263,7 @@ php spark ragnos:openapi                     # OpenAPI document
 php spark ragnos:sqlite --demo               # SQLite database with the demo
 php spark ragnos:oracle --demo               # Ragnos tables (+ demo) on the Oracle connection
 php spark ragnos:firebird --demo             # Ragnos tables (+ demo) on the Firebird connection
+php spark ragnos:sqlserver --demo            # Ragnos tables (+ demo) on the SQL Server connection
 php spark ragnos:doctor --lang en            # check the installation (exit 1 on errors)
 vendor/bin/phpunit --no-coverage             # tests
 ```
@@ -273,6 +276,6 @@ vendor/bin/phpunit --no-coverage             # tests
   from catalogs toward transactions.
 - Using `$_POST` directly: use `newValue()` in hooks or `getInputValue()` in actions.
 - MySQL-only SQL (`IFNULL`, `DATE_FORMAT`, backticks without `portableSql()`):
-  breaks on PostgreSQL, SQLite, Oracle and Firebird. Prefer the Query Builder.
+  breaks on PostgreSQL, SQLite, Oracle, Firebird and SQL Server. Prefer the Query Builder.
 - On Oracle, `''` is `NULL`: never compare with `= ''`, use `IS NULL`.
 - Validating in JavaScript only: declare `rules`, they run on the server.
