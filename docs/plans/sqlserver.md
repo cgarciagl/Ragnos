@@ -124,6 +124,10 @@ con `sqlsrv` 5.13.3, ODBC Driver 18 y PHP 8.3.6:
 
 Propuestas por Claude (solo afectan a SQL Server):
 
+- **D0 PyroStudio:** tendrá túnel para SQL Server (confirmado por Carlos el
+  2026-12-15; otro hilo trabaja en él). La documentación lo incluye cuando se
+  conozcan el nombre del archivo y la extensión que usa.
+
 - **D1 Versión mínima: SQL Server 2017** (`CONCAT_WS`, `TRANSLATE`, `STRING_AGG`,
   y corre en Linux/Docker). CI con 2019 y 2022. Azure SQL Database debería
   funcionar igual (mismo motor), sin prueba en CI.
@@ -142,10 +146,7 @@ Propuestas por Claude (solo afectan a SQL Server):
 
 Abiertas (para Carlos):
 
-- **A1 PyroStudio:** ¿tendrá túnel para SQL Server (por ejemplo
-  `pyro_tunnel_sqlsrv.php` con la extensión `sqlsrv`)? Mientras no se confirme, la
-  documentación lo marca como pendiente, como se hizo con Firebird.
-- **A2 SQL Server 2016 o anterior:** quedan fuera salvo que Carlos lo necesite.
+- **A1 SQL Server 2016 o anterior:** quedan fuera salvo que Carlos lo necesite.
 
 ## 5. Hallazgos verificados (2026-12-15)
 
@@ -173,7 +174,7 @@ Abiertas (para Carlos):
 ## 6. Fuera de alcance
 
 - Migrar datos de otros motores a SQL Server.
-- SQL Server 2016 y anteriores (ver A2).
+- SQL Server 2016 y anteriores (ver A1).
 - Conexión con PDO (`pdo_sqlsrv`): CI4 usa la extensión `sqlsrv`.
 
 ---
@@ -182,4 +183,5 @@ Abiertas (para Carlos):
 
 | Fecha | Tarea | Avance | Commit |
 |---|---|---|---|
-| 2026-12-15 | — | Plan creado. Evaluación con SQL Server 2022 en Docker, `sqlsrv` 5.13.3 y ODBC 18: 34 de 606 pruebas con fallas usando el driver de CI4 sin cambios | este commit |
+| 2026-12-15 | — | Carlos confirma que PyroStudio tendrá túnel para SQL Server (D0) | este commit |
+| 2026-12-15 | — | Plan creado. Evaluación con SQL Server 2022 en Docker, `sqlsrv` 5.13.3 y ODBC 18: 34 de 606 pruebas con fallas usando el driver de CI4 sin cambios | 3e0786e |
