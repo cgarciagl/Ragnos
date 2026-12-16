@@ -297,6 +297,13 @@
 <li>En un registro nuevo no hay resumen ni detalles: aparecen al guardar.</li>
 <li>Sin detalles, el footer sigue debajo del formulario, como siempre.</li>
 </ul>
+<h3 id="detalles-anidados-y-proteccion-contra-ciclos">Detalles anidados y protección contra ciclos</h3>
+<p>Un controlador de detalle también puede declarar su propio <code>setDetailsController()</code>. En la demo, <code>Tienda\ClientesOrdenes</code> muestra <code>Tienda\Ordenesdetalles</code>, así que al abrir una orden desde la pestaña del cliente se consultan también sus renglones de producto.</p>
+<ul>
+<li><strong>Sin referencias circulares:</strong> Ragnos propaga la cadena de controladores abiertos (<code>Ragnos_ancestors</code>) y omite automáticamente cualquier detalle que ya aparezca como ancestro, cortando cualquier ciclo (<code>A → B → A</code>).</li>
+<li><strong>Profundidad máxima:</strong> por defecto se permiten hasta <code>3</code> niveles de detalle anidados; puedes ajustarlo con <code>$this-&gt;setMaxDetailDepth(2)</code>.</li>
+<li><strong>Aviso de cambios sin guardar:</strong> en un detalle editable, el marco y el aviso amarillo aparecen únicamente cuando el usuario modifica algún campo del formulario (y desaparecen si revierte el valor al original).</li>
+</ul>
 <p>La relación se basa en que el campo <code>orderNumber</code> en estos controladores es el mismo, y este es la llave primaria en el maestro.</p>
 <h2 id="2-configurando-el-detalle-controlador-ordenesdetalles">2. Configurando el Detalle (Controlador <code>Ordenesdetalles</code>)</h2>
 <p>Este es el "hijo". Controla cada línea de producto.</p>
