@@ -150,11 +150,22 @@
         const okBtnOrig = document.getElementById('<?= $controllerUniqueID ?>btn_ok');
         const cancelBtnOrig = document.getElementById('<?= $controllerUniqueID ?>btn_cancel');
 
+        // Contexto del maestro para el breadcrumb (primer campo visible del formulario padre)
+        const parentForm = document.getElementById('<?= $controllerUniqueID ?>')?.closest('[id^="panel_"]')?.previousElementSibling?.previousElementSibling?.querySelector('form')
+            || document.querySelector('.tab-pane.active form');
+        const parentFirstInput = parentForm ? Array.from(parentForm.querySelectorAll('input:not([type="hidden"]), select'))
+            .find((el) => el.value && el.value.trim() !== '') : null;
+        const parentCrumb = parentFirstInput
+            ? (parentFirstInput.tagName === 'SELECT' ? parentFirstInput.options[parentFirstInput.selectedIndex]?.text : parentFirstInput.value.trim())
+            : '';
+
         let frameEl = null;
         if (!replaceCurrent) {
             frameEl = RagnosDetailDrawer.push({
                 title: label,
                 crumb: label,
+                parentCrumb,
+                hasDetails: <?= $hasdetails ? 'true' : 'false' ?>,
                 canSave,
                 okLabel: okBtnOrig ? okBtnOrig.innerHTML : undefined,
                 cancelLabel: cancelBtnOrig ? cancelBtnOrig.innerHTML : undefined,
