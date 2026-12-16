@@ -161,13 +161,20 @@ Ragnos.DOM = {
     return isNegative && num > 0 ? -num : num;
   },
 
-  moneyFormat(amt, currency = "USD", locale = "en-US") {
+  moneyFormat(amt, currency, locale) {
     let numAmt = Ragnos.DOM.moneyToNumber(amt);
     if (isNaN(numAmt)) {
       numAmt = 0;
     }
-    const cur = String(currency || "USD").toUpperCase();
-    let normalizedLocale = String(locale || "en-US").replace(/_/g, "-");
+    const cfg =
+      typeof window !== "undefined" && window.RagnosConfig
+        ? window.RagnosConfig
+        : {};
+    const cur = String(currency || cfg.currency || "USD").toUpperCase();
+    let normalizedLocale = String(locale || cfg.locale || "en-US").replace(
+      /_/g,
+      "-",
+    );
     if (normalizedLocale === "es-MX" && cur === "USD") {
       normalizedLocale = "en-US";
     }
