@@ -25,9 +25,23 @@
             event.preventDefault();
             try {
                 const content = await getValue('<?= $clase ?>/tableByAjax/', Ragnos_csrf);
-                widget.hidden = true;
-                setHtml(document.getElementById('<?= $controllerUniqueID ?>admin_container'), content);
-                adminDiv.hidden = false;
+                if (window.RagnosDetailDrawer) {
+                    const adminTitle = <?= json_encode((string) ($title ?? $tableController), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+                    const frameEl = RagnosDetailDrawer.push({
+                        title: adminTitle,
+                        crumb: adminTitle,
+                        hideFooter: true,
+                        onAfterClose: () => {
+                            frameEl.querySelectorAll('table').forEach((t) => destroyDataTable(t));
+                            window['<?= $controllerUniqueID ?>refreshAjax']();
+                        },
+                    });
+                    setHtml(frameEl, content);
+                } else {
+                    widget.hidden = true;
+                    setHtml(document.getElementById('<?= $controllerUniqueID ?>admin_container'), content);
+                    adminDiv.hidden = false;
+                }
             } catch (error) {
                 console.error('Unable to load administration table:', error);
                 Swal.fire({ icon: 'error', text: '<?= lang('Ragnos.Ragnos_server_error') ?>' });

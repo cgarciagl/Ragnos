@@ -82,7 +82,7 @@ $clase              = mapClassToURL($controller_class);
             </table>
         </div>
     </div>
-    <div class="card-footer">
+    <div class="card-footer d-flex align-items-center gap-2">
         <button id="<?= $controllerUniqueID ?>btn_ok_search" class="btn btn-success">
             <i class="bi bi-check-lg"></i>&nbsp;
             <?= lang('Ragnos.Ragnos_accept') ?>
@@ -99,11 +99,10 @@ $clase              = mapClassToURL($controller_class);
             Ragnos::get_CI()->activeRagnosObject->canUpdate() or
             Ragnos::get_CI()->activeRagnosObject->canInsert()
         ): ?>
-            <!-- Quitemos temporalmente el botón para editar el catálogo, hasta decidir qué hacer con él -->
-            <!-- <button id="<?= $controllerUniqueID ?>btn_search_admin" class="btn btn-primary col-md-offset-8 col-sm-offset-5">
-                <i class="bi bi-pencil"></i>&nbsp;
+            <button id="<?= $controllerUniqueID ?>btn_search_admin" class="btn btn-outline-primary ms-auto">
+                <i class="bi bi-pencil-square"></i>&nbsp;
                 <?= lang('Ragnos.Ragnos_edit') ?>
-            </button> -->
+            </button>
         <?php endif; ?>
 
     </div>
