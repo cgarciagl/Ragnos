@@ -41,6 +41,14 @@
             window['<?= $controllerUniqueID ?>refreshAjax']();
         });
 
+        function closeSearchOverlay() {
+            if (window.RagnosDetailDrawer && RagnosDetailDrawer.current()?.isSearch) {
+                RagnosDetailDrawer.pop();
+            } else {
+                cierraModal('YSearchModal');
+            }
+        }
+
         document.getElementById('<?= $controllerUniqueID ?>btn_ok_search').addEventListener('click', (event) => {
             event.preventDefault();
             const selectedRow = tbody.querySelector('tr.Ragnos_selected_row');
@@ -71,7 +79,7 @@
                 if (typeof callback === 'function') callback(target);
             }
 
-            cierraModal('YSearchModal');
+            closeSearchOverlay();
             target?.closest('.divfield')?.nextElementSibling?.querySelector('input, textarea, select')?.focus();
         });
 
@@ -80,7 +88,7 @@
             removeSearchWidget();
             const target = RagnosSearch.searchStack.pop();
             if (target?.dataset.name) target.value = target.dataset.name;
-            cierraModal('YSearchModal');
+            closeSearchOverlay();
         });
 
         <?= view('Ragnos\Views\rdatasetcontroller/datatable_init', ['controllerUniqueID' => $controllerUniqueID, 'tableController' => $tableController]); ?>
@@ -105,10 +113,14 @@
             }
         };
 
-        const modal = tbody.closest('.modal');
-        modal?.classList.remove('fade');
-        modal?.removeAttribute('data-bs-keyboard');
-        modal?.addEventListener('keydown', (event) => {
+        const overlay = tbody.closest('#ragnosDetailDrawer') || tbody.closest('.modal');
+        overlay?.classList.remove('fade');
+        overlay?.removeAttribute('data-bs-keyboard');
+        const onKeydown = (event) => {
+            if (!document.body.contains(widget)) {
+                overlay?.removeEventListener('keydown', onKeydown);
+                return;
+            }
             const isEditing = event.target.matches('input, textarea, select, [contenteditable="true"]');
             if (isEditing && event.key !== 'Escape') return;
             const selected = tbody.querySelector('.Ragnos_selected_row');
@@ -119,7 +131,8 @@
             else if (event.key === 'Escape') document.getElementById('<?= $controllerUniqueID ?>btn_cancel_search').click();
             else return;
             event.preventDefault();
-        });
+        };
+        overlay?.addEventListener('keydown', onKeydown);
 
         let lastTapTime = 0;
         tbody.addEventListener('dblclick', (event) => {

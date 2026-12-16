@@ -169,14 +169,14 @@ async function pickSearch(id, name, text) {
   const deadline = Date.now() + 10000;
   while (Date.now() < deadline) {
     if (await hidden.inputValue()) return;
-    const modal = page.locator('.modal.show');
-    if (await modal.count()) {
-      const row = modal.locator('table tbody tr').first();
+    const overlay = page.locator('#ragnosDetailDrawer.show .Ragnos-search-widget, .modal.show').first();
+    if (await overlay.count()) {
+      const row = overlay.locator('table tbody tr').first();
       await row.locator('td').first().waitFor({ timeout: 10000 }).catch(() => {});
       if (await hidden.inputValue()) return;
-      if (await modal.count()) {
+      if (await overlay.count()) {
         await row.dblclick({ timeout: 5000 }).catch(() => {});
-        await page.locator('.modal.show').waitFor({ state: 'hidden', timeout: 10000 }).catch(() => {});
+        await overlay.waitFor({ state: 'hidden', timeout: 10000 }).catch(() => {});
       }
     }
     await page.waitForTimeout(300);
