@@ -218,7 +218,7 @@
                                     <span class="btn-link ligalinea"><?= $linea['productLine'] ?></span>
                                 </td>
                                 <td class="text-success"><?= moneyFormat($linea['MargenTotal']) ?></td>
-                                <td class="text-success"> <?= $linea['PorcentajeMargen'] ?> % </td>
+                                <td class="text-success"> <?= number_format((float) $linea['PorcentajeMargen'], 2) ?> % </td>
                             </tr>
                         <?php endforeach; ?>
                     </tbody>

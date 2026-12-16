@@ -256,13 +256,16 @@ class RSimpleLevelReport extends BaseController
         return $html;
     }
 
-    // Helper para limpiar strings de moneda ($ 1,500.00 -> 1500.00)
+    // Helper para limpiar strings de moneda ($ 1,500.00 o R$ 1.500,00 -> 1500.00)
     private function cleanNumber($val)
     {
-        if (is_numeric($val))
-            return $val;
+        if (is_numeric($val)) {
+            return (float) $val;
+        }
         if (is_string($val)) {
-            // Eliminar todo excepto números, punto y signo menos
+            if (function_exists('moneyToNumber')) {
+                return moneyToNumber($val);
+            }
             return (float) preg_replace('/[^0-9.-]/', '', $val);
         }
         return 0;
