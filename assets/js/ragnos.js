@@ -650,7 +650,7 @@ class RagnosDetailDrawer {
     wrapper.innerHTML = `
       <div class="offcanvas offcanvas-end shadow-lg" tabindex="-1" id="ragnosDetailDrawer"
            aria-labelledby="ragnosDetailDrawerTitle" data-bs-backdrop="true"
-           style="width: min(92vw, 920px); max-width: 100vw;">
+           style="width: min(92vw, 580px); max-width: 100vw; transition: width .2s ease;">
         <div class="offcanvas-header border-bottom bg-body-tertiary py-2 px-3 flex-column align-items-stretch gap-1">
           <div class="d-flex align-items-center justify-content-between gap-2">
             <div class="d-flex align-items-center gap-2 min-w-0">
@@ -665,7 +665,7 @@ class RagnosDetailDrawer {
             <ol class="breadcrumb mb-0 small" id="ragnosDetailDrawerBreadcrumb"></ol>
           </nav>
         </div>
-        <div class="offcanvas-body p-3" id="ragnosDetailDrawerBody"></div>
+        <div class="offcanvas-body p-3 flex-grow-0" id="ragnosDetailDrawerBody" style="overflow-y: auto;"></div>
         <div class="border-top bg-body-tertiary px-3 py-2 d-flex justify-content-start align-items-center gap-2" id="ragnosDetailDrawerFooter">
           <button type="button" class="btn btn-success" id="ragnosDetailDrawer_ok"></button>
           <button type="button" class="btn btn-secondary" id="ragnosDetailDrawer_cancel"></button>
@@ -725,7 +725,7 @@ class RagnosDetailDrawer {
     return window.confirm("Hay cambios sin guardar en este formulario. ¿Deseas descartarlos?");
   }
 
-  static push({ title, crumb, canSave, okLabel, cancelLabel, onSave, onAfterClose }) {
+  static push({ title, crumb, parentCrumb, hasDetails, canSave, okLabel, cancelLabel, onSave, onAfterClose }) {
     this.ensureDom();
     const body = this.el.querySelector("#ragnosDetailDrawerBody");
     const prev = this.current();
@@ -738,6 +738,8 @@ class RagnosDetailDrawer {
     const entry = {
       title: title || "",
       crumb: crumb || title || "",
+      parentCrumb: this.stack.length === 0 ? (parentCrumb || "") : "",
+      hasDetails: Boolean(hasDetails),
       canSave: Boolean(canSave),
       okLabel: okLabel || '<i class="bi bi-check-lg"></i> Aceptar',
       cancelLabel: cancelLabel || '<i class="bi bi-x-lg"></i> Cancelar',
@@ -794,17 +796,24 @@ class RagnosDetailDrawer {
     if (!top || !this.el) return;
     this.el.querySelector("#ragnosDetailDrawerTitle").textContent = top.title;
 
+    // Ancho adaptativo: más compacto para formularios simples, amplio si tiene subdetalles
+    this.el.style.width = top.hasDetails ? "min(92vw, 920px)" : "min(92vw, 580px)";
+
     const backBtn = this.el.querySelector("#ragnosDetailDrawer_back");
     backBtn.hidden = this.stack.length <= 1;
 
     const bcWrap = this.el.querySelector("#ragnosDetailDrawerBreadcrumbWrap");
     const bcList = this.el.querySelector("#ragnosDetailDrawerBreadcrumb");
-    if (this.stack.length > 1) {
+    const crumbs = [];
+    if (this.stack[0]?.parentCrumb) crumbs.push(this.stack[0].parentCrumb);
+    this.stack.forEach((item) => crumbs.push(item.crumb));
+
+    if (crumbs.length > 1) {
       bcWrap.hidden = false;
-      bcList.innerHTML = this.stack
-        .map((item, idx) => {
-          const isLast = idx === this.stack.length - 1;
-          return `<li class="breadcrumb-item ${isLast ? "active fw-semibold" : ""}">${escapeHtml(item.crumb)}</li>`;
+      bcList.innerHTML = crumbs
+        .map((label, idx) => {
+          const isLast = idx === crumbs.length - 1;
+          return `<li class="breadcrumb-item ${isLast ? "active fw-semibold" : ""}">${escapeHtml(label)}</li>`;
         })
         .join("");
     } else {
