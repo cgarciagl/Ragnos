@@ -59,7 +59,7 @@ final class FooterTabTest extends RagnosTestCase
         preg_match_all('/data-kind="(\w+)"/', $html, $kinds);
         $this->assertSame(['summary', 'detail', 'detail'], $kinds[1]);
         $this->assertMatchesRegularExpression('/tab-pane fade show active[^>]*>\s*<div data-role="ragnos-summary-tab"><p id="stats">/', $html, 'El resumen es la pestaña activa');
-        $this->assertStringContainsString("showControllerTableIn('#detalleid_7_1', 'b'", $html);
+        $this->assertMatchesRegularExpression("/showControllerTableIn\('#detalle_[a-f0-9]+_1', 'b'/", $html);
     }
 
     public function testWithoutVisibleDetailsTheSummaryStandsAlone(): void
@@ -72,6 +72,6 @@ final class FooterTabTest extends RagnosTestCase
 
     public function testNothingToShowNoPanel(): void
     {
-        $this->assertStringNotContainsString('id="panelid_7"', $this->render(null, []));
+        $this->assertStringNotContainsString('id="panel_', $this->render(null, []));
     }
 }
