@@ -120,22 +120,60 @@ Ragnos.DOM = {
     if (amt === null || typeof amt === "undefined" || amt === "") {
       return 0;
     }
-    const strAmt = String(amt);
-    const cleanStr = strAmt.replace(/[^0-9.-]+/g, "");
-    if (cleanStr === "" || cleanStr === ".") {
+    const trimmed = String(amt).trim();
+    if (trimmed === "") {
       return 0;
     }
-    return parseFloat(cleanStr);
+
+    const isNegative =
+      trimmed.includes("-") ||
+      (trimmed.startsWith("(") && trimmed.endsWith(")"));
+
+    let clean = trimmed.replace(/[^0-9.,]/g, "");
+    if (clean === "" || !/\d/.test(clean)) {
+      return 0;
+    }
+
+    const lastComma = clean.lastIndexOf(",");
+    const lastDot = clean.lastIndexOf(".");
+
+    if (lastComma !== -1 && lastDot !== -1) {
+      if (lastComma > lastDot) {
+        clean = clean.replace(/\./g, "").replace(",", ".");
+      } else {
+        clean = clean.replace(/,/g, "");
+      }
+    } else if (lastComma !== -1) {
+      const commaCount = (clean.match(/,/g) || []).length;
+      if (commaCount > 1 || /^\d{1,3}(,\d{3})+$/.test(clean)) {
+        clean = clean.replace(/,/g, "");
+      } else {
+        clean = clean.replace(",", ".");
+      }
+    } else if (lastDot !== -1 && (clean.match(/\./g) || []).length > 1) {
+      clean = clean.replace(/\./g, "");
+    }
+
+    const num = parseFloat(clean);
+    if (isNaN(num)) {
+      return 0;
+    }
+    return isNegative && num > 0 ? -num : num;
   },
 
-  moneyFormat(amt, currency = "USD") {
+  moneyFormat(amt, currency = "USD", locale = "en-US") {
     let numAmt = Ragnos.DOM.moneyToNumber(amt);
     if (isNaN(numAmt)) {
       numAmt = 0;
     }
-    return new Intl.NumberFormat("en-US", {
+    const cur = String(currency || "USD").toUpperCase();
+    let normalizedLocale = String(locale || "en-US").replace(/_/g, "-");
+    if (normalizedLocale === "es-MX" && cur === "USD") {
+      normalizedLocale = "en-US";
+    }
+    return new Intl.NumberFormat(normalizedLocale, {
       style: "currency",
-      currency: currency,
+      currency: cur,
     }).format(numAmt);
   },
 
@@ -619,6 +657,12 @@ Ragnos.Table = {
     });
   },
 
+  esValorMonetario(valor) {
+    return /[$€£¥₹₩₽₺₪₫฿₱₡₲₴₸₼₾]|\b(CHF|USD|EUR|MXN|BRL|ARS|COP|CLP|PEN|GBP|JPY|kr|zł|Kč|Ft)\b|S\//.test(
+      valor,
+    );
+  },
+
   calcularColumnaTotal(rows, colIndex) {
     let esDinero = false;
     let sum = 0;
@@ -626,7 +670,7 @@ Ragnos.Table = {
       const cell = row.querySelectorAll("td")[colIndex];
       if (!cell) return;
       let valor = cell.textContent.trim();
-      if (valor.startsWith("$")) esDinero = true;
+      if (Ragnos.Table.esValorMonetario(valor)) esDinero = true;
       sum += Ragnos.DOM.moneyToNumber(valor) || 0;
     });
     return Ragnos.Table.formatearTotal(sum, esDinero);
@@ -641,7 +685,7 @@ Ragnos.Table = {
     );
     cells.forEach((cell) => {
       let valor = cell.textContent.trim();
-      if (valor.startsWith("$")) esDinero = true;
+      if (Ragnos.Table.esValorMonetario(valor)) esDinero = true;
       sum += Ragnos.DOM.moneyToNumber(valor) || 0;
     });
     return Ragnos.Table.formatearTotal(sum, esDinero);
