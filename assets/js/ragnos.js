@@ -300,13 +300,27 @@ class RagnosSearch {
       });
       await new Promise((resolve) => {
         const searchTitle = globalThis.Ragnos_lang?.searchTitle || "Search";
-        showModal(content, searchTitle, "YSearchModal", () => {
-          document
-            .getElementById("YSearchModal")
-            ?.querySelectorAll("table")
-            .forEach((table) => destroyDataTable(table));
-          resolve();
-        });
+        if (window.RagnosDetailDrawer) {
+          const frameEl = RagnosDetailDrawer.push({
+            title: searchTitle,
+            crumb: searchTitle,
+            hideFooter: true,
+            isSearch: true,
+            onAfterClose: () => {
+              frameEl.querySelectorAll("table").forEach((table) => destroyDataTable(table));
+              resolve();
+            },
+          });
+          setHtml(frameEl, content);
+        } else {
+          showModal(content, searchTitle, "YSearchModal", () => {
+            document
+              .getElementById("YSearchModal")
+              ?.querySelectorAll("table")
+              .forEach((table) => destroyDataTable(table));
+            resolve();
+          });
+        }
       });
       RagnosSearch.searchStack.remove(this.control);
       this.params.callback(this.control);
@@ -725,7 +739,7 @@ class RagnosDetailDrawer {
     return window.confirm("Hay cambios sin guardar en este formulario. ¿Deseas descartarlos?");
   }
 
-  static push({ title, crumb, parentCrumb, hasDetails, canSave, okLabel, cancelLabel, onSave, onAfterClose }) {
+  static push({ title, crumb, parentCrumb, hasDetails, canSave, hideFooter, isSearch, okLabel, cancelLabel, onSave, onAfterClose }) {
     this.ensureDom();
     const body = this.el.querySelector("#ragnosDetailDrawerBody");
     const prev = this.current();
@@ -741,6 +755,8 @@ class RagnosDetailDrawer {
       parentCrumb: this.stack.length === 0 ? (parentCrumb || "") : "",
       hasDetails: Boolean(hasDetails),
       canSave: Boolean(canSave),
+      hideFooter: Boolean(hideFooter),
+      isSearch: Boolean(isSearch),
       okLabel: okLabel || '<i class="bi bi-check-lg"></i> Aceptar',
       cancelLabel: cancelLabel || '<i class="bi bi-x-lg"></i> Cancelar',
       onSave,
@@ -816,6 +832,12 @@ class RagnosDetailDrawer {
     } else {
       bcWrap.hidden = true;
       bcList.innerHTML = "";
+    }
+
+    const footer = this.el.querySelector("#ragnosDetailDrawerFooter");
+    if (footer) {
+      footer.classList.toggle("d-none", top.hideFooter);
+      footer.classList.toggle("d-flex", !top.hideFooter);
     }
 
     const okBtn = this.el.querySelector("#ragnosDetailDrawer_ok");
