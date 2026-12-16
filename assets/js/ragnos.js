@@ -635,14 +635,204 @@ class RagnosUtils {
 }
 
 /* ==========================================================================
+   4b. Ragnos.DetailDrawer / RagnosDetailDrawer
+   Single Bootstrap 5 Offcanvas with an internal navigation stack for nested
+   master-detail forms (avoids stacked backdrops and preserves parent state).
+   ========================================================================== */
+class RagnosDetailDrawer {
+  static stack = [];
+  static el = null;
+  static offcanvas = null;
+
+  static ensureDom() {
+    if (this.el) return this.el;
+    const wrapper = document.createElement("div");
+    wrapper.innerHTML = `
+      <div class="offcanvas offcanvas-end shadow-lg" tabindex="-1" id="ragnosDetailDrawer"
+           aria-labelledby="ragnosDetailDrawerTitle" data-bs-backdrop="true"
+           style="width: min(92vw, 920px); max-width: 100vw;">
+        <div class="offcanvas-header border-bottom bg-body-tertiary py-2 px-3 flex-column align-items-stretch gap-1">
+          <div class="d-flex align-items-center justify-content-between gap-2">
+            <div class="d-flex align-items-center gap-2 min-w-0">
+              <button type="button" class="btn btn-sm btn-outline-secondary" id="ragnosDetailDrawer_back" hidden>
+                <i class="bi bi-arrow-left"></i>
+              </button>
+              <h5 class="offcanvas-title mb-0 text-truncate" id="ragnosDetailDrawerTitle"></h5>
+            </div>
+            <button type="button" class="btn-close" id="ragnosDetailDrawer_close" aria-label="Close"></button>
+          </div>
+          <nav aria-label="breadcrumb" id="ragnosDetailDrawerBreadcrumbWrap" hidden>
+            <ol class="breadcrumb mb-0 small" id="ragnosDetailDrawerBreadcrumb"></ol>
+          </nav>
+        </div>
+        <div class="offcanvas-body p-3" id="ragnosDetailDrawerBody"></div>
+        <div class="border-top bg-body-tertiary px-3 py-2 d-flex justify-content-between align-items-center gap-2" id="ragnosDetailDrawerFooter">
+          <button type="button" class="btn btn-secondary" id="ragnosDetailDrawer_cancel"></button>
+          <button type="button" class="btn btn-success" id="ragnosDetailDrawer_ok"></button>
+        </div>
+      </div>`;
+    this.el = wrapper.firstElementChild;
+    document.body.appendChild(this.el);
+
+    this.el.querySelector("#ragnosDetailDrawer_back").addEventListener("click", () => {
+      this.requestPop();
+    });
+    this.el.querySelector("#ragnosDetailDrawer_cancel").addEventListener("click", () => {
+      this.requestPop();
+    });
+    this.el.querySelector("#ragnosDetailDrawer_close").addEventListener("click", () => {
+      this.requestCloseAll();
+    });
+    this.el.querySelector("#ragnosDetailDrawer_ok").addEventListener("click", () => {
+      const top = this.current();
+      if (top && typeof top.onSave === "function") top.onSave(top.frameEl);
+    });
+    this.el.addEventListener("hidden.bs.offcanvas", () => {
+      const body = this.el.querySelector("#ragnosDetailDrawerBody");
+      while (this.stack.length > 0) {
+        const entry = this.stack.pop();
+        if (typeof entry.onAfterClose === "function") entry.onAfterClose();
+      }
+      body.replaceChildren();
+    });
+
+    this.offcanvas = bootstrap.Offcanvas.getOrCreateInstance(this.el);
+    return this.el;
+  }
+
+  static current() {
+    return this.stack.length > 0 ? this.stack[this.stack.length - 1] : null;
+  }
+
+  static isTopDirty() {
+    const top = this.current();
+    return Boolean(top?.frameEl?.querySelector('[data-dirty="1"]'));
+  }
+
+  static async confirmDiscardIfDirty() {
+    if (!this.isTopDirty()) return true;
+    if (typeof Swal !== "undefined" && Swal.fire) {
+      const res = await Swal.fire({
+        icon: "warning",
+        title: "Cambios sin guardar",
+        text: "Hay cambios sin guardar en este formulario. ¿Deseas descartarlos?",
+        showCancelButton: true,
+        confirmButtonText: "Descartar",
+        cancelButtonText: "Seguir editando",
+      });
+      return Boolean(res.isConfirmed);
+    }
+    return window.confirm("Hay cambios sin guardar en este formulario. ¿Deseas descartarlos?");
+  }
+
+  static push({ title, crumb, canSave, okLabel, cancelLabel, onSave, onAfterClose }) {
+    this.ensureDom();
+    const body = this.el.querySelector("#ragnosDetailDrawerBody");
+    const prev = this.current();
+    if (prev) prev.frameEl.hidden = true;
+
+    const frameEl = document.createElement("div");
+    frameEl.className = "ragnos-drawer-frame";
+    body.appendChild(frameEl);
+
+    const entry = {
+      title: title || "",
+      crumb: crumb || title || "",
+      canSave: Boolean(canSave),
+      okLabel: okLabel || '<i class="bi bi-check-lg"></i> Aceptar',
+      cancelLabel: cancelLabel || '<i class="bi bi-x-lg"></i> Cancelar',
+      onSave,
+      onAfterClose,
+      frameEl,
+    };
+    this.stack.push(entry);
+    this.syncChrome();
+    this.offcanvas.show();
+    return frameEl;
+  }
+
+  static replaceTop(html, { title, crumb, canSave } = {}) {
+    const top = this.current();
+    if (!top) return;
+    if (title !== undefined) top.title = title;
+    if (crumb !== undefined) top.crumb = crumb;
+    if (canSave !== undefined) top.canSave = Boolean(canSave);
+    this.syncChrome();
+    setHtml(top.frameEl, html);
+    top.frameEl.querySelectorAll("[readonly]").forEach((control) => control.classList.add("text-bg-info"));
+  }
+
+  static pop() {
+    const top = this.stack.pop();
+    if (!top) return;
+    top.frameEl.remove();
+    if (typeof top.onAfterClose === "function") top.onAfterClose();
+    if (this.stack.length === 0) {
+      this.offcanvas?.hide();
+    } else {
+      const prev = this.current();
+      prev.frameEl.hidden = false;
+      this.syncChrome();
+      if (typeof DataTable !== "undefined" && DataTable.tables) {
+        DataTable.tables({ visible: true, api: true }).columns.adjust();
+      }
+    }
+  }
+
+  static async requestPop() {
+    if (!(await this.confirmDiscardIfDirty())) return;
+    this.pop();
+  }
+
+  static async requestCloseAll() {
+    if (!(await this.confirmDiscardIfDirty())) return;
+    this.offcanvas?.hide();
+  }
+
+  static syncChrome() {
+    const top = this.current();
+    if (!top || !this.el) return;
+    this.el.querySelector("#ragnosDetailDrawerTitle").textContent = top.title;
+
+    const backBtn = this.el.querySelector("#ragnosDetailDrawer_back");
+    backBtn.hidden = this.stack.length <= 1;
+
+    const bcWrap = this.el.querySelector("#ragnosDetailDrawerBreadcrumbWrap");
+    const bcList = this.el.querySelector("#ragnosDetailDrawerBreadcrumb");
+    if (this.stack.length > 1) {
+      bcWrap.hidden = false;
+      bcList.innerHTML = this.stack
+        .map((item, idx) => {
+          const isLast = idx === this.stack.length - 1;
+          return `<li class="breadcrumb-item ${isLast ? "active fw-semibold" : ""}">${escapeHtml(item.crumb)}</li>`;
+        })
+        .join("");
+    } else {
+      bcWrap.hidden = true;
+      bcList.innerHTML = "";
+    }
+
+    const okBtn = this.el.querySelector("#ragnosDetailDrawer_ok");
+    okBtn.hidden = !top.canSave;
+    okBtn.className = "btn btn-success";
+    okBtn.innerHTML = top.okLabel;
+
+    const cancelBtn = this.el.querySelector("#ragnosDetailDrawer_cancel");
+    cancelBtn.innerHTML = top.cancelLabel;
+  }
+}
+
+/* ==========================================================================
    5. Namespace Composition & Top-Level Global Aliases
    ========================================================================== */
 Ragnos.Stack = RagnosStack;
 Ragnos.Search = RagnosSearch;
 Ragnos.Editor = RagnosRichTextEditor;
 Ragnos.Utils = RagnosUtils;
+Ragnos.DetailDrawer = RagnosDetailDrawer;
 
 window.RagnosStack = RagnosStack;
 window.RagnosSearch = RagnosSearch;
 window.RagnosRichTextEditor = RagnosRichTextEditor;
 window.RagnosUtils = RagnosUtils;
+window.RagnosDetailDrawer = RagnosDetailDrawer;
