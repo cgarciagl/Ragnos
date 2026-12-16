@@ -666,9 +666,9 @@ class RagnosDetailDrawer {
           </nav>
         </div>
         <div class="offcanvas-body p-3" id="ragnosDetailDrawerBody"></div>
-        <div class="border-top bg-body-tertiary px-3 py-2 d-flex justify-content-between align-items-center gap-2" id="ragnosDetailDrawerFooter">
+        <div class="border-top bg-body-tertiary px-3 py-2 d-flex justify-content-start align-items-center gap-2" id="ragnosDetailDrawerFooter">
           <button type="button" class="btn btn-success" id="ragnosDetailDrawer_ok"></button>
-          <button type="button" class="btn btn-secondary ms-auto" id="ragnosDetailDrawer_cancel"></button>
+          <button type="button" class="btn btn-secondary" id="ragnosDetailDrawer_cancel"></button>
         </div>
       </div>`;
     this.el = wrapper.firstElementChild;
