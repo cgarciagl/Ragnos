@@ -124,6 +124,10 @@ class Reportes extends BaseController
             return strcmp($a['productLine'], $b['productLine']);
         });
 
+        foreach ($datos as $key => $value) {
+            $datos[$key]['TotalVendidoUltimos6Meses'] = moneyFormat($value['TotalVendidoUltimos6Meses']);
+        }
+
         $reporte = new RSimpleLevelReport();
         $reporte->setShowTotals(true);
         $reporte->quickSetup(lang('Demo.rep_slow_movers'), $datos, [
