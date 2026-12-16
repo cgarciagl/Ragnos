@@ -125,69 +125,35 @@
         });
 
         <?php if ($canSave ?? true): ?>
-        // Detectar si este formulario está dentro de una sección de "Detalles":
-        // el aviso amarillo solo aparece cuando el usuario modifica algún campo
-        // (y desaparece si revierte al valor inicial). Se inserta al final de la
-        // tarjeta para no desplazar los campos mientras escribe.
+        // Marcar data-dirty="1" cuando el usuario modifica algún campo en un
+        // detalle, para que el Offcanvas pida confirmación al cerrar sin guardar.
         const formCard = document.getElementById('<?= $formCardId ?>');
-        const drawer = formCard?.closest('#ragnosDetailDrawer');
-        if (formCard && (drawer || formCard.closest('[id^="detalle"]'))) {
-            const button = drawer
-                ? drawer.querySelector('#ragnosDetailDrawer_ok')
-                : formCard.closest('.tab-pane')?.querySelector('.card-footer [id$="btn_ok"]');
+        if (formCard && formCard.closest('#ragnosDetailDrawer, [id^="detalle"]')) {
             const form = formCard.querySelector('form');
-            if (button && !button.hidden && form) {
-                const origBtnHtml = button.innerHTML;
+            if (form) {
                 const readFieldValue = (el) => {
                     if (el.type === 'checkbox' || el.type === 'radio') return el.checked ? '1' : '0';
                     return el.value ?? '';
                 };
-                const getTrackableFields = () => Array.from(form.querySelectorAll('input, select, textarea'))
-                    .filter((el) => el.name && el.type !== 'hidden' && !el.disabled);
-
                 const initialValues = new Map();
-                getTrackableFields().forEach((el) => initialValues.set(el, readFieldValue(el)));
+                Array.from(form.querySelectorAll('input, select, textarea'))
+                    .filter((el) => el.name && el.type !== 'hidden' && !el.disabled)
+                    .forEach((el) => initialValues.set(el, readFieldValue(el)));
 
-                const isDirty = () => {
+                const syncDirty = () => {
+                    let dirty = false;
                     for (const [el, initVal] of initialValues.entries()) {
-                        if (readFieldValue(el) !== initVal) return true;
-                    }
-                    return false;
-                };
-
-                const setDetailDirty = (dirty) => {
-                    const existingAlert = formCard.querySelector('.alert-detail-form');
-                    if (dirty) {
-                        formCard.dataset.dirty = '1';
-                        formCard.classList.remove('border-0', 'shadow-sm');
-                        formCard.classList.add('border-warning', 'border-3', 'shadow');
-                        if (!existingAlert) {
-                            const htmlAlert = `
-                            <div class="alert alert-warning d-flex align-items-center mb-0 alert-detail-form py-2 px-3" style="border-top-left-radius: 0; border-top-right-radius: 0;">
-                                <i class="bi bi-exclamation-triangle-fill fs-5 me-2"></i>
-                                <div class="small">
-                                    <strong class="text-body"><?= lang('Ragnos.Ragnos_detail_form_alert_title') ?></strong>
-                                    <span class="text-body ms-1"><?= lang('Ragnos.Ragnos_detail_form_alert_text') ?></span>
-                                </div>
-                            </div>`;
-                            formCard.insertAdjacentHTML('beforeend', htmlAlert);
+                        if (readFieldValue(el) !== initVal) {
+                            dirty = true;
+                            break;
                         }
-                        button.classList.remove('btn-success');
-                        button.classList.add('btn-warning', 'fw-bold', 'text-dark', 'border-dark');
-                        button.innerHTML = '<i class="bi bi-check-lg"></i>&nbsp; <?= lang('Ragnos.Ragnos_accept_and_save_detail') ?>';
-                    } else {
-                        delete formCard.dataset.dirty;
-                        formCard.classList.remove('border-warning', 'border-3', 'shadow');
-                        if (existingAlert) existingAlert.remove();
-                        button.classList.remove('btn-warning', 'fw-bold', 'text-dark', 'border-dark');
-                        button.classList.add('btn-success');
-                        button.innerHTML = origBtnHtml;
                     }
+                    if (dirty) formCard.dataset.dirty = '1';
+                    else delete formCard.dataset.dirty;
                 };
 
-                const onFieldChange = () => setDetailDirty(isDirty());
-                form.addEventListener('input', onFieldChange);
-                form.addEventListener('change', onFieldChange);
+                form.addEventListener('input', syncDirty);
+                form.addEventListener('change', syncDirty);
             }
         }
         <?php endif; ?>

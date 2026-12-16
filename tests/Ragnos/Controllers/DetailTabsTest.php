@@ -101,7 +101,7 @@ namespace Tests\Ragnos\Controllers {
             $this->assertStringNotContainsString('border-warning', $html, 'Sin botón de guardar tampoco debe destacarse la tarjeta en amarillo');
         }
 
-        public function testEditableDetailFormRequiresVisibleSaveButtonForAlert(): void
+        public function testEditableDetailFormTracksDirtyStateWithoutYellowAlert(): void
         {
             $html = view('Ragnos\Views\rdatasetmodel/form_data', [
                 'fields'            => [],
@@ -113,10 +113,9 @@ namespace Tests\Ragnos\Controllers {
                 'canSave'           => true,
             ]);
 
-            $this->assertStringContainsString('alert-detail-form', $html);
-            $this->assertStringContainsString('.card-footer [id$="btn_ok"]', $html);
-            $this->assertStringContainsString('if (button && !button.hidden && form)', $html);
-            $this->assertStringContainsString("form.addEventListener('input', onFieldChange)", $html);
+            $this->assertStringNotContainsString('alert-detail-form', $html);
+            $this->assertStringContainsString("formCard.dataset.dirty = '1'", $html);
+            $this->assertStringContainsString("form.addEventListener('input', syncDirty)", $html);
         }
 
         public function testDetailTabsSkipsAncestorsToPreventCycles(): void
