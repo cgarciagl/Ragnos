@@ -46,6 +46,8 @@ class RagnosConfig extends BaseConfig
 | `$currency` | `string` | Define el código de moneda por defecto (ej. 'USD', 'MXN', 'EUR') utilizado en los helpers de formateo de dinero.                                              |
 | `$locale`   | `string` | Define el locale predeterminado para formatos de fecha y número (ej. 'es_MX', 'en_US'). Nota: Esto es independiente del idioma de la interfaz que maneja CI4. |
 
+> **Formato de moneda:** La combinación por defecto (`$locale = 'es_MX'` y `$currency = 'USD'`) conserva el formato `$1,234.56`. Si cambias `$locale` y `$currency` (por ejemplo, `'es_ES'`/`'EUR'`, `'pt_BR'`/`'BRL'` o `'ja_JP'`/`'JPY'`), Ragnos adapta automáticamente símbolo, separadores de miles/decimales y cantidad de decimales en tablas, formularios y tableros, guardando siempre el número puro en la base de datos.
+
 ### Autenticación y API
 
 | Variable | Tipo | Descripción |

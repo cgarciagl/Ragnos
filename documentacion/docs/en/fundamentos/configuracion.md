@@ -46,6 +46,8 @@ class RagnosConfig extends BaseConfig
 | `$currency` | `string` | Defines the default currency code (e.g., 'USD', 'MXN', 'EUR') used in money formatting helpers.                                                      |
 | `$locale`   | `string` | Defines the default locale for date and number formats (e.g., 'es_MX', 'en_US'). Note: This is independent of the interface language handled by CI4. |
 
+> **Currency formatting:** The default combination (`$locale = 'es_MX'` and `$currency = 'USD'`) preserves the `$1,234.56` format. If you change `$locale` and `$currency` (for example, `'es_ES'`/`'EUR'`, `'pt_BR'`/`'BRL'`, or `'ja_JP'`/`'JPY'`), Ragnos automatically adapts the symbol, thousand/decimal separators, and decimal places across tables, forms, and dashboards, while always storing the plain numeric value in the database.
+
 ### Authentication and API
 
 | Variable | Type | Description |
