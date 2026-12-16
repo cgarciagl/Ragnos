@@ -223,6 +223,7 @@ $clase              = mapClassToURL($controller_class);
     [
         'controllerUniqueID' => $controllerUniqueID,
         'tableController'    => $tableController,
+        'title'              => $title ?? $tableController,
         'clase'              => $clase,
         'hasdetails'         => $hasdetails,
         'master'             => $master,

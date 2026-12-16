@@ -130,8 +130,11 @@
         // (y desaparece si revierte al valor inicial). Se inserta al final de la
         // tarjeta para no desplazar los campos mientras escribe.
         const formCard = document.getElementById('<?= $formCardId ?>');
-        if (formCard && formCard.closest('[id^="detalle"]')) {
-            const button = formCard.closest('.tab-pane')?.querySelector('.card-footer [id$="btn_ok"]');
+        const drawer = formCard?.closest('#ragnosDetailDrawer');
+        if (formCard && (drawer || formCard.closest('[id^="detalle"]'))) {
+            const button = drawer
+                ? drawer.querySelector('#ragnosDetailDrawer_ok')
+                : formCard.closest('.tab-pane')?.querySelector('.card-footer [id$="btn_ok"]');
             const form = formCard.querySelector('form');
             if (button && !button.hidden && form) {
                 const origBtnHtml = button.innerHTML;

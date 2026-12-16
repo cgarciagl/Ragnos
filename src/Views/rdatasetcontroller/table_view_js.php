@@ -40,11 +40,13 @@
         <?= $controllerUniqueID ?>refreshAjax();
     });
 
-    document.getElementById('<?= $controllerUniqueID ?>btn_ok').addEventListener('click', (event) => {
-        event.preventDefault();
-        const widget = document.getElementById('<?= $controllerUniqueID ?>');
-        const form = widget.querySelector('#<?= $controllerUniqueID ?>_FormContent form');
+    function <?= $controllerUniqueID ?>isDetailWidget() {
+        return Boolean(document.getElementById('<?= $controllerUniqueID ?>')?.closest('[id^="detalle"], #ragnosDetailDrawer'));
+    }
+
+    function <?= $controllerUniqueID ?>submitForm(form, inDrawer = false) {
         if (!form) return;
+        const container = form.closest('.ragnos-drawer-frame') || document.getElementById('<?= $controllerUniqueID ?>');
 
         const formData = new FormData(form);
         form.querySelectorAll('input[type="datetime-local"]').forEach((input) => {
@@ -59,7 +61,7 @@
         Object.entries(<?= $controllerUniqueID ?>requestParams()).forEach(([key, value]) => formData.append(key, value));
 
         form.querySelectorAll('.ui-state-error').forEach((error) => error.remove());
-        widget.querySelectorAll('.has-error').forEach((group) => group.classList.remove('has-error'));
+        container?.querySelectorAll('.has-error').forEach((group) => group.classList.remove('has-error'));
 
         uploadObject('<?= $clase ?>/formProcess', formData, (response, error) => {
             if (error) {
@@ -97,17 +99,29 @@
                 return;
             }
 
-            <?php if ($hasdetails): ?>
-                if (response.insertedid) {
-                    <?= $controllerUniqueID ?>getform(response.insertedid);
-                } else {
+            if (inDrawer && window.RagnosDetailDrawer) {
+                <?php if ($hasdetails): ?>
+                    if (response.insertedid) {
+                        <?= $controllerUniqueID ?>openInDrawer(response.insertedid, true);
+                    } else {
+                        RagnosDetailDrawer.pop();
+                    }
+                <?php else: ?>
+                    RagnosDetailDrawer.pop();
+                <?php endif; ?>
+            } else {
+                <?php if ($hasdetails): ?>
+                    if (response.insertedid) {
+                        <?= $controllerUniqueID ?>getform(response.insertedid);
+                    } else {
+                        document.getElementById('tab_<?= $controllerUniqueID ?>_Table').click();
+                        <?= $controllerUniqueID ?>refreshAjax();
+                    }
+                <?php else: ?>
                     document.getElementById('tab_<?= $controllerUniqueID ?>_Table').click();
                     <?= $controllerUniqueID ?>refreshAjax();
-                }
-            <?php else: ?>
-                document.getElementById('tab_<?= $controllerUniqueID ?>_Table').click();
-                <?= $controllerUniqueID ?>refreshAjax();
-            <?php endif; ?>
+                <?php endif; ?>
+            }
 
             showToast(
                 response.insertedid
@@ -116,9 +130,61 @@
                 'success'
             );
         });
+    }
+
+    document.getElementById('<?= $controllerUniqueID ?>btn_ok').addEventListener('click', (event) => {
+        event.preventDefault();
+        const widget = document.getElementById('<?= $controllerUniqueID ?>');
+        const form = widget.querySelector('#<?= $controllerUniqueID ?>_FormContent form');
+        <?= $controllerUniqueID ?>submitForm(form, false);
     });
 
+    function <?= $controllerUniqueID ?>openInDrawer(id, replaceCurrent = false) {
+        const canSave = String(id) === 'new'
+            ? <?= ($modelo->canInsert ?? true) ? 'true' : 'false' ?>
+            : <?= ($modelo->canUpdate ?? true) ? 'true' : 'false' ?>;
+        const baseTitle = <?= json_encode((string) ($title ?? $tableController), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+        const suffix = String(id) === 'new' ? '<?= lang('Ragnos.Ragnos_new') ?>' : `#${id}`;
+        const label = `${baseTitle} — ${suffix}`;
+
+        const okBtnOrig = document.getElementById('<?= $controllerUniqueID ?>btn_ok');
+        const cancelBtnOrig = document.getElementById('<?= $controllerUniqueID ?>btn_cancel');
+
+        let frameEl = null;
+        if (!replaceCurrent) {
+            frameEl = RagnosDetailDrawer.push({
+                title: label,
+                crumb: label,
+                canSave,
+                okLabel: okBtnOrig ? okBtnOrig.innerHTML : undefined,
+                cancelLabel: cancelBtnOrig ? cancelBtnOrig.innerHTML : undefined,
+                onSave: (frame) => <?= $controllerUniqueID ?>submitForm(frame.querySelector('form'), true),
+                onAfterClose: () => <?= $controllerUniqueID ?>refreshAjax(),
+            });
+            frameEl.innerHTML = '<div class="text-center py-5 text-body-secondary"><div class="spinner-border spinner-border-sm me-2" role="status"></div><?= lang('Ragnos.Ragnos_loading') ?></div>';
+        }
+
+        getValue(`<?= $clase ?>/getFormData/${id}`, <?= $controllerUniqueID ?>requestParams(), (response, error) => {
+            if (error || response === null) {
+                console.error('Unable to load form:', error);
+                Swal.fire({ icon: 'error', text: '<?= lang('Ragnos.Ragnos_server_error') ?>' });
+                if (!replaceCurrent) RagnosDetailDrawer.pop();
+                return;
+            }
+            if (replaceCurrent) {
+                RagnosDetailDrawer.replaceTop(response, { title: label, crumb: label, canSave });
+            } else if (frameEl) {
+                setHtml(frameEl, response);
+                frameEl.querySelectorAll('[readonly]').forEach((control) => control.classList.add('text-bg-info'));
+            }
+        });
+    }
+
     function <?= $controllerUniqueID ?>getform(id) {
+        if (<?= $controllerUniqueID ?>isDetailWidget() && window.RagnosDetailDrawer) {
+            <?= $controllerUniqueID ?>openInDrawer(id, false);
+            return;
+        }
         const formContent = document.getElementById('<?= $controllerUniqueID ?>_FormContent');
         formContent.replaceChildren();
         formContent.hidden = true;
@@ -141,6 +207,18 @@
     }
 
     document.querySelectorAll('#<?= $controllerUniqueID ?> button[data-bs-toggle="tab"]').forEach((button) => {
+        button.addEventListener('show.bs.tab', (event) => {
+            if (event.target.dataset.bsTarget !== '#<?= $controllerUniqueID ?>_Form') return;
+            if (!<?= $controllerUniqueID ?>isDetailWidget() || !window.RagnosDetailDrawer) return;
+            event.preventDefault();
+            const widget = document.getElementById('<?= $controllerUniqueID ?>');
+            let activeId = widget.dataset.idactivo || '';
+            if (!activeId) {
+                activeId = widget.querySelector('tbody tr td:last-child')?.dataset.idr || '';
+                widget.dataset.idactivo = activeId;
+            }
+            if (activeId) <?= $controllerUniqueID ?>openInDrawer(activeId, false);
+        });
         button.addEventListener('shown.bs.tab', (event) => {
             if (event.target.dataset.bsTarget !== '#<?= $controllerUniqueID ?>_Form') return;
             const widget = document.getElementById('<?= $controllerUniqueID ?>');
