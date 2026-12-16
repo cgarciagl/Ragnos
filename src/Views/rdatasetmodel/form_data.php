@@ -182,8 +182,7 @@ foreach ($detailTabs as $index => $tab) {
             : '<div id="detalle_' . $detailsUid . '_' . $pane['index'] . '"></div>';
     };
     ?>
-    <hr />
-    <div class="row clearfix" id="panel_<?= $detailsUid ?>">
+    <div class="row clearfix mt-3" id="panel_<?= $detailsUid ?>" data-role="ragnos-detail-panel">
         <div class="card shadow-sm border-secondary">
             <?php if (count($panes) == 1): ?>
                 <div class="card-header pt-3 bg-body-secondary">
@@ -229,12 +228,21 @@ foreach ($detailTabs as $index => $tab) {
         onReady(() => {
             let primaryKeyValue = '<?php echo $primaryKeyValue; ?>';
             let detailAncestors = <?= json_encode(implode(',', $detailAncestors), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+            const panelEl = document.getElementById("panel_<?= $detailsUid ?>");
             // En un alta ('new') todavía no hay maestro: el detalle se muestra al
             // guardar. Antes se cargaba con maestro 'new' y PostgreSQL fallaba
             // con WHERE "orderNumber" = 'new' en una columna entera.
             if (primaryKeyValue === '' || primaryKeyValue === 'new') {
-                document.getElementById("panel_<?= $detailsUid ?>")?.remove();
+                panelEl?.remove();
             } else {
+                // En el maestro (fuera del Offcanvas), colocar el panel de detalles
+                // debajo de los botones Aceptar/Cancelar del maestro para que esos
+                // botones queden junto a sus propios campos.
+                if (panelEl && !panelEl.closest('#ragnosDetailDrawer')) {
+                    const formPane = panelEl.closest('.Ragnos-formcontent')?.parentElement;
+                    const footer = formPane?.querySelector(':scope > .card-footer');
+                    if (footer) footer.after(panelEl);
+                }
                 <?php foreach ($detailTabs as $index => $tab): ?>
                     RagnosUtils.showControllerTableIn('#detalle_<?= $detailsUid ?>_<?= $index ?>', '<?= $tab['url'] ?>', primaryKeyValue, detailAncestors);
                 <?php endforeach; ?>

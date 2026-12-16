@@ -448,7 +448,7 @@ async function crud(url, { create, key, edit, check, deleteBlocked, cleanup }) {
     ok('alta de la orden');
 
     // Con detalles, tras el alta se vuelve a abrir el formulario con el detalle.
-    const detail = page.locator(`#${id}_FormContent .Ragnos-widget`).first();
+    const detail = page.locator(`#${id}_Form .Ragnos-widget`).first();
     await detail.waitFor({ timeout: 15000 });
     const did = await detail.getAttribute('id');
     await openNew(did);
@@ -468,7 +468,7 @@ async function crud(url, { create, key, edit, check, deleteBlocked, cleanup }) {
 
     // Borrar el renglón y luego la orden.
     await openFirstRow(id);
-    const detail2 = page.locator(`#${id}_FormContent .Ragnos-widget`).first();
+    const detail2 = page.locator(`#${id}_Form .Ragnos-widget`).first();
     await detail2.locator('table tbody tr td').first().waitFor({ timeout: 15000 });
     const did2 = await detail2.getAttribute('id');
     await deleteFirstRow(did2);

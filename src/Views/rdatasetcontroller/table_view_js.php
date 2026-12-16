@@ -197,6 +197,7 @@
             return;
         }
         const formContent = document.getElementById('<?= $controllerUniqueID ?>_FormContent');
+        document.querySelectorAll('#<?= $controllerUniqueID ?>_Form > [data-role="ragnos-detail-panel"]').forEach((el) => el.remove());
         formContent.replaceChildren();
         formContent.hidden = true;
         // Sin permiso de alta o de edición, el formulario queda de consulta.
