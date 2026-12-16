@@ -1,12 +1,12 @@
 # Ragnos v2.0.0
 
-The biggest Ragnos release so far, published together with **PyroStudio 2.0**. It adds two new database engines, AI integration, bulk work on records, finer permissions, two-step verification and declarative dashboards. It also includes everything planned for 1.2, which was never released on its own.
+The biggest Ragnos release so far, published together with **PyroStudio 2.0**. It adds five new database engines (PostgreSQL, SQLite, Oracle, Firebird and SQL Server), AI integration, bulk work on records, finer permissions, two-step verification and declarative dashboards. It also includes everything planned for 1.2, which was never released on its own.
 
-### 🗄️ PostgreSQL and SQLite
+### 🗄️ Five new database engines
 
-- **PostgreSQL 15+** and **SQLite** join MySQL/MariaDB as supported engines. Grids, API, reports, generators and the demo behave the same on all three.
-- `php spark ragnos:sqlite --demo` creates a ready-to-use SQLite database, and the standalone ZIP already includes one: the demo runs with no database server.
-- `portableSql()` and `Ragnos\Database\PortableSql` (`year()`, `month()`, `yearMonth()`) help you write one query for all three engines.
+- **PostgreSQL 15+**, **SQLite**, **Oracle 19c+**, **Firebird 4.0+** and **Microsoft SQL Server 2017+** join MySQL/MariaDB as supported engines. Grids, API, reports, generators and the demo behave the same on all six.
+- Engine installers: `php spark ragnos:sqlite --demo`, `ragnos:oracle --demo`, `ragnos:firebird --demo` and `ragnos:sqlsrv --demo` create the Ragnos tables (and optionally the demo). The standalone ZIP already includes a ready-to-use SQLite database so the demo runs with no database server.
+- `portableSql()` and `Ragnos\Database\PortableSql` (`year()`, `month()`, `yearMonth()`) help you write one query for all six engines.
 
 ### 🤖 AI
 
@@ -35,7 +35,7 @@ The biggest Ragnos release so far, published together with **PyroStudio 2.0**. I
 
 1. **Run `php spark migrate`.** It adds the two-step verification columns to `gen_usuarios` and the `gen_permisos` table (safe if they already exist).
 2. **CSRF is on by default.** Bring the `csrf` and `secureheaders` filters into your `app/Config/Filters.php` and the settings into `app/Config/Security.php`. If you have your own `fetch()` calls with `POST`, add `Ragnos.Http.csrfHeaders()`.
-3. **Files in `app/` to copy or compare:** `app/Commands/` (`Doctor.php`, `Mcp.php`, `MakeDataset.php`, `SqliteInstall.php`), `app/Config/RagnosMenu.php` and `app/Libraries/MenuBuilder.php`, and for two-step verification `Controllers/Admin.php`, `Views/admin/verificar.php`, `Views/admin/perfil.php` and the `tfa_*` language keys; for editable permissions `Controllers/Gruposdeusuarios.php`, `Controllers/Permisos.php` (Shield), `Views/admin/permisos.php`, `Views/admin/permisos_shield.php`, the `perm_*` keys and `$shieldAdminGroups` in `Config/RagnosConfig.php`.
+3. **Files in `app/` to copy or compare:** `app/Commands/` (`Doctor.php`, `Mcp.php`, `MakeDataset.php`, `SqliteInstall.php`, `OracleInstall.php`, `FirebirdInstall.php`, `SqlsrvInstall.php`), `app/Config/RagnosMenu.php` and `app/Libraries/MenuBuilder.php`, and for two-step verification `Controllers/Admin.php`, `Views/admin/verificar.php`, `Views/admin/perfil.php` and the `tfa_*` language keys; for editable permissions `Controllers/Gruposdeusuarios.php`, `Controllers/Permisos.php` (Shield), `Views/admin/permisos.php`, `Views/admin/permisos_shield.php`, the `perm_*` keys and `$shieldAdminGroups` in `Config/RagnosConfig.php`.
 4. **API login:** accounts with two-step verification turned on must also send `codigo`.
 
 The full list is in the upgrade guide: https://ragnos.build/docs/en/fundamentos/actualizacion/
