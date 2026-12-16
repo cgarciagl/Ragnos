@@ -84,6 +84,14 @@ Si el maestro también tiene un [`_customFormDataFooter()`](../avanzado/hooks.md
 - En un registro nuevo no hay resumen ni detalles: aparecen al guardar.
 - Sin detalles, el footer sigue debajo del formulario, como siempre.
 
+### Detalles anidados y protección contra ciclos
+
+Un controlador de detalle también puede declarar su propio `setDetailsController()`. En la demo, `Tienda\ClientesOrdenes` muestra `Tienda\Ordenesdetalles`, así que al abrir una orden desde la pestaña del cliente se consultan también sus renglones de producto.
+
+- **Sin referencias circulares:** Ragnos propaga la cadena de controladores abiertos (`Ragnos_ancestors`) y omite automáticamente cualquier detalle que ya aparezca como ancestro, cortando cualquier ciclo (`A → B → A`).
+- **Profundidad máxima:** por defecto se permiten hasta `3` niveles de detalle anidados; puedes ajustarlo con `$this->setMaxDetailDepth(2)`.
+- **Aviso de cambios sin guardar:** en un detalle editable, el marco y el aviso amarillo aparecen únicamente cuando el usuario modifica algún campo del formulario (y desaparecen si revierte el valor al original).
+
   La relación se basa en que el campo `orderNumber` en estos controladores es el mismo, y este es la llave primaria en el maestro.
 
 ## 2. Configurando el Detalle (Controlador `Ordenesdetalles`)

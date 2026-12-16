@@ -17,6 +17,10 @@ abstract class RDatasetController extends RDataset
 
     public $master = NULL;
 
+    /** @var list<string> Controladores ancestros en la jerarquía de detalles (para cortar ciclos). */
+    public array $detailAncestors = [];
+    private int $maxDetailDepth = 3;
+
     use ResponseTrait;
 
     public function getOpenApiDefinition(): array
@@ -32,6 +36,17 @@ abstract class RDatasetController extends RDataset
         parent::__construct();
         //si en el request viene el parametro "master" se asigna a la propiedad "master"
         $this->master = getInputValue('Ragnos_master', null);
+        $rawAncestors = (string) getInputValue('Ragnos_ancestors', '');
+        if ($rawAncestors !== '') {
+            $parsed = [];
+            foreach (explode(',', $rawAncestors) as $item) {
+                $norm = self::normalizeDetailController($item);
+                if ($norm !== '' && ! in_array($norm, $parsed, true)) {
+                    $parsed[] = $norm;
+                }
+            }
+            $this->detailAncestors = $parsed;
+        }
     }
 
     function setEnableAudit($band): void
@@ -99,15 +114,51 @@ abstract class RDatasetController extends RDataset
         return $this->footerTab !== '' ? $this->footerTab : lang('Ragnos.summary');
     }
 
+    /** Normaliza un nombre de controlador de detalle sin App\Controllers\ y con \ como separador. */
+    private static function normalizeDetailController(string $dc): string
+    {
+        $dc = trim(str_replace('/', '\\', $dc), '\\');
+        if (str_starts_with($dc, 'App\\Controllers\\')) {
+            $dc = substr($dc, strlen('App\\Controllers\\'));
+        }
+
+        return $dc;
+    }
+
+    /** Límite máximo de niveles de detalle anidados (por defecto 3). */
+    function setMaxDetailDepth(int $depth): void
+    {
+        $this->maxDetailDepth = max(1, $depth);
+    }
+
+    function getMaxDetailDepth(): int
+    {
+        return $this->maxDetailDepth;
+    }
+
+    /**
+     * Cadena de ancestros que heredarán los detalles de este controlador
+     * (los ancestros recibidos más el propio controlador).
+     *
+     * @return list<string>
+     */
+    function detailAncestorsForChildren(): array
+    {
+        $chain   = $this->detailAncestors;
+        $current = self::normalizeDetailController(static::class);
+        if ($current !== '' && ! in_array(strtolower($current), array_map('strtolower', $chain), true)) {
+            $chain[] = $current;
+        }
+
+        return $chain;
+    }
+
     /** Clases de detalle registradas, sin App\Controllers\ y con \ como separador. */
     function detailControllers(): array
     {
         $list = [];
         foreach ((array) ($this->detailsController ?? []) as $dc) {
-            $dc = trim(str_replace('/', '\\', (string) $dc), '\\');
-            if (str_starts_with($dc, 'App\\Controllers\\')) {
-                $dc = substr($dc, strlen('App\\Controllers\\'));
-            }
+            $dc = self::normalizeDetailController((string) $dc);
             if ($dc !== '') {
                 $list[] = $dc;
             }
@@ -119,14 +170,24 @@ abstract class RDatasetController extends RDataset
     /**
      * Pestañas de detalle que el usuario puede ver: controller, url y title (el
      * setTitle() del detalle). Un detalle sin permiso de lectura no aparece, en
-     * lugar de romper el formulario del maestro con su 403.
+     * lugar de romper el formulario del maestro con su 403. También omite
+     * cualquier controlador ya presente en la cadena de ancestros (evita ciclos)
+     * y corta al alcanzar maxDetailDepth.
      *
      * @return list<array{controller: string, url: string, title: string}>
      */
     function detailTabs(): array
     {
-        $tabs = [];
+        if (count($this->detailAncestors) >= $this->maxDetailDepth) {
+            return [];
+        }
+
+        $seenLower = array_map('strtolower', $this->detailAncestorsForChildren());
+        $tabs      = [];
         foreach ($this->detailControllers() as $dc) {
+            if (in_array(strtolower($dc), $seenLower, true)) {
+                continue;
+            }
             $class    = 'App\\Controllers\\' . $dc;
             $title    = basename(str_replace('\\', '/', $dc));
             $readable = true;
@@ -254,10 +315,11 @@ abstract class RDatasetController extends RDataset
 
     private function getTableData(): array
     {
-        $data               = $this->getCommonData();
-        $data['hasdetails'] = $this->hasDetails();
-        $data['master']     = $this->master;
-        $data['bulkActions'] = $this->bulkActions();
+        $data                    = $this->getCommonData();
+        $data['hasdetails']      = $this->hasDetails();
+        $data['master']          = $this->master;
+        $data['detailAncestors'] = $this->detailAncestors;
+        $data['bulkActions']     = $this->bulkActions();
         return $data;
     }
 

@@ -524,6 +524,7 @@ trait CrudOperationsTrait
         $data['fields']            = $this->ofieldlist;
         $data['detailsController'] = $this->controller->detailsController;
         $data['detailTabs']        = $this->controller->hasDetails() ? $this->controller->detailTabs() : [];
+        $data['detailAncestors']   = $this->controller->detailAncestorsForChildren();
         $data['primaryKey']        = $this->primaryKey;
         $data['primaryKeyValue']   = $id;
         $data['summaryTab']        = $summary;

@@ -86,6 +86,14 @@ If the master also has a [`_customFormDataFooter()`](../avanzado/hooks.md#_custo
 - A new record has neither summary nor details: they appear once it's saved.
 - Without details, the footer stays below the form, as always.
 
+### Nested Details and Cycle Protection
+
+A detail controller can also declare its own `setDetailsController()`. In the demo, `Tienda\ClientesOrdenes` declares `Tienda\Ordenesdetalles`, so opening an order from a customer's tab also displays its product lines.
+
+- **No circular references:** Ragnos propagates the chain of open controllers (`Ragnos_ancestors`) and automatically omits any detail that already appears as an ancestor, cutting off any cycle (`A → B → A`).
+- **Maximum depth:** up to `3` nested detail levels are allowed by default; you can adjust this with `$this->setMaxDetailDepth(2)`.
+- **Unsaved-changes notice:** in an editable detail form, the yellow highlight and warning appear only once the user modifies a field (and disappear if the value is reverted to its original state).
+
   The relationship is based on the `orderNumber` field in these controllers being the same, and this is the primary key in the master.
 
 ## 2. Configuring the Detail (`Ordenesdetalles` Controller)

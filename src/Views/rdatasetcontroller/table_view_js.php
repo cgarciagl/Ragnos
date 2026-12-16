@@ -7,8 +7,12 @@
     function <?= $controllerUniqueID ?>requestParams(extra = {}) {
         const params = { ...(globalThis.Ragnos_csrf || {}), ...extra };
         delete params.Ragnos_master;
+        delete params.Ragnos_ancestors;
         <?php if ($master): ?>
             params.Ragnos_master = <?= json_encode((string) $master, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+        <?php endif; ?>
+        <?php if (! empty($detailAncestors)): ?>
+            params.Ragnos_ancestors = <?= json_encode(implode(',', $detailAncestors), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
         <?php endif; ?>
         return params;
     }

@@ -115,7 +115,34 @@ namespace Tests\Ragnos\Controllers {
 
             $this->assertStringContainsString('alert-detail-form', $html);
             $this->assertStringContainsString('.card-footer [id$="btn_ok"]', $html);
-            $this->assertStringContainsString('if (button && !button.hidden)', $html);
+            $this->assertStringContainsString('if (button && !button.hidden && form)', $html);
+            $this->assertStringContainsString("form.addEventListener('input', onFieldChange)", $html);
+        }
+
+        public function testDetailTabsSkipsAncestorsToPreventCycles(): void
+        {
+            Services::injectMock('Admin_aut', new FakeAuth('Consulta'));
+            $master = new MaestroConPestanas();
+            $master->detailAncestors = ['RagnosTestFixtures\DetalleAbierto'];
+
+            $tabs = $master->detailTabs();
+            $this->assertSame(['PedidosPermisos', 'NoExiste'], array_column($tabs, 'title'), 'Un detalle ya presente en los ancestros se omite para evitar ciclos');
+
+            $childrenAncestors = $master->detailAncestorsForChildren();
+            $this->assertSame(
+                ['RagnosTestFixtures\DetalleAbierto', 'RagnosTestFixtures\MaestroConPestanas'],
+                $childrenAncestors,
+            );
+        }
+
+        public function testDetailTabsStopsAtMaxDetailDepth(): void
+        {
+            Services::injectMock('Admin_aut', new FakeAuth('Consulta'));
+            $master = new MaestroConPestanas();
+            $master->setMaxDetailDepth(2);
+            $master->detailAncestors = ['NivelUno', 'NivelDos'];
+
+            $this->assertSame([], $master->detailTabs(), 'Al alcanzar maxDetailDepth no se renderizan más niveles de detalle');
         }
     }
 }

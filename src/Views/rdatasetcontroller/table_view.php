@@ -226,6 +226,7 @@ $clase              = mapClassToURL($controller_class);
         'clase'              => $clase,
         'hasdetails'         => $hasdetails,
         'master'             => $master,
+        'detailAncestors'    => $detailAncestors ?? [],
         'sortingField'       => $sortingField,
         'sortingDir'         => $sortingDir,
         'bulkActions'        => $bulkActions ?? [],

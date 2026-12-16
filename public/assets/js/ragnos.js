@@ -605,10 +605,11 @@ class RagnosRichTextEditor {
    4. Ragnos.Utils / RagnosUtils
    ========================================================================== */
 class RagnosUtils {
-  static async showControllerTableIn(selector, controller, master = "") {
+  static async showControllerTableIn(selector, controller, master = "", ancestors = "") {
     try {
       const parameters = { ...(globalThis.Ragnos_csrf || {}) };
       if (master) parameters.Ragnos_master = master;
+      if (ancestors) parameters.Ragnos_ancestors = ancestors;
       setHtml(
         selector,
         await getValue(`${controller}/tableByAjax`, parameters),

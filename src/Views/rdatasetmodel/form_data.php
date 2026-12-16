@@ -64,7 +64,7 @@
                 foreach ($groups as $groupName => $groupFields) {
                     $tabs[$groupName] = array_merge($tabs[$groupName] ?? [], $groupFields);
                 }
-                $uniqueTabId = isset($primaryKeyValue) ? md5($primaryKey . '_' . $primaryKeyValue) : uniqid();
+                $uniqueTabId = md5($formCardId . '_' . ($primaryKey ?? '') . '_' . ($primaryKeyValue ?? ''));
                 ?>
                 <ul class="nav nav-tabs" id="myTab<?= $uniqueTabId ?>" role="tablist" data-role="ragnos-field-tabs">
                     <?php $loop = 0;
@@ -125,33 +125,66 @@
         });
 
         <?php if ($canSave ?? true): ?>
-        // Detectar si este formulario está dentro de una sección de "Detalles"
+        // Detectar si este formulario está dentro de una sección de "Detalles":
+        // el aviso amarillo solo aparece cuando el usuario modifica algún campo
+        // (y desaparece si revierte al valor inicial). Se inserta al final de la
+        // tarjeta para no desplazar los campos mientras escribe.
         const formCard = document.getElementById('<?= $formCardId ?>');
-        if (formCard.closest('[id^="detalle"]')) {
-            // Solo destacar y mostrar el aviso si el botón de guardar está visible
+        if (formCard && formCard.closest('[id^="detalle"]')) {
             const button = formCard.closest('.tab-pane')?.querySelector('.card-footer [id$="btn_ok"]');
-            if (button && !button.hidden) {
-                // Añadir estilos para destacar la tarjeta
-                formCard.classList.remove('border-0', 'shadow-sm');
-                formCard.classList.add('border-warning', 'border-3', 'shadow');
+            const form = formCard.querySelector('form');
+            if (button && !button.hidden && form) {
+                const origBtnHtml = button.innerHTML;
+                const readFieldValue = (el) => {
+                    if (el.type === 'checkbox' || el.type === 'radio') return el.checked ? '1' : '0';
+                    return el.value ?? '';
+                };
+                const getTrackableFields = () => Array.from(form.querySelectorAll('input, select, textarea'))
+                    .filter((el) => el.name && el.type !== 'hidden' && !el.disabled);
 
-                // Agregar alerta solo si no se ha agregado antes
-                if (!formCard.querySelector('.alert-detail-form')) {
-                    let htmlAlert = `
-                    <div class="alert alert-warning d-flex align-items-center mb-0 alert-detail-form shadow-sm" style="border-bottom-left-radius: 0; border-bottom-right-radius: 0;">
-                        <i class="bi bi-info-circle-fill fs-3 me-3"></i>
-                        <div>
-                            <h5 class="mb-1 text-body fw-bold"><?= lang('Ragnos.Ragnos_detail_form_alert_title') ?></h5>
-                            <p class="mb-0 text-body"><?= lang('Ragnos.Ragnos_detail_form_alert_text') ?></p>
-                        </div>
-                    </div>`;
-                    formCard.insertAdjacentHTML('afterbegin', htmlAlert);
+                const initialValues = new Map();
+                getTrackableFields().forEach((el) => initialValues.set(el, readFieldValue(el)));
 
-                    // Resaltar el botón de Aceptar propio de esta pestaña
-                    button.classList.remove('btn-success');
-                    button.classList.add('btn-warning', 'fw-bold', 'text-dark', 'border-dark');
-                    button.innerHTML = '<i class="bi bi-check-lg"></i>&nbsp; <?= lang('Ragnos.Ragnos_accept_and_save_detail') ?>';
-                }
+                const isDirty = () => {
+                    for (const [el, initVal] of initialValues.entries()) {
+                        if (readFieldValue(el) !== initVal) return true;
+                    }
+                    return false;
+                };
+
+                const setDetailDirty = (dirty) => {
+                    const existingAlert = formCard.querySelector('.alert-detail-form');
+                    if (dirty) {
+                        formCard.dataset.dirty = '1';
+                        formCard.classList.remove('border-0', 'shadow-sm');
+                        formCard.classList.add('border-warning', 'border-3', 'shadow');
+                        if (!existingAlert) {
+                            const htmlAlert = `
+                            <div class="alert alert-warning d-flex align-items-center mb-0 alert-detail-form py-2 px-3" style="border-top-left-radius: 0; border-top-right-radius: 0;">
+                                <i class="bi bi-exclamation-triangle-fill fs-5 me-2"></i>
+                                <div class="small">
+                                    <strong class="text-body"><?= lang('Ragnos.Ragnos_detail_form_alert_title') ?></strong>
+                                    <span class="text-body ms-1"><?= lang('Ragnos.Ragnos_detail_form_alert_text') ?></span>
+                                </div>
+                            </div>`;
+                            formCard.insertAdjacentHTML('beforeend', htmlAlert);
+                        }
+                        button.classList.remove('btn-success');
+                        button.classList.add('btn-warning', 'fw-bold', 'text-dark', 'border-dark');
+                        button.innerHTML = '<i class="bi bi-check-lg"></i>&nbsp; <?= lang('Ragnos.Ragnos_accept_and_save_detail') ?>';
+                    } else {
+                        delete formCard.dataset.dirty;
+                        formCard.classList.remove('border-warning', 'border-3', 'shadow');
+                        if (existingAlert) existingAlert.remove();
+                        button.classList.remove('btn-warning', 'fw-bold', 'text-dark', 'border-dark');
+                        button.classList.add('btn-success');
+                        button.innerHTML = origBtnHtml;
+                    }
+                };
+
+                const onFieldChange = () => setDetailDirty(isDirty());
+                form.addEventListener('input', onFieldChange);
+                form.addEventListener('change', onFieldChange);
             }
         }
         <?php endif; ?>
@@ -161,8 +194,9 @@
 <?php
 // Pestañas debajo del formulario: el resumen (_customFormDataFooter, si el
 // maestro tiene detalles) y los detalles que el usuario puede ver.
-$detailTabs = $detailTabs ?? [];
-$panes      = [];
+$detailTabs      = $detailTabs ?? [];
+$detailAncestors = $detailAncestors ?? [];
+$panes           = [];
 if (! empty($summaryTab)) {
     $panes[] = ['kind' => 'summary', 'title' => $summaryTab['title'], 'html' => $summaryTab['html']];
 }
@@ -171,15 +205,16 @@ foreach ($detailTabs as $index => $tab) {
 }
 ?>
 <?php if ($panes !== []):
-    $detailsId = 'det_' . preg_replace('/[^A-Za-z0-9_]/', '_', $primaryKey . '_' . $primaryKeyValue);
-    $paneBody  = static function (array $pane) use ($primaryKey, $primaryKeyValue): string {
+    $detailsUid = substr(md5($formCardId . '_' . $primaryKey . '_' . $primaryKeyValue), 0, 12);
+    $detailsId  = 'det_' . $detailsUid;
+    $paneBody   = static function (array $pane) use ($detailsUid): string {
         return $pane['kind'] === 'summary'
             ? '<div data-role="ragnos-summary-tab">' . $pane['html'] . '</div>'
-            : '<div id="detalle' . $primaryKey . '_' . $primaryKeyValue . '_' . $pane['index'] . '"></div>';
+            : '<div id="detalle_' . $detailsUid . '_' . $pane['index'] . '"></div>';
     };
     ?>
     <hr />
-    <div class="row clearfix" id="panel<?= $primaryKey ?>_<?php echo $primaryKeyValue; ?>">
+    <div class="row clearfix" id="panel_<?= $detailsUid ?>">
         <div class="card shadow-sm border-secondary">
             <?php if (count($panes) == 1): ?>
                 <div class="card-header pt-3 bg-body-secondary">
@@ -224,14 +259,15 @@ foreach ($detailTabs as $index => $tab) {
     <script>
         onReady(() => {
             let primaryKeyValue = '<?php echo $primaryKeyValue; ?>';
+            let detailAncestors = <?= json_encode(implode(',', $detailAncestors), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
             // En un alta ('new') todavía no hay maestro: el detalle se muestra al
             // guardar. Antes se cargaba con maestro 'new' y PostgreSQL fallaba
             // con WHERE "orderNumber" = 'new' en una columna entera.
             if (primaryKeyValue === '' || primaryKeyValue === 'new') {
-                document.getElementById("panel<?= $primaryKey ?>_<?php echo $primaryKeyValue; ?>")?.remove();
+                document.getElementById("panel_<?= $detailsUid ?>")?.remove();
             } else {
                 <?php foreach ($detailTabs as $index => $tab): ?>
-                    RagnosUtils.showControllerTableIn('#detalle<?= $primaryKey ?>_<?php echo $primaryKeyValue; ?>_<?= $index ?>', '<?= $tab['url'] ?>', primaryKeyValue);
+                    RagnosUtils.showControllerTableIn('#detalle_<?= $detailsUid ?>_<?= $index ?>', '<?= $tab['url'] ?>', primaryKeyValue, detailAncestors);
                 <?php endforeach; ?>
                 // Una grilla que se dibujó en una pestaña oculta recalcula sus
                 // columnas al mostrarse (y las gráficas del resumen, su tamaño).

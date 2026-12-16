@@ -37,6 +37,8 @@ class ClientesOrdenes extends RDatasetController
         $this->setCanInsert(false);
         $this->setCanUpdate(false);
         $this->setCanDelete(false);
+
+        $this->setDetailsController('Tienda\Ordenesdetalles');
     }
 
     function _filters()
