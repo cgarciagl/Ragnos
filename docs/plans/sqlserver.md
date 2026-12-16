@@ -124,9 +124,9 @@ con `sqlsrv` 5.13.3, ODBC Driver 18 y PHP 8.3.6:
 
 Propuestas por Claude (solo afectan a SQL Server):
 
-- **D0 PyroStudio:** tendrá túnel para SQL Server (confirmado por Carlos el
-  2026-12-15; otro hilo trabaja en él). La documentación lo incluye cuando se
-  conozcan el nombre del archivo y la extensión que usa.
+- **D0 PyroStudio:** túnel HTTP para SQL Server en `tunnel/pyro_tunnel_mssql.php`
+  (confirmado por Carlos el 2026-12-15). Documentado en `pyrostudio.md`,
+  `despliegue.md` y el libro ES/EN.
 
 - **D1 Versión mínima: SQL Server 2017** (`CONCAT_WS`, `TRANSLATE`, `STRING_AGG`,
   y corre en Linux/Docker). CI con 2019 y 2022. Azure SQL Database debería

@@ -34,7 +34,7 @@ It is free software (MIT license), native and lightweight: it is built with Taur
 | PostgreSQL | Yes (TCP) | Yes | `tunnel/pyro_tunnel_pgsql.php` (`pgsql` extension) |
 | Oracle | Yes (TCP) | Yes | `tunnel/pyro_tunnel_oci.php` (`oci8` extension) |
 | Firebird | Planned / pending | Planned / pending | HTTP tunnel for Firebird *(details pending confirmation)* |
-| SQL Server | Planned / pending | Planned / pending | HTTP tunnel for SQL Server *(details pending confirmation)* |
+| SQL Server | Yes (TCP) | Yes | `tunnel/pyro_tunnel_mssql.php` |
 
 - **Direct connection:** host, port, user, password and database. This is what you use in development, against your local MariaDB or against `writable/ragnos.db` if you work with SQLite.
 - **SSH tunnel:** forwards the port through an SSH server using the OpenSSH installed on your system.
@@ -44,7 +44,7 @@ It is free software (MIT license), native and lightweight: it is built with Taur
 
 **Firebird.** PyroStudio is the recommended tool to manage Firebird databases and will include an HTTP tunnel for Firebird *(technical details of the tunnel —script name, configuration, and requirements— are pending confirmation)*. What Ragnos needs on its side (`pdo_firebird`, `UTF8` database, `.env`) is in [Ragnos with Firebird](../avanzado/firebird.md).
 
-**SQL Server.** PyroStudio will also include an HTTP tunnel for SQL Server *(technical details of the tunnel —filename and extension— are pending confirmation)*. What Ragnos needs on its side (`sqlsrv`, ODBC Driver 17/18, `.env`) is in [Ragnos with SQL Server](../avanzado/sqlserver.md).
+**SQL Server.** PyroStudio also connects to SQL Server, directly or through its `tunnel/pyro_tunnel_mssql.php` HTTP tunnel. What Ragnos needs on its side (`sqlsrv`, ODBC Driver 17/18, `.env`) is in [Ragnos with SQL Server](../avanzado/sqlserver.md).
 
 Engine versions PyroStudio declares as supported: MariaDB 10.3 or later, MySQL 5.7 or later, and SQLite 3 files (`.db`, `.sqlite`, `.sqlite3`, `.db3`).
 
@@ -102,6 +102,7 @@ The full table of `PYRO_TUNNEL_*` variables is in [PyroStudio's SECURITY.md](htt
 - **SQLite:** upload `tunnel/pyro_tunnel_sqlite.php`. It uses the same `sqlite3` extension as Ragnos; you type the file's absolute path in the connection, and the file must exist (the tunnel never creates an empty one). `PYRO_TUNNEL_SQLITE_DIR` limits the reachable files to the `writable/` folder. Details in [Ragnos with SQLite](../avanzado/sqlite.md).
 - **PostgreSQL:** upload `tunnel/pyro_tunnel_pgsql.php`. It uses PHP's native `pgsql` extension, the same one Ragnos uses, so nothing else needs to be enabled. Details in [Ragnos with PostgreSQL](../avanzado/postgresql.md).
 - **Oracle:** upload `tunnel/pyro_tunnel_oci.php`. It uses PHP's `oci8` extension, the same one Ragnos uses, so if your application already runs on the server there is nothing else to install. It has the same protections as `pyro_tunnel.php` (a token of at least 16 characters, `localhost` only by default, IP blocking after repeated failures) and answers in the same format. By default it only allows port 1521, Oracle's usual port; since the Oracle database is rarely on the same server, add its host to `PYRO_TUNNEL_ALLOWED_DB_HOSTS`. Details in [Ragnos with Oracle](../avanzado/oracle.md).
+- **SQL Server:** upload `tunnel/pyro_tunnel_mssql.php`. It follows the same token and security model as PyroStudio's other HTTP tunnels to manage SQL Server instances behind a firewall (port 1433). Configuration details in [Ragnos with SQL Server](../avanzado/sqlserver.md).
 
 ## 5. Safe Mode and the production environment
 

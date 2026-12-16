@@ -48,7 +48,7 @@ app.baseURL = 'https://my-production-system.com/'
 
 !!! note "Production with SQL Server"
 
-    The web server needs **Microsoft ODBC Driver 17/18** and the PHP `sqlsrv` extension (`DBDriver = Ragnos\Database\SQLSRV`). With ODBC 18 and self-signed certificates set `encrypt = true` and `trustServerCertificate = true`; in production with a valid certificate (or Azure SQL) keep `trustServerCertificate = false`. To manage the database, [PyroStudio](../herramientas/pyrostudio.md) will include an HTTP tunnel for SQL Server; local alternatives include SSMS, Azure Data Studio and `sqlcmd`. Details in [Ragnos with SQL Server](sqlserver.md).
+    The web server needs **Microsoft ODBC Driver 17/18** and the PHP `sqlsrv` extension (`DBDriver = Ragnos\Database\SQLSRV`). With ODBC 18 and self-signed certificates set `encrypt = true` and `trustServerCertificate = true`; in production with a valid certificate (or Azure SQL) keep `trustServerCertificate = false`. To manage the database, [PyroStudio](../herramientas/pyrostudio.md) includes the `tunnel/pyro_tunnel_mssql.php` HTTP tunnel; local alternatives include SSMS, Azure Data Studio and `sqlcmd`. Details in [Ragnos with SQL Server](sqlserver.md).
 
 ### Migrations and Credentials
 
