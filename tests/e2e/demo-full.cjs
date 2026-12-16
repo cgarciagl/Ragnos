@@ -117,7 +117,7 @@ async function openNew(id) {
   await page.click(`#btn_${id}_New`);
   const r = await resp;
   if (r.status() >= 400) throw new Error(`getFormData/new HTTP ${r.status()}`);
-  await page.locator(`#${id}_FormContent form`).waitFor({ timeout: 10000 });
+  await page.locator(`#ragnosDetailDrawer.show .ragnos-drawer-frame:not([hidden]) form, #${id}_FormContent form`).first().waitFor({ timeout: 10000 });
 }
 
 async function openFirstRow(id) {
@@ -125,11 +125,11 @@ async function openFirstRow(id) {
   await page.locator(`#${id}_table tbody tr`).first().dblclick();
   const r = await resp;
   if (r.status() >= 400) throw new Error(`getFormData HTTP ${r.status()}`);
-  await page.locator(`#${id}_FormContent form`).waitFor({ timeout: 10000 });
+  await page.locator(`#ragnosDetailDrawer.show .ragnos-drawer-frame:not([hidden]) form, #${id}_FormContent form`).first().waitFor({ timeout: 10000 });
 }
 
 function field(id, name) {
-  return page.locator(`#${id}_FormContent [name="${name}"]:not([type=hidden])`).first();
+  return page.locator(`#ragnosDetailDrawer.show .ragnos-drawer-frame:not([hidden]) [name="${name}"]:not([type=hidden]), #${id}_FormContent [name="${name}"]:not([type=hidden])`).first();
 }
 
 async function fillForm(id, values) {
@@ -164,7 +164,7 @@ async function fillForm(id, values) {
 // Ragnos la elige sola, si hay varias abre un modal y se elige la primera fila.
 async function pickSearch(id, name, text) {
   const el = field(id, name);
-  const hidden = page.locator(`#${id}_FormContent [name="Ragnos_id_${name}"]`);
+  const hidden = page.locator(`#ragnosDetailDrawer.show .ragnos-drawer-frame:not([hidden]) [name="Ragnos_id_${name}"], #${id}_FormContent [name="Ragnos_id_${name}"]`).first();
   await el.fill(String(text));
   const deadline = Date.now() + 10000;
   while (Date.now() < deadline) {
@@ -186,7 +186,12 @@ async function pickSearch(id, name, text) {
 
 async function save(id) {
   const resp = page.waitForResponse((r) => r.url().includes('/formProcess'), { timeout: 15000 });
-  await page.click(`#${id}btn_ok`);
+  const drawerOk = page.locator('#ragnosDetailDrawer.show #ragnosDetailDrawer_ok');
+  if (await drawerOk.isVisible().catch(() => false)) {
+    await drawerOk.click();
+  } else {
+    await page.click(`#${id}btn_ok`);
+  }
   const r = await resp;
   const body = await r.json().catch(() => null);
   if (!body || body.result !== 'ok') {
