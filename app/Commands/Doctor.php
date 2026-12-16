@@ -19,7 +19,7 @@ class Doctor extends BaseCommand
     protected $description = 'Revisa que la instalación de Ragnos esté lista / Checks that the Ragnos installation is ready.';
     protected $usage       = 'ragnos:doctor [options]';
     protected $options     = [
-        '--lang' => 'Idioma de los mensajes: es o en (por omisión, el de app/Config/App.php)',
+        '--lang' => 'Idioma de los mensajes: es, en o pt (por omisión, el de app/Config/App.php)',
         '--json' => 'Salida en JSON (para CI) / JSON output',
     ];
 
@@ -32,7 +32,7 @@ class Doctor extends BaseCommand
                 $lang = $m[1];
             }
         }
-        if (is_string($lang) && in_array($lang, ['es', 'en'], true)) {
+        if (is_string($lang) && in_array($lang, ['es', 'en', 'pt'], true)) {
             service('language')->setLocale($lang);
         }
 
