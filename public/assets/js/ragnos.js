@@ -650,7 +650,7 @@ class RagnosDetailDrawer {
     wrapper.innerHTML = `
       <div class="offcanvas offcanvas-end shadow-lg" tabindex="-1" id="ragnosDetailDrawer"
            aria-labelledby="ragnosDetailDrawerTitle" data-bs-backdrop="true"
-           style="width: min(92vw, 580px); max-width: 100vw; transition: width .2s ease;">
+           style="width: min(95vw, max(50vw, 760px)); max-width: 100vw;">
         <div class="offcanvas-header border-bottom bg-body-tertiary py-2 px-3 flex-column align-items-stretch gap-1">
           <div class="d-flex align-items-center justify-content-between gap-2">
             <div class="d-flex align-items-center gap-2 min-w-0">
@@ -795,9 +795,6 @@ class RagnosDetailDrawer {
     const top = this.current();
     if (!top || !this.el) return;
     this.el.querySelector("#ragnosDetailDrawerTitle").textContent = top.title;
-
-    // Ancho adaptativo: más compacto para formularios simples, amplio si tiene subdetalles
-    this.el.style.width = top.hasDetails ? "min(92vw, 920px)" : "min(92vw, 580px)";
 
     const backBtn = this.el.querySelector("#ragnosDetailDrawer_back");
     backBtn.hidden = this.stack.length <= 1;
