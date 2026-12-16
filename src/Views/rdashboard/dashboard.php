@@ -106,7 +106,8 @@ $charts = array_values(array_filter($widgets, static fn ($w) => $w['kind'] === '
     <script>
         onReady(() => {
             const charts = <?= json_encode(array_map(static fn ($w) => ['id' => $w['id'], 'type' => $w['options']['chart'], 'format' => $w['options']['format'], 'stacked' => ! empty($w['options']['stacked']), 'nameMap' => (object) ($w['options']['nameMap'] ?? []), 'data' => $w['data']], $charts), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
-            const money = new Intl.NumberFormat(undefined, { style: 'currency', currency: <?= json_encode((string) (config('RagnosConfig')->currency ?? 'USD')) ?> });
+            const locale = <?= json_encode(str_replace('_', '-', (string) (config('RagnosConfig')->locale ?? 'es_MX'))) ?>;
+            const money = new Intl.NumberFormat(locale, { style: 'currency', currency: <?= json_encode((string) (config('RagnosConfig')->currency ?? 'USD')) ?> });
             const num = new Intl.NumberFormat();
             const fmt = (format) => (v) => v === null || v === undefined ? '—'
                 : format === 'money' ? money.format(v) : format === 'percent' ? `${num.format(v)}%` : num.format(v);

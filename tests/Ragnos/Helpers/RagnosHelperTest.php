@@ -104,6 +104,37 @@ class RagnosHelperTest extends CIUnitTestCase
         $this->assertSame(0.0, \moneyToNumber(''));
     }
 
+    public function testMoneyFormatSupportsOtherLocalesCurrenciesAndDecimals(): void
+    {
+        if (!extension_loaded('intl')) {
+            $this->markTestSkipped('intl extension is not loaded');
+        }
+
+        $eur = \moneyFormat(1234.5, 'EUR', 'es_ES');
+        $this->assertStringContainsString('€', $eur);
+        $this->assertStringContainsString(',50', $eur);
+
+        $jpy = \moneyFormat(1234.5, 'JPY', 'ja_JP');
+        $this->assertMatchesRegularExpression('/[¥￥]/u', $jpy);
+        $this->assertStringNotContainsString('.', $jpy);
+
+        $fourDecimals = \moneyFormat(12.3456, 'USD', 'en_US', 4);
+        $this->assertStringContainsString('12.3456', $fourDecimals);
+    }
+
+    public function testMoneyToNumberSupportsInternationalFormats(): void
+    {
+        $this->assertSame(1234.56, \moneyToNumber('1.234,56 €'));
+        $this->assertSame(1234567.89, \moneyToNumber('1.234.567,89 €'));
+        $this->assertSame(-1234.56, \moneyToNumber('-1.234,56 €'));
+        $this->assertSame(1234.56, \moneyToNumber('R$ 1.234,56'));
+        $this->assertSame(1234.56, \moneyToNumber("1\u{00A0}234,56 €"));
+        $this->assertSame(1234.56, \moneyToNumber("1'234.56 CHF"));
+        $this->assertSame(12.5, \moneyToNumber('12,5'));
+        $this->assertSame(1234.0, \moneyToNumber('1,234'));
+        $this->assertSame(-1234.56, \moneyToNumber('($1,234.56)'));
+    }
+
     public function testRaiseLanzaExcepcionConMensaje(): void
     {
         $this->expectException(\Exception::class);

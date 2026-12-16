@@ -116,9 +116,12 @@
 <script>
     onReady(() => {
         <?php use Ragnos\Controllers\Ragnos; ?>
-        let currency = '<?= Ragnos::config()->currency ?? 'USD' ?>';
+        let currency = <?= json_encode((string) (Ragnos::config()->currency ?? 'USD')) ?>;
+        let locale = <?= json_encode(str_replace('_', '-', (string) (Ragnos::config()->locale ?? 'es_MX'))) ?>;
         document.querySelectorAll('input[money]').forEach((input) => {
-            input.value = moneyFormat(input.value, currency);
+            if (input.value !== '') {
+                input.value = moneyFormat(input.value, currency, locale);
+            }
         });
 
         <?php if ($canSave ?? true): ?>

@@ -252,24 +252,73 @@ if (!function_exists('controllerNameToURL')) {
 }
 
 if (!function_exists('moneyFormat')) {
-    function moneyFormat(float $amt): string
+    function moneyFormat(float $amt, ?string $currency = null, ?string $locale = null, ?int $decimals = null): string
     {
-        // Use CodeIgniter's Config system for locale or pass it as a parameter
-        $locale    = Ragnos::config()->locale ?? 'es_MX'; // Assuming Ragnos::config() returns a config object
-        $formatter = new NumberFormatter($locale, NumberFormatter::CURRENCY);
-        $formatter->setAttribute(NumberFormatter::FRACTION_DIGITS, 2);
-        $formatter->setTextAttribute(NumberFormatter::CURRENCY_SYMBOL, '$');
-        return $formatter->format($amt);
+        if ($locale === null || $currency === null) {
+            $config   = Ragnos::config();
+            $locale   = $locale ?? ($config->locale ?? 'es_MX');
+            $currency = $currency ?? ($config->currency ?? 'USD');
+        }
+
+        if (extension_loaded('intl')) {
+            $effectiveLocale = ($locale === 'es_MX' && strtoupper($currency) === 'USD') ? 'en_US' : $locale;
+            $formatter       = new NumberFormatter($effectiveLocale, NumberFormatter::CURRENCY);
+            if ($decimals !== null) {
+                $formatter->setAttribute(NumberFormatter::FRACTION_DIGITS, $decimals);
+            }
+            $formatted = $formatter->formatCurrency($amt, $currency);
+            if ($formatted !== false) {
+                return $formatted;
+            }
+        }
+
+        return '$' . number_format($amt, $decimals ?? 2);
     }
 }
 
 if (!function_exists('moneyToNumber')) {
     function moneyToNumber(string $amt): float
     {
-        // Eliminar todos los caracteres no numéricos ni el punto decimal (si existe)
-        $amt = preg_replace('/[^0-9\.-]/', '', $amt);
-        // Asegurarse de que la cadena resultante es un número flotante válido
-        return (float) $amt;
+        $trimmed = trim($amt);
+        if ($trimmed === '') {
+            return 0.0;
+        }
+
+        // Detectar signo negativo (signo menos o formato contable entre paréntesis)
+        $isNegative = str_contains($trimmed, '-')
+            || (str_starts_with($trimmed, '(') && str_ends_with($trimmed, ')'));
+
+        // Conservar únicamente dígitos, puntos y comas
+        $clean = (string) preg_replace('/[^0-9.,]/', '', $trimmed);
+        if ($clean === '' || !preg_match('/\d/', $clean)) {
+            return 0.0;
+        }
+
+        $lastComma = strrpos($clean, ',');
+        $lastDot   = strrpos($clean, '.');
+
+        if ($lastComma !== false && $lastDot !== false) {
+            // Ambos presentes: el último es el separador decimal y el otro es de miles
+            if ($lastComma > $lastDot) {
+                $clean = str_replace('.', '', $clean);
+                $clean = str_replace(',', '.', $clean);
+            } else {
+                $clean = str_replace(',', '', $clean);
+            }
+        } elseif ($lastComma !== false) {
+            // Solo comas: múltiples comas o patrón exacto de miles (1,234) → miles; si no → decimal
+            if (substr_count($clean, ',') > 1 || preg_match('/^\d{1,3}(,\d{3})+$/', $clean)) {
+                $clean = str_replace(',', '', $clean);
+            } else {
+                $clean = str_replace(',', '.', $clean);
+            }
+        } elseif ($lastDot !== false && substr_count($clean, '.') > 1) {
+            // Múltiples puntos (ej. 1.234.567) → separador de miles
+            $clean = str_replace('.', '', $clean);
+        }
+
+        $number = (float) $clean;
+        return $isNegative && $number > 0 ? -$number : $number;
     }
 }
 
