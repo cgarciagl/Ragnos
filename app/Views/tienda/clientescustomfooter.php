@@ -85,7 +85,7 @@
                                             </td>
                                             <td class="text-end pe-0 py-3 border-bottom-0">
                                                 <span
-                                                    class="fw-bold text-body lead fs-6">$<?= number_format($orden['TotalVenta'], 2) ?></span>
+                                                    class="fw-bold text-body lead fs-6"><?= esc(moneyFormat((float) $orden['TotalVenta'])) ?></span>
                                             </td>
                                         </tr>
                                     <?php endforeach; ?>

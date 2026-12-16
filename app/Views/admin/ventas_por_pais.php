@@ -60,7 +60,7 @@
                                                             <?= $pais['Pais'] ?>
                                                         </td>
                                                         <td class="text-right text-success text-bold">
-                                                            $ <?= number_format($pais['Total'], 0) ?>
+                                                            <?= esc(moneyFormat((float) $pais['Total'])) ?>
                                                         </td>
                                                     </tr>
                                                 <?php endforeach; ?>
@@ -98,7 +98,7 @@
                                 trigger: 'item',
                                 formatter: function (params) {
                                     if (params.value) {
-                                        var value = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(params.value);
+                                        var value = typeof moneyFormat === 'function' ? moneyFormat(params.value) : params.value;
                                         return params.name + '<br/>' + value;
                                     }
                                     return params.name + '<br/>' + <?= json_encode(lang('Demo.map_no_sales')) ?>;
