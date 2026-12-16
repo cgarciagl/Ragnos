@@ -128,16 +128,20 @@
 }
 
 .Ragnos_selected_row,
+.Ragnos_selected_row > *,
 .Ragnos_selected_row td {
   background-color: #fff3cd !important;
+  box-shadow: none !important;
   color: #664d03 !important;
   cursor: pointer;
   font-weight: 600;
 }
 
 [data-bs-theme="dark"] .Ragnos_selected_row,
+[data-bs-theme="dark"] .Ragnos_selected_row > *,
 [data-bs-theme="dark"] .Ragnos_selected_row td {
   background-color: rgba(255, 193, 7, 0.2) !important;
+  box-shadow: none !important;
   color: #ffda6a !important;
 }
 
