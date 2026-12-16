@@ -316,7 +316,7 @@
 </div>
 <div class="admonition note">
 <p class="admonition-title">Production with SQL Server</p>
-<p>The web server needs <strong>Microsoft ODBC Driver 17/18</strong> and the PHP <code>sqlsrv</code> extension (<code>DBDriver = Ragnos\Database\SQLSRV</code>). With ODBC 18 and self-signed certificates set <code>encrypt = true</code> and <code>trustServerCertificate = true</code>; in production with a valid certificate (or Azure SQL) keep <code>trustServerCertificate = false</code>. To manage the database, <a href="../../herramientas/pyrostudio/">PyroStudio</a> will include an HTTP tunnel for SQL Server; local alternatives include SSMS, Azure Data Studio and <code>sqlcmd</code>. Details in <a href="../sqlserver/">Ragnos with SQL Server</a>.</p>
+<p>The web server needs <strong>Microsoft ODBC Driver 17/18</strong> and the PHP <code>sqlsrv</code> extension (<code>DBDriver = Ragnos\Database\SQLSRV</code>). With ODBC 18 and self-signed certificates set <code>encrypt = true</code> and <code>trustServerCertificate = true</code>; in production with a valid certificate (or Azure SQL) keep <code>trustServerCertificate = false</code>. To manage the database, <a href="../../herramientas/pyrostudio/">PyroStudio</a> includes the <code>tunnel/pyro_tunnel_mssql.php</code> HTTP tunnel; local alternatives include SSMS, Azure Data Studio and <code>sqlcmd</code>. Details in <a href="../sqlserver/">Ragnos with SQL Server</a>.</p>
 </div>
 <h3 id="migrations-and-credentials">Migrations and Credentials</h3>
 <p>Run pending migrations on every deployment. Among other things, they widen the password column to use <code>password_hash()</code>:</p>
