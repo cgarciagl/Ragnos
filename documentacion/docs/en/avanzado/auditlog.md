@@ -171,4 +171,5 @@ Sample response:
 - It is an **API-mode-only** endpoint: if `Accept: application/json` is not sent, it responds `400` with `{"error": "API call required"}`.
 - It requires the same credentials as the rest of the API.
 - It is automatically documented in the OpenAPI specification (`GET {route}/history/{id}`).
+- `changes` only carries the fields declared in the dataset plus its primary key (a delete stores the whole table row, but the history does not show columns the dataset hides), and values of passwords, tokens and secrets come as `••••••`.
 - The `changes` field is JSON stored as text; decode it on the client (`JSON.parse`) to show the before and after.

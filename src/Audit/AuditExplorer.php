@@ -135,7 +135,7 @@ final class AuditExplorer
 
         $fields = [];
         $add    = static function (string $field, mixed $before, mixed $after) use (&$fields): void {
-            $hide     = preg_match(self::SENSITIVE, $field) === 1;
+            $hide     = self::isSensitive($field);
             $fields[] = [
                 'field'  => $field,
                 'before' => $before === null ? null : ($hide ? '••••••' : self::stringify($before)),
@@ -162,6 +162,12 @@ final class AuditExplorer
         }
 
         return $fields;
+    }
+
+    /** ¿El valor de ese campo nunca se muestra? (contraseñas, tokens, secretos) */
+    public static function isSensitive(string $field): bool
+    {
+        return preg_match(self::SENSITIVE, $field) === 1;
     }
 
     private static function stringify(mixed $value): string

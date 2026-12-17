@@ -198,6 +198,7 @@ Each user can turn on two-step verification from **My profile**: they scan the Q
 - A code cannot be used twice, and recovery codes are stored as hashes.
 - **Lockout after failed attempts**: after 5 wrong codes in a row, verification for that account is locked for 15 minutes, in API mode too (even if the password is entered again). A correct code resets the count.
 - To turn it off, the user enters their password and a current code.
+- **Changing phones**: while it is on, it cannot be set up again on top (the session alone does not replace the secret). Turn it off first, with password and code, then set it up with the new app.
 - If someone loses their phone and their codes, an administrator removes it from **Users** with the *Remove two-step verification* bulk action.
 - **Required per group**: in `app/Config/RagnosConfig.php`, `public array $twoFactorRequiredGroups = ['Administrador'];`. A user in those groups who has not turned it on can only use their profile until they do, and cannot turn it off.
 - **API mode**: if the account has it on, `POST admin/login` also needs the `codigo` field (app code or recovery code); without it the answer is 400. The returned token is used as always.

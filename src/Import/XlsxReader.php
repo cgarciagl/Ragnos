@@ -17,12 +17,16 @@ final class XlsxReader
     /** @var array<string, string> ruta dentro del ZIP => contenido */
     private array $entries;
 
+    /** Máximo que puede ocupar el XLSX ya descomprimido (todas sus partes). */
+    public const MAX_UNCOMPRESSED = 200 * 1024 * 1024;
+
     /** Formatos de número integrados de Excel que son fechas u horas. */
     private const BUILTIN_DATE_FORMATS = [14, 15, 16, 17, 18, 19, 20, 21, 22, 45, 46, 47];
 
-    public function __construct(string $path)
+    /** @param int $maxUncompressed bytes que puede ocupar descomprimido (pruebas) */
+    public function __construct(string $path, int $maxUncompressed = self::MAX_UNCOMPRESSED)
     {
-        $this->entries = self::unzip((string) file_get_contents($path));
+        $this->entries = self::unzip((string) file_get_contents($path), $maxUncompressed);
     }
 
     /** @return list<list<string>> */
@@ -198,7 +202,7 @@ final class XlsxReader
      *
      * @return array<string, string>
      */
-    private static function unzip(string $data): array
+    private static function unzip(string $data, int $maxUncompressed): array
     {
         $eocd = strrpos($data, "PK\x05\x06");
         if ($eocd === false) {
@@ -206,8 +210,9 @@ final class XlsxReader
         }
         $info    = unpack('vdisk/vcdDisk/ventriesDisk/ventries/Vsize/Voffset', substr($data, $eocd + 4, 16));
         $pointer = $info['offset'];
-        $entries = [];
-        $total   = 0;
+        $entries  = [];
+        $total    = 0;
+        $inflated = 0;
 
         for ($i = 0; $i < $info['entries']; $i++) {
             if (substr($data, $pointer, 4) !== "PK\x01\x02") {
@@ -219,7 +224,7 @@ final class XlsxReader
 
             // Un XLSX de 10 MB no se infla a cientos de MB (archivo malicioso).
             $total += $h['size'];
-            if ($total > 200 * 1024 * 1024) {
+            if ($total > $maxUncompressed) {
                 throw new RuntimeException(lang('Ragnos.Ragnos_import_bad_format'));
             }
 
@@ -227,14 +232,19 @@ final class XlsxReader
             $start  = $h['local'] + 30 + $local['nameLen'] + $local['extraLen'];
             $packed = substr($data, $start, $h['compressed']);
 
+            // El tamaño que declara el directorio central lo escribe quien arma
+            // el archivo: un ZIP puede decir 1 KB y descomprimirse a gigas. Se
+            // limita lo que se infla de verdad a lo que queda del presupuesto.
+            $budget  = $maxUncompressed - $inflated;
             $content = match ($h['method']) {
                 0       => $packed,
-                8       => @gzinflate($packed),
+                8       => $budget > 0 ? @gzinflate($packed, $budget) : false,
                 default => false,
             };
-            if ($content === false) {
+            if ($content === false || strlen($content) > $budget) {
                 throw new RuntimeException(lang('Ragnos.Ragnos_import_bad_format'));
             }
+            $inflated      += strlen($content);
             $entries[$name] = $content;
         }
 

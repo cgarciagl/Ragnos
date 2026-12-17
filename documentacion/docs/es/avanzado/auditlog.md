@@ -171,4 +171,5 @@ Respuesta de ejemplo:
 - Es un endpoint **exclusivo del modo API**: si no se envía `Accept: application/json`, responde `400` con `{"error": "API call required"}`.
 - Requiere las mismas credenciales que el resto de la API.
 - Aparece documentado automáticamente en la especificación OpenAPI (`GET {ruta}/history/{id}`).
+- `changes` solo trae los campos declarados en el dataset y su llave primaria (una baja guarda la fila completa de la tabla, pero el historial no muestra las columnas que el dataset oculta), y los valores de contraseñas, tokens y secretos llegan como `••••••`.
 - El campo `changes` es un JSON en texto; decodifícalo en el cliente (`JSON.parse`) para mostrar el antes y el después.

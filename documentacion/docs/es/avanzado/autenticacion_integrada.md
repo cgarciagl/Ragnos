@@ -198,6 +198,7 @@ Cada usuario puede activar la verificación en dos pasos desde **Mi perfil**: es
 - Un código no se puede usar dos veces, y los códigos de respaldo se guardan como hash.
 - **Bloqueo por intentos**: después de 5 códigos equivocados seguidos, la verificación de esa cuenta se bloquea 15 minutos, también en el modo API (aunque se vuelva a escribir la contraseña). Un código correcto reinicia la cuenta.
 - Para desactivarla, el usuario escribe su contraseña y un código vigente.
+- **Cambiar de teléfono**: con la verificación activa no se puede volver a activar encima (la sesión sola no reemplaza el secreto). Primero se desactiva, con contraseña y código, y luego se activa con la app nueva.
 - Si alguien pierde el teléfono y sus códigos, un administrador la quita desde **Usuarios** con la acción masiva *Quitar verificación en dos pasos*.
 - **Obligatoria por grupo**: en `app/Config/RagnosConfig.php`, `public array $twoFactorRequiredGroups = ['Administrador'];`. Un usuario de esos grupos que aún no la activa solo puede usar su perfil hasta hacerlo, y no puede desactivarla.
 - **Modo API**: si la cuenta tiene la verificación activa, `POST admin/login` también pide el campo `codigo` (código de la app o de respaldo); sin él responde 400. El token que devuelve se usa igual que siempre.

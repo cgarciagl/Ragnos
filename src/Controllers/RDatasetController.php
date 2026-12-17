@@ -878,7 +878,62 @@ abstract class RDatasetController extends RDataset
             ->orderBy('created_at', 'DESC')
             ->findAll();
 
+        $this->modelo->completeFieldList();
+        foreach ($logs as &$log) {
+            $log['changes'] = $this->auditChangesForClient($log['changes'] ?? null);
+        }
+        unset($log);
+
         return $this->respond(['data' => $logs]);
+    }
+
+    /**
+     * Lo que el historial (API) puede mostrar de una fila de auditoría: igual
+     * que recordForClient(), solo los campos declarados del dataset y su
+     * llave primaria (un DELETE guarda la fila completa de la tabla, con
+     * columnas que el dataset no muestra), y con el valor de las contraseñas,
+     * tokens y secretos reemplazado por '••••••' (se sabe que cambiaron, no a qué).
+     */
+    protected function auditChangesForClient(mixed $changes): mixed
+    {
+        $data = is_string($changes) && $changes !== '' ? json_decode($changes, true) : $changes;
+        if (!is_array($data)) {
+            return $changes;
+        }
+
+        $model   = $this->modelo;
+        $visible = [(string) $model->primaryKey => false];
+        foreach ($model->ofieldlist as $name => $field) {
+            $hide = $field->getType() === 'password' || \Ragnos\Audit\AuditExplorer::isSensitive((string) $name);
+            $visible[(string) $name] = $hide;
+            $visible[(string) $model->realField($name)] ??= $hide;
+        }
+        $clean = static function (array $row) use ($visible): array {
+            $result = [];
+            foreach ($row as $field => $value) {
+                $field = (string) $field;
+                if (!array_key_exists($field, $visible)) {
+                    continue;
+                }
+                $hide           = $visible[$field] || \Ragnos\Audit\AuditExplorer::isSensitive($field);
+                $result[$field] = !$hide || $value === null ? $value
+                    : (is_array($value) ? array_map(static fn ($v) => $v === null || $v === '' ? $v : '••••••', $value) : '••••••');
+            }
+
+            return $result;
+        };
+
+        if (is_array($data['new'] ?? null) && count($data) === 1) {
+            $data = ['new' => $clean($data['new'])];
+        } elseif (is_array($data['deleted_data'] ?? null) && count($data) === 1) {
+            $data = ['deleted_data' => $clean($data['deleted_data'])];
+        } elseif (array_key_exists('bulk_action', $data) && count($data) === 1) {
+            // Acción masiva: solo su nombre.
+        } else {
+            $data = $clean($data);
+        }
+
+        return json_encode($data, JSON_UNESCAPED_UNICODE);
     }
 
     /**

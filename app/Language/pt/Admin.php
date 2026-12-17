@@ -50,6 +50,7 @@ return [
     'tfa_migrate'             => 'Execute "php spark migrate" para habilitar a verificação em duas etapas.',
     'tfa_shield'              => 'Com o CodeIgniter Shield, a verificação em duas etapas é configurada no Shield (ação Email2FA).',
     'tfa_setup_expired'       => 'A ativação expirou; comece novamente.',
+    'tfa_already_enabled'     => 'A verificação em duas etapas já está ativa. Para trocar de app, desative-a primeiro (senha e código) e ative-a novamente.',
     'tfa_required_by_group'   => 'Seu grupo exige a verificação em duas etapas; não é possível desativá-la.',
     'tfa_wrong_password'      => 'A senha não está correta.',
     'tfa_enabled'             => 'Ativada',

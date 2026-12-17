@@ -385,6 +385,12 @@ class Admin extends BaseController
         if (! $twoFactor->isAvailable()) {
             returnAsJSON(['result' => 'error', 'errors' => ['general_error' => lang(TwoFactor::shieldActive() ? 'Admin.tfa_shield' : 'Admin.tfa_migrate')]]);
         }
+        // Ya activa: cambiar el secreto exigiría primero desactivarla (contraseña
+        // y código). Si no, quien tuviera la sesión abierta la reemplazaría por
+        // la de su propio teléfono sin saber ni la contraseña ni un código.
+        if ($twoFactor->isEnabled((int) service('Admin_aut')->id())) {
+            returnAsJSON(['result' => 'error', 'errors' => ['general_error' => lang('Admin.tfa_already_enabled')]]);
+        }
 
         $secret = Totp::generateSecret();
         session()->set('tfa_setup', $secret);
@@ -406,7 +412,13 @@ class Admin extends BaseController
             returnAsJSON(['result' => 'error', 'errors' => ['general_error' => lang('Admin.tfa_setup_expired')]]);
         }
 
-        $codes = (new TwoFactor())->enable((int) service('Admin_aut')->id(), $secret, (string) getInputValue('codigo'));
+        $twoFactor = new TwoFactor();
+        if ($twoFactor->isEnabled((int) service('Admin_aut')->id())) {
+            session()->remove('tfa_setup');
+            returnAsJSON(['result' => 'error', 'errors' => ['general_error' => lang('Admin.tfa_already_enabled')]]);
+        }
+
+        $codes = $twoFactor->enable((int) service('Admin_aut')->id(), $secret, (string) getInputValue('codigo'));
         if ($codes === null) {
             returnAsJSON(['result' => 'error', 'errors' => ['codigo' => lang('Admin.tfa_code_invalid')]]);
         }
