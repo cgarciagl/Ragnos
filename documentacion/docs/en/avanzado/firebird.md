@@ -181,7 +181,7 @@ If an existing table field is explicitly declared in UPPERCASE in your controlle
 
 ## 8. Hand-written SQL with `portableSql()`
 
-Wrap hand-written queries in `portableSql()` (or `Ragnos\Database\PortableSql`) so they run across all five engines:
+Wrap hand-written queries in `portableSql()` (or `Ragnos\Database\PortableSql`) and the driver translates them for Firebird:
 
 - **Backticks** (`` `table` ``, `` `customerNumber` ``) → follow the naming rule (`"TABLE"`, `"customerNumber"`).
 - **`LIMIT n [OFFSET m]`** and **`LIMIT m, n`** (outer or closing subqueries/CTEs) → `OFFSET m ROWS FETCH NEXT n ROWS ONLY`.
@@ -219,7 +219,7 @@ To point Ragnos at an existing Firebird database:
 
 ## 10. Database administration tools
 
-- **[PyroStudio](../herramientas/pyrostudio.md)** is the recommended tool for managing Ragnos databases. PyroStudio will include Firebird support and an **HTTP tunnel for Firebird** (*tunnel technical details —script name, configuration, and requirements— are pending confirmation*).
+- **[PyroStudio](../herramientas/pyrostudio.md)** is the recommended tool for managing Ragnos databases. It connects to Firebird 4.0 and 5.0 directly, over SSH or through its **HTTP tunnel** `tunnel/pyro_tunnel_fb.php`, which uses the same `pdo_firebird` extension as Ragnos and only allows port 3050 by default.
 - For local CLI or desktop administration, you can also use `isql` (bundled with Firebird), FlameRobin, or DBeaver.
 
 ---

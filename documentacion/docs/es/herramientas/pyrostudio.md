@@ -20,7 +20,7 @@ Es software libre (licencia MIT), nativo y ligero: está hecho con Tauri v2 (Rus
    MariaDB local (desarrollo)
 ```
 
-- **Los mismos motores que Ragnos.** MariaDB, MySQL, SQLite, **PostgreSQL** y **Oracle**.
+- **Los mismos motores que Ragnos.** MariaDB, MySQL, SQLite, **PostgreSQL**, **Oracle**, **Firebird** y **SQL Server**.
 - **Producción sin abrir puertos.** En un hosting compartido el puerto de MySQL casi nunca está abierto. PyroStudio se conecta mediante un **túnel HTTP en PHP**: subes un archivo junto a tu aplicación y administras la base por HTTPS.
 - **Cuida la base de producción.** Su **Modo Seguro** intercepta sentencias destructivas, y las conexiones marcadas como *Producción* muestran alertas reforzadas.
 - **Respaldos en dos clics.** Útil para cargar los scripts de Ragnos y para respaldar antes de cada despliegue.
@@ -33,7 +33,7 @@ Es software libre (licencia MIT), nativo y ligero: está hecho con Tauri v2 (Rus
 | SQLite | Sí (archivo local) | No aplica | `tunnel/pyro_tunnel_sqlite.php` (extensión `sqlite3`) |
 | PostgreSQL | Sí (TCP) | Sí | `tunnel/pyro_tunnel_pgsql.php` (extensión `pgsql`) |
 | Oracle | Sí (TCP) | Sí | `tunnel/pyro_tunnel_oci.php` (extensión `oci8`) |
-| Firebird | Próximamente / pendiente | Próximamente / pendiente | Túnel HTTP para Firebird *(detalles pendientes de confirmación)* |
+| Firebird | Sí (TCP) | Sí | `tunnel/pyro_tunnel_fb.php` (extensión `pdo_firebird`) |
 | SQL Server | Sí (TCP) | Sí | `tunnel/pyro_tunnel_mssql.php` |
 
 - **Conexión directa:** host, puerto, usuario, contraseña y base. Es la que usas en desarrollo, contra tu MariaDB local o contra `writable/ragnos.db` si trabajas con SQLite.
@@ -42,11 +42,11 @@ Es software libre (licencia MIT), nativo y ligero: está hecho con Tauri v2 (Rus
 
 **Oracle.** PyroStudio también se conecta a Oracle, directo o por su túnel `pyro_tunnel_oci.php`, así que administras con la misma herramienta las bases de Ragnos en esos motores, incluidos los esquemas de sistemas que ya existen. Lo que Ragnos necesita de su lado (Instant Client, `oci8`, `.env`) está en [Ragnos con Oracle](../avanzado/oracle.md).
 
-**Firebird.** PyroStudio es la herramienta recomendada para administrar bases Firebird y contará con túnel HTTP para Firebird *(los detalles técnicos del túnel —nombre del script, configuración y requisitos— quedan pendientes de confirmación)*. Lo que Ragnos necesita de su lado (`pdo_firebird`, base en `UTF8`, `.env`) está en [Ragnos con Firebird](../avanzado/firebird.md).
+**Firebird.** PyroStudio también se conecta a Firebird 4.0 y 5.0 (dialecto 3), directo, por SSH o por su túnel HTTP `tunnel/pyro_tunnel_fb.php`. La conexión directa no necesita `fbclient`, y los respaldos usan `gbak`. Lo que Ragnos necesita de su lado (`pdo_firebird`, base en `UTF8`, `.env`) está en [Ragnos con Firebird](../avanzado/firebird.md).
 
 **SQL Server.** PyroStudio también se conecta a SQL Server, directo o por su túnel HTTP `tunnel/pyro_tunnel_mssql.php`. Lo que Ragnos necesita de su lado (`sqlsrv`, ODBC Driver 17/18, `.env`) está en [Ragnos con SQL Server](../avanzado/sqlserver.md).
 
-Versiones de motor que PyroStudio declara compatibles: MariaDB 10.3 o superior, MySQL 5.7 o superior y archivos SQLite 3 (`.db`, `.sqlite`, `.sqlite3`, `.db3`).
+Versiones de motor que PyroStudio declara compatibles: MariaDB 10.3 o superior, MySQL 5.7 o superior, PostgreSQL 13 o superior, Oracle 12.2 o superior, Firebird 4.0 y 5.0, y archivos SQLite 3 (`.db`, `.sqlite`, `.sqlite3`, `.db3`).
 
 ## 3. Instalación
 
@@ -102,6 +102,7 @@ La tabla completa de variables `PYRO_TUNNEL_*` está en el [SECURITY.md de PyroS
 - **SQLite:** sube `tunnel/pyro_tunnel_sqlite.php`. Usa la misma extensión `sqlite3` que Ragnos; la ruta absoluta del archivo la escribes en la conexión y el archivo debe existir (el túnel nunca crea uno vacío). Con `PYRO_TUNNEL_SQLITE_DIR` limitas los archivos a la carpeta `writable/`. Detalles en [Ragnos con SQLite](../avanzado/sqlite.md).
 - **PostgreSQL:** sube `tunnel/pyro_tunnel_pgsql.php`. Usa la extensión nativa `pgsql` de PHP, la misma que usa Ragnos, así que no necesitas activar nada más. Detalles en [Ragnos con PostgreSQL](../avanzado/postgresql.md).
 - **Oracle:** sube `tunnel/pyro_tunnel_oci.php`. Usa la extensión `oci8` de PHP, la misma que usa Ragnos, así que si tu aplicación ya funciona en el servidor no necesitas instalar nada más. Tiene las mismas protecciones que `pyro_tunnel.php` (token de al menos 16 caracteres, solo `localhost` por defecto, bloqueo de IP tras fallos repetidos) y responde en el mismo formato. Por defecto solo permite el puerto 1521, el habitual de Oracle; como la base de Oracle casi nunca está en el mismo servidor, agrega su host a `PYRO_TUNNEL_ALLOWED_DB_HOSTS`. Detalles en [Ragnos con Oracle](../avanzado/oracle.md).
+- **Firebird:** sube `tunnel/pyro_tunnel_fb.php`. Usa la extensión `pdo_firebird`, la misma que usa Ragnos, y tiene las mismas protecciones que los otros túneles. Por defecto solo permite el puerto 3050, el habitual de Firebird. Detalles en [Ragnos con Firebird](../avanzado/firebird.md).
 - **SQL Server:** sube `tunnel/pyro_tunnel_mssql.php`. Sigue el mismo esquema de token y protecciones que los demás túneles HTTP de PyroStudio para administrar instancias de SQL Server detrás de un firewall (puerto 1433). Detalles de configuración en [Ragnos con SQL Server](../avanzado/sqlserver.md).
 
 ## 5. Modo Seguro y entorno de producción

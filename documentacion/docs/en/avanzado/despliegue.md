@@ -44,7 +44,7 @@ app.baseURL = 'https://my-production-system.com/'
 
 !!! note "Production with Firebird"
 
-    The web server needs the `pdo_firebird` extension (`php-interbase` on Linux; `fbclient.dll` on Windows) and the `.fdb` database created with `DEFAULT CHARACTER SET UTF8`. The recommended administration tool is [PyroStudio](../herramientas/pyrostudio.md), which will include an HTTP tunnel for Firebird (*tunnel technical details pending confirmation*). Local alternatives include `isql`, FlameRobin and DBeaver. Details in [Ragnos with Firebird](firebird.md).
+    The web server needs the `pdo_firebird` extension (`php-interbase` on Linux; `fbclient.dll` on Windows) and the `.fdb` database created with `DEFAULT CHARACTER SET UTF8`. The recommended administration tool is [PyroStudio](../herramientas/pyrostudio.md), which connects directly, over SSH or through the HTTP tunnel `tunnel/pyro_tunnel_fb.php`. Local alternatives include `isql`, FlameRobin and DBeaver. Details in [Ragnos with Firebird](firebird.md).
 
 !!! note "Production with SQL Server"
 

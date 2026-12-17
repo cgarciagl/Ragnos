@@ -44,7 +44,7 @@ app.baseURL = 'https://mi-sistema-produccion.com/'
 
 !!! note "Producción con Firebird"
 
-    El servidor web necesita la extensión `pdo_firebird` (`php-interbase` en Linux; `fbclient.dll` en Windows) y la base `.fdb` creada con `DEFAULT CHARACTER SET UTF8`. Para administrar la base la herramienta recomendada es [PyroStudio](../herramientas/pyrostudio.md), que contará con túnel HTTP para Firebird (*detalles técnicos del túnel pendientes de confirmación*). Como alternativas locales puedes usar `isql`, FlameRobin o DBeaver. Detalles en [Ragnos con Firebird](firebird.md).
+    El servidor web necesita la extensión `pdo_firebird` (`php-interbase` en Linux; `fbclient.dll` en Windows) y la base `.fdb` creada con `DEFAULT CHARACTER SET UTF8`. Para administrar la base la herramienta recomendada es [PyroStudio](../herramientas/pyrostudio.md), que se conecta directo, por SSH o con el túnel HTTP `tunnel/pyro_tunnel_fb.php`. Como alternativas locales puedes usar `isql`, FlameRobin o DBeaver. Detalles en [Ragnos con Firebird](firebird.md).
 
 !!! note "Producción con SQL Server"
 

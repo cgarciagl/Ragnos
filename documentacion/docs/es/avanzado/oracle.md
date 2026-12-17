@@ -8,7 +8,7 @@ Esta guía explica cómo instalarlo, cómo configurarlo, cómo trabajar sobre **
               Tu aplicación (app/)
                       │
         ┌─────────────┴──────────────┐
-        │  SQL que genera Ragnos     │  ← ya funciona en los cuatro motores,
+        │  SQL que genera Ragnos     │  ← ya funciona en los seis motores,
         │  (grillas, búsquedas,      │     no tienes que hacer nada
         │   reportes, altas, API)    │
         ├────────────────────────────┤
@@ -25,7 +25,7 @@ Esta guía explica cómo instalarlo, cómo configurarlo, cómo trabajar sobre **
 
 !!! info "¿Cuándo elegir Oracle?"
 
-    Elige Oracle si tu organización ya lo tiene, si tus datos viven ahí o si vas a construir pantallas nuevas sobre un sistema que corre en Oracle. Para un proyecto nuevo sin esa condición, MySQL/MariaDB, PostgreSQL o SQLite son más fáciles de instalar. Los cuatro motores tienen el mismo soporte: cada cambio a Ragnos se prueba en todos.
+    Elige Oracle si tu organización ya lo tiene, si tus datos viven ahí o si vas a construir pantallas nuevas sobre un sistema que corre en Oracle. Para un proyecto nuevo sin esa condición, MySQL/MariaDB, PostgreSQL o SQLite son más fáciles de instalar. Los seis motores tienen el mismo soporte: cada cambio a Ragnos se prueba en todos.
 
 ## En resumen
 
@@ -332,11 +332,11 @@ Ragnos se encarga de estas diferencias en el SQL que genera. **En tu propio SQL*
 
 Revisa lo que genera: un `NUMBER` a secas puede ser en realidad un identificador entero (en Banner, por ejemplo, muchos lo son) y un `DATE` puede guardar una hora que te interese mostrar (cámbialo a `datetime`).
 
-### Lo que Ragnos iguala en los cuatro motores
+### Lo que Ragnos iguala en los seis motores
 
-En las pantallas que genera Ragnos (grilla, formulario, API, importación y reportes) el resultado es el mismo en MySQL/MariaDB, PostgreSQL, SQLite y Oracle:
+En las pantallas que genera Ragnos (grilla, formulario, API, importación y reportes) el resultado es el mismo en MySQL/MariaDB, PostgreSQL, SQLite, Oracle, Firebird y SQL Server:
 
-| Tema | Comportamiento en los cuatro motores |
+| Tema | Comportamiento en los seis motores |
 | :-- | :-- |
 | **Búsqueda** | La grilla, el filtro "contiene" del reporte y `sFilter` con `like` no distinguen mayúsculas **ni acentos**: "angel" encuentra "Ángel". |
 | **Orden** | Los vacíos (`NULL`) van primero al ordenar de menor a mayor y al final de mayor a menor, como en MySQL. Si dos filas empatan, desempata la llave primaria. |
@@ -344,7 +344,7 @@ En las pantallas que genera Ragnos (grilla, formulario, API, importación y repo
 | **Fechas** | Un campo `date` muestra y guarda `AAAA-MM-DD`; uno `datetime`, `AAAA-MM-DD HH:MM:SS`. |
 | **Filtros "vacío" y "no vacío"** | Funcionan aunque en Oracle `''` sea `NULL`. |
 | **Errores de la base** | El usuario ve un mensaje claro ("Ya existe un registro con ese valor", "No se puede eliminar: hay otros registros que dependen de este", "El texto es demasiado largo"...) en lugar del `ORA-NNNNN`. El detalle técnico queda en `writable/logs/`. |
-| **Transacciones** | Si falla un hook o la auditoría, el guardado se deshace o se conserva igual en los cuatro motores. |
+| **Transacciones** | Si falla un hook o la auditoría, el guardado se deshace o se conserva igual en los seis motores. |
 
 ## 9. Funciones que cambian entre motores
 
@@ -373,11 +373,11 @@ $desde = match ($this->db->getPlatform()) {
 };
 ```
 
-El modelo `app/Models/Dashboard.php` de la demo es un ejemplo completo con los cuatro motores.
+El modelo `app/Models/Dashboard.php` de la demo es un ejemplo completo con los seis motores.
 
 ## 10. SQL propio con `portableSql()`
 
-`portableSql()` es la forma de escribir una consulta una sola vez para los cuatro motores. Esto es lo que recibe Oracle:
+`portableSql()` es la forma de escribir una consulta una sola vez para los seis motores. Esto es lo que recibe Oracle:
 
 ```
  Escribes:
@@ -490,12 +490,12 @@ Un índice normal no ayuda a un `LIKE '%texto%'` (en ningún motor). En tablas p
 
 !!! success "Recomendado: PyroStudio, del mismo autor de Ragnos"
 
-    [**PyroStudio**](https://github.com/cgarciagl/PyroStudio), el cliente de escritorio del autor de Ragnos, se conecta también a **Oracle**, además de MariaDB, MySQL, PostgreSQL y SQLite. Así usas la misma herramienta con los cuatro motores de Ragnos: consultas, estructura de las tablas y la generación de datasets con un clic derecho sobre una tabla. En producción, si el puerto 1521 no está abierto, se conecta por un **túnel HTTP**: subes `tunnel/pyro_tunnel_oci.php` junto a tu aplicación y administras la base por HTTPS. Ese túnel usa la extensión `oci8`, la misma que usa Ragnos, y tiene las mismas protecciones que el de MySQL (token de al menos 16 caracteres, solo `localhost` y el puerto 1521 por defecto; si Oracle está en otro servidor, agrégalo a `PYRO_TUNNEL_ALLOWED_DB_HOSTS`). Descárgalo desde [Releases](https://github.com/cgarciagl/PyroStudio/releases) y consulta la [guía de PyroStudio](../herramientas/pyrostudio.md).
+    [**PyroStudio**](https://github.com/cgarciagl/PyroStudio), el cliente de escritorio del autor de Ragnos, se conecta también a **Oracle**, además de MariaDB, MySQL, PostgreSQL, SQLite, Firebird y SQL Server. Así usas la misma herramienta con los seis motores de Ragnos: consultas, estructura de las tablas y la generación de datasets con un clic derecho sobre una tabla. En producción, si el puerto 1521 no está abierto, se conecta por un **túnel HTTP**: subes `tunnel/pyro_tunnel_oci.php` junto a tu aplicación y administras la base por HTTPS. Ese túnel usa la extensión `oci8`, la misma que usa Ragnos, y tiene las mismas protecciones que el de MySQL (token de al menos 16 caracteres, solo `localhost` y el puerto 1521 por defecto; si Oracle está en otro servidor, agrégalo a `PYRO_TUNNEL_ALLOWED_DB_HOSTS`). Descárgalo desde [Releases](https://github.com/cgarciagl/PyroStudio/releases) y consulta la [guía de PyroStudio](../herramientas/pyrostudio.md).
 
 Otras opciones:
 
 - **SQL Developer** y **SQLcl**: gratuitos, de Oracle. SQLcl es la consola moderna (sustituye a SQL\*Plus) y ejecuta los scripts de `sampledatabase/oracle/`.
-- **DBeaver**: gratuito, multiplataforma, sirve para los cuatro motores de Ragnos.
+- **DBeaver**: gratuito, multiplataforma, sirve para los seis motores de Ragnos.
 - **SQL\*Plus**: la consola clásica; viene con el *Instant Client SQL\*Plus*.
 
 
@@ -547,4 +547,4 @@ Para que no haya sorpresas:
 - **No guarda sesiones en Oracle** (sección 5).
 - **No sustituye a PL/SQL.** Tus paquetes, triggers y procedimientos siguen funcionando; puedes llamarlos desde un hook con `db_connect()->query('BEGIN mi_paquete.mi_proc(?); END;', [$valor])`.
 
-Todo lo demás (grillas, búsquedas, formularios, validaciones, reportes, importación, acciones masivas, permisos, 2FA, tableros, auditoría, API, servidor MCP, maestro-detalle y generadores) funciona igual en los cuatro motores.
+Todo lo demás (grillas, búsquedas, formularios, validaciones, reportes, importación, acciones masivas, permisos, 2FA, tableros, auditoría, API, servidor MCP, maestro-detalle y generadores) funciona igual en los seis motores.

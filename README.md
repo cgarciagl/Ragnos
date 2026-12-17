@@ -113,7 +113,7 @@ Never commit `.env`.
 - **Firebird**: install `pdo_firebird` (`php-interbase` / `fbclient.dll`), create a `UTF8` `.fdb` database, set `DBDriver = Ragnos\Database\Firebird`, then `php spark ragnos:firebird --demo` ([Firebird guide](https://ragnos.build/docs/en/avanzado/firebird/)).
 - **SQL Server**: install Microsoft ODBC Driver 17/18 and the `sqlsrv` extension, set `DBDriver = Ragnos\Database\SQLSRV`, then `php spark ragnos:sqlserver --demo` ([SQL Server guide](https://ragnos.build/docs/en/avanzado/sqlserver/)).
 
-> 💡 Prefer a GUI? Try **[PyroStudio](https://github.com/cgarciagl/PyroStudio)**, the native MariaDB/MySQL/SQLite/PostgreSQL/Oracle/SQL Server client by the author of Ragnos (Firebird support and HTTP tunnel planned): right-click the database → *Backup / Restore* → *Restore into Existing DB*. It also opens `writable/ragnos.db` directly and ships an HTTP tunnel for shared hosting.
+> 💡 Prefer a GUI? Try **[PyroStudio](https://github.com/cgarciagl/PyroStudio)**, the native MariaDB/MySQL/SQLite/PostgreSQL/Oracle/Firebird/SQL Server client by the author of Ragnos: right-click the database → *Backup / Restore* → *Restore into Existing DB*. It also opens `writable/ragnos.db` directly and ships an HTTP tunnel for shared hosting.
 
 ### 5. Open it
 
@@ -206,7 +206,7 @@ class Tasks extends RDatasetController
 
 ## ⚙️ Requirements
 
-- **PHP 8.2** or higher (required by CodeIgniter 4.7), with the `intl` and `mbstring` extensions plus your engine's: `mysqli`, `pgsql`, `sqlite3` or `oci8`
+- **PHP 8.2** or higher (required by CodeIgniter 4.7), with the `intl` and `mbstring` extensions plus your engine's: `mysqli`, `pgsql`, `sqlite3`, `oci8`, `pdo_firebird` or `sqlsrv`
 - **Composer** 2.x
 - **MariaDB 10.2.1+** or **MySQL 8.0+** (`RQueryController` relies on common table expressions, `WITH`)
 - **PostgreSQL 15+** (tested with 15 and 18): needs the `pgsql` extension and `DBDriver = Postgre`. See the [installation guide](https://ragnos.build/docs/) for the details

@@ -53,6 +53,8 @@ class RagnosConfig extends BaseConfig
 | Variable | Type | Description |
 | :-- | :-- | :-- |
 | `$authDriver` | `string` | Authentication driver: `native` (default) or `shield`. It can be set in `.env` with `ragnos.authDriver`. See [Authentication](../avanzado/autenticacion_integrada.md). |
+| `$twoFactorRequiredGroups` | `array` | Groups that must use two-step verification (empty by default). Native authentication only. See [Two-step verification](../avanzado/autenticacion_integrada.md#two-step-verification-totp). |
+| `$shieldAdminGroups` | `array` | With Shield, groups treated as administrators (`superadmin`, `admin`, `administrador` by default): they see the audit log and the permissions screen. |
 | `$Ragnos_openapi_*` | various | Enable and configure the OpenAPI documentation (`enabled`, `public`, `title`, `version`, `controllers`). See [API Mode](../avanzado/guia_modo_api.md#openapi-documentation). |
 
 ## Routing: the URL Comes from the File

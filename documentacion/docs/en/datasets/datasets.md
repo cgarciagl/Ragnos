@@ -262,7 +262,7 @@ In the demo, where the *Products* code gives CAPTURISTA `read,insert,update,impo
 | 3 (INVITADO) | `Tienda\Clientes` | *(empty)* | No longer gets into customers: 403. |
 | 2 (CAPTURISTA) | `Tienda\Clientes` | *(no row)* | Uses what the code says. |
 
-You'd normally edit it from the screen, but they're ordinary rows: you can load them with a seeder at deploy time. Use the Query Builder, which works the same on all five engines (in hand-written SQL, MySQL treats `\` as an escape and you'd have to double it):
+You'd normally edit it from the screen, but they're ordinary rows: you can load them with a seeder at deploy time. Use the Query Builder, which works the same on all six engines (in hand-written SQL, MySQL treats `\` as an escape and you'd have to double it):
 
 ```php
 db_connect()->table('gen_permisos')->insert([

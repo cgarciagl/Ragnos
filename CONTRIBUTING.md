@@ -54,9 +54,9 @@ In `.env`, leave only one database block active and set `app.baseURL`. For other
 
 These come from [`AGENTS.md`](AGENTS.md) and from what CI checks. A pull request that breaks them will be asked for changes.
 
-### 1. SQL must run on all five engines
+### 1. SQL must run on all six engines
 
-The same code runs on **MySQL/MariaDB, PostgreSQL, SQLite, Oracle and Firebird**.
+The same code runs on **MySQL/MariaDB, PostgreSQL, SQLite, Oracle, Firebird and SQL Server**.
 
 - Prefer CodeIgniter's Query Builder.
 - Pass hand-written SQL through `portableSql()`.

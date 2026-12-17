@@ -310,7 +310,7 @@ function pruebaBusquedaOffice(e) {
 
 ---
 
-## `RagnosUtils.showControllerTableIn(selector, controller, master)`
+## `RagnosUtils.showControllerTableIn(selector, controller, master, ancestors)`
 
 Carga de forma asíncrona la tabla generada por un controlador en un elemento específico del DOM. Esta función es fundamental cuando se manejan relaciones de "Detalle" o cuando se quiere incrustar una vista de tabla de forma dinámica.
 
@@ -319,6 +319,7 @@ Carga de forma asíncrona la tabla generada por un controlador en un elemento es
 - **`selector`** (string | DOM Element): Selector CSS (ej. `'#mi_tabla_detalle'`) o elemento donde se inyectará el contenido HTML.
 - **`controller`** (string): Nombre del controlador (o ruta URL) que responderá la petición. Internamente llama al método `tableByAjax` del controlador.
 - **`master`** (string, opcional): El ID del registro maestro. Si se proporciona, se asocia al objeto global de seguridad `Ragnos_csrf` para filtrar los resultados por este ID padre.
+- **`ancestors`** (string, opcional): Lista separada por comas de los controladores ya abiertos en la cadena maestro-detalle (`Ragnos_ancestors`). Ragnos la usa para no repetir un detalle que ya es ancestro; normalmente no hace falta pasarla.
 
 ### Ejemplo de uso
 
@@ -352,6 +353,24 @@ RagnosUtils.showControllerReportIn(
   "estadisticas/grafico_ventas",
 );
 ```
+
+---
+
+## `Ragnos.DOM.moneyFormat(amt, currency, locale)` / `moneyToNumber(amt, locale)`
+
+Dan formato de moneda a un número y convierten a número lo que escribió el usuario. También existen como funciones globales `moneyFormat()` y `moneyToNumber()`.
+
+- **`moneyFormat(amt, currency, locale)`**: devuelve el importe con el símbolo y los separadores del locale. Si no pasas `currency` ni `locale`, usa `$currency` y `$locale` de `RagnosConfig`.
+- **`moneyToNumber(amt, locale)`**: limpia símbolos y espacios y devuelve un número (`0` si el texto está vacío). Si el texto trae punto y coma, el último es el decimal. Si trae un solo tipo de separador, decide con el separador decimal del locale: en `pt_BR` o `es_ES`, `"1.500"` es mil quinientos; en `es_MX`, uno y medio. Sin `locale`, usa el de `RagnosConfig`.
+
+```javascript
+Ragnos.DOM.moneyFormat(1234.5, "BRL", "pt-BR"); // "R$ 1.234,50"
+Ragnos.DOM.moneyToNumber("R$ 1.234,56"); // 1234.56 en cualquier locale
+Ragnos.DOM.moneyToNumber("1.500", "pt-BR"); // 1500
+Ragnos.DOM.moneyToNumber("1.500", "es-MX"); // 1.5
+```
+
+Del lado de PHP están los helpers equivalentes; los explica [Helpers](../avanzado/helpers.md).
 
 ---
 

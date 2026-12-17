@@ -54,9 +54,9 @@ En `.env`, deja activo un solo bloque de base de datos y ajusta `app.baseURL`. P
 
 Salen de [`AGENTS.md`](AGENTS.md) y de lo que revisa la CI. A un pull request que no las cumpla se le pedirán cambios.
 
-### 1. El SQL debe funcionar en los cinco motores
+### 1. El SQL debe funcionar en los seis motores
 
-El mismo código corre en **MySQL/MariaDB, PostgreSQL, SQLite, Oracle y Firebird**.
+El mismo código corre en **MySQL/MariaDB, PostgreSQL, SQLite, Oracle, Firebird y SQL Server**.
 
 - Prefiere el Query Builder de CodeIgniter.
 - Pasa el SQL escrito a mano por `portableSql()`.
