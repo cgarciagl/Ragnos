@@ -293,6 +293,17 @@ jobs:
           tools: composer
           coverage: none
 
+      # sqlsrv needs Microsoft's ODBC driver, which the runner image may lack.
+      - name: Install Microsoft ODBC Driver 18
+        run: |
+          if ! odbcinst -q -d -n "ODBC Driver 18 for SQL Server" >/dev/null 2>&1; then
+            curl -sSL https://packages.microsoft.com/keys/microsoft.asc | sudo tee /etc/apt/trusted.gpg.d/microsoft.asc >/dev/null
+            curl -sSL "https://packages.microsoft.com/config/ubuntu/$(lsb_release -rs)/prod.list" | sudo tee /etc/apt/sources.list.d/mssql-release.list >/dev/null
+            sudo apt-get update
+            sudo ACCEPT_EULA=Y apt-get install -y msodbcsql18 unixodbc
+          fi
+          odbcinst -q -d
+
       - name: Start SQL Server and create test database
         run: |
           docker run -d --name mssql -p 1433:1433 \
@@ -311,7 +322,7 @@ jobs:
                 }
                 sleep(2);
             }
-            if (!$ok) { fwrite(STDERR, "SQL Server did not become ready\n"); exit(1); }
+            if (!$ok) { fwrite(STDERR, "SQL Server did not become ready\n" . print_r(sqlsrv_errors(), true)); exit(1); }
           '
 
       - name: Cache Composer dependencies
@@ -784,6 +795,17 @@ jobs:
           tools: composer
           coverage: none
 
+      # sqlsrv needs Microsoft's ODBC driver, which the runner image may lack.
+      - name: Install Microsoft ODBC Driver 18
+        run: |
+          if ! odbcinst -q -d -n "ODBC Driver 18 for SQL Server" >/dev/null 2>&1; then
+            curl -sSL https://packages.microsoft.com/keys/microsoft.asc | sudo tee /etc/apt/trusted.gpg.d/microsoft.asc >/dev/null
+            curl -sSL "https://packages.microsoft.com/config/ubuntu/$(lsb_release -rs)/prod.list" | sudo tee /etc/apt/sources.list.d/mssql-release.list >/dev/null
+            sudo apt-get update
+            sudo ACCEPT_EULA=Y apt-get install -y msodbcsql18 unixodbc
+          fi
+          odbcinst -q -d
+
       - name: Start SQL Server 2022 and create database
         run: |
           docker run -d --name mssql -p 1433:1433 \
@@ -802,7 +824,7 @@ jobs:
                 }
                 sleep(2);
             }
-            if (!$ok) { fwrite(STDERR, "SQL Server did not become ready\n"); exit(1); }
+            if (!$ok) { fwrite(STDERR, "SQL Server did not become ready\n" . print_r(sqlsrv_errors(), true)); exit(1); }
           '
 
       - name: Cache Composer dependencies
