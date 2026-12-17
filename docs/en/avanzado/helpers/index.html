@@ -628,6 +628,12 @@
 <td style="text-align: left;"><code>true</code></td>
 <td style="text-align: left;">Automatically calculate and adjust column widths according to content.</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>'locale'</code></td>
+<td style="text-align: left;"><code>string</code></td>
+<td style="text-align: left;"><code>RagnosConfig::$locale</code></td>
+<td style="text-align: left;">Locale used to read the table's numbers: with <code>pt_BR</code> or <code>es_ES</code>, <code>40.867</code> is exported as the number 40867 and <code>1.234,5</code> as 1234.5.</td>
+</tr>
 </tbody>
 </table>
 <h4 id="usage-examples_1">Usage Examples</h4>
@@ -764,21 +770,36 @@
 <hr />
 <h2 id="format-and-ui">Format and UI</h2>
 <h3 id="currency"><code>currency()</code></h3>
-<p>Formats numbers as currency according to the regional configuration (<code>locale</code>), without complex extensions.</p>
+<p>Formats numbers as currency with the <code>RagnosConfig</code> locale and currency (<code>$locale</code> and <code>$currency</code>), like <code>moneyFormat()</code>. You can pass another locale or currency on each call.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="x">function currency(float|int $number, bool $includeSymbol = true, ?string $locale = null, ?string $currencyCode = null): string</span>
 </code></pre></div>
 <h4 id="example_2">Example</h4>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a><span class="x">echo currency(1500.50); // Shows "$1,500.50" (depending on config)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a><span class="x">echo currency(1500.50);                    // "$1,500.50" with es_MX/USD; "R$ 1.500,50" with pt_BR/BRL</span>
+<a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a><span class="x">echo currency(1500.50, false);             // "1,500.50" or "1.500,50", without symbol</span>
+<a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a><span class="x">echo currency(1500.50, true, 'es_ES', 'EUR'); // "1500,50 €"</span>
+</code></pre></div>
+<h3 id="decimalformat-percentformat"><code>decimalFormat()</code> / <code>percentFormat()</code></h3>
+<p>Format numbers and percentages with the separators of the <code>RagnosConfig</code> locale (or the one you pass). <code>percentFormat()</code> takes the percentage already expressed in points.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a><span class="x">function decimalFormat(float|int|string $num, int $decimals = 2, ?string $locale = null): string</span>
+<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a><span class="x">function percentFormat(float|int|string $num, int $decimals = 2, ?string $locale = null): string</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a><span class="x">echo decimalFormat(1234.5);  // "1,234.50" with es_MX; "1.234,50" with pt_BR</span>
+<a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a><span class="x">echo percentFormat(39.234);  // "39.23 %" with es_MX; "39,23 %" with pt_BR</span>
+</code></pre></div>
+<p>Reports (<code>RSimpleLevelReport</code>) also accept the <code>'percent'</code> format in <code>setFieldFormats()</code>.</p>
+<h3 id="moneytonumber"><code>moneyToNumber()</code></h3>
+<p>Converts an amount typed by the user (<code>"R$ 1.234,56"</code>, <code>"$1,234.56"</code>, <code>"1.500"</code>) to a number. When the text is ambiguous because it has only one kind of separator, it decides with the locale's decimal separator: with <code>pt_BR</code> <code>"1.500"</code> is 1500 and <code>"1,5"</code> is 1.5; with <code>es_MX</code> <code>"1,500"</code> is 1500 and <code>"1.5"</code> is 1.5. The JavaScript (<code>Ragnos.DOM.moneyToNumber</code>) follows the same rule with <code>RagnosConfig.locale</code>.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a><span class="x">function moneyToNumber(string $amt, ?string $locale = null): float</span>
 </code></pre></div>
 <h3 id="returnasjson"><code>returnAsJSON()</code></h3>
 <p>Standardizes JSON responses for API or AJAX controllers. Automatically handles HTTP headers and UTF-8 encoding.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a><span class="x">function returnAsJSON($data, $statusCode = 200)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a><span class="x">function returnAsJSON($data, $statusCode = 200)</span>
 </code></pre></div>
 <h4 id="example_3">Example</h4>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a><span class="x">if (!$user) {</span>
-<a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a><span class="x">    returnAsJSON(['error' =&gt; 'User not found'], 404);</span>
-<a id="__codelineno-23-3" name="__codelineno-23-3" href="#__codelineno-23-3"></a><span class="x">}</span>
-<a id="__codelineno-23-4" name="__codelineno-23-4" href="#__codelineno-23-4"></a><span class="x">returnAsJSON($user);</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a><span class="x">if (!$user) {</span>
+<a id="__codelineno-26-2" name="__codelineno-26-2" href="#__codelineno-26-2"></a><span class="x">    returnAsJSON(['error' =&gt; 'User not found'], 404);</span>
+<a id="__codelineno-26-3" name="__codelineno-26-3" href="#__codelineno-26-3"></a><span class="x">}</span>
+<a id="__codelineno-26-4" name="__codelineno-26-4" href="#__codelineno-26-4"></a><span class="x">returnAsJSON($user);</span>
 </code></pre></div></div>
             </div>
         </div>

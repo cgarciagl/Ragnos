@@ -279,3 +279,6 @@ vendor/bin/phpunit --no-coverage             # tests
   breaks on PostgreSQL, SQLite, Oracle, Firebird and SQL Server. Prefer the Query Builder.
 - On Oracle, `''` is `NULL`: never compare with `= ''`, use `IS NULL`.
 - Validating in JavaScript only: declare `rules`, they run on the server.
+- Formatting numbers with `number_format()` in views or reports: it always writes `1,234.50`.
+  Use `moneyFormat()`, `integerFormat()`, `decimalFormat()` or `percentFormat()`, which follow
+  `RagnosConfig::$locale` (`1.234,50` with `pt_BR`); parse typed amounts with `moneyToNumber()`.

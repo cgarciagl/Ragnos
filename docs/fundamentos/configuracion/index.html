@@ -514,11 +514,12 @@
 </div>
 <p>Para un frontend en otro dominio que consume la API, configura <strong>CORS</strong> como se explica en la <a href="../../avanzado/guia_modo_api/#cors-frontends-en-otro-dominio">guía del modo API</a>.</p>
 <h2 id="idioma-de-la-interfaz">Idioma de la interfaz</h2>
-<p>Los textos del framework (pestañas, buscador, botones, mensajes, pantalla de acceso) salen de <code>app/Language/{es,en}/Ragnos.php</code> y <code>Admin.php</code>. Para cambiar el idioma:</p>
+<p>Los textos del framework (pestañas, buscador, botones, mensajes, pantalla de acceso) salen de <code>app/Language/{es,en,pt}/Ragnos.php</code> y <code>Admin.php</code> (español, inglés y portugués). Para cambiar el idioma:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># .env</span>
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="na">app.defaultLocale</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">en</span>
 </code></pre></div>
-<p>(o <code>$defaultLocale</code> en <code>app/Config/App.php</code>; <code>$supportedLocales = ['es', 'en']</code>). Tus títulos, etiquetas, menú y mensajes de <code>raise()</code> no cambian solos: usa <code>lang('Archivo.clave')</code> con tus propios archivos en <code>app/Language/</code> si tu aplicación debe ser bilingüe. Para otro idioma, copia <code>app/Language/en</code> con el nuevo código y agrégalo a <code>$supportedLocales</code>.</p>
+<p>(o <code>$defaultLocale</code> en <code>app/Config/App.php</code>; <code>$supportedLocales = ['es', 'en', 'pt']</code>). Tus títulos, etiquetas, menú y mensajes de <code>raise()</code> no cambian solos: usa <code>lang('Archivo.clave')</code> con tus propios archivos en <code>app/Language/</code> si tu aplicación debe ser bilingüe. Para otro idioma, copia <code>app/Language/en</code> con el nuevo código y agrégalo a <code>$supportedLocales</code>.</p>
+<p>El idioma de la interfaz es independiente del formato de números y moneda: para una aplicación en portugués de Brasil combina <code>app.defaultLocale = pt</code> con <code>ragnosconfig.locale = pt_BR</code> y <code>ragnosconfig.currency = BRL</code>. Con ese locale los importes que el usuario teclea se leen con coma decimal (<code>1.500</code> son mil quinientos y <code>1,5</code> es uno y medio), y la exportación a Excel lee igual los números de los reportes.</p>
 <h2 id="otras-configuraciones-codeigniter">Otras Configuraciones (CodeIgniter)</h2>
 <p>Recuerda que Ragnos respeta la configuración nativa de CI4. Archivos importantes en <code>app/Config/</code>:</p>
 <ul>
