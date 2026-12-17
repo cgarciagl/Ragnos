@@ -458,6 +458,7 @@
 <li>It is an <strong>API-mode-only</strong> endpoint: if <code>Accept: application/json</code> is not sent, it responds <code>400</code> with <code>{"error": "API call required"}</code>.</li>
 <li>It requires the same credentials as the rest of the API.</li>
 <li>It is automatically documented in the OpenAPI specification (<code>GET {route}/history/{id}</code>).</li>
+<li><code>user_id</code>, <code>ip_address</code> and <code>user_agent</code> only reach administrators (the same users who can open the explorer); everyone else sees what changed and when, not who or from where.</li>
 <li><code>changes</code> only carries the fields declared in the dataset plus its primary key (a delete stores the whole table row, but the history does not show columns the dataset hides), and values of passwords, tokens and secrets come as <code>••••••</code>.</li>
 <li>The <code>changes</code> field is JSON stored as text; decode it on the client (<code>JSON.parse</code>) to show the before and after.</li>
 </ul></div>

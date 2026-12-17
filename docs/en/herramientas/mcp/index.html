@@ -344,6 +344,10 @@
 </tbody>
 </table>
 <p>By default the server is <strong>read-only</strong>. Add <code>--write</code> only if you want the assistant to save or delete, and <code>--dev</code> while you develop.</p>
+<div class="admonition warning">
+<p class="admonition-title"><code>--dev</code> ignores permissions</p>
+<p>The <code>--dev</code> tools see the whole database schema (every table and column), regardless of the <code>--user</code> account's permissions: they read no data, but they do reveal the structure. Use them with your development database, never against production.</p>
+</div>
 <p>The datasets exposed are the ones registered for OpenAPI in <code>app/Config/RagnosConfig.php</code> (<code>$Ragnos_openapi_controllers</code>), the same as the <a href="../../avanzado/guia_modo_api/">API documentation</a>.</p>
 <h3 id="master-detail">Master-detail</h3>
 <p>In detail datasets (for example, the lines of an order) the assistant needs to know which master record it is working with, just like the detail grid on screen. <code>ragnos_list_datasets</code> says so: the master has <code>details</code> with the list of its detail datasets' ids (one per tab), and the detail has <code>detailOf</code> with the id of its master. The read and write tools then take a <code>master</code> argument with the master's key:</p>

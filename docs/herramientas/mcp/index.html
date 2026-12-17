@@ -344,6 +344,10 @@
 </tbody>
 </table>
 <p>Por omisión el servidor es <strong>de solo lectura</strong>. Agrega <code>--write</code> solo si quieres que el asistente guarde o borre, y <code>--dev</code> mientras desarrollas.</p>
+<div class="admonition warning">
+<p class="admonition-title"><code>--dev</code> no respeta permisos</p>
+<p>Las herramientas de <code>--dev</code> ven el esquema completo de la base (todas las tablas y columnas), sin importar los permisos del usuario de <code>--user</code>: no leen datos, pero sí revelan la estructura. Úsalas con tu base de desarrollo, nunca contra la de producción.</p>
+</div>
 <p>Los datasets que se exponen son los registrados para OpenAPI en <code>app/Config/RagnosConfig.php</code> (<code>$Ragnos_openapi_controllers</code>), igual que la <a href="../../avanzado/guia_modo_api/">documentación de la API</a>.</p>
 <h3 id="maestro-detalle">Maestro-detalle</h3>
 <p>En los datasets de detalle (por ejemplo, los renglones de una orden) el asistente necesita saber de qué registro maestro habla, igual que la grilla de detalle en pantalla. <code>ragnos_list_datasets</code> lo indica: el maestro trae <code>details</code> con la lista de ids de sus detalles (uno por pestaña), y el detalle trae <code>detailOf</code> con el id de su maestro. Las herramientas de lectura y escritura aceptan entonces el argumento <code>master</code> con la llave del maestro:</p>
