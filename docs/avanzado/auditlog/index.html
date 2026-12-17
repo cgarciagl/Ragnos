@@ -458,6 +458,7 @@
 <li>Es un endpoint <strong>exclusivo del modo API</strong>: si no se envía <code>Accept: application/json</code>, responde <code>400</code> con <code>{"error": "API call required"}</code>.</li>
 <li>Requiere las mismas credenciales que el resto de la API.</li>
 <li>Aparece documentado automáticamente en la especificación OpenAPI (<code>GET {ruta}/history/{id}</code>).</li>
+<li><code>changes</code> solo trae los campos declarados en el dataset y su llave primaria (una baja guarda la fila completa de la tabla, pero el historial no muestra las columnas que el dataset oculta), y los valores de contraseñas, tokens y secretos llegan como <code>••••••</code>.</li>
 <li>El campo <code>changes</code> es un JSON en texto; decodifícalo en el cliente (<code>JSON.parse</code>) para mostrar el antes y el después.</li>
 </ul></div>
             </div>

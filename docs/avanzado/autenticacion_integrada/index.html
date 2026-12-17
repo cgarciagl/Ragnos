@@ -420,6 +420,7 @@ Se recomienda llamarlo al inicio de cualquier función que requiera autenticaci�
 <li>Un código no se puede usar dos veces, y los códigos de respaldo se guardan como hash.</li>
 <li><strong>Bloqueo por intentos</strong>: después de 5 códigos equivocados seguidos, la verificación de esa cuenta se bloquea 15 minutos, también en el modo API (aunque se vuelva a escribir la contraseña). Un código correcto reinicia la cuenta.</li>
 <li>Para desactivarla, el usuario escribe su contraseña y un código vigente.</li>
+<li><strong>Cambiar de teléfono</strong>: con la verificación activa no se puede volver a activar encima (la sesión sola no reemplaza el secreto). Primero se desactiva, con contraseña y código, y luego se activa con la app nueva.</li>
 <li>Si alguien pierde el teléfono y sus códigos, un administrador la quita desde <strong>Usuarios</strong> con la acción masiva <em>Quitar verificación en dos pasos</em>.</li>
 <li><strong>Obligatoria por grupo</strong>: en <code>app/Config/RagnosConfig.php</code>, <code>public array $twoFactorRequiredGroups = ['Administrador'];</code>. Un usuario de esos grupos que aún no la activa solo puede usar su perfil hasta hacerlo, y no puede desactivarla.</li>
 <li><strong>Modo API</strong>: si la cuenta tiene la verificación activa, <code>POST admin/login</code> también pide el campo <code>codigo</code> (código de la app o de respaldo); sin él responde 400. El token que devuelve se usa igual que siempre.</li>
