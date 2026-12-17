@@ -113,7 +113,7 @@ Never commit `.env`.
 - **Firebird**: install `pdo_firebird` (`php-interbase` / `fbclient.dll`), create a `UTF8` `.fdb` database, set `DBDriver = Ragnos\Database\Firebird`, then `php spark ragnos:firebird --demo` ([Firebird guide](https://ragnos.build/docs/en/avanzado/firebird/)).
 - **SQL Server**: install Microsoft ODBC Driver 17/18 and the `sqlsrv` extension, set `DBDriver = Ragnos\Database\SQLSRV`, then `php spark ragnos:sqlserver --demo` ([SQL Server guide](https://ragnos.build/docs/en/avanzado/sqlserver/)).
 
-> 💡 Prefer a GUI? Try **[PyroStudio](https://github.com/cgarciagl/PyroStudio)**, the native MariaDB/MySQL/SQLite/PostgreSQL/Oracle client by the author of Ragnos (Firebird support and HTTP tunnel planned): right-click the database → *Backup / Restore* → *Restore into Existing DB*. It also opens `writable/ragnos.db` directly and ships an HTTP tunnel for shared hosting.
+> 💡 Prefer a GUI? Try **[PyroStudio](https://github.com/cgarciagl/PyroStudio)**, the native MariaDB/MySQL/SQLite/PostgreSQL/Oracle/SQL Server client by the author of Ragnos (Firebird support and HTTP tunnel planned): right-click the database → *Backup / Restore* → *Restore into Existing DB*. It also opens `writable/ragnos.db` directly and ships an HTTP tunnel for shared hosting.
 
 ### 5. Open it
 
