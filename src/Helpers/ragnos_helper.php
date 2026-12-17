@@ -276,8 +276,37 @@ if (!function_exists('moneyFormat')) {
     }
 }
 
+if (!function_exists('ragnosDecimalSeparator')) {
+    /**
+     * Separador decimal del locale indicado o del configurado en RagnosConfig::$locale
+     * (por ejemplo "," en pt_BR o es_ES y "." en es_MX o en_US).
+     */
+    function ragnosDecimalSeparator(?string $locale = null): string
+    {
+        if ($locale === null) {
+            $config = function_exists('config') ? config('RagnosConfig') : null;
+            $locale = is_object($config) && !empty($config->locale) ? (string) $config->locale : 'en_US';
+        }
+
+        if (class_exists(\NumberFormatter::class)) {
+            $formatter = new \NumberFormatter($locale, \NumberFormatter::DECIMAL);
+            $symbol    = $formatter->getSymbol(\NumberFormatter::DECIMAL_SEPARATOR_SYMBOL);
+            if ($symbol === ',' || $symbol === '.') {
+                return $symbol;
+            }
+        }
+
+        return '.';
+    }
+}
+
 if (!function_exists('moneyToNumber')) {
-    function moneyToNumber(string $amt): float
+    /**
+     * Convierte un importe escrito por el usuario a número.
+     * Cuando solo hay un tipo de separador y el texto es ambiguo ("1.500", "1,500"),
+     * decide según el separador decimal del locale ($locale o RagnosConfig::$locale).
+     */
+    function moneyToNumber(string $amt, ?string $locale = null): float
     {
         $trimmed = trim($amt);
         if ($trimmed === '') {
@@ -306,19 +335,58 @@ if (!function_exists('moneyToNumber')) {
                 $clean = str_replace(',', '', $clean);
             }
         } elseif ($lastComma !== false) {
-            // Solo comas: múltiples comas o patrón exacto de miles (1,234) → miles; si no → decimal
-            if (substr_count($clean, ',') > 1 || preg_match('/^\d{1,3}(,\d{3})+$/', $clean)) {
+            // Solo comas: múltiples comas, o patrón de miles (1,234) en un locale con punto decimal → miles;
+            // si no → decimal
+            $commaDecimal = ragnosDecimalSeparator($locale) === ',';
+            if (substr_count($clean, ',') > 1 || (!$commaDecimal && preg_match('/^\d{1,3}(,\d{3})+$/', $clean))) {
                 $clean = str_replace(',', '', $clean);
             } else {
                 $clean = str_replace(',', '.', $clean);
             }
-        } elseif ($lastDot !== false && substr_count($clean, '.') > 1) {
-            // Múltiples puntos (ej. 1.234.567) → separador de miles
-            $clean = str_replace('.', '', $clean);
+        } elseif ($lastDot !== false) {
+            // Solo puntos: múltiples puntos (1.234.567), o patrón de miles (1.500) en un locale
+            // con coma decimal (pt_BR, es_ES...) → separador de miles; si no → decimal
+            $commaDecimal = ragnosDecimalSeparator($locale) === ',';
+            if (substr_count($clean, '.') > 1 || ($commaDecimal && preg_match('/^\d{1,3}(\.\d{3})+$/', $clean))) {
+                $clean = str_replace('.', '', $clean);
+            }
         }
 
         $number = (float) $clean;
         return $isNegative && $number > 0 ? -$number : $number;
+    }
+}
+
+if (!function_exists('decimalFormat')) {
+    /**
+     * Formatea un número con decimales según RagnosConfig::$locale ("1.234,50" en pt_BR, "1,234.50" en es_MX).
+     */
+    function decimalFormat(float|int|string $num, int $decimals = 2, ?string $locale = null): string
+    {
+        $num = (float) $num;
+        if (extension_loaded('intl')) {
+            $locale    = $locale ?? (Ragnos::config()->locale ?? 'es_MX');
+            $formatter = new NumberFormatter($locale, NumberFormatter::DECIMAL);
+            $formatter->setAttribute(NumberFormatter::MIN_FRACTION_DIGITS, $decimals);
+            $formatter->setAttribute(NumberFormatter::MAX_FRACTION_DIGITS, $decimals);
+            $formatted = $formatter->format($num);
+            if ($formatted !== false) {
+                return $formatted;
+            }
+        }
+
+        return number_format($num, $decimals);
+    }
+}
+
+if (!function_exists('percentFormat')) {
+    /**
+     * Formatea un porcentaje ya expresado en puntos (39.23 → "39,23 %" en pt_BR, "39.23 %" en es_MX).
+     * Usa el mismo formato que el resto de los números del locale, seguido de " %".
+     */
+    function percentFormat(float|int|string $num, int $decimals = 2, ?string $locale = null): string
+    {
+        return decimalFormat($num, $decimals, $locale) . ' %';
     }
 }
 

@@ -793,7 +793,7 @@ abstract class RDatasetController extends RDataset
 
             // 4. Respuesta Exitosa
             $isInsert = $this->modelo->insertedId !== null;
-            $message      = $isInsert ? 'Registro creado exitosamente.' : 'Registro actualizado exitosamente.';
+            $message      = $isInsert ? lang('Ragnos.Ragnos_record_inserted') : lang('Ragnos.Ragnos_record_updated');
             $responseData = ['id' => $this->modelo->insertedId ?? $id];
 
             if (isApiCall()) {

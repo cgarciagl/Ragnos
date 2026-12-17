@@ -19,6 +19,7 @@ class Auditoria extends BaseController
     public function index()
     {
         $this->checkLogin();
+        helper('Ragnos\Helpers\ragnos_helper');
         if (! AuditAccess::canExplore()) {
             return redirect()->to(site_url('/'));
         }

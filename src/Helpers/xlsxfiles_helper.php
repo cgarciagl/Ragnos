@@ -1,5 +1,42 @@
 <?php
 
+if (!function_exists('xlsxParseLocaleNumber')) {
+    /**
+     * Interpreta el texto de una celda como número según el separador decimal del locale.
+     * Acepta enteros y decimales con separador de miles ("40.867" o "1.234,5" con coma decimal;
+     * "40,867" o "1,234.5" con punto decimal). Devuelve null si no es un número simple
+     * (montos con símbolo, porcentajes, fechas, códigos con ceros a la izquierda...).
+     *
+     * @param string $text    Texto de la celda
+     * @param string $decimal Separador decimal del locale ("," o ".")
+     * @return int|float|null
+     */
+    function xlsxParseLocaleNumber(string $text, string $decimal = '.')
+    {
+        $text = trim($text);
+        if ($text === '' || preg_match('/^-?0[0-9]/', $text)) {
+            return null;
+        }
+
+        $group = $decimal === ',' ? '.' : ',';
+        $d     = preg_quote($decimal, '/');
+        $g     = preg_quote($group, '/');
+
+        // Entero o decimal sin miles (1500, 1500,5) o con miles bien agrupados (1.500, 1.500,5)
+        if (!preg_match('/^-?(\d+|\d{1,3}(' . $g . '\d{3})+)(' . $d . '\d+)?$/', $text)) {
+            // Número "crudo" con punto decimal (35.50) aunque el locale use coma
+            if ($decimal === ',' && preg_match('/^-?\d+\.\d+$/', $text)) {
+                return (float) $text;
+            }
+            return null;
+        }
+
+        $normalized = str_replace([$group, $decimal], ['', '.'], $text);
+
+        return str_contains($normalized, '.') ? (float) $normalized : (int) $normalized;
+    }
+}
+
 if (!function_exists('buildZipPackage')) {
     /**
      * Empaqueta archivos y contenidos en un archivo ZIP/XLSX válido.
@@ -526,6 +563,7 @@ if (!function_exists('htmlToXLSXFile')) {
      *                          - 'grand_bg'      (string) Color HEX de fondo para resumen general (def: 'D9E1F2')
      *                          - 'font_name'     (string) Nombre de la fuente (def: 'Calibri')
      *                          - 'font_size'     (int)    Tamaño de fuente base (def: 11)
+     *                          - 'locale'        (string) Locale para leer números como "40.867" (def: RagnosConfig::$locale)
      *                          - 'auto_width'    (bool)   Ajustar automáticamente el ancho de columnas (def: true)
      * @return bool True si la operación fue exitosa, false en caso de error
      */
@@ -557,6 +595,12 @@ if (!function_exists('htmlToXLSXFile')) {
             libxml_use_internal_errors($prevLibxml);
 
             $xpath = new \DOMXPath($dom);
+
+            // Separador decimal del locale (RagnosConfig::$locale o $options['locale']) para leer "40.867" en pt_BR
+            $decimalSeparator = '.';
+            if (function_exists('ragnosDecimalSeparator')) {
+                $decimalSeparator = ragnosDecimalSeparator($options['locale'] ?? null);
+            }
 
             // Estilos y opciones configurables
             $headerBg    = strtoupper(ltrim($options['header_bg'] ?? '1F4E79', '#'));
@@ -713,7 +757,8 @@ if (!function_exists('htmlToXLSXFile')) {
                     $isFooter   = ($parentName === 'tfoot');
 
                     $rowTextUpper = mb_strtoupper($tr->textContent, 'UTF-8');
-                    $isGrand      = $isGrandTotalTable || str_contains($rowTextUpper, 'RESUMEN GENERAL') || str_contains($rowTextUpper, 'TOTAL GENERAL');
+                    $isGrand      = $isGrandTotalTable || str_contains($rowTextUpper, 'RESUMEN GENERAL') || str_contains($rowTextUpper, 'TOTAL GENERAL')
+                        || str_contains($rowTextUpper, 'RESUMO GERAL') || str_contains($rowTextUpper, 'GRAND TOTAL');
                     $isSubtotal   = $isFooter && !$isGrand;
 
                     $cells = $xpath->query('.//th | .//td', $tr);
@@ -731,7 +776,7 @@ if (!function_exists('htmlToXLSXFile')) {
                             $align = 'right';
                         } elseif (str_contains($class, 'text-center')) {
                             $align = 'center';
-                        } elseif (preg_match('/^[\$€£]?\s*[\d,]+(\.\d+)?%?$/', $cleanText)) {
+                        } elseif (preg_match('/^-?(R\$|[\$€£])?\s*-?\d[\d.,]*\s*%?$/u', $cleanText)) {
                             $align = 'right';
                         }
 
@@ -749,9 +794,10 @@ if (!function_exists('htmlToXLSXFile')) {
                         // Detección de valor numérico
                         $isNum  = false;
                         $numVal = 0;
-                        if (is_numeric($cleanText) && !preg_match('/^0[0-9]+/', $cleanText)) {
+                        $parsed = xlsxParseLocaleNumber($cleanText, $decimalSeparator);
+                        if ($parsed !== null) {
                             $isNum  = true;
-                            $numVal = str_contains($cleanText, '.') ? (float) $cleanText : (int) $cleanText;
+                            $numVal = $parsed;
                         }
 
                         $rowCells[] = [

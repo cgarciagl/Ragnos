@@ -45,7 +45,7 @@ Define explícitamente qué campos deben ser sumados matemáticamente en los pie
 
 ### `setFieldFormat(string $field, string|callable $format)` / `setFieldFormats(array $formats)`
 
-Define cómo se escriben los subtotales y el total general de una columna: `'money'`, `'integer'`, `'decimal'` o una función que recibe el número y devuelve el texto. Sin esto, Ragnos lo deduce del nombre de la columna (`total`, `precio`, `monto`... → moneda; `cantidad`, `stock`... → entero).
+Define cómo se escriben los subtotales y el total general de una columna: `'money'`, `'integer'`, `'decimal'`, `'percent'` o una función que recibe el número y devuelve el texto. Los números usan los separadores de `RagnosConfig::$locale` (`1.234,50` con `pt_BR`). Sin esto, Ragnos lo deduce del nombre de la columna (`total`, `precio`, `monto`... → moneda; `cantidad`, `stock`... → entero).
 
 ```php
 $reporte->setFieldFormat('margen', fn ($v) => number_format($v, 1) . ' %');

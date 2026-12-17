@@ -156,14 +156,16 @@ Para un frontend en otro dominio que consume la API, configura **CORS** como se 
 
 ## Idioma de la interfaz
 
-Los textos del framework (pestañas, buscador, botones, mensajes, pantalla de acceso) salen de `app/Language/{es,en}/Ragnos.php` y `Admin.php`. Para cambiar el idioma:
+Los textos del framework (pestañas, buscador, botones, mensajes, pantalla de acceso) salen de `app/Language/{es,en,pt}/Ragnos.php` y `Admin.php` (español, inglés y portugués). Para cambiar el idioma:
 
 ```ini
 # .env
 app.defaultLocale = en
 ```
 
-(o `$defaultLocale` en `app/Config/App.php`; `$supportedLocales = ['es', 'en']`). Tus títulos, etiquetas, menú y mensajes de `raise()` no cambian solos: usa `lang('Archivo.clave')` con tus propios archivos en `app/Language/` si tu aplicación debe ser bilingüe. Para otro idioma, copia `app/Language/en` con el nuevo código y agrégalo a `$supportedLocales`.
+(o `$defaultLocale` en `app/Config/App.php`; `$supportedLocales = ['es', 'en', 'pt']`). Tus títulos, etiquetas, menú y mensajes de `raise()` no cambian solos: usa `lang('Archivo.clave')` con tus propios archivos en `app/Language/` si tu aplicación debe ser bilingüe. Para otro idioma, copia `app/Language/en` con el nuevo código y agrégalo a `$supportedLocales`.
+
+El idioma de la interfaz es independiente del formato de números y moneda: para una aplicación en portugués de Brasil combina `app.defaultLocale = pt` con `ragnosconfig.locale = pt_BR` y `ragnosconfig.currency = BRL`. Con ese locale los importes que el usuario teclea se leen con coma decimal (`1.500` son mil quinientos y `1,5` es uno y medio), y la exportación a Excel lee igual los números de los reportes.
 
 ## Otras Configuraciones (CodeIgniter)
 

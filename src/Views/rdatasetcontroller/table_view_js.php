@@ -66,7 +66,7 @@
         uploadObject('<?= $clase ?>/formProcess', formData, (response, error) => {
             if (error) {
                 console.error('Error submitting form:', error);
-                Swal.fire({ icon: 'error', text: 'Error saving data. See console for details.' });
+                Swal.fire({ icon: 'error', text: globalThis.Ragnos_lang?.saveFailed || "Error saving data." });
                 return;
             }
 

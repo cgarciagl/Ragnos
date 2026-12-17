@@ -9,7 +9,7 @@ trait SearchFilterTrait
     private function setWhereForSearchInMultipleFields($textForSearch, $onlyfield = '')
     {
         if ($onlyfield !== null && $onlyfield !== '' && !in_array($onlyfield, $this->tablefields, true)) {
-            throw new \InvalidArgumentException('Campo de búsqueda no permitido.');
+            throw new \InvalidArgumentException(lang('Ragnos.Ragnos_search_field_not_allowed'));
         }
 
         $campos     = $onlyfield ? [$onlyfield] : $this->tablefields;
@@ -217,22 +217,22 @@ trait SearchFilterTrait
         if ($filterJson) {
             $maxFilterPayloadBytes = 16384;
             if (strlen($filterJson) > $maxFilterPayloadBytes) {
-                throw new \InvalidArgumentException('El filtro excede el tamaño permitido.');
+                throw new \InvalidArgumentException(lang('Ragnos.Ragnos_filter_too_large'));
             }
 
             $decodedFilter = base64_decode($filterJson, true);
             if ($decodedFilter === false) {
-                throw new \InvalidArgumentException('Formato de filtro Base64 inválido.');
+                throw new \InvalidArgumentException(lang('Ragnos.Ragnos_filter_bad_base64'));
             }
 
             $filters = json_decode($decodedFilter, true);
             if (json_last_error() !== JSON_ERROR_NONE || !is_array($filters)) {
-                throw new \InvalidArgumentException("Formato de filtro JSON inválido.");
+                throw new \InvalidArgumentException(lang('Ragnos.Ragnos_filter_bad_json'));
             }
 
             $maxStructuredFilters = 50;
             if (count($filters) > $maxStructuredFilters) {
-                throw new \InvalidArgumentException('Se excedió el número máximo de filtros.');
+                throw new \InvalidArgumentException(lang('Ragnos.Ragnos_filter_too_many'));
             }
 
             $this->parseStructuredFilters($filters);
@@ -344,7 +344,7 @@ trait SearchFilterTrait
                     $filter['value']
                 );
             } else {
-                throw new \InvalidArgumentException("Filtro inválido: " . json_encode($filter));
+                throw new \InvalidArgumentException(lang('Ragnos.Ragnos_filter_invalid', [(string) json_encode($filter)]));
             }
         }
     }

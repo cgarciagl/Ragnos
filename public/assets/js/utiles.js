@@ -116,9 +116,31 @@ Ragnos.DOM = {
     }
   },
 
-  moneyToNumber(amt) {
+  /**
+   * Separador decimal del locale configurado (RagnosConfig.locale), p. ej. "," en pt-BR.
+   */
+  decimalSeparator(locale) {
+    const cfg =
+      typeof window !== "undefined" && window.RagnosConfig
+        ? window.RagnosConfig
+        : {};
+    const loc = String(locale || cfg.locale || "en-US").replace(/_/g, "-");
+    try {
+      const part = new Intl.NumberFormat(loc)
+        .formatToParts(1.1)
+        .find((p) => p.type === "decimal");
+      return part ? part.value : ".";
+    } catch (e) {
+      return ".";
+    }
+  },
+
+  moneyToNumber(amt, locale) {
     if (amt === null || typeof amt === "undefined" || amt === "") {
       return 0;
+    }
+    if (typeof amt === "number") {
+      return amt;
     }
     const trimmed = String(amt).trim();
     if (trimmed === "") {
@@ -136,8 +158,10 @@ Ragnos.DOM = {
 
     const lastComma = clean.lastIndexOf(",");
     const lastDot = clean.lastIndexOf(".");
+    const commaDecimal = Ragnos.DOM.decimalSeparator(locale) === ",";
 
     if (lastComma !== -1 && lastDot !== -1) {
+      // Ambos presentes: el último es el decimal
       if (lastComma > lastDot) {
         clean = clean.replace(/\./g, "").replace(",", ".");
       } else {
@@ -145,13 +169,23 @@ Ragnos.DOM = {
       }
     } else if (lastComma !== -1) {
       const commaCount = (clean.match(/,/g) || []).length;
-      if (commaCount > 1 || /^\d{1,3}(,\d{3})+$/.test(clean)) {
+      if (
+        commaCount > 1 ||
+        (!commaDecimal && /^\d{1,3}(,\d{3})+$/.test(clean))
+      ) {
         clean = clean.replace(/,/g, "");
       } else {
         clean = clean.replace(",", ".");
       }
-    } else if (lastDot !== -1 && (clean.match(/\./g) || []).length > 1) {
-      clean = clean.replace(/\./g, "");
+    } else if (lastDot !== -1) {
+      const dotCount = (clean.match(/\./g) || []).length;
+      // En locales con coma decimal (pt-BR, es-ES...) "1.500" son mil quinientos
+      if (
+        dotCount > 1 ||
+        (commaDecimal && /^\d{1,3}(\.\d{3})+$/.test(clean))
+      ) {
+        clean = clean.replace(/\./g, "");
+      }
     }
 
     const num = parseFloat(clean);
@@ -356,7 +390,7 @@ Ragnos.Http = {
           return { response: text, error: null };
         } catch (error) {
           lastError = {
-            error: error.message || "Error desconocido",
+            error: error.message || Ragnos.lang.unknownError || "Error desconocido",
             status: error.status || 0,
           };
           Ragnos.Http.manejaError(error);
@@ -446,7 +480,7 @@ Ragnos.Http = {
           return { response: text, error: null };
         } catch (error) {
           lastError = {
-            error: error.message || "Error desconocido",
+            error: error.message || Ragnos.lang.unknownError || "Error desconocido",
             status: error.status || 0,
           };
           Ragnos.Http.manejaError(lastError);

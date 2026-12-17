@@ -149,7 +149,7 @@ class Reportes extends BaseController
 
         foreach ($datos as $key => $value) {
             $datos[$key]['MargenTotal']      = moneyFormat($value['MargenTotal']);
-            $datos[$key]['PorcentajeMargen'] = number_format((float) $value['PorcentajeMargen'], 2) . '%';
+            $datos[$key]['PorcentajeMargen'] = percentFormat((float) $value['PorcentajeMargen'], 2);
         }
 
         $reporte = new RSimpleLevelReport();

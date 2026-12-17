@@ -22,6 +22,7 @@ The biggest Ragnos release so far, published together with **PyroStudio 2.0**. I
 - **Declarative menu:** `app/Config/RagnosMenu.php`, with per-entry groups.
 - **`php spark ragnos:doctor`:** checks the installation (PHP, `.env`, database, permissions, migrations, default password) and explains how to fix each problem. Exits with code 1 on errors.
 - New `multiselect` field type.
+- **Portuguese and other decimal-comma locales:** with `ragnosconfig.locale = pt_BR` (or `es_ES`), typed amounts such as `1.500` are read as one thousand five hundred in forms and `moneyToNumber()`, the Excel export keeps `40.867` as the number 40867, and percentages, decimals, `currency()` and on-screen messages follow the configured language and locale. New `decimalFormat()` and `percentFormat()` helpers and a `'percent'` report format.
 
 ### 🔒 Security
 

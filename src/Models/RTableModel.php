@@ -117,7 +117,7 @@ abstract class RTableModel extends Model
         if (in_array($field, $this->allowedFields) && in_array(strtoupper($direction), $allowedDirections)) {
             $this->builder()->orderBy($field, strtoupper($direction));
         } else {
-            throw new \InvalidArgumentException("Campo o dirección de ordenamiento no válidos.");
+            throw new \InvalidArgumentException(lang('Ragnos.Ragnos_bad_order'));
         }
     }
 

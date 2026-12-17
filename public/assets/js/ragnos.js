@@ -728,15 +728,15 @@ class RagnosDetailDrawer {
     if (typeof Swal !== "undefined" && Swal.fire) {
       const res = await Swal.fire({
         icon: "warning",
-        title: "Cambios sin guardar",
-        text: "Hay cambios sin guardar en este formulario. ¿Deseas descartarlos?",
+        title: globalThis.Ragnos_lang?.unsavedTitle || "Cambios sin guardar",
+        text: globalThis.Ragnos_lang?.unsavedText || "Hay cambios sin guardar en este formulario. ¿Deseas descartarlos?",
         showCancelButton: true,
-        confirmButtonText: "Descartar",
-        cancelButtonText: "Seguir editando",
+        confirmButtonText: globalThis.Ragnos_lang?.discard || "Descartar",
+        cancelButtonText: globalThis.Ragnos_lang?.keepEditing || "Seguir editando",
       });
       return Boolean(res.isConfirmed);
     }
-    return window.confirm("Hay cambios sin guardar en este formulario. ¿Deseas descartarlos?");
+    return window.confirm(globalThis.Ragnos_lang?.unsavedText || "Hay cambios sin guardar en este formulario. ¿Deseas descartarlos?");
   }
 
   static push({ title, crumb, parentCrumb, hasDetails, canSave, hideFooter, isSearch, okLabel, cancelLabel, onSave, onAfterClose }) {
@@ -757,8 +757,8 @@ class RagnosDetailDrawer {
       canSave: Boolean(canSave),
       hideFooter: Boolean(hideFooter),
       isSearch: Boolean(isSearch),
-      okLabel: okLabel || '<i class="bi bi-check-lg"></i> Aceptar',
-      cancelLabel: cancelLabel || '<i class="bi bi-x-lg"></i> Cancelar',
+      okLabel: okLabel || `<i class="bi bi-check-lg"></i> ${globalThis.Ragnos_lang?.accept || "Aceptar"}`,
+      cancelLabel: cancelLabel || `<i class="bi bi-x-lg"></i> ${globalThis.Ragnos_lang?.cancel || "Cancelar"}`,
       onSave,
       onAfterClose,
       frameEl,

@@ -21,4 +21,18 @@ if (preg_match('/\$publicDirectory\s*=\s*__DIR__\s*\.\s*\'([^\']+)\'/', (string)
 defined('FCPATH') || define('FCPATH', rtrim((string) realpath($ragnosPublicDir), '\\/ ') . DIRECTORY_SEPARATOR);
 unset($ragnosConfigDir, $ragnosPublicDir, $match);
 
+// Las pruebas esperan el idioma y el formato por defecto (español, es_MX y USD) aunque el
+// .env del desarrollador use otro (por ejemplo pt + pt_BR + BRL). DotEnv no sobrescribe
+// variables que ya existen, así que fijarlas aquí deja la suite independiente del .env.
+foreach ([
+    'app.defaultLocale'     => 'es',
+    'ragnosconfig.locale'   => 'es_MX',
+    'ragnosconfig.currency' => 'USD',
+] as $ragnosEnvName => $ragnosEnvValue) {
+    putenv($ragnosEnvName . '=' . $ragnosEnvValue);
+    $_ENV[$ragnosEnvName]    = $ragnosEnvValue;
+    $_SERVER[$ragnosEnvName] = $ragnosEnvValue;
+}
+unset($ragnosEnvName, $ragnosEnvValue);
+
 require __DIR__ . '/../vendor/codeigniter4/framework/system/Test/bootstrap.php';

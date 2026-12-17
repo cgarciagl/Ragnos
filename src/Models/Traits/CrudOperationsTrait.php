@@ -894,7 +894,7 @@ trait CrudOperationsTrait
         if ($this->controller !== null
             && method_exists($this->controller, '_isRecordVisible')
             && !$this->controller->_isRecordVisible($id)) {
-            throw new \RuntimeException("El registro con ID {$id} no existe o no tiene acceso a él.");
+            throw new \RuntimeException(lang('Ragnos.Ragnos_record_not_accessible', [(string) $id]));
         }
     }
 

@@ -87,7 +87,7 @@ $shown   = static fn (?string $v): string => $v === null ? '' : ($v === '' ? 'âˆ
 
 <div class="card shadow-sm">
     <div class="card-header d-flex justify-content-between align-items-center">
-        <span class="small text-muted" data-role="audit-total"><?= esc(lang('Admin.audit_total', [number_format($result['total'])])) ?></span>
+        <span class="small text-muted" data-role="audit-total"><?= esc(lang('Admin.audit_total', [integerFormat((int) $result['total'])])) ?></span>
     </div>
     <div class="table-responsive">
         <table class="table table-hover align-middle mb-0" data-role="audit-table">

@@ -131,8 +131,73 @@ class RagnosHelperTest extends CIUnitTestCase
         $this->assertSame(1234.56, \moneyToNumber("1\u{00A0}234,56 €"));
         $this->assertSame(1234.56, \moneyToNumber("1'234.56 CHF"));
         $this->assertSame(12.5, \moneyToNumber('12,5'));
-        $this->assertSame(1234.0, \moneyToNumber('1,234'));
+        $this->assertSame(1234.0, \moneyToNumber('1,234', 'es_MX'));
         $this->assertSame(-1234.56, \moneyToNumber('($1,234.56)'));
+    }
+
+    public function testMoneyToNumberUsesLocaleForAmbiguousSeparators(): void
+    {
+        if (!extension_loaded('intl')) {
+            $this->markTestSkipped('intl extension is not loaded');
+        }
+
+        // pt_BR: punto de miles, coma decimal
+        $this->assertSame(1500.0, \moneyToNumber('1.500', 'pt_BR'));
+        $this->assertSame(1000.0, \moneyToNumber('R$ 1.000', 'pt_BR'));
+        $this->assertSame(1500000.0, \moneyToNumber('1.500.000', 'pt_BR'));
+        $this->assertSame(1.5, \moneyToNumber('1,500', 'pt_BR'));
+        $this->assertSame(1.5, \moneyToNumber('1.5', 'pt_BR'));
+        $this->assertSame(1500.5, \moneyToNumber('1500.50', 'pt_BR'));
+        $this->assertSame(1234.56, \moneyToNumber('R$ 1.234,56', 'pt_BR'));
+
+        // es_MX: coma de miles, punto decimal (comportamiento de siempre)
+        $this->assertSame(1.5, \moneyToNumber('1.500', 'es_MX'));
+        $this->assertSame(1500.0, \moneyToNumber('1,500', 'es_MX'));
+        $this->assertSame(1234.56, \moneyToNumber('$1,234.56', 'es_MX'));
+    }
+
+    public function testMoneyToNumberDefaultsToRagnosConfigLocale(): void
+    {
+        if (!extension_loaded('intl')) {
+            $this->markTestSkipped('intl extension is not loaded');
+        }
+
+        $config         = config('RagnosConfig');
+        $previousLocale = $config->locale;
+        try {
+            $config->locale = 'pt_BR';
+            $this->assertSame(1500.0, \moneyToNumber('1.500'));
+            $config->locale = 'es_MX';
+            $this->assertSame(1.5, \moneyToNumber('1.500'));
+        } finally {
+            $config->locale = $previousLocale;
+        }
+    }
+
+    public function testDecimalAndPercentFormatFollowLocale(): void
+    {
+        if (!extension_loaded('intl')) {
+            $this->markTestSkipped('intl extension is not loaded');
+        }
+
+        $this->assertSame('1.234,50', \decimalFormat(1234.5, 2, 'pt_BR'));
+        $this->assertSame('1,234.50', \decimalFormat(1234.5, 2, 'es_MX'));
+        $this->assertSame('39,23 %', \percentFormat(39.234, 2, 'pt_BR'));
+        $this->assertSame('92.9 %', \percentFormat(92.94, 1, 'es_MX'));
+    }
+
+    public function testCurrencyUsesRagnosConfigCurrency(): void
+    {
+        if (!extension_loaded('intl')) {
+            $this->markTestSkipped('intl extension is not loaded');
+        }
+
+        $brl = \currency(1234.5, true, 'pt_BR', 'BRL');
+        $this->assertStringContainsString('R$', $brl);
+        $this->assertStringContainsString('1.234,50', $brl);
+        $this->assertStringNotContainsString('¤', $brl);
+        $this->assertSame('1.234,50', \currency(1234.5, false, 'pt_BR', 'BRL'));
+        $this->assertSame('$1,234.50', \currency(1234.5, true, 'es_MX', 'USD'));
     }
 
     public function testRaiseLanzaExcepcionConMensaje(): void

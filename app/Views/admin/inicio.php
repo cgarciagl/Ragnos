@@ -52,7 +52,7 @@ $tarjetas = [
                 </div>
                 <div class="text-content">
                     <p><?= esc($titulo) ?></p>
-                    <h3><?= number_format((int) $valor) ?></h3>
+                    <h3><?= integerFormat((int) $valor) ?></h3>
                 </div>
             </div>
         </div>

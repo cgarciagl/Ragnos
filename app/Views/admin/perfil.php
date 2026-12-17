@@ -54,11 +54,11 @@ $acciones = [
                 </li>
                 <li class="list-group-item d-flex justify-content-between">
                     <span class="text-muted"><?= lang('Admin.profile_changes') ?></span>
-                    <strong><?= number_format($estadisticas['total']) ?></strong>
+                    <strong><?= integerFormat((int) $estadisticas['total']) ?></strong>
                 </li>
                 <li class="list-group-item d-flex justify-content-between">
                     <span class="text-muted"><?= lang('Admin.profile_last_30') ?></span>
-                    <strong><?= number_format($estadisticas['mes']) ?></strong>
+                    <strong><?= integerFormat((int) $estadisticas['mes']) ?></strong>
                 </li>
                 <li class="list-group-item d-flex justify-content-between">
                     <span class="text-muted"><?= lang('Admin.profile_last_activity') ?></span>

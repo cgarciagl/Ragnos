@@ -18,8 +18,8 @@ $format = static function ($value, string $format, int $decimals = 0): string {
 
     return match ($format) {
         'money'   => esc(moneyFormat((float) $value)),
-        'percent' => esc(number_format((float) $value, max($decimals, 1)) . '%'),
-        default   => esc(number_format((float) $value, $decimals)),
+        'percent' => esc(percentFormat((float) $value, max($decimals, 1))),
+        default   => esc(decimalFormat((float) $value, $decimals)),
     };
 };
 $colors = ['primary' => '#0d6efd', 'success' => '#198754', 'warning' => '#ffc107', 'danger' => '#dc3545', 'info' => '#0dcaf0', 'secondary' => '#6c757d'];

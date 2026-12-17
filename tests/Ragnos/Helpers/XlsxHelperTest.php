@@ -269,6 +269,59 @@ class XlsxHelperTest extends CIUnitTestCase
         $zip->close();
     }
 
+    public function testParseLocaleNumberReadsThousandsByLocale(): void
+    {
+        // Coma decimal (pt_BR, es_ES): el punto agrupa miles
+        $this->assertSame(40867, \xlsxParseLocaleNumber('40.867', ','));
+        $this->assertSame(1234567, \xlsxParseLocaleNumber('1.234.567', ','));
+        $this->assertSame(1234.5, \xlsxParseLocaleNumber('1.234,5', ','));
+        $this->assertSame(12.5, \xlsxParseLocaleNumber('12,5', ','));
+        $this->assertSame(35.5, \xlsxParseLocaleNumber('35.50', ','));
+
+        // Punto decimal (es_MX, en_US): la coma agrupa miles
+        $this->assertSame(40867, \xlsxParseLocaleNumber('40,867', '.'));
+        $this->assertSame(1.5, \xlsxParseLocaleNumber('1.500', '.'));
+        $this->assertSame(1234.5, \xlsxParseLocaleNumber('1,234.5', '.'));
+        $this->assertSame(-7, \xlsxParseLocaleNumber('-7', '.'));
+
+        // No son números simples: se quedan como texto
+        $this->assertNull(\xlsxParseLocaleNumber('007', ','));
+        $this->assertNull(\xlsxParseLocaleNumber('R$ 1.234,56', ','));
+        $this->assertNull(\xlsxParseLocaleNumber('39,23 %', ','));
+        $this->assertNull(\xlsxParseLocaleNumber('17/12/2026', ','));
+        $this->assertNull(\xlsxParseLocaleNumber('S18_3233', ','));
+        $this->assertNull(\xlsxParseLocaleNumber('', ','));
+    }
+
+    public function testHtmlToXlsxReadsPtBrThousandsAsNumbers(): void
+    {
+        helper('Ragnos\Helpers\ragnos_helper');
+        if (!extension_loaded('intl')) {
+            $this->markTestSkipped('intl extension is not loaded');
+        }
+
+        $html = '<table><thead><tr><th>Produto</th><th>Estoque</th></tr></thead><tbody>'
+            . '<tr><td>Caminhão</td><td>7733</td></tr>'
+            . '<tr><td>SUBTOTAL</td><td>40.867</td></tr>'
+            . '</tbody></table>';
+
+        $ptFile = $this->getTempFilePath('.xlsx');
+        $this->assertTrue(\htmlToXLSXFile($html, $ptFile, false, 'pt', ['locale' => 'pt_BR']));
+        $zip = new ZipArchive();
+        $this->assertTrue($zip->open($ptFile));
+        $sheetXml = (string) $zip->getFromName('xl/worksheets/sheet1.xml');
+        $zip->close();
+        $this->assertStringContainsString('<v>40867</v>', $sheetXml);
+        $this->assertStringNotContainsString('<v>40.867</v>', $sheetXml);
+
+        $mxFile = $this->getTempFilePath('.xlsx');
+        $this->assertTrue(\htmlToXLSXFile(str_replace('40.867', '40,867', $html), $mxFile, false, 'mx', ['locale' => 'es_MX']));
+        $this->assertTrue($zip->open($mxFile));
+        $sheetXml = (string) $zip->getFromName('xl/worksheets/sheet1.xml');
+        $zip->close();
+        $this->assertStringContainsString('<v>40867</v>', $sheetXml);
+    }
+
     public function testHtmlToXlsxPreservesReportStructureAndFormatting(): void
     {
         helper('Ragnos\Helpers\ragnos_helper');

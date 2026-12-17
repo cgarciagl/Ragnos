@@ -90,7 +90,16 @@ class RSimpleLevelReport extends BaseController
 
             case 'decimal':
             case 'number':
+                if (function_exists('decimalFormat')) {
+                    return decimalFormat((float) $val, 2);
+                }
                 return number_format($val, 2);
+
+            case 'percent':
+                if (function_exists('percentFormat')) {
+                    return percentFormat((float) $val, 2);
+                }
+                return number_format($val, 2) . ' %';
 
             case 'money':
             case 'currency':
@@ -254,6 +263,21 @@ class RSimpleLevelReport extends BaseController
         }
 
         return $html;
+    }
+
+    /**
+     * Cabecera Content-Disposition segura para nombres con acentos (relatório.xlsx):
+     * un nombre ASCII de respaldo y el nombre real en UTF-8 (RFC 6266 / RFC 5987).
+     */
+    private static function contentDisposition(string $fileName): string
+    {
+        $fileName = str_replace(["\r", "\n", '"', '\\'], '', $fileName);
+        $ascii    = preg_replace('/[^A-Za-z0-9._-]+/', '_', $fileName) ?: 'reporte.xlsx';
+        if ($ascii === $fileName) {
+            return 'attachment; filename="' . $fileName . '"';
+        }
+
+        return 'attachment; filename="' . $ascii . '"; filename*=UTF-8\'\'' . rawurlencode($fileName);
     }
 
     // Helper para limpiar strings de moneda ($ 1,500.00 o R$ 1.500,00 -> 1500.00)
@@ -486,7 +510,7 @@ class RSimpleLevelReport extends BaseController
                 $content = file_get_contents($tempPath);
                 return service('response')
                     ->setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
-                    ->setHeader('Content-Disposition', 'attachment; filename="' . basename($fileName) . '"')
+                    ->setHeader('Content-Disposition', self::contentDisposition(basename($fileName)))
                     ->setBody($content);
             }
         } catch (\Throwable $e) {
@@ -515,7 +539,7 @@ class RSimpleLevelReport extends BaseController
                 @unlink($tempPath);
                 return service('response')
                     ->setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
-                    ->setHeader('Content-Disposition', 'attachment; filename="' . basename($fileName) . '"')
+                    ->setHeader('Content-Disposition', self::contentDisposition(basename($fileName)))
                     ->setBody($content);
             }
         }

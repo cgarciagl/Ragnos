@@ -226,6 +226,7 @@ function htmlToXLSXFile(
 | `'font_name'` | `string` | `'Calibri'` | Typography font family name. |
 | `'font_size'` | `int` | `11` | Base typography font size in points. |
 | `'auto_width'` | `bool` | `true` | Automatically calculate and adjust column widths according to content. |
+| `'locale'` | `string` | `RagnosConfig::$locale` | Locale used to read the table's numbers: with `pt_BR` or `es_ES`, `40.867` is exported as the number 40867 and `1.234,5` as 1234.5. |
 
 #### Usage Examples
 
@@ -351,7 +352,7 @@ function dbgDie($data, int $statusCode = 200): never
 
 ### `currency()`
 
-Formats numbers as currency according to the regional configuration (`locale`), without complex extensions.
+Formats numbers as currency with the `RagnosConfig` locale and currency (`$locale` and `$currency`), like `moneyFormat()`. You can pass another locale or currency on each call.
 
 ```php
 function currency(float|int $number, bool $includeSymbol = true, ?string $locale = null, ?string $currencyCode = null): string
@@ -360,7 +361,33 @@ function currency(float|int $number, bool $includeSymbol = true, ?string $locale
 #### Example
 
 ```php
-echo currency(1500.50); // Shows "$1,500.50" (depending on config)
+echo currency(1500.50);                    // "$1,500.50" with es_MX/USD; "R$ 1.500,50" with pt_BR/BRL
+echo currency(1500.50, false);             // "1,500.50" or "1.500,50", without symbol
+echo currency(1500.50, true, 'es_ES', 'EUR'); // "1500,50 €"
+```
+
+### `decimalFormat()` / `percentFormat()`
+
+Format numbers and percentages with the separators of the `RagnosConfig` locale (or the one you pass). `percentFormat()` takes the percentage already expressed in points.
+
+```php
+function decimalFormat(float|int|string $num, int $decimals = 2, ?string $locale = null): string
+function percentFormat(float|int|string $num, int $decimals = 2, ?string $locale = null): string
+```
+
+```php
+echo decimalFormat(1234.5);  // "1,234.50" with es_MX; "1.234,50" with pt_BR
+echo percentFormat(39.234);  // "39.23 %" with es_MX; "39,23 %" with pt_BR
+```
+
+Reports (`RSimpleLevelReport`) also accept the `'percent'` format in `setFieldFormats()`.
+
+### `moneyToNumber()`
+
+Converts an amount typed by the user (`"R$ 1.234,56"`, `"$1,234.56"`, `"1.500"`) to a number. When the text is ambiguous because it has only one kind of separator, it decides with the locale's decimal separator: with `pt_BR` `"1.500"` is 1500 and `"1,5"` is 1.5; with `es_MX` `"1,500"` is 1500 and `"1.5"` is 1.5. The JavaScript (`Ragnos.DOM.moneyToNumber`) follows the same rule with `RagnosConfig.locale`.
+
+```php
+function moneyToNumber(string $amt, ?string $locale = null): float
 ```
 
 ### `returnAsJSON()`

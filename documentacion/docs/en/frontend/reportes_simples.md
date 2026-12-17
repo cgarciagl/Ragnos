@@ -45,7 +45,7 @@ Explicitly defines which fields are summed in the table footers.
 
 ### `setFieldFormat(string $field, string|callable $format)` / `setFieldFormats(array $formats)`
 
-Defines how a column's subtotals and grand total are written: `'money'`, `'integer'`, `'decimal'`, or a function that receives the number and returns the text. Without it, Ragnos infers it from the column name (`total`, `price`, `amount`... → currency; `quantity`, `stock`... → integer).
+Defines how a column's subtotals and grand total are written: `'money'`, `'integer'`, `'decimal'`, `'percent'`, or a function that receives the number and returns the text. Numbers use the separators of `RagnosConfig::$locale` (`1.234,50` with `pt_BR`). Without it, Ragnos infers it from the column name (`total`, `price`, `amount`... → currency; `quantity`, `stock`... → integer).
 
 ```php
 $report->setFieldFormat('margin', fn ($v) => number_format($v, 1) . ' %');

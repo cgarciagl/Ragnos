@@ -311,4 +311,21 @@ $lang['Ragnos_db_range']                = 'A number is outside the range its fie
 $lang['Ragnos_db_format']               = 'A value does not have the expected format (for example, a date or a number).';
 $lang['Ragnos_db_check']                = 'A value does not meet a database rule.';
 
+// Texts added in the pt-BR review
+$lang['Ragnos_record_not_accessible']     = 'The record with ID {0} does not exist or you do not have access to it.';
+$lang['Ragnos_search_field_not_allowed']  = 'Search field not allowed.';
+$lang['Ragnos_filter_too_large']          = 'The filter exceeds the allowed size.';
+$lang['Ragnos_filter_bad_base64']         = 'Invalid Base64 filter format.';
+$lang['Ragnos_filter_bad_json']           = 'Invalid JSON filter format.';
+$lang['Ragnos_filter_too_many']           = 'The maximum number of filters was exceeded.';
+$lang['Ragnos_filter_invalid']            = 'Invalid filter: {0}';
+$lang['Ragnos_bad_order']                 = 'Invalid sort field or direction.';
+$lang['Ragnos_admin_groups_code_permissions'] = 'Administration groups always use the permissions defined in code.';
+$lang['Ragnos_admin_group_code_permissions'] = 'The administrators group always uses the permissions defined in code.';
+$lang['Ragnos_unsaved_changes_title']     = 'Unsaved changes';
+$lang['Ragnos_unsaved_changes_text']      = 'This form has unsaved changes. Do you want to discard them?';
+$lang['Ragnos_discard']                   = 'Discard';
+$lang['Ragnos_keep_editing']              = 'Keep editing';
+$lang['Ragnos_save_failed']               = 'Error saving data. See the console for details.';
+
 return $lang;

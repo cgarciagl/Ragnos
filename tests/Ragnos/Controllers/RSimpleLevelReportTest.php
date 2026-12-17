@@ -152,6 +152,33 @@ class RSimpleLevelReportTest extends RagnosTestCase
         $this->assertStringNotContainsString('$350', $html);
     }
 
+    public function testDecimalAndPercentTotalsFollowLocale(): void
+    {
+        if (!extension_loaded('intl')) {
+            $this->markTestSkipped('intl extension is not loaded');
+        }
+
+        $config         = config('RagnosConfig');
+        $previousLocale = $config->locale;
+        try {
+            $config->locale = 'pt_BR';
+            $reporte = new RSimpleLevelReport();
+            $reporte->setFieldFormats(['peso' => 'decimal', 'margen' => 'percent']);
+            $this->assertSame('1.234,50', $reporte->formatTotalValue('peso', 1234.5));
+            $this->assertSame('39,23 %', $reporte->formatTotalValue('margen', 39.234));
+        } finally {
+            $config->locale = $previousLocale;
+        }
+    }
+
+    public function testExportFilenameKeepsAccents(): void
+    {
+        $method = new \ReflectionMethod(RSimpleLevelReport::class, 'contentDisposition');
+        $header = $method->invoke(null, 'relatório "mensal".xlsx');
+        $this->assertStringContainsString('filename="relat_rio_mensal.xlsx"', $header);
+        $this->assertStringContainsString("filename*=UTF-8''relat%C3%B3rio%20mensal.xlsx", $header);
+    }
+
     public function testFormatTotalValueWithCustomCallable(): void
     {
         $reporte = new RSimpleLevelReport();

@@ -311,4 +311,21 @@ $lang['Ragnos_db_format']                = 'Um valor não está no formato esper
 $lang['Ragnos_db_check']                 = 'Um valor não atende a uma regra do banco de dados.';
 $lang['Ragnos_report_grand_total']       = 'Total Geral: {0} registros';
 
+// Textos adicionados na revisão de pt-BR
+$lang['Ragnos_record_not_accessible']     = 'O registro com ID {0} não existe ou você não tem acesso a ele.';
+$lang['Ragnos_search_field_not_allowed']  = 'Campo de busca não permitido.';
+$lang['Ragnos_filter_too_large']          = 'O filtro excede o tamanho permitido.';
+$lang['Ragnos_filter_bad_base64']         = 'Formato de filtro Base64 inválido.';
+$lang['Ragnos_filter_bad_json']           = 'Formato de filtro JSON inválido.';
+$lang['Ragnos_filter_too_many']           = 'O número máximo de filtros foi excedido.';
+$lang['Ragnos_filter_invalid']            = 'Filtro inválido: {0}';
+$lang['Ragnos_bad_order']                 = 'Campo ou direção de ordenação inválidos.';
+$lang['Ragnos_admin_groups_code_permissions'] = 'Os grupos de administração sempre usam as permissões do código.';
+$lang['Ragnos_admin_group_code_permissions'] = 'O grupo de administradores sempre usa as permissões do código.';
+$lang['Ragnos_unsaved_changes_title']     = 'Alterações não salvas';
+$lang['Ragnos_unsaved_changes_text']      = 'Há alterações não salvas neste formulário. Deseja descartá-las?';
+$lang['Ragnos_discard']                   = 'Descartar';
+$lang['Ragnos_keep_editing']              = 'Continuar editando';
+$lang['Ragnos_save_failed']               = 'Erro ao salvar os dados. Veja o console para mais detalhes.';
+
 return $lang;

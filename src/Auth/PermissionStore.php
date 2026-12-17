@@ -201,7 +201,7 @@ final class PermissionStore
     {
         if ($this->shield !== null) {
             if (in_array(strtolower((string) $groupId), self::shieldAdminGroups(), true)) {
-                throw new \InvalidArgumentException('Los grupos de administración usan siempre los permisos del código.');
+                throw new \InvalidArgumentException(lang('Ragnos.Ragnos_admin_groups_code_permissions'));
             }
             $this->shield->save((string) $groupId, $dataset, $actions);
 
@@ -209,7 +209,7 @@ final class PermissionStore
         }
         $groupId = (int) $groupId;
         if ($groupId === self::PROTECTED_GROUP) {
-            throw new \InvalidArgumentException('El grupo de administradores usa siempre los permisos del código.');
+            throw new \InvalidArgumentException(lang('Ragnos.Ragnos_admin_group_code_permissions'));
         }
         $table = $this->db->table(self::TABLE);
         $table->where('per_grupo', $groupId)->where('per_dataset', $dataset)->delete();

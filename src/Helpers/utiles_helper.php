@@ -84,61 +84,44 @@ if (!function_exists('currency')) {
      *
      * @param float|int $number El número a formatear.
      * @param bool $includeSymbol Si se debe incluir el símbolo de la moneda (por defecto: true).
-     * @param string|null $locale La configuración regional a usar (por ejemplo, 'en_US', 'es_MX').
-     * Si es null, intentará usar la configuración global de CodeIgniter.
-     * @param string|null $currencyCode El código de moneda de 3 letras (por ejemplo, 'USD', 'MXN').
-     * Si es null, intentará inferir de la configuración regional o usará el predeterminado.
+     * @param string|null $locale La configuración regional a usar (por ejemplo, 'en_US', 'es_MX', 'pt_BR').
+     * Si es null, usa RagnosConfig::$locale.
+     * @param string|null $currencyCode El código de moneda de 3 letras (por ejemplo, 'USD', 'MXN', 'BRL').
+     * Si es null, usa RagnosConfig::$currency.
      * @return string El número formateado como moneda.
      */
     function currency(float|int $number, bool $includeSymbol = true, ?string $locale = null, ?string $currencyCode = null): string
     {
-        // Usar la configuración local de la aplicación o un valor predeterminado si no se especifica.
-        // CodeIgniter 4 a menudo tiene una configuración regional en Config/App.php.
-        // También se puede obtener desde Ragnos::config()->locale si es aplicable a su framework.
-        $actualLocale = $locale ?? (config('App')->defaultLocale ?? 'es_MX');
+        // Locale y moneda del framework (RagnosConfig::$locale / $currency), como moneyFormat()
+        $config       = class_exists(\Ragnos\Controllers\Ragnos::class) ? \Ragnos\Controllers\Ragnos::config() : null;
+        $actualLocale = $locale ?? ($config->locale ?? 'es_MX');
+        $actualCode   = strtoupper($currencyCode ?? ($config->currency ?? 'USD'));
 
-        // Para CodeIgniter 4, el servicio de internacionalización (Intl) es la forma recomendada.
-        // Asegurarse de que la extensión Intl esté habilitada en PHP.
         if (extension_loaded('intl')) {
             try {
-                $formatter = new NumberFormatter($actualLocale, NumberFormatter::CURRENCY);
-
-                // Si se especifica un código de moneda, intentar usarlo.
-                // NumberFormatter usará el símbolo predeterminado para la configuración regional si no se especifica.
-                if ($currencyCode !== null) {
-                    // Esto puede no cambiar el símbolo visible, pero asegura la moneda base.
-                    // A menudo, el símbolo se deriva de la configuración regional.
-                    // Si necesita un control estricto del símbolo, el enfoque de `moneyFormat` en ragnos_helper es una buena alternativa.
-                }
-
-                // Ajustar decimales, si es necesario (el formato de moneda suele tener 2)
-                $formatter->setAttribute(NumberFormatter::FRACTION_DIGITS, 2);
-
-                $formatted = $formatter->format($number);
-
-                // Si se solicita no incluir el símbolo, intentar quitarlo.
-                // Esto puede ser complejo debido a la ubicación variable del símbolo.
                 if (!$includeSymbol) {
-                    // Esto es un intento básico; para un control riguroso, es mejor
-                    // configurar NumberFormatter sin el símbolo si se puede.
-                    // Para EUR 1.234,56 €, quitar € no es sencillo.
-                    // Una alternativa es usar NumberFormatter::DECIMAL y añadir el símbolo manualmente si se requiere.
-                    return str_replace($formatter->getSymbol(NumberFormatter::CURRENCY_SYMBOL), '', $formatted);
+                    $formatter = new NumberFormatter($actualLocale, NumberFormatter::DECIMAL);
+                    $formatter->setAttribute(NumberFormatter::MIN_FRACTION_DIGITS, 2);
+                    $formatter->setAttribute(NumberFormatter::MAX_FRACTION_DIGITS, 2);
+
+                    return (string) $formatter->format($number);
                 }
 
-                return $formatted;
-
-            } catch (\IntlException $e) {
-                // Registrar el error si Intl falla (por ejemplo, locale no válido)
+                // Igual que moneyFormat(): en es_MX los dólares se muestran como "$1,234.56"
+                $effectiveLocale = ($actualLocale === 'es_MX' && $actualCode === 'USD') ? 'en_US' : $actualLocale;
+                $formatter       = new NumberFormatter($effectiveLocale, NumberFormatter::CURRENCY);
+                $formatted       = $formatter->formatCurrency((float) $number, $actualCode);
+                if ($formatted !== false) {
+                    return $formatted;
+                }
+            } catch (\Throwable $e) {
                 log_message('error', 'Error en Intl al formatear moneda: ' . $e->getMessage());
-                // Caer al método de respaldo si Intl falla
-                return ($includeSymbol ? '$' : '') . number_format($number, 2, '.', ','); // Fallback seguro
             }
         } else {
-            // Si la extensión Intl no está habilitada, usar number_format como fallback.
             log_message('warning', 'Extensión PHP Intl no habilitada. Usando number_format como fallback para currency().');
-            return ($includeSymbol ? '$' : '') . number_format($number, 2, '.', ','); // Formato de EE. UU. / México
         }
+
+        return ($includeSymbol ? '$' : '') . number_format($number, 2, '.', ',');
     }
 }
 
