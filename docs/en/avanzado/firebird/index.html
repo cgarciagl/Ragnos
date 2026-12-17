@@ -495,7 +495,7 @@
 </table>
 <hr />
 <h2 id="8-hand-written-sql-with-portablesql">8. Hand-written SQL with <code>portableSql()</code></h2>
-<p>Wrap hand-written queries in <code>portableSql()</code> (or <code>Ragnos\Database\PortableSql</code>) so they run across all five engines:</p>
+<p>Wrap hand-written queries in <code>portableSql()</code> (or <code>Ragnos\Database\PortableSql</code>) and the driver translates them for Firebird:</p>
 <ul>
 <li><strong>Backticks</strong> (<code>`table`</code>, <code>`customerNumber`</code>) → follow the naming rule (<code>"TABLE"</code>, <code>"customerNumber"</code>).</li>
 <li><strong><code>LIMIT n [OFFSET m]</code></strong> and <strong><code>LIMIT m, n</code></strong> (outer or closing subqueries/CTEs) → <code>OFFSET m ROWS FETCH NEXT n ROWS ONLY</code>.</li>
@@ -527,7 +527,7 @@
 <hr />
 <h2 id="10-database-administration-tools">10. Database administration tools</h2>
 <ul>
-<li><strong><a href="../../herramientas/pyrostudio/">PyroStudio</a></strong> is the recommended tool for managing Ragnos databases. PyroStudio will include Firebird support and an <strong>HTTP tunnel for Firebird</strong> (<em>tunnel technical details —script name, configuration, and requirements— are pending confirmation</em>).</li>
+<li><strong><a href="../../herramientas/pyrostudio/">PyroStudio</a></strong> is the recommended tool for managing Ragnos databases. It connects to Firebird 4.0 and 5.0 directly, over SSH or through its <strong>HTTP tunnel</strong> <code>tunnel/pyro_tunnel_fb.php</code>, which uses the same <code>pdo_firebird</code> extension as Ragnos and only allows port 3050 by default.</li>
 <li>For local CLI or desktop administration, you can also use <code>isql</code> (bundled with Firebird), FlameRobin, or DBeaver.</li>
 </ul>
 <hr />

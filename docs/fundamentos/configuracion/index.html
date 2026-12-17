@@ -386,6 +386,16 @@
 <td style="text-align: left;">Driver de autenticación: <code>native</code> (por defecto) o <code>shield</code>. Se puede fijar en <code>.env</code> con <code>ragnos.authDriver</code>. Ver <a href="../../avanzado/autenticacion_integrada/">Autenticación</a>.</td>
 </tr>
 <tr>
+<td style="text-align: left;"><code>$twoFactorRequiredGroups</code></td>
+<td style="text-align: left;"><code>array</code></td>
+<td style="text-align: left;">Grupos que deben usar la verificación en dos pasos (vacío por defecto). Solo con la autenticación nativa. Ver <a href="../../avanzado/autenticacion_integrada/#verificacion-en-dos-pasos-totp">Verificación en dos pasos</a>.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>$shieldAdminGroups</code></td>
+<td style="text-align: left;"><code>array</code></td>
+<td style="text-align: left;">Con Shield, grupos que se tratan como administradores (<code>superadmin</code>, <code>admin</code>, <code>administrador</code> por defecto): ven la auditoría y la pantalla de permisos.</td>
+</tr>
+<tr>
 <td style="text-align: left;"><code>$Ragnos_openapi_*</code></td>
 <td style="text-align: left;">varios</td>
 <td style="text-align: left;">Activan y configuran la documentación OpenAPI (<code>enabled</code>, <code>public</code>, <code>title</code>, <code>version</code>, <code>controllers</code>). Ver <a href="../../avanzado/guia_modo_api/#documentacion-openapi">Modo API</a>.</td>

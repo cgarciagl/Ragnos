@@ -574,12 +574,12 @@
 <h2 id="9-your-own-sql-what-changes-with-sqlite">9. Your own SQL: what changes with SQLite</h2>
 <p>All the SQL Ragnos generates (grids, searches, forms, reports, API, audit log, master-detail) already works on SQLite. This is what you need to know when you write your own:</p>
 <ul>
-<li><strong>Names are case-insensitive.</strong> <code>customerName</code>, <code>customername</code> and <code>CUSTOMERNAME</code> are the same column, as in MySQL. You can write them in backticks (<code>`customerName`</code>) just like for PostgreSQL: SQLite accepts them as they are. That way your SQL works on all four engines.</li>
+<li><strong>Names are case-insensitive.</strong> <code>customerName</code>, <code>customername</code> and <code>CUSTOMERNAME</code> are the same column, as in MySQL. You can write them in backticks (<code>`customerName`</code>) just like for PostgreSQL: SQLite accepts them as they are. That way your SQL works on all six engines.</li>
 <li><strong>Flexible types.</strong> SQLite doesn't stop you from storing text in an <code>INTEGER</code> column and doesn't enforce <code>VARCHAR(50)</code> lengths. Ragnos validations (<code>rules</code>) are your real protection; declare types anyway, because they decide how values sort and compare.</li>
 <li><strong>Empty fields.</strong> In numeric or date columns, Ragnos stores an empty field as <code>NULL</code>, just like on PostgreSQL. Otherwise SQLite would store <code>''</code> as text: it would sort badly and, with foreign keys, a <code>''</code> points to no record and the write fails. In your own SQL use <code>NULL</code>, not <code>''</code>.</li>
 <li><strong>Dates as text.</strong> SQLite stores dates as <code>YYYY-MM-DD</code> text (or <code>YYYY-MM-DD HH:MM:SS</code>). In that format they sort and compare correctly; the date functions change (section 10).</li>
 <li><strong><code>LIKE</code> is case-insensitive only for unaccented letters.</strong> In your SQL, searching "ana" finds "Ana", but "ángel" doesn't find "Ángel". Ragnos searches (grid, reports, <code>sFilter</code>) do ignore case and accents, through the <code>RAGNOS_FOLD()</code> function Ragnos registers on the connection; you can use it in your SQL: <code>RAGNOS_FOLD(name) LIKE '%angel%'</code>.</li>
-<li><strong>Same result as MySQL, PostgreSQL and Oracle.</strong> Sorting, empty values, numbers, dates, money and error messages behave the same on all four engines; details in <a href="../postgresql/#what-ragnos-makes-the-same-on-all-four-engines">What Ragnos makes the same on all four engines</a>.</li>
+<li><strong>Same result as the other engines.</strong> Sorting, empty values, numbers, dates, money and error messages behave the same on all six engines; details in <a href="../postgresql/#what-ragnos-makes-the-same-on-all-six-engines">What Ragnos makes the same on all six engines</a>.</li>
 <li><strong><code>RIGHT JOIN</code> and <code>FULL JOIN</code> only since SQLite 3.39</strong>, and <code>ALTER TABLE ... ALTER COLUMN</code> doesn't exist. To change a column in a migration, CodeIgniter recreates the table for you.</li>
 <li><strong>Decimals.</strong> <code>DECIMAL(10,2)</code> is stored as a floating-point number. That's enough for a small store's amounts; for strict accounting, prefer MySQL or PostgreSQL.</li>
 </ul>
@@ -674,7 +674,7 @@
 <h2 id="12-tools-to-manage-the-database">12. Tools to manage the database</h2>
 <div class="admonition success">
 <p class="admonition-title">Recommended: PyroStudio, by the author of Ragnos</p>
-<p><a href="https://github.com/cgarciagl/PyroStudio"><strong>PyroStudio</strong></a>, the desktop client by the author of Ragnos, opens <strong>SQLite</strong> databases as well as MariaDB, MySQL, PostgreSQL and Oracle: one tool for any of Ragnos's engines. On your machine, open <code>writable/ragnos.db</code> directly.</p>
+<p><a href="https://github.com/cgarciagl/PyroStudio"><strong>PyroStudio</strong></a>, the desktop client by the author of Ragnos, opens <strong>SQLite</strong> databases as well as MariaDB, MySQL, PostgreSQL, Oracle, Firebird and SQL Server: one tool for any of Ragnos's engines. On your machine, open <code>writable/ragnos.db</code> directly.</p>
 <p>For a SQLite database on a <strong>server</strong>, PyroStudio ships its own HTTP tunnel for this engine: upload <code>tunnel/pyro_tunnel_sqlite.php</code> next to your application and manage the file over HTTPS, without downloading it. Download it from <a href="https://github.com/cgarciagl/PyroStudio/releases">Releases</a> and see the <a href="../../herramientas/pyrostudio/">PyroStudio guide</a>.</p>
 </div>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>PyroStudio ──POST: token + dbfile=/path/writable/ragnos.db──► pyro_tunnel_sqlite.php
@@ -695,10 +695,10 @@
 <ul>
 <li><strong>DB Browser for SQLite</strong>: free and cross-platform, built just for SQLite.</li>
 <li><strong>sqlite3</strong>: the official console; handy for scripts and servers.</li>
-<li><strong>DBeaver</strong>: free, works with all four Ragnos engines.</li>
+<li><strong>DBeaver</strong>: free, works with all six Ragnos engines.</li>
 </ul>
 <h2 id="13-when-the-application-grows-moving-to-mysql-or-postgresql">13. When the application grows: moving to MySQL or PostgreSQL</h2>
-<p>Ragnos doesn't migrate data between engines, but your code barely changes: the same application runs on all four engines. The path:</p>
+<p>Ragnos doesn't migrate data between engines, but your code barely changes: the same application runs on all six engines. The path:</p>
 <ol>
 <li>Create the new database with that engine's scripts (<code>sampledatabase/ragnos_base.sql</code> or <code>sampledatabase/postgresql/ragnos_base.sql</code>) and your system's tables.</li>
 <li>Copy the data. For PostgreSQL, <a href="https://pgloader.io/">pgloader</a> reads SQLite directly (<code>pgloader sqlite:///path/ragnos.db postgresql://...</code>). For MySQL, export each table to CSV (PyroStudio, DB Browser or <code>sqlite3 -csv</code>) and import it.</li>

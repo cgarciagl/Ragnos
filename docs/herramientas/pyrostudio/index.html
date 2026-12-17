@@ -300,7 +300,7 @@
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>   MariaDB local (desarrollo)
 </code></pre></div>
 <ul>
-<li><strong>Los mismos motores que Ragnos.</strong> MariaDB, MySQL, SQLite, <strong>PostgreSQL</strong> y <strong>Oracle</strong>.</li>
+<li><strong>Los mismos motores que Ragnos.</strong> MariaDB, MySQL, SQLite, <strong>PostgreSQL</strong>, <strong>Oracle</strong>, <strong>Firebird</strong> y <strong>SQL Server</strong>.</li>
 <li><strong>Producción sin abrir puertos.</strong> En un hosting compartido el puerto de MySQL casi nunca está abierto. PyroStudio se conecta mediante un <strong>túnel HTTP en PHP</strong>: subes un archivo junto a tu aplicación y administras la base por HTTPS.</li>
 <li><strong>Cuida la base de producción.</strong> Su <strong>Modo Seguro</strong> intercepta sentencias destructivas, y las conexiones marcadas como <em>Producción</em> muestran alertas reforzadas.</li>
 <li><strong>Respaldos en dos clics.</strong> Útil para cargar los scripts de Ragnos y para respaldar antes de cada despliegue.</li>
@@ -342,9 +342,9 @@
 </tr>
 <tr>
 <td style="text-align: left;">Firebird</td>
-<td style="text-align: left;">Próximamente / pendiente</td>
-<td style="text-align: left;">Próximamente / pendiente</td>
-<td style="text-align: left;">Túnel HTTP para Firebird <em>(detalles pendientes de confirmación)</em></td>
+<td style="text-align: left;">Sí (TCP)</td>
+<td style="text-align: left;">Sí</td>
+<td style="text-align: left;"><code>tunnel/pyro_tunnel_fb.php</code> (extensión <code>pdo_firebird</code>)</td>
 </tr>
 <tr>
 <td style="text-align: left;">SQL Server</td>
@@ -360,9 +360,9 @@
 <li><strong>Túnel HTTP:</strong> para servidores a los que solo llegas por web. Lo vemos en la sección 4.</li>
 </ul>
 <p><strong>Oracle.</strong> PyroStudio también se conecta a Oracle, directo o por su túnel <code>pyro_tunnel_oci.php</code>, así que administras con la misma herramienta las bases de Ragnos en esos motores, incluidos los esquemas de sistemas que ya existen. Lo que Ragnos necesita de su lado (Instant Client, <code>oci8</code>, <code>.env</code>) está en <a href="../../avanzado/oracle/">Ragnos con Oracle</a>.</p>
-<p><strong>Firebird.</strong> PyroStudio es la herramienta recomendada para administrar bases Firebird y contará con túnel HTTP para Firebird <em>(los detalles técnicos del túnel —nombre del script, configuración y requisitos— quedan pendientes de confirmación)</em>. Lo que Ragnos necesita de su lado (<code>pdo_firebird</code>, base en <code>UTF8</code>, <code>.env</code>) está en <a href="../../avanzado/firebird/">Ragnos con Firebird</a>.</p>
+<p><strong>Firebird.</strong> PyroStudio también se conecta a Firebird 4.0 y 5.0 (dialecto 3), directo, por SSH o por su túnel HTTP <code>tunnel/pyro_tunnel_fb.php</code>. La conexión directa no necesita <code>fbclient</code>, y los respaldos usan <code>gbak</code>. Lo que Ragnos necesita de su lado (<code>pdo_firebird</code>, base en <code>UTF8</code>, <code>.env</code>) está en <a href="../../avanzado/firebird/">Ragnos con Firebird</a>.</p>
 <p><strong>SQL Server.</strong> PyroStudio también se conecta a SQL Server, directo o por su túnel HTTP <code>tunnel/pyro_tunnel_mssql.php</code>. Lo que Ragnos necesita de su lado (<code>sqlsrv</code>, ODBC Driver 17/18, <code>.env</code>) está en <a href="../../avanzado/sqlserver/">Ragnos con SQL Server</a>.</p>
-<p>Versiones de motor que PyroStudio declara compatibles: MariaDB 10.3 o superior, MySQL 5.7 o superior y archivos SQLite 3 (<code>.db</code>, <code>.sqlite</code>, <code>.sqlite3</code>, <code>.db3</code>).</p>
+<p>Versiones de motor que PyroStudio declara compatibles: MariaDB 10.3 o superior, MySQL 5.7 o superior, PostgreSQL 13 o superior, Oracle 12.2 o superior, Firebird 4.0 y 5.0, y archivos SQLite 3 (<code>.db</code>, <code>.sqlite</code>, <code>.sqlite3</code>, <code>.db3</code>).</p>
 <h2 id="3-instalacion">3. Instalación</h2>
 <p>Descarga el instalador de tu sistema desde <a href="https://github.com/cgarciagl/PyroStudio/releases">Releases</a>:</p>
 <ul>
@@ -411,6 +411,7 @@
 <li><strong>SQLite:</strong> sube <code>tunnel/pyro_tunnel_sqlite.php</code>. Usa la misma extensión <code>sqlite3</code> que Ragnos; la ruta absoluta del archivo la escribes en la conexión y el archivo debe existir (el túnel nunca crea uno vacío). Con <code>PYRO_TUNNEL_SQLITE_DIR</code> limitas los archivos a la carpeta <code>writable/</code>. Detalles en <a href="../../avanzado/sqlite/">Ragnos con SQLite</a>.</li>
 <li><strong>PostgreSQL:</strong> sube <code>tunnel/pyro_tunnel_pgsql.php</code>. Usa la extensión nativa <code>pgsql</code> de PHP, la misma que usa Ragnos, así que no necesitas activar nada más. Detalles en <a href="../../avanzado/postgresql/">Ragnos con PostgreSQL</a>.</li>
 <li><strong>Oracle:</strong> sube <code>tunnel/pyro_tunnel_oci.php</code>. Usa la extensión <code>oci8</code> de PHP, la misma que usa Ragnos, así que si tu aplicación ya funciona en el servidor no necesitas instalar nada más. Tiene las mismas protecciones que <code>pyro_tunnel.php</code> (token de al menos 16 caracteres, solo <code>localhost</code> por defecto, bloqueo de IP tras fallos repetidos) y responde en el mismo formato. Por defecto solo permite el puerto 1521, el habitual de Oracle; como la base de Oracle casi nunca está en el mismo servidor, agrega su host a <code>PYRO_TUNNEL_ALLOWED_DB_HOSTS</code>. Detalles en <a href="../../avanzado/oracle/">Ragnos con Oracle</a>.</li>
+<li><strong>Firebird:</strong> sube <code>tunnel/pyro_tunnel_fb.php</code>. Usa la extensión <code>pdo_firebird</code>, la misma que usa Ragnos, y tiene las mismas protecciones que los otros túneles. Por defecto solo permite el puerto 3050, el habitual de Firebird. Detalles en <a href="../../avanzado/firebird/">Ragnos con Firebird</a>.</li>
 <li><strong>SQL Server:</strong> sube <code>tunnel/pyro_tunnel_mssql.php</code>. Sigue el mismo esquema de token y protecciones que los demás túneles HTTP de PyroStudio para administrar instancias de SQL Server detrás de un firewall (puerto 1433). Detalles de configuración en <a href="../../avanzado/sqlserver/">Ragnos con SQL Server</a>.</li>
 </ul>
 <h2 id="5-modo-seguro-y-entorno-de-produccion">5. Modo Seguro y entorno de producción</h2>

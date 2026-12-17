@@ -327,7 +327,7 @@
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>              Tu aplicación (app/)
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>                      │
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>        ┌─────────────┴──────────────┐
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>        │  SQL que genera Ragnos     │  ← ya funciona en los cuatro motores,
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>        │  SQL que genera Ragnos     │  ← ya funciona en los seis motores,
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>        │  (grillas, búsquedas,      │     no tienes que hacer nada
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>        │   reportes, altas, API)    │
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>        ├────────────────────────────┤
@@ -343,7 +343,7 @@
 </code></pre></div>
 <div class="admonition info">
 <p class="admonition-title">¿Cuándo elegir Oracle?</p>
-<p>Elige Oracle si tu organización ya lo tiene, si tus datos viven ahí o si vas a construir pantallas nuevas sobre un sistema que corre en Oracle. Para un proyecto nuevo sin esa condición, MySQL/MariaDB, PostgreSQL o SQLite son más fáciles de instalar. Los cuatro motores tienen el mismo soporte: cada cambio a Ragnos se prueba en todos.</p>
+<p>Elige Oracle si tu organización ya lo tiene, si tus datos viven ahí o si vas a construir pantallas nuevas sobre un sistema que corre en Oracle. Para un proyecto nuevo sin esa condición, MySQL/MariaDB, PostgreSQL o SQLite son más fáciles de instalar. Los seis motores tienen el mismo soporte: cada cambio a Ragnos se prueba en todos.</p>
 </div>
 <h2 id="en-resumen">En resumen</h2>
 <p>Si ya conoces Oracle, estos son los pasos. Cada uno se explica en detalle más abajo.</p>
@@ -788,13 +788,13 @@
 </tbody>
 </table>
 <p>Revisa lo que genera: un <code>NUMBER</code> a secas puede ser en realidad un identificador entero (en Banner, por ejemplo, muchos lo son) y un <code>DATE</code> puede guardar una hora que te interese mostrar (cámbialo a <code>datetime</code>).</p>
-<h3 id="lo-que-ragnos-iguala-en-los-cuatro-motores">Lo que Ragnos iguala en los cuatro motores</h3>
-<p>En las pantallas que genera Ragnos (grilla, formulario, API, importación y reportes) el resultado es el mismo en MySQL/MariaDB, PostgreSQL, SQLite y Oracle:</p>
+<h3 id="lo-que-ragnos-iguala-en-los-seis-motores">Lo que Ragnos iguala en los seis motores</h3>
+<p>En las pantallas que genera Ragnos (grilla, formulario, API, importación y reportes) el resultado es el mismo en MySQL/MariaDB, PostgreSQL, SQLite, Oracle, Firebird y SQL Server:</p>
 <table>
 <thead>
 <tr>
 <th style="text-align: left;">Tema</th>
-<th style="text-align: left;">Comportamiento en los cuatro motores</th>
+<th style="text-align: left;">Comportamiento en los seis motores</th>
 </tr>
 </thead>
 <tbody>
@@ -824,7 +824,7 @@
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Transacciones</strong></td>
-<td style="text-align: left;">Si falla un hook o la auditoría, el guardado se deshace o se conserva igual en los cuatro motores.</td>
+<td style="text-align: left;">Si falla un hook o la auditoría, el guardado se deshace o se conserva igual en los seis motores.</td>
 </tr>
 </tbody>
 </table>
@@ -894,9 +894,9 @@
 <a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a><span class="x">    default   =&gt; 'DATE_SUB(CURDATE(), INTERVAL 6 MONTH)',</span>
 <a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a><span class="x">};</span>
 </code></pre></div>
-<p>El modelo <code>app/Models/Dashboard.php</code> de la demo es un ejemplo completo con los cuatro motores.</p>
+<p>El modelo <code>app/Models/Dashboard.php</code> de la demo es un ejemplo completo con los seis motores.</p>
 <h2 id="10-sql-propio-con-portablesql">10. SQL propio con <code>portableSql()</code></h2>
-<p><code>portableSql()</code> es la forma de escribir una consulta una sola vez para los cuatro motores. Esto es lo que recibe Oracle:</p>
+<p><code>portableSql()</code> es la forma de escribir una consulta una sola vez para los seis motores. Esto es lo que recibe Oracle:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a> Escribes:
 <a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>     SELECT o.`orderNumber`, CONCAT(c.`contactFirstName`, ' ', c.`contactLastName`) AS cliente
 <a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a>     FROM orders AS o JOIN customers AS c ON c.`customerNumber` = o.`customerNumber`
@@ -1006,12 +1006,12 @@
 <h2 id="13-herramientas-para-administrar-la-base">13. Herramientas para administrar la base</h2>
 <div class="admonition success">
 <p class="admonition-title">Recomendado: PyroStudio, del mismo autor de Ragnos</p>
-<p><a href="https://github.com/cgarciagl/PyroStudio"><strong>PyroStudio</strong></a>, el cliente de escritorio del autor de Ragnos, se conecta también a <strong>Oracle</strong>, además de MariaDB, MySQL, PostgreSQL y SQLite. Así usas la misma herramienta con los cuatro motores de Ragnos: consultas, estructura de las tablas y la generación de datasets con un clic derecho sobre una tabla. En producción, si el puerto 1521 no está abierto, se conecta por un <strong>túnel HTTP</strong>: subes <code>tunnel/pyro_tunnel_oci.php</code> junto a tu aplicación y administras la base por HTTPS. Ese túnel usa la extensión <code>oci8</code>, la misma que usa Ragnos, y tiene las mismas protecciones que el de MySQL (token de al menos 16 caracteres, solo <code>localhost</code> y el puerto 1521 por defecto; si Oracle está en otro servidor, agrégalo a <code>PYRO_TUNNEL_ALLOWED_DB_HOSTS</code>). Descárgalo desde <a href="https://github.com/cgarciagl/PyroStudio/releases">Releases</a> y consulta la <a href="../../herramientas/pyrostudio/">guía de PyroStudio</a>.</p>
+<p><a href="https://github.com/cgarciagl/PyroStudio"><strong>PyroStudio</strong></a>, el cliente de escritorio del autor de Ragnos, se conecta también a <strong>Oracle</strong>, además de MariaDB, MySQL, PostgreSQL, SQLite, Firebird y SQL Server. Así usas la misma herramienta con los seis motores de Ragnos: consultas, estructura de las tablas y la generación de datasets con un clic derecho sobre una tabla. En producción, si el puerto 1521 no está abierto, se conecta por un <strong>túnel HTTP</strong>: subes <code>tunnel/pyro_tunnel_oci.php</code> junto a tu aplicación y administras la base por HTTPS. Ese túnel usa la extensión <code>oci8</code>, la misma que usa Ragnos, y tiene las mismas protecciones que el de MySQL (token de al menos 16 caracteres, solo <code>localhost</code> y el puerto 1521 por defecto; si Oracle está en otro servidor, agrégalo a <code>PYRO_TUNNEL_ALLOWED_DB_HOSTS</code>). Descárgalo desde <a href="https://github.com/cgarciagl/PyroStudio/releases">Releases</a> y consulta la <a href="../../herramientas/pyrostudio/">guía de PyroStudio</a>.</p>
 </div>
 <p>Otras opciones:</p>
 <ul>
 <li><strong>SQL Developer</strong> y <strong>SQLcl</strong>: gratuitos, de Oracle. SQLcl es la consola moderna (sustituye a SQL*Plus) y ejecuta los scripts de <code>sampledatabase/oracle/</code>.</li>
-<li><strong>DBeaver</strong>: gratuito, multiplataforma, sirve para los cuatro motores de Ragnos.</li>
+<li><strong>DBeaver</strong>: gratuito, multiplataforma, sirve para los seis motores de Ragnos.</li>
 <li><strong>SQL*Plus</strong>: la consola clásica; viene con el <em>Instant Client SQL*Plus</em>.</li>
 </ul>
 <h2 id="14-solucion-de-problemas">14. Solución de problemas</h2>
@@ -1121,7 +1121,7 @@
 <li><strong>No guarda sesiones en Oracle</strong> (sección 5).</li>
 <li><strong>No sustituye a PL/SQL.</strong> Tus paquetes, triggers y procedimientos siguen funcionando; puedes llamarlos desde un hook con <code>db_connect()-&gt;query('BEGIN mi_paquete.mi_proc(?); END;', [$valor])</code>.</li>
 </ul>
-<p>Todo lo demás (grillas, búsquedas, formularios, validaciones, reportes, importación, acciones masivas, permisos, 2FA, tableros, auditoría, API, servidor MCP, maestro-detalle y generadores) funciona igual en los cuatro motores.</p></div>
+<p>Todo lo demás (grillas, búsquedas, formularios, validaciones, reportes, importación, acciones masivas, permisos, 2FA, tableros, auditoría, API, servidor MCP, maestro-detalle y generadores) funciona igual en los seis motores.</p></div>
             </div>
         </div>
 

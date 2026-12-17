@@ -300,7 +300,7 @@
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>   Local MariaDB (development)
 </code></pre></div>
 <ul>
-<li><strong>The same engines as Ragnos.</strong> MariaDB, MySQL, SQLite, <strong>PostgreSQL</strong> and <strong>Oracle</strong>.</li>
+<li><strong>The same engines as Ragnos.</strong> MariaDB, MySQL, SQLite, <strong>PostgreSQL</strong>, <strong>Oracle</strong>, <strong>Firebird</strong> and <strong>SQL Server</strong>.</li>
 <li><strong>Production without opening ports.</strong> On shared hosting the MySQL port is almost never open. PyroStudio connects through a <strong>PHP HTTP tunnel</strong>: you upload one file next to your application and manage the database over HTTPS.</li>
 <li><strong>Protects the production database.</strong> Its <strong>Safe Mode</strong> intercepts destructive statements, and connections tagged as <em>Production</em> show reinforced alerts.</li>
 <li><strong>Two-click backups.</strong> Handy for loading the Ragnos scripts and for backing up before each deployment.</li>
@@ -342,9 +342,9 @@
 </tr>
 <tr>
 <td style="text-align: left;">Firebird</td>
-<td style="text-align: left;">Planned / pending</td>
-<td style="text-align: left;">Planned / pending</td>
-<td style="text-align: left;">HTTP tunnel for Firebird <em>(details pending confirmation)</em></td>
+<td style="text-align: left;">Yes (TCP)</td>
+<td style="text-align: left;">Yes</td>
+<td style="text-align: left;"><code>tunnel/pyro_tunnel_fb.php</code> (<code>pdo_firebird</code> extension)</td>
 </tr>
 <tr>
 <td style="text-align: left;">SQL Server</td>
@@ -360,9 +360,9 @@
 <li><strong>HTTP tunnel:</strong> for servers you can only reach over the web. See section 4.</li>
 </ul>
 <p><strong>Oracle.</strong> PyroStudio also connects to Oracle, directly or through its <code>pyro_tunnel_oci.php</code> tunnel, so you manage the Ragnos databases on those engines with the same tool, including the schemas of existing systems. What Ragnos needs on its side (Instant Client, <code>oci8</code>, <code>.env</code>) is in <a href="../../avanzado/oracle/">Ragnos with Oracle</a>.</p>
-<p><strong>Firebird.</strong> PyroStudio is the recommended tool to manage Firebird databases and will include an HTTP tunnel for Firebird <em>(technical details of the tunnel —script name, configuration, and requirements— are pending confirmation)</em>. What Ragnos needs on its side (<code>pdo_firebird</code>, <code>UTF8</code> database, <code>.env</code>) is in <a href="../../avanzado/firebird/">Ragnos with Firebird</a>.</p>
+<p><strong>Firebird.</strong> PyroStudio also connects to Firebird 4.0 and 5.0 (dialect 3), directly, over SSH or through its HTTP tunnel <code>tunnel/pyro_tunnel_fb.php</code>. Direct connections don't need <code>fbclient</code>, and backups use <code>gbak</code>. What Ragnos needs on its side (<code>pdo_firebird</code>, <code>UTF8</code> database, <code>.env</code>) is in <a href="../../avanzado/firebird/">Ragnos with Firebird</a>.</p>
 <p><strong>SQL Server.</strong> PyroStudio also connects to SQL Server, directly or through its <code>tunnel/pyro_tunnel_mssql.php</code> HTTP tunnel. What Ragnos needs on its side (<code>sqlsrv</code>, ODBC Driver 17/18, <code>.env</code>) is in <a href="../../avanzado/sqlserver/">Ragnos with SQL Server</a>.</p>
-<p>Engine versions PyroStudio declares as supported: MariaDB 10.3 or later, MySQL 5.7 or later, and SQLite 3 files (<code>.db</code>, <code>.sqlite</code>, <code>.sqlite3</code>, <code>.db3</code>).</p>
+<p>Engine versions PyroStudio declares as supported: MariaDB 10.3 or later, MySQL 5.7 or later, PostgreSQL 13 or later, Oracle 12.2 or later, Firebird 4.0 and 5.0, and SQLite 3 files (<code>.db</code>, <code>.sqlite</code>, <code>.sqlite3</code>, <code>.db3</code>).</p>
 <h2 id="3-installation">3. Installation</h2>
 <p>Download the installer for your system from <a href="https://github.com/cgarciagl/PyroStudio/releases">Releases</a>:</p>
 <ul>
@@ -411,6 +411,7 @@
 <li><strong>SQLite:</strong> upload <code>tunnel/pyro_tunnel_sqlite.php</code>. It uses the same <code>sqlite3</code> extension as Ragnos; you type the file's absolute path in the connection, and the file must exist (the tunnel never creates an empty one). <code>PYRO_TUNNEL_SQLITE_DIR</code> limits the reachable files to the <code>writable/</code> folder. Details in <a href="../../avanzado/sqlite/">Ragnos with SQLite</a>.</li>
 <li><strong>PostgreSQL:</strong> upload <code>tunnel/pyro_tunnel_pgsql.php</code>. It uses PHP's native <code>pgsql</code> extension, the same one Ragnos uses, so nothing else needs to be enabled. Details in <a href="../../avanzado/postgresql/">Ragnos with PostgreSQL</a>.</li>
 <li><strong>Oracle:</strong> upload <code>tunnel/pyro_tunnel_oci.php</code>. It uses PHP's <code>oci8</code> extension, the same one Ragnos uses, so if your application already runs on the server there is nothing else to install. It has the same protections as <code>pyro_tunnel.php</code> (a token of at least 16 characters, <code>localhost</code> only by default, IP blocking after repeated failures) and answers in the same format. By default it only allows port 1521, Oracle's usual port; since the Oracle database is rarely on the same server, add its host to <code>PYRO_TUNNEL_ALLOWED_DB_HOSTS</code>. Details in <a href="../../avanzado/oracle/">Ragnos with Oracle</a>.</li>
+<li><strong>Firebird:</strong> upload <code>tunnel/pyro_tunnel_fb.php</code>. It uses the <code>pdo_firebird</code> extension, the same one Ragnos uses, and has the same protections as the other tunnels. By default it only allows port 3050, Firebird's usual port. Details in <a href="../../avanzado/firebird/">Ragnos with Firebird</a>.</li>
 <li><strong>SQL Server:</strong> upload <code>tunnel/pyro_tunnel_mssql.php</code>. It follows the same token and security model as PyroStudio's other HTTP tunnels to manage SQL Server instances behind a firewall (port 1433). Configuration details in <a href="../../avanzado/sqlserver/">Ragnos with SQL Server</a>.</li>
 </ul>
 <h2 id="5-safe-mode-and-the-production-environment">5. Safe Mode and the production environment</h2>

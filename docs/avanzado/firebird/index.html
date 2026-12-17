@@ -527,7 +527,7 @@
 <hr />
 <h2 id="10-herramientas-para-administrar-la-base">10. Herramientas para administrar la base</h2>
 <ul>
-<li><strong><a href="../../herramientas/pyrostudio/">PyroStudio</a></strong> es la herramienta recomendada para administrar tus bases de datos de Ragnos. PyroStudio contará con soporte y <strong>túnel HTTP para Firebird</strong> (<em>los detalles técnicos del túnel —nombre del script, configuración y requisitos— quedan pendientes de confirmación</em>).</li>
+<li><strong><a href="../../herramientas/pyrostudio/">PyroStudio</a></strong> es la herramienta recomendada para administrar tus bases de datos de Ragnos. Se conecta a Firebird 4.0 y 5.0 directo, por SSH o con su <strong>túnel HTTP</strong> <code>tunnel/pyro_tunnel_fb.php</code>, que usa la misma extensión <code>pdo_firebird</code> que Ragnos y por defecto solo permite el puerto 3050.</li>
 <li>Para administración local por línea de comandos o escritorio también puedes usar <code>isql</code> (incluido con Firebird), FlameRobin o DBeaver.</li>
 </ul>
 <hr />

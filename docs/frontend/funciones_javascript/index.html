@@ -266,11 +266,15 @@
               <ul class="nav flex-column">
               </ul>
             </li>
-            <li class="nav-item" data-bs-level="2"><a href="#ragnosutilsshowcontrollertableinselector-controller-master" class="nav-link">RagnosUtils.showControllerTableIn(selector, controller, master)</a>
+            <li class="nav-item" data-bs-level="2"><a href="#ragnosutilsshowcontrollertableinselector-controller-master-ancestors" class="nav-link">RagnosUtils.showControllerTableIn(selector, controller, master, ancestors)</a>
               <ul class="nav flex-column">
               </ul>
             </li>
             <li class="nav-item" data-bs-level="2"><a href="#ragnosutilsshowcontrollerreportinselector-controller" class="nav-link">RagnosUtils.showControllerReportIn(selector, controller)</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#ragnosdommoneyformatamt-currency-locale-moneytonumberamt-locale" class="nav-link">Ragnos.DOM.moneyFormat(amt, currency, locale) / moneyToNumber(amt, locale)</a>
               <ul class="nav flex-column">
               </ul>
             </li>
@@ -540,13 +544,14 @@ Una función simple diseñada para ser pasada como parámetro <code>callback</co
 <a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a><span class="c1">// new RagnosSearch('#oficina', { ..., callback: pruebaBusquedaOffice });</span>
 </code></pre></div>
 <hr />
-<h2 id="ragnosutilsshowcontrollertableinselector-controller-master"><code>RagnosUtils.showControllerTableIn(selector, controller, master)</code></h2>
+<h2 id="ragnosutilsshowcontrollertableinselector-controller-master-ancestors"><code>RagnosUtils.showControllerTableIn(selector, controller, master, ancestors)</code></h2>
 <p>Carga de forma asíncrona la tabla generada por un controlador en un elemento específico del DOM. Esta función es fundamental cuando se manejan relaciones de "Detalle" o cuando se quiere incrustar una vista de tabla de forma dinámica.</p>
 <h3 id="parametros_3">Parámetros</h3>
 <ul>
 <li><strong><code>selector</code></strong> (string | DOM Element): Selector CSS (ej. <code>'#mi_tabla_detalle'</code>) o elemento donde se inyectará el contenido HTML.</li>
 <li><strong><code>controller</code></strong> (string): Nombre del controlador (o ruta URL) que responderá la petición. Internamente llama al método <code>tableByAjax</code> del controlador.</li>
 <li><strong><code>master</code></strong> (string, opcional): El ID del registro maestro. Si se proporciona, se asocia al objeto global de seguridad <code>Ragnos_csrf</code> para filtrar los resultados por este ID padre.</li>
+<li><strong><code>ancestors</code></strong> (string, opcional): Lista separada por comas de los controladores ya abiertos en la cadena maestro-detalle (<code>Ragnos_ancestors</code>). Ragnos la usa para no repetir un detalle que ya es ancestro; normalmente no hace falta pasarla.</li>
 </ul>
 <h3 id="ejemplo-de-uso_2">Ejemplo de uso</h3>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="c1">// Cargar la tabla de detalles de una orden específica</span>
@@ -573,6 +578,19 @@ Una función simple diseñada para ser pasada como parámetro <code>callback</co
 <a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a><span class="p">);</span>
 </code></pre></div>
 <hr />
+<h2 id="ragnosdommoneyformatamt-currency-locale-moneytonumberamt-locale"><code>Ragnos.DOM.moneyFormat(amt, currency, locale)</code> / <code>moneyToNumber(amt, locale)</code></h2>
+<p>Dan formato de moneda a un número y convierten a número lo que escribió el usuario. También existen como funciones globales <code>moneyFormat()</code> y <code>moneyToNumber()</code>.</p>
+<ul>
+<li><strong><code>moneyFormat(amt, currency, locale)</code></strong>: devuelve el importe con el símbolo y los separadores del locale. Si no pasas <code>currency</code> ni <code>locale</code>, usa <code>$currency</code> y <code>$locale</code> de <code>RagnosConfig</code>.</li>
+<li><strong><code>moneyToNumber(amt, locale)</code></strong>: limpia símbolos y espacios y devuelve un número (<code>0</code> si el texto está vacío). Si el texto trae punto y coma, el último es el decimal. Si trae un solo tipo de separador, decide con el separador decimal del locale: en <code>pt_BR</code> o <code>es_ES</code>, <code>"1.500"</code> es mil quinientos; en <code>es_MX</code>, uno y medio. Sin <code>locale</code>, usa el de <code>RagnosConfig</code>.</li>
+</ul>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="nx">Ragnos</span><span class="p">.</span><span class="nx">DOM</span><span class="p">.</span><span class="nx">moneyFormat</span><span class="p">(</span><span class="mf">1234.5</span><span class="p">,</span><span class="w"> </span><span class="s2">"BRL"</span><span class="p">,</span><span class="w"> </span><span class="s2">"pt-BR"</span><span class="p">);</span><span class="w"> </span><span class="c1">// "R$ 1.234,50"</span>
+<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a><span class="nx">Ragnos</span><span class="p">.</span><span class="nx">DOM</span><span class="p">.</span><span class="nx">moneyToNumber</span><span class="p">(</span><span class="s2">"R$ 1.234,56"</span><span class="p">);</span><span class="w"> </span><span class="c1">// 1234.56 en cualquier locale</span>
+<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a><span class="nx">Ragnos</span><span class="p">.</span><span class="nx">DOM</span><span class="p">.</span><span class="nx">moneyToNumber</span><span class="p">(</span><span class="s2">"1.500"</span><span class="p">,</span><span class="w"> </span><span class="s2">"pt-BR"</span><span class="p">);</span><span class="w"> </span><span class="c1">// 1500</span>
+<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a><span class="nx">Ragnos</span><span class="p">.</span><span class="nx">DOM</span><span class="p">.</span><span class="nx">moneyToNumber</span><span class="p">(</span><span class="s2">"1.500"</span><span class="p">,</span><span class="w"> </span><span class="s2">"es-MX"</span><span class="p">);</span><span class="w"> </span><span class="c1">// 1.5</span>
+</code></pre></div>
+<p>Del lado de PHP están los helpers equivalentes; los explica <a href="../../avanzado/helpers/">Helpers</a>.</p>
+<hr />
 <h2 id="ragnostableexporttoexcelfilename-htmlcontent-exporttoexcel"><code>Ragnos.Table.exportToExcel(fileName, htmlContent)</code> / <code>exportToExcel()</code></h2>
 <p>Exporta tablas HTML y reportes completos directamente a formato Microsoft Excel nativo (<strong><code>.xlsx</code></strong>), sin advertencias de compatibilidad y preservando la jerarquía visual del reporte (títulos, filtros, subtotales, totales y estilos de celda).</p>
 <p>Internamente, envía de forma asíncrona (<code>fetch</code> POST) el HTML procesado al endpoint nativo <code>ragnos/export-xlsx</code>, el cual utiliza <code>htmlToXLSXFile()</code> en el backend para generar y descargar un paquete OpenXML legítimo.</p>
@@ -586,14 +604,14 @@ Una función simple diseñada para ser pasada como parámetro <code>callback</co
 <li>Devuelve una <code>Promise&lt;boolean&gt;</code> que resuelve a <code>true</code> si la descarga se inició exitosamente o <code>false</code> si ocurrió algún error (mostrando un toast de notificación).</li>
 </ul>
 <h3 id="ejemplo-de-uso_4">Ejemplo de uso</h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="c1">// Exportar el contenedor de reporte actual</span>
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a><span class="kd">const</span><span class="w"> </span><span class="nx">nombreArchivo</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'reporte_empleados_'</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nb">Date</span><span class="p">.</span><span class="nx">now</span><span class="p">();</span>
-<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a><span class="kd">const</span><span class="w"> </span><span class="nx">html</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">document</span><span class="p">.</span><span class="nx">getElementById</span><span class="p">(</span><span class="s1">'imprimible'</span><span class="p">).</span><span class="nx">innerHTML</span><span class="p">;</span>
-<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>
-<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a><span class="k">await</span><span class="w"> </span><span class="nx">Ragnos</span><span class="p">.</span><span class="nx">Table</span><span class="p">.</span><span class="nx">exportToExcel</span><span class="p">(</span><span class="nx">nombreArchivo</span><span class="p">,</span><span class="w"> </span><span class="nx">html</span><span class="p">);</span>
-<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>
-<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a><span class="c1">// O mediante el alias global directo:</span>
-<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a><span class="nx">exportToExcel</span><span class="p">(</span><span class="s1">'mi_tabla'</span><span class="p">,</span><span class="w"> </span><span class="nb">document</span><span class="p">.</span><span class="nx">querySelector</span><span class="p">(</span><span class="s1">'table'</span><span class="p">).</span><span class="nx">outerHTML</span><span class="p">);</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c1">// Exportar el contenedor de reporte actual</span>
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="kd">const</span><span class="w"> </span><span class="nx">nombreArchivo</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'reporte_empleados_'</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nb">Date</span><span class="p">.</span><span class="nx">now</span><span class="p">();</span>
+<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="kd">const</span><span class="w"> </span><span class="nx">html</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">document</span><span class="p">.</span><span class="nx">getElementById</span><span class="p">(</span><span class="s1">'imprimible'</span><span class="p">).</span><span class="nx">innerHTML</span><span class="p">;</span>
+<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a>
+<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a><span class="k">await</span><span class="w"> </span><span class="nx">Ragnos</span><span class="p">.</span><span class="nx">Table</span><span class="p">.</span><span class="nx">exportToExcel</span><span class="p">(</span><span class="nx">nombreArchivo</span><span class="p">,</span><span class="w"> </span><span class="nx">html</span><span class="p">);</span>
+<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a>
+<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a><span class="c1">// O mediante el alias global directo:</span>
+<a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a><span class="nx">exportToExcel</span><span class="p">(</span><span class="s1">'mi_tabla'</span><span class="p">,</span><span class="w"> </span><span class="nb">document</span><span class="p">.</span><span class="nx">querySelector</span><span class="p">(</span><span class="s1">'table'</span><span class="p">).</span><span class="nx">outerHTML</span><span class="p">);</span>
 </code></pre></div>
 <hr />
 <h2 id="ragnosuiprintelementtarget-title-printelement"><code>Ragnos.UI.printElement(target, title)</code> / <code>printElement()</code></h2>
@@ -608,11 +626,11 @@ Una función simple diseñada para ser pasada como parámetro <code>callback</co
 <li>Devuelve <code>true</code> si el elemento objetivo fue encontrado y el flujo de impresión se preparó, o <code>false</code> si el elemento no existe.</li>
 </ul>
 <h3 id="ejemplo-de-uso_5">Ejemplo de uso</h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c1">// Imprimir el reporte actual</span>
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="nx">printElement</span><span class="p">(</span><span class="s1">'#imprimible'</span><span class="p">,</span><span class="w"> </span><span class="s1">'Reporte de Ventas por Mes'</span><span class="p">);</span>
-<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>
-<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="c1">// O mediante el espacio de nombres:</span>
-<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a><span class="nx">Ragnos</span><span class="p">.</span><span class="nx">UI</span><span class="p">.</span><span class="nx">printElement</span><span class="p">(</span><span class="nb">document</span><span class="p">.</span><span class="nx">getElementById</span><span class="p">(</span><span class="s1">'imprimible'</span><span class="p">),</span><span class="w"> </span><span class="s1">'Estado de Cuenta'</span><span class="p">);</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="c1">// Imprimir el reporte actual</span>
+<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a><span class="nx">printElement</span><span class="p">(</span><span class="s1">'#imprimible'</span><span class="p">,</span><span class="w"> </span><span class="s1">'Reporte de Ventas por Mes'</span><span class="p">);</span>
+<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>
+<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a><span class="c1">// O mediante el espacio de nombres:</span>
+<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a><span class="nx">Ragnos</span><span class="p">.</span><span class="nx">UI</span><span class="p">.</span><span class="nx">printElement</span><span class="p">(</span><span class="nb">document</span><span class="p">.</span><span class="nx">getElementById</span><span class="p">(</span><span class="s1">'imprimible'</span><span class="p">),</span><span class="w"> </span><span class="s1">'Estado de Cuenta'</span><span class="p">);</span>
 </code></pre></div></div>
             </div>
         </div>

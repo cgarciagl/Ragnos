@@ -626,7 +626,7 @@
 </tr>
 </tbody>
 </table>
-<p>You'd normally edit it from the screen, but they're ordinary rows: you can load them with a seeder at deploy time. Use the Query Builder, which works the same on all five engines (in hand-written SQL, MySQL treats <code>\</code> as an escape and you'd have to double it):</p>
+<p>You'd normally edit it from the screen, but they're ordinary rows: you can load them with a seeder at deploy time. Use the Query Builder, which works the same on all six engines (in hand-written SQL, MySQL treats <code>\</code> as an escape and you'd have to double it):</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="x">db_connect()-&gt;table('gen_permisos')-&gt;insert([</span>
 <a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="x">    'per_grupo'    =&gt; 2,</span>
 <a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="x">    'per_dataset'  =&gt; 'Tienda\Productos',</span>
