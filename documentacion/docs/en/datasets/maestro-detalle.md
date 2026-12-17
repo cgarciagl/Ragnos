@@ -92,7 +92,7 @@ A detail controller can also declare its own `setDetailsController()`. In the de
 
 - **No circular references:** Ragnos propagates the chain of open controllers (`Ragnos_ancestors`) and automatically omits any detail that already appears as an ancestor, cutting off any cycle (`A → B → A`).
 - **Maximum depth:** up to `3` nested detail levels are allowed by default; you can adjust this with `$this->setMaxDetailDepth(2)`.
-- **Unsaved-changes notice:** in an editable detail form, the yellow highlight and warning appear only once the user modifies a field (and disappear if the value is reverted to its original state).
+- **Side drawer (Offcanvas) with navigation stack:** opening or creating a detail opens its form in a side panel (`RagnosDetailDrawer`) with a master breadcrumb, a `← Back` button for nested levels, and a confirmation prompt if you try to close with unsaved changes. The master's **Accept / Cancel** buttons stay right below its own fields, above the detail tabs.
 
   The relationship is based on the `orderNumber` field in these controllers being the same, and this is the primary key in the master.
 

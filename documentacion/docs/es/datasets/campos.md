@@ -264,6 +264,9 @@ $this->addSearch('salesRepEmployeeNumber', 'Tienda\\Empleados');
 ```
 
 - Clave foránea lógica
+- Se abre en el mismo panel lateral (Offcanvas) con pila de navegación que los detalles (tanto en formularios y detalles como en reportes).
+- Si la búsqueda devuelve **un solo registro**, se selecciona automáticamente sin requerir clic.
+- Si el usuario tiene permiso de `insert` o `update` sobre el catálogo relacionado, el pie del buscador muestra el botón **Editar** para administrar el catálogo (por ejemplo dar de alta un registro faltante) y volver a la búsqueda con la tabla actualizada.
 - Selector dinámico
 - Sin JOIN manual
 

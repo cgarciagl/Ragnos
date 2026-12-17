@@ -90,7 +90,7 @@ Un controlador de detalle también puede declarar su propio `setDetailsControlle
 
 - **Sin referencias circulares:** Ragnos propaga la cadena de controladores abiertos (`Ragnos_ancestors`) y omite automáticamente cualquier detalle que ya aparezca como ancestro, cortando cualquier ciclo (`A → B → A`).
 - **Profundidad máxima:** por defecto se permiten hasta `3` niveles de detalle anidados; puedes ajustarlo con `$this->setMaxDetailDepth(2)`.
-- **Aviso de cambios sin guardar:** en un detalle editable, el marco y el aviso amarillo aparecen únicamente cuando el usuario modifica algún campo del formulario (y desaparecen si revierte el valor al original).
+- **Panel lateral (Offcanvas) con pila de navegación:** al abrir o crear un detalle, su formulario se abre en un panel lateral (`RagnosDetailDrawer`) con breadcrumb contextual del maestro, botón `← Volver` en niveles anidados y confirmación si intentas cerrar con cambios sin guardar. Los botones **Aceptar / Cancelar** del maestro permanecen justo debajo de sus propios campos, arriba de las pestañas de detalle.
 
   La relación se basa en que el campo `orderNumber` en estos controladores es el mismo, y este es la llave primaria en el maestro.
 

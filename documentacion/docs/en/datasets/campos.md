@@ -264,6 +264,9 @@ $this->addSearch('salesRepEmployeeNumber', 'Tienda\\Empleados');
 ```
 
 - Logical foreign key
+- Opens in the same side drawer (Offcanvas) with navigation stack as detail forms (across forms, details, and reports).
+- If the search returns a **single matching record**, it is selected automatically without requiring an extra click.
+- If the user has `insert` or `update` permission on the related catalog, the search footer shows an **Edit** button to manage the catalog (for example, to create a missing record) and return to the search with the table refreshed.
 - Dynamic selector (modal or autocomplete)
 - Automatic JOIN handling
 
