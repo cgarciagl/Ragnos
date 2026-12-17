@@ -303,7 +303,7 @@
 <ul>
 <li><strong>No circular references:</strong> Ragnos propagates the chain of open controllers (<code>Ragnos_ancestors</code>) and automatically omits any detail that already appears as an ancestor, cutting off any cycle (<code>A → B → A</code>).</li>
 <li><strong>Maximum depth:</strong> up to <code>3</code> nested detail levels are allowed by default; you can adjust this with <code>$this-&gt;setMaxDetailDepth(2)</code>.</li>
-<li><strong>Unsaved-changes notice:</strong> in an editable detail form, the yellow highlight and warning appear only once the user modifies a field (and disappear if the value is reverted to its original state).</li>
+<li><strong>Side drawer (Offcanvas) with navigation stack:</strong> opening or creating a detail opens its form in a side panel (<code>RagnosDetailDrawer</code>) with a master breadcrumb, a <code>← Back</code> button for nested levels, and a confirmation prompt if you try to close with unsaved changes. The master's <strong>Accept / Cancel</strong> buttons stay right below its own fields, above the detail tabs.</li>
 </ul>
 <p>The relationship is based on the <code>orderNumber</code> field in these controllers being the same, and this is the primary key in the master.</p>
 <h2 id="2-configuring-the-detail-ordenesdetalles-controller">2. Configuring the Detail (<code>Ordenesdetalles</code> Controller)</h2>
