@@ -403,6 +403,8 @@
 <h3 id="texto-unicode-y-busqueda-sin-acentos">Texto Unicode y búsqueda sin acentos</h3>
 <ul>
 <li>Los scripts de Ragnos usan <strong><code>NVARCHAR</code> / <code>NVARCHAR(MAX)</code></strong> y la conexión se abre con <code>CharacterSet = UTF-8</code>, para almacenar cualquier carácter Unicode sin depender de la collation del servidor.</li>
+<li>El Query Builder envía las cadenas como literales Unicode (<code>N'...'</code>), igual que los patrones de búsqueda. Sin ese prefijo, SQL Server convierte el texto a la página de códigos de la base y guarda <code>?</code> en lugar de los caracteres que no caben (por ejemplo, griego, cirílico o emoji en una base <code>SQL_Latin1_General_CP1_CI_AS</code>).</li>
+<li>En <code>LIKE</code>, el corchete <code>[</code> es comodín en SQL Server; Ragnos lo escapa para que buscar <code>[A]</code> encuentre el texto literal.</li>
 <li>En SQL Server, <code>LIKE</code> sigue la collation de la columna, que suele distinguir acentos (<code>*_AS</code>). Ragnos aplica <code>CAST((expresión) AS NVARCHAR(MAX)) COLLATE Latin1_General_CI_AI</code> en el buscador de la grilla y en los filtros «contiene», para que buscar <code>jose nunez</code> encuentre <code>José Núñez</code> incluso si la columna tiene collation <code>*_CS_AS</code>.</li>
 </ul>
 <h3 id="columnas-identity">Columnas <code>IDENTITY</code></h3>
@@ -414,7 +416,8 @@
 <p>El Query Builder de <code>Ragnos\Database\SQLSRV</code> maneja ambos casos automáticamente:</p>
 <ul>
 <li>Si un <code>INSERT</code> (o <code>insertBatch</code>) incluye un valor explícito en la columna <code>IDENTITY</code>, envuelve solo esa sentencia con <code>SET IDENTITY_INSERT ... ON</code> / <code>OFF</code>. Si el valor es <code>NULL</code>, omite la columna para que SQL Server genere el id.</li>
-<li>Si un <code>UPDATE</code> trae la columna <code>IDENTITY</code> en los datos, la quita del <code>SET</code> antes de ejecutar.</li>
+<li>Si un <code>UPDATE</code> trae la columna <code>IDENTITY</code> en los datos, la quita del <code>SET</code> antes de ejecutar. Si no queda ninguna otra columna, el <code>UPDATE</code> no hace nada.</li>
+<li>En <code>insertBatch</code>, las filas con id explícito van dentro de <code>IDENTITY_INSERT</code> y las filas con id <code>NULL</code> van en otro <code>INSERT</code> sin esa columna, así que puedes mezclarlas en el mismo lote.</li>
 </ul>
 <h3 id="esquemas-distintos-de-dbo">Esquemas distintos de <code>dbo</code></h3>
 <p>Puedes trabajar con esquemas propios de dos formas:</p>
@@ -462,11 +465,13 @@
 </tr>
 </tbody>
 </table>
+<p>Los decimales se leen con el cero inicial (<code>0.50</code>, no <code>.50</code>) y las fechas <code>DATETIME2</code> sin fracción de segundo llegan al formulario como <code>2025-03-15 10:00:00</code>, igual que en los demás motores.</p>
 <h3 id="portablesql-y-consultas-escritas-a-mano"><code>portableSql()</code> y consultas escritas a mano</h3>
 <p>Cuando escribes SQL a mano (en <code>RQueryController</code>, campos con <code>'query'</code> o reportes) y lo pasas por <code>portableSql()</code>:</p>
 <ul>
 <li>Los acentos graves <code>`columna`</code> se convierten a <code>[columna]</code> (sin tocar cadenas entre comillas simples).</li>
-<li><code>LIMIT n</code>, <code>LIMIT n OFFSET m</code> y <code>LIMIT m, n</code> se traducen a <code>OFFSET m ROWS FETCH NEXT n ROWS ONLY</code> (agregando <code>ORDER BY (SELECT NULL)</code> si la consulta no tenía <code>ORDER BY</code>).</li>
+<li><code>LIMIT n</code>, <code>LIMIT n OFFSET m</code> y <code>LIMIT m, n</code> se traducen a <code>OFFSET m ROWS FETCH NEXT n ROWS ONLY</code> (agregando <code>ORDER BY (SELECT NULL)</code> si la consulta, o la subconsulta donde está el <code>LIMIT</code>, no tenía <code>ORDER BY</code>).</li>
+<li>Puedes usar <code>ORDER BY</code> en la consulta base de un <code>RQueryController</code>: Ragnos la envuelve en una CTE y le agrega <code>OFFSET 0 ROWS</code>, porque SQL Server no acepta <code>ORDER BY</code> dentro de una CTE sin <code>TOP</code> u <code>OFFSET</code>. El orden que elige el usuario en la grilla sigue mandando.</li>
 <li><code>CONCAT()</code> y <code>CONCAT_WS()</code> son nativas desde SQL Server 2017 y se conservan tal cual.</li>
 <li><code>PortableSql::year()</code>, <code>month()</code> y <code>yearMonth()</code> generan <code>YEAR()</code>, <code>MONTH()</code> y <code>FORMAT(col, 'yyyy-MM')</code>.</li>
 </ul>

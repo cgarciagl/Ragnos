@@ -403,6 +403,8 @@
 <h3 id="unicode-text-and-accent-insensitive-search">Unicode text and accent-insensitive search</h3>
 <ul>
 <li>Ragnos scripts use <strong><code>NVARCHAR</code> / <code>NVARCHAR(MAX)</code></strong> and open the connection with <code>CharacterSet = UTF-8</code>, storing any Unicode text regardless of server collation.</li>
+<li>The Query Builder sends strings as Unicode literals (<code>N'...'</code>), and so do search patterns. Without that prefix, SQL Server converts the text to the database code page and stores <code>?</code> for any character that does not fit (for example Greek, Cyrillic, or emoji in a <code>SQL_Latin1_General_CP1_CI_AS</code> database).</li>
+<li>In <code>LIKE</code>, the bracket <code>[</code> is a wildcard in SQL Server; Ragnos escapes it so searching <code>[A]</code> finds the literal text.</li>
 <li>In SQL Server, <code>LIKE</code> follows the column collation, which is usually accent-sensitive (<code>*_AS</code>). Ragnos applies <code>CAST((expression) AS NVARCHAR(MAX)) COLLATE Latin1_General_CI_AI</code> in grid search and "contains" filters, so searching <code>jose nunez</code> finds <code>José Núñez</code> even on <code>*_CS_AS</code> columns.</li>
 </ul>
 <h3 id="identity-columns"><code>IDENTITY</code> columns</h3>
@@ -414,7 +416,8 @@
 <p><code>Ragnos\Database\SQLSRV</code>'s Query Builder handles both automatically:</p>
 <ul>
 <li>If an <code>INSERT</code> (or <code>insertBatch</code>) specifies a non-null value for the <code>IDENTITY</code> column, it wraps just that statement with <code>SET IDENTITY_INSERT ... ON</code> / <code>OFF</code>. If the value is <code>NULL</code>, it omits the column so SQL Server generates the ID.</li>
-<li>If an <code>UPDATE</code> includes the <code>IDENTITY</code> column in the payload, it removes it from <code>SET</code> before executing.</li>
+<li>If an <code>UPDATE</code> includes the <code>IDENTITY</code> column in the payload, it removes it from <code>SET</code> before executing. If no other column remains, the <code>UPDATE</code> does nothing.</li>
+<li>In <code>insertBatch</code>, rows with an explicit ID go inside <code>IDENTITY_INSERT</code> and rows with a <code>NULL</code> ID go in a separate <code>INSERT</code> without that column, so you can mix both in one batch.</li>
 </ul>
 <h3 id="non-dbo-schemas">Non-<code>dbo</code> schemas</h3>
 <p>You can work with custom schemas in two ways:</p>
@@ -462,11 +465,13 @@
 </tr>
 </tbody>
 </table>
+<p>Decimals are read with a leading zero (<code>0.50</code>, not <code>.50</code>), and <code>DATETIME2</code> values with no fractional seconds reach the form as <code>2025-03-15 10:00:00</code>, as on the other engines.</p>
 <h3 id="portablesql-and-hand-written-sql"><code>portableSql()</code> and hand-written SQL</h3>
 <p>When you write hand-written SQL (in <code>RQueryController</code>, <code>'query'</code> fields, or reports) and pass it through <code>portableSql()</code>:</p>
 <ul>
 <li>Backticks <code>`column`</code> become <code>[column]</code> (without touching single-quoted string literals).</li>
-<li><code>LIMIT n</code>, <code>LIMIT n OFFSET m</code>, and <code>LIMIT m, n</code> become <code>OFFSET m ROWS FETCH NEXT n ROWS ONLY</code> (adding <code>ORDER BY (SELECT NULL)</code> if the query has no <code>ORDER BY</code>).</li>
+<li><code>LIMIT n</code>, <code>LIMIT n OFFSET m</code>, and <code>LIMIT m, n</code> become <code>OFFSET m ROWS FETCH NEXT n ROWS ONLY</code> (adding <code>ORDER BY (SELECT NULL)</code> if the query, or the subquery holding the <code>LIMIT</code>, has no <code>ORDER BY</code>).</li>
+<li>You can use <code>ORDER BY</code> in an <code>RQueryController</code> base query: Ragnos wraps it in a CTE and adds <code>OFFSET 0 ROWS</code>, because SQL Server rejects <code>ORDER BY</code> inside a CTE without <code>TOP</code> or <code>OFFSET</code>. The order the user picks in the grid still wins.</li>
 <li><code>CONCAT()</code> and <code>CONCAT_WS()</code> are native since SQL Server 2017 and stay untouched.</li>
 <li><code>PortableSql::year()</code>, <code>month()</code>, and <code>yearMonth()</code> produce <code>YEAR()</code>, <code>MONTH()</code>, and <code>FORMAT(col, 'yyyy-MM')</code>.</li>
 </ul>
