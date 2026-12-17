@@ -42,6 +42,38 @@ class SqlsrvSqlTest extends CIUnitTestCase
         );
     }
 
+    public function testLimitEnSubconsultaSinOrderByAgregaUno(): void
+    {
+        $this->assertSame(
+            'SELECT * FROM (SELECT a FROM t ORDER BY (SELECT NULL) OFFSET 0 ROWS FETCH NEXT 5 ROWS ONLY) s',
+            SqlsrvSql::translate('SELECT * FROM (SELECT a FROM t LIMIT 5) s')
+        );
+        $this->assertSame(
+            'SELECT * FROM (SELECT a FROM t WHERE b IN (SELECT c FROM u ORDER BY c) ORDER BY (SELECT NULL) OFFSET 2 ROWS FETCH NEXT 3 ROWS ONLY) s',
+            SqlsrvSql::translate('SELECT * FROM (SELECT a FROM t WHERE b IN (SELECT c FROM u ORDER BY c) LIMIT 2, 3) s'),
+            'el ORDER BY de una subconsulta más interna no cuenta'
+        );
+    }
+
+    public function testCteConOrderByYVariasCte(): void
+    {
+        $this->assertSame(
+            'WITH c AS (SELECT a FROM t ORDER BY a OFFSET 0 ROWS) SELECT * FROM "c"',
+            SqlsrvSql::prepareCtes('WITH c AS (SELECT a FROM t ORDER BY a;) SELECT * FROM "db"."dbo"."c"')
+        );
+        $this->assertSame(
+            'WITH a AS (SELECT TOP 3 x FROM t ORDER BY x), b (y) AS (SELECT x FROM [a] ORDER BY x OFFSET 1 ROWS) SELECT * FROM [b]',
+            SqlsrvSql::prepareCtes('WITH a AS (SELECT TOP 3 x FROM t ORDER BY x), b (y) AS (SELECT x FROM [db].[dbo].[a] ORDER BY x OFFSET 1 ROWS) SELECT * FROM [db].[dbo].[b]'),
+            'TOP y OFFSET ya permiten ORDER BY; todas las CTE pierden el prefijo'
+        );
+        $this->assertSame(
+            "WITH c AS (SELECT ')' AS p, a FROM t ORDER BY a OFFSET 0 ROWS) SELECT * FROM c",
+            SqlsrvSql::prepareCtes("WITH c AS (SELECT ')' AS p, a FROM t ORDER BY a) SELECT * FROM c"),
+            'un paréntesis dentro de una cadena no cierra la CTE'
+        );
+        $this->assertSame('SELECT 1 ORDER BY 1', SqlsrvSql::prepareCtes('SELECT 1 ORDER BY 1'));
+    }
+
     public function testStripCteQualification(): void
     {
         $sql = ' WITH "rqcte_prueba" AS (SELECT id FROM t)  SELECT "rqcte_prueba"."id" FROM "ragnos_tests"."dbo"."rqcte_prueba"';

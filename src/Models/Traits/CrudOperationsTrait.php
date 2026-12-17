@@ -471,7 +471,16 @@ trait CrudOperationsTrait
         } catch (\Throwable) {
             // Sin tabla física (RQueryController): sin decimales declarados.
         }
+        $sqlsrv = $this->isSqlsrv();
         foreach ($row as $column => $value) {
+            if ($sqlsrv && is_string($value)) {
+                // DATETIME y DATETIME2 llegan con fracción ("2025-03-15 10:00:00.0000000");
+                // sin fracción real, igual que MySQL: "2025-03-15 10:00:00".
+                if (preg_match('/^(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})\.0+$/', $value, $m) === 1) {
+                    $row[$column] = $m[1];
+                }
+                continue;
+            }
             if (!is_int($value) && !is_float($value)) {
                 continue;
             }

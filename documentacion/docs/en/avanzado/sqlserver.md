@@ -165,6 +165,8 @@ Unlike Oracle and Firebird, names in SQL Server **are written as-is**, with no s
 ### Unicode text and accent-insensitive search
 
 - Ragnos scripts use **`NVARCHAR` / `NVARCHAR(MAX)`** and open the connection with `CharacterSet = UTF-8`, storing any Unicode text regardless of server collation.
+- The Query Builder sends strings as Unicode literals (`N'...'`), and so do search patterns. Without that prefix, SQL Server converts the text to the database code page and stores `?` for any character that does not fit (for example Greek, Cyrillic, or emoji in a `SQL_Latin1_General_CP1_CI_AS` database).
+- In `LIKE`, the bracket `[` is a wildcard in SQL Server; Ragnos escapes it so searching `[A]` finds the literal text.
 - In SQL Server, `LIKE` follows the column collation, which is usually accent-sensitive (`*_AS`). Ragnos applies `CAST((expression) AS NVARCHAR(MAX)) COLLATE Latin1_General_CI_AI` in grid search and "contains" filters, so searching `jose nunez` finds `José Núñez` even on `*_CS_AS` columns.
 
 ### `IDENTITY` columns
@@ -177,7 +179,8 @@ SQL Server enforces two well-known rules on `IDENTITY` columns:
 `Ragnos\Database\SQLSRV`'s Query Builder handles both automatically:
 
 - If an `INSERT` (or `insertBatch`) specifies a non-null value for the `IDENTITY` column, it wraps just that statement with `SET IDENTITY_INSERT ... ON` / `OFF`. If the value is `NULL`, it omits the column so SQL Server generates the ID.
-- If an `UPDATE` includes the `IDENTITY` column in the payload, it removes it from `SET` before executing.
+- If an `UPDATE` includes the `IDENTITY` column in the payload, it removes it from `SET` before executing. If no other column remains, the `UPDATE` does nothing.
+- In `insertBatch`, rows with an explicit ID go inside `IDENTITY_INSERT` and rows with a `NULL` ID go in a separate `INSERT` without that column, so you can mix both in one batch.
 
 ### Non-`dbo` schemas
 
@@ -200,12 +203,15 @@ You can work with custom schemas in two ways:
 | `DATE` | Date (`date`) |
 | `DECIMAL`, `NUMERIC`, `MONEY`, `SMALLMONEY` | Currency / decimal number |
 
+Decimals are read with a leading zero (`0.50`, not `.50`), and `DATETIME2` values with no fractional seconds reach the form as `2025-03-15 10:00:00`, as on the other engines.
+
 ### `portableSql()` and hand-written SQL
 
 When you write hand-written SQL (in `RQueryController`, `'query'` fields, or reports) and pass it through `portableSql()`:
 
 - Backticks `` `column` `` become `[column]` (without touching single-quoted string literals).
-- `LIMIT n`, `LIMIT n OFFSET m`, and `LIMIT m, n` become `OFFSET m ROWS FETCH NEXT n ROWS ONLY` (adding `ORDER BY (SELECT NULL)` if the query has no `ORDER BY`).
+- `LIMIT n`, `LIMIT n OFFSET m`, and `LIMIT m, n` become `OFFSET m ROWS FETCH NEXT n ROWS ONLY` (adding `ORDER BY (SELECT NULL)` if the query, or the subquery holding the `LIMIT`, has no `ORDER BY`).
+- You can use `ORDER BY` in an `RQueryController` base query: Ragnos wraps it in a CTE and adds `OFFSET 0 ROWS`, because SQL Server rejects `ORDER BY` inside a CTE without `TOP` or `OFFSET`. The order the user picks in the grid still wins.
 - `CONCAT()` and `CONCAT_WS()` are native since SQL Server 2017 and stay untouched.
 - `PortableSql::year()`, `month()`, and `yearMonth()` produce `YEAR()`, `MONTH()`, and `FORMAT(col, 'yyyy-MM')`.
 

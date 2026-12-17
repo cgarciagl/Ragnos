@@ -482,7 +482,13 @@ final class Doctor
         try {
             foreach ($db->getFieldData('gen_usuarios') as $field) {
                 if ($field->name === 'usu_pword') {
-                    return (int) ($field->max_length ?? 0) >= 255;
+                    $length = $field->max_length ?? 0;
+                    // NVARCHAR(MAX)/VARCHAR(MAX) de SQL Server: 'max' o -1.
+                    if (is_string($length) && strcasecmp($length, 'max') === 0 || (int) $length === -1) {
+                        return true;
+                    }
+
+                    return (int) $length >= 255;
                 }
             }
         } catch (Throwable) {

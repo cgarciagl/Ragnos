@@ -165,6 +165,8 @@ A diferencia de Oracle y Firebird, en SQL Server los nombres **se escriben tal c
 ### Texto Unicode y búsqueda sin acentos
 
 - Los scripts de Ragnos usan **`NVARCHAR` / `NVARCHAR(MAX)`** y la conexión se abre con `CharacterSet = UTF-8`, para almacenar cualquier carácter Unicode sin depender de la collation del servidor.
+- El Query Builder envía las cadenas como literales Unicode (`N'...'`), igual que los patrones de búsqueda. Sin ese prefijo, SQL Server convierte el texto a la página de códigos de la base y guarda `?` en lugar de los caracteres que no caben (por ejemplo, griego, cirílico o emoji en una base `SQL_Latin1_General_CP1_CI_AS`).
+- En `LIKE`, el corchete `[` es comodín en SQL Server; Ragnos lo escapa para que buscar `[A]` encuentre el texto literal.
 - En SQL Server, `LIKE` sigue la collation de la columna, que suele distinguir acentos (`*_AS`). Ragnos aplica `CAST((expresión) AS NVARCHAR(MAX)) COLLATE Latin1_General_CI_AI` en el buscador de la grilla y en los filtros «contiene», para que buscar `jose nunez` encuentre `José Núñez` incluso si la columna tiene collation `*_CS_AS`.
 
 ### Columnas `IDENTITY`
@@ -177,7 +179,8 @@ SQL Server tiene dos restricciones conocidas con columnas `IDENTITY`:
 El Query Builder de `Ragnos\Database\SQLSRV` maneja ambos casos automáticamente:
 
 - Si un `INSERT` (o `insertBatch`) incluye un valor explícito en la columna `IDENTITY`, envuelve solo esa sentencia con `SET IDENTITY_INSERT ... ON` / `OFF`. Si el valor es `NULL`, omite la columna para que SQL Server genere el id.
-- Si un `UPDATE` trae la columna `IDENTITY` en los datos, la quita del `SET` antes de ejecutar.
+- Si un `UPDATE` trae la columna `IDENTITY` en los datos, la quita del `SET` antes de ejecutar. Si no queda ninguna otra columna, el `UPDATE` no hace nada.
+- En `insertBatch`, las filas con id explícito van dentro de `IDENTITY_INSERT` y las filas con id `NULL` van en otro `INSERT` sin esa columna, así que puedes mezclarlas en el mismo lote.
 
 ### Esquemas distintos de `dbo`
 
@@ -200,12 +203,15 @@ Puedes trabajar con esquemas propios de dos formas:
 | `DATE` | Fecha (`date`) |
 | `DECIMAL`, `NUMERIC`, `MONEY`, `SMALLMONEY` | Moneda / número decimal |
 
+Los decimales se leen con el cero inicial (`0.50`, no `.50`) y las fechas `DATETIME2` sin fracción de segundo llegan al formulario como `2025-03-15 10:00:00`, igual que en los demás motores.
+
 ### `portableSql()` y consultas escritas a mano
 
 Cuando escribes SQL a mano (en `RQueryController`, campos con `'query'` o reportes) y lo pasas por `portableSql()`:
 
 - Los acentos graves `` `columna` `` se convierten a `[columna]` (sin tocar cadenas entre comillas simples).
-- `LIMIT n`, `LIMIT n OFFSET m` y `LIMIT m, n` se traducen a `OFFSET m ROWS FETCH NEXT n ROWS ONLY` (agregando `ORDER BY (SELECT NULL)` si la consulta no tenía `ORDER BY`).
+- `LIMIT n`, `LIMIT n OFFSET m` y `LIMIT m, n` se traducen a `OFFSET m ROWS FETCH NEXT n ROWS ONLY` (agregando `ORDER BY (SELECT NULL)` si la consulta, o la subconsulta donde está el `LIMIT`, no tenía `ORDER BY`).
+- Puedes usar `ORDER BY` en la consulta base de un `RQueryController`: Ragnos la envuelve en una CTE y le agrega `OFFSET 0 ROWS`, porque SQL Server no acepta `ORDER BY` dentro de una CTE sin `TOP` u `OFFSET`. El orden que elige el usuario en la grilla sigue mandando.
 - `CONCAT()` y `CONCAT_WS()` son nativas desde SQL Server 2017 y se conservan tal cual.
 - `PortableSql::year()`, `month()` y `yearMonth()` generan `YEAR()`, `MONTH()` y `FORMAT(col, 'yyyy-MM')`.
 

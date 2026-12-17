@@ -5,6 +5,7 @@ namespace Ragnos\Database\SQLSRV;
 use CodeIgniter\Database\Exceptions\DatabaseException;
 use CodeIgniter\Database\SQLSRV\Connection as BaseSQLSRVConnection;
 use CodeIgniter\Database\TableName;
+use Ragnos\Database\SqlsrvSql;
 use stdClass;
 
 /**
@@ -23,6 +24,9 @@ use stdClass;
  *   `_fieldData`, `_indexData`, `_foreignKeyData`).
  * - `_fieldData()` devuelve `primary_key`, `identity`, `scale` e `is_boolean`
  *   (para BIT), usados por el generador y el núcleo.
+ * - Literales de texto Unicode (`N'...'`) en {@see escape()}.
+ * - CTE con ORDER BY y sin prefijo de base y esquema ({@see execute()}).
+ * - Decimales con cero a la izquierda (`FormatDecimals`).
  * - Caché de columna IDENTITY por tabla para que {@see Builder} maneje
  *   `IDENTITY_INSERT` y evite actualizar columnas IDENTITY.
  */
@@ -74,6 +78,8 @@ class Connection extends BaseSQLSRVConnection
             'Encrypt'                => $this->encrypt === true ? 1 : 0,
             'TrustServerCertificate' => $this->trustServerCertificate ? 1 : 0,
             'ReturnDatesAsStrings'   => 1,
+            // Decimales con cero a la izquierda ("0.50", no ".50"), como los otros motores.
+            'FormatDecimals'         => true,
         ];
 
         // Si usuario y contraseña están vacíos, se usa Autenticación de Windows.
@@ -102,39 +108,63 @@ class Connection extends BaseSQLSRVConnection
     }
 
     /**
-     * Ejecuta la consulta, quitando el prefijo `"bd"."esquema".` de los
-     * nombres de CTE: el Builder de CI4 califica todas las tablas del FROM,
-     * pero SQL Server rechaza `"bd"."dbo"."mi_cte"` cuando `mi_cte` es una CTE.
+     * Ejecuta la consulta después de preparar sus CTE para SQL Server
+     * ({@see SqlsrvSql::prepareCtes()}): quita el prefijo `"bd"."esquema".`
+     * de los nombres de todas las CTE y permite ORDER BY dentro de ellas.
      */
     protected function execute(string $sql)
     {
-        return parent::execute(self::stripCteQualification($sql));
+        return parent::execute(SqlsrvSql::prepareCtes($sql));
     }
 
-    /** @internal */
+    /**
+     * @internal Se conserva por compatibilidad; usa {@see SqlsrvSql::prepareCtes()}.
+     */
     public static function stripCteQualification(string $sql): string
     {
-        if (preg_match('/^\s*WITH\s+(?:"([^"]+)"|\[([^\]]+)\]|([A-Za-z_]\w*))\s+AS\s*\(/i', $sql, $m) !== 1) {
-            return $sql;
-        }
-        $cte = $m[1] !== '' ? $m[1] : ($m[2] !== '' ? $m[2] : $m[3]);
-        if ($cte === '') {
-            return $sql;
-        }
-        $quoted = preg_quote($cte, '/');
+        return SqlsrvSql::prepareCtes($sql);
+    }
 
-        // Reemplaza "db"."schema"."cte" o [db].[schema].[cte] por "cte" / [cte].
-        $sql = preg_replace(
-            '/"[^"]+"\."[^"]+"\."' . $quoted . '"/i',
-            '"' . $cte . '"',
-            $sql
-        ) ?? $sql;
+    /**
+     * Cadenas como literales Unicode `N'...'`: sin el prefijo N, SQL Server
+     * convierte el texto a la página de códigos de la base y guarda como "?"
+     * lo que no cabe en ella (cirílico, chino, emoji...) aunque la columna sea
+     * NVARCHAR.
+     *
+     * @param array|bool|float|int|object|string|null $str
+     *
+     * @return array|float|int|string
+     */
+    public function escape($str)
+    {
+        if (is_array($str)) {
+            return array_map($this->escape(...), $str);
+        }
+        if ($str instanceof \Stringable && ! $str instanceof \CodeIgniter\Database\RawSql) {
+            $str = (string) $str;
+        }
+        if (is_string($str)) {
+            return "N'" . $this->escapeString($str) . "'";
+        }
 
-        return preg_replace(
-            '/\[[^\]]+\]\.\[[^\]]+\]\.\[' . $quoted . '\]/i',
-            '[' . $cte . ']',
-            $sql
-        ) ?? $sql;
+        return parent::escape($str);
+    }
+
+    /**
+     * Además de % y _, escapa [ : en SQL Server `[...]` es un comodín de LIKE
+     * (buscar "[a]" no debe encontrar "a").
+     *
+     * @param list<string>|string $str
+     *
+     * @return list<string>|string
+     */
+    public function escapeLikeString($str)
+    {
+        if (is_array($str)) {
+            return array_map($this->escapeLikeString(...), $str);
+        }
+
+        return str_replace('[', $this->likeEscapeChar . '[', parent::escapeLikeString($str));
     }
 
     /**
@@ -367,18 +397,21 @@ class Connection extends BaseSQLSRVConnection
     {
         [$schema, $tableName] = $this->splitSchemaAndTable($table);
 
+        // Una tabla referida en otro esquema se devuelve como "esquema.tabla".
         $sql = 'SELECT
                 f.name AS constraint_name,
                 OBJECT_NAME(f.parent_object_id) AS table_name,
                 COL_NAME(fc.parent_object_id, fc.parent_column_id) AS column_name,
-                OBJECT_NAME(f.referenced_object_id) AS foreign_table_name,
+                CASE WHEN OBJECT_SCHEMA_NAME(f.referenced_object_id) = OBJECT_SCHEMA_NAME(f.parent_object_id)
+                    THEN OBJECT_NAME(f.referenced_object_id)
+                    ELSE OBJECT_SCHEMA_NAME(f.referenced_object_id) + N\'.\' + OBJECT_NAME(f.referenced_object_id)
+                END AS foreign_table_name,
                 COL_NAME(fc.referenced_object_id, fc.referenced_column_id) AS foreign_column_name,
                 rc.delete_rule,
                 rc.update_rule,
                 rc.match_option
             FROM sys.foreign_keys AS f
             INNER JOIN sys.foreign_key_columns AS fc ON f.object_id = fc.constraint_object_id
-            INNER JOIN sys.tables t ON t.object_id = fc.referenced_object_id
             INNER JOIN INFORMATION_SCHEMA.REFERENTIAL_CONSTRAINTS rc
                 ON rc.CONSTRAINT_NAME = f.name AND rc.CONSTRAINT_SCHEMA = OBJECT_SCHEMA_NAME(f.parent_object_id)
             WHERE OBJECT_NAME(f.parent_object_id) = ' . $this->escape($tableName)
