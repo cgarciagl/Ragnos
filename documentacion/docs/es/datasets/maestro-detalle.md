@@ -117,6 +117,10 @@ Este es el "hijo". Controla cada línea de producto.
 
   Como `_filters()` también se aplica al leer, editar o borrar un registro por ID, desde la API debes enviar el maestro en el parámetro `Ragnos_master` (por ejemplo, `"Ragnos_master": 10424` en el JSON de `save`, o `?Ragnos_master=10424` al listar). Sin él, el detalle responde como inexistente. La interfaz web lo envía sola.
 
+  **El maestro también se comprueba.** `Ragnos_master` lo manda el cliente, así que Ragnos no lo da por bueno: el detalle solo responde si el usuario puede ver ese registro en alguno de los maestros que lo declaran con `setDetailsController()` (permiso de lectura y `_filters()` del maestro). Si no, la grilla sale vacía y no se puede leer, guardar ni borrar nada. Además, lo que se agrega o edita en el detalle debe seguir perteneciendo a ese maestro: un renglón cuya llave foránea oculta apunte a otro maestro se rechaza y se deshace. Ragnos sabe qué maestros declara cada detalle leyendo el código de `app/Controllers`, sin crear los controladores.
+
+  En un tercer nivel (el maestro es a su vez detalle de otro), Ragnos no puede aplicar los filtros del maestro sin conocer el registro de su propio maestro; ahí comprueba que el usuario pueda leer ese dataset y que el registro exista. Si necesitas una regla distinta, redefine `_isMasterVisible()` en el detalle.
+
 - **Actualizar cambios:**
   Usamos funciones especiales (llamadas _hooks_) como `_afterInsert` o `_afterUpdate` para limpiar la memoria caché. Esto asegura que si agregas un producto, el total de la orden principal se recalcule correctamente.
   👉 **[Ver Guía de Hooks](../avanzado/hooks.md)**

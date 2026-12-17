@@ -202,6 +202,9 @@ Master: `$this->setDetailsController('Store\OrderDetails');`
 Detail: the FK field is `['type' => 'hidden', 'default' => $this->master]` and
 `_filters()` restricts to `$this->master`. API calls on a detail must send
 `Ragnos_master`.
+Ragnos checks that the user can see that master record in a dataset that
+declares the detail (read permission + its `_filters()`), and that saved rows
+still belong to it; override `_isMasterVisible()` in the detail for another rule.
 
 ## Other controller types
 

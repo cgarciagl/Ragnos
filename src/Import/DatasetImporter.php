@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Ragnos\Import;
 
+use Ragnos\Controllers\RDatasetController;
 use Ragnos\Models\Fields\RField;
 use Ragnos\Models\Fields\RSearchField;
 use Ragnos\Models\Fields\RSwitchField;
@@ -39,6 +40,9 @@ final class DatasetImporter
 
     /** @var array<string, array<string, string|null>> caché de búsquedas: campo => valor => clave */
     private array $searchCache = [];
+
+    /** @var array<string, RDatasetController|null> datasets de los addSearch (null = sin acceso) */
+    private array $relatedDatasets = [];
 
     public function __construct(private RDatasetModel $model)
     {
@@ -485,8 +489,21 @@ final class DatasetImporter
     /** @return string|null clave; null = no existe; '' = varios coinciden */
     private function lookup(string $controller, string $raw): ?string
     {
-        helper('ragnos');
-        $other = importModelFromController($controller);
+        // El otro dataset, construido como lo vería el usuario: sin su permiso
+        // de lectura no hay coincidencias, y solo cuentan los registros que
+        // sus _filters() dejan ver (igual que la ventana de búsqueda del
+        // formulario). Así un archivo no revela ni enlaza registros ocultos.
+        if (! array_key_exists($controller, $this->relatedDatasets)) {
+            $this->relatedDatasets[$controller] = RDatasetController::probeDataset(
+                'App\\Controllers\\' . $controller,
+                static fn (RDatasetController $c) => $c->isAllowed('read') ? $c : null,
+            );
+        }
+        $dataset = $this->relatedDatasets[$controller];
+        if ($dataset === null) {
+            return null;
+        }
+        $other = $dataset->modelo;
         $other->completeFieldList();
         $db    = $other->db;
         $pk    = $other->primaryKey;
@@ -498,7 +515,7 @@ final class DatasetImporter
         $pkText = $db->getPlatform() === 'Postgre' ? "CAST({$pkCol} AS TEXT)" : $pkCol;
         $byKey  = $db->query("SELECT {$pkCol} AS k FROM {$from} WHERE {$pkText} = ?", [$raw]);
         if ($byKey !== false && $byKey->getRowArray() !== null) {
-            return $raw;
+            return $dataset->_isRecordVisible($raw) ? $raw : null;
         }
 
         $display = $other->tablefields[0] ?? null;
@@ -513,6 +530,7 @@ final class DatasetImporter
 
         $rows = $db->query("SELECT {$pkCol} AS k FROM {$from} WHERE UPPER({$expr}) = UPPER(?)", [$raw]);
         $keys = $rows === false ? [] : array_column($rows->getResultArray(), 'k');
+        $keys = array_values(array_filter($keys, static fn ($k) => $dataset->_isRecordVisible($k)));
 
         return match (count($keys)) {
             0       => null,

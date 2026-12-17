@@ -27,6 +27,9 @@ El cliente de IA arranca este comando y habla con él por la entrada y salida es
 
 Por omisión el servidor es **de solo lectura**. Agrega `--write` solo si quieres que el asistente guarde o borre, y `--dev` mientras desarrollas.
 
+!!! warning "`--dev` no respeta permisos"
+    Las herramientas de `--dev` ven el esquema completo de la base (todas las tablas y columnas), sin importar los permisos del usuario de `--user`: no leen datos, pero sí revelan la estructura. Úsalas con tu base de desarrollo, nunca contra la de producción.
+
 Los datasets que se exponen son los registrados para OpenAPI en `app/Config/RagnosConfig.php` (`$Ragnos_openapi_controllers`), igual que la [documentación de la API](../avanzado/guia_modo_api.md).
 
 ### Maestro-detalle

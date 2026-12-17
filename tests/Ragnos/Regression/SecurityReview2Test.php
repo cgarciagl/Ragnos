@@ -70,6 +70,13 @@ final class SecurityReview2Test extends CIUnitTestCase
                 $this->setTableFields(['nombre']);
             }
 
+            public function fila(array $log, bool $admin): array
+            {
+                $this->modelo->completeFieldList();
+
+                return $this->auditLogForClient($log, $admin);
+            }
+
             public function limpiar(mixed $changes): mixed
             {
                 $this->modelo->completeFieldList();
@@ -105,5 +112,18 @@ final class SecurityReview2Test extends CIUnitTestCase
         $this->assertSame(['bulk_action' => 'marcar'], $bulk);
 
         $this->assertNull($controller->limpiar(null));
+    }
+
+    public function testHistorialSinUsuarioIpNiNavegadorParaQuienNoEsAdministrador(): void
+    {
+        $controller = $this->historyController();
+        $log        = ['id' => 1, 'user_id' => 3, 'action' => 'UPDATE', 'changes' => '{"nombre":{"old":"a","new":"b"}}', 'ip_address' => '10.0.0.5', 'user_agent' => 'Mozilla', 'created_at' => '2026-12-17 10:00:00'];
+
+        $lector = $controller->fila($log, false);
+        $this->assertSame(['id', 'action', 'changes', 'created_at'], array_keys($lector));
+
+        $admin = $controller->fila($log, true);
+        $this->assertSame(3, $admin['user_id']);
+        $this->assertSame('10.0.0.5', $admin['ip_address']);
     }
 }

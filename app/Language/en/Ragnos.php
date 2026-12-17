@@ -313,6 +313,7 @@ $lang['Ragnos_db_check']                = 'A value does not meet a database rule
 
 // Texts added in the pt-BR review
 $lang['Ragnos_record_not_accessible']     = 'The record with ID {0} does not exist or you do not have access to it.';
+$lang['Ragnos_master_not_accessible']     = 'The master record does not exist or you do not have access to it.';
 $lang['Ragnos_search_field_not_allowed']  = 'Search field not allowed.';
 $lang['Ragnos_filter_too_large']          = 'The filter exceeds the allowed size.';
 $lang['Ragnos_filter_bad_base64']         = 'Invalid Base64 filter format.';

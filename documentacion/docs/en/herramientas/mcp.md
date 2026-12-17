@@ -27,6 +27,9 @@ The AI client starts this command and talks to it over standard input and output
 
 By default the server is **read-only**. Add `--write` only if you want the assistant to save or delete, and `--dev` while you develop.
 
+!!! warning "`--dev` ignores permissions"
+    The `--dev` tools see the whole database schema (every table and column), regardless of the `--user` account's permissions: they read no data, but they do reveal the structure. Use them with your development database, never against production.
+
 The datasets exposed are the ones registered for OpenAPI in `app/Config/RagnosConfig.php` (`$Ragnos_openapi_controllers`), the same as the [API documentation](../avanzado/guia_modo_api.md).
 
 ### Master-detail

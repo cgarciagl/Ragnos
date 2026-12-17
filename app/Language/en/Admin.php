@@ -51,6 +51,7 @@ return [
     'tfa_shield' => 'With CodeIgniter Shield, two-step verification is configured in Shield (Email2FA action).',
     'tfa_setup_expired' => 'The setup expired; start again.',
     'tfa_already_enabled' => 'Two-step verification is already on. To change the app, turn it off first (password and code) and set it up again.',
+    'tfa_api_enroll_required' => 'Your group requires two-step verification. Turn it on from My profile in the web app before using the API.',
     'tfa_required_by_group' => 'Your group requires two-step verification; it cannot be turned off.',
     'tfa_wrong_password' => 'The password is not correct.',
     'tfa_enabled' => 'On',

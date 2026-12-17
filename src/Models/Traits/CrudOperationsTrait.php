@@ -40,6 +40,7 @@ trait CrudOperationsTrait
         }
 
         try {
+            $this->assertMasterVisible();
             $inputDataArray = $this->createInputDataArray(false);
             if ($this->usesAutoIncrement()) {
                 // Con clave autoincremental la genera el motor. Se quita aunque
@@ -54,6 +55,7 @@ trait CrudOperationsTrait
             if ($primaryKey === false) {
                 throw $this->dbFailure(DbErrorMessage::SAVE, lang('Ragnos.Ragnos_insert_failed'));
             }
+            $this->assertStaysWithMaster($this->usesAutoIncrement() || !isset($inputDataArray[$this->primaryKey]) ? $primaryKey : $inputDataArray[$this->primaryKey]);
 
             setInputOverride($this->primaryKey, $primaryKey);
             $this->insertedId         = $primaryKey;
@@ -104,6 +106,7 @@ trait CrudOperationsTrait
                 if (!$this->runWriteStatement(fn () => $this->update($id, $inputDataArray))) {
                     throw $this->dbFailure(DbErrorMessage::SAVE, lang('Ragnos.Ragnos_update_failed'));
                 }
+                $this->assertStaysWithMaster($inputDataArray[$this->primaryKey] ?? $id);
 
                 $datosQueCambian = [];
                 foreach ($inputDataArray as $fieldName => $newValue) {
@@ -889,6 +892,30 @@ trait CrudOperationsTrait
      * Lanza una excepción si el registro no es visible con los filtros del
      * dataset (_filters(), maestro-detalle, borrado lógico).
      */
+    /** En un detalle, el maestro de Ragnos_master debe ser visible para el usuario. */
+    private function assertMasterVisible(): void
+    {
+        if ($this->controller !== null && method_exists($this->controller, '_isMasterVisible') && !$this->controller->_isMasterVisible()) {
+            throw new \RuntimeException(lang('Ragnos.Ragnos_master_not_accessible'));
+        }
+    }
+
+    /**
+     * En un detalle, lo que se acaba de guardar debe seguir perteneciendo al
+     * maestro (la llave foránea oculta la manda el cliente: así no se cuelga
+     * un renglón de otro maestro). Va dentro de la transacción: si no, se deshace.
+     */
+    private function assertStaysWithMaster($id): void
+    {
+        $master = $this->controller->master ?? null;
+        if ($master === null || $master === '' || $id === null || $id === '' || $id === true) {
+            return;
+        }
+        if (method_exists($this->controller, '_isRecordVisible') && !$this->controller->_isRecordVisible($id)) {
+            throw new \RuntimeException(lang('Ragnos.Ragnos_master_not_accessible'));
+        }
+    }
+
     private function assertRecordVisible($id): void
     {
         if ($this->controller !== null

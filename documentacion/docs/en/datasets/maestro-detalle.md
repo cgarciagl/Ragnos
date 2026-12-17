@@ -119,6 +119,10 @@ This is the "child". It controls each product line.
 
   Because `_filters()` also applies when reading, editing, or deleting a record by ID, API clients must send the master in the `Ragnos_master` parameter (for example, `"Ragnos_master": 10424` in the `save` JSON, or `?Ragnos_master=10424` when listing). Without it, the detail is treated as nonexistent. The web interface sends it automatically.
 
+  **The master is checked too.** The client sends `Ragnos_master`, so Ragnos doesn't take it at face value: the detail only answers if the user can see that record in one of the masters that declare it with `setDetailsController()` (read permission and the master's `_filters()`). Otherwise the grid is empty and nothing can be read, saved or deleted. Also, what is added or edited in the detail must still belong to that master: a row whose hidden foreign key points to another master is rejected and rolled back. Ragnos knows which masters declare each detail by reading the code in `app/Controllers`, without creating the controllers.
+
+  At a third level (the master is itself a detail of another), Ragnos can't apply the master's filters without knowing its own master's record; there it checks that the user can read that dataset and that the record exists. If you need a different rule, override `_isMasterVisible()` in the detail.
+
 - **Update Changes:**
   We use special functions (called _hooks_) like `_afterInsert` or `_afterUpdate` to clear the cache. This ensures that if you add a product, the main order total is recalculated correctly.
   👉 **[See Hooks Guide](../avanzado/hooks.md)**

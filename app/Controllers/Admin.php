@@ -159,6 +159,15 @@ class Admin extends BaseController
                         }
                     }
 
+                    // Grupo que exige la verificación en dos pasos y el usuario aún no
+                    // la activa: en la web solo puede entrar a su perfil a activarla
+                    // (tfa_enroll); por la API no hay perfil, así que no hay token.
+                    if (isApiCall() && $twoFactor->isAvailable() && TwoFactor::isRequiredForGroup((string) $cuenta['gru_nombre'])
+                        && ! $twoFactor->isEnabled((int) $cuenta['usu_id'])) {
+                        $error = lang('Admin.tfa_api_enroll_required');
+                        return false;
+                    }
+
                     $this->completeLogin($cuenta);
 
                     return true;

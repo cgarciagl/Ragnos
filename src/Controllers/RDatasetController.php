@@ -114,6 +114,160 @@ abstract class RDatasetController extends RDataset
         return $this->footerTab !== '' ? $this->footerTab : lang('Ragnos.summary');
     }
 
+    /** @var bool|null caché de _isMasterVisible() */
+    private ?bool $masterVisible = null;
+
+    /** @var array<string, array<string, list<string>>> raíz => detalle => maestros que lo declaran */
+    private static array $mastersByDetail = [];
+
+    /** @var array<string, list<string>>|null mapa fijo para pruebas */
+    private static ?array $testMastersMap = null;
+
+    /** Pruebas: fija el mapa detalle => maestros (null = leer app/Controllers). */
+    public static function useMastersMap(?array $map): void
+    {
+        self::$testMastersMap = $map;
+    }
+
+    /**
+     * Maestro-detalle: el valor de Ragnos_master lo manda el cliente. Un
+     * detalle solo responde si el usuario puede ver ese registro en alguno de
+     * los maestros que lo declaran con setDetailsController() (su permiso de
+     * lectura y sus _filters()). Sin esto, por la API o por MCP se podían
+     * leer y escribir los renglones de un maestro que sus filtros ocultan.
+     *
+     * - Sin Ragnos_master, o si ningún dataset de app/Controllers declara a
+     *   este como detalle, no hay nada que comprobar.
+     * - Un maestro que a su vez es detalle (tercer nivel) no se puede revisar
+     *   con sus propios filtros, porque eso exige el registro de su maestro:
+     *   ahí basta con que el usuario pueda leer ese dataset y el registro
+     *   exista. Si necesitas más, valídalo en _filters() del detalle.
+     * - Para otra regla, redefine este método en el detalle.
+     */
+    public function _isMasterVisible(): bool
+    {
+        if ($this->master === null || $this->master === '' || \Ragnos\OpenApi\OpenApiDiscovery::isActive()) {
+            return true;
+        }
+        if ($this->masterVisible !== null) {
+            return $this->masterVisible;
+        }
+
+        $map     = self::mastersByDetail();
+        $self    = strtolower(self::normalizeDetailController(static::class));
+        $masters = $map[$self] ?? [];
+        if ($masters === []) {
+            return $this->masterVisible = true;
+        }
+
+        foreach ($masters as $masterClass) {
+            $nested  = isset($map[strtolower($masterClass)]);
+            $visible = self::probeDataset('App\\Controllers\\' . $masterClass, function (RDatasetController $c) use ($nested): bool {
+                if (!$c->isAllowed('read')) {
+                    return false;
+                }
+                if (!$nested) {
+                    return $c->_isRecordVisible($this->master);
+                }
+                return (bool) $c->modelo->find($this->master);
+            });
+            if ($visible === true) {
+                return $this->masterVisible = true;
+            }
+        }
+
+        return $this->masterVisible = false;
+    }
+
+    /**
+     * Construye otro dataset solo para preguntarle algo ($fn), sin el
+     * maestro de esta petición, y sin que su "acceso denegado" corte la
+     * petición. null si no se puede construir o niega el acceso.
+     *
+     * @template T
+     * @param callable(RDatasetController): T $fn
+     * @return T|null
+     */
+    public static function probeDataset(string $class, callable $fn): mixed
+    {
+        if (!class_exists($class) || !is_subclass_of($class, self::class)) {
+            return null;
+        }
+        $before    = setInputOverride();
+        $wasActive = \Ragnos\Mcp\McpRuntime::isActive();
+        setInputOverride('Ragnos_master', '');
+        setInputOverride('Ragnos_ancestors', '');
+        \Ragnos\Mcp\McpRuntime::activate();
+        try {
+            return $fn(new $class());
+        } catch (\Ragnos\Mcp\McpHalt) {
+            return null;
+        } catch (\Throwable $e) {
+            log_message('error', '[RDatasetController::probeDataset] ' . $class . ': ' . $e->getMessage());
+
+            return null;
+        } finally {
+            \Ragnos\Mcp\McpRuntime::activate($wasActive);
+            foreach (['Ragnos_master', 'Ragnos_ancestors'] as $key) {
+                setInputOverride($key, $before[$key] ?? null);
+            }
+        }
+    }
+
+    /**
+     * Qué datasets declaran a cuál como detalle, leído del código de
+     * app/Controllers (como PermissionStore::editableDatasets()): no crea
+     * los controladores.
+     *
+     * @return array<string, list<string>> detalle (minúsculas) => maestros
+     */
+    public static function mastersByDetail(?string $root = null): array
+    {
+        if ($root === null && self::$testMastersMap !== null) {
+            return self::$testMastersMap;
+        }
+        $root ??= APPPATH . 'Controllers';
+        if (isset(self::$mastersByDetail[$root])) {
+            return self::$mastersByDetail[$root];
+        }
+        $map = [];
+        if (is_dir($root)) {
+            $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($root, \FilesystemIterator::SKIP_DOTS));
+            foreach ($files as $file) {
+                if ($file->getExtension() !== 'php') {
+                    continue;
+                }
+                $code = (string) file_get_contents($file->getPathname());
+                if (!str_contains($code, 'setDetailsController(') || !preg_match('/^namespace\s+([^;]+);/m', $code, $ns)
+                    || !preg_match('/^(?:final\s+|abstract\s+)?class\s+(\w+)/m', $code, $cls)
+                    || !preg_match_all('/setDetailsController\s*\(([^;]*)\)\s*;/', $code, $calls)) {
+                    continue;
+                }
+                $master = self::normalizeDetailController(trim($ns[1]) . '\\' . $cls[1]);
+                foreach ($calls[1] as $args) {
+                    preg_match_all('/[\'"]([^\'"]+)[\'"]/', $args, $names);
+                    foreach ($names[1] as $detail) {
+                        $key = strtolower(self::normalizeDetailController(str_replace('\\\\', '\\', $detail)));
+                        if ($key !== '' && !in_array($master, $map[$key] ?? [], true)) {
+                            $map[$key][] = $master;
+                        }
+                    }
+                }
+            }
+        }
+
+        return self::$mastersByDetail[$root] = $map;
+    }
+
+    /** Sin un maestro visible, el detalle no muestra ni toca nada. */
+    protected function applyFilters()
+    {
+        if (!$this->_isMasterVisible()) {
+            $this->modelo->builder()->where('1 = 0', null, false);
+        }
+        parent::applyFilters();
+    }
+
     /** Normaliza un nombre de controlador de detalle sin App\Controllers\ y con \ como separador. */
     private static function normalizeDetailController(string $dc): string
     {
@@ -879,12 +1033,23 @@ abstract class RDatasetController extends RDataset
             ->findAll();
 
         $this->modelo->completeFieldList();
-        foreach ($logs as &$log) {
-            $log['changes'] = $this->auditChangesForClient($log['changes'] ?? null);
-        }
-        unset($log);
+        // Quién, desde qué IP y con qué navegador: solo para administradores,
+        // los mismos que pueden abrir el explorador de auditoría.
+        $admin = \Ragnos\Auth\AuditAccess::canExplore();
+        $logs  = array_map(fn (array $log): array => $this->auditLogForClient($log, $admin), $logs);
 
         return $this->respond(['data' => $logs]);
+    }
+
+    /** Una fila de la bitácora para el historial: sin quién/IP/navegador si no es administrador. */
+    protected function auditLogForClient(array $log, bool $admin): array
+    {
+        $log['changes'] = $this->auditChangesForClient($log['changes'] ?? null);
+        if (!$admin) {
+            unset($log['user_id'], $log['ip_address'], $log['user_agent']);
+        }
+
+        return $log;
     }
 
     /**
