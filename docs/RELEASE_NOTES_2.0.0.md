@@ -5,7 +5,7 @@ The biggest Ragnos release so far, published together with **PyroStudio 2.0**. I
 ### 🗄️ Five new database engines
 
 - **PostgreSQL 15+**, **SQLite**, **Oracle 19c+**, **Firebird 4.0+** and **Microsoft SQL Server 2017+** join MySQL/MariaDB as supported engines. Grids, API, reports, generators and the demo behave the same on all six.
-- Engine installers: `php spark ragnos:sqlite --demo`, `ragnos:oracle --demo`, `ragnos:firebird --demo` and `ragnos:sqlsrv --demo` create the Ragnos tables (and optionally the demo). The standalone ZIP already includes a ready-to-use SQLite database so the demo runs with no database server.
+- Engine installers: `php spark ragnos:sqlite --demo`, `ragnos:oracle --demo`, `ragnos:firebird --demo` and `ragnos:sqlserver --demo` create the Ragnos tables (and optionally the demo). The standalone ZIP already includes a ready-to-use SQLite database so the demo runs with no database server.
 - `portableSql()` and `Ragnos\Database\PortableSql` (`year()`, `month()`, `yearMonth()`) help you write one query for all six engines.
 
 ### 🤖 AI
@@ -22,6 +22,10 @@ The biggest Ragnos release so far, published together with **PyroStudio 2.0**. I
 - **Declarative menu:** `app/Config/RagnosMenu.php`, with per-entry groups.
 - **`php spark ragnos:doctor`:** checks the installation (PHP, `.env`, database, permissions, migrations, default password) and explains how to fix each problem. Exits with code 1 on errors.
 - New `multiselect` field type.
+- **Field groups:** `setFieldGroups()` splits a long form into tabs or titled sections; save errors mark every tab that has one.
+- **Grid filters:** a *Filters* button combines conditions per field and saves them as personal filters (table `gen_filtros`), applied with one click. Conditions also work in API mode.
+- **Master-detail, rebuilt:** several details per master (one tab each), details nested up to three levels (`setMaxDetailDepth()`, with cycle protection), detail forms and `addSearch()` lookups in a side panel with a navigation stack and a breadcrumb back to the master, and the master's `_customFormDataFooter()` shown as a first *Summary* tab (`setFooterTab()`).
+- **Interface in Spanish, English and Portuguese:** framework, demo and command texts follow `app.defaultLocale` (`es`, `en` or `pt`).
 - **Portuguese and other decimal-comma locales:** with `ragnosconfig.locale = pt_BR` (or `es_ES`), typed amounts such as `1.500` are read as one thousand five hundred in forms and `moneyToNumber()`, the Excel export keeps `40.867` as the number 40867, and percentages, decimals, `currency()` and on-screen messages follow the configured language and locale. New `decimalFormat()` and `percentFormat()` helpers and a `'percent'` report format.
 
 ### 🔒 Security
@@ -30,13 +34,14 @@ The biggest Ragnos release so far, published together with **PyroStudio 2.0**. I
 - **Permissions by group and action:** `setPermissions(['Ventas' => 'read,insert,export'])` with `read`, `insert`, `update`, `delete`, `export`, `import` and `bulk`, combined with `setCan*()`. The server enforces them, not just the buttons.
 - **Editable group permissions:** administrators adjust the `setPermissions()` matrix per group from *Grupos de usuarios > Permissions by dataset* (table `gen_permisos`); the administrators group always keeps the code's permissions. With CodeIgniter Shield the same adjustments live under *Administración > Permissions by dataset* as Shield permissions (`ragnos.<dataset>.<action>`), editable on screen or in `AuthGroups.php`.
 - **Several details per master:** `setDetailsController([...])` shows one tab per detail under the form; a detail the user can't read is hidden. The demo's customers show their orders and payments.
+- **Audit explorer:** *Administration > Audit* (administrators only) shows who changed what and when, with filters and each field's before/after; password and token fields are masked. A discreet icon on every record opens its history.
 - **Two-step verification (TOTP, RFC 6238):** QR enrollment in the profile, 10 recovery codes, replay protection, mandatory per group (`$twoFactorRequiredGroups`), a 15-minute lockout after 5 wrong codes in a row, and a `codigo` field for API login. No external dependencies; the QR code is drawn in the browser.
 
 ### ⚠️ Breaking changes and migration
 
-1. **Run `php spark migrate`.** It adds the two-step verification columns to `gen_usuarios` and the `gen_permisos` table (safe if they already exist).
+1. **Run `php spark migrate`.** It adds the two-step verification columns to `gen_usuarios` and the `gen_permisos` (permissions) and `gen_filtros` (saved grid filters) tables (safe if they already exist).
 2. **CSRF is on by default.** Bring the `csrf` and `secureheaders` filters into your `app/Config/Filters.php` and the settings into `app/Config/Security.php`. If you have your own `fetch()` calls with `POST`, add `Ragnos.Http.csrfHeaders()`.
-3. **Files in `app/` to copy or compare:** `app/Commands/` (`Doctor.php`, `Mcp.php`, `MakeDataset.php`, `SqliteInstall.php`, `OracleInstall.php`, `FirebirdInstall.php`, `SqlsrvInstall.php`), `app/Config/RagnosMenu.php` and `app/Libraries/MenuBuilder.php`, and for two-step verification `Controllers/Admin.php`, `Views/admin/verificar.php`, `Views/admin/perfil.php` and the `tfa_*` language keys; for editable permissions `Controllers/Gruposdeusuarios.php`, `Controllers/Permisos.php` (Shield), `Views/admin/permisos.php`, `Views/admin/permisos_shield.php`, the `perm_*` keys and `$shieldAdminGroups` in `Config/RagnosConfig.php`.
+3. **Files in `app/` to copy or compare:** `app/Commands/` (`Doctor.php`, `Mcp.php`, `MakeDataset.php`, `SqliteInstall.php`, `OracleInstall.php`, `FirebirdInstall.php`, `SqlsrvInstall.php`), `app/Config/RagnosMenu.php` and `app/Libraries/MenuBuilder.php`, and for two-step verification `Controllers/Admin.php`, `Views/admin/verificar.php`, `Views/admin/perfil.php` and the `tfa_*` language keys; for editable permissions `Controllers/Gruposdeusuarios.php`, `Controllers/Permisos.php` (Shield), `Views/admin/permisos.php`, `Views/admin/permisos_shield.php`, the `perm_*` keys and `$shieldAdminGroups` in `Config/RagnosConfig.php`; for the audit explorer `Controllers/Auditoria.php`, `Views/admin/auditoria.php`, its entry in `Libraries/MenuBuilder.php` and the `audit_*` keys. Bring the new keys of `app/Language/{es,en}/Ragnos.php` (filters, import, bulk actions, field groups, details) or those screens show raw keys; copy `app/Language/pt/` and add `'pt'` to `$supportedLocales` for Portuguese.
 4. **API login:** accounts with two-step verification turned on must also send `codigo`.
 
 The full list is in the upgrade guide: https://ragnos.build/docs/en/fundamentos/actualizacion/

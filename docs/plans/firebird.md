@@ -131,9 +131,10 @@ Probado contra Firebird 5.0.4 (Docker `firebirdsql/firebird:5`) con
 
 ### Fase 6: Libro ES/EN
 
-- [ ] 6.1 Anexo «Ragnos con Firebird», más detallado que la guía, con figuras JPG.
-- [ ] 6.2 Secciones en cap2 (instalación), cap9 (`portableSql`) y cap19 (despliegue);
-      menciones de los cinco motores.
+- [x] 6.1 Anexo «Ragnos con Firebird», más detallado que la guía, con figuras JPG.
+- [x] 6.2 Secciones en cap2 (instalación), cap9 (`portableSql`) y cap19 (despliegue);
+      menciones de los cinco motores. *Hecho: Anexo F (libroragnos edcd8d7, 729a388);
+      cap19 «Producción en Firebird» agregado el 2026-12-17 (libroragnos fd8912e).*
 
 ## 4. Decisiones
 

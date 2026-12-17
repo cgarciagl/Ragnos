@@ -11,6 +11,7 @@ Ragnos 2.0 es la versión más grande hasta ahora y se publica junto con **PyroS
 | **Oracle** | Ragnos funciona sobre Oracle 19c o posterior, también sobre esquemas existentes (tablas de otro esquema, secuencias, triggers): `php spark ragnos:oracle` crea las tablas y la demo. | [Oracle](../avanzado/oracle.md) |
 | **Firebird** | Ragnos funciona sobre Firebird 4.0 o posterior (driver propio sobre `pdo_firebird`), también sobre bases existentes en MAYÚSCULAS con generador + trigger: `php spark ragnos:firebird` crea las tablas y la demo. | [Firebird](../avanzado/firebird.md) |
 | **SQL Server** | Ragnos funciona sobre Microsoft SQL Server 2017 o posterior (`Ragnos\Database\SQLSRV` sobre `sqlsrv`), también sobre bases existentes con esquemas propios, `IDENTITY` y `BIT`: `php spark ragnos:sqlserver` crea las tablas y la demo. | [SQL Server](../avanzado/sqlserver.md) |
+| **Español, inglés y portugués** | La interfaz, la demo y los comandos siguen `app.defaultLocale`; con `ragnosconfig.locale = pt_BR` los importes se leen con coma decimal. | [Configuración](configuracion.md#idioma-de-la-interfaz) |
 | **`ragnos:doctor`** | Revisa PHP, el `.env`, la conexión, las tablas, las migraciones y la contraseña de ejemplo, y dice cómo arreglar cada problema. | [Instalación](instalacion.md#si-algo-falla) |
 
 ## Desarrollo más rápido
@@ -30,6 +31,7 @@ Ragnos 2.0 es la versión más grande hasta ahora y se publica junto con **PyroS
 | **Acciones masivas** | `setBulkActions()` y `addBulkAction()` permiten seleccionar filas y borrarlas, exportarlas o aplicarles una acción propia. | [Datasets](../datasets/datasets.md#acciones-masivas) |
 | **Filtros de la grilla** | Un botón para combinar condiciones por campo y guardarlas como filtros personales que se aplican con un clic. | [Datasets](../datasets/datasets.md#filtros-de-la-grilla) |
 | **Grupos de campos** | `setFieldGroups()` reparte un formulario largo en pestañas o secciones con título. | [Campos](../datasets/campos.md#grupos-de-campos-setfieldgroups) |
+| **Maestro-detalle renovado** | Varios detalles por maestro (una pestaña cada uno), detalles anidados hasta tres niveles (`setMaxDetailDepth()`), formularios de detalle y búsquedas en un panel lateral con ruta de regreso al maestro, y el pie del formulario como primera pestaña *Resumen* (`setFooterTab()`). | [Maestro-detalle](../datasets/maestro-detalle.md#detalles-anidados-y-proteccion-contra-ciclos) |
 | **Tableros declarativos** | `RDashboardController` arma un tablero con indicadores, gráficas y tablas a partir de consultas, sin escribir HTML ni JavaScript. | [Tableros](../frontend/tableros.md) |
 
 ## Seguridad
