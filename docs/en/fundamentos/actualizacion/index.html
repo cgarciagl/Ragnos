@@ -298,9 +298,14 @@
 <td style="text-align: left;">Left alone</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>app/Config/</code> (<code>Filters.php</code>, <code>Security.php</code>, <code>Routes.php</code>, <code>RagnosConfig.php</code>, <code>RagnosMenu.php</code>...), <code>app/Libraries/Passwords.php</code>, <code>app/Libraries/MenuBuilder.php</code>, <code>app/Services/Admin_aut.php</code>, <code>app/Controllers/Admin.php</code>, <code>Usuarios.php</code>, <code>Gruposdeusuarios.php</code>, <code>app/Views/template/</code>, <code>app/Views/admin/login.php</code>, <code>app/Commands/</code>, <code>app/Language/*/Ragnos.php</code></td>
+<td style="text-align: left;"><code>app/Config/</code> (<code>Filters.php</code>, <code>Security.php</code>, <code>Routes.php</code>, <code>RagnosConfig.php</code>, <code>RagnosMenu.php</code>...), <code>app/Libraries/Passwords.php</code>, <code>app/Libraries/MenuBuilder.php</code>, <code>app/Services/Admin_aut.php</code>, <code>app/Controllers/Admin.php</code>, <code>Usuarios.php</code>, <code>Gruposdeusuarios.php</code>, <code>Searchusuarios.php</code>, <code>app/Views/template/</code>, <code>app/Views/admin/</code> (<code>login.php</code>, <code>inicio.php</code>, <code>perfil.php</code>, <code>busqueda.php</code>...), <code>app/Commands/</code>, <code>app/Language/*/Ragnos.php</code>, <code>app/Language/*/Admin.php</code></td>
 <td style="text-align: left;">Shipped with Ragnos but living in your <code>app/</code></td>
 <td style="text-align: left;">Compared, and new changes are brought over by hand</td>
+</tr>
+<tr>
+<td style="text-align: left;">Classicmodels demo: <code>app/Controllers/Tienda/</code>, <code>app/Views/tienda/</code>, <code>app/Views/admin/dashboard.php</code> and <code>ventas_por_pais.php</code>, <code>app/Models/Dashboard.php</code>, <code>app/Controllers/Proceso.php</code>, <code>app/Language/*/Demo.php</code></td>
+<td style="text-align: left;">Ragnos (demo)</td>
+<td style="text-align: left;">Replaced if you keep the demo; you can delete them if you don't use it</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>app/Database/Migrations/</code></td>
@@ -322,6 +327,11 @@
 <td style="text-align: left;">Both</td>
 <td style="text-align: left;">The <code>require</code> section is compared</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>tests/</code></td>
+<td style="text-align: left;">Ragnos (framework and demo tests)</td>
+<td style="text-align: left;">Replaced if you run PHPUnit; keep your own tests</td>
+</tr>
 </tbody>
 </table>
 <h2 id="procedure">Procedure</h2>
@@ -330,8 +340,9 @@
 <li><strong>Read the release notes</strong> on <a href="https://github.com/cgarciagl/Ragnos/releases">GitHub Releases</a>: they list which <code>app/</code> files changed and whether there are migrations.</li>
 <li>
 <p><strong>Download the new version into another folder</strong> (never on top of your project):</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>composer<span class="w"> </span>create-project<span class="w"> </span>--no-dev<span class="w"> </span>cgarciagl/ragnos<span class="w"> </span>/tmp/ragnos-new
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>composer<span class="w"> </span>create-project<span class="w"> </span>--no-dev<span class="w"> </span>cgarciagl/ragnos:^2.0<span class="w"> </span>/tmp/ragnos-new
 </code></pre></div>
+<p>Put the version you are upgrading to (here, <code>^2.0</code>): without it, Composer downloads the latest one published on Packagist, which may not be the one you want. On Windows use another folder, for example <code>C:\temp\ragnos-new</code>.</p>
 <p>Or unzip the release ZIP into another folder.</p>
 </li>
 <li>
@@ -352,7 +363,7 @@
 <p><strong>Dependencies</strong>: if the <code>require</code> section of <code>composer.json</code> changed, copy it and run <code>composer update</code>.</p>
 </li>
 <li><strong>Database</strong>: <code>php spark migrate</code>.</li>
-<li><strong>Test</strong>: <code>vendor/bin/phpunit</code> and a walk through the critical screens. Then commit and deploy (<a href="../../avanzado/despliegue/">Deployment</a>).</li>
+<li><strong>Test</strong>: <code>php spark ragnos:doctor</code> (checks <code>.env</code>, the database, <code>writable/</code> permissions and pending migrations) and a walk through the critical screens, looking for texts that show up as a key (<code>Admin.menu_home</code>, <code>Ragnos.Ragnos_...</code>) instead of the text. To run the tests, install the development dependencies (<code>composer install</code>, without <code>--no-dev</code>), copy <code>tests/</code> from the new version and run <code>vendor/bin/phpunit</code>. Then commit and deploy (<a href="../../avanzado/despliegue/">Deployment</a>).</li>
 </ol>
 <h2 id="version-notes">Version Notes</h2>
 <h3 id="from-11-to-20">From 1.1 to 2.0</h3>
@@ -362,13 +373,17 @@
 <li>PostgreSQL, SQLite, Oracle, Firebird and SQL Server support (the <code>ragnos:sqlite</code>, <code>ragnos:oracle</code>, <code>ragnos:firebird</code> and <code>ragnos:sqlserver</code> commands, in <code>app/Commands/</code>).</li>
 <li>New <code>multiselect</code> field type.</li>
 <li><strong>Database</strong>: <code>php spark migrate</code> adds the two-step verification columns and the <code>gen_permisos</code> (editable permissions) and <code>gen_filtros</code> (saved grid filters) tables (the migrations don't fail if they already exist).</li>
-<li><strong>Editable group permissions</strong>: for the <em>Permissions by dataset</em> screen, copy <code>Controllers/Gruposdeusuarios.php</code>, <code>Views/admin/permisos.php</code> and the <code>perm_*</code> keys in <code>Language/{es,en}/Admin.php</code>.</li>
+<li><strong>Administration texts</strong>: copy the whole <code>app/Language/{es,en}/Admin.php</code> (or add every key you are missing; there are more than 160). The menu, the top bar, the login, the home page, the profile and the new screens below take their texts from it: without them, the menu shows <code>Admin.menu_home</code> on every screen.</li>
+<li><strong>Translatable interface</strong>: compare <code>Views/template/</code> (<code>template_lte.php</code>, <code>template_lte_simple.php</code>, <code>topbar.php</code>), <code>Views/admin/login.php</code>, <code>inicio.php</code>, <code>busqueda.php</code> and <code>Controllers/Searchusuarios.php</code>: they now use the <code>Admin.php</code> keys and the interface language.</li>
+<li><strong>Editable group permissions</strong>: for the <em>Permissions by dataset</em> screen, copy <code>Controllers/Gruposdeusuarios.php</code>, <code>Views/admin/permisos.php</code> and the <code>perm_*</code> keys in <code>Language/{es,en}/Admin.php</code>. With CodeIgniter Shield, also copy <code>Controllers/Permisos.php</code>, <code>Views/admin/permisos_shield.php</code> and <code>$shieldAdminGroups</code> from <code>Config/RagnosConfig.php</code>.</li>
 <li><strong>New framework texts</strong>: bring the new keys into your <code>app/Language/{es,en}/Ragnos.php</code> (filters, import, bulk actions, field groups, details). If they are missing, those screens show the key instead of the text.</li>
 <li><strong>Audit explorer</strong>: copy <code>Controllers/Auditoria.php</code>, <code>Views/admin/auditoria.php</code>, the <code>audit_*</code> keys in <code>Language/{es,en}/Admin.php</code> and the <em>Audit</em> entry in <code>Libraries/MenuBuilder.php</code>.</li>
 <li><strong>Portuguese</strong>: copy <code>app/Language/pt/</code> and add <code>'pt'</code> to <code>$supportedLocales</code> in <code>app/Config/App.php</code>.</li>
-<li><strong>Two-step verification</strong>: if you want the screen and the two-step login, bring into your <code>app/</code> the changes in <code>Controllers/Admin.php</code> (login, <code>verificar()</code> and <code>tfa_*()</code>), <code>Views/admin/verificar.php</code>, the card in <code>Views/admin/perfil.php</code>, the <code>tfa_*</code> keys in <code>Language/{es,en}/Admin.php</code>, <code>$twoFactorRequiredGroups</code> in <code>Config/RagnosConfig.php</code> and, if you want the action to remove it, <code>Controllers/Usuarios.php</code>. Also copy <code>public/assets/js/qrcode.js</code>.</li>
+<li><strong>Two-step verification</strong>: if you want the screen and the two-step login, bring into your <code>app/</code> the changes in <code>Controllers/Admin.php</code> (login, <code>verificar()</code> and <code>tfa_*()</code>), <code>Views/admin/verificar.php</code>, the card in <code>Views/admin/perfil.php</code>, the <code>tfa_*</code> keys in <code>Language/{es,en}/Admin.php</code>, <code>$twoFactorRequiredGroups</code> in <code>Config/RagnosConfig.php</code> and, if you want the action to remove it, <code>Controllers/Usuarios.php</code>. (<code>public/assets/js/qrcode.js</code> already arrives with step 4).</li>
 <li><strong>Commands</strong>: copy <code>app/Commands/Doctor.php</code> (<code>ragnos:doctor</code>), <code>app/Commands/Mcp.php</code> (<code>ragnos:mcp</code>) and <code>app/Commands/MakeDataset.php</code> (foreign keys, <code>--menu</code> and <code>--from-spec</code>) from the new version.</li>
-<li><strong>Declarative menu</strong>: copy <code>app/Config/RagnosMenu.php</code> and bring into your <code>app/Libraries/MenuBuilder.php</code> the code that reads it (if you didn't customize it, replace it).</li>
+<li><strong>Declarative menu</strong>: copy <code>app/Config/RagnosMenu.php</code> and bring into your <code>app/Libraries/MenuBuilder.php</code> the code that reads it (if you didn't customize it, replace it). If you had added your own entries, the simplest way is to replace it and move your entries to <code>RagnosMenu.php</code> (with <code>parent</code> to put them in a dropdown).</li>
+<li><strong>Classicmodels demo</strong>: if you keep it, copy <code>Controllers/Tienda/</code> (including the new <code>Tablero.php</code>, <code>ClientesOrdenes.php</code> and <code>ClientesPagos.php</code>), <code>Views/tienda/</code>, <code>Views/admin/dashboard.php</code> and <code>ventas_por_pais.php</code>, <code>Models/Dashboard.php</code>, <code>Controllers/Proceso.php</code>, <code>Language/{es,en}/Demo.php</code> and the <code>clientesordenes</code> and <code>clientespagos</code> entries of <code>$Ragnos_openapi_controllers</code> in <code>Config/RagnosConfig.php</code>. The new <code>MenuBuilder.php</code> takes the demo menu texts from <code>Demo.php</code> and links to the sales dashboard (<code>tienda/tablero</code>): without those files you will see <code>Demo.menu_catalogs</code> and a 404 error.</li>
+<li><strong>If you are switching engines</strong> (PostgreSQL, SQLite, Oracle, Firebird or SQL Server): also bring over <code>Libraries/Passwords.php</code>, the new keys in <code>Config/Database.php</code> (<code>foreignKeys</code>, <code>busyTimeout</code>, <code>trustServerCertificate</code>) and the new version of the <code>WidenPasswordColumn</code> migration.</li>
 <li><strong>AI assistant kit</strong>: copy <code>ai/</code>, <code>AGENTS.md</code>, <code>CLAUDE.md</code>, <code>.cursor/rules/ragnos.mdc</code> and <code>.github/copilot-instructions.md</code> (if you already have your own <code>AGENTS.md</code>, add your rules at the end of the new one).</li>
 <li>New features that need no changes, because they live in <code>src/</code>: CSV/Excel import (<code>setCanImport</code>), bulk actions (<code>setBulkActions</code>, <code>addBulkAction</code>), permissions by group and action (<code>setPermissions</code>) and declarative dashboards (<code>RDashboardController</code>).</li>
 </ul></div>
