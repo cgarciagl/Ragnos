@@ -183,6 +183,7 @@ Abiertas (para Carlos):
 
 | Fecha | Tarea | Avance | Commit |
 |---|---|---|---|
+| 2026-12-22 | — | `ragnos:make` con tablas fuera del esquema de la conexión (`ventas.facturas`, y también `dbo.tabla`): `tableExists()` del driver consulta el catálogo cuando el nombre lleva esquema; las llaves foráneas conservan el esquema de la tabla referida (`ventas.clientes` ya no se confunde con `dbo.clientes`). Prueba `SqlsrvMakeDatasetTest`; suite completa verde en SQL Server 2022, PostgreSQL y SQLite | este commit |
 | 2026-12-15 | 1.1–6.2 | Driver `Ragnos\Database\SQLSRV`, `SqlsrvSql`, núcleo, errores, generador, suite PHPUnit 614/614 verde en SQL Server 2022 y SQLite; base inicial + demo + `ragnos:sqlserver` + `ragnos:doctor`; `demo-smoke.cjs` y `demo-full.cjs` 100% verdes; CI (`phpunit-sqlserver` 2019/2022 + `demo-sqlserver`); documentación ES/EN, web y libro ES/EN (Anexo SQL Server + 3 figuras JPG) | este commit |
 | 2026-12-15 | — | Carlos confirma que PyroStudio tendrá túnel para SQL Server (D0) | f8479fd |
 | 2026-12-15 | — | Plan creado. Evaluación con SQL Server 2022 en Docker, `sqlsrv` 5.13.3 y ODBC 18: 34 de 606 pruebas con fallas usando el driver de CI4 sin cambios | 3e0786e |
