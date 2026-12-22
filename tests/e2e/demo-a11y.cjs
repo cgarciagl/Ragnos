@@ -18,7 +18,7 @@ const BASE = (process.env.RAGNOS_BASE_URL || 'http://localhost:8080/').replace(/
 
 const CATALOGS = ['tienda/clientes', 'tienda/empleados', 'tienda/productos', 'tienda/ordenes', 'usuarios', 'gruposdeusuarios'];
 const PAGES = [
-  'admin/index', 'tienda/tablero', 'admin/perfil', 'auditoria', 'proceso/showprogress',
+  'admin/index', 'tienda/tablero', 'admin/perfil', 'auditoria', 'tienda/proceso/showprogress',
   'tienda/reportes/ventaspormes', 'tienda/reportes/ventasporpais', 'tienda/reportes/reporte_avanzado',
 ];
 
