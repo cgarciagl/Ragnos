@@ -93,7 +93,7 @@ El núcleo de Ragnos viaja **dentro de tu proyecto** (`src/` y `public/assets/`)
 
     Repite con el resto de la tabla y copia las migraciones que no tengas.
 
-6. **Dependencias**: si cambió la sección `require` del `composer.json`, ejecuta `composer update` (sin la fusión del paso 5, copia antes esa sección). De la 1.1 a la 2.0 no cambió.
+6. **Dependencias**: si cambió la sección `require` del `composer.json`, ejecuta `composer update` (sin la fusión del paso 5, copia antes esa sección). De la 1.1 a la 2.0 cambió: el mínimo de CodeIgniter es ahora la 4.7.7, así que ejecuta `composer update`.
 7. **Base de datos**: `php spark migrate`.
 8. **Prueba**: `php spark ragnos:doctor` (revisa `.env`, base de datos, permisos de `writable/` y migraciones pendientes) y un recorrido por las pantallas críticas, buscando textos que aparezcan como clave (`Admin.menu_home`, `Ragnos.Ragnos_...`) en lugar del texto. Si quieres correr las pruebas, instala las dependencias de desarrollo (`composer install`, sin `--no-dev`), copia `tests/` de la versión nueva y ejecuta `vendor/bin/phpunit`. Prueba también tus propios formularios, llamadas `POST` e integraciones. Después, *commit* y despliegue ([Despliegue](../avanzado/despliegue.md)).
 
@@ -112,6 +112,7 @@ Si hiciste la fusión del paso 5, los archivos de `app/` de esta lista ya están
     - `fetch()` o `XMLHttpRequest` propios: agrega las cabeceras de `Ragnos.Http.csrfHeaders()`. `getObject()` y `getValue()` ya las envían.
     - Rutas que recibe otro sistema sin sesión (*webhooks*, avisos de pago): agrégalas a la excepción, por ejemplo `'csrf' => ['except' => ['admin/login', 'hooks/*']]`, y valida su firma o clave en el controlador.
     - Para encontrarlos: `grep -rnE '<form|fetch\(|XMLHttpRequest' app/Views public/assets/js/custom.js`.
+- **CodeIgniter 4.7.7 como mínimo.** Las versiones anteriores tienen 13 avisos de seguridad publicados (inyección SQL, falsificación de sesiones y filtros que se podían saltar, entre otros). Si tu aplicación está detrás de un proxy inverso o balanceador, agrega en `$proxyIPs` (`app/Config/App.php`) **todos** los proxies de confianza: CodeIgniter ya no acepta la IP que declara un proxy que no esté en la lista, y la auditoría registraría la del proxy. Los demás cambios están en las [notas de CodeIgniter 4.7.7](https://codeigniter4.github.io/userguide/changelogs/v4.7.7.html). Para comprobar tus dependencias en cualquier momento: `composer audit`.
 - Soporte para PostgreSQL, SQLite, Oracle, Firebird y SQL Server (comandos `ragnos:sqlite`, `ragnos:oracle`, `ragnos:firebird` y `ragnos:sqlserver`, en `app/Commands/`).
 - **Las llaves de `addSearch` se comprueban al guardar.** El formulario, la API y MCP rechazan una llave que no existe o que el usuario no puede ver en el dataset relacionado (permiso de lectura y `_filters()`). Los registros que ya tenían una llave así se pueden seguir editando. Revisa las integraciones que envían un valor como `0` para decir "ninguno": ahora deben enviarlo vacío. Si necesitas otra regla, redefine `_isSearchKeyVisible()` ([detalle](../datasets/datasets.md#la-llave-se-comprueba-al-guardar)).
 - Nuevo tipo de campo `multiselect`.

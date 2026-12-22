@@ -93,7 +93,7 @@ The Ragnos core travels **inside your project** (`src/` and `public/assets/`), n
 
     Repeat for the rest of the table and copy any migrations you don't have.
 
-6. **Dependencies**: if the `require` section of `composer.json` changed, run `composer update` (without the merge in step 5, copy that section first). It did not change from 1.1 to 2.0.
+6. **Dependencies**: if the `require` section of `composer.json` changed, run `composer update` (without the merge in step 5, copy that section first). It did change from 1.1 to 2.0: CodeIgniter 4.7.7 is now the minimum, so run `composer update`.
 7. **Database**: `php spark migrate`.
 8. **Test**: `php spark ragnos:doctor` (checks `.env`, the database, `writable/` permissions and pending migrations) and a walk through the critical screens, looking for texts that show up as a key (`Admin.menu_home`, `Ragnos.Ragnos_...`) instead of the text. To run the tests, install the development dependencies (`composer install`, without `--no-dev`), copy `tests/` from the new version and run `vendor/bin/phpunit`. Also test your own forms, `POST` calls and integrations. Then commit and deploy ([Deployment](../avanzado/despliegue.md)).
 
@@ -112,6 +112,7 @@ If you did the merge in step 5, the `app/` files in this list are already in you
     - Your own `fetch()` or `XMLHttpRequest`: add the headers from `Ragnos.Http.csrfHeaders()`. `getObject()` and `getValue()` already send them.
     - Routes that another system calls without a session (webhooks, payment notices): add them to the exception, for example `'csrf' => ['except' => ['admin/login', 'hooks/*']]`, and validate their signature or key in the controller.
     - To find them: `grep -rnE '<form|fetch\(|XMLHttpRequest' app/Views public/assets/js/custom.js`.
+- **CodeIgniter 4.7.7 is the minimum.** Earlier versions have 13 published security advisories (SQL injection, session forgery and filters that could be bypassed, among others). If your application runs behind a reverse proxy or load balancer, add **every** trusted proxy to `$proxyIPs` (`app/Config/App.php`): CodeIgniter no longer accepts the IP reported by a proxy that isn't listed, and the audit log would record the proxy's. The other changes are in the [CodeIgniter 4.7.7 notes](https://codeigniter4.github.io/userguide/changelogs/v4.7.7.html). To check your dependencies at any time: `composer audit`.
 - PostgreSQL, SQLite, Oracle, Firebird and SQL Server support (the `ragnos:sqlite`, `ragnos:oracle`, `ragnos:firebird` and `ragnos:sqlserver` commands, in `app/Commands/`).
 - **`addSearch` keys are checked on save.** The form, the API and MCP reject a key that doesn't exist or that the user can't see in the related dataset (read permission and `_filters()`). Records that already had such a key can still be edited. Check integrations that send a value such as `0` to mean "none": they must now send it empty. If you need another rule, override `_isSearchKeyVisible()` ([details](../datasets/datasets.md#the-key-is-checked-on-save)).
 - New `multiselect` field type.

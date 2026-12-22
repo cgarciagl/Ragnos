@@ -268,6 +268,8 @@ We welcome contributions! Please feel free to submit pull requests or open issue
 
 This project is licensed under the **MIT License** — see [LICENSE](LICENSE) file for details.
 
+The bundled libraries and the demo data keep their own licenses: see [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
+
 ## 🔒 Security
 
 Please do not report vulnerabilities in public issues. See [SECURITY.md](SECURITY.md) ([español](SECURITY.es.md)) for how to report them privately.
