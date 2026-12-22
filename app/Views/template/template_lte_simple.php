@@ -18,7 +18,7 @@
     <meta name="googlebot" content="noindex">
     <base href="<?= base_url(); ?>">
     <meta name="author" content="Carlos García Trujillo">
-    <link rel="icon" type="image/png" href="<?= base_url(); ?>/img/favicon.webp" />
+    <link rel="icon" type="image/webp" href="<?= base_url('img/favicon.webp'); ?>" />
 
     <?php Ragnos::getHeaderAll(); ?>
 

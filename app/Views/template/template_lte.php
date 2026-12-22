@@ -27,7 +27,7 @@ $footerText   = $ragnosConfig->Ragnos_footer_text === lang('Admin.footer_text', 
     <meta name="googlebot" content="noindex">
     <base href="<?= base_url(); ?>">
     <meta name="author" content="Carlos García Trujillo">
-    <link rel="icon" type="image/png" href="<?= base_url(); ?>/img/favicon.webp" />
+    <link rel="icon" type="image/webp" href="<?= base_url('img/favicon.webp'); ?>" />
 
     <!-- Anti-flicker dark mode script -->
     <script>
