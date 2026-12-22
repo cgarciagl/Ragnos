@@ -226,6 +226,29 @@ class Connection extends BaseSQLSRVConnection
         $this->identityColumnsCache = [];
     }
 
+    /**
+     * CodeIgniter busca el nombre en listTables(), que solo trae las tablas de
+     * `$this->schema` y sin esquema: "ventas.facturas" (o "dbo.clientes") nunca
+     * aparecía. Con esquema se consulta el catálogo.
+     */
+    public function tableExists(string $tableName, bool $cached = true): bool
+    {
+        if (! $cached || ! str_contains($tableName, '.')) {
+            return parent::tableExists($tableName, $cached);
+        }
+
+        // Mismo nombre (con DBPrefix) que usa getFieldData().
+        [$schema, $name] = $this->splitSchemaAndTable($this->protectIdentifiers($tableName, true, false, false));
+
+        $query = $this->query(
+            'SELECT 1 AS x FROM [INFORMATION_SCHEMA].[TABLES]'
+            . ' WHERE [TABLE_SCHEMA] = ' . $this->escape($schema)
+            . ' AND [TABLE_NAME] = ' . $this->escape($name)
+        );
+
+        return $query !== false && $query->getResultArray() !== [];
+    }
+
     protected function _listTables(bool $prefixLimit = false, ?string $tableName = null): string
     {
         $schema = $this->schema;
@@ -397,12 +420,14 @@ class Connection extends BaseSQLSRVConnection
     {
         [$schema, $tableName] = $this->splitSchemaAndTable($table);
 
-        // Una tabla referida en otro esquema se devuelve como "esquema.tabla".
+        // Una tabla referida fuera del esquema de la conexión se devuelve como
+        // "esquema.tabla", aunque comparta esquema con la tabla que la refiere:
+        // sin él, "ventas.clientes" se confundiría con "dbo.clientes".
         $sql = 'SELECT
                 f.name AS constraint_name,
                 OBJECT_NAME(f.parent_object_id) AS table_name,
                 COL_NAME(fc.parent_object_id, fc.parent_column_id) AS column_name,
-                CASE WHEN OBJECT_SCHEMA_NAME(f.referenced_object_id) = OBJECT_SCHEMA_NAME(f.parent_object_id)
+                CASE WHEN OBJECT_SCHEMA_NAME(f.referenced_object_id) = ' . $this->escape($this->schema) . '
                     THEN OBJECT_NAME(f.referenced_object_id)
                     ELSE OBJECT_SCHEMA_NAME(f.referenced_object_id) + N\'.\' + OBJECT_NAME(f.referenced_object_id)
                 END AS foreign_table_name,
