@@ -173,6 +173,10 @@
 </li>
                                     
 <li>
+    <a href="../../frontend/accesibilidad/" class="dropdown-item">Accessibility & Mobile</a>
+</li>
+                                    
+<li>
     <a href="../../frontend/reportes_simples/" class="dropdown-item">Simple Reports</a>
 </li>
                                     
@@ -430,7 +434,7 @@
 <li>If you compare by hand, the files are <code>Controllers/Admin.php</code>, <code>Models/SystemSummary.php</code>, <code>Libraries/MenuBuilder.php</code>, <code>Views/admin/inicio.php</code> and the <code>shield_api_login</code> key in <code>Language/{es,en}/Admin.php</code>.</li>
 </ul>
 </li>
-<li><strong>New framework texts</strong>: bring the new keys into your <code>app/Language/{es,en}/Ragnos.php</code> (filters, import, bulk actions, field groups, details). If they are missing, those screens show the key instead of the text.</li>
+<li><strong>New framework texts</strong>: bring the new keys into your <code>app/Language/{es,en}/Ragnos.php</code> (filters, import, bulk actions, field groups, details, accessibility <code>a11y_*</code> and <code>editor</code>). If they are missing, those screens show the key instead of the text.</li>
 <li><strong>Audit explorer</strong>: copy <code>Controllers/Auditoria.php</code>, <code>Views/admin/auditoria.php</code>, the <code>audit_*</code> keys in <code>Language/{es,en}/Admin.php</code> and the <em>Audit</em> entry in <code>Libraries/MenuBuilder.php</code>.</li>
 <li><strong>Portuguese</strong>: copy <code>app/Language/pt/</code> and add <code>'pt'</code> to <code>$supportedLocales</code> in <code>app/Config/App.php</code>.</li>
 <li><strong>Two-step verification</strong>: if you want the screen and the two-step login, bring into your <code>app/</code> the changes in <code>Controllers/Admin.php</code> (login, <code>verificar()</code> and <code>tfa_*()</code>), <code>Views/admin/verificar.php</code>, the card in <code>Views/admin/perfil.php</code>, the <code>tfa_*</code> keys in <code>Language/{es,en}/Admin.php</code>, <code>$twoFactorRequiredGroups</code> in <code>Config/RagnosConfig.php</code> and, if you want the action to remove it, <code>Controllers/Usuarios.php</code>. (<code>public/assets/js/qrcode.js</code> already arrives with step 4).</li>

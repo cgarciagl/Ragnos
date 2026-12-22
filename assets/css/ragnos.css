@@ -340,3 +340,143 @@ th {
   max-width: 100%;
 }
 
+
+/* ============================================================
+   Accesibilidad: foco visible y contraste (WCAG 2.2 AA)
+   ============================================================ */
+
+/* El foco se ve al navegar con el teclado; con el ratón no cambia nada. */
+.btn-tool:focus-visible,
+.Ragnos_table tbody tr:focus-visible,
+.ragnos-rich-text__content:focus-visible,
+[data-ragnos-key]:focus-visible {
+  outline: 3px solid var(--bs-primary);
+  outline-offset: -2px;
+}
+
+/* El <input type="file"> es transparente: el foco se marca en su recuadro. */
+[id^="group_"] > div:has(> input[type="file"]:focus-visible) {
+  outline: 3px solid var(--bs-primary);
+  outline-offset: 2px;
+}
+
+#contenido:focus {
+  outline: none;
+}
+
+/* Gris de los textos secundarios sobre fondo gris o en modo oscuro. */
+.bg-body-secondary .text-secondary {
+  color: #565e64 !important;
+}
+
+[data-bs-theme="dark"] .text-secondary {
+  color: #adb5bd !important;
+}
+
+.card-header.bg-body-secondary .nav-link:not(.active),
+.breadcrumb a {
+  color: var(--bs-link-hover-color);
+}
+
+[data-bs-theme="dark"] .text-success {
+  color: #75b798 !important;
+}
+
+[data-bs-theme="dark"] .text-danger {
+  color: #ea868f !important;
+}
+
+[data-bs-theme="dark"] .text-primary {
+  color: #6ea8fe !important;
+}
+
+[data-bs-theme="dark"] .btn-outline-primary {
+  --bs-btn-color: #6ea8fe;
+  --bs-btn-border-color: #6ea8fe;
+}
+
+[data-bs-theme="dark"] .btn-outline-secondary {
+  --bs-btn-color: #adb5bd;
+  --bs-btn-border-color: #adb5bd;
+}
+
+[data-bs-theme="dark"] .btn-outline-danger {
+  --bs-btn-color: #ea868f;
+  --bs-btn-border-color: #ea868f;
+}
+
+/* Área mínima de 24 px para tocar el ícono del historial. */
+.ragnos-audit-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  min-height: 24px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shake {
+    animation: none;
+  }
+}
+
+/* ============================================================
+   Pantallas chicas y táctiles
+   ============================================================ */
+
+/* Las animaciones de entrada lateral no ensanchan la página (el celular la
+   mostraba alejada). */
+.app-main {
+  overflow-x: clip;
+}
+
+/* Con letra de menos de 16 px, el iPhone acerca la página al tocar un campo. */
+@media (pointer: coarse) {
+  .form-control-sm,
+  .form-select-sm {
+    font-size: 1rem;
+  }
+}
+
+/* Menú abierto más alto que la pantalla: se desliza por dentro. */
+@media (max-width: 991.98px) {
+  .app-header .navbar-collapse {
+    max-height: calc(100vh - 4.5rem);
+    max-height: calc(100dvh - 4.5rem);
+    overflow-y: auto;
+  }
+}
+
+@media (max-width: 575.98px) {
+  /* Buscador del listado: un control por renglón, sin salirse del recuadro. */
+  .Ragnos-widget .dt-search {
+    padding: 0.5rem 0.75rem !important;
+    text-align: left;
+  }
+
+  .Ragnos-widget .dt-search > input,
+  .Ragnos-widget .dt-search > [id$="_combo"] {
+    width: 100% !important;
+    margin-left: 0 !important;
+  }
+
+  .Ragnos-widget .dt-search > [id$="_combo"] {
+    margin: 0.5rem 0 0 !important;
+  }
+
+  .Ragnos-widget .dt-search > [id$="_combo"] > div {
+    flex: 1;
+    min-width: 0 !important;
+  }
+
+  .Ragnos-widget .dt-search > [id$="_combo"] > span {
+    white-space: nowrap;
+  }
+
+  /* Menos márgenes anidados: más ancho para los datos y los campos. */
+  .Ragnos-widget > .card-body,
+  .Ragnos-widget .tablediv.p-3,
+  [data-role="ragnos-detail-panel"] > .card > .card-body {
+    padding: 0.5rem !important;
+  }
+}

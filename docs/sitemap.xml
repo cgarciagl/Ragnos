@@ -127,6 +127,13 @@
         <xhtml:link rel="alternate" hreflang="en" href="https://cgarciagl.github.io/Ragnos/docs/en/datasets/maestro-detalle/"/>
     </url>
     <url>
+        <loc>https://cgarciagl.github.io/Ragnos/docs/frontend/accesibilidad/</loc>
+        <lastmod>2026-12-22</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="es" href="https://cgarciagl.github.io/Ragnos/docs/frontend/accesibilidad/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://cgarciagl.github.io/Ragnos/docs/en/frontend/accesibilidad/"/>
+    </url>
+    <url>
         <loc>https://cgarciagl.github.io/Ragnos/docs/frontend/funciones_javascript/</loc>
         <lastmod>2026-12-22</lastmod>
         <changefreq>daily</changefreq>
@@ -349,6 +356,13 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="en" href="https://cgarciagl.github.io/Ragnos/docs/en/datasets/maestro-detalle/"/>
         <xhtml:link rel="alternate" hreflang="es" href="https://cgarciagl.github.io/Ragnos/docs/datasets/maestro-detalle/"/>
+    </url>
+    <url>
+        <loc>https://cgarciagl.github.io/Ragnos/docs/en/frontend/accesibilidad/</loc>
+        <lastmod>2026-12-22</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://cgarciagl.github.io/Ragnos/docs/en/frontend/accesibilidad/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://cgarciagl.github.io/Ragnos/docs/frontend/accesibilidad/"/>
     </url>
     <url>
         <loc>https://cgarciagl.github.io/Ragnos/docs/en/frontend/funciones_javascript/</loc>
