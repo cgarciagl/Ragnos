@@ -399,7 +399,7 @@ Se recomienda llamarlo al inicio de cualquier función que requiera autenticaci�
 </code></pre></div>
 </li>
 <li>
-<p>Comprueba todo con <code>php spark ragnos:doctor</code>: avisa si faltan el paquete, sus rutas o sus tablas, si <code>csrfProtection</code> no es <code>session</code> y si el registro está abierto.</p>
+<p>Comprueba todo con <code>php spark ragnos:doctor</code>: avisa si faltan el paquete, sus rutas o sus tablas, si <code>csrfProtection</code> no es <code>session</code> y si el registro está abierto. Con <code>CI_ENVIRONMENT = production</code>, el registro abierto cuenta como error, no como aviso.</p>
 </li>
 </ol>
 <p>Las cuentas de <code>gen_usuarios</code> no se copian a Shield: crea las tuyas con <code>shield:user</code>.</p>

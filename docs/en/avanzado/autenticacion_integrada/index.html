@@ -399,7 +399,7 @@ Call it at the start of any function that requires authentication, or in the con
 </code></pre></div>
 </li>
 <li>
-<p>Check everything with <code>php spark ragnos:doctor</code>: it warns if the package, its routes or its tables are missing, if <code>csrfProtection</code> is not <code>session</code> and if registration is open.</p>
+<p>Check everything with <code>php spark ragnos:doctor</code>: it warns if the package, its routes or its tables are missing, if <code>csrfProtection</code> is not <code>session</code> and if registration is open. With <code>CI_ENVIRONMENT = production</code>, open registration counts as an error, not a warning.</p>
 </li>
 </ol>
 <p>The accounts in <code>gen_usuarios</code> are not copied to Shield: create yours with <code>shield:user</code>.</p>
