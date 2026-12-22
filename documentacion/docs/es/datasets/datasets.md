@@ -199,6 +199,38 @@ $this->setCanUpdate(false);
 $this->setCanDelete(false);
 ```
 
+## Dos personas en el mismo registro
+
+Ana y Luis abren la ficha del mismo cliente. Ana corrige el teléfono y guarda; un minuto después Luis guarda otro teléfono. Ragnos lo detecta: no guarda nada y le muestra a Luis los dos valores para que decida.
+
+![Aviso con el valor guardado y el valor del usuario, y tres botones](img/conflicto_aviso.jpg)
+
+| Botón | Qué pasa |
+|---|---|
+| **Guardar mi valor** | Se guarda todo el formulario de Luis, también los campos del aviso. |
+| **Dejar el guardado** | Los campos del aviso se quedan como los dejó Ana; los demás cambios de Luis sí se guardan. |
+| **Seguir editando** | Se cierra el aviso y no se guarda nada. |
+
+El aviso está activo en todos los datasets y no necesita columnas nuevas: el formulario ya envía el valor que tenía cada campo al abrirse (`Ragnos_value_ant_<campo>`) y Ragnos lo compara con el que hay en la base.
+
+- **Solo compara los campos que el usuario cambió.** Si Ana cambia el teléfono y Luis la ciudad, se guardan los dos cambios sin preguntar.
+- Si los dos escribieron lo mismo, tampoco hay aviso.
+- Los hooks no se ejecutan hasta que el conflicto está resuelto.
+- La auditoría registra como valor anterior el que se reemplazó de verdad.
+- Los campos `password` no se comparan: el formulario nunca recibe su valor.
+- Si otra persona **borró** el registro, al guardar aparece un error.
+
+!!! warning "Los cálculos que dependen de varios campos"
+    El aviso compara campo por campo. Si Ana cambia el precio y Luis la cantidad, no hay choque, pero el formulario de Luis todavía tiene el precio anterior. En un hook que calcula un total, lee de la base los campos que no cambiaron en lugar de usar `newValue()`.
+
+Para apagarlo en un dataset (gana el último que guarda, sin aviso):
+
+```php
+$this->setConflictCheck(false);
+```
+
+La [API](../avanzado/guia_modo_api.md#conflictos-409) también puede usarlo.
+
 ## Permisos por grupo y acción
 
 `setPermissions()` define qué puede hacer cada grupo de usuarios en el dataset. Exige sesión (o token en el modo API) igual que `checkLogin()`, así que reemplaza esa línea:

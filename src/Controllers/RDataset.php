@@ -463,6 +463,16 @@ abstract class RDataset extends RController
     }
 
     /**
+     * Máximo de filas del reporte avanzado (20 000 por defecto; 0 = sin tope).
+     * El reporte se arma completo en memoria: con más filas, en lugar de
+     * agotar la memoria de PHP, un aviso pide acotar los filtros.
+     */
+    function setReportLimit(int $rows): void
+    {
+        $this->modelo->reportLimit = max(0, $rows);
+    }
+
+    /**
      * Getter para la propiedad canUpdate del modelo
      *
      */
@@ -526,7 +536,7 @@ abstract class RDataset extends RController
         }
 
         $model = $this->modelo;
-        $model->builder()->resetQuery();
+        $model->discardBuilder();
         $this->applyFilters();
         $model->completeFieldList();
         $model->checkRelations();
@@ -555,7 +565,7 @@ abstract class RDataset extends RController
     public function _visibleKeys(array $where = [], ?int $limit = null): array
     {
         $model = $this->modelo;
-        $model->builder()->resetQuery();
+        $model->discardBuilder();
         $this->applyFilters();
         $model->completeFieldList();
         $model->checkRelations();

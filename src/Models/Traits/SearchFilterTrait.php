@@ -29,9 +29,24 @@ trait SearchFilterTrait
         $field = $this->ofieldlist[$fieldName];
         if ($field->getType() == 'dropdown') {
             return $this->buildDropdownCondition($field, $textForSearch);
+        } elseif ($this->cannotContain($field, (string) $textForSearch)) {
+            return '';
         } else {
             return $this->buildTextCondition($field, $textForSearch);
         }
+    }
+
+    /**
+     * ¿Es un campo calculado numérico y el texto buscado lleva letras? Un
+     * número nunca contiene "garcía": se omite, para que el motor no calcule
+     * la expresión (a menudo una subconsulta) en cada fila de la tabla.
+     */
+    private function cannotContain($field, string $textForSearch): bool
+    {
+        return $field->getQuery() != ''
+            && preg_match('/(^|\|)(money|decimal|numeric|integer)(\||\[|$)/', (string) $field->getRules()) === 1
+            // La "e" sola puede ser un exponente (1.5e+20).
+            && preg_match('/[^\P{L}eE]/u', $textForSearch) === 1;
     }
 
     private function buildDropdownCondition($field, $textForSearch)
@@ -369,11 +384,39 @@ trait SearchFilterTrait
         $this->completeFieldList();
         $this->checkRelations();
         $this->performSearchForJson();
-        $sqlCompiled = $this->builder()->getCompiledSelect($reset);
-        $sqlCompiled = " WITH {$this->cteName()} AS ({$sql})  " . $sqlCompiled;
-        $db          = db_connect();
-        $query       = $db->query($sqlCompiled);
-        return $query->getNumRows();
+        $count = $this->countWithCte(clone $this->builder(), (string) $sql);
+        if ($reset) {
+            $this->discardBuilder();
+        }
+
+        return $count;
+    }
+
+    /**
+     * Cuenta los registros de una consulta con CTE (RQueryController). Lo hace
+     * el motor: antes se traían todas las filas a PHP solo para contarlas.
+     *
+     * @param \CodeIgniter\Database\BaseBuilder $builder una copia: queda inservible
+     */
+    private function countWithCte($builder, string $baseSql): int
+    {
+        $sql   = $builder->testMode()->countAllResults(false);
+        $query = $this->db->query(" WITH {$this->cteName()} AS ({$baseSql})  {$sql}", $builder->getBinds(), false);
+        $row   = $query ? $query->getRowArray() : null;
+
+        return $row ? (int) reset($row) : 0;
+    }
+
+    /**
+     * Desecha la consulta en curso; la siguiente empieza de cero.
+     * resetQuery() y countAllResults() conservan los valores enlazados de las
+     * consultas anteriores: en un ciclo (una importación, una acción masiva)
+     * cada vuelta los volvía a escapar todos y se hacía más lenta.
+     */
+    public function discardBuilder(): void
+    {
+        $this->builder()->resetQuery();
+        $this->builder = null;
     }
 
     public function checkRelations()

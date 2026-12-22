@@ -494,6 +494,9 @@ class RDatasetReportGenerator
             $builder->groupEnd();
         }
 
+        // Copia con los filtros, para decir cuántas filas son si pasan del tope.
+        $filtered = clone $builder;
+
         // 2. Obtener Datos
         // Usamos los campos definidos en setTableFields del controlador si existen
         $selectFields = $this->controller->getTableFields();
@@ -547,7 +550,22 @@ class RDatasetReportGenerator
         if (method_exists($this->model, 'applyReportOrder')) {
             $this->model->applyReportOrder();
         }
-        $data = $builder->get()->getResultArray();
+        // Se pide una fila más que el tope: así se sabe si hay de más sin
+        // contar antes ni traer toda la tabla a memoria.
+        $max = (int) ($this->model->reportLimit ?? 0);
+        if ($max > 0) {
+            $builder->limit($max + 1);
+        }
+        // Sin reiniciar: el alias de las tablas sigue haciendo falta para contar.
+        $data = $builder->get(null, 0, false)->getResultArray();
+        if ($max > 0 && count($data) > $max) {
+            unset($data);
+            $total = (int) $filtered->countAllResults(false);
+            $this->model->discardBuilder();
+
+            return $this->tooManyRowsHTML($total, $max);
+        }
+        $this->model->discardBuilder();
         if (method_exists($this->model, 'portableRow')) {
             $data = array_map(fn (array $row) => $this->model->portableRow($row), $data);
         }
@@ -695,6 +713,15 @@ class RDatasetReportGenerator
         $reportCheck->quickSetup($reportTitle, $data, $listFieldsLabels, $groupsConfig, $descFilter);
 
         return $reportCheck->generate(); // Retornamos solo el HTML generado
+    }
+
+    /** Aviso que sustituye al reporte cuando los filtros dejan más filas que el tope. */
+    private function tooManyRowsHTML(int $total, int $max): string
+    {
+        $message = lang('Ragnos.Ragnos_report_too_many', [number_format($total), number_format($max)]);
+
+        return '<div class="alert alert-warning d-flex align-items-center mb-0" role="alert">'
+            . '<i class="bi bi-funnel fs-4 me-3" aria-hidden="true"></i><div>' . htmlspecialchars($message) . '</div></div>';
     }
 
     /**

@@ -55,7 +55,7 @@
         return control?.tomselect?.control_input || control;
     }
 
-    function <?= $controllerUniqueID ?>submitForm(form, inDrawer = false) {
+    function <?= $controllerUniqueID ?>submitForm(form, inDrawer = false, resolved = null) {
         if (!form) return;
         const container = form.closest('.ragnos-drawer-frame') || document.getElementById('<?= $controllerUniqueID ?>');
 
@@ -76,6 +76,21 @@
         form.querySelectorAll('[data-valueant]').forEach((control) => {
             if (control.name) formData.append(`Ragnos_value_ant_${control.name}`, control.dataset.valueant || '');
         });
+        // Conflicto ya resuelto por el usuario: su valor se guarda sobre el actual,
+        // o el campo se queda con el actual. Ahora se parte de lo que hay en la base.
+        resolved?.conflicts.forEach((conflict) => {
+            const lookup = formData.has(`Ragnos_id_${conflict.field}`);
+            const key = lookup ? `Ragnos_id_${conflict.field}` : conflict.field;
+            formData.set(`Ragnos_value_ant_${key}`, conflict.current);
+            if (resolved.keepMine) return;
+            if (formData.get(key) instanceof File || formData.has(`delete_${conflict.field}`)) {
+                formData.delete(key);
+                formData.delete(`delete_${conflict.field}`);
+                return;
+            }
+            formData.set(key, conflict.current);
+            if (lookup) formData.set(conflict.field, conflict.currentText);
+        });
         Object.entries(<?= $controllerUniqueID ?>requestParams()).forEach(([key, value]) => formData.append(key, value));
 
         form.querySelectorAll('[data-role="ragnos-invalid"]').forEach((control) => {
@@ -88,6 +103,13 @@
             if (error) {
                 console.error('Error submitting form:', error);
                 Swal.fire({ icon: 'error', text: globalThis.Ragnos_lang?.saveFailed || "Error saving data." });
+                return;
+            }
+
+            if (response.conflicts?.length) {
+                <?= $controllerUniqueID ?>askConflict(response.conflicts).then((keepMine) => {
+                    if (keepMine !== null) <?= $controllerUniqueID ?>submitForm(form, inDrawer, { conflicts: response.conflicts, keepMine });
+                });
                 return;
             }
 
@@ -158,6 +180,32 @@
                 'success'
             );
         });
+    }
+
+    // Otra persona cambió los mismos campos: true = guardar mi valor,
+    // false = dejar el guardado, null = seguir editando.
+    function <?= $controllerUniqueID ?>askConflict(conflicts) {
+        const empty = `<span class="text-body-secondary fst-italic"><?= esc(lang('Ragnos.Ragnos_conflict_empty'), 'js') ?></span>`;
+        const cell = (text) => (text === '' ? empty : escapeHtml(String(text)));
+        const rows = conflicts.map((conflict) => `<tr><th scope="row">${escapeHtml(String(conflict.label))}</th><td class="text-break">${cell(conflict.currentText)}</td><td class="text-break">${cell(conflict.yoursText)}</td></tr>`).join('');
+        return Swal.fire({
+            icon: 'warning',
+            title: '<?= esc(lang('Ragnos.Ragnos_conflict_title'), 'js') ?>',
+            html: `<p><?= esc(lang('Ragnos.Ragnos_conflict_text'), 'js') ?></p>
+                <div class="table-responsive"><table class="table table-sm text-start mb-0" data-role="ragnos-conflicts">
+                <thead><tr><th scope="col"><?= esc(lang('Ragnos.Ragnos_conflict_field'), 'js') ?></th><th scope="col"><?= esc(lang('Ragnos.Ragnos_conflict_current'), 'js') ?></th><th scope="col"><?= esc(lang('Ragnos.Ragnos_conflict_yours'), 'js') ?></th></tr></thead>
+                <tbody>${rows}</tbody></table></div>`,
+            width: '42rem',
+            showDenyButton: true,
+            showCancelButton: true,
+            focusCancel: true,
+            confirmButtonColor: '#0d6efd',
+            denyButtonColor: '#5c636a',
+            cancelButtonColor: '#5c636a',
+            confirmButtonText: '<?= esc(lang('Ragnos.Ragnos_conflict_keep_mine'), 'js') ?>',
+            denyButtonText: '<?= esc(lang('Ragnos.Ragnos_conflict_keep_current'), 'js') ?>',
+            cancelButtonText: '<?= esc(lang('Ragnos.Ragnos_conflict_keep_editing'), 'js') ?>'
+        }).then((result) => (result.isConfirmed ? true : result.isDenied ? false : null));
     }
 
     document.getElementById('<?= $controllerUniqueID ?>btn_ok').addEventListener('click', (event) => {

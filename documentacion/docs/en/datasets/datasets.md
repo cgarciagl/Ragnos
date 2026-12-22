@@ -199,6 +199,38 @@ $this->setCanUpdate(false);
 $this->setCanDelete(false);
 ```
 
+## Two People on the Same Record
+
+Ana and Luis open the same customer. Ana corrects the phone number and saves; a minute later Luis saves a different one. Ragnos detects it: nothing is saved, and Luis sees both values and decides.
+
+![Warning with the saved value, the user's value and three buttons](img/conflicto_aviso.jpg)
+
+| Button | What happens |
+|---|---|
+| **Save my value** | Luis's whole form is saved, including the fields in the warning. |
+| **Keep the saved one** | The fields in the warning stay as Ana left them; Luis's other changes are saved. |
+| **Keep editing** | The warning closes and nothing is saved. |
+
+The warning is on in every dataset and needs no new columns: the form already sends the value each field had when it was opened (`Ragnos_value_ant_<field>`), and Ragnos compares it with the one in the database.
+
+- **Only the fields the user changed are compared.** If Ana changes the phone and Luis the city, both changes are saved without asking.
+- If both typed the same value, there is no warning either.
+- Hooks don't run until the conflict is resolved.
+- The audit log records as the previous value the one that was really replaced.
+- `password` fields are not compared: the form never receives their value.
+- If someone else **deleted** the record, saving shows an error.
+
+!!! warning "Calculations that depend on several fields"
+    The warning compares field by field. If Ana changes the price and Luis the quantity, there is no conflict, but Luis's form still holds the old price. In a hook that computes a total, read the fields that didn't change from the database instead of using `newValue()`.
+
+To turn it off in a dataset (the last one to save wins, with no warning):
+
+```php
+$this->setConflictCheck(false);
+```
+
+The [API](../avanzado/guia_modo_api.md#conflicts-409) can use it too.
+
 ## Permissions by Group and Action
 
 `setPermissions()` defines what each user group can do in the dataset. It requires a session (or a token in API mode) just like `checkLogin()`, so it replaces that line:

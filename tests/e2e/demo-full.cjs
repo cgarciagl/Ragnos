@@ -372,6 +372,75 @@ async function crud(url, { create, key, edit, check, deleteBlocked, cleanup }) {
     }
   });
 
+  // El mismo campo en las dos: la segunda ve el aviso y decide.
+  await step('dos sesiones, mismo campo', async () => {
+    const first = page;
+    const second = await (await first.context().browser().newContext()).newPage();
+    const open = async (p) => {
+      page = p;
+      const id = await openCatalog('tienda/clientes');
+      await search(id, 'Atelier');
+      await openFirstRow(id);
+      await page.waitForTimeout(500);
+      return id;
+    };
+    const phoneNow = async () => field(await open(first), 'phone').inputValue();
+    const table = second.locator('[data-role="ragnos-conflicts"]');
+    const trySave = async (id) => {
+      await second.click(`#${id}btn_ok`);
+      await table.waitFor({ timeout: 10000 });
+    };
+    const answer = async (selector) => {
+      const resp = second.waitForResponse((r) => r.url().includes('/formProcess'), { timeout: 15000 });
+      await second.click(selector);
+      const body = await (await resp).json();
+      if (body.result !== 'ok') throw new Error(JSON.stringify(body));
+      await second.waitForLoadState('networkidle');
+    };
+    try {
+      if (!(await login(second, 'admin', 'admin'))) throw new Error('la segunda sesión no entró');
+      let id1 = await open(first);
+      let id2 = await open(second);
+      const original = await field(id2, 'phone').inputValue();
+      const city = await field(id2, 'city').inputValue();
+
+      page = first;
+      await fillForm(id1, { phone: '555-ANA' });
+      await save(id1);
+      page = second;
+      await fillForm(id2, { phone: '555-LUIS' });
+      await trySave(id2);
+      const text = await table.innerText();
+      if (!text.includes('555-ANA') || !text.includes('555-LUIS')) fail(`el aviso no muestra los dos valores: ${text}`);
+      else ok('avisa y muestra los dos valores');
+      await second.click('.swal2-cancel');
+      if ((await phoneNow()) !== '555-ANA') fail('seguir editando guardó algo');
+      page = second;
+      await trySave(id2);
+      await answer('.swal2-confirm');
+      if ((await phoneNow()) === '555-LUIS') ok('guardar mi valor');
+      else fail('no se guardó el valor elegido');
+
+      id2 = await open(second);
+      id1 = await open(first);
+      await fillForm(id1, { phone: original });
+      await save(id1);
+      page = second;
+      await fillForm(id2, { phone: '555-OTRO', city: 'ZZ Ciudad' });
+      await trySave(id2);
+      await answer('.swal2-deny');
+      id1 = await open(first);
+      const after = [await field(id1, 'phone').inputValue(), await field(id1, 'city').inputValue()];
+      if (after[0] === original && after[1] === 'ZZ Ciudad') ok('dejar el guardado conserva los demás cambios');
+      else fail(`dejar el guardado: ${after}`);
+      await fillForm(id1, { city });
+      await save(id1);
+    } finally {
+      page = first;
+      await second.context().close();
+    }
+  });
+
   await step('oficinas (pillbox)', () => crud('tienda/oficinas', {
     create: {
       city: 'ZZ Ciudad', officeCode: '99', phone: '555', addressLine1: 'Calle 2',

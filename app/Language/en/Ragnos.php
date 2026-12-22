@@ -93,6 +93,7 @@ $lang['Ragnos_level']                   = 'Level';
 $lang['Ragnos_write_search_value']      = 'Type the value to search...';
 $lang['Ragnos_no_date']                 = 'No Date';
 $lang['Ragnos_all_records']             = 'All records';
+$lang['Ragnos_report_too_many']         = 'The report would have {0} rows and the maximum is {1}. Go back and add filters (for example, a date range).';
 $lang['Ragnos_or_conjunction']          = 'or';
 $lang['Ragnos_date_range_to']           = 'to';
 $lang['Ragnos_from_lowercase']          = 'from';
@@ -313,6 +314,16 @@ $lang['Ragnos_db_check']                = 'A value does not meet a database rule
 
 // Texts added in the pt-BR review
 $lang['Ragnos_record_not_accessible']     = 'The record with ID {0} does not exist or you do not have access to it.';
+$lang['Ragnos_conflict_error'] = 'Someone else changed this record while you were editing it: {0}. Nothing was saved.';
+$lang['Ragnos_conflict_title'] = 'Someone else changed this record';
+$lang['Ragnos_conflict_text'] = 'These values changed while you were editing them. Nothing has been saved yet.';
+$lang['Ragnos_conflict_field'] = 'Field';
+$lang['Ragnos_conflict_current'] = 'Saved value now';
+$lang['Ragnos_conflict_yours'] = 'Your value';
+$lang['Ragnos_conflict_empty'] = '(empty)';
+$lang['Ragnos_conflict_keep_mine'] = 'Save my value';
+$lang['Ragnos_conflict_keep_current'] = 'Keep the saved one';
+$lang['Ragnos_conflict_keep_editing'] = 'Keep editing';
 $lang['Ragnos_master_not_accessible']     = 'The master record does not exist or you do not have access to it.';
 $lang['Ragnos_search_key_not_accessible'] = 'The record chosen in "{0}" does not exist or you do not have access to it.';
 $lang['Ragnos_search_field_not_allowed']  = 'Search field not allowed.';

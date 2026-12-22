@@ -30,10 +30,12 @@ Ragnos 2.0 is the biggest release so far, and it ships together with **PyroStudi
 |---|---|---|
 | **CSV or Excel import** | `setCanImport()` adds a button to upload a file, review the columns and save all or nothing, with the dataset's validations and hooks. Six modes, the same as PyroStudio: append, update, append or update, append without update, delete and copy. | [Datasets](../datasets/datasets.md#importing-from-csv-or-excel) |
 | **Bulk actions** | `setBulkActions()` and `addBulkAction()` let users select rows and delete them, export them or run a custom action on them. | [Datasets](../datasets/datasets.md#bulk-actions) |
+| **Conflict warning** | If two people change the same field of a record, the second one sees both values and decides, instead of unknowingly erasing the first one's change. | [Datasets](../datasets/datasets.md#two-people-on-the-same-record) |
 | **Grid filters** | A button to combine conditions per field and save them as personal filters applied with one click. | [Datasets](../datasets/datasets.md#grid-filters) |
 | **Field groups** | `setFieldGroups()` splits a long form into tabs or titled sections. | [Fields](../datasets/campos.md#field-groups-setfieldgroups) |
 | **Master-detail, rebuilt** | Several details per master (one tab each), details nested up to three levels (`setMaxDetailDepth()`), detail forms and lookups in a side panel with a path back to the master, and the form footer as a first *Summary* tab (`setFooterTab()`). | [Master-detail](../datasets/maestro-detalle.md#nested-details-and-cycle-protection) |
 | **Declarative dashboards** | `RDashboardController` builds a dashboard with KPIs, charts and tables from queries, with no HTML or JavaScript. | [Dashboards](../frontend/tableros.md) |
+| **Large tables** | Lists, searches and imports were measured with a million records and the slow parts were fixed; the advanced report has a configurable row limit (`setReportLimit()`). | [Performance](../avanzado/rendimiento.md) |
 
 ## Security
 
