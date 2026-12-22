@@ -324,8 +324,8 @@
 </tr>
 <tr>
 <td style="text-align: left;"><code>composer.json</code></td>
-<td style="text-align: left;">Ambos</td>
-<td style="text-align: left;">Se fusiona; si cambió <code>require</code>, se actualizan las dependencias</td>
+<td style="text-align: left;">Tuyo, con las dependencias de Ragnos</td>
+<td style="text-align: left;">No se fusiona; si Ragnos subió una versión mínima, la pones con <code>composer require</code></td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>tests/</code></td>
@@ -369,7 +369,7 @@
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">    </span>refs/tags/v2.0.0:refs/ragnos/nueva
 <a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>
 <a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>git<span class="w"> </span>diff<span class="w"> </span>--output<span class="o">=</span>../ragnos.patch<span class="w"> </span>refs/ragnos/anterior<span class="w"> </span>refs/ragnos/nueva<span class="w"> </span>--<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">    </span>app<span class="w"> </span>composer.json<span class="w"> </span>public/assets/js/custom.js<span class="w"> </span>public/assets/css/custom.css
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">    </span>app<span class="w"> </span>public/assets/js/custom.js<span class="w"> </span>public/assets/css/custom.css
 <a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>
 <a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>git<span class="w"> </span>apply<span class="w"> </span>--3way<span class="w"> </span>--whitespace<span class="o">=</span>nowarn<span class="w"> </span>../ragnos.patch
 </code></pre></div>
@@ -382,7 +382,7 @@
 <p class="admonition-title">Si borraste archivos de Ragnos (por ejemplo, la demo)</p>
 <p><code>git apply</code> se detiene con <code>does not exist in index</code> y no cambia nada. Excluye esas rutas al final del <code>git diff</code> y repite:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>git<span class="w"> </span>diff<span class="w"> </span>--output<span class="o">=</span>../ragnos.patch<span class="w"> </span>refs/ragnos/anterior<span class="w"> </span>refs/ragnos/nueva<span class="w"> </span>--<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">    </span>app<span class="w"> </span>composer.json<span class="w"> </span>public/assets/js/custom.js<span class="w"> </span>public/assets/css/custom.css<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">    </span>app<span class="w"> </span>public/assets/js/custom.js<span class="w"> </span>public/assets/css/custom.css<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">    </span><span class="s1">':!app/Controllers/Tienda'</span><span class="w"> </span><span class="s1">':!app/Views/tienda'</span>
 </code></pre></div>
 </div>
@@ -392,10 +392,13 @@
 <p>Repite con el resto de la tabla y copia las migraciones que no tengas.</p>
 </li>
 <li>
-<p><strong>Dependencias</strong>: si cambió la sección <code>require</code> del <code>composer.json</code>, ejecuta <code>composer update</code> (sin la fusión del paso 5, copia antes esa sección). De la 1.1 a la 2.0 cambió: el mínimo de CodeIgniter es ahora la 4.7.7, así que ejecuta <code>composer update</code>.</p>
+<p><strong>Dependencias</strong>: de la 1.1 a la 2.0, el mínimo de CodeIgniter subió a la 4.7.7:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>composer<span class="w"> </span>require<span class="w"> </span>codeigniter4/framework:^4.7.7<span class="w"> </span>-W
+</code></pre></div>
+<p><code>composer.json</code> no va en la fusión del paso 5 a propósito: Composer reordena la lista cada vez que agregas un paquete (Shield, por ejemplo) y Git lo marca como conflicto. No lo reemplaces por el de Ragnos, porque perderías tus paquetes. Para ver qué cambió entre otras dos versiones: <code>git diff refs/ragnos/anterior refs/ragnos/nueva -- composer.json</code>.
+7. <strong>Base de datos</strong>: <code>php spark migrate</code>.
+8. <strong>Prueba</strong>: <code>php spark ragnos:doctor</code> (revisa <code>.env</code>, base de datos, permisos de <code>writable/</code> y migraciones pendientes) y un recorrido por las pantallas críticas, buscando textos que aparezcan como clave (<code>Admin.menu_home</code>, <code>Ragnos.Ragnos_...</code>) en lugar del texto. Si quieres correr las pruebas, instala las dependencias de desarrollo (<code>composer install</code>, sin <code>--no-dev</code>), copia <code>tests/</code> de la versión nueva y ejecuta <code>vendor/bin/phpunit</code>. Prueba también tus propios formularios, llamadas <code>POST</code> e integraciones. Después, <em>commit</em> y despliegue (<a href="../../avanzado/despliegue/">Despliegue</a>).</p>
 </li>
-<li><strong>Base de datos</strong>: <code>php spark migrate</code>.</li>
-<li><strong>Prueba</strong>: <code>php spark ragnos:doctor</code> (revisa <code>.env</code>, base de datos, permisos de <code>writable/</code> y migraciones pendientes) y un recorrido por las pantallas críticas, buscando textos que aparezcan como clave (<code>Admin.menu_home</code>, <code>Ragnos.Ragnos_...</code>) en lugar del texto. Si quieres correr las pruebas, instala las dependencias de desarrollo (<code>composer install</code>, sin <code>--no-dev</code>), copia <code>tests/</code> de la versión nueva y ejecuta <code>vendor/bin/phpunit</code>. Prueba también tus propios formularios, llamadas <code>POST</code> e integraciones. Después, <em>commit</em> y despliegue (<a href="../../avanzado/despliegue/">Despliegue</a>).</li>
 </ol>
 <p>Si algo sale mal antes del <em>commit</em> final, <code>git reset --hard</code> y <code>git clean -fd app src public/assets</code> devuelven los archivos al paso 1 (<code>git clean</code> borra también cualquier archivo tuyo sin <em>commit</em> en esas carpetas); la base se restaura con tu copia.</p>
 <h2 id="notas-por-version">Notas por versión</h2>
@@ -418,6 +421,15 @@
 <li><strong>Textos de administración</strong>: copia completo <code>app/Language/{es,en}/Admin.php</code> (o agrega todas las claves que te falten; son más de 160). El menú, la barra superior, el login, el inicio, el perfil y las pantallas nuevas de abajo toman de ahí sus textos: sin ellas, el menú muestra <code>Admin.menu_home</code> en todas las pantallas.</li>
 <li><strong>Interfaz traducible</strong>: compara <code>Views/template/</code> (<code>template_lte.php</code>, <code>template_lte_simple.php</code>, <code>topbar.php</code>), <code>Views/admin/login.php</code>, <code>inicio.php</code>, <code>busqueda.php</code> y <code>Controllers/Searchusuarios.php</code>: ahora usan las claves de <code>Admin.php</code> y el idioma de la interfaz.</li>
 <li><strong>Permisos editables por grupo</strong>: para la pantalla <em>Permisos por dataset</em>, copia <code>Controllers/Gruposdeusuarios.php</code>, <code>Views/admin/permisos.php</code> y las claves <code>perm_*</code> de <code>Language/{es,en}/Admin.php</code>. Con CodeIgniter Shield, copia además <code>Controllers/Permisos.php</code>, <code>Views/admin/permisos_shield.php</code> y <code>$shieldAdminGroups</code> de <code>Config/RagnosConfig.php</code>.</li>
+<li><strong>Proyectos con CodeIgniter Shield</strong>: la fusión del paso 5 conserva tu configuración de Shield (<code>Auth.php</code>, <code>AuthGroups.php</code>, sus rutas y <code>$csrfProtection = 'session'</code>). Si copias <code>Config/Security.php</code> a mano, no pierdas ese <code>'session'</code>: sin él, la pantalla de entrada de Shield se detiene con un error. Además:<ul>
+<li><code>admin/login</code> ahora lleva a la pantalla de Shield. Si para eso habías agregado una ruta propia o cambiado <code>Controllers/Admin.php</code>, puedes quitarlo; si el paso 5 deja un conflicto en <code>login()</code>, quédate con el de Ragnos.</li>
+<li><em>Mi perfil</em> y <em>Cambiar contraseña</em> usan la cuenta de Shield. Antes mostraban, y cambiaban, la de <code>gen_usuarios</code> que tuviera el mismo número.</li>
+<li>Una cuenta suspendida o sin activar pierde el acceso aunque tenga la sesión abierta.</li>
+<li>El menú <em>Administración</em> ya no enlaza a <em>Usuarios</em>, que edita <code>gen_usuarios</code>. Si todavía usas esa pantalla, sigue en <code>/usuarios</code> y puedes agregarla en <code>Config/RagnosMenu.php</code>.</li>
+<li>Revisa <code>$allowRegistration</code> en <code>Config/Auth.php</code>: Shield lo trae en <code>true</code> y cualquiera puede registrarse (<a href="../../avanzado/autenticacion_integrada/#instalar-y-configurar-shield">detalle</a>).</li>
+<li>Si comparas a mano, los archivos son <code>Controllers/Admin.php</code>, <code>Models/SystemSummary.php</code>, <code>Libraries/MenuBuilder.php</code>, <code>Views/admin/inicio.php</code> y la clave <code>shield_api_login</code> de <code>Language/{es,en}/Admin.php</code>.</li>
+</ul>
+</li>
 <li><strong>Textos nuevos del framework</strong>: lleva a tu <code>app/Language/{es,en}/Ragnos.php</code> las claves nuevas (filtros, importación, acciones masivas, grupos de campos, detalles). Si faltan, esas pantallas muestran la clave en lugar del texto.</li>
 <li><strong>Explorador de auditoría</strong>: copia <code>Controllers/Auditoria.php</code>, <code>Views/admin/auditoria.php</code>, las claves <code>audit_*</code> de <code>Language/{es,en}/Admin.php</code> y la entrada <em>Auditoría</em> de <code>Libraries/MenuBuilder.php</code>.</li>
 <li><strong>Portugués</strong>: copia <code>app/Language/pt/</code> y agrega <code>'pt'</code> a <code>$supportedLocales</code> en <code>app/Config/App.php</code>.</li>
