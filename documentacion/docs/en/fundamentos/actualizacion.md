@@ -15,7 +15,7 @@ The Ragnos core travels **inside your project** (`src/` and `public/assets/`), n
 | `app/Database/Migrations/` | Ragnos | New ones arrive in step 5 and run in step 7 |
 | `ai/ragnos-guide.md`, `.cursor/rules/ragnos.mdc`, `.github/copilot-instructions.md` ([AI assistants](../herramientas/asistentes_ia.md)) | Ragnos | Replaced |
 | `AGENTS.md`, `CLAUDE.md` | Both | Replaced; if you added your own rules, add them back at the end |
-| `composer.json` | Both | Merged; if `require` changed, dependencies are updated |
+| `composer.json` | Yours, with the Ragnos dependencies | Not merged; if Ragnos raised a minimum version, you set it with `composer require` |
 | `tests/` | Ragnos (framework and demo tests) | Replaced if you run PHPUnit; keep your own tests |
 
 ## Procedure
@@ -61,7 +61,7 @@ The Ragnos core travels **inside your project** (`src/` and `public/assets/`), n
         refs/tags/v2.0.0:refs/ragnos/new
 
     git diff --output=../ragnos.patch refs/ragnos/old refs/ragnos/new -- \
-        app composer.json public/assets/js/custom.js public/assets/css/custom.css
+        app public/assets/js/custom.js public/assets/css/custom.css
 
     git apply --3way --whitespace=nowarn ../ragnos.patch
     ```
@@ -81,7 +81,7 @@ The Ragnos core travels **inside your project** (`src/` and `public/assets/`), n
 
         ```bash
         git diff --output=../ragnos.patch refs/ragnos/old refs/ragnos/new -- \
-            app composer.json public/assets/js/custom.js public/assets/css/custom.css \
+            app public/assets/js/custom.js public/assets/css/custom.css \
             ':!app/Controllers/Tienda' ':!app/Views/tienda'
         ```
 
@@ -93,7 +93,13 @@ The Ragnos core travels **inside your project** (`src/` and `public/assets/`), n
 
     Repeat for the rest of the table and copy any migrations you don't have.
 
-6. **Dependencies**: if the `require` section of `composer.json` changed, run `composer update` (without the merge in step 5, copy that section first). It did change from 1.1 to 2.0: CodeIgniter 4.7.7 is now the minimum, so run `composer update`.
+6. **Dependencies**: from 1.1 to 2.0, the minimum CodeIgniter version went up to 4.7.7:
+
+    ```bash
+    composer require codeigniter4/framework:^4.7.7 -W
+    ```
+
+    `composer.json` is left out of the merge in step 5 on purpose: Composer reorders the list every time you add a package (Shield, for instance) and Git reports it as a conflict. Don't replace it with the Ragnos one, because you would lose your packages. To see what changed between two other versions: `git diff refs/ragnos/old refs/ragnos/new -- composer.json`.
 7. **Database**: `php spark migrate`.
 8. **Test**: `php spark ragnos:doctor` (checks `.env`, the database, `writable/` permissions and pending migrations) and a walk through the critical screens, looking for texts that show up as a key (`Admin.menu_home`, `Ragnos.Ragnos_...`) instead of the text. To run the tests, install the development dependencies (`composer install`, without `--no-dev`), copy `tests/` from the new version and run `vendor/bin/phpunit`. Also test your own forms, `POST` calls and integrations. Then commit and deploy ([Deployment](../avanzado/despliegue.md)).
 
