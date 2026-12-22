@@ -268,6 +268,7 @@ $this->addSearch('salesRepEmployeeNumber', 'Tienda\\Empleados');
 - Si la búsqueda devuelve **un solo registro**, se selecciona automáticamente sin requerir clic.
 - Si el usuario tiene permiso de `insert` o `update` sobre el catálogo relacionado, el pie del buscador muestra el botón **Editar** para administrar el catálogo (por ejemplo dar de alta un registro faltante) y volver a la búsqueda con la tabla actualizada.
 - Selector dinámico
+- Al guardar, la llave debe ser un registro que el usuario puede ver en el otro dataset ([detalle](datasets.md#la-llave-se-comprueba-al-guardar))
 - Sin JOIN manual
 
 > **[Ver explicación detallada sobre Búsqueda Contextual y Reportes en la guía de Datasets](datasets.md#relaciones-entre-datasets-addsearch)**

@@ -180,6 +180,30 @@ abstract class RDatasetController extends RDataset
     }
 
     /**
+     * Al guardar, ¿puede el usuario enlazar el campo addSearch $fieldName con
+     * el registro $key? Debe poder leer el otro dataset y ver ese registro
+     * con sus _filters(), igual que en la ventana de búsqueda del formulario.
+     * Sin esto, por la API, por MCP o alterando el formulario se podía
+     * enlazar un registro oculto y leer su texto en la grilla.
+     *
+     * El filtro propio de addSearch() (tercer parámetro) solo acota la
+     * ventana de búsqueda: no se revisa aquí. Para otra regla, redefine este
+     * método en el dataset.
+     */
+    public function _isSearchKeyVisible(string $fieldName, $key): bool
+    {
+        $field = $this->modelo->ofieldlist[$fieldName] ?? null;
+        if (!$field instanceof \Ragnos\Models\Fields\RSearchField) {
+            return true;
+        }
+
+        return self::probeDataset(
+            'App\\Controllers\\' . $field->getController(),
+            static fn (RDatasetController $c): bool => $c->isAllowed('read') && $c->_isRecordVisible($key),
+        ) === true;
+    }
+
+    /**
      * Construye otro dataset solo para preguntarle algo ($fn), sin el
      * maestro de esta petición, y sin que su "acceso denegado" corte la
      * petición. null si no se puede construir o niega el acceso.

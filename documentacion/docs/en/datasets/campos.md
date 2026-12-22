@@ -268,6 +268,7 @@ $this->addSearch('salesRepEmployeeNumber', 'Tienda\\Empleados');
 - If the search returns a **single matching record**, it is selected automatically without requiring an extra click.
 - If the user has `insert` or `update` permission on the related catalog, the search footer shows an **Edit** button to manage the catalog (for example, to create a missing record) and return to the search with the table refreshed.
 - Dynamic selector (modal or autocomplete)
+- On save, the key must be a record the user can see in the other dataset ([details](datasets.md#the-key-is-checked-on-save))
 - Automatic JOIN handling
 
 > **[See detailed explanation on Contextual Search and Reports in the Datasets Guide](datasets.md#relationships-between-datasets-addsearch)**

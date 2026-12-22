@@ -443,6 +443,31 @@ Cuando busques un cliente desde el formulario de Pagos, podrás escribir:
 
 Ragnos buscará coincidencias en cualquiera de esos campos definidos en el dataset destino, ofreciendo una experiencia de usuario mucho más flexible y potente sin escribir SQL adicional.
 
+### La llave se comprueba al guardar
+
+La ventana de búsqueda solo ofrece los registros que el usuario puede ver en el dataset relacionado: necesita su permiso de lectura y se aplican sus `_filters()` y su borrado lógico. Al guardar, Ragnos comprueba lo mismo con la llave que llega, venga del formulario, de la API o de MCP. Si el registro no existe o el usuario no puede verlo, no se guarda nada y el campo muestra el error *"El registro elegido en "Cliente" no existe o no tiene acceso a él"* (el mismo mensaje en los dos casos, para no revelar si existe).
+
+| Caso | Qué pasa |
+|---|---|
+| Alta o cambio a un registro visible | Se guarda. |
+| Alta o cambio a un registro oculto o inexistente | Se rechaza con un error en ese campo. |
+| Se edita un registro que ya apuntaba a uno oculto, sin cambiar esa llave | Se guarda. Se compara con lo que hay en la base, no con lo que diga la petición. |
+| Llave vacía | Se guarda como `NULL` (usa `required` si debe ser obligatoria). |
+| La llave es el `default` declarado en el campo, en un alta | Se acepta: la decidió tu código. |
+| La llave la pone un hook (`_beforeInsert`, `_beforeUpdate`) en `$data` | No se revisa: es código del servidor. |
+
+El tercer parámetro de `addSearch()` (el filtro de la búsqueda) solo acota lo que ofrece la ventana; no se comprueba al guardar. Si es una regla de negocio, valídala en un hook con `raise()`.
+
+Para usar otra regla, redefine `_isSearchKeyVisible()` en el dataset que tiene el `addSearch`:
+
+```php
+public function _isSearchKeyVisible(string $fieldName, $key): bool
+{
+    // Cualquier usuario puede asignar cualquier vendedor, aunque no lo vea en su catálogo
+    return $fieldName === 'salesRepEmployeeNumber' || parent::_isSearchKeyVisible($fieldName, $key);
+}
+```
+
 ### Agrupación Automática en Reportes
 
 Otra ventaja clave es que los campos asociados mediante `addSearch` se convierten automáticamente en **criterios de agrupación** disponibles en el generador de reportes. Esto permite agrupar métricas (como ventas totales) por cualquiera de los criterios de búsqueda (ej. Ventas por "Empleado a cargo" del cliente) sin configuración extra.

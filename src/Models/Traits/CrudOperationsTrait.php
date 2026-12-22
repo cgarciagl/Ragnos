@@ -42,6 +42,9 @@ trait CrudOperationsTrait
         try {
             $this->assertMasterVisible();
             $inputDataArray = $this->createInputDataArray(false);
+            if (!$this->checkSearchKeys($inputDataArray, null)) {
+                return;
+            }
             if ($this->usesAutoIncrement()) {
                 // Con clave autoincremental la genera el motor. Se quita aunque
                 // venga en null: PostgreSQL rechaza un NULL explícito en una
@@ -94,6 +97,9 @@ trait CrudOperationsTrait
             $this->assertRecordVisible($originalId);
 
             $inputDataArray = $this->createInputDataArray(true);
+            if (!$this->checkSearchKeys($inputDataArray, $originalId)) {
+                return;
+            }
             if (sizeof($inputDataArray) > 0) {
                 $this->beginWriteTransaction();
                 $this->controller->_beforeUpdate($inputDataArray);
@@ -914,6 +920,53 @@ trait CrudOperationsTrait
         if (method_exists($this->controller, '_isRecordVisible') && !$this->controller->_isRecordVisible($id)) {
             throw new \RuntimeException(lang('Ragnos.Ragnos_master_not_accessible'));
         }
+    }
+
+    /**
+     * Las llaves de los campos addSearch las manda el cliente: cada una debe
+     * ser un registro que el usuario puede ver en el otro dataset (ver
+     * RDatasetController::_isSearchKeyVisible()). Va antes de los hooks: lo
+     * que un hook ponga en $data es código del servidor y no se revisa.
+     *
+     * No se revisan: la llave que el registro ya tenía en la base (así se
+     * puede editar otro campo aunque hoy esté oculta), el valor por defecto
+     * que declara el campo en un alta, ni la importación, que ya resolvió
+     * cada llave con la misma regla (DatasetImporter::lookup()).
+     *
+     * @param mixed $id registro que se edita; null en un alta.
+     */
+    private function checkSearchKeys(array $data, $id): bool
+    {
+        if ($this->restrictInputTo !== null || $this->controller === null
+            || !method_exists($this->controller, '_isSearchKeyVisible')) {
+            return true;
+        }
+
+        $current = null;
+        $valid   = true;
+        foreach ($data as $name => $key) {
+            $field = $this->ofieldlist[$name] ?? null;
+            if (!$field instanceof RSearchField || $key === null || $key === '') {
+                continue;
+            }
+            if ($id !== null) {
+                // De la base, no de los Ragnos_value_ant_ que mande el cliente.
+                $current ??= (array) ($this->find($id) ?? []);
+                $trusted   = $current[$name] ?? null;
+            } else {
+                $default = $field->getDefault();
+                $trusted = is_array($default) ? ($default['id'] ?? null) : $default;
+            }
+            if (is_scalar($key) && is_scalar($trusted) && (string) $trusted === (string) $key) {
+                continue;
+            }
+            if (!is_scalar($key) || !$this->controller->_isSearchKeyVisible((string) $name, $key)) {
+                $this->errors[$name] = lang('Ragnos.Ragnos_search_key_not_accessible', [(string) $field->getLabel()]);
+                $valid               = false;
+            }
+        }
+
+        return $valid;
     }
 
     private function assertRecordVisible($id): void

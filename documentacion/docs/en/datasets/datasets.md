@@ -443,6 +443,31 @@ When searching for a customer from the Payments form, you can type:
 
 Ragnos will search for matches in any of those fields defined in the target dataset, offering a much more flexible and powerful user experience without writing additional SQL.
 
+### The Key Is Checked on Save
+
+The lookup window only offers the records the user can see in the related dataset: it needs that dataset's read permission, and its `_filters()` and soft delete apply. On save, Ragnos checks the same thing for the key it receives, whether it comes from the form, the API or MCP. If the record doesn't exist or the user can't see it, nothing is saved and the field shows the error *"The record chosen in "Customer" does not exist or you do not have access to it"* (the same message in both cases, so it doesn't reveal whether the record exists).
+
+| Case | What happens |
+|---|---|
+| Insert with, or change to, a visible record | It is saved. |
+| Insert with, or change to, a hidden or missing record | It is rejected with an error on that field. |
+| Editing a record that already pointed to a hidden one, without changing that key | It is saved. The comparison uses what is in the database, not what the request says. |
+| Empty key | It is saved as `NULL` (use `required` if it must be filled in). |
+| The key is the field's declared `default`, on insert | It is accepted: your code chose it. |
+| A hook (`_beforeInsert`, `_beforeUpdate`) sets the key in `$data` | It isn't checked: it's server code. |
+
+The third parameter of `addSearch()` (the lookup filter) only narrows what the window offers; it isn't checked on save. If it is a business rule, validate it in a hook with `raise()`.
+
+To use another rule, override `_isSearchKeyVisible()` in the dataset that has the `addSearch`:
+
+```php
+public function _isSearchKeyVisible(string $fieldName, $key): bool
+{
+    // Any user can assign any sales rep, even one they can't see in their catalog
+    return $fieldName === 'salesRepEmployeeNumber' || parent::_isSearchKeyVisible($fieldName, $key);
+}
+```
+
 ### Automatic Grouping in Reports
 
 Another key advantage is that fields associated via `addSearch` automatically become **grouping criteria** available in the report generator. This allows grouping metrics (like total sales) by any of the search criteria (e.g., Sales by Customer's "Sales Rep") with no extra configuration.

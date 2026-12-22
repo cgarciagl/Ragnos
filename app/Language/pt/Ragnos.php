@@ -314,6 +314,7 @@ $lang['Ragnos_report_grand_total']       = 'Total Geral: {0} registros';
 // Textos adicionados na revisão de pt-BR
 $lang['Ragnos_record_not_accessible']     = 'O registro com ID {0} não existe ou você não tem acesso a ele.';
 $lang['Ragnos_master_not_accessible']     = 'O registro mestre não existe ou você não tem acesso a ele.';
+$lang['Ragnos_search_key_not_accessible'] = 'O registro escolhido em "{0}" não existe ou você não tem acesso a ele.';
 $lang['Ragnos_search_field_not_allowed']  = 'Campo de busca não permitido.';
 $lang['Ragnos_filter_too_large']          = 'O filtro excede o tamanho permitido.';
 $lang['Ragnos_filter_bad_base64']         = 'Formato de filtro Base64 inválido.';

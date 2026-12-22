@@ -240,6 +240,8 @@ Si tu controlador utiliza `addSearch()` para campos relacionados (por ejemplo, `
 
 Ragnos procesará automáticamente el valor sin necesidad de los prefijos internos que utiliza la interfaz web.
 
+El ID debe ser un registro que el usuario del token puede ver en el dataset relacionado (permiso de lectura y `_filters()`); si no, la respuesta es un error de validación en ese campo. Reenviar sin cambios la llave que el registro ya tenía siempre se acepta. Ver [La llave se comprueba al guardar](../datasets/datasets.md#la-llave-se-comprueba-al-guardar).
+
 **Ejemplo de Pago con Relación:**
 
 ```json

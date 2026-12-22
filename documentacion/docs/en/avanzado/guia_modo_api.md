@@ -240,6 +240,8 @@ If your controller uses `addSearch()` for related fields (e.g., `customerNumber`
 
 Ragnos will automatically process the value without the internal prefixes used by the web interface.
 
+The ID must be a record the token's user can see in the related dataset (read permission and `_filters()`); otherwise the response is a validation error on that field. Resending the key the record already had, unchanged, is always accepted. See [The Key Is Checked on Save](../datasets/datasets.md#the-key-is-checked-on-save).
+
 **Payment Example with Relation:**
 
 ```json
