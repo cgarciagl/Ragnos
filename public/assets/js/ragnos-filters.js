@@ -46,6 +46,7 @@ Ragnos.Filters = {
     const refreshBadge = () => {
       badge.textContent = conditions.length;
       badge.hidden = conditions.length === 0;
+      root.querySelector(".dropdown-toggle").ariaLabel = conditions.length ? `${t.button}: ${conditions.length}` : t.button;
       root.querySelector(".dropdown-toggle").classList.toggle("btn-primary", conditions.length > 0);
       root.querySelector(".dropdown-toggle").classList.toggle("btn-outline-secondary", conditions.length === 0);
     };
@@ -99,7 +100,7 @@ Ragnos.Filters = {
         saved.forEach((f) => {
           items.push(`<li class="d-flex align-items-center" data-filter-id="${f.id}">
             <button type="button" class="dropdown-item flex-fill" data-act="apply" data-id="${f.id}"><i class="bi bi-bookmark-star me-2"></i>${esc(f.name)}</button>
-            <button type="button" class="btn btn-sm btn-link text-danger me-2" data-act="delete" data-id="${f.id}" title="${esc(t.delete)}" aria-label="${esc(t.delete)}"><i class="bi bi-trash"></i></button>
+            <button type="button" class="btn btn-sm btn-link text-danger me-2" data-act="delete" data-id="${f.id}" title="${esc(t.delete)}" aria-label="${esc(t.delete)}: ${esc(f.name)}"><i class="bi bi-trash"></i></button>
           </li>`);
         });
       }
@@ -107,24 +108,25 @@ Ragnos.Filters = {
     };
 
     const valueInput = (field, value) => {
-      if (!field) return '<input class="form-control form-control-sm" data-role="value">';
+      if (!field) return `<input class="form-control form-control-sm" data-role="value" aria-label="${esc(t.value)}">`;
       if (field.kind === "dropdown") {
         const options = Object.entries(field.options || {}).map(([k, v]) => `<option value="${esc(k)}" ${String(k) === String(value) ? "selected" : ""}>${esc(v)}</option>`);
-        return `<select class="form-select form-select-sm" data-role="value">${options.join("")}</select>`;
+        return `<select class="form-select form-select-sm" data-role="value" aria-label="${esc(t.value)}">${options.join("")}</select>`;
       }
       const type = field.kind === "date" ? "date" : field.kind === "number" ? "number" : "text";
-      return `<input type="${type}" step="any" class="form-control form-control-sm" data-role="value" value="${esc(value ?? "")}">`;
+      return `<input type="${type}" step="any" class="form-control form-control-sm" data-role="value" aria-label="${esc(t.value)}" value="${esc(value ?? "")}">`;
     };
 
     const openConditions = () => {
       const modal = document.createElement("div");
       modal.className = "modal fade";
       modal.tabIndex = -1;
+      modal.setAttribute("aria-labelledby", `${o.id}_filters_title`);
       modal.innerHTML = `
         <div class="modal-dialog modal-lg">
           <div class="modal-content">
             <div class="modal-header">
-              <h5 class="modal-title"><i class="bi bi-funnel"></i> ${esc(t.button)}</h5>
+              <h5 class="modal-title" id="${o.id}_filters_title"><i class="bi bi-funnel"></i> ${esc(t.button)}</h5>
               <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
@@ -148,10 +150,10 @@ Ragnos.Filters = {
         const fieldOptions = o.fields.map((f) => `<option value="${esc(f.name)}" ${f.name === field.name ? "selected" : ""}>${esc(f.label)}</option>`).join("");
         const drawOps = (f, selected) => opsFor[f.kind].map((op) => `<option value="${op}" ${op === selected ? "selected" : ""}>${esc(opLabel[op])}</option>`).join("");
         row.innerHTML = `
-          <div class="col-4"><select class="form-select form-select-sm" data-role="field" aria-label="${esc(t.field)}">${fieldOptions}</select></div>
-          <div class="col-3"><select class="form-select form-select-sm" data-role="op" aria-label="${esc(t.op)}">${drawOps(field, c.op)}</select></div>
-          <div class="col-4" data-role="value-cell">${valueInput(field, c.value)}</div>
-          <div class="col-1 text-end"><button type="button" class="btn btn-sm btn-link text-danger" data-act="remove" aria-label="${esc(t.delete)}"><i class="bi bi-x-lg"></i></button></div>`;
+          <div class="col-6 col-sm-4"><select class="form-select form-select-sm" data-role="field" aria-label="${esc(t.field)}">${fieldOptions}</select></div>
+          <div class="col-6 col-sm-3"><select class="form-select form-select-sm" data-role="op" aria-label="${esc(t.op)}">${drawOps(field, c.op)}</select></div>
+          <div class="col-10 col-sm-4" data-role="value-cell">${valueInput(field, c.value)}</div>
+          <div class="col-2 col-sm-1 text-end"><button type="button" class="btn btn-sm btn-link text-danger" data-act="remove" aria-label="${esc(t.delete)}"><i class="bi bi-x-lg"></i></button></div>`;
         const syncValue = () => {
           const op = row.querySelector('[data-role="op"]').value;
           row.querySelector('[data-role="value-cell"]').style.visibility = op === "empty" || op === "notempty" ? "hidden" : "";

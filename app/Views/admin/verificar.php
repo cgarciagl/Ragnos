@@ -10,13 +10,13 @@
 
 <?= $this->section('content') ?>
 
-<div class="login-box">
+<div class="login-box" role="main">
     <div class="login-logo">
         <img src="<?= base_url('img/logo.webp') ?>" alt="<?= esc(lang('Admin.logo_alt'), 'attr') ?>" class="img-fluid" style="max-width: 75%;">
     </div>
     <div class="card card-outline card-primary shadow-lg">
         <div class="card-body login-card-body">
-            <p class="login-box-msg fw-bold">
+            <p class="login-box-msg fw-bold" role="heading" aria-level="1">
                 <i class="bi bi-shield-lock"></i> <?= lang('Admin.tfa_title') ?>
             </p>
             <p class="text-muted small"><?= lang('Admin.tfa_prompt') ?></p>
@@ -30,7 +30,7 @@
                 </div>
 
                 <?php if (!empty($error)): ?>
-                    <div class="alert alert-danger">
+                    <div class="alert alert-danger" role="alert">
                         <i class="bi bi-exclamation-triangle-fill"></i> <?= esc($error) ?>
                     </div>
                     <script>

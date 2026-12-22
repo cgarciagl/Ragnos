@@ -15,6 +15,8 @@
 
 <script src="<?= base_url(); ?>/assets/js/utiles.js?v=<?= filemtime(FCPATH . 'assets/js/utiles.js') ?>"
     type="text/javascript"></script>
+<script src="<?= base_url(); ?>/assets/js/ragnos-a11y.js?v=<?= filemtime(FCPATH . 'assets/js/ragnos-a11y.js') ?>"
+    type="text/javascript"></script>
 <script src="<?= base_url(); ?>/assets/js/ragnos.js?v=<?= filemtime(FCPATH . 'assets/js/ragnos.js') ?>"
     type="text/javascript"></script>
 <script src="<?= base_url(); ?>/assets/js/ragnos-import.js?v=<?= filemtime(FCPATH . 'assets/js/ragnos-import.js') ?>"

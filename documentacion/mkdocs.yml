@@ -61,6 +61,7 @@ plugins:
                 - SQL Server: avanzado/sqlserver.md
             - Frontend y Reportes:
                 - Personalización UI: frontend/personalizacion_ui.md
+                - Accesibilidad y celular: frontend/accesibilidad.md
                 - Reportes Simples: frontend/reportes_simples.md
                 - Tableros: frontend/tableros.md
                 - Funciones JavaScript: frontend/funciones_javascript.md
@@ -103,6 +104,7 @@ plugins:
                 - SQL Server: avanzado/sqlserver.md
             - Frontend & Reports:
                 - UI Customization: frontend/personalizacion_ui.md
+                - Accessibility & Mobile: frontend/accesibilidad.md
                 - Simple Reports: frontend/reportes_simples.md
                 - Dashboards: frontend/tableros.md
                 - JavaScript Functions: frontend/funciones_javascript.md

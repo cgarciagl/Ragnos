@@ -12,6 +12,7 @@ Ragnos 2.0 es la versión más grande hasta ahora y se publica junto con **PyroS
 | **Firebird** | Ragnos funciona sobre Firebird 4.0 o posterior (driver propio sobre `pdo_firebird`), también sobre bases existentes en MAYÚSCULAS con generador + trigger: `php spark ragnos:firebird` crea las tablas y la demo. | [Firebird](../avanzado/firebird.md) |
 | **SQL Server** | Ragnos funciona sobre Microsoft SQL Server 2017 o posterior (`Ragnos\Database\SQLSRV` sobre `sqlsrv`), también sobre bases existentes con esquemas propios, `IDENTITY` y `BIT`: `php spark ragnos:sqlserver` crea las tablas y la demo. | [SQL Server](../avanzado/sqlserver.md) |
 | **Español, inglés y portugués** | La interfaz, la demo y los comandos siguen `app.defaultLocale`; con `ragnosconfig.locale = pt_BR` los importes se leen con coma decimal. | [Configuración](configuracion.md#idioma-de-la-interfaz) |
+| **Accesibilidad y celular** | Los registros se eligen y abren solo con el teclado, los controles tienen nombre para lectores de pantalla y las pantallas caben en un celular. | [Accesibilidad](../frontend/accesibilidad.md) |
 | **`ragnos:doctor`** | Revisa PHP, el `.env`, la conexión, las tablas, las migraciones y la contraseña de ejemplo, y dice cómo arreglar cada problema. | [Instalación](instalacion.md#si-algo-falla) |
 
 ## Desarrollo más rápido

@@ -330,4 +330,49 @@ $lang['Ragnos_discard']                   = 'Descartar';
 $lang['Ragnos_keep_editing']              = 'Continuar editando';
 $lang['Ragnos_save_failed']               = 'Erro ao salvar os dados. Veja o console para mais detalhes.';
 
+// Accesibilidad: textos para lectores de pantalla y teclado
+$lang['a11y_skip'] = 'Ir para o conteúdo';
+$lang['a11y_main_menu'] = 'Menu principal';
+$lang['a11y_actions'] = 'Ações';
+$lang['a11y_grid_keys'] = 'As setas para cima e para baixo escolhem o registro; Enter o abre.';
+$lang['a11y_search_keys'] = 'As setas para cima e para baixo percorrem os resultados; Enter escolhe um; Escape cancela.';
+$lang['a11y_sort'] = 'ordenar por esta coluna';
+$lang['a11y_sort_reverse'] = 'inverter a ordem';
+$lang['a11y_sort_remove'] = 'remover a ordem';
+$lang['a11y_delete_record'] = 'Excluir este registro';
+$lang['a11y_close'] = 'Fechar';
+$lang['a11y_clear_field'] = 'Remover';
+$lang['a11y_maximize'] = 'Maximizar ou restaurar';
+$lang['a11y_collapse'] = 'Recolher ou mostrar';
+
+// Editor de texto enriquecido (htmltextarea)
+$lang['editor'] = [
+    'formatBlock' => 'Estilo do parágrafo',
+    'bold' => 'Negrito',
+    'underline' => 'Sublinhado',
+    'removeFormat' => 'Limpar formatação',
+    'insertUnorderedList' => 'Lista com marcadores',
+    'insertOrderedList' => 'Lista numerada',
+    'justifyLeft' => 'Alinhar à esquerda',
+    'justifyCenter' => 'Centralizar',
+    'justifyRight' => 'Alinhar à direita',
+    'outdent' => 'Diminuir recuo',
+    'indent' => 'Aumentar recuo',
+    'table' => 'Inserir tabela',
+    'createLink' => 'Inserir link',
+    'code' => 'Código HTML',
+    'fullscreen' => 'Tela cheia',
+    'help' => 'Ajuda',
+    'p' => 'Parágrafo',
+    'h2' => 'Título 2',
+    'h3' => 'Título 3',
+    'blockquote' => 'Citação',
+    'pre' => 'Bloco de código',
+    'toolbar' => 'Formatação do texto',
+    'rows' => 'Linhas',
+    'columns' => 'Colunas',
+    'title' => 'Editor de texto',
+    'helpText' => 'Selecione o texto e use a barra para aplicar estilos, listas, alinhamento, links ou tabelas. O modo de código HTML só aceita marcações de formatação seguras.',
+];
+
 return $lang;

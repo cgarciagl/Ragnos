@@ -26,19 +26,20 @@ Ragnos.Import = {
     const modal = document.createElement("div");
     modal.className = "modal fade";
     modal.tabIndex = -1;
+    modal.setAttribute("aria-labelledby", "ragnos_import_title");
     modal.innerHTML = `
       <div class="modal-dialog modal-xl modal-dialog-scrollable">
         <div class="modal-content">
           <div class="modal-header">
-            <h5 class="modal-title"><i class="bi bi-upload"></i> ${esc(t.title)}</h5>
+            <h5 class="modal-title" id="ragnos_import_title"><i class="bi bi-upload"></i> ${esc(t.title)}</h5>
             <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
           </div>
           <div class="modal-body">
-            <p class="mb-2">${esc(t.choose)}</p>
-            <input type="file" class="form-control mb-2" accept=".csv,.txt,.xlsx" data-role="file">
+            <label class="mb-2" for="ragnos_import_file">${esc(t.choose)}</label>
+            <input type="file" class="form-control mb-2" accept=".csv,.txt,.xlsx" data-role="file" id="ragnos_import_file">
             <p class="small text-muted mb-3">${esc(t.hint)}</p>
             <div data-role="preview"></div>
-            <div data-role="result" class="mt-3"></div>
+            <div data-role="result" class="mt-3" role="status"></div>
           </div>
           <div class="modal-footer">
             <button type="button" class="btn btn-outline-primary" data-role="validate" disabled>
@@ -100,8 +101,8 @@ Ragnos.Import = {
       const rows = r.fields
         .map(
           (f) => `<tr${f.keyOnly ? ' class="text-muted" data-key-only="1"' : ""}><td>${esc(f.label)}${f.required ? ' <span class="text-danger">*</span>' : ""}</td>
-            <td><select class="form-select form-select-sm" data-field="${esc(f.name)}">${options}</select></td>
-            <td class="text-center" data-role="keycell"><input type="checkbox" class="form-check-input" data-key="${esc(f.name)}"${suggested.has(f.name) ? " checked" : ""}></td></tr>`
+            <td><select class="form-select form-select-sm" data-field="${esc(f.name)}" aria-label="${esc(f.label)}: ${esc(t.column)}">${options}</select></td>
+            <td class="text-center" data-role="keycell"><input type="checkbox" class="form-check-input" data-key="${esc(f.name)}" aria-label="${esc(t.key)}: ${esc(f.label)}"${suggested.has(f.name) ? " checked" : ""}></td></tr>`
         )
         .join("");
       const typeOptions = types

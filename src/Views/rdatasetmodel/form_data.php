@@ -100,7 +100,7 @@
                 <?php
             }
             ?>
-            <div id='group_general_error' class='general_error'></div>
+            <div id='group_general_error' class='general_error' role="alert"></div>
         </form>
         <?php if (!empty($auditUrl)): ?>
             <div class="text-end lh-1 mt-n2 mb-n2">

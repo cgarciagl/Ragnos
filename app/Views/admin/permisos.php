@@ -60,7 +60,8 @@
                     <tr data-dataset="<?= esc($dataset, 'attr') ?>">
                         <td><code><?= esc($dataset) ?></code></td>
                         <td>
-                            <select class="form-select form-select-sm" name="modo[<?= $key ?>]" data-role="perm-mode">
+                            <select class="form-select form-select-sm" name="modo[<?= $key ?>]" data-role="perm-mode"
+                                aria-label="<?= esc($dataset . ': ' . lang('Admin.perm_mode'), 'attr') ?>">
                                 <option value="codigo" <?= $propio ? '' : 'selected' ?>><?= esc(lang('Admin.perm_code')) ?></option>
                                 <option value="propio" <?= $propio ? 'selected' : '' ?>><?= esc(lang('Admin.perm_custom')) ?></option>
                             </select>

@@ -36,6 +36,13 @@
         'accept'       => lang('Ragnos.Ragnos_accept'),
         'cancel'       => lang('Ragnos.Ragnos_cancel'),
         'saveFailed'   => lang('Ragnos.Ragnos_save_failed'),
+        'close'        => lang('Ragnos.a11y_close'),
+        'clearField'   => lang('Ragnos.a11y_clear_field'),
+        'searchField'  => lang('Ragnos.Ragnos_search'),
+        'maximize'     => lang('Ragnos.a11y_maximize'),
+        'collapse'     => lang('Ragnos.a11y_collapse'),
+        'back'         => lang('Ragnos.Ragnos_back'),
+        'editor'       => lang('Ragnos.editor'),
     ], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
 
     var Ragnos_csrf = {};

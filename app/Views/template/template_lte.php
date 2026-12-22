@@ -50,14 +50,16 @@ $footerText   = $ragnosConfig->Ragnos_footer_text === lang('Admin.footer_text', 
 </head>
 
 <body class="layout-top-nav bg-body-tertiary min-vh-100 d-flex flex-column">
+    <a class="visually-hidden-focusable btn btn-primary position-absolute top-0 start-0 m-2 z-3" style="z-index: 1100 !important;" href="#contenido"
+        onclick="document.getElementById('contenido').focus(); return false;"><?= lang('Ragnos.a11y_skip') ?></a>
     <div class="app-wrapper flex-grow-1 d-flex flex-column">
         <!-- Top Navbar -->
-        <nav class="app-header navbar navbar-expand-lg bg-body border-bottom shadow-sm sticky-top py-2">
+        <nav class="app-header navbar navbar-expand-lg bg-body border-bottom shadow-sm sticky-top py-2" aria-label="<?= esc(lang('Ragnos.a11y_main_menu'), 'attr') ?>">
             <?= $this->include('template/topbar') ?>
         </nav>
 
         <!-- Main Content Area -->
-        <main class="app-main flex-grow-1 py-3 py-md-4">
+        <main class="app-main flex-grow-1 py-3 py-md-4" id="contenido" tabindex="-1">
             <div class="container-fluid px-3 px-lg-4">
                 <?php if (isset($tituloVentana) && !empty($tituloVentana)): ?>
                     <div class="row mb-3">
