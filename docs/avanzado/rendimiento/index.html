@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="light">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        
+        
+        <link rel="canonical" href="https://cgarciagl.github.io/Ragnos/docs/avanzado/rendimiento/">
+        <link rel="shortcut icon" href="../../img/favicon.ico">
+        <title>Rendimiento - Ragnos Docs</title>
+        <link href="../../css/bootstrap.min.css" rel="stylesheet">
+        <link href="../../css/fontawesome.min.css" rel="stylesheet">
+        <link href="../../css/brands.min.css" rel="stylesheet">
+        <link href="../../css/solid.min.css" rel="stylesheet">
+        <link href="../../css/v4-font-face.min.css" rel="stylesheet">
+        <link href="../../css/base.css" rel="stylesheet">
+        <link id="hljs-light" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/panda-syntax-dark.min.css" >
+        <link id="hljs-dark" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github-dark.min.css" disabled>
+        <link href="../../css/ragnos_style.css" rel="stylesheet">
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+        <script>hljs.highlightAll();</script>
+<!-- Google tag (gtag.js) -->
+<script
+  async
+  src="https://www.googletagmanager.com/gtag/js?id=G-JGEDJD0GZP"
+></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() {
+    dataLayer.push(arguments);
+  }
+  gtag("js", new Date());
+
+  gtag("config", "G-JGEDJD0GZP");
+</script>
+  
+    </head>
+
+    <body>
+        <div class="navbar fixed-top navbar-expand-lg navbar-dark bg-primary">
+            <div class="container">
+                <a class="navbar-brand" href="../..">Ragnos Docs</a>
+                <!-- Expander button -->
+                <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar-collapse" aria-controls="navbar-collapse" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <!-- Expanded navigation -->
+                <div id="navbar-collapse" class="navbar-collapse collapse">
+                        <!-- Main navigation -->
+                        <ul class="nav navbar-nav">
+                            <li class="nav-item">
+                                <a href="../.." class="nav-link">Inicio</a>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Fundamentos</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../fundamentos/novedades/" class="dropdown-item">Novedades de la 2.0</a>
+</li>
+                                    
+<li>
+    <a href="../../fundamentos/instalacion/" class="dropdown-item">Instalación</a>
+</li>
+                                    
+<li>
+    <a href="../../fundamentos/primeros_pasos/" class="dropdown-item">Primeros Pasos</a>
+</li>
+                                    
+<li>
+    <a href="../../fundamentos/base_de_datos_demo/" class="dropdown-item">Base de Datos Demo</a>
+</li>
+                                    
+<li>
+    <a href="../../fundamentos/configuracion/" class="dropdown-item">Configuración</a>
+</li>
+                                    
+<li>
+    <a href="../../fundamentos/plantilla/" class="dropdown-item">Generador CLI</a>
+</li>
+                                    
+<li>
+    <a href="../../fundamentos/actualizacion/" class="dropdown-item">Actualizar Ragnos</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Datasets y Modelos</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../datasets/datasets/" class="dropdown-item">Creando Datasets</a>
+</li>
+                                    
+<li>
+    <a href="../../datasets/campos/" class="dropdown-item">Referencia de Campos</a>
+</li>
+                                    
+<li>
+    <a href="../../datasets/guia_RQueryController/" class="dropdown-item">Consultas Avanzadas (RQuery)</a>
+</li>
+                                    
+<li>
+    <a href="../../datasets/maestro-detalle/" class="dropdown-item">Maestro-Detalle</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle active" aria-current="page" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Backend Avanzado</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../guia_modo_api/" class="dropdown-item">Modo API</a>
+</li>
+                                    
+<li>
+    <a href="../helpers/" class="dropdown-item">Helpers y Utilidades</a>
+</li>
+                                    
+<li>
+    <a href="../hooks/" class="dropdown-item">Hooks y eventos</a>
+</li>
+                                    
+<li>
+    <a href="../autenticacion_integrada/" class="dropdown-item">Autenticación</a>
+</li>
+                                    
+<li>
+    <a href="../auditlog/" class="dropdown-item">Audit Log</a>
+</li>
+                                    
+<li>
+    <a href="../server_side_events/" class="dropdown-item">Server Side Events</a>
+</li>
+                                    
+<li>
+    <a href="../reportes_automaticos/" class="dropdown-item">Reportes Automáticos</a>
+</li>
+                                    
+<li>
+    <a href="./" class="dropdown-item active" aria-current="page">Rendimiento</a>
+</li>
+                                    
+<li>
+    <a href="../despliegue/" class="dropdown-item">Despliegue</a>
+</li>
+                                    
+<li>
+    <a href="../postgresql/" class="dropdown-item">PostgreSQL</a>
+</li>
+                                    
+<li>
+    <a href="../sqlite/" class="dropdown-item">SQLite</a>
+</li>
+                                    
+<li>
+    <a href="../oracle/" class="dropdown-item">Oracle</a>
+</li>
+                                    
+<li>
+    <a href="../firebird/" class="dropdown-item">Firebird</a>
+</li>
+                                    
+<li>
+    <a href="../sqlserver/" class="dropdown-item">SQL Server</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Frontend y Reportes</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../frontend/personalizacion_ui/" class="dropdown-item">Personalización UI</a>
+</li>
+                                    
+<li>
+    <a href="../../frontend/accesibilidad/" class="dropdown-item">Accesibilidad y celular</a>
+</li>
+                                    
+<li>
+    <a href="../../frontend/reportes_simples/" class="dropdown-item">Reportes Simples</a>
+</li>
+                                    
+<li>
+    <a href="../../frontend/tableros/" class="dropdown-item">Tableros</a>
+</li>
+                                    
+<li>
+    <a href="../../frontend/funciones_javascript/" class="dropdown-item">Funciones JavaScript</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Herramientas</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../herramientas/pyrostudio/" class="dropdown-item">PyroStudio</a>
+</li>
+                                    
+<li>
+    <a href="../../herramientas/asistentes_ia/" class="dropdown-item">Asistentes de IA</a>
+</li>
+                                    
+<li>
+    <a href="../../herramientas/mcp/" class="dropdown-item">Servidor MCP</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item">
+                                <a href="https://ragnos.build" class="nav-link">🏠 Sitio web</a>
+                            </li>
+                        </ul>
+
+                    <ul class="nav navbar-nav ms-md-auto">
+                        <li class="nav-item">
+                            <a href="#" class="nav-link" data-bs-toggle="modal" data-bs-target="#mkdocs_search_modal">
+                                <i class="fa fa-search"></i> Buscar
+                            </a>
+                        </li>
+                            <li class="nav-item">
+                                <a rel="prev" href="../reportes_automaticos/" class="nav-link">
+                                    <i class="fa fa-arrow-left"></i> Anterior
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a rel="next" href="../despliegue/" class="nav-link">
+                                    Siguiente <i class="fa fa-arrow-right"></i>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="https://github.com/cgarciagl/ragnos" class="nav-link"><i class="fa-brands fa-github"></i> GitHub</a>
+                            </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="row">
+                    <div class="col-md-3"><div class="navbar-expand-md bs-sidebar hidden-print affix" role="complementary">
+    <div class="navbar-header">
+        <button type="button" class="navbar-toggler collapsed" data-bs-toggle="collapse" data-bs-target="#toc-collapse" title="Tabla de contenidos">
+            <span class="fa fa-angle-down"></span>
+        </button>
+    </div>
+
+    
+    <div id="toc-collapse" class="navbar-collapse collapse card bg-body-tertiary">
+        <ul class="nav flex-column">
+            
+            <li class="nav-item" data-bs-level="1"><a href="#rendimiento-con-muchos-datos" class="nav-link">Rendimiento con muchos datos</a>
+              <ul class="nav flex-column">
+            <li class="nav-item" data-bs-level="2"><a href="#cuanto-tarda" class="nav-link">Cuánto tarda</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#que-hace-ragnos-por-ti" class="nav-link">Qué hace Ragnos por ti</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#que-te-toca-a-ti" class="nav-link">Qué te toca a ti</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+              </ul>
+            </li>
+        </ul>
+    </div>
+</div></div>
+                    <div class="col-md-9" role="main">
+
+<h1 id="rendimiento-con-muchos-datos">Rendimiento con muchos datos</h1>
+<p>Esta página dice qué esperar de Ragnos con tablas de un millón de registros, qué hace por ti y qué te toca decidir a ti.</p>
+<h2 id="cuanto-tarda">Cuánto tarda</h2>
+<p>Mediciones con la demo Classicmodels ampliada a un millón de clientes, un millón de órdenes, un millón de pagos y dos millones de renglones, en una máquina de 4 núcleos y 15 GB de memoria. Es el tiempo completo de la petición, sin agregar ningún índice a los que trae la demo. Tómalas como orden de magnitud: tu servidor y tus datos darán otras.</p>
+<table>
+<thead>
+<tr>
+<th>Operación</th>
+<th>MariaDB 10.11</th>
+<th>PostgreSQL 16</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Primera página de un listado</td>
+<td>0.3 a 0.7 s</td>
+<td>0.1 a 0.2 s</td>
+</tr>
+<tr>
+<td>Última página (registro 1 000 000)</td>
+<td>0.5 a 0.8 s</td>
+<td>0.2 a 1.3 s</td>
+</tr>
+<tr>
+<td>Filtrar por estado o por fecha</td>
+<td>0.5 a 0.7 s</td>
+<td>0.2 s</td>
+</tr>
+<tr>
+<td>Ordenar por el texto de una relación (<code>addSearch</code>)</td>
+<td>1 a 6 s</td>
+<td>0.3 a 1 s</td>
+</tr>
+<tr>
+<td>Buscar un texto en clientes, en todas las columnas</td>
+<td>2 s</td>
+<td>4 a 5 s</td>
+</tr>
+<tr>
+<td>Buscar un número en órdenes, con un total calculado</td>
+<td>14 s</td>
+<td>18 s</td>
+</tr>
+<tr>
+<td>El mismo número, solo en su columna</td>
+<td>0.5 s</td>
+<td>0.7 s</td>
+</tr>
+</tbody>
+</table>
+<p>El reporte avanzado y las importaciones se midieron en MariaDB:</p>
+<table>
+<thead>
+<tr>
+<th>Operación</th>
+<th>Tiempo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Reporte avanzado de 19 484 filas</td>
+<td>2.6 s</td>
+</tr>
+<tr>
+<td>Pasar ese reporte a Excel</td>
+<td>2.2 s</td>
+</tr>
+<tr>
+<td>Validar un archivo de 5 000 filas</td>
+<td>5 s</td>
+</tr>
+<tr>
+<td>Importar esas 5 000 filas</td>
+<td>11 s</td>
+</tr>
+</tbody>
+</table>
+<h2 id="que-hace-ragnos-por-ti">Qué hace Ragnos por ti</h2>
+<ul>
+<li><strong>Solo trae la página que se ve.</strong> Cuando la grilla tiene relaciones o campos calculados, primero pide las llaves de la página, ya ordenadas, y después completa esas pocas filas. Así un total por subconsulta se calcula para 10 filas y no para toda la tabla.</li>
+<li><strong>Cuenta una vez, o ninguna.</strong> Si la página trae menos filas que el límite, el total ya se sabe y no se consulta.</li>
+<li><strong>No busca letras en números.</strong> Al buscar "garcía", omite los campos calculados con regla <code>money</code>, <code>decimal</code>, <code>numeric</code> o <code>integer</code>.</li>
+<li><strong>Pone un tope al reporte avanzado</strong>, para que un reporte sin filtros no agote la memoria del servidor.</li>
+</ul>
+<h2 id="que-te-toca-a-ti">Qué te toca a ti</h2>
+<h3 id="indices">Índices</h3>
+<p>Agrega un índice a las columnas por las que se filtra a menudo y a todas las llaves foráneas:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="k">CREATE</span><span class="w"> </span><span class="k">INDEX</span><span class="w"> </span><span class="n">orders_orderDate</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">orders</span><span class="w"> </span><span class="p">(</span><span class="n">orderDate</span><span class="p">);</span>
+</code></pre></div>
+<p>La búsqueda de la grilla busca el texto en cualquier parte del valor ("contiene"), y un índice normal no sirve para eso: el motor recorre la tabla. Con tablas muy grandes, enseña a tus usuarios a buscar en una sola columna o a usar el botón <strong>Filtros</strong>.</p>
+<h3 id="campos-calculados-que-se-buscan-filtran-u-ordenan">Campos calculados que se buscan, filtran u ordenan</h3>
+<p>Un campo con <code>query</code> no se puede indexar. Mostrarlo en la grilla sale barato, pero <strong>buscar, filtrar u ordenar por él obliga a calcularlo en cada fila</strong>. En la prueba, filtrar las órdenes con total mayor que 10 000 tardó unos 8 s.</p>
+<p>Si se usa mucho, guarda el valor en una columna con índice y actualízalo desde el detalle, en los hooks. En la prueba, las consultas del mismo filtro bajaron a 0.5 s:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="x">// En el dataset de renglones; orders.total es una columna real con índice</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="x">function _afterInsert() { $this-&gt;actualizarTotal(); }</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="x">function _afterUpdate() { $this-&gt;actualizarTotal(); }</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="x">function _afterDelete() { $this-&gt;actualizarTotal(); }</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="x">private function actualizarTotal(): void</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="x">{</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="x">    $this-&gt;db-&gt;table('orders')</span>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="x">        -&gt;set('total', portableSql('(SELECT COALESCE(SUM(od.`quantityOrdered` * od.`priceEach`), 0)</span>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="x">                                     FROM orderdetails od</span>
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="x">                                     WHERE od.`orderNumber` = orders.`orderNumber`)'), false)</span>
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="x">        -&gt;where('orderNumber', $this-&gt;master)</span>
+<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="x">        -&gt;update();</span>
+<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="x">}</span>
+</code></pre></div>
+<p>Los hooks corren dentro de la transacción del guardado: el renglón y el total cambian juntos o no cambia ninguno.</p>
+<h3 id="tope-del-reporte-avanzado">Tope del reporte avanzado</h3>
+<p>El reporte se arma completo en memoria y se dibuja en una sola página. Si los filtros dejan más de <strong>20 000 filas</strong>, en su lugar aparece un aviso con el número de filas que pide acotar los filtros. El tope se cambia por dataset:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="x">$this-&gt;setReportLimit(50000); // 0 = sin tope</span>
+</code></pre></div>
+<p>Al subirlo, sube también <code>memory_limit</code>. En la prueba, 114 000 filas de cuatro columnas cupieron en 128 MB y tardaron 7 s; un millón no cupo. El botón de Excel envía el reporte al servidor, así que <code>post_max_size</code> debe alcanzar: calcula unos 4 MB por cada 20 000 filas de cuatro columnas.</p>
+<h3 id="importaciones-grandes">Importaciones grandes</h3>
+<p>El tiempo crece en proporción a las filas: entre 400 y 500 por segundo en la prueba, porque cada una pasa por las validaciones, los hooks y la auditoría. Si subes el tope con <code>setImportLimit()</code>, revisa <code>max_execution_time</code>, <code>upload_max_filesize</code> y el tiempo límite de tu servidor web.</p>
+<ul>
+<li>En los modos que buscan registros (actualizar, borrar), los <strong>campos clave deben tener índice</strong>: sin él, el motor recorre la tabla en cada fila.</li>
+<li>Para una carga inicial de cientos de miles de registros, usa la herramienta de tu base de datos (<code>LOAD DATA</code>, <code>COPY</code>) o un comando de <code>php spark</code>. Es mucho más rápida, pero no ejecuta validaciones, hooks ni auditoría.</li>
+</ul></div>
+            </div>
+        </div>
+
+        <footer class="col-md-12">
+            <hr>
+            <p>Documentación construida con <a href="https://www.mkdocs.org/">MkDocs</a>.</p>
+        </footer>
+        <script src="../../js/bootstrap.bundle.min.js"></script>
+        <script>
+            var base_url = "../..",
+                shortcuts = {"help": 191, "next": 78, "previous": 80, "search": 83};
+        </script>
+        <script src="../../js/base.js"></script>
+        <script src="../../back_particles.js"></script>
+        <script src="../../search/main.js"></script>
+
+        <div class="modal" id="mkdocs_search_modal" tabindex="-1" role="dialog" aria-labelledby="searchModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="searchModalLabel">Buscar</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                <p>Desde aquí puede buscar estos documentos. Ingrese sus términos de búsqueda a continuación.</p>
+                <form>
+                    <div class="form-group">
+                        <input type="search" class="form-control" placeholder="Buscando..." id="mkdocs-search-query" title="Escriba el término de búsqueda aquí">
+                    </div>
+                </form>
+                <div id="mkdocs-search-results" data-no-results-text="No se encontraron resultados"></div>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div><div class="modal" id="mkdocs_keyboard_modal" tabindex="-1" role="dialog" aria-labelledby="keyboardModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="keyboardModalLabel">Atajos de teclado</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th style="width: 20%;">Teclas</th>
+                    <th>Acción</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="help shortcut"><kbd>?</kbd></td>
+                    <td>Abrir esta ayuda</td>
+                  </tr>
+                  <tr>
+                    <td class="next shortcut"><kbd>n</kbd></td>
+                    <td>Página siguiente</td>
+                  </tr>
+                  <tr>
+                    <td class="prev shortcut"><kbd>p</kbd></td>
+                    <td>Página anterior</td>
+                  </tr>
+                  <tr>
+                    <td class="search shortcut"><kbd>s</kbd></td>
+                    <td>Buscar</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div>
+
+    </body>
+</html>

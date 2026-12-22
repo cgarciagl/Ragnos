@@ -140,6 +140,10 @@
 </li>
                                     
 <li>
+    <a href="../../avanzado/rendimiento/" class="dropdown-item">Performance</a>
+</li>
+                                    
+<li>
     <a href="../../avanzado/despliegue/" class="dropdown-item">Deployment</a>
 </li>
                                     
@@ -420,6 +424,7 @@
 <li><strong>CodeIgniter 4.7.7 is the minimum.</strong> Earlier versions have 13 published security advisories (SQL injection, session forgery and filters that could be bypassed, among others). If your application runs behind a reverse proxy or load balancer, add <strong>every</strong> trusted proxy to <code>$proxyIPs</code> (<code>app/Config/App.php</code>): CodeIgniter no longer accepts the IP reported by a proxy that isn't listed, and the audit log would record the proxy's. The other changes are in the <a href="https://codeigniter4.github.io/userguide/changelogs/v4.7.7.html">CodeIgniter 4.7.7 notes</a>. To check your dependencies at any time: <code>composer audit</code>.</li>
 <li>PostgreSQL, SQLite, Oracle, Firebird and SQL Server support (the <code>ragnos:sqlite</code>, <code>ragnos:oracle</code>, <code>ragnos:firebird</code> and <code>ragnos:sqlserver</code> commands, in <code>app/Commands/</code>).</li>
 <li><strong><code>addSearch</code> keys are checked on save.</strong> The form, the API and MCP reject a key that doesn't exist or that the user can't see in the related dataset (read permission and <code>_filters()</code>). Records that already had such a key can still be edited. Check integrations that send a value such as <code>0</code> to mean "none": they must now send it empty. If you need another rule, override <code>_isSearchKeyVisible()</code> (<a href="../../datasets/datasets/#the-key-is-checked-on-save">details</a>).</li>
+<li><strong>The advanced report has a limit of 20,000 rows.</strong> Above it, a notice asking for narrower filters appears instead of the report. If any of your reports goes over, raise the limit in its dataset with <code>$this-&gt;setReportLimit(50000)</code> (0 = no limit, as before). It also applies to <code>RDatasetReportGenerator::generateHTML()</code>. The notice uses the <code>Ragnos_report_too_many</code> key of <code>Language/{es,en}/Ragnos.php</code> (<a href="../../avanzado/rendimiento/#advanced-report-limit">details</a>).</li>
 <li>New <code>multiselect</code> field type.</li>
 <li><strong>Database</strong>: <code>php spark migrate</code> adds the two-step verification columns and the <code>gen_permisos</code> (editable permissions) and <code>gen_filtros</code> (saved grid filters) tables (the migrations don't fail if they already exist).</li>
 <li><strong>Administration texts</strong>: copy the whole <code>app/Language/{es,en}/Admin.php</code> (or add every key you are missing; there are more than 160). The menu, the top bar, the login, the home page, the profile and the new screens below take their texts from it: without them, the menu shows <code>Admin.menu_home</code> on every screen.</li>

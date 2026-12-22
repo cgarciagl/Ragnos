@@ -114,6 +114,9 @@
 <a aria-current="page" class="dropdown-item active" href="./">Reportes Automáticos</a>
 </li>
 <li>
+<a class="dropdown-item" href="../rendimiento/">Rendimiento</a>
+</li>
+<li>
 <a class="dropdown-item" href="../despliegue/">Despliegue</a>
 </li>
 <li>
@@ -183,7 +186,7 @@
                                 </a>
 </li>
 <li class="nav-item">
-<a class="nav-link" href="../despliegue/" rel="next">
+<a class="nav-link" href="../rendimiento/" rel="next">
                                     Siguiente <i class="fa fa-arrow-right"></i>
 </a>
 </li>
@@ -609,42 +612,40 @@
 <h3 id="campos-calculados-y-agrupaciones">Campos Calculados y Agrupaciones</h3>
 <p>Los campos con <code>query</code> (calculados) pueden aparecer en el reporte, pero <strong>no se pueden usar como criterio de agrupación</strong> ya que son expresiones SQL derivadas.</p>
 <h3 id="performance-en-grandes-volumenes">Performance en Grandes Volúmenes</h3>
-<p>Para datasets con millones de registros, considera:</p>
-<ul>
-<li>Añadir índices en campos frecuentemente filtrados</li>
-<li>Limitar las opciones de agrupación si son muy costosas</li>
-<li>Implementar paginación o límites en la consulta si es necesario</li>
-</ul>
+<p>El reporte se arma completo en memoria. Si los filtros dejan más de 20 000 filas, en lugar del reporte aparece un aviso que pide acotarlos. Cambia el tope con <code>setReportLimit()</code> en el constructor del dataset (0 = sin tope):</p>
+<div class="highlight"><pre><span></span><code><a href="#__codelineno-6-1" id="__codelineno-6-1" name="__codelineno-6-1"></a><span class="x">$this-&gt;setReportLimit(50000);</span>
+</code></pre></div>
+<p>Añade índices en los campos por los que se filtra a menudo. Más detalles y mediciones en <a href="../rendimiento/">Rendimiento</a>.</p>
 <h2 id="personalizacion-avanzada">Personalización Avanzada</h2>
 <p>Aunque el generador es automático, puedes influir en su comportamiento:</p>
 <h3 id="controlar-que-campos-son-filtrables">Controlar qué Campos son Filtrables</h3>
 <p>Al definir campos como <code>hidden</code> o con reglas específicas, puedes controlar su aparición en filtros:</p>
-<div class="highlight"><pre><span></span><code><a href="#__codelineno-6-1" id="__codelineno-6-1" name="__codelineno-6-1"></a><span class="x">// Este campo NO aparecerá en filtros (es hidden y calculado)</span>
-<a href="#__codelineno-6-2" id="__codelineno-6-2" name="__codelineno-6-2"></a><span class="x">$this-&gt;addField('internalCode', [</span>
-<a href="#__codelineno-6-3" id="__codelineno-6-3" name="__codelineno-6-3"></a><span class="x">    'label' =&gt; 'Código Interno',</span>
-<a href="#__codelineno-6-4" id="__codelineno-6-4" name="__codelineno-6-4"></a><span class="x">    'type'  =&gt; 'hidden',</span>
-<a href="#__codelineno-6-5" id="__codelineno-6-5" name="__codelineno-6-5"></a><span class="x">    'query' =&gt; 'MD5(customerNumber)'</span>
-<a href="#__codelineno-6-6" id="__codelineno-6-6" name="__codelineno-6-6"></a><span class="x">]);</span>
+<div class="highlight"><pre><span></span><code><a href="#__codelineno-7-1" id="__codelineno-7-1" name="__codelineno-7-1"></a><span class="x">// Este campo NO aparecerá en filtros (es hidden y calculado)</span>
+<a href="#__codelineno-7-2" id="__codelineno-7-2" name="__codelineno-7-2"></a><span class="x">$this-&gt;addField('internalCode', [</span>
+<a href="#__codelineno-7-3" id="__codelineno-7-3" name="__codelineno-7-3"></a><span class="x">    'label' =&gt; 'Código Interno',</span>
+<a href="#__codelineno-7-4" id="__codelineno-7-4" name="__codelineno-7-4"></a><span class="x">    'type'  =&gt; 'hidden',</span>
+<a href="#__codelineno-7-5" id="__codelineno-7-5" name="__codelineno-7-5"></a><span class="x">    'query' =&gt; 'MD5(customerNumber)'</span>
+<a href="#__codelineno-7-6" id="__codelineno-7-6" name="__codelineno-7-6"></a><span class="x">]);</span>
 </code></pre></div>
 <h3 id="metodos-programaticos">Métodos Programáticos</h3>
 <p>También puedes usar el generador programáticamente desde código:</p>
-<div class="highlight"><pre><span></span><code><a href="#__codelineno-7-1" id="__codelineno-7-1" name="__codelineno-7-1"></a><span class="x">public function reportePersonalizado()</span>
-<a href="#__codelineno-7-2" id="__codelineno-7-2" name="__codelineno-7-2"></a><span class="x">{</span>
-<a href="#__codelineno-7-3" id="__codelineno-7-3" name="__codelineno-7-3"></a><span class="x">    $generator = new RDatasetReportGenerator($this);</span>
-<a href="#__codelineno-7-4" id="__codelineno-7-4" name="__codelineno-7-4"></a>
-<a href="#__codelineno-7-5" id="__codelineno-7-5" name="__codelineno-7-5"></a><span class="x">    // Agregar filtros manualmente</span>
-<a href="#__codelineno-7-6" id="__codelineno-7-6" name="__codelineno-7-6"></a><span class="x">    $generator-&gt;addDateRangeFilter('orderDate', '2024-01-01', '2024-12-31');</span>
-<a href="#__codelineno-7-7" id="__codelineno-7-7" name="__codelineno-7-7"></a><span class="x">    $generator-&gt;addFilter('status', 'Shipped');</span>
-<a href="#__codelineno-7-8" id="__codelineno-7-8" name="__codelineno-7-8"></a>
-<a href="#__codelineno-7-9" id="__codelineno-7-9" name="__codelineno-7-9"></a><span class="x">    // Configurar agrupación</span>
-<a href="#__codelineno-7-10" id="__codelineno-7-10" name="__codelineno-7-10"></a><span class="x">    $generator-&gt;setGrouping('customerNumber', 'raw', 'Cliente');</span>
-<a href="#__codelineno-7-11" id="__codelineno-7-11" name="__codelineno-7-11"></a><span class="x">    $generator-&gt;setGrouping('orderDate', 'date_month', 'Mes');</span>
-<a href="#__codelineno-7-12" id="__codelineno-7-12" name="__codelineno-7-12"></a>
-<a href="#__codelineno-7-13" id="__codelineno-7-13" name="__codelineno-7-13"></a><span class="x">    // Generar HTML</span>
-<a href="#__codelineno-7-14" id="__codelineno-7-14" name="__codelineno-7-14"></a><span class="x">    $html = $generator-&gt;generateHTML();</span>
-<a href="#__codelineno-7-15" id="__codelineno-7-15" name="__codelineno-7-15"></a>
-<a href="#__codelineno-7-16" id="__codelineno-7-16" name="__codelineno-7-16"></a><span class="x">    return view('mi_plantilla_reporte', ['contenido' =&gt; $html]);</span>
-<a href="#__codelineno-7-17" id="__codelineno-7-17" name="__codelineno-7-17"></a><span class="x">}</span>
+<div class="highlight"><pre><span></span><code><a href="#__codelineno-8-1" id="__codelineno-8-1" name="__codelineno-8-1"></a><span class="x">public function reportePersonalizado()</span>
+<a href="#__codelineno-8-2" id="__codelineno-8-2" name="__codelineno-8-2"></a><span class="x">{</span>
+<a href="#__codelineno-8-3" id="__codelineno-8-3" name="__codelineno-8-3"></a><span class="x">    $generator = new RDatasetReportGenerator($this);</span>
+<a href="#__codelineno-8-4" id="__codelineno-8-4" name="__codelineno-8-4"></a>
+<a href="#__codelineno-8-5" id="__codelineno-8-5" name="__codelineno-8-5"></a><span class="x">    // Agregar filtros manualmente</span>
+<a href="#__codelineno-8-6" id="__codelineno-8-6" name="__codelineno-8-6"></a><span class="x">    $generator-&gt;addDateRangeFilter('orderDate', '2024-01-01', '2024-12-31');</span>
+<a href="#__codelineno-8-7" id="__codelineno-8-7" name="__codelineno-8-7"></a><span class="x">    $generator-&gt;addFilter('status', 'Shipped');</span>
+<a href="#__codelineno-8-8" id="__codelineno-8-8" name="__codelineno-8-8"></a>
+<a href="#__codelineno-8-9" id="__codelineno-8-9" name="__codelineno-8-9"></a><span class="x">    // Configurar agrupación</span>
+<a href="#__codelineno-8-10" id="__codelineno-8-10" name="__codelineno-8-10"></a><span class="x">    $generator-&gt;setGrouping('customerNumber', 'raw', 'Cliente');</span>
+<a href="#__codelineno-8-11" id="__codelineno-8-11" name="__codelineno-8-11"></a><span class="x">    $generator-&gt;setGrouping('orderDate', 'date_month', 'Mes');</span>
+<a href="#__codelineno-8-12" id="__codelineno-8-12" name="__codelineno-8-12"></a>
+<a href="#__codelineno-8-13" id="__codelineno-8-13" name="__codelineno-8-13"></a><span class="x">    // Generar HTML</span>
+<a href="#__codelineno-8-14" id="__codelineno-8-14" name="__codelineno-8-14"></a><span class="x">    $html = $generator-&gt;generateHTML();</span>
+<a href="#__codelineno-8-15" id="__codelineno-8-15" name="__codelineno-8-15"></a>
+<a href="#__codelineno-8-16" id="__codelineno-8-16" name="__codelineno-8-16"></a><span class="x">    return view('mi_plantilla_reporte', ['contenido' =&gt; $html]);</span>
+<a href="#__codelineno-8-17" id="__codelineno-8-17" name="__codelineno-8-17"></a><span class="x">}</span>
 </code></pre></div>
 <h2 id="integracion-con-el-ecosistema-ragnos">Integración con el Ecosistema Ragnos</h2>
 <h3 id="relacion-con-addsearch">Relación con <code>addSearch()</code></h3>
