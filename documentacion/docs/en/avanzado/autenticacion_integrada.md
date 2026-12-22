@@ -205,7 +205,7 @@ ragnos.authDriver = shield
     php spark shield:user create -n ana -e ana@company.com -g administrador
     ```
 
-5. Check everything with `php spark ragnos:doctor`: it warns if the package, its routes or its tables are missing, if `csrfProtection` is not `session` and if registration is open.
+5. Check everything with `php spark ragnos:doctor`: it warns if the package, its routes or its tables are missing, if `csrfProtection` is not `session` and if registration is open. With `CI_ENVIRONMENT = production`, open registration counts as an error, not a warning.
 
 The accounts in `gen_usuarios` are not copied to Shield: create yours with `shield:user`.
 

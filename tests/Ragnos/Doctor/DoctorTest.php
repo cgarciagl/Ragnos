@@ -253,7 +253,10 @@ final class DoctorTest extends CIUnitTestCase
         $this->assertSame([DoctorResult::OK], $status($doctor->checkShield('shield', true, 'session', true, false)));
         $this->assertSame([DoctorResult::FAIL], $status($doctor->checkShield('shield', true, 'cookie', true, false)));
         $this->assertSame([DoctorResult::FAIL], $status($doctor->checkShield('shield', true, 'session', false, false)));
-        $this->assertSame([DoctorResult::WARN], $status($doctor->checkShield('shield', true, 'session', true, true)));
+        // Registro abierto: aviso mientras se desarrolla, error en producción
+        $this->assertSame([DoctorResult::WARN], $status($doctor->checkShield('shield', true, 'session', true, true, 'development')));
+        $this->assertSame([DoctorResult::FAIL], $status($doctor->checkShield('shield', true, 'session', true, true, 'production')));
+        $this->assertSame([DoctorResult::OK], $status($doctor->checkShield('shield', true, 'session', true, false, 'production')));
     }
 
     public function testMessagesInEnglish(): void

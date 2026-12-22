@@ -242,10 +242,11 @@ final class Doctor
      * @param string|null $csrf      Security::$csrfProtection (para pruebas)
      * @param bool|null   $routes    ¿están las rutas de Shield? (para pruebas)
      * @param bool|null   $registration Auth::$allowRegistration (para pruebas)
+     * @param string|null $environment  CI_ENVIRONMENT (para pruebas); null = ENVIRONMENT
      *
      * @return list<DoctorResult>
      */
-    public function checkShield(?string $driver = null, ?bool $installed = null, ?string $csrf = null, ?bool $routes = null, ?bool $registration = null): array
+    public function checkShield(?string $driver = null, ?bool $installed = null, ?string $csrf = null, ?bool $routes = null, ?bool $registration = null, ?string $environment = null): array
     {
         $driver ??= (string) (config('RagnosConfig')->authDriver ?? 'native');
         if ($driver !== 'shield') {
@@ -263,9 +264,12 @@ final class Doctor
             $results[] = DoctorResult::fail('shield', lang('Doctor.shieldRoutes'), lang('Doctor.shieldRoutesHint'));
         }
         // Con el registro abierto (valor de fábrica de Shield), cualquiera se crea una
-        // cuenta y entra a los módulos que solo piden checkLogin().
+        // cuenta y entra a los módulos que solo piden checkLogin(). En producción es
+        // un error: en un servidor público, un extraño puede capturar datos.
         if ($registration ?? (bool) (config('Auth')->allowRegistration ?? false)) {
-            $results[] = DoctorResult::warn('shield', lang('Doctor.shieldRegistration'), lang('Doctor.shieldRegistrationHint'));
+            $results[] = ($environment ?? ENVIRONMENT) === 'production'
+                ? DoctorResult::fail('shield', lang('Doctor.shieldRegistration'), lang('Doctor.shieldRegistrationHint'))
+                : DoctorResult::warn('shield', lang('Doctor.shieldRegistration'), lang('Doctor.shieldRegistrationHint'));
         }
 
         return $results === [] ? [DoctorResult::ok('shield', lang('Doctor.shieldOk'))] : $results;
