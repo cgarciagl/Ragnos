@@ -359,6 +359,7 @@
 <div class="admonition warning">
 <p class="admonition-title">A single capital letter in the name</p>
 <p><code>app/Controllers/Tienda/Clientes.php</code> opens at <code>/tienda/clientes</code>. Auto Routing only capitalizes the first letter of each part of the URL, so a detail is called <code>Ordenesdetalles</code>, not <code>OrdenesDetalles</code>: with the second capital letter, the lowercase URL works on Windows and macOS but answers 404 on a Linux server.</p>
+<p>Don't give a controller the name of a folder either: if both <code>Ventas.php</code> and <code>Ventas/Clientes.php</code> exist, Auto Routing finds <code>Ventas.php</code> first and <code>/ventas/clientes</code> answers 404. <code>ragnos:make</code> warns you in both cases.</p>
 </div>
 <h3 id="minimal-example">Minimal Example</h3>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="x">namespace App\Controllers\Tienda;</span>

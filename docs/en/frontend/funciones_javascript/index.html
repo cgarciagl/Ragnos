@@ -512,16 +512,16 @@ When a product is selected in <code>productCode</code> input, this function find
 <a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a><span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">price</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nx">data</span><span class="p">)</span><span class="w"> </span><span class="nx">price</span><span class="p">.</span><span class="nx">value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">data</span><span class="p">.</span><span class="nx">MSRP</span><span class="p">;</span>
 <a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a><span class="p">}</span>
 </code></pre></div>
-<h4 id="2-table-change-hooks-_tablenameonchange">2. Table Change Hooks (<code>_TableNameOnChange</code>)</h4>
+<h4 id="2-table-change-hooks-_controllernameonchange">2. Table Change Hooks (<code>_ControllerNameOnChange</code>)</h4>
 <p>It runs when a managed table changes (e.g. when rows are added or edited in a detail table).</p>
 <ul>
-<li><strong>Pattern:</strong> <code>_{table_id}OnChange</code></li>
-<li><strong>Parameter:</strong> Receives table object or change context.</li>
+<li><strong>Pattern:</strong> <code>_{Controller}OnChange</code>, with the class name of the detail and its exact letter case.</li>
+<li><strong>Parameter:</strong> Receives the DataTables object, not the <code>&lt;table&gt;</code> element: <code>table.page.info().recordsTotal</code> gives the number of records. It is called when the grid reload is requested; if you need the reloaded data, wait for the redraw with <code>table.one("draw", ...)</code>.</li>
 <li><strong>Usage:</strong> Total recalculations, cross-validations.</li>
 </ul>
 <p><strong>System Example (<code>_OrdenesdetallesOnChange</code>):</strong>
-Every time something changes in <code>OrderDetails</code> table, complete order total is recalculated by calling server.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1">// Activated when modifying table &lt;table id="OrderDetails" ...&gt;</span>
+Every time something changes in the order details (<code>Ordenesdetalles</code>), the complete order total is recalculated by calling server.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1">// Runs when a record of the Tienda\Ordenesdetalles detail changes</span>
 <a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="kd">function</span><span class="w"> </span><span class="nx">_OrdenesdetallesOnChange</span><span class="p">(</span><span class="nx">table</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
 <a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="w">  </span><span class="c1">// Get current order ID</span>
 <a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">order</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">document</span><span class="p">.</span><span class="nx">querySelector</span><span class="p">(</span><span class="s2">"input[name='orderNumber']"</span><span class="p">)</span><span class="o">?</span><span class="p">.</span><span class="nx">value</span><span class="p">;</span>

@@ -359,6 +359,7 @@
 <div class="admonition warning">
 <p class="admonition-title">Una sola mayúscula en el nombre</p>
 <p><code>app/Controllers/Tienda/Clientes.php</code> se abre en <code>/tienda/clientes</code>. El Auto Routing solo pone en mayúscula la primera letra de cada parte de la URL, así que un detalle se llama <code>Ordenesdetalles</code> y no <code>OrdenesDetalles</code>: con la segunda mayúscula, la URL en minúsculas funciona en Windows y macOS, pero da 404 en un servidor Linux.</p>
+<p>Tampoco pongas a un controlador el nombre de una carpeta: si existen <code>Ventas.php</code> y <code>Ventas/Clientes.php</code>, el Auto Routing encuentra primero <code>Ventas.php</code> y <code>/ventas/clientes</code> da 404. <code>ragnos:make</code> te avisa en los dos casos.</p>
 </div>
 <h3 id="ejemplo-minimo">Ejemplo mínimo</h3>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="x">namespace App\Controllers\Tienda;</span>

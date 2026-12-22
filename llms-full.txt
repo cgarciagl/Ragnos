@@ -52,6 +52,7 @@ Book: "Ragnos from Zero to Pro" / "Ragnos de Cero a Pro".
 URL of a dataset: `app/Controllers/Store/Products.php` → `/store/products`.
 Use a single capital letter per name (`Orderdetails`, not `OrderDetails`): with a second
 one, the lowercase URL works on Windows and macOS but answers 404 on Linux.
+Never give a controller the name of a folder: `Sales.php` hides `Sales/Customers.php` (404).
 
 ## A complete dataset
 
@@ -201,7 +202,7 @@ means "keep the current one").
 
 ## Master-detail
 
-Master: `$this->setDetailsController('Store\OrderDetails');`
+Master: `$this->setDetailsController('Store\Orderdetails');`
 Detail: the FK field is `['type' => 'hidden', 'default' => $this->master]` and
 `_filters()` restricts to `$this->master`. API calls on a detail must send
 `Ragnos_master`.

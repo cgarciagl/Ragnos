@@ -512,16 +512,16 @@ Cuando se selecciona un producto en el input <code>productCode</code>, esta func
 <a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a><span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">precio</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nx">datos</span><span class="p">)</span><span class="w"> </span><span class="nx">precio</span><span class="p">.</span><span class="nx">value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">datos</span><span class="p">.</span><span class="nx">MSRP</span><span class="p">;</span>
 <a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a><span class="p">}</span>
 </code></pre></div>
-<h4 id="2-hooks-de-cambio-en-tabla-_nombretablaonchange">2. Hooks de Cambio en Tabla (<code>_NombreTablaOnChange</code>)</h4>
+<h4 id="2-hooks-de-cambio-en-tabla-_nombredelcontroladoronchange">2. Hooks de Cambio en Tabla (<code>_NombreDelControladorOnChange</code>)</h4>
 <p>Se ejecutan cuando ocurre un cambio en una tabla gestionada (por ejemplo, al agregar o editar filas en una tabla detalle).</p>
 <ul>
-<li><strong>Patrón:</strong> <code>_{id_de_la_tabla}OnChange</code></li>
-<li><strong>Parámetro:</strong> Recibe el objeto tabla o el contexto del cambio.</li>
+<li><strong>Patrón:</strong> <code>_{Controlador}OnChange</code>, con el nombre de la clase del detalle y sus mayúsculas.</li>
+<li><strong>Parámetro:</strong> Recibe el objeto de DataTables, no el elemento <code>&lt;table&gt;</code>: <code>tabla.page.info().recordsTotal</code> da el número de registros. Se llama al pedir la recarga de la grilla; si necesitas los datos ya recargados, espera al redibujado con <code>tabla.one("draw", ...)</code>.</li>
 <li><strong>Uso:</strong> Recálculos de totales, validaciones cruzadas.</li>
 </ul>
 <p><strong>Ejemplo del sistema (<code>_OrdenesdetallesOnChange</code>):</strong>
 Cada vez que cambia algo en la tabla de detalles de órdenes (<code>Ordenesdetalles</code>), se recalcula el total de la orden completa llamando al servidor.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1">// Se activa al modificar la tabla &lt;table id="Ordenesdetalles" ...&gt;</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1">// Se activa al cambiar un registro del detalle Tienda\Ordenesdetalles</span>
 <a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="kd">function</span><span class="w"> </span><span class="nx">_OrdenesdetallesOnChange</span><span class="p">(</span><span class="nx">tabla</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
 <a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="w">  </span><span class="c1">// Obtenemos el ID de la orden actual</span>
 <a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">orden</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">document</span><span class="p">.</span><span class="nx">querySelector</span><span class="p">(</span><span class="s2">"input[name='orderNumber']"</span><span class="p">)</span><span class="o">?</span><span class="p">.</span><span class="nx">value</span><span class="p">;</span>
