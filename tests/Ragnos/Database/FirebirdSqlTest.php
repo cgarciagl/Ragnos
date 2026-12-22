@@ -129,4 +129,17 @@ class FirebirdSqlTest extends CIUnitTestCase
             \Ragnos\Database\FirebirdInstaller::statements($script)
         );
     }
+
+    public function testUnaConsultaConWithEsLectura(): void
+    {
+        $db = new Connection(['DBDriver' => 'Ragnos\Database\Firebird']);
+
+        // Las búsquedas llevan CHARACTER SET UTF8, que CodeIgniter leía como SET.
+        $search = FirebirdSql::translate('WITH c AS (SELECT a FROM t) SELECT a FROM c')
+            . ' WHERE CAST((a) AS BLOB SUB_TYPE TEXT CHARACTER SET UTF8) COLLATE UNICODE_CI_AI LIKE \'%x%\'';
+        $this->assertFalse($db->isWriteType($search));
+        $this->assertFalse($db->isWriteType('SELECT a FROM t'));
+        $this->assertTrue($db->isWriteType('UPDATE t SET a = 1'));
+        $this->assertTrue($db->isWriteType('UPDATE OR INSERT INTO t (a) VALUES (1)'));
+    }
 }

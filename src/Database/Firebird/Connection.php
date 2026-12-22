@@ -313,6 +313,13 @@ class Connection extends BaseConnection
 
     public function isWriteType($sql): bool
     {
+        // En Firebird, lo que empieza con WITH siempre es una lectura. CodeIgniter
+        // tomaba por escritura el «CHARACTER SET UTF8» de las búsquedas, y buscar
+        // en un RQueryController fallaba.
+        if (preg_match('/^\s*WITH\s/i', (string) $sql) === 1) {
+            return false;
+        }
+
         if (parent::isWriteType($sql)) {
             return true;
         }
