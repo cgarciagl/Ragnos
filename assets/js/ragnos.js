@@ -807,6 +807,8 @@ class RagnosDetailDrawer {
   static push({ title, crumb, parentCrumb, hasDetails, canSave, hideFooter, isSearch, okLabel, cancelLabel, onSave, onAfterClose }) {
     this.ensureDom();
     const body = this.el.querySelector("#ragnosDetailDrawerBody");
+    // Antes de ocultar el panel anterior: un elemento oculto pierde el foco.
+    const returnFocus = document.activeElement;
     const prev = this.current();
     if (prev) prev.frameEl.hidden = true;
 
@@ -827,7 +829,7 @@ class RagnosDetailDrawer {
       onSave,
       onAfterClose,
       frameEl,
-      returnFocus: document.activeElement,
+      returnFocus,
     };
     this.stack.push(entry);
     this.syncChrome();
