@@ -286,6 +286,10 @@
               <ul class="nav flex-column">
               </ul>
             </li>
+            <li class="nav-item" data-bs-level="2"><a href="#dos-personas-en-el-mismo-registro" class="nav-link">Dos personas en el mismo registro</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
             <li class="nav-item" data-bs-level="2"><a href="#permisos-por-grupo-y-accion" class="nav-link">Permisos por grupo y acción</a>
               <ul class="nav flex-column">
               </ul>
@@ -511,13 +515,55 @@
 <a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="x">$this-&gt;setCanUpdate(false);</span>
 <a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="x">$this-&gt;setCanDelete(false);</span>
 </code></pre></div>
+<h2 id="dos-personas-en-el-mismo-registro">Dos personas en el mismo registro</h2>
+<p>Ana y Luis abren la ficha del mismo cliente. Ana corrige el teléfono y guarda; un minuto después Luis guarda otro teléfono. Ragnos lo detecta: no guarda nada y le muestra a Luis los dos valores para que decida.</p>
+<p><img alt="Aviso con el valor guardado y el valor del usuario, y tres botones" src="../img/conflicto_aviso.jpg" /></p>
+<table>
+<thead>
+<tr>
+<th>Botón</th>
+<th>Qué pasa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Guardar mi valor</strong></td>
+<td>Se guarda todo el formulario de Luis, también los campos del aviso.</td>
+</tr>
+<tr>
+<td><strong>Dejar el guardado</strong></td>
+<td>Los campos del aviso se quedan como los dejó Ana; los demás cambios de Luis sí se guardan.</td>
+</tr>
+<tr>
+<td><strong>Seguir editando</strong></td>
+<td>Se cierra el aviso y no se guarda nada.</td>
+</tr>
+</tbody>
+</table>
+<p>El aviso está activo en todos los datasets y no necesita columnas nuevas: el formulario ya envía el valor que tenía cada campo al abrirse (<code>Ragnos_value_ant_&lt;campo&gt;</code>) y Ragnos lo compara con el que hay en la base.</p>
+<ul>
+<li><strong>Solo compara los campos que el usuario cambió.</strong> Si Ana cambia el teléfono y Luis la ciudad, se guardan los dos cambios sin preguntar.</li>
+<li>Si los dos escribieron lo mismo, tampoco hay aviso.</li>
+<li>Los hooks no se ejecutan hasta que el conflicto está resuelto.</li>
+<li>La auditoría registra como valor anterior el que se reemplazó de verdad.</li>
+<li>Los campos <code>password</code> no se comparan: el formulario nunca recibe su valor.</li>
+<li>Si otra persona <strong>borró</strong> el registro, al guardar aparece un error.</li>
+</ul>
+<div class="admonition warning">
+<p class="admonition-title">Los cálculos que dependen de varios campos</p>
+<p>El aviso compara campo por campo. Si Ana cambia el precio y Luis la cantidad, no hay choque, pero el formulario de Luis todavía tiene el precio anterior. En un hook que calcula un total, lee de la base los campos que no cambiaron en lugar de usar <code>newValue()</code>.</p>
+</div>
+<p>Para apagarlo en un dataset (gana el último que guarda, sin aviso):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="x">$this-&gt;setConflictCheck(false);</span>
+</code></pre></div>
+<p>La <a href="../../avanzado/guia_modo_api/#conflictos-409">API</a> también puede usarlo.</p>
 <h2 id="permisos-por-grupo-y-accion">Permisos por grupo y acción</h2>
 <p><code>setPermissions()</code> define qué puede hacer cada grupo de usuarios en el dataset. Exige sesión (o token en el modo API) igual que <code>checkLogin()</code>, así que reemplaza esa línea:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="x">$this-&gt;setPermissions([</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="x">    'Administrador' =&gt; 'all',</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="x">    'Ventas'        =&gt; 'read,insert,update,export',</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="x">    'Consulta'      =&gt; 'read',</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="x">]);</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="x">$this-&gt;setPermissions([</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="x">    'Administrador' =&gt; 'all',</span>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="x">    'Ventas'        =&gt; 'read,insert,update,export',</span>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="x">    'Consulta'      =&gt; 'read',</span>
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="x">]);</span>
 </code></pre></div>
 <table>
 <thead>
@@ -636,11 +682,11 @@
 </tbody>
 </table>
 <p>Lo normal es editarla desde la pantalla, pero son filas comunes: puedes cargarlas con un seeder al desplegar. Usa el Query Builder, que sirve igual en los seis motores (en SQL escrito a mano, MySQL trata la <code>\</code> como escape y habría que duplicarla):</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="x">db_connect()-&gt;table('gen_permisos')-&gt;insert([</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="x">    'per_grupo'    =&gt; 2,</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="x">    'per_dataset'  =&gt; 'Tienda\Productos',</span>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="x">    'per_acciones' =&gt; 'read,export',</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="x">]);</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="x">db_connect()-&gt;table('gen_permisos')-&gt;insert([</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="x">    'per_grupo'    =&gt; 2,</span>
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="x">    'per_dataset'  =&gt; 'Tienda\Productos',</span>
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="x">    'per_acciones' =&gt; 'read,export',</span>
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="x">]);</span>
 </code></pre></div>
 <h4 id="en-los-seis-motores">En los seis motores</h4>
 <p>La pantalla y la lectura de permisos usan el Query Builder de CodeIgniter, sin SQL propio de ningún motor, así que funcionan igual en <strong>MySQL/MariaDB, PostgreSQL, SQLite, Oracle, Firebird y SQL Server</strong>. Los scripts de instalación de los seis motores (<code>sampledatabase/ragnos_base.sql</code>, <code>sampledatabase/postgresql/</code>, <code>sampledatabase/sqlite/</code>, <code>sampledatabase/oracle/</code>, <code>sampledatabase/firebird/</code> y <code>sampledatabase/sqlserver/</code>) crean la tabla, y la migración <code>AddPermissionsTable</code> la agrega a una base anterior en cualquiera de ellos. <code>php spark ragnos:doctor</code> avisa si falta.</p>
@@ -678,9 +724,9 @@
 <li><strong>La pantalla</strong> guarda en la tabla <code>settings</code> de Shield (clave <code>RagnosConfig.shieldPermissions</code>). <em>Lo que dice el código</em> quita ese ajuste.</li>
 <li>
 <p><strong><code>$matrix</code> en <code>AuthGroups.php</code></strong>, en el código y con control de versiones:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="x">public array $matrix = [</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="x">    'capturista' =&gt; ['ragnos.tienda.productos.read', 'ragnos.tienda.productos.export'],</span>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="x">];</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="x">public array $matrix = [</span>
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="x">    'capturista' =&gt; ['ragnos.tienda.productos.read', 'ragnos.tienda.productos.export'],</span>
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="x">];</span>
 </code></pre></div>
 </li>
 </ol>
@@ -688,9 +734,9 @@
 <p><code>checkUserInGroup()</code> sigue funcionando igual: es la forma corta de dar todo a unos grupos y nada a los demás.</p>
 <h2 id="importar-desde-csv-o-excel">Importar desde CSV o Excel</h2>
 <p>Un dataset puede cargar datos desde un archivo <code>.csv</code> o <code>.xlsx</code>: dar de alta, actualizar o borrar registros en masa. Se activa con una línea:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="x">$this-&gt;setCanImport(true);</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="x">$this-&gt;setImportLimit(2000);    // opcional, 5000 filas por defecto</span>
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="x">$this-&gt;setImportModes(['append', 'append_update', 'delete']); // opcional: elegir los modos</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="x">$this-&gt;setCanImport(true);</span>
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="x">$this-&gt;setImportLimit(2000);    // opcional, 5000 filas por defecto</span>
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="x">$this-&gt;setImportModes(['append', 'append_update', 'delete']); // opcional: elegir los modos</span>
 </code></pre></div>
 <p>Con eso aparece el botón <strong>Importar</strong> junto a <strong>Agregar</strong> en la grilla. El asistente tiene tres pasos:</p>
 <ol>
@@ -797,19 +843,19 @@
 <p>La importación también está disponible por API: ver <a href="../../avanzado/guia_modo_api/#5-importar-registros-post-multipart">Importar registros</a>.</p>
 <h2 id="acciones-masivas">Acciones masivas</h2>
 <p>Con acciones masivas, la grilla muestra una casilla en cada fila (y una en el encabezado para seleccionar toda la página) y el botón <strong>Seleccionados</strong> con las acciones disponibles. La selección se conserva al cambiar de página.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="x">$this-&gt;setBulkActions();   // Borrar seleccionados (si setCanDelete sigue en true) y Exportar seleccionados (Excel)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="x">$this-&gt;setBulkActions();   // Borrar seleccionados (si setCanDelete sigue en true) y Exportar seleccionados (Excel)</span>
 </code></pre></div>
 <p>También puedes declarar acciones propias. Cada una se ejecuta <strong>una vez por fila seleccionada</strong>, dentro de su propia transacción:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="x">$this-&gt;addBulkAction('marcarEnviadas', 'Marcar como enviadas', 'marcarEnviada', ['icon' =&gt; 'bi-truck']);</span>
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="x">public function marcarEnviada($id, array $orden)</span>
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="x">{</span>
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a><span class="x">    if ($orden['status'] === 'Cancelled') {</span>
-<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a><span class="x">        return 'Está cancelada; no se puede enviar.';   // esta fila queda con error</span>
-<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a><span class="x">    }</span>
-<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a><span class="x">    $this-&gt;db-&gt;table('orders')-&gt;where('orderNumber', $id)</span>
-<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a><span class="x">        -&gt;update(['status' =&gt; 'Shipped', 'shippedDate' =&gt; date('Y-m-d')]);</span>
-<a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a><span class="x">}</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="x">$this-&gt;addBulkAction('marcarEnviadas', 'Marcar como enviadas', 'marcarEnviada', ['icon' =&gt; 'bi-truck']);</span>
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>
+<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="x">public function marcarEnviada($id, array $orden)</span>
+<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="x">{</span>
+<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a><span class="x">    if ($orden['status'] === 'Cancelled') {</span>
+<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a><span class="x">        return 'Está cancelada; no se puede enviar.';   // esta fila queda con error</span>
+<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a><span class="x">    }</span>
+<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a><span class="x">    $this-&gt;db-&gt;table('orders')-&gt;where('orderNumber', $id)</span>
+<a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a><span class="x">        -&gt;update(['status' =&gt; 'Shipped', 'shippedDate' =&gt; date('Y-m-d')]);</span>
+<a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a><span class="x">}</span>
 </code></pre></div>
 <ul>
 <li>El tercer parámetro es el nombre de un método público del dataset o cualquier <em>callable</em>. Recibe la llave primaria y el registro completo.</li>
@@ -849,11 +895,11 @@ Para una referencia completa de todas las opciones y tipos de campo, consulta la
 <p><strong>Ejemplo:</strong>
 Imagina que estás en el módulo de <strong>Pagos</strong> (<code>Tienda/Pagos</code>) y necesitas seleccionar un <strong>Cliente</strong>.
 Si en el dataset de <strong>Clientes</strong> (<code>Tienda/Clientes</code>) definiste:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="x">$this-&gt;setTableFields([</span>
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="x">    'customerName',</span>
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="x">    'Contacto', // Campo calculado: concat(contactLastName, ', ', contactFirstName)</span>
-<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="x">    'salesRepEmployeeNumber' // Empleado a cargo</span>
-<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a><span class="x">]);</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="x">$this-&gt;setTableFields([</span>
+<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a><span class="x">    'customerName',</span>
+<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a><span class="x">    'Contacto', // Campo calculado: concat(contactLastName, ', ', contactFirstName)</span>
+<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a><span class="x">    'salesRepEmployeeNumber' // Empleado a cargo</span>
+<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a><span class="x">]);</span>
 </code></pre></div>
 <p>Cuando busques un cliente desde el formulario de Pagos, podrás escribir:</p>
 <ul>
@@ -900,11 +946,11 @@ Si en el dataset de <strong>Clientes</strong> (<code>Tienda/Clientes</code>) def
 </table>
 <p>El tercer parámetro de <code>addSearch()</code> (el filtro de la búsqueda) solo acota lo que ofrece la ventana; no se comprueba al guardar. Si es una regla de negocio, valídala en un hook con <code>raise()</code>.</p>
 <p>Para usar otra regla, redefine <code>_isSearchKeyVisible()</code> en el dataset que tiene el <code>addSearch</code>:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="x">public function _isSearchKeyVisible(string $fieldName, $key): bool</span>
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a><span class="x">{</span>
-<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a><span class="x">    // Cualquier usuario puede asignar cualquier vendedor, aunque no lo vea en su catálogo</span>
-<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a><span class="x">    return $fieldName === 'salesRepEmployeeNumber' || parent::_isSearchKeyVisible($fieldName, $key);</span>
-<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a><span class="x">}</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="x">public function _isSearchKeyVisible(string $fieldName, $key): bool</span>
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="x">{</span>
+<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="x">    // Cualquier usuario puede asignar cualquier vendedor, aunque no lo vea en su catálogo</span>
+<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="x">    return $fieldName === 'salesRepEmployeeNumber' || parent::_isSearchKeyVisible($fieldName, $key);</span>
+<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a><span class="x">}</span>
 </code></pre></div>
 <h3 id="agrupacion-automatica-en-reportes">Agrupación Automática en Reportes</h3>
 <p>Otra ventaja clave es que los campos asociados mediante <code>addSearch</code> se convierten automáticamente en <strong>criterios de agrupación</strong> disponibles en el generador de reportes. Esto permite agrupar métricas (como ventas totales) por cualquiera de los criterios de búsqueda (ej. Ventas por "Empleado a cargo" del cliente) sin configuración extra.</p>
