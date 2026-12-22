@@ -109,7 +109,7 @@ namespace Tests\Ragnos\Regression {
 
         private function counts(): int
         {
-            return count(array_filter($this->queries, static fn (string $q) => stripos($q, 'COUNT(*)') !== false));
+            return count(array_filter($this->queries, static fn (string $q) => preg_match('/\bCOUNT\((\*|1)\)/i', $q) === 1));
         }
 
         private function grid(array $request): array
