@@ -206,6 +206,15 @@ Ragnos checks that the user can see that master record in a dataset that
 declares the detail (read permission + its `_filters()`), and that saved rows
 still belong to it; override `_isMasterVisible()` in the detail for another rule.
 
+## `addSearch` keys on save
+
+A key sent for an `addSearch` field must be a record the user can see in the
+related dataset (read permission + its `_filters()`); otherwise the save fails
+with an error on that field. Not checked: a key the record already had, the
+field's `default` on insert, and values set by hooks in `$data`. Don't write
+this check by hand; override `_isSearchKeyVisible($fieldName, $key)` for another
+rule. The third parameter of `addSearch()` only narrows the lookup window.
+
 ## Other controller types
 
 - `Ragnos\Controllers\RQueryController`: read-only grid over a SQL query

@@ -853,6 +853,50 @@ If in the <strong>Customers</strong> dataset (<code>Tienda/Clientes</code>) you 
 <li>Or even the <strong>Sales Rep Name</strong>.</li>
 </ul>
 <p>Ragnos will search for matches in any of those fields defined in the target dataset, offering a much more flexible and powerful user experience without writing additional SQL.</p>
+<h3 id="the-key-is-checked-on-save">The Key Is Checked on Save</h3>
+<p>The lookup window only offers the records the user can see in the related dataset: it needs that dataset's read permission, and its <code>_filters()</code> and soft delete apply. On save, Ragnos checks the same thing for the key it receives, whether it comes from the form, the API or MCP. If the record doesn't exist or the user can't see it, nothing is saved and the field shows the error <em>"The record chosen in "Customer" does not exist or you do not have access to it"</em> (the same message in both cases, so it doesn't reveal whether the record exists).</p>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>What happens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Insert with, or change to, a visible record</td>
+<td>It is saved.</td>
+</tr>
+<tr>
+<td>Insert with, or change to, a hidden or missing record</td>
+<td>It is rejected with an error on that field.</td>
+</tr>
+<tr>
+<td>Editing a record that already pointed to a hidden one, without changing that key</td>
+<td>It is saved. The comparison uses what is in the database, not what the request says.</td>
+</tr>
+<tr>
+<td>Empty key</td>
+<td>It is saved as <code>NULL</code> (use <code>required</code> if it must be filled in).</td>
+</tr>
+<tr>
+<td>The key is the field's declared <code>default</code>, on insert</td>
+<td>It is accepted: your code chose it.</td>
+</tr>
+<tr>
+<td>A hook (<code>_beforeInsert</code>, <code>_beforeUpdate</code>) sets the key in <code>$data</code></td>
+<td>It isn't checked: it's server code.</td>
+</tr>
+</tbody>
+</table>
+<p>The third parameter of <code>addSearch()</code> (the lookup filter) only narrows what the window offers; it isn't checked on save. If it is a business rule, validate it in a hook with <code>raise()</code>.</p>
+<p>To use another rule, override <code>_isSearchKeyVisible()</code> in the dataset that has the <code>addSearch</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="x">public function _isSearchKeyVisible(string $fieldName, $key): bool</span>
+<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a><span class="x">{</span>
+<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a><span class="x">    // Any user can assign any sales rep, even one they can't see in their catalog</span>
+<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a><span class="x">    return $fieldName === 'salesRepEmployeeNumber' || parent::_isSearchKeyVisible($fieldName, $key);</span>
+<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a><span class="x">}</span>
+</code></pre></div>
 <h3 id="automatic-grouping-in-reports">Automatic Grouping in Reports</h3>
 <p>Another key advantage is that fields associated via <code>addSearch</code> automatically become <strong>grouping criteria</strong> available in the report generator. This allows grouping metrics (like total sales) by any of the search criteria (e.g., Sales by Customer's "Sales Rep") with no extra configuration.</p>
 <h3 id="advantages-of-addsearch">Advantages of <code>addSearch</code></h3>

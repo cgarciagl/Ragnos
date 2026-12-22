@@ -853,6 +853,50 @@ Si en el dataset de <strong>Clientes</strong> (<code>Tienda/Clientes</code>) def
 <li>O incluso el <strong>Nombre del empleado</strong> a cargo.</li>
 </ul>
 <p>Ragnos buscará coincidencias en cualquiera de esos campos definidos en el dataset destino, ofreciendo una experiencia de usuario mucho más flexible y potente sin escribir SQL adicional.</p>
+<h3 id="la-llave-se-comprueba-al-guardar">La llave se comprueba al guardar</h3>
+<p>La ventana de búsqueda solo ofrece los registros que el usuario puede ver en el dataset relacionado: necesita su permiso de lectura y se aplican sus <code>_filters()</code> y su borrado lógico. Al guardar, Ragnos comprueba lo mismo con la llave que llega, venga del formulario, de la API o de MCP. Si el registro no existe o el usuario no puede verlo, no se guarda nada y el campo muestra el error <em>"El registro elegido en "Cliente" no existe o no tiene acceso a él"</em> (el mismo mensaje en los dos casos, para no revelar si existe).</p>
+<table>
+<thead>
+<tr>
+<th>Caso</th>
+<th>Qué pasa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Alta o cambio a un registro visible</td>
+<td>Se guarda.</td>
+</tr>
+<tr>
+<td>Alta o cambio a un registro oculto o inexistente</td>
+<td>Se rechaza con un error en ese campo.</td>
+</tr>
+<tr>
+<td>Se edita un registro que ya apuntaba a uno oculto, sin cambiar esa llave</td>
+<td>Se guarda. Se compara con lo que hay en la base, no con lo que diga la petición.</td>
+</tr>
+<tr>
+<td>Llave vacía</td>
+<td>Se guarda como <code>NULL</code> (usa <code>required</code> si debe ser obligatoria).</td>
+</tr>
+<tr>
+<td>La llave es el <code>default</code> declarado en el campo, en un alta</td>
+<td>Se acepta: la decidió tu código.</td>
+</tr>
+<tr>
+<td>La llave la pone un hook (<code>_beforeInsert</code>, <code>_beforeUpdate</code>) en <code>$data</code></td>
+<td>No se revisa: es código del servidor.</td>
+</tr>
+</tbody>
+</table>
+<p>El tercer parámetro de <code>addSearch()</code> (el filtro de la búsqueda) solo acota lo que ofrece la ventana; no se comprueba al guardar. Si es una regla de negocio, valídala en un hook con <code>raise()</code>.</p>
+<p>Para usar otra regla, redefine <code>_isSearchKeyVisible()</code> en el dataset que tiene el <code>addSearch</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="x">public function _isSearchKeyVisible(string $fieldName, $key): bool</span>
+<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a><span class="x">{</span>
+<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a><span class="x">    // Cualquier usuario puede asignar cualquier vendedor, aunque no lo vea en su catálogo</span>
+<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a><span class="x">    return $fieldName === 'salesRepEmployeeNumber' || parent::_isSearchKeyVisible($fieldName, $key);</span>
+<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a><span class="x">}</span>
+</code></pre></div>
 <h3 id="agrupacion-automatica-en-reportes">Agrupación Automática en Reportes</h3>
 <p>Otra ventaja clave es que los campos asociados mediante <code>addSearch</code> se convierten automáticamente en <strong>criterios de agrupación</strong> disponibles en el generador de reportes. Esto permite agrupar métricas (como ventas totales) por cualquiera de los criterios de búsqueda (ej. Ventas por "Empleado a cargo" del cliente) sin configuración extra.</p>
 <h3 id="ventajas-de-addsearch">Ventajas de <code>addSearch</code></h3>

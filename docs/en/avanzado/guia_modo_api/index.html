@@ -503,6 +503,7 @@
 <h4 id="relational-fields-searchfields">Relational Fields (SearchFields)</h4>
 <p>If your controller uses <code>addSearch()</code> for related fields (e.g., <code>customerNumber</code> which opens a Customer lookup), in <strong>API Mode</strong> you can simply send the raw ID of the relationship in the corresponding field.</p>
 <p>Ragnos will automatically process the value without the internal prefixes used by the web interface.</p>
+<p>The ID must be a record the token's user can see in the related dataset (read permission and <code>_filters()</code>); otherwise the response is a validation error on that field. Resending the key the record already had, unchanged, is always accepted. See <a href="../../datasets/datasets/#the-key-is-checked-on-save">The Key Is Checked on Save</a>.</p>
 <p><strong>Payment Example with Relation:</strong></p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="p">{</span>
 <a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="w">  </span><span class="nt">"customerNumber"</span><span class="p">:</span><span class="w"> </span><span class="mi">103</span><span class="p">,</span>

@@ -503,6 +503,7 @@
 <h4 id="campos-relacionales-searchfields">Campos Relacionales (SearchFields)</h4>
 <p>Si tu controlador utiliza <code>addSearch()</code> para campos relacionados (por ejemplo, <code>customerNumber</code> que abre un buscador de Clientes), en el <strong>Modo API</strong> puedes enviar simplemente el ID crudo de la relación en el campo correspondiente.</p>
 <p>Ragnos procesará automáticamente el valor sin necesidad de los prefijos internos que utiliza la interfaz web.</p>
+<p>El ID debe ser un registro que el usuario del token puede ver en el dataset relacionado (permiso de lectura y <code>_filters()</code>); si no, la respuesta es un error de validación en ese campo. Reenviar sin cambios la llave que el registro ya tenía siempre se acepta. Ver <a href="../../datasets/datasets/#la-llave-se-comprueba-al-guardar">La llave se comprueba al guardar</a>.</p>
 <p><strong>Ejemplo de Pago con Relación:</strong></p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="p">{</span>
 <a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="w">  </span><span class="nt">"customerNumber"</span><span class="p">:</span><span class="w"> </span><span class="mi">103</span><span class="p">,</span>
