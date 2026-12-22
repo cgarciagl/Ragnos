@@ -271,15 +271,16 @@ class RagnosTestCase extends CIUnitTestCase
         foreach ($columns as $name => $config) {
             $colDef = $this->db->escapeIdentifiers($name) . ' ' . $this->columnType($config['type']);
 
+            // Oracle y Firebird exigen DEFAULT antes de NOT NULL; los demás lo aceptan.
+            if (isset($config['default'])) {
+                $colDef .= " DEFAULT {$config['default']}";
+            }
+
             // Add constraints (without size for strings in SQLite)
             if (($config['null'] ?? false)) {
                 $colDef .= " NULL";
             } else {
                 $colDef .= " NOT NULL";
-            }
-
-            if (isset($config['default'])) {
-                $colDef .= " DEFAULT {$config['default']}";
             }
 
             $columnDefs[] = $colDef;
