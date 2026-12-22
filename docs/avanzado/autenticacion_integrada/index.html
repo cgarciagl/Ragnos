@@ -372,9 +372,9 @@ Se recomienda llamarlo al inicio de cualquier función que requiera autenticaci�
 <h3 id="instalar-y-configurar-shield">Instalar y configurar Shield</h3>
 <ol>
 <li>
-<p>Instala el paquete y deja que configure tu <code>app/</code> (publica <code>Auth.php</code>, <code>AuthGroups.php</code> y <code>AuthToken.php</code>, agrega sus rutas y pone <code>$csrfProtection = 'session'</code>):</p>
+<p>Instala el paquete y configúralo con <code>ragnos:shield</code>. El comando corre <code>shield:setup</code> (publica <code>Auth.php</code>, <code>AuthGroups.php</code> y <code>AuthToken.php</code>, agrega sus rutas, pone <code>$csrfProtection = 'session'</code> y ofrece correr las migraciones) y deja el registro público cerrado:</p>
 <div class="highlight"><pre><span></span><code><a href="#__codelineno-7-1" id="__codelineno-7-1" name="__codelineno-7-1"></a>composer<span class="w"> </span>require<span class="w"> </span>codeigniter4/shield
-<a href="#__codelineno-7-2" id="__codelineno-7-2" name="__codelineno-7-2"></a>php<span class="w"> </span>spark<span class="w"> </span>shield:setup
+<a href="#__codelineno-7-2" id="__codelineno-7-2" name="__codelineno-7-2"></a>php<span class="w"> </span>spark<span class="w"> </span>ragnos:shield
 <a href="#__codelineno-7-3" id="__codelineno-7-3" name="__codelineno-7-3"></a>php<span class="w"> </span>spark<span class="w"> </span>migrate<span class="w"> </span>--all
 </code></pre></div>
 </li>
@@ -385,12 +385,13 @@ Se recomienda llamarlo al inicio de cualquier función que requiera autenticaci�
 </code></pre></div>
 </li>
 <li>
-<p>En <code>app/Config/Auth.php</code>, cierra el registro si las cuentas las crea un administrador:</p>
+<p>Revisa el registro en <code>app/Config/Auth.php</code>. <code>ragnos:shield</code> lo deja cerrado, así que las cuentas las crea un administrador:</p>
 <div class="highlight"><pre><span></span><code><a href="#__codelineno-9-1" id="__codelineno-9-1" name="__codelineno-9-1"></a><span class="x">public bool $allowRegistration = false;</span>
 </code></pre></div>
+<p>Si tu sistema necesita registro público, cámbialo a <code>true</code> a propósito y protege cada módulo con <code>setPermissions()</code> en lugar de solo <code>checkLogin()</code>.</p>
 <div class="admonition warning">
 <p class="admonition-title">Shield trae el registro abierto</p>
-<p>Con el valor de fábrica, cualquiera puede crearse una cuenta desde la pantalla de entrada, y esa cuenta abre todos los módulos que solo llaman a <code>checkLogin()</code>.</p>
+<p>Si instalas con <code>php spark shield:setup</code> en lugar de <code>ragnos:shield</code>, el registro queda abierto: cualquiera puede crearse una cuenta desde la pantalla de entrada, y esa cuenta abre todos los módulos que solo llaman a <code>checkLogin()</code>. <code>ragnos:doctor</code> lo marca como error en producción.</p>
 </div>
 </li>
 <li>
