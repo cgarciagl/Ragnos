@@ -289,8 +289,8 @@
 </tr>
 <tr>
 <td style="text-align: left;"><code>public/assets/js/custom.js</code> y <code>css/custom.css</code></td>
-<td style="text-align: left;">Tuyos</td>
-<td style="text-align: left;">No se tocan</td>
+<td style="text-align: left;">Tuyos (<code>custom.js</code> trae además funciones de la demo)</td>
+<td style="text-align: left;">No se sobrescriben; el paso 5 fusiona lo nuevo</td>
 </tr>
 <tr>
 <td style="text-align: left;">Tus controladores, vistas y modelos en <code>app/</code></td>
@@ -300,17 +300,17 @@
 <tr>
 <td style="text-align: left;"><code>app/Config/</code> (<code>Filters.php</code>, <code>Security.php</code>, <code>Routes.php</code>, <code>RagnosConfig.php</code>, <code>RagnosMenu.php</code>...), <code>app/Libraries/Passwords.php</code>, <code>app/Libraries/MenuBuilder.php</code>, <code>app/Services/Admin_aut.php</code>, <code>app/Controllers/Admin.php</code>, <code>Usuarios.php</code>, <code>Gruposdeusuarios.php</code>, <code>Searchusuarios.php</code>, <code>app/Views/template/</code>, <code>app/Views/admin/</code> (<code>login.php</code>, <code>inicio.php</code>, <code>perfil.php</code>, <code>busqueda.php</code>...), <code>app/Commands/</code>, <code>app/Language/*/Ragnos.php</code>, <code>app/Language/*/Admin.php</code></td>
 <td style="text-align: left;">Vienen con Ragnos pero viven en tu <code>app/</code></td>
-<td style="text-align: left;">Se comparan y los cambios nuevos se llevan a mano</td>
+<td style="text-align: left;">Se fusionan: llegan los cambios nuevos y se conservan los tuyos (paso 5)</td>
 </tr>
 <tr>
 <td style="text-align: left;">Demo Classicmodels: <code>app/Controllers/Tienda/</code>, <code>app/Views/tienda/</code>, <code>app/Views/admin/dashboard.php</code> y <code>ventas_por_pais.php</code>, <code>app/Models/Dashboard.php</code>, <code>app/Controllers/Proceso.php</code>, <code>app/Language/*/Demo.php</code></td>
 <td style="text-align: left;">Ragnos (demo)</td>
-<td style="text-align: left;">Si conservas la demo, se reemplazan; si no la usas, puedes borrarlos</td>
+<td style="text-align: left;">Si conservas la demo, se fusionan; si la borraste, exclúyelos (paso 5)</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>app/Database/Migrations/</code></td>
 <td style="text-align: left;">Ragnos</td>
-<td style="text-align: left;">Se copian las nuevas y se ejecutan</td>
+<td style="text-align: left;">Las nuevas llegan en el paso 5 y se ejecutan en el 7</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>ai/ragnos-guide.md</code>, <code>.cursor/rules/ragnos.mdc</code>, <code>.github/copilot-instructions.md</code> (<a href="../../herramientas/asistentes_ia/">asistentes de IA</a>)</td>
@@ -325,7 +325,7 @@
 <tr>
 <td style="text-align: left;"><code>composer.json</code></td>
 <td style="text-align: left;">Ambos</td>
-<td style="text-align: left;">Se compara la sección <code>require</code></td>
+<td style="text-align: left;">Se fusiona; si cambió <code>require</code>, se actualizan las dependencias</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>tests/</code></td>
@@ -336,40 +336,80 @@
 </table>
 <h2 id="procedimiento">Procedimiento</h2>
 <ol>
-<li><strong>Respalda</strong>: <em>commit</em> de todo el proyecto en Git y copia de la base de datos.</li>
-<li><strong>Lee las notas de la versión</strong> en <a href="https://github.com/cgarciagl/Ragnos/releases">GitHub Releases</a>: indican qué archivos de <code>app/</code> cambiaron y si hay migraciones.</li>
+<li>
+<p><strong>Respalda</strong>: <em>commit</em> de todo el proyecto en Git y copia de la base de datos. El paso 5 necesita que no queden cambios sin <em>commit</em>.</p>
+<p>El paquete de la 1.1 no traía <code>.gitignore</code>. Si tu proyecto no tiene uno, créalo <strong>antes</strong> de ese <em>commit</em> para no guardar tus contraseñas ni <code>vendor/</code> con el de Ragnos:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>curl<span class="w"> </span>-o<span class="w"> </span>.gitignore<span class="w"> </span>https://raw.githubusercontent.com/cgarciagl/Ragnos/main/.gitignore
+</code></pre></div>
+</li>
+<li>
+<p><strong>Lee las notas de la versión</strong> en <a href="https://github.com/cgarciagl/Ragnos/releases">GitHub Releases</a>: indican qué archivos de <code>app/</code> cambiaron y si hay migraciones.</p>
+</li>
 <li>
 <p><strong>Descarga la versión nueva en otra carpeta</strong> (nunca encima de tu proyecto):</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>composer<span class="w"> </span>create-project<span class="w"> </span>--no-dev<span class="w"> </span>cgarciagl/ragnos:^2.0<span class="w"> </span>/tmp/ragnos-nuevo
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>composer<span class="w"> </span>create-project<span class="w"> </span>--no-dev<span class="w"> </span>cgarciagl/ragnos:^2.0<span class="w"> </span>/tmp/ragnos-nuevo
 </code></pre></div>
 <p>Pon la versión a la que actualizas (aquí, <code>^2.0</code>): sin ella, Composer baja la última publicada en Packagist, que puede no ser la que buscas. En Windows usa otra carpeta, por ejemplo <code>C:\temp\ragnos-nuevo</code>.</p>
 <p>O descomprime el ZIP de la versión en otra carpeta.</p>
 </li>
 <li>
 <p><strong>Reemplaza el núcleo</strong> desde la raíz de tu proyecto:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>rsync<span class="w"> </span>-a<span class="w"> </span>--delete<span class="w"> </span>/tmp/ragnos-nuevo/src/<span class="w"> </span>src/
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>rsync<span class="w"> </span>-a<span class="w"> </span>--exclude<span class="w"> </span>js/custom.js<span class="w"> </span>--exclude<span class="w"> </span>css/custom.css<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">      </span>/tmp/ragnos-nuevo/public/assets/<span class="w"> </span>public/assets/
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>rsync<span class="w"> </span>-a<span class="w"> </span>--delete<span class="w"> </span>/tmp/ragnos-nuevo/src/<span class="w"> </span>src/
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>rsync<span class="w"> </span>-a<span class="w"> </span>--exclude<span class="w"> </span>js/custom.js<span class="w"> </span>--exclude<span class="w"> </span>css/custom.css<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">      </span>/tmp/ragnos-nuevo/public/assets/<span class="w"> </span>public/assets/
 </code></pre></div>
 <p>En Windows, copia las carpetas con el Explorador sin sobrescribir <code>custom.js</code> ni <code>custom.css</code>.</p>
 </li>
 <li>
-<p><strong>Compara los archivos compartidos</strong> y lleva solo los cambios nuevos:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>git<span class="w"> </span>diff<span class="w"> </span>--no-index<span class="w"> </span>app/Config<span class="w"> </span>/tmp/ragnos-nuevo/app/Config
+<p><strong>Fusiona los archivos compartidos.</strong> Git puede aplicar a tu proyecto solo lo que cambió entre tu versión de Ragnos y la nueva, sin perder lo que tú modificaste.</p>
+<p><img alt="Fusión de tres vías: Git conserva tus cambios y agrega los de Ragnos" src="../img/fusion_tres_vias.jpg" /></p>
+<p>Pon en la primera línea la versión que tienes y en la segunda la nueva:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>git<span class="w"> </span>fetch<span class="w"> </span>--no-tags<span class="w"> </span>--depth<span class="w"> </span><span class="m">1</span><span class="w"> </span>https://github.com/cgarciagl/Ragnos<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">    </span>refs/tags/v1.1.0:refs/ragnos/anterior<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">    </span>refs/tags/v2.0.0:refs/ragnos/nueva
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>git<span class="w"> </span>diff<span class="w"> </span>--output<span class="o">=</span>../ragnos.patch<span class="w"> </span>refs/ragnos/anterior<span class="w"> </span>refs/ragnos/nueva<span class="w"> </span>--<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">    </span>app<span class="w"> </span>composer.json<span class="w"> </span>public/assets/js/custom.js<span class="w"> </span>public/assets/css/custom.css
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>git<span class="w"> </span>apply<span class="w"> </span>--3way<span class="w"> </span>--whitespace<span class="o">=</span>nowarn<span class="w"> </span>../ragnos.patch
+</code></pre></div>
+<p>Incluye las migraciones, los comandos, los idiomas y las pantallas nuevas. Donde tú y la versión nueva cambiaron las mismas líneas, Git deja un conflicto. Para verlos y resolverlos:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>git<span class="w"> </span>diff<span class="w"> </span>--name-only<span class="w"> </span>--diff-filter<span class="o">=</span>U<span class="w">               </span><span class="c1"># archivos con conflicto</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>git<span class="w"> </span>checkout<span class="w"> </span>--theirs<span class="w"> </span>app/Libraries/MenuBuilder.php<span class="w">  </span><span class="c1"># quedarte con el de Ragnos</span>
+</code></pre></div>
+<p>O abre el archivo y decide entre las marcas <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code> y <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code>: arriba está lo tuyo y abajo lo de Ragnos. Al terminar, <code>git add</code> de cada archivo resuelto.</p>
+<div class="admonition note">
+<p class="admonition-title">Si borraste archivos de Ragnos (por ejemplo, la demo)</p>
+<p><code>git apply</code> se detiene con <code>does not exist in index</code> y no cambia nada. Excluye esas rutas al final del <code>git diff</code> y repite:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>git<span class="w"> </span>diff<span class="w"> </span>--output<span class="o">=</span>../ragnos.patch<span class="w"> </span>refs/ragnos/anterior<span class="w"> </span>refs/ragnos/nueva<span class="w"> </span>--<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">    </span>app<span class="w"> </span>composer.json<span class="w"> </span>public/assets/js/custom.js<span class="w"> </span>public/assets/css/custom.css<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">    </span><span class="s1">':!app/Controllers/Tienda'</span><span class="w"> </span><span class="s1">':!app/Views/tienda'</span>
+</code></pre></div>
+</div>
+<p><strong>Sin Git</strong>, compara carpeta por carpeta con la versión nueva y lleva los cambios a mano, siguiendo las <a href="#notas-por-version">notas por versión</a>. Verás mezclados tus cambios y los de Ragnos:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>git<span class="w"> </span>diff<span class="w"> </span>--no-index<span class="w"> </span>app/Config<span class="w"> </span>/tmp/ragnos-nuevo/app/Config
 </code></pre></div>
 <p>Repite con el resto de la tabla y copia las migraciones que no tengas.</p>
 </li>
 <li>
-<p><strong>Dependencias</strong>: si cambió la sección <code>require</code> del <code>composer.json</code>, cópiala y ejecuta <code>composer update</code>.</p>
+<p><strong>Dependencias</strong>: si cambió la sección <code>require</code> del <code>composer.json</code>, ejecuta <code>composer update</code> (sin la fusión del paso 5, copia antes esa sección). De la 1.1 a la 2.0 no cambió.</p>
 </li>
 <li><strong>Base de datos</strong>: <code>php spark migrate</code>.</li>
-<li><strong>Prueba</strong>: <code>php spark ragnos:doctor</code> (revisa <code>.env</code>, base de datos, permisos de <code>writable/</code> y migraciones pendientes) y un recorrido por las pantallas críticas, buscando textos que aparezcan como clave (<code>Admin.menu_home</code>, <code>Ragnos.Ragnos_...</code>) en lugar del texto. Si quieres correr las pruebas, instala las dependencias de desarrollo (<code>composer install</code>, sin <code>--no-dev</code>), copia <code>tests/</code> de la versión nueva y ejecuta <code>vendor/bin/phpunit</code>. Después, <em>commit</em> y despliegue (<a href="../../avanzado/despliegue/">Despliegue</a>).</li>
+<li><strong>Prueba</strong>: <code>php spark ragnos:doctor</code> (revisa <code>.env</code>, base de datos, permisos de <code>writable/</code> y migraciones pendientes) y un recorrido por las pantallas críticas, buscando textos que aparezcan como clave (<code>Admin.menu_home</code>, <code>Ragnos.Ragnos_...</code>) en lugar del texto. Si quieres correr las pruebas, instala las dependencias de desarrollo (<code>composer install</code>, sin <code>--no-dev</code>), copia <code>tests/</code> de la versión nueva y ejecuta <code>vendor/bin/phpunit</code>. Prueba también tus propios formularios, llamadas <code>POST</code> e integraciones. Después, <em>commit</em> y despliegue (<a href="../../avanzado/despliegue/">Despliegue</a>).</li>
 </ol>
+<p>Si algo sale mal antes del <em>commit</em> final, <code>git reset --hard</code> y <code>git clean -fd app src public/assets</code> devuelven los archivos al paso 1 (<code>git clean</code> borra también cualquier archivo tuyo sin <em>commit</em> en esas carpetas); la base se restaura con tu copia.</p>
 <h2 id="notas-por-version">Notas por versión</h2>
 <h3 id="de-11-a-20">De 1.1 a 2.0</h3>
 <p>La versión 1.2 no se publicó por separado: todo lo que traía viene en la 2.0.</p>
+<p>Si hiciste la fusión del paso 5, los archivos de <code>app/</code> de esta lista ya están en tu proyecto (el kit para asistentes de IA sí se copia aparte): revisa los avisos de CSRF, el menú y la demo, y lee el resto como resumen de lo que llegó. Si comparas a mano, cópialos uno por uno.</p>
 <ul>
-<li><strong>CSRF y cabeceras seguras activos por defecto.</strong> Lleva a tu <code>app/Config/Filters.php</code> el alias <code>'csrf' =&gt; \Ragnos\Filters\RagnosCsrf::class</code>, <code>'csrf' =&gt; ['except' =&gt; ['admin/login']]</code> en <code>globals['before']</code> y <code>'secureheaders'</code> en <code>globals['after']</code>; en <code>app/Config/Security.php</code>, <code>$regenerate = false</code> y <code>$expires = 0</code>. Si tienes <code>fetch()</code> propios con <code>POST</code>, agrega <code>Ragnos.Http.csrfHeaders()</code>. Detalles en <a href="../configuracion/#seguridad-csrf-y-cabeceras-seguras">Configuración</a>.</li>
+<li><strong>CSRF y cabeceras seguras activos por defecto.</strong> Lleva a tu <code>app/Config/Filters.php</code> el alias <code>'csrf' =&gt; \Ragnos\Filters\RagnosCsrf::class</code>, <code>'csrf' =&gt; ['except' =&gt; ['admin/login']]</code> en <code>globals['before']</code> y <code>'secureheaders'</code> en <code>globals['after']</code>; en <code>app/Config/Security.php</code>, <code>$regenerate = false</code> y <code>$expires = 0</code>. Detalles en <a href="../configuracion/#seguridad-csrf-y-cabeceras-seguras">Configuración</a>. <strong>Revisa tus propios envíos <code>POST</code>, porque sin token responden 403</strong>:<ul>
+<li>Formularios HTML escritos a mano: agrega <code>&lt;?= csrf_field() ?&gt;</code> dentro de cada <code>&lt;form method="post"&gt;</code> (<code>form_open()</code> lo pone solo).</li>
+<li><code>fetch()</code> o <code>XMLHttpRequest</code> propios: agrega las cabeceras de <code>Ragnos.Http.csrfHeaders()</code>. <code>getObject()</code> y <code>getValue()</code> ya las envían.</li>
+<li>Rutas que recibe otro sistema sin sesión (<em>webhooks</em>, avisos de pago): agrégalas a la excepción, por ejemplo <code>'csrf' =&gt; ['except' =&gt; ['admin/login', 'hooks/*']]</code>, y valida su firma o clave en el controlador.</li>
+<li>Para encontrarlos: <code>grep -rnE '&lt;form|fetch\(|XMLHttpRequest' app/Views public/assets/js/custom.js</code>.</li>
+</ul>
+</li>
 <li>Soporte para PostgreSQL, SQLite, Oracle, Firebird y SQL Server (comandos <code>ragnos:sqlite</code>, <code>ragnos:oracle</code>, <code>ragnos:firebird</code> y <code>ragnos:sqlserver</code>, en <code>app/Commands/</code>).</li>
 <li>Nuevo tipo de campo <code>multiselect</code>.</li>
 <li><strong>Base de datos</strong>: <code>php spark migrate</code> agrega las columnas de la verificación en dos pasos y las tablas <code>gen_permisos</code> (permisos editables) y <code>gen_filtros</code> (filtros guardados de la grilla) (las migraciones no fallan si ya existen).</li>
@@ -382,7 +422,7 @@
 <li><strong>Verificación en dos pasos</strong>: si quieres la pantalla y el login en dos pasos, lleva a tu <code>app/</code> los cambios de <code>Controllers/Admin.php</code> (login, <code>verificar()</code> y <code>tfa_*()</code>), <code>Views/admin/verificar.php</code>, la tarjeta de <code>Views/admin/perfil.php</code>, las claves <code>tfa_*</code> de <code>Language/{es,en}/Admin.php</code>, <code>$twoFactorRequiredGroups</code> en <code>Config/RagnosConfig.php</code> y, si quieres la acción para quitarla, <code>Controllers/Usuarios.php</code>. (<code>public/assets/js/qrcode.js</code> ya llega con el paso 4).</li>
 <li><strong>Comandos</strong>: copia de la versión nueva <code>app/Commands/Doctor.php</code> (<code>ragnos:doctor</code>), <code>app/Commands/Mcp.php</code> (<code>ragnos:mcp</code>) y <code>app/Commands/MakeDataset.php</code> (llaves foráneas, <code>--menu</code> y <code>--from-spec</code>).</li>
 <li><strong>Menú declarativo</strong>: copia <code>app/Config/RagnosMenu.php</code> y lleva a tu <code>app/Libraries/MenuBuilder.php</code> la lectura de esa configuración (si no lo personalizaste, reemplázalo). Si le habías agregado entradas propias, lo más simple es reemplazarlo y pasar tus entradas a <code>RagnosMenu.php</code> (con <code>parent</code> para meterlas en un desplegable).</li>
-<li><strong>Demo Classicmodels</strong>: si la conservas, copia <code>Controllers/Tienda/</code> (incluye los nuevos <code>Tablero.php</code>, <code>ClientesOrdenes.php</code> y <code>ClientesPagos.php</code>), <code>Views/tienda/</code>, <code>Views/admin/dashboard.php</code> y <code>ventas_por_pais.php</code>, <code>Models/Dashboard.php</code>, <code>Controllers/Proceso.php</code>, <code>Language/{es,en}/Demo.php</code> y las entradas <code>clientesordenes</code> y <code>clientespagos</code> de <code>$Ragnos_openapi_controllers</code> en <code>Config/RagnosConfig.php</code>. El <code>MenuBuilder.php</code> nuevo toma de <code>Demo.php</code> los textos del menú de la demo y enlaza al tablero de ventas (<code>tienda/tablero</code>): sin esos archivos verás <code>Demo.menu_catalogs</code> y un error 404.</li>
+<li><strong>Demo Classicmodels</strong>: si la conservas, copia <code>Controllers/Tienda/</code> (incluye los nuevos <code>Tablero.php</code>, <code>ClientesOrdenes.php</code> y <code>ClientesPagos.php</code>), <code>Views/tienda/</code>, <code>Views/admin/dashboard.php</code> y <code>ventas_por_pais.php</code>, <code>Models/Dashboard.php</code>, <code>Controllers/Proceso.php</code>, <code>Language/{es,en}/Demo.php</code> y las entradas <code>clientesordenes</code> y <code>clientespagos</code> de <code>$Ragnos_openapi_controllers</code> en <code>Config/RagnosConfig.php</code>. El <code>MenuBuilder.php</code> nuevo toma de <code>Demo.php</code> los textos del menú de la demo y enlaza al tablero de ventas (<code>tienda/tablero</code>): sin esos archivos verás <code>Demo.menu_catalogs</code> y un error 404. Actualiza además <code>_productCodeOnSearch()</code> y <code>_OrdenesdetallesOnChange()</code> en <code>public/assets/js/custom.js</code>: con las anteriores, elegir un producto en el detalle de una orden da un error de JavaScript y no pone el precio.</li>
 <li><strong>Si vas a cambiar de motor</strong> (PostgreSQL, SQLite, Oracle, Firebird o SQL Server): lleva también <code>Libraries/Passwords.php</code>, las claves nuevas de <code>Config/Database.php</code> (<code>foreignKeys</code>, <code>busyTimeout</code>, <code>trustServerCertificate</code>) y la versión nueva de la migración <code>WidenPasswordColumn</code>.</li>
 <li><strong>Kit para asistentes de IA</strong>: copia <code>ai/</code>, <code>AGENTS.md</code>, <code>CLAUDE.md</code>, <code>.cursor/rules/ragnos.mdc</code> y <code>.github/copilot-instructions.md</code> (si ya tienes un <code>AGENTS.md</code> propio, agrega tus reglas al final del nuevo).</li>
 <li>Novedades que no piden cambios, porque viven en <code>src/</code>: importar CSV/Excel (<code>setCanImport</code>), acciones masivas (<code>setBulkActions</code>, <code>addBulkAction</code>), permisos por grupo y acción (<code>setPermissions</code>) y tableros declarativos (<code>RDashboardController</code>).</li>
