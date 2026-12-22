@@ -37,13 +37,13 @@ $lang['Ragnos_back']   = 'Volver';
 $lang['Ragnos_accept'] = 'Aceptar';
 $lang['Ragnos_cancel'] = 'Cancelar';
 
-$lang['Ragnos_delete_message'] = '¿Esta seguro de borrar este registro?';
+$lang['Ragnos_delete_message'] = '¿Está seguro de borrar este registro?';
 $lang['Ragnos_yes']            = 'Sí';
 $lang['Ragnos_no']             = 'No';
 
 $lang['Ragnos_wait'] = 'Espere';
 
-$lang['Ragnos_server_error']  = 'Ocurrió un error en el servidor. Intente de nuevo mas tarde';
+$lang['Ragnos_server_error']  = 'Ocurrió un error en el servidor. Intente de nuevo más tarde';
 $lang['Ragnos_timeout_error'] = 'El servidor ha tardado mucho tiempo en responder';
 $lang['Ragnos_error']         = 'Error';
 
@@ -329,5 +329,50 @@ $lang['Ragnos_unsaved_changes_text']      = 'Hay cambios sin guardar en este for
 $lang['Ragnos_discard']                   = 'Descartar';
 $lang['Ragnos_keep_editing']              = 'Seguir editando';
 $lang['Ragnos_save_failed']               = 'Error al guardar los datos. Revisa la consola para más detalles.';
+
+// Accesibilidad: textos para lectores de pantalla y teclado
+$lang['a11y_skip'] = 'Ir al contenido';
+$lang['a11y_main_menu'] = 'Menú principal';
+$lang['a11y_actions'] = 'Acciones';
+$lang['a11y_grid_keys'] = 'Flechas arriba y abajo eligen el registro; Enter lo abre.';
+$lang['a11y_search_keys'] = 'Flechas arriba y abajo recorren los resultados; Enter elige uno; Escape cancela.';
+$lang['a11y_sort'] = 'ordenar por esta columna';
+$lang['a11y_sort_reverse'] = 'invertir el orden';
+$lang['a11y_sort_remove'] = 'quitar el orden';
+$lang['a11y_delete_record'] = 'Borrar este registro';
+$lang['a11y_close'] = 'Cerrar';
+$lang['a11y_clear_field'] = 'Quitar';
+$lang['a11y_maximize'] = 'Maximizar o restaurar';
+$lang['a11y_collapse'] = 'Contraer o mostrar';
+
+// Editor de texto enriquecido (htmltextarea)
+$lang['editor'] = [
+    'formatBlock' => 'Estilo del párrafo',
+    'bold' => 'Negrita',
+    'underline' => 'Subrayado',
+    'removeFormat' => 'Quitar formato',
+    'insertUnorderedList' => 'Lista con viñetas',
+    'insertOrderedList' => 'Lista numerada',
+    'justifyLeft' => 'Alinear a la izquierda',
+    'justifyCenter' => 'Centrar',
+    'justifyRight' => 'Alinear a la derecha',
+    'outdent' => 'Disminuir sangría',
+    'indent' => 'Aumentar sangría',
+    'table' => 'Insertar tabla',
+    'createLink' => 'Insertar enlace',
+    'code' => 'Código HTML',
+    'fullscreen' => 'Pantalla completa',
+    'help' => 'Ayuda',
+    'p' => 'Párrafo',
+    'h2' => 'Título 2',
+    'h3' => 'Título 3',
+    'blockquote' => 'Cita',
+    'pre' => 'Bloque de código',
+    'toolbar' => 'Formato del texto',
+    'rows' => 'Filas',
+    'columns' => 'Columnas',
+    'title' => 'Editor de texto',
+    'helpText' => 'Selecciona texto y usa la barra para aplicar estilos, listas, alineación, enlaces o tablas. El modo de código HTML solo acepta etiquetas de formato seguras.',
+];
 
 return $lang;

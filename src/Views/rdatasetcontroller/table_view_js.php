@@ -17,12 +17,16 @@
         return params;
     }
 
+    let <?= $controllerUniqueID ?>focusRow = false;
+
     function <?= $controllerUniqueID ?>getDataTable() {
         const table = document.getElementById('<?= $controllerUniqueID ?>_table');
         return table.ragnosDataTable || new DataTable.Api(table);
     }
 
     function <?= $controllerUniqueID ?>refreshAjax() {
+        // Al volver del formulario con el teclado, el foco regresa al renglón.
+        <?= $controllerUniqueID ?>focusRow = Ragnos.A11y.usingKeyboard;
         const widget = document.getElementById('<?= $controllerUniqueID ?>');
         const table = document.getElementById('<?= $controllerUniqueID ?>_table');
         const rows = Array.from(table.tBodies[0]?.rows || []);
@@ -42,6 +46,13 @@
 
     function <?= $controllerUniqueID ?>isDetailWidget() {
         return Boolean(document.getElementById('<?= $controllerUniqueID ?>')?.closest('[id^="detalle"], #ragnosDetailDrawer'));
+    }
+
+    // Control visible de un campo: en un dropdown es el buscador de Tom Select.
+    function <?= $controllerUniqueID ?>fieldControl(form, field) {
+        const control = form.querySelector(`#${CSS.escape(field)}`) || form.querySelector(`[name="${CSS.escape(field)}"]:not([type="hidden"])`)
+            || form.querySelector(`#group_${CSS.escape(field)} :is(input:not([type="hidden"]), select, textarea)`);
+        return control?.tomselect?.control_input || control;
     }
 
     function <?= $controllerUniqueID ?>submitForm(form, inDrawer = false) {
@@ -67,6 +78,9 @@
         });
         Object.entries(<?= $controllerUniqueID ?>requestParams()).forEach(([key, value]) => formData.append(key, value));
 
+        form.querySelectorAll('[data-role="ragnos-invalid"]').forEach((control) => {
+            ['aria-invalid', 'aria-describedby', 'data-role'].forEach((attribute) => control.removeAttribute(attribute));
+        });
         form.querySelectorAll('.ui-state-error').forEach((error) => error.remove());
         container?.querySelectorAll('.has-error').forEach((group) => group.classList.remove('has-error'));
 
@@ -86,7 +100,14 @@
                     if (field === 'general_error') return;
                     const group = form.querySelector(`#group_${CSS.escape(field)}`) || document.getElementById(`group_${field}`);
                     if (!group) return;
-                    group.insertAdjacentHTML('beforeend', `<span class="ui-state-error badge text-bg-danger">${escapeHtml(String(errorMessage))}</span>`);
+                    group.insertAdjacentHTML('beforeend', `<span class="ui-state-error badge text-bg-danger text-wrap text-start" id="error_${escapeHtml(field)}">${escapeHtml(String(errorMessage))}</span>`);
+                    // El lector de pantalla lee el error al llegar al campo.
+                    const input = <?= $controllerUniqueID ?>fieldControl(form, field);
+                    if (input && !input.dataset.role && !input.hasAttribute('aria-describedby')) {
+                        input.dataset.role = 'ragnos-invalid';
+                        input.setAttribute('aria-invalid', 'true');
+                        input.setAttribute('aria-describedby', `error_${field}`);
+                    }
                     const tabPane = group.closest('.tab-content')?.closest('form') === form ? group.closest('.tab-pane') : null;
                     const tabButton = tabPane ? form.querySelector(`button[data-bs-target="#${CSS.escape(tabPane.id)}"]`) : null;
                     if (tabButton && !tabButton.querySelector('.ragnos-tab-error')) {
@@ -98,7 +119,7 @@
                 });
                 if (firstError) {
                     if (firstError.tabButton) bootstrap.Tab.getOrCreateInstance(firstError.tabButton).show();
-                    document.getElementById(firstError.field)?.focus();
+                    <?= $controllerUniqueID ?>fieldControl(form, firstError.field)?.focus();
                 }
                 if (response.errors?.general_error) {
                     Swal.fire({ icon: 'error', text: response.errors.general_error });
@@ -194,6 +215,7 @@
             } else if (frameEl) {
                 setHtml(frameEl, response);
                 frameEl.querySelectorAll('[readonly]').forEach((control) => control.classList.add('text-bg-info'));
+                Ragnos.A11y.focusFirstField(frameEl);
             }
         });
     }
@@ -222,6 +244,7 @@
             setHtml(formContent, response);
             formContent.hidden = false;
             formContent.querySelectorAll('[readonly]').forEach((control) => control.classList.add('text-bg-info'));
+            Ragnos.A11y.focusFirstField(formContent);
         });
     }
 
@@ -271,12 +294,7 @@
         search?.classList.add('d-flex', 'flex-wrap', 'justify-content-between', 'align-items-center', 'ps-4', 'bg-body-secondary', 'rounded', 'border-start', 'border-4', 'border-primary', 'shadow-sm');
 
         const selectRow = (row) => {
-            tbody.querySelectorAll('tr').forEach((item) => {
-                item.classList.remove('Ragnos_selected_row');
-                item.setAttribute('aria-selected', 'false');
-            });
-            row.classList.add('Ragnos_selected_row');
-            row.setAttribute('aria-selected', 'true');
+            Ragnos.A11y.markRow(tbody, row);
             widget.dataset.idactivo = row.querySelector('td:last-child')?.dataset.idr || '';
         };
         const openRow = (row) => {
@@ -286,25 +304,15 @@
             }
         };
 
-        let lastTapTime = 0;
         tbody.addEventListener('dblclick', (event) => {
             const row = event.target.closest('tr');
             if (row) openRow(row);
         });
-        tbody.addEventListener('touchend', (event) => {
-            const now = Date.now();
-            if (now - lastTapTime < 500 && now - lastTapTime > 0) {
-                event.preventDefault();
-                const row = event.target.closest('tr');
-                if (row) openRow(row);
-                lastTapTime = 0;
-            } else {
-                lastTapTime = now;
-            }
-        });
+        Ragnos.A11y.doubleTap(tbody, openRow);
+        Ragnos.A11y.gridKeys(table, { select: selectRow, open: openRow });
         tbody.addEventListener('mousedown', (event) => {
             const row = event.target.closest('tr');
-            if (row) selectRow(row);
+            if (row && !row.classList.contains('child')) selectRow(row);
         });
 
         tbody.addEventListener('click', (event) => {
@@ -320,7 +328,7 @@
                 text: '<?= lang('Ragnos.Ragnos_delete_message') ?>',
                 icon: 'warning',
                 showCancelButton: true,
-                confirmButtonColor: '#3085d6',
+                confirmButtonColor: '#2874b8',
                 cancelButtonColor: '#d33',
                 confirmButtonText: '<?= lang('Ragnos.Ragnos_yes') ?>',
                 cancelButtonText: '<?= lang('Ragnos.Ragnos_no') ?>'
@@ -408,6 +416,8 @@
         all.checked = checks.length > 0 && onPage === checks.length;
         all.indeterminate = onPage > 0 && onPage < checks.length;
         menu.querySelector('[data-role="bulk-count"]').textContent = <?= $controllerUniqueID ?>bulkSelection.size;
+        const toggle = menu.querySelector('.dropdown-toggle');
+        toggle.ariaLabel = `${toggle.title}: ${<?= $controllerUniqueID ?>bulkSelection.size}`;
         menu.querySelector('.dropdown-toggle').disabled = <?= $controllerUniqueID ?>bulkSelection.size === 0;
     }
 
@@ -504,7 +514,7 @@
                 text: question,
                 icon: action === 'delete' ? 'warning' : 'question',
                 showCancelButton: true,
-                confirmButtonColor: action === 'delete' ? '#d33' : '#3085d6',
+                confirmButtonColor: action === 'delete' ? '#d33' : '#2874b8',
                 confirmButtonText: texts.yes,
                 cancelButtonText: texts.no,
             }).then((result) => {
@@ -533,6 +543,8 @@
             if (response.result === 'error' && response.errors?.general_error) {
                 Swal.fire({ icon: 'error', text: response.errors.general_error });
             }
+            const tbody = document.getElementById('<?= $controllerUniqueID ?>_table').tBodies[0];
+            const rowHadFocus = tbody.contains(document.activeElement);
             callback(response);
             widget.dataset.idactivo = '';
             document.querySelectorAll('#<?= $controllerUniqueID ?>_table tbody tr').forEach((row) => {
@@ -554,7 +566,7 @@
                     const deleteButton = document.createElement('button');
                     deleteButton.type = 'button';
                     deleteButton.className = 'btn btn-sm btn-link p-0 ybtndelete';
-                    deleteButton.ariaLabel = <?= json_encode(lang('Ragnos.Ragnos_delete_message')) ?>;
+                    deleteButton.ariaLabel = <?= json_encode(lang('Ragnos.a11y_delete_record')) ?>;
                     deleteButton.innerHTML = '<i class="bi bi-trash" aria-hidden="true"></i>';
                     cellParts.push(deleteButton);
                     lastCell.classList.add('<?= $controllerUniqueID ?>deleteme');
@@ -575,10 +587,12 @@
             const preselectedIndex = Number(widget.dataset.preselect || 0);
             const selectedRow = rows[preselectedIndex] || rows[0];
             if (selectedRow) {
-                selectedRow.classList.add('Ragnos_selected_row');
-                selectedRow.setAttribute('aria-selected', 'true');
+                Ragnos.A11y.markRow(tbody, selectedRow);
                 widget.dataset.idactivo = selectedRow.querySelector('td:last-child')?.dataset.idr || '';
+                if (rowHadFocus || <?= $controllerUniqueID ?>focusRow) Ragnos.A11y.recoverFocus(selectedRow);
             }
+            <?= $controllerUniqueID ?>focusRow = false;
+            Ragnos.Table.ajustaColumnas(document.getElementById('<?= $controllerUniqueID ?>_table'));
         });
     }
 </script>

@@ -50,8 +50,9 @@ $clase              = mapClassToURL($controller_class);
                         'label',                      // La clave para el texto de la opción
                         null,                         // No hay valor preseleccionado
                         [
-                            'id'    => $controllerUniqueID . '_sel',
-                            'class' => 'form-select form-select-sm shadow-sm'
+                            'id'         => $controllerUniqueID . '_sel',
+                            'aria-label' => lang('Ragnos.Ragnos_search') . ' ' . lang('Ragnos.Ragnos_in'),
+                            'class'      => 'form-select form-select-sm shadow-sm'
                         ]
                     );
                     ?>
@@ -61,10 +62,13 @@ $clase              = mapClassToURL($controller_class);
             <span class="Ragnos-searchingtitle" id="<?= $controllerUniqueID ?>_searching_title"></span>
         </div>
 
+        <p class="visually-hidden" id="<?= $controllerUniqueID ?>_keys"><?= lang('Ragnos.a11y_search_keys') ?></p>
+
         <!-- Table -->
         <div class="table-responsive shadow-sm rounded border">
             <table class="Ragnos_table table table-hover table-striped mb-0 align-middle"
-                id="<?= $controllerUniqueID ?>_table">
+                id="<?= $controllerUniqueID ?>_table"
+                aria-label="<?= esc(strip_tags((string) $title), 'attr') ?>" aria-describedby="<?= $controllerUniqueID ?>_keys">
                 <thead class="bg-body-secondary">
                     <tr>
                         <?php foreach ($tablefields as $fieldItem): ?>
@@ -72,7 +76,7 @@ $clase              = mapClassToURL($controller_class);
                                 <?= $fieldlist[$fieldItem]->getLabel(); ?>
                             </th>
                         <?php endforeach; ?>
-                        <th width="30px" class="border-bottom-0"></th>
+                        <th width="30px" class="border-bottom-0"><span class="visually-hidden"><?= lang('Ragnos.a11y_actions') ?></span></th>
                     </tr>
                 </thead>
                 <tbody>

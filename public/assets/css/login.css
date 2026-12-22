@@ -7,6 +7,7 @@
   --login-line: #d9dee6;
   --login-orange: #ea5a17;
   --login-orange-dark: #c9440d;
+  --login-button: #cc4a0e; /* naranja con contraste AA (4.6:1) con el texto blanco */
   --login-paper: #fffdfb;
 }
 
@@ -156,7 +157,7 @@ body.login-page::after {
   min-height: 3.25rem;
   border: 0;
   border-radius: 0.75rem;
-  background: var(--login-orange);
+  background: var(--login-button);
   box-shadow: 0 0.65rem 1.25rem rgba(234, 90, 23, 0.2);
   font-weight: 700;
   letter-spacing: 0.01em;
@@ -168,7 +169,7 @@ body.login-page::after {
 
 .login-box .btn-primary:hover,
 .login-box .btn-primary:focus-visible {
-  background: var(--login-orange-dark);
+  background: #b53c09;
   box-shadow: 0 0.85rem 1.5rem rgba(201, 68, 13, 0.24);
   transform: translateY(-1px);
 }

@@ -99,7 +99,7 @@ $shown   = static fn (?string $v): string => $v === null ? '' : ($v === '' ? 'âˆ
                     <th><?= esc(lang('Admin.audit_table')) ?></th>
                     <th><?= esc(lang('Admin.audit_record')) ?></th>
                     <th><?= esc(lang('Admin.audit_fields')) ?></th>
-                    <th></th>
+                    <th><span class="visually-hidden"><?= esc(lang('Ragnos.a11y_actions')) ?></span></th>
                 </tr>
             </thead>
             <tbody>

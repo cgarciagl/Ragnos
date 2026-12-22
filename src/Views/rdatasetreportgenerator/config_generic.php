@@ -38,7 +38,7 @@
 
                                 <!-- Barra de herramientas de filtros -->
                                 <div class="bg-body p-3 rounded-3 shadow-sm border mb-3">
-                                    <label
+                                    <label for="filterSelector"
                                         class="form-label small fw-bold text-uppercase text-muted mb-2 tracking-wide">
                                         <i class="bi bi-plus-circle me-1"></i> <?= lang('Ragnos.Ragnos_add_filter') ?>
                                     </label>
@@ -119,7 +119,7 @@
                                         class="fw-bold text-body mb-3 pb-2 border-bottom border-2 w-100 d-flex align-items-center">
                                         <i class="bi bi-sliders me-2"></i>
                                         <?= lang('Ragnos.Ragnos_grouping') ?>
-                                        <i class="bi bi-info-circle text-muted ms-auto fs-6" data-bs-toggle="tooltip"
+                                        <i class="bi bi-info-circle text-muted ms-auto fs-6" role="img" tabindex="0" data-bs-toggle="tooltip"
                                             data-bs-placement="top"
                                             title="<?= lang('Ragnos.Ragnos_grouping_hierarchy_help') ?>"></i>
                                     </h6>
@@ -135,7 +135,7 @@
                                             }
                                             ?>
                                             <div class="position-relative">
-                                                <label class="form-label small fw-bold text-muted text-uppercase mb-0"
+                                                <label class="form-label small fw-bold text-muted text-uppercase mb-0" for="grouping_<?= $i ?>"
                                                     style="font-size: 0.65rem;">
                                                     <?= lang('Ragnos.Ragnos_level') ?>         <?= $i ?>
                                                 </label>
@@ -143,7 +143,7 @@
                                                     <span class="input-group-text bg-body border-end-0 ps-3 text-primary">
                                                         <i class="bi bi-layers<?= $i > 1 ? '-half' : '-fill' ?>"></i>
                                                     </span>
-                                                    <select name="grouping_<?= $i ?>"
+                                                    <select name="grouping_<?= $i ?>" id="grouping_<?= $i ?>"
                                                         class="form-select border-start-0 border-light-subtle py-2 grouping-select"
                                                         data-level="<?= $i ?>" style="font-size: 0.95rem;">
                                                         <option value=""><?= lang('Ragnos.Ragnos_none_option') ?></option>
@@ -222,10 +222,10 @@
             
             <div class="row g-2 align-items-center ps-2">
                 <div class="col-md-7">
-                    <input type="text" name="filters_data[{field}][{idx}][value]" class="form-control" placeholder="<?= lang('Ragnos.Ragnos_write_search_value') ?>">
+                    <input type="text" name="filters_data[{field}][{idx}][value]" class="form-control" aria-label="{label}" placeholder="<?= lang('Ragnos.Ragnos_write_search_value') ?>">
                 </div>
                 <div class="col-md-5">
-                    <div class="btn-group w-100" role="group">
+                    <div class="btn-group w-100" role="group" aria-label="{label}">
                         <input type="radio" class="btn-check" name="filters_data[{field}][{idx}][match_type]" id="m_p_{field}_{idx}" value="partial" checked>
                         <label class="btn btn-outline-secondary border btn-sm small" for="m_p_{field}_{idx}"><?= lang('Ragnos.Ragnos_partial_match') ?></label>
                         <input type="radio" class="btn-check" name="filters_data[{field}][{idx}][match_type]" id="m_e_{field}_{idx}" value="exact">
@@ -255,7 +255,7 @@
             </div>
             
             <div class="ps-2">
-                <select name="filters_data[{field}][{idx}][value]" class="form-select">
+                <select name="filters_data[{field}][{idx}][value]" class="form-select" aria-label="{label}">
                     <option value=""><?= lang('Ragnos.Ragnos_select_option') ?></option>
                     {options}
                 </select>
@@ -282,7 +282,7 @@
             </div>
             
             <div class="ps-2">
-                <select name="filters_data[{field}][{idx}][value]" class="form-select">
+                <select name="filters_data[{field}][{idx}][value]" class="form-select" aria-label="{label}">
                     <option value="1">✅ <?= lang('Ragnos.Ragnos_yes_active') ?></option>
                     <option value="0">❌ <?= lang('Ragnos.Ragnos_no_inactive') ?></option>
                 </select>
@@ -347,13 +347,13 @@
                 <div class="col-6">
                     <div class="input-group">
                         <span class="input-group-text bg-body-secondary text-muted small"><?= lang('Ragnos.Ragnos_minimum') ?></span>
-                        <input type="number" step="any" name="filters_data[{field}][{idx}][min]" class="form-control" placeholder="0.00">
+                        <input type="number" step="any" name="filters_data[{field}][{idx}][min]" class="form-control" aria-label="{label}: <?= lang('Ragnos.Ragnos_minimum') ?>" placeholder="0.00">
                     </div>
                 </div>
                 <div class="col-6">
                     <div class="input-group">
                         <span class="input-group-text bg-body-secondary text-muted small"><?= lang('Ragnos.Ragnos_maximum') ?></span>
-                        <input type="number" step="any" name="filters_data[{field}][{idx}][max]" class="form-control" placeholder="inf">
+                        <input type="number" step="any" name="filters_data[{field}][{idx}][max]" class="form-control" aria-label="{label}: <?= lang('Ragnos.Ragnos_maximum') ?>" placeholder="inf">
                     </div>
                 </div>
             </div>
@@ -383,6 +383,7 @@
                     <span class="input-group-text bg-body border-end-0 text-muted"><i class="bi bi-search"></i></span>
                     <input type="text" class="form-control border-start-0 ragnos-search-field" 
                            id="disp_{field}_{idx}" 
+                           aria-label="{label}"
                            data-display-input="true"
                            data-target-id="val_{field}_{idx}"
                            data-target-text="txt_{field}_{idx}"
@@ -426,7 +427,7 @@
     .card-footer.sticky-bottom {
         z-index: 1020;
         backdrop-filter: blur(8px);
-        background-color: rgba(255, 255, 255, 0.9) !important;
+        background-color: rgba(var(--bs-body-bg-rgb), 0.9) !important;
     }
 
     .filter-card.sortable-ghost {
@@ -661,7 +662,7 @@
                 text: '<?= lang('Ragnos.Ragnos_clear_confirm') ?>',
                 icon: 'warning',
                 showCancelButton: true,
-                confirmButtonColor: '#3085d6',
+                confirmButtonColor: '#2874b8',
                 cancelButtonColor: '#d33',
                 confirmButtonText: '<?= lang('Ragnos.Ragnos_yes') ?>',
                 cancelButtonText: '<?= lang('Ragnos.Ragnos_cancel') ?>'

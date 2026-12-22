@@ -45,7 +45,7 @@ $tarjetas = [
 
 <div class="row">
     <?php foreach ($tarjetas as $i => [$titulo, $valor, $icono, $color]): ?>
-        <div class="col-lg-3 col-6 mb-4 animate__animated animate__fadeInUp" style="animation-delay: <?= 0.1 * ($i + 1) ?>s;">
+        <div class="col-lg-3 col-sm-6 mb-4 animate__animated animate__fadeInUp" style="animation-delay: <?= 0.1 * ($i + 1) ?>s;">
             <div class="custom-info-card">
                 <div class="icon-container" style="background-color: <?= $color ?>;">
                     <i class="bi <?= $icono ?>"></i>

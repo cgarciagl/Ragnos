@@ -24,7 +24,13 @@ $oLanguage = [
         "previous" => lang('Ragnos.Ragnos_prior'),
         "next"     => lang('Ragnos.Ragnos_next'),
         "last"     => lang('Ragnos.Ragnos_last')
-    ]
+    ],
+    // Lo que oye quien usa lector de pantalla en cada encabezado.
+    "aria" => [
+        "orderable"        => ': ' . lang('Ragnos.a11y_sort'),
+        "orderableReverse" => ': ' . lang('Ragnos.a11y_sort_reverse'),
+        "orderableRemove"  => ': ' . lang('Ragnos.a11y_sort_remove'),
+    ],
 ];
 
 $olanguage = json_encode($oLanguage);

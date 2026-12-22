@@ -594,6 +594,11 @@ jobs:
         env:
           RAGNOS_BASE_URL: http://localhost:8080/
 
+      - name: Accesibilidad (teclado, nombres) y uso en celular
+        run: node tests/e2e/demo-a11y.cjs
+        env:
+          RAGNOS_BASE_URL: http://localhost:8080/
+
       - name: Show logs on failure
         if: failure()
         run: |

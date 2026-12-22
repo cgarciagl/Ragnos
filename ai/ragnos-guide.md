@@ -237,6 +237,17 @@ rule. The third parameter of `addSearch()` only narrows the lookup window.
 - Custom actions are extra public methods of the dataset; return JSON with
   `$this->response->setJSON([...])` and read input with `getInputValue('name')`.
 
+## Custom views: accessibility and mobile
+
+Generated screens already work with the keyboard, screen readers and phones. In
+your own views:
+
+- Icon-only buttons need `title` or `aria-label`; every field needs `<label for>`.
+- Prefer `<button>` / `<a href>`. For any other clickable element add
+  `role="link" tabindex="0" data-ragnos-key` (Enter and Space then act as a click).
+- Use semantic color classes (`text-body`, `bg-body-secondary`), never color alone.
+- Wrap wide tables in `<div class="table-responsive">`; use `col-12 col-md-*`.
+
 ## API mode (automatic)
 
 Every dataset is also a JSON API with a bearer token (`POST /admin/login` returns it):

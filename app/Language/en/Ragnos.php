@@ -330,4 +330,49 @@ $lang['Ragnos_discard']                   = 'Discard';
 $lang['Ragnos_keep_editing']              = 'Keep editing';
 $lang['Ragnos_save_failed']               = 'Error saving data. See the console for details.';
 
+// Accesibilidad: textos para lectores de pantalla y teclado
+$lang['a11y_skip'] = 'Skip to content';
+$lang['a11y_main_menu'] = 'Main menu';
+$lang['a11y_actions'] = 'Actions';
+$lang['a11y_grid_keys'] = 'Up and down arrows choose the record; Enter opens it.';
+$lang['a11y_search_keys'] = 'Up and down arrows move through the results; Enter picks one; Escape cancels.';
+$lang['a11y_sort'] = 'sort by this column';
+$lang['a11y_sort_reverse'] = 'reverse the order';
+$lang['a11y_sort_remove'] = 'remove the order';
+$lang['a11y_delete_record'] = 'Delete this record';
+$lang['a11y_close'] = 'Close';
+$lang['a11y_clear_field'] = 'Clear';
+$lang['a11y_maximize'] = 'Maximize or restore';
+$lang['a11y_collapse'] = 'Collapse or expand';
+
+// Editor de texto enriquecido (htmltextarea)
+$lang['editor'] = [
+    'formatBlock' => 'Paragraph style',
+    'bold' => 'Bold',
+    'underline' => 'Underline',
+    'removeFormat' => 'Clear formatting',
+    'insertUnorderedList' => 'Bulleted list',
+    'insertOrderedList' => 'Numbered list',
+    'justifyLeft' => 'Align left',
+    'justifyCenter' => 'Align center',
+    'justifyRight' => 'Align right',
+    'outdent' => 'Decrease indent',
+    'indent' => 'Increase indent',
+    'table' => 'Insert table',
+    'createLink' => 'Insert link',
+    'code' => 'HTML source',
+    'fullscreen' => 'Fullscreen',
+    'help' => 'Help',
+    'p' => 'Paragraph',
+    'h2' => 'Heading 2',
+    'h3' => 'Heading 3',
+    'blockquote' => 'Quote',
+    'pre' => 'Code block',
+    'toolbar' => 'Text formatting',
+    'rows' => 'Rows',
+    'columns' => 'Columns',
+    'title' => 'Rich text editor',
+    'helpText' => 'Select text and use the toolbar to apply styles, lists, alignment, links or tables. HTML source mode accepts only safe formatting markup.',
+];
+
 return $lang;
