@@ -284,10 +284,10 @@
 <p>Esto le dice a Ragnos que el controlador <code>Ordenesdetalles</code> manejará los detalles relacionados con cada orden.</p>
 <p><strong>Para múltiples detalles (Pestañas):</strong>
   Si tu registro principal tiene varios tipos de detalles, pasa un arreglo de controladores. Ragnos genera una pestaña por detalle, con el título (<code>setTitle()</code>) de cada uno. En la demo, <em>Clientes</em> muestra sus órdenes y sus pagos:</p>
-<div class="highlight"><pre><span></span><code><a href="#__codelineno-1-1" id="__codelineno-1-1" name="__codelineno-1-1"></a><span class="x">$this-&gt;setDetailsController(['Tienda\ClientesOrdenes', 'Tienda\ClientesPagos']);</span>
+<div class="highlight"><pre><span></span><code><a href="#__codelineno-1-1" id="__codelineno-1-1" name="__codelineno-1-1"></a><span class="x">$this-&gt;setDetailsController(['Tienda\Clientesordenes', 'Tienda\Clientespagos']);</span>
 </code></pre></div>
 <p><img alt="Cliente con las pestañas Órdenes y Pagos" src="../img/detalles_pestanas.jpg"/></p>
-<p>Cada detalle es un dataset completo, con sus propios permisos: si el usuario no puede leer uno (en la demo, el grupo Invitado no lee <code>ClientesPagos</code>), su pestaña no aparece. Cada pestaña recibe la llave del maestro en <code>$this-&gt;master</code>, y sus acciones masivas, su importación y el <a href="../../herramientas/mcp/#maestro-detalle">servidor MCP</a> trabajan con ella.</p>
+<p>Cada detalle es un dataset completo, con sus propios permisos: si el usuario no puede leer uno (en la demo, el grupo Invitado no lee <code>Clientespagos</code>), su pestaña no aparece. Cada pestaña recibe la llave del maestro en <code>$this-&gt;master</code>, y sus acciones masivas, su importación y el <a href="../../herramientas/mcp/#maestro-detalle">servidor MCP</a> trabajan con ella.</p>
 <h3 id="el-footer-como-primera-pestana">El footer como primera pestaña</h3>
 <p>Si el maestro también tiene un <a href="../../avanzado/hooks/#_customformdatafooterid"><code>_customFormDataFooter()</code></a>, por ejemplo con estadísticas del registro, ese contenido se muestra como la primera pestaña, <strong>Resumen</strong>, y los detalles le siguen. La pantalla queda más corta y el resumen es lo primero que se ve al abrir el registro:</p>
 <p><img alt="Cliente con las pestañas Resumen, Órdenes y Pagos" src="../img/footer_pestana.jpg"/></p>
@@ -298,7 +298,7 @@
 <li>Sin detalles, el footer sigue debajo del formulario, como siempre.</li>
 </ul>
 <h3 id="detalles-anidados-y-proteccion-contra-ciclos">Detalles anidados y protección contra ciclos</h3>
-<p>Un controlador de detalle también puede declarar su propio <code>setDetailsController()</code>. En la demo, <code>Tienda\ClientesOrdenes</code> muestra <code>Tienda\Ordenesdetalles</code>, así que al abrir una orden desde la pestaña del cliente se consultan también sus renglones de producto.</p>
+<p>Un controlador de detalle también puede declarar su propio <code>setDetailsController()</code>. En la demo, <code>Tienda\Clientesordenes</code> muestra <code>Tienda\Ordenesdetalles</code>, así que al abrir una orden desde la pestaña del cliente se consultan también sus renglones de producto.</p>
 <ul>
 <li><strong>Sin referencias circulares:</strong> Ragnos propaga la cadena de controladores abiertos (<code>Ragnos_ancestors</code>) y omite automáticamente cualquier detalle que ya aparezca como ancestro, cortando cualquier ciclo (<code>A → B → A</code>).</li>
 <li><strong>Profundidad máxima:</strong> por defecto se permiten hasta <code>3</code> niveles de detalle anidados; puedes ajustarlo con <code>$this-&gt;setMaxDetailDepth(2)</code>.</li>

@@ -352,6 +352,10 @@
 </ul>
 <h2 id="crear-un-dataset">Crear un dataset</h2>
 <p>Un dataset es un controlador que extiende <code>RDatasetController</code>. Toda la configuración se realiza en el constructor.</p>
+<div class="admonition warning">
+<p class="admonition-title">Una sola mayúscula en el nombre</p>
+<p><code>app/Controllers/Tienda/Clientes.php</code> se abre en <code>/tienda/clientes</code>. El Auto Routing solo pone en mayúscula la primera letra de cada parte de la URL, así que un detalle se llama <code>Ordenesdetalles</code> y no <code>OrdenesDetalles</code>: con la segunda mayúscula, la URL en minúsculas funciona en Windows y macOS, pero da 404 en un servidor Linux.</p>
+</div>
 <h3 id="ejemplo-minimo">Ejemplo mínimo</h3>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="x">namespace App\Controllers\Tienda;</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>

@@ -285,10 +285,10 @@
 <p>This tells Ragnos that the <code>Ordenesdetalles</code> controller will handle the details related to each order.</p>
 <p><strong>For multiple details (Tabs):</strong>
   If your main record has several kinds of details, pass an array of controllers. Ragnos creates one tab per detail, titled with each one's <code>setTitle()</code>. In the demo, <em>Customers</em> shows its orders and its payments:</p>
-<div class="highlight"><pre><span></span><code><a href="#__codelineno-1-1" id="__codelineno-1-1" name="__codelineno-1-1"></a><span class="x">$this-&gt;setDetailsController(['Tienda\ClientesOrdenes', 'Tienda\ClientesPagos']);</span>
+<div class="highlight"><pre><span></span><code><a href="#__codelineno-1-1" id="__codelineno-1-1" name="__codelineno-1-1"></a><span class="x">$this-&gt;setDetailsController(['Tienda\Clientesordenes', 'Tienda\Clientespagos']);</span>
 </code></pre></div>
 <p><img alt="Customer with the Órdenes and Pagos tabs" src="../img/detalles_pestanas.jpg"/></p>
-<p>Each detail is a full dataset with its own permissions: if the user can't read one (in the demo, the Invitado group can't read <code>ClientesPagos</code>), its tab doesn't appear. Each tab gets the master's key in <code>$this-&gt;master</code>, and its bulk actions, import and the <a href="../../herramientas/mcp/#master-detail">MCP server</a> work with it.</p>
+<p>Each detail is a full dataset with its own permissions: if the user can't read one (in the demo, the Invitado group can't read <code>Clientespagos</code>), its tab doesn't appear. Each tab gets the master's key in <code>$this-&gt;master</code>, and its bulk actions, import and the <a href="../../herramientas/mcp/#master-detail">MCP server</a> work with it.</p>
 <h3 id="the-footer-as-the-first-tab">The Footer as the First Tab</h3>
 <p>If the master also has a <a href="../../avanzado/hooks/#_customformdatafooterid"><code>_customFormDataFooter()</code></a>, for example with statistics about the record, that content is shown as the first tab, <strong>Summary</strong>, followed by the details. The screen is shorter and the summary is the first thing you see when opening the record:</p>
 <p><img alt="Customer with the Resumen, Órdenes and Pagos tabs" src="../img/footer_pestana.jpg"/></p>
@@ -299,7 +299,7 @@
 <li>Without details, the footer stays below the form, as always.</li>
 </ul>
 <h3 id="nested-details-and-cycle-protection">Nested Details and Cycle Protection</h3>
-<p>A detail controller can also declare its own <code>setDetailsController()</code>. In the demo, <code>Tienda\ClientesOrdenes</code> declares <code>Tienda\Ordenesdetalles</code>, so opening an order from a customer's tab also displays its product lines.</p>
+<p>A detail controller can also declare its own <code>setDetailsController()</code>. In the demo, <code>Tienda\Clientesordenes</code> declares <code>Tienda\Ordenesdetalles</code>, so opening an order from a customer's tab also displays its product lines.</p>
 <ul>
 <li><strong>No circular references:</strong> Ragnos propagates the chain of open controllers (<code>Ragnos_ancestors</code>) and automatically omits any detail that already appears as an ancestor, cutting off any cycle (<code>A → B → A</code>).</li>
 <li><strong>Maximum depth:</strong> up to <code>3</code> nested detail levels are allowed by default; you can adjust this with <code>$this-&gt;setMaxDetailDepth(2)</code>.</li>
