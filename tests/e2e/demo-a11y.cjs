@@ -18,7 +18,7 @@ const BASE = (process.env.RAGNOS_BASE_URL || 'http://localhost:8080/').replace(/
 
 const CATALOGS = ['tienda/clientes', 'tienda/empleados', 'tienda/productos', 'tienda/ordenes', 'usuarios', 'gruposdeusuarios'];
 const PAGES = [
-  'admin/index', 'tienda/tablero', 'admin/perfil', 'auditoria', 'proceso/showprogress',
+  'admin/index', 'tienda/tablero', 'admin/perfil', 'auditoria', 'tienda/proceso/showprogress',
   'tienda/reportes/ventaspormes', 'tienda/reportes/ventasporpais', 'tienda/reportes/reporte_avanzado',
 ];
 
@@ -44,7 +44,10 @@ const session = async (browser, options) => {
   return page;
 };
 
-const open = (page, url) => page.goto(BASE + url, { waitUntil: 'networkidle' });
+const open = async (page, url) => {
+  const response = await page.goto(BASE + url, { waitUntil: 'networkidle' });
+  if (response && !response.ok()) problems.push(`${url} respondió ${response.status()}`);
+};
 const SELECTED = '.Ragnos-widget tbody tr.Ragnos_selected_row';
 const DRAWER = '#ragnosDetailDrawer';
 const FORM = '.Ragnos-formcontent form';
@@ -132,6 +135,8 @@ const keyboard = async (browser) => {
   check('el aviso se puede usar con Tab', await focusIs(page, '.swal2-container *'));
   await page.click('.swal2-cancel');
   await page.waitForSelector('.swal2-container', { state: 'detached' });
+  // El aviso devuelve el foco un instante después de cerrarse.
+  check('seguir editando devuelve el foco al campo', await focusIs(page, `${DRAWER} [name=quantityOrdered]`));
   check('seguir editando conserva los cambios', (await drawerOpen()) && (await quantity.inputValue()) === '5');
 
   // Búsqueda dentro del panel
