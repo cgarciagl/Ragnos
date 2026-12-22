@@ -276,7 +276,7 @@
 <h1 id="rendimiento-con-muchos-datos">Rendimiento con muchos datos</h1>
 <p>Esta página dice qué esperar de Ragnos con tablas de un millón de registros, qué hace por ti y qué te toca decidir a ti.</p>
 <h2 id="cuanto-tarda">Cuánto tarda</h2>
-<p>Mediciones con la demo Classicmodels ampliada a un millón de clientes, un millón de órdenes, un millón de pagos y dos millones de renglones, en una máquina de 4 núcleos y 15 GB de memoria. Es el tiempo completo de la petición, sin agregar ningún índice a los que trae la demo. Tómalas como orden de magnitud: tu servidor y tus datos darán otras.</p>
+<p>Mediciones con la demo Classicmodels ampliada a un millón de clientes, un millón de órdenes, un millón de pagos y dos millones de renglones, en una máquina de 4 núcleos y 15 GB de memoria. Es el tiempo completo de la petición, sin agregar ningún índice a los que trae la demo. En los ordenamientos y las búsquedas, MariaDB trabajó con 2 GB de memoria para datos (mira <a href="#memoria-de-la-base-de-datos">Memoria de la base de datos</a>). Tómalas como orden de magnitud: tu servidor y tus datos darán otras.</p>
 <table>
 <thead>
 <tr>
@@ -303,7 +303,7 @@
 </tr>
 <tr>
 <td>Ordenar por el texto de una relación (<code>addSearch</code>)</td>
-<td>1 a 6 s</td>
+<td>1 a 4 s</td>
 <td>0.3 a 1 s</td>
 </tr>
 <tr>
@@ -313,8 +313,8 @@
 </tr>
 <tr>
 <td>Buscar un número en órdenes, con un total calculado</td>
-<td>14 s</td>
-<td>18 s</td>
+<td>2 a 4 s</td>
+<td>7 s</td>
 </tr>
 <tr>
 <td>El mismo número, solo en su columna</td>
@@ -355,6 +355,7 @@
 <li><strong>Solo trae la página que se ve.</strong> Cuando la grilla tiene relaciones o campos calculados, primero pide las llaves de la página, ya ordenadas, y después completa esas pocas filas. Así un total por subconsulta se calcula para 10 filas y no para toda la tabla.</li>
 <li><strong>Cuenta una vez, o ninguna.</strong> Si la página trae menos filas que el límite, el total ya se sabe y no se consulta.</li>
 <li><strong>No busca letras en números.</strong> Al buscar "garcía", omite los campos calculados con regla <code>money</code>, <code>decimal</code>, <code>numeric</code> o <code>integer</code>.</li>
+<li><strong>Resuelve de una vez los totales y las relaciones que buscas.</strong> En una tabla de más de 20 000 registros no suma los renglones orden por orden: pide en un solo recorrido qué órdenes suman lo que buscas (mira <a href="#campos-calculados-que-se-buscan-filtran-u-ordenan">Campos calculados</a>).</li>
 <li><strong>Pone un tope al reporte avanzado</strong>, para que un reporte sin filtros no agote la memoria del servidor.</li>
 </ul>
 <h2 id="que-te-toca-a-ti">Qué te toca a ti</h2>
@@ -364,27 +365,42 @@
 </code></pre></div>
 <p>La búsqueda de la grilla busca el texto en cualquier parte del valor ("contiene"), y un índice normal no sirve para eso: el motor recorre la tabla. Con tablas muy grandes, enseña a tus usuarios a buscar en una sola columna o a usar el botón <strong>Filtros</strong>.</p>
 <h3 id="campos-calculados-que-se-buscan-filtran-u-ordenan">Campos calculados que se buscan, filtran u ordenan</h3>
-<p>Un campo con <code>query</code> no se puede indexar. Mostrarlo en la grilla sale barato, pero <strong>buscar, filtrar u ordenar por él obliga a calcularlo en cada fila</strong>. En la prueba, filtrar las órdenes con total mayor que 10 000 tardó unos 8 s.</p>
-<p>Si se usa mucho, guarda el valor en una columna con índice y actualízalo desde el detalle, en los hooks. En la prueba, las consultas del mismo filtro bajaron a 0.5 s:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="x">// En el dataset de renglones; orders.total es una columna real con índice</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="x">function _afterInsert() { $this-&gt;actualizarTotal(); }</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="x">function _afterUpdate() { $this-&gt;actualizarTotal(); }</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="x">function _afterDelete() { $this-&gt;actualizarTotal(); }</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="x">private function actualizarTotal(): void</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="x">{</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="x">    $this-&gt;db-&gt;table('orders')</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="x">        -&gt;set('total', portableSql('(SELECT COALESCE(SUM(od.`quantityOrdered` * od.`priceEach`), 0)</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="x">                                     FROM orderdetails od</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="x">                                     WHERE od.`orderNumber` = orders.`orderNumber`)'), false)</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="x">        -&gt;where('orderNumber', $this-&gt;master)</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="x">        -&gt;update();</span>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="x">}</span>
+<p>Un campo con <code>query</code> no se puede indexar. Mostrarlo en la grilla sale barato, pero <strong>buscar, filtrar u ordenar por él obliga a calcularlo en cada fila</strong>. En la prueba, filtrar las órdenes con total mayor que 10 000 tardó 3 s en MariaDB y 4 s en PostgreSQL.</p>
+<p>Esos tiempos dependen de que Ragnos reconozca la consulta y pueda calcular todos los totales en un solo recorrido. Lo hace cuando tiene esta forma:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="k">select</span><span class="w"> </span><span class="k">sum</span><span class="p">(</span><span class="n">od</span><span class="p">.</span><span class="o">`</span><span class="n">quantityOrdered</span><span class="o">`</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">od</span><span class="p">.</span><span class="o">`</span><span class="n">priceEach</span><span class="o">`</span><span class="p">)</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="n">orderdetails</span><span class="w"> </span><span class="n">od</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">od</span><span class="p">.</span><span class="o">`</span><span class="n">orderNumber</span><span class="o">`</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">orders</span><span class="p">.</span><span class="o">`</span><span class="n">orderNumber</span><span class="o">`</span>
+</code></pre></div>
+<ul>
+<li>Es un solo <code>SUM</code>, <code>AVG</code>, <code>MIN</code> o <code>MAX</code> sobre una tabla, sin más condiciones que la que une el renglón con el registro.</li>
+<li>La condición usa el campo ID del dataset, y es un número entero en las dos tablas.</li>
+<li>El motor es MySQL, MariaDB o PostgreSQL.</li>
+<li>La búsqueda es de tres caracteres o más y no hay otra condición: ni otro filtro, ni <code>_filters()</code>, ni un maestro. Con otra condición quedan menos filas y conviene ir una por una.</li>
+</ul>
+<p>Con cualquier otra consulta (<code>COUNT</code>, <code>COALESCE(SUM(...), 0)</code>, varias tablas) el resultado es igual de correcto, pero se calcula registro por registro: en la prueba, de dos a cinco veces más lento.</p>
+<p>Si la pregunta es diaria, guarda el valor en una columna con índice y actualízalo desde el detalle, en los hooks. En la prueba, las consultas del mismo filtro bajaron a 0.5 s:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="x">// En el dataset de renglones; orders.total es una columna real con índice</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="x">function _afterInsert() { $this-&gt;actualizarTotal(); }</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="x">function _afterUpdate() { $this-&gt;actualizarTotal(); }</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="x">function _afterDelete() { $this-&gt;actualizarTotal(); }</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="x">private function actualizarTotal(): void</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="x">{</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="x">    $this-&gt;db-&gt;table('orders')</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="x">        -&gt;set('total', portableSql('(SELECT COALESCE(SUM(od.`quantityOrdered` * od.`priceEach`), 0)</span>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="x">                                     FROM orderdetails od</span>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="x">                                     WHERE od.`orderNumber` = orders.`orderNumber`)'), false)</span>
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="x">        -&gt;where('orderNumber', $this-&gt;master)</span>
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="x">        -&gt;update();</span>
+<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="x">}</span>
 </code></pre></div>
 <p>Los hooks corren dentro de la transacción del guardado: el renglón y el total cambian juntos o no cambia ninguno.</p>
+<h3 id="memoria-de-la-base-de-datos">Memoria de la base de datos</h3>
+<p>MariaDB y MySQL reservan 128 MB para tener datos a mano si no se les dice otra cosa. Cuando las tablas no caben ahí, cada consulta grande vuelve a leer el disco: en la prueba, una misma consulta pasó de 4 a más de 20 s. En un servidor dedicado a la base, se suele dar a <code>innodb_buffer_pool_size</code> entre la mitad y tres cuartas partes de la memoria:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="k">[mysqld]</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="na">innodb_buffer_pool_size</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">2G</span>
+</code></pre></div>
 <h3 id="tope-del-reporte-avanzado">Tope del reporte avanzado</h3>
 <p>El reporte se arma completo en memoria y se dibuja en una sola página. Si los filtros dejan más de <strong>20 000 filas</strong>, en su lugar aparece un aviso con el número de filas que pide acotar los filtros. El tope se cambia por dataset:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="x">$this-&gt;setReportLimit(50000); // 0 = sin tope</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="x">$this-&gt;setReportLimit(50000); // 0 = sin tope</span>
 </code></pre></div>
 <p>Al subirlo, sube también <code>memory_limit</code>. En la prueba, 114 000 filas de cuatro columnas cupieron en 128 MB y tardaron 7 s; un millón no cupo. El botón de Excel envía el reporte al servidor, así que <code>post_max_size</code> debe alcanzar: calcula unos 4 MB por cada 20 000 filas de cuatro columnas.</p>
 <h3 id="importaciones-grandes">Importaciones grandes</h3>
