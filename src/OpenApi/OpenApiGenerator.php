@@ -47,7 +47,8 @@ final class OpenApiGenerator
             'servers'    => [['url' => rtrim($serverUrl, '/')]],
             'security'   => [['BearerAuth' => []]],
             'tags'       => [],
-            'paths'      => [
+            // Con CodeIgniter Shield, admin/login no entrega tokens: los emite Shield.
+            'paths'      => \Ragnos\Auth\Drivers\ShieldAuthDriver::isActive() ? [] : [
                 '/admin/login' => $this->loginPath(),
             ],
             'components' => [

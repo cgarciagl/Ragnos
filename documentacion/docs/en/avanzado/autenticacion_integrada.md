@@ -155,7 +155,7 @@ In Ragnos Framework, the authentication subsystem is decoupled under an **Adapte
 2. **`shield`**:
    - Direct integration with [CodeIgniter 4 Shield](https://shield.codeigniter.com/).
    - Maps calls to Shield APIs (`auth()`, `auth()->user()`, `auth('tokens')`, etc.).
-   - If Shield is not installed in the project, the system automatically falls back safely to the native driver.
+   - If Shield is not installed in the project, the system uses the native driver. The accounts in `gen_usuarios` can then sign in, including `admin`: change its password even if you use Shield, and check with `php spark ragnos:doctor` that the package is there.
    - The [MCP server](../herramientas/mcp.md#with-codeigniter-shield) uses it too: `--user` is the Shield username or email.
 
 ### Driver Configuration
@@ -171,6 +171,62 @@ Or override it per environment in your `.env` file:
 ```ini
 ragnos.authDriver = shield
 ```
+
+### Installing and configuring Shield
+
+1. Install the package and let it configure your `app/` (it publishes `Auth.php`, `AuthGroups.php` and `AuthToken.php`, adds its routes and sets `$csrfProtection = 'session'`):
+
+    ```bash
+    composer require codeigniter4/shield
+    php spark shield:setup
+    php spark migrate --all
+    ```
+
+2. In `app/Config/AuthGroups.php`, add the groups your modules use to `$groups`. The key is compared with the names in `checkUserInGroup()` and `setPermissions()`, ignoring case:
+
+    ```php
+    'administrador' => ['title' => 'Administrator', 'description' => 'Full access'],
+    'capturista'    => ['title' => 'Data entry', 'description' => 'Captures data'],
+    ```
+
+3. In `app/Config/Auth.php`, close registration if an administrator creates the accounts:
+
+    ```php
+    public bool $allowRegistration = false;
+    ```
+
+    !!! warning "Shield ships with registration open"
+
+        With the default value, anyone can create an account from the login screen, and that account opens every module that only calls `checkLogin()`.
+
+4. Turn on the driver in `.env` with `ragnos.authDriver = shield` and create the first administrator (it asks for the password):
+
+    ```bash
+    php spark shield:user create -n ana -e ana@company.com -g administrador
+    ```
+
+5. Check everything with `php spark ragnos:doctor`: it warns if the package, its routes or its tables are missing, if `csrfProtection` is not `session` and if registration is open.
+
+The accounts in `gen_usuarios` are not copied to Shield: create yours with `shield:user`.
+
+### What changes on screen with Shield
+
+| Screen | With Shield |
+| :--- | :--- |
+| `admin/login` | Goes to Shield's screen (`/login`) and, after signing in, the user returns to the page they asked for. If the Email2FA code is pending, it goes to that step |
+| Banned account (`$user->ban()`) | Loses access on its next request, even with an open session, and sees the reason on the login screen |
+| *My profile* | Shows the Shield user and groups |
+| *Change password* | Changes the Shield password and applies its rules (`Auth::$passwordValidators`) |
+| *Administration* menu | Shows *Permissions by dataset*; it doesn't link to *Users* or *User groups*, which edit the native accounts |
+| `POST admin/login` in API mode | Answers 400: Shield issues the tokens |
+
+To give a Shield user an API token:
+
+```php
+$token = $user->generateAccessToken('mobile-app')->raw_token; // shown only once
+```
+
+The client sends it as usual, in `Authorization: Bearer <token>`.
 
 ### `RagnosAuthInterface` Contract Methods
 

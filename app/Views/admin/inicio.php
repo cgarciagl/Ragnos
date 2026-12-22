@@ -109,12 +109,18 @@ $tarjetas = [
                     <h3 class="card-title mb-0"><i class="bi bi-lightning-charge me-2"></i><?= lang('Admin.home_quick') ?></h3>
                 </div>
                 <div class="list-group list-group-flush">
+                    <?php if (\Ragnos\Auth\Drivers\ShieldAuthDriver::isActive()): ?>
+                    <a class="list-group-item list-group-item-action" href="<?= site_url('permisos') ?>">
+                        <i class="bi bi-shield-check me-2"></i><?= lang('Admin.perm_button') ?>
+                    </a>
+                    <?php else: ?>
                     <a class="list-group-item list-group-item-action" href="<?= site_url('usuarios') ?>">
                         <i class="bi bi-person-circle me-2"></i><?= lang('Admin.menu_users') ?>
                     </a>
                     <a class="list-group-item list-group-item-action" href="<?= site_url('gruposdeusuarios') ?>">
                         <i class="bi bi-people me-2"></i><?= lang('Admin.home_card_groups') ?>
                     </a>
+                    <?php endif ?>
                     <a class="list-group-item list-group-item-action" href="<?= site_url('admin/perfil') ?>">
                         <i class="bi bi-person-badge-fill me-2"></i><?= lang('Admin.profile_title') ?>
                     </a>

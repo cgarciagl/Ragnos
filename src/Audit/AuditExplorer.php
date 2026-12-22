@@ -213,7 +213,7 @@ final class AuditExplorer
      *
      * @return array<int, string>
      */
-    private function userNames(array $ids): array
+    public function userNames(array $ids): array
     {
         $ids = array_values(array_unique(array_filter(array_map('intval', $ids))));
         if ($ids === []) {

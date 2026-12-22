@@ -163,28 +163,30 @@ class MenuBuilder
         $menu = $this->appendConfiguredItems($menu, $auth);
 
         // 6. Administración (Solo para grupo administrador)
-        $adminGroups = \Ragnos\Auth\Drivers\ShieldAuthDriver::isActive() ? \Ragnos\Auth\PermissionStore::shieldAdminGroups() : ['administrador'];
+        // Con Shield no se enlaza a Usuarios ni a Grupos: editan gen_usuarios, y esas
+        // cuentas no pueden entrar (las de Shield se administran con shield:user).
+        $shield      = \Ragnos\Auth\Drivers\ShieldAuthDriver::isActive();
+        $adminGroups = $shield ? \Ragnos\Auth\PermissionStore::shieldAdminGroups() : ['administrador'];
         if (array_filter($adminGroups, static fn ($g) => $auth->isUserInGroup($g)) !== []) {
             $menu[] = [
                 'title'    => lang('Admin.menu_administration'),
                 'icon'     => 'bi-shield-lock',
                 'children' => [
-                    [
-                        'title' => lang('Admin.menu_users'),
-                        'url'   => site_url('usuarios'),
-                        'icon'  => 'bi-person-circle',
-                    ],
-                    \Ragnos\Auth\Drivers\ShieldAuthDriver::isActive()
-                        ? [
+                    ...($shield
+                        ? [[
                             'title' => lang('Admin.perm_button'),
                             'url'   => site_url('permisos'),
                             'icon'  => 'bi-shield-check',
-                        ]
-                        : [
+                        ]]
+                        : [[
+                            'title' => lang('Admin.menu_users'),
+                            'url'   => site_url('usuarios'),
+                            'icon'  => 'bi-person-circle',
+                        ], [
                             'title' => lang('Admin.menu_groups'),
                             'url'   => site_url('gruposdeusuarios'),
                             'icon'  => 'bi-people',
-                        ],
+                        ]]),
                     [
                         'title' => lang('Admin.audit_menu'),
                         'url'   => site_url('auditoria'),

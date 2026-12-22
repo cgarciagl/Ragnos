@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Ragnos\Auth\Drivers;
 
 use Ragnos\Auth\RagnosAuthInterface;
+use Ragnos\Auth\ShieldPermissionMatrix;
 use RuntimeException;
 
 /**
@@ -53,10 +54,143 @@ class ShieldAuthDriver implements RagnosAuthInterface
         }
 
         try {
-            return auth()->loggedIn();
+            if (!auth()->loggedIn()) {
+                return false;
+            }
+
+            // Igual que el filtro 'session' de Shield: una sesión abierta deja de
+            // valer si la cuenta se suspende o queda sin activar.
+            $user   = auth()->user();
+            $reason = $user === null ? null : self::blockedReason($user);
+            if ($reason !== null) {
+                auth()->logout();
+                session()->setFlashdata('error', $reason);
+
+                return false;
+            }
+
+            return true;
         } catch (\Throwable) {
             return false;
         }
+    }
+
+    /**
+     * Motivo por el que una cuenta de Shield no puede usar el sistema
+     * (suspendida o sin activar), o null si puede.
+     */
+    public static function blockedReason(object $user): ?string
+    {
+        if (method_exists($user, 'isBanned') && $user->isBanned()) {
+            $message = method_exists($user, 'getBanMessage') ? $user->getBanMessage() : null;
+
+            return $message !== null && $message !== '' ? (string) $message : lang('Auth.logOutBannedUser');
+        }
+        if (method_exists($user, 'isActivated') && !$user->isActivated()) {
+            return lang('Auth.activationBlocked');
+        }
+
+        return null;
+    }
+
+    private function shield(?string $alias = null): object
+    {
+        if (!function_exists('auth')) {
+            throw new RuntimeException('CodeIgniter Shield no está instalado.');
+        }
+
+        return auth($alias);
+    }
+
+    /**
+     * Dirección a la que va admin/login cuando la aplicación usa Shield: su
+     * pantalla de inicio de sesión, o el segundo paso (Email2FA) si quedó
+     * pendiente. La página que el usuario pidió (bef_uri) se entrega a Shield
+     * para que lo devuelva a ella después de entrar.
+     */
+    public function loginUrl(): string
+    {
+        if ($this->checkLogin()) {
+            return site_url('admin');
+        }
+
+        $session = session();
+        $before  = (string) ($session->get('bef_uri') ?? '');
+        $session->remove('bef_uri');
+        // El aviso de cuenta suspendida debe llegar a la pantalla de Shield, un
+        // redirect más adelante.
+        $session->keepFlashdata('error');
+        // Las direcciones de datos (AJAX) no son páginas a las que volver.
+        if ($before !== '' && !str_contains($before, 'getFormData') && !str_contains($before, 'getAjaxGridData')) {
+            $session->setTempdata('beforeLoginUrl', $before, 300);
+        }
+
+        $route = 'login';
+        try {
+            $authenticator = $this->shield('session')->getAuthenticator();
+            if (method_exists($authenticator, 'isPending') && $authenticator->isPending()) {
+                $route = 'auth-action-show';
+            }
+        } catch (\Throwable) {
+            // Sin estado pendiente que consultar: la pantalla de entrada.
+        }
+
+        return site_url(route_to($route) ?: 'login');
+    }
+
+    /**
+     * Datos del usuario para "Mi perfil", con las claves que usa la vista
+     * (las de gen_usuarios). Los grupos son los títulos de AuthGroups.
+     *
+     * @return array<string, mixed>
+     */
+    public function profile(): array
+    {
+        $user = $this->shield()->user();
+        if ($user === null) {
+            return [];
+        }
+
+        $titles = (new ShieldPermissionMatrix())->groups();
+        $groups = array_map(
+            static fn ($group): string => $titles[strtolower((string) $group)] ?? (string) $group,
+            (array) $user->getGroups()
+        );
+        $login = (string) ($user->username ?? '') !== '' ? (string) $user->username : (string) ($user->email ?? '');
+
+        return [
+            'usu_id'     => (int) $user->id,
+            'usu_login'  => $login,
+            'usu_nombre' => $login,
+            'usu_activo' => self::blockedReason($user) === null ? 'S' : 'N',
+            'usu_avatar' => null,
+            'gru_nombre' => $groups === [] ? null : implode(', ', $groups),
+        ];
+    }
+
+    /**
+     * Cambia la contraseña del usuario actual en Shield, con sus reglas
+     * (Auth::$passwordValidators).
+     *
+     * @return array<string, string> errores por campo (actual, password); vacío si se cambió
+     */
+    public function changePassword(string $current, string $new): array
+    {
+        $user = $this->shield()->user();
+        $hash = $user === null ? '' : (string) $user->getPasswordHash();
+        if ($hash === '' || !service('passwords')->verify($current, $hash)) {
+            return ['actual' => lang('Admin.pw_wrong_current')];
+        }
+
+        $result = service('passwords')->check($new, $user);
+        if (!$result->isOK()) {
+            return ['password' => (string) $result->reason()];
+        }
+
+        $user->password = $new;
+        $this->shield()->getProvider()->save($user);
+
+        return [];
     }
 
     /**

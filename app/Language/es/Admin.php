@@ -49,6 +49,7 @@ return [
     'tfa_code_required' => 'Esta cuenta usa verificación en dos pasos: envía el código en el campo "codigo".',
     'tfa_migrate' => 'Ejecuta "php spark migrate" para habilitar la verificación en dos pasos.',
     'tfa_shield' => 'Con CodeIgniter Shield, la verificación en dos pasos se configura en Shield (acción Email2FA).',
+    'shield_api_login' => 'Esta aplicación usa CodeIgniter Shield: obtén un token de acceso personal de Shield y envíalo en Authorization: Bearer.',
     'tfa_setup_expired' => 'La activación expiró; empieza de nuevo.',
     'tfa_already_enabled' => 'La verificación en dos pasos ya está activa. Para cambiar de app, desactívala primero (contraseña y código) y vuelve a activarla.',
     'tfa_api_enroll_required' => 'Tu grupo exige la verificación en dos pasos. Actívala desde Mi perfil en la aplicación web antes de usar la API.',
