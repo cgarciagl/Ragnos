@@ -203,6 +203,21 @@ class RSearchField extends RFieldDecorator
             || getInputValue('Ragnos_id_' . $this->getFieldName()) !== null;
     }
 
+    /**
+     * El formulario web envía la llave nueva y la anterior: se comparan ellas y
+     * no los textos, porque dos registros distintos pueden llamarse igual.
+     */
+    public function hasChanged(): bool
+    {
+        $name = $this->getFieldName();
+        if (getInputValue('Ragnos_id_' . $name) !== null
+            && getInputValue('Ragnos_value_ant_Ragnos_id_' . $name) !== null) {
+            return fieldHasChanged($name);
+        }
+
+        return parent::hasChanged();
+    }
+
     public function getDataFromInput(IncomingRequest $request): mixed
     {
         $val = getInputValue('Ragnos_id_' . $this->getFieldName());

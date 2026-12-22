@@ -39,6 +39,7 @@ namespace App\Controllers\SeguridadLlaves {
     class Pedidos extends RDatasetController
     {
         public static mixed $default = null;
+        public static string $rules = '';
         public static ?int $hookCliente = null;
         public static string $catalogo = 'SeguridadLlaves\Clientes';
 
@@ -49,7 +50,7 @@ namespace App\Controllers\SeguridadLlaves {
             $this->setTableName('llave_pedidos');
             $this->setIdField('id');
             $this->addField('texto', ['label' => 'Texto', 'rules' => 'required']);
-            $this->addField('cliente', ['label' => 'Cliente', 'default' => self::$default]);
+            $this->addField('cliente', ['label' => 'Cliente', 'rules' => self::$rules, 'default' => self::$default]);
             $this->addSearch('cliente', self::$catalogo);
             $this->setTableFields(['texto', 'cliente']);
         }
@@ -109,6 +110,7 @@ namespace Tests\Ragnos\Regression {
         {
             Pedidos::$default     = null;
             Pedidos::$hookCliente = null;
+            Pedidos::$rules       = '';
             Pedidos::$catalogo    = 'SeguridadLlaves\Clientes';
             $this->dropTables();
             parent::tearDown();
@@ -202,10 +204,33 @@ namespace Tests\Ragnos\Regression {
 
         public function testElValorAnteriorQueMandaElClienteNoCuenta(): void
         {
-            // Finge que el registro 1 ya apuntaba al cliente oculto 3.
-            $post = $this->form(1, 'z', [3, 'Ajeno'], [3, 'otro texto']);
+            // El registro 1 apunta al 1; el cliente finge otra llave anterior.
+            $this->assertArrayHasKey('cliente', $this->save($this->form(1, 'z', [3, 'Ajeno'], [4, 'Otro ajeno'])));
+            $this->assertSame(1, $this->clienteDe(1));
 
-            $this->assertArrayHasKey('cliente', $this->save($post));
+            // Si finge que ya tenía la 3, el campo cuenta como no cambiado: no se escribe.
+            $this->save($this->form(1, 'z', [3, 'Ajeno'], [3, 'otro texto']));
+            $this->assertSame(1, $this->clienteDe(1));
+        }
+
+        public function testCambiarEntreDosRegistrosConElMismoNombreSeGuarda(): void
+        {
+            $this->db->table('llave_clientes')->where('id', 2)->update(['nombre' => 'Uno']);
+
+            $this->assertSame([], $this->save($this->form(1, 'z', [2, 'Uno'], [1, 'Uno'])));
+            $this->assertSame(2, $this->clienteDe(1));
+        }
+
+        public function testVaciarLaLlaveSeGuardaComoNull(): void
+        {
+            $this->assertSame([], $this->save($this->form(1, 'z', ['', ''], [1, 'Uno'])));
+            $this->assertNull($this->clienteDe(1));
+        }
+
+        public function testUnBuscadorDeSoloLecturaNoCambiaAunqueElTextoSeaIgual(): void
+        {
+            Pedidos::$rules = 'readonly';
+            $this->assertArrayHasKey('cliente', $this->save($this->form(1, 'z', [2, 'Uno'], [1, 'Uno'])));
             $this->assertSame(1, $this->clienteDe(1));
         }
 

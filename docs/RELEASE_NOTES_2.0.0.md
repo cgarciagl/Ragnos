@@ -38,6 +38,7 @@ The biggest Ragnos release so far, published together with **PyroStudio 2.0**. I
 - **Two-step verification (TOTP, RFC 6238):** QR enrollment in the profile, 10 recovery codes, replay protection, mandatory per group (`$twoFactorRequiredGroups`), a 15-minute lockout after 5 wrong codes in a row, and a `codigo` field for API login. No external dependencies; the QR code is drawn in the browser.
 - **Master-detail checks the master:** a detail only answers if the user can see the `Ragnos_master` record in a master that declares it (read permission and its `_filters()`), and saved rows must still belong to that master. Before, the API and MCP trusted the value the client sent.
 - **`addSearch` keys are checked on save:** the form, the API and MCP only accept a related record the user can see in the other dataset (read permission and its `_filters()`). A record that already pointed to a hidden one can still be edited; override `_isSearchKeyVisible()` for another rule.
+- **Fixed:** in the form, changing an `addSearch` field to another record with the same display text was silently not saved. The keys are compared now, not the texts (`fieldHasChanged()` in hooks too).
 - **Audit history (`history/{id}`) shows only what the dataset shows:** declared fields and the primary key, secrets masked, and who/IP/browser for administrators only.
 - **Hardened import:** `addSearch` lookups only find records the user can see in the related dataset, and an XLSX can't inflate beyond 200 MB whatever its ZIP headers claim.
 

@@ -156,6 +156,14 @@ if (!function_exists('oldValue')) {
 if (!function_exists('fieldHasChanged')) {
     function fieldHasChanged($fieldname)
     {
+        // Un campo addSearch envía desde el formulario su texto y, aparte, su
+        // llave: manda la llave, porque dos registros pueden llamarse igual.
+        $key    = getInputValue('Ragnos_id_' . $fieldname);
+        $oldKey = getInputValue('Ragnos_value_ant_Ragnos_id_' . $fieldname);
+        if (is_scalar($key) && is_scalar($oldKey)) {
+            return (string) $key !== (string) $oldKey;
+        }
+
         return (newValue($fieldname) != oldValue($fieldname));
     }
 }
