@@ -8,19 +8,26 @@ El núcleo de Ragnos viaja **dentro de tu proyecto** (`src/` y `public/assets/`)
 | :--- | :--- | :--- |
 | `src/` | Ragnos | Se reemplaza completa |
 | `public/assets/` (salvo `js/custom.js` y `css/custom.css`) | Ragnos | Se reemplaza |
-| `public/assets/js/custom.js` y `css/custom.css` | Tuyos | No se tocan |
+| `public/assets/js/custom.js` y `css/custom.css` | Tuyos (`custom.js` trae además funciones de la demo) | No se sobrescriben; el paso 5 fusiona lo nuevo |
 | Tus controladores, vistas y modelos en `app/` | Tuyos | No se tocan |
-| `app/Config/` (`Filters.php`, `Security.php`, `Routes.php`, `RagnosConfig.php`, `RagnosMenu.php`...), `app/Libraries/Passwords.php`, `app/Libraries/MenuBuilder.php`, `app/Services/Admin_aut.php`, `app/Controllers/Admin.php`, `Usuarios.php`, `Gruposdeusuarios.php`, `Searchusuarios.php`, `app/Views/template/`, `app/Views/admin/` (`login.php`, `inicio.php`, `perfil.php`, `busqueda.php`...), `app/Commands/`, `app/Language/*/Ragnos.php`, `app/Language/*/Admin.php` | Vienen con Ragnos pero viven en tu `app/` | Se comparan y los cambios nuevos se llevan a mano |
-| Demo Classicmodels: `app/Controllers/Tienda/`, `app/Views/tienda/`, `app/Views/admin/dashboard.php` y `ventas_por_pais.php`, `app/Models/Dashboard.php`, `app/Controllers/Proceso.php`, `app/Language/*/Demo.php` | Ragnos (demo) | Si conservas la demo, se reemplazan; si no la usas, puedes borrarlos |
-| `app/Database/Migrations/` | Ragnos | Se copian las nuevas y se ejecutan |
+| `app/Config/` (`Filters.php`, `Security.php`, `Routes.php`, `RagnosConfig.php`, `RagnosMenu.php`...), `app/Libraries/Passwords.php`, `app/Libraries/MenuBuilder.php`, `app/Services/Admin_aut.php`, `app/Controllers/Admin.php`, `Usuarios.php`, `Gruposdeusuarios.php`, `Searchusuarios.php`, `app/Views/template/`, `app/Views/admin/` (`login.php`, `inicio.php`, `perfil.php`, `busqueda.php`...), `app/Commands/`, `app/Language/*/Ragnos.php`, `app/Language/*/Admin.php` | Vienen con Ragnos pero viven en tu `app/` | Se fusionan: llegan los cambios nuevos y se conservan los tuyos (paso 5) |
+| Demo Classicmodels: `app/Controllers/Tienda/`, `app/Views/tienda/`, `app/Views/admin/dashboard.php` y `ventas_por_pais.php`, `app/Models/Dashboard.php`, `app/Controllers/Proceso.php`, `app/Language/*/Demo.php` | Ragnos (demo) | Si conservas la demo, se fusionan; si la borraste, exclúyelos (paso 5) |
+| `app/Database/Migrations/` | Ragnos | Las nuevas llegan en el paso 5 y se ejecutan en el 7 |
 | `ai/ragnos-guide.md`, `.cursor/rules/ragnos.mdc`, `.github/copilot-instructions.md` ([asistentes de IA](../herramientas/asistentes_ia.md)) | Ragnos | Se reemplazan |
 | `AGENTS.md`, `CLAUDE.md` | Ambos | Se reemplazan; si agregaste reglas propias, vuelve a ponerlas al final |
-| `composer.json` | Ambos | Se compara la sección `require` |
+| `composer.json` | Ambos | Se fusiona; si cambió `require`, se actualizan las dependencias |
 | `tests/` | Ragnos (pruebas del framework y de la demo) | Se reemplaza si corres PHPUnit; conserva tus pruebas propias |
 
 ## Procedimiento
 
-1. **Respalda**: *commit* de todo el proyecto en Git y copia de la base de datos.
+1. **Respalda**: *commit* de todo el proyecto en Git y copia de la base de datos. El paso 5 necesita que no queden cambios sin *commit*.
+
+    El paquete de la 1.1 no traía `.gitignore`. Si tu proyecto no tiene uno, créalo **antes** de ese *commit* para no guardar tus contraseñas ni `vendor/` con el de Ragnos:
+
+    ```bash
+    curl -o .gitignore https://raw.githubusercontent.com/cgarciagl/Ragnos/main/.gitignore
+    ```
+
 2. **Lee las notas de la versión** en [GitHub Releases](https://github.com/cgarciagl/Ragnos/releases): indican qué archivos de `app/` cambiaron y si hay migraciones.
 3. **Descarga la versión nueva en otra carpeta** (nunca encima de tu proyecto):
 
@@ -42,7 +49,43 @@ El núcleo de Ragnos viaja **dentro de tu proyecto** (`src/` y `public/assets/`)
 
     En Windows, copia las carpetas con el Explorador sin sobrescribir `custom.js` ni `custom.css`.
 
-5. **Compara los archivos compartidos** y lleva solo los cambios nuevos:
+5. **Fusiona los archivos compartidos.** Git puede aplicar a tu proyecto solo lo que cambió entre tu versión de Ragnos y la nueva, sin perder lo que tú modificaste.
+
+    ![Fusión de tres vías: Git conserva tus cambios y agrega los de Ragnos](img/fusion_tres_vias.jpg)
+
+    Pon en la primera línea la versión que tienes y en la segunda la nueva:
+
+    ```bash
+    git fetch --no-tags --depth 1 https://github.com/cgarciagl/Ragnos \
+        refs/tags/v1.1.0:refs/ragnos/anterior \
+        refs/tags/v2.0.0:refs/ragnos/nueva
+
+    git diff --output=../ragnos.patch refs/ragnos/anterior refs/ragnos/nueva -- \
+        app composer.json public/assets/js/custom.js public/assets/css/custom.css
+
+    git apply --3way --whitespace=nowarn ../ragnos.patch
+    ```
+
+    Incluye las migraciones, los comandos, los idiomas y las pantallas nuevas. Donde tú y la versión nueva cambiaron las mismas líneas, Git deja un conflicto. Para verlos y resolverlos:
+
+    ```bash
+    git diff --name-only --diff-filter=U               # archivos con conflicto
+    git checkout --theirs app/Libraries/MenuBuilder.php  # quedarte con el de Ragnos
+    ```
+
+    O abre el archivo y decide entre las marcas `<<<<<<<` y `>>>>>>>`: arriba está lo tuyo y abajo lo de Ragnos. Al terminar, `git add` de cada archivo resuelto.
+
+    !!! note "Si borraste archivos de Ragnos (por ejemplo, la demo)"
+
+        `git apply` se detiene con `does not exist in index` y no cambia nada. Excluye esas rutas al final del `git diff` y repite:
+
+        ```bash
+        git diff --output=../ragnos.patch refs/ragnos/anterior refs/ragnos/nueva -- \
+            app composer.json public/assets/js/custom.js public/assets/css/custom.css \
+            ':!app/Controllers/Tienda' ':!app/Views/tienda'
+        ```
+
+    **Sin Git**, compara carpeta por carpeta con la versión nueva y lleva los cambios a mano, siguiendo las [notas por versión](#notas-por-version). Verás mezclados tus cambios y los de Ragnos:
 
     ```bash
     git diff --no-index app/Config /tmp/ragnos-nuevo/app/Config
@@ -50,9 +93,11 @@ El núcleo de Ragnos viaja **dentro de tu proyecto** (`src/` y `public/assets/`)
 
     Repite con el resto de la tabla y copia las migraciones que no tengas.
 
-6. **Dependencias**: si cambió la sección `require` del `composer.json`, cópiala y ejecuta `composer update`.
+6. **Dependencias**: si cambió la sección `require` del `composer.json`, ejecuta `composer update` (sin la fusión del paso 5, copia antes esa sección). De la 1.1 a la 2.0 no cambió.
 7. **Base de datos**: `php spark migrate`.
-8. **Prueba**: `php spark ragnos:doctor` (revisa `.env`, base de datos, permisos de `writable/` y migraciones pendientes) y un recorrido por las pantallas críticas, buscando textos que aparezcan como clave (`Admin.menu_home`, `Ragnos.Ragnos_...`) en lugar del texto. Si quieres correr las pruebas, instala las dependencias de desarrollo (`composer install`, sin `--no-dev`), copia `tests/` de la versión nueva y ejecuta `vendor/bin/phpunit`. Después, *commit* y despliegue ([Despliegue](../avanzado/despliegue.md)).
+8. **Prueba**: `php spark ragnos:doctor` (revisa `.env`, base de datos, permisos de `writable/` y migraciones pendientes) y un recorrido por las pantallas críticas, buscando textos que aparezcan como clave (`Admin.menu_home`, `Ragnos.Ragnos_...`) en lugar del texto. Si quieres correr las pruebas, instala las dependencias de desarrollo (`composer install`, sin `--no-dev`), copia `tests/` de la versión nueva y ejecuta `vendor/bin/phpunit`. Prueba también tus propios formularios, llamadas `POST` e integraciones. Después, *commit* y despliegue ([Despliegue](../avanzado/despliegue.md)).
+
+Si algo sale mal antes del *commit* final, `git reset --hard` y `git clean -fd app src public/assets` devuelven los archivos al paso 1 (`git clean` borra también cualquier archivo tuyo sin *commit* en esas carpetas); la base se restaura con tu copia.
 
 ## Notas por versión
 
@@ -60,7 +105,13 @@ El núcleo de Ragnos viaja **dentro de tu proyecto** (`src/` y `public/assets/`)
 
 La versión 1.2 no se publicó por separado: todo lo que traía viene en la 2.0.
 
-- **CSRF y cabeceras seguras activos por defecto.** Lleva a tu `app/Config/Filters.php` el alias `'csrf' => \Ragnos\Filters\RagnosCsrf::class`, `'csrf' => ['except' => ['admin/login']]` en `globals['before']` y `'secureheaders'` en `globals['after']`; en `app/Config/Security.php`, `$regenerate = false` y `$expires = 0`. Si tienes `fetch()` propios con `POST`, agrega `Ragnos.Http.csrfHeaders()`. Detalles en [Configuración](configuracion.md#seguridad-csrf-y-cabeceras-seguras).
+Si hiciste la fusión del paso 5, los archivos de `app/` de esta lista ya están en tu proyecto (el kit para asistentes de IA sí se copia aparte): revisa los avisos de CSRF, el menú y la demo, y lee el resto como resumen de lo que llegó. Si comparas a mano, cópialos uno por uno.
+
+- **CSRF y cabeceras seguras activos por defecto.** Lleva a tu `app/Config/Filters.php` el alias `'csrf' => \Ragnos\Filters\RagnosCsrf::class`, `'csrf' => ['except' => ['admin/login']]` en `globals['before']` y `'secureheaders'` en `globals['after']`; en `app/Config/Security.php`, `$regenerate = false` y `$expires = 0`. Detalles en [Configuración](configuracion.md#seguridad-csrf-y-cabeceras-seguras). **Revisa tus propios envíos `POST`, porque sin token responden 403**:
+    - Formularios HTML escritos a mano: agrega `<?= csrf_field() ?>` dentro de cada `<form method="post">` (`form_open()` lo pone solo).
+    - `fetch()` o `XMLHttpRequest` propios: agrega las cabeceras de `Ragnos.Http.csrfHeaders()`. `getObject()` y `getValue()` ya las envían.
+    - Rutas que recibe otro sistema sin sesión (*webhooks*, avisos de pago): agrégalas a la excepción, por ejemplo `'csrf' => ['except' => ['admin/login', 'hooks/*']]`, y valida su firma o clave en el controlador.
+    - Para encontrarlos: `grep -rnE '<form|fetch\(|XMLHttpRequest' app/Views public/assets/js/custom.js`.
 - Soporte para PostgreSQL, SQLite, Oracle, Firebird y SQL Server (comandos `ragnos:sqlite`, `ragnos:oracle`, `ragnos:firebird` y `ragnos:sqlserver`, en `app/Commands/`).
 - Nuevo tipo de campo `multiselect`.
 - **Base de datos**: `php spark migrate` agrega las columnas de la verificación en dos pasos y las tablas `gen_permisos` (permisos editables) y `gen_filtros` (filtros guardados de la grilla) (las migraciones no fallan si ya existen).
@@ -73,7 +124,7 @@ La versión 1.2 no se publicó por separado: todo lo que traía viene en la 2.0.
 - **Verificación en dos pasos**: si quieres la pantalla y el login en dos pasos, lleva a tu `app/` los cambios de `Controllers/Admin.php` (login, `verificar()` y `tfa_*()`), `Views/admin/verificar.php`, la tarjeta de `Views/admin/perfil.php`, las claves `tfa_*` de `Language/{es,en}/Admin.php`, `$twoFactorRequiredGroups` en `Config/RagnosConfig.php` y, si quieres la acción para quitarla, `Controllers/Usuarios.php`. (`public/assets/js/qrcode.js` ya llega con el paso 4).
 - **Comandos**: copia de la versión nueva `app/Commands/Doctor.php` (`ragnos:doctor`), `app/Commands/Mcp.php` (`ragnos:mcp`) y `app/Commands/MakeDataset.php` (llaves foráneas, `--menu` y `--from-spec`).
 - **Menú declarativo**: copia `app/Config/RagnosMenu.php` y lleva a tu `app/Libraries/MenuBuilder.php` la lectura de esa configuración (si no lo personalizaste, reemplázalo). Si le habías agregado entradas propias, lo más simple es reemplazarlo y pasar tus entradas a `RagnosMenu.php` (con `parent` para meterlas en un desplegable).
-- **Demo Classicmodels**: si la conservas, copia `Controllers/Tienda/` (incluye los nuevos `Tablero.php`, `ClientesOrdenes.php` y `ClientesPagos.php`), `Views/tienda/`, `Views/admin/dashboard.php` y `ventas_por_pais.php`, `Models/Dashboard.php`, `Controllers/Proceso.php`, `Language/{es,en}/Demo.php` y las entradas `clientesordenes` y `clientespagos` de `$Ragnos_openapi_controllers` en `Config/RagnosConfig.php`. El `MenuBuilder.php` nuevo toma de `Demo.php` los textos del menú de la demo y enlaza al tablero de ventas (`tienda/tablero`): sin esos archivos verás `Demo.menu_catalogs` y un error 404.
+- **Demo Classicmodels**: si la conservas, copia `Controllers/Tienda/` (incluye los nuevos `Tablero.php`, `ClientesOrdenes.php` y `ClientesPagos.php`), `Views/tienda/`, `Views/admin/dashboard.php` y `ventas_por_pais.php`, `Models/Dashboard.php`, `Controllers/Proceso.php`, `Language/{es,en}/Demo.php` y las entradas `clientesordenes` y `clientespagos` de `$Ragnos_openapi_controllers` en `Config/RagnosConfig.php`. El `MenuBuilder.php` nuevo toma de `Demo.php` los textos del menú de la demo y enlaza al tablero de ventas (`tienda/tablero`): sin esos archivos verás `Demo.menu_catalogs` y un error 404. Actualiza además `_productCodeOnSearch()` y `_OrdenesdetallesOnChange()` en `public/assets/js/custom.js`: con las anteriores, elegir un producto en el detalle de una orden da un error de JavaScript y no pone el precio.
 - **Si vas a cambiar de motor** (PostgreSQL, SQLite, Oracle, Firebird o SQL Server): lleva también `Libraries/Passwords.php`, las claves nuevas de `Config/Database.php` (`foreignKeys`, `busyTimeout`, `trustServerCertificate`) y la versión nueva de la migración `WidenPasswordColumn`.
 - **Kit para asistentes de IA**: copia `ai/`, `AGENTS.md`, `CLAUDE.md`, `.cursor/rules/ragnos.mdc` y `.github/copilot-instructions.md` (si ya tienes un `AGENTS.md` propio, agrega tus reglas al final del nuevo).
 - Novedades que no piden cambios, porque viven en `src/`: importar CSV/Excel (`setCanImport`), acciones masivas (`setBulkActions`, `addBulkAction`), permisos por grupo y acción (`setPermissions`) y tableros declarativos (`RDashboardController`).
