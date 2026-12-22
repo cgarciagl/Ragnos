@@ -30,6 +30,8 @@ return [
     'success'               => '¡Éxito! Dataset creado en:',
     'successQuery'          => '¡Éxito! Query Dataset creado en:',
     'adjustLabels'          => 'Recuerda ajustar las etiquetas y reglas según sea necesario.',
+    'routeShadowed'         => 'Aviso: app/Controllers/{0} tapa la carpeta {1}: sus pantallas darán 404 con el Auto Routing. Cambia el nombre de uno de los dos.',
+    'routeCase'             => 'Aviso: en Linux, /{0} dará 404 porque el nombre tiene una segunda mayúscula. Usa mejor {1}.',
     'specMissing'           => 'No encuentro la spec \'{0}\'.',
     'specErrors'            => 'La spec \'{0}\' tiene errores:',
     'tableMissingWarn'      => 'Aviso: la tabla \'{0}\' no existe en la base de datos configurada.',

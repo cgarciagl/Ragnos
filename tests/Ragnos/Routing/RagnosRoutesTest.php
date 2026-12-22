@@ -45,8 +45,8 @@ final class RagnosRoutesTest extends CIUnitTestCase
 
     public function testRegistraLasAccionesDeUnProceso(): void
     {
-        $this->assertSame('\App\Controllers\Proceso::showProgress', $this->handler('proceso/showprogress'));
-        $this->assertSame('\App\Controllers\Proceso::start', $this->handler('proceso/start'));
+        $this->assertSame('\App\Controllers\Tienda\Proceso::showProgress', $this->handler('tienda/proceso/showprogress'));
+        $this->assertSame('\App\Controllers\Tienda\Proceso::start', $this->handler('tienda/proceso/start'));
     }
 
     public function testNoExponeMetodosHeredadosQueNoSonAcciones(): void

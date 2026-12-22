@@ -26,6 +26,8 @@ A dataset is a controller that extends `RDatasetController`. All configuration i
 
     `app/Controllers/Tienda/Clientes.php` opens at `/tienda/clientes`. Auto Routing only capitalizes the first letter of each part of the URL, so a detail is called `Ordenesdetalles`, not `OrdenesDetalles`: with the second capital letter, the lowercase URL works on Windows and macOS but answers 404 on a Linux server.
 
+    Don't give a controller the name of a folder either: if both `Ventas.php` and `Ventas/Clientes.php` exist, Auto Routing finds `Ventas.php` first and `/ventas/clientes` answers 404. `ragnos:make` warns you in both cases.
+
 ### Minimal Example
 
 ```php

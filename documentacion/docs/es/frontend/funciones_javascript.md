@@ -264,19 +264,19 @@ function _productCodeOnSearch(control) {
 }
 ```
 
-#### 2. Hooks de Cambio en Tabla (`_NombreTablaOnChange`)
+#### 2. Hooks de Cambio en Tabla (`_NombreDelControladorOnChange`)
 
 Se ejecutan cuando ocurre un cambio en una tabla gestionada (por ejemplo, al agregar o editar filas en una tabla detalle).
 
-- **Patrón:** `_{id_de_la_tabla}OnChange`
-- **Parámetro:** Recibe el objeto tabla o el contexto del cambio.
+- **Patrón:** `_{Controlador}OnChange`, con el nombre de la clase del detalle y sus mayúsculas.
+- **Parámetro:** Recibe el objeto de DataTables, no el elemento `<table>`: `tabla.page.info().recordsTotal` da el número de registros. Se llama al pedir la recarga de la grilla; si necesitas los datos ya recargados, espera al redibujado con `tabla.one("draw", ...)`.
 - **Uso:** Recálculos de totales, validaciones cruzadas.
 
 **Ejemplo del sistema (`_OrdenesdetallesOnChange`):**
 Cada vez que cambia algo en la tabla de detalles de órdenes (`Ordenesdetalles`), se recalcula el total de la orden completa llamando al servidor.
 
 ```javascript
-// Se activa al modificar la tabla <table id="Ordenesdetalles" ...>
+// Se activa al cambiar un registro del detalle Tienda\Ordenesdetalles
 function _OrdenesdetallesOnChange(tabla) {
   // Obtenemos el ID de la orden actual
   const orden = document.querySelector("input[name='orderNumber']")?.value;

@@ -103,8 +103,16 @@ namespace App\Controllers;
 
 use Ragnos\Controllers\RProcessController;
 
-class RecalculatePrices extends RProcessController
+class Recalculateprices extends RProcessController
 {
+    public function __construct()
+    {
+        parent::__construct();
+        // A process doesn't ask for a session by itself: without this line,
+        // anyone could run it by opening the start() URL.
+        $this->checkLogin();
+    }
+
     // Define if the process needs a previous confirmation prompt (Optional)
     public $requireConfirmation = true;
     public $confirmationMessage = 'Are you totally sure you want to recalculate prices? This action cannot be undone.';
@@ -148,8 +156,14 @@ namespace App\Controllers;
 
 use Ragnos\Controllers\RProcessController;
 
-class ImportUsers extends RProcessController
+class Importusers extends RProcessController
 {
+    public function __construct()
+    {
+        parent::__construct();
+        $this->checkLogin();
+    }
+
     public function start()
     {
         processStart('Importing User Database');
@@ -197,12 +211,18 @@ class ImportUsers extends RProcessController
 ```php
 <?php
 
-namespace App\Controllers\Admin;
+namespace App\Controllers\Processes;
 
 use Ragnos\Controllers\RProcessController;
 
-class BackupSystem extends RProcessController
+class Backupsystem extends RProcessController
 {
+    public function __construct()
+    {
+        parent::__construct();
+        $this->checkLogin();
+    }
+
     public function start()
     {
         processStart('Generating System Backup');

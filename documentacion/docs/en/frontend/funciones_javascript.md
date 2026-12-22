@@ -264,19 +264,19 @@ function _productCodeOnSearch(control) {
 }
 ```
 
-#### 2. Table Change Hooks (`_TableNameOnChange`)
+#### 2. Table Change Hooks (`_ControllerNameOnChange`)
 
 It runs when a managed table changes (e.g. when rows are added or edited in a detail table).
 
-- **Pattern:** `_{table_id}OnChange`
-- **Parameter:** Receives table object or change context.
+- **Pattern:** `_{Controller}OnChange`, with the class name of the detail and its exact letter case.
+- **Parameter:** Receives the DataTables object, not the `<table>` element: `table.page.info().recordsTotal` gives the number of records. It is called when the grid reload is requested; if you need the reloaded data, wait for the redraw with `table.one("draw", ...)`.
 - **Usage:** Total recalculations, cross-validations.
 
 **System Example (`_OrdenesdetallesOnChange`):**
-Every time something changes in `OrderDetails` table, complete order total is recalculated by calling server.
+Every time something changes in the order details (`Ordenesdetalles`), the complete order total is recalculated by calling server.
 
 ```javascript
-// Activated when modifying table <table id="OrderDetails" ...>
+// Runs when a record of the Tienda\Ordenesdetalles detail changes
 function _OrdenesdetallesOnChange(table) {
   // Get current order ID
   const order = document.querySelector("input[name='orderNumber']")?.value;

@@ -148,6 +148,9 @@ class MakeQuery extends BaseCommand
             CLI::write(Msg::t('successQuery'), 'green');
             CLI::write($filePath);
             CLI::write(Msg::t('adjustLabels'), 'white');
+            foreach ($generator->routeWarnings(APPPATH . 'Controllers', $namespaceSuffix, $className) as $warning) {
+                CLI::write($warning, 'yellow');
+            }
         } else {
             CLI::error(Msg::t('writeError'));
         }

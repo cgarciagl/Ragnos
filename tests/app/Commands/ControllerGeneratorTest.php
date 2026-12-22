@@ -198,10 +198,10 @@ final class ControllerGeneratorTest extends CIUnitTestCase
             $this->generator->renderSearchStatement('cliente', 'customers', 'Tienda\\Clientes', 'Tienda\\Customers')
         );
 
-        $todo = $this->generator->renderSearchStatement('linea', 'product_lines', null, 'Tienda\\ProductLines');
-        $this->assertStringContainsString('php spark ragnos:make Tienda/ProductLines --table product_lines', $todo);
-        $this->assertStringContainsString("// \$this->addSearch('linea', 'Tienda\\\\ProductLines');", $todo);
-        $this->assertSame('Tienda\\ProductLines', $this->generator->suggestDatasetName('product_lines', 'Tienda'));
+        $todo = $this->generator->renderSearchStatement('linea', 'product_lines', null, 'Tienda\\Productlines');
+        $this->assertStringContainsString('php spark ragnos:make Tienda/Productlines --table product_lines', $todo);
+        $this->assertStringContainsString("// \$this->addSearch('linea', 'Tienda\\\\Productlines');", $todo);
+        $this->assertSame('Tienda\\Productlines', $this->generator->suggestDatasetName('product_lines', 'Tienda'));
         $this->assertSame('Grupos', $this->generator->suggestDatasetName('grupos'));
     }
 
@@ -286,6 +286,30 @@ final class ControllerGeneratorTest extends CIUnitTestCase
             $this->assertStringContainsString('No syntax errors detected', $output);
         } finally {
             @unlink($path);
+        }
+    }
+
+    public function testRouteWarningsDetectsShadowedFoldersAndSecondCapital(): void
+    {
+        $dir = sys_get_temp_dir() . '/ragnos_rutas_' . uniqid();
+        mkdir($dir);
+        file_put_contents($dir . '/Proceso.php', '<?php');
+
+        try {
+            $this->assertSame([], $this->generator->routeWarnings($dir, 'Tienda', 'Productos'));
+            $this->assertStringContainsString('Proceso.php', $this->generator->routeWarnings($dir, 'Proceso', 'Tareas')[0]);
+            $this->assertStringContainsString('Inventario/Activosfijos', $this->generator->routeWarnings($dir, 'Inventario', 'ActivosFijos')[0]);
+        } finally {
+            unlink($dir . '/Proceso.php');
+            rmdir($dir);
+        }
+    }
+
+    /** Un controlador con el nombre de una carpeta la dejaría sin URLs. */
+    public function testLaAplicacionNoOcupaNombresDeCarpetasComunes(): void
+    {
+        foreach (['Proceso', 'Process', 'Catalogos', 'Reportes', 'Ventas'] as $folder) {
+            $this->assertFileDoesNotExist(APPPATH . 'Controllers/' . $folder . '.php');
         }
     }
 }

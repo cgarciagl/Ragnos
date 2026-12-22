@@ -204,6 +204,9 @@ class MakeDataset extends BaseCommand
             CLI::write(Msg::t('success'), 'green');
             CLI::write($filePath);
             CLI::write(Msg::t('adjustLabels'), 'white');
+            foreach ($generator->routeWarnings(APPPATH . 'Controllers', $namespaceSuffix, $className) as $warning) {
+                CLI::write($warning, 'yellow');
+            }
             $this->addToMenu($generator, $className, $namespaceSuffix);
         } else {
             CLI::error(Msg::t('writeError'));
@@ -287,6 +290,9 @@ class MakeDataset extends BaseCommand
 
         CLI::write(Msg::t('success'), 'green');
         CLI::write($filePath);
+        foreach ($generator->routeWarnings(APPPATH . 'Controllers', $d['namespaceSuffix'], $d['className']) as $warning) {
+            CLI::write($warning, 'yellow');
+        }
         // Con access.groups, la entrada del menú solo la ven esos grupos.
         $this->addToMenu($generator, $d['className'], $d['namespaceSuffix'], $d['menu'] !== null ? $d['menu'] + ['groups' => $d['groups']] : null);
 

@@ -191,7 +191,7 @@ namespace App\Controllers\Tienda;
 
 use Ragnos\Controllers\RDatasetController;
 
-class EjemploDataset extends RDatasetController
+class Ejemplodataset extends RDatasetController
 {
     public function __construct()
     {

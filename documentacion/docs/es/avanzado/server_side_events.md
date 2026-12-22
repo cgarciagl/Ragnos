@@ -103,8 +103,16 @@ namespace App\Controllers;
 
 use Ragnos\Controllers\RProcessController;
 
-class RecalculoPrecios extends RProcessController
+class Recalculoprecios extends RProcessController
 {
+    public function __construct()
+    {
+        parent::__construct();
+        // Un proceso no pide sesión por sí solo: sin esta línea, cualquiera
+        // podría ejecutarlo abriendo la URL de start().
+        $this->checkLogin();
+    }
+
     // Definir si el proceso necesita de una confirmación previa (Opcional)
     public $requireConfirmation = true;
     public $confirmationMessage = '¿Estás completamente seguro de iniciar el recálculo de precios? Esta acción no se puede deshacer.';
@@ -148,8 +156,14 @@ namespace App\Controllers;
 
 use Ragnos\Controllers\RProcessController;
 
-class ImportarUsuarios extends RProcessController
+class Importarusuarios extends RProcessController
 {
+    public function __construct()
+    {
+        parent::__construct();
+        $this->checkLogin();
+    }
+
     public function start()
     {
         processStart('Importando Base de Datos de Usuarios');
@@ -197,12 +211,18 @@ class ImportarUsuarios extends RProcessController
 ```php
 <?php
 
-namespace App\Controllers\Admin;
+namespace App\Controllers\Procesos;
 
 use Ragnos\Controllers\RProcessController;
 
-class BackupSystem extends RProcessController
+class Backupsystem extends RProcessController
 {
+    public function __construct()
+    {
+        parent::__construct();
+        $this->checkLogin();
+    }
+
     public function start()
     {
         processStart('Generando Backup del Sistema');

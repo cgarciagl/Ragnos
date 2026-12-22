@@ -100,7 +100,7 @@ Si prefieres declarar cada controlador a mano, usa los métodos individuales en 
 use Ragnos\Routing\RagnosRoutes;
 
 RagnosRoutes::dataset($routes, 'tienda/productos', \App\Controllers\Tienda\Productos::class);
-RagnosRoutes::process($routes, 'proceso', \App\Controllers\Proceso::class);
+RagnosRoutes::process($routes, 'tienda/proceso', \App\Controllers\Tienda\Proceso::class);
 RagnosRoutes::controller($routes, 'admin', \App\Controllers\Admin::class);
 ```
 

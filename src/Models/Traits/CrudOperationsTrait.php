@@ -54,6 +54,8 @@ trait CrudOperationsTrait
 
             $this->beginWriteTransaction();
             $this->controller->_beforeInsert($inputDataArray);
+            $inputDataArray = $this->withoutUnsentNulls($inputDataArray);
+            $this->allowHookColumns($inputDataArray);
             $primaryKey = $this->runWriteStatement(fn () => $this->insert($inputDataArray));
             if ($primaryKey === false) {
                 throw $this->dbFailure(DbErrorMessage::SAVE, lang('Ragnos.Ragnos_insert_failed'));
@@ -74,6 +76,71 @@ trait CrudOperationsTrait
         } finally {
             $this->endWriteTransaction();
         }
+    }
+
+    /**
+     * En un alta por API puede faltar un campo: se usa el 'default' de
+     * addField(), el mismo que el formulario web muestra ya escrito (y que
+     * aplican la importación y MCP), y los hooks lo ven en newValue(). La
+     * validación de CodeIgniter solo lee la petición, así que estos campos no
+     * se validan: el valor lo escribió quien programó el dataset.
+     *
+     * @return list<string> campos que tomaron su valor por defecto.
+     */
+    private function applyDeclaredDefaults(): array
+    {
+        $applied = [];
+        foreach ($this->ofieldlist as $name => $field) {
+            $default = $field->getDefault();
+            if ($default === null || $default === '' || is_object($default)
+                || $field->getQuery() != ''
+                || $field->getType() === 'password'
+                || $field instanceof \Ragnos\Models\Fields\RFileUploadField
+                || $field->isInRequest()) {
+                continue;
+            }
+
+            setInputOverride($name, $default);
+            if ($field instanceof RSearchField) {
+                setInputOverride('Ragnos_id_' . $name, $default);
+            }
+            $applied[] = $name;
+        }
+
+        return $applied;
+    }
+
+    /**
+     * Un hook puede llenar en $data una columna que no está en el formulario
+     * (quién creó el registro, un folio…). El modelo de CodeIgniter descarta en
+     * silencio lo que no esté en allowedFields, que solo trae los campos
+     * declarados. La petición no puede colar columnas por aquí:
+     * createInputDataArray() solo lee los campos declarados.
+     */
+    private function allowHookColumns(array $data): void
+    {
+        $extra = array_diff(array_keys($data), $this->allowedFields);
+        if ($extra !== []) {
+            $extra               = array_intersect($extra, array_keys($this->textColumnsOfTable()));
+            $this->allowedFields = array_values(array_merge($this->allowedFields, $extra));
+        }
+    }
+
+    /**
+     * Quita del INSERT los campos que la petición no mencionó y que siguen en
+     * NULL después de _beforeInsert(): así la columna recibe el DEFAULT de la
+     * base, y una NOT NULL con DEFAULT no falla por un NULL que nadie envió.
+     */
+    private function withoutUnsentNulls(array $data): array
+    {
+        $result = $data;
+        foreach ($this->ofieldlist as $name => $field) {
+            if (array_key_exists($name, $result) && $result[$name] === null && !$field->isInRequest()) {
+                unset($result[$name]);
+            }
+        }
+
+        return $result === [] ? $data : $result;
     }
 
     private function performUpdate(): void
@@ -109,6 +176,7 @@ trait CrudOperationsTrait
                     $inputDataArray[$this->primaryKey] = newValue($this->primaryKey);
                 }
 
+                $this->allowHookColumns($inputDataArray);
                 if (!$this->runWriteStatement(fn () => $this->update($id, $inputDataArray))) {
                     throw $this->dbFailure(DbErrorMessage::SAVE, lang('Ragnos.Ragnos_update_failed'));
                 }
@@ -611,7 +679,11 @@ trait CrudOperationsTrait
             }
         }
 
-        $mustApplyValidations = $this->loadFieldValidationRules($this->isUpdateRequest()) > 0;
+        $isUpdate  = $this->isUpdateRequest();
+        $defaulted = $isUpdate ? [] : $this->applyDeclaredDefaults();
+        $toCheck   = $defaulted === [] ? null : array_values(array_diff(array_keys($this->ofieldlist), $defaulted));
+
+        $mustApplyValidations = $this->loadFieldValidationRules($isUpdate, $toCheck) > 0;
         $this->checkValidations($mustApplyValidations);
     }
 

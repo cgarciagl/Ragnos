@@ -152,7 +152,7 @@ class MenuBuilder
                 'children' => [
                     [
                         'title' => lang('Demo.menu_price_adjustment'),
-                        'url'   => site_url('proceso/showprogress'),
+                        'url'   => site_url('tienda/proceso/showprogress'),
                         'icon'  => 'bi-arrow-repeat',
                     ],
                 ],
