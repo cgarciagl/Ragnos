@@ -55,6 +55,13 @@
         form.querySelectorAll('input[money]').forEach((input) => {
             if (input.value !== '') formData.set(input.name, moneyToNumber(input.value));
         });
+        // Un control que nadie tocó envía el valor original: si no, el formato
+        // contaba como cambio y pisaba lo que otro usuario guardó mientras tanto.
+        form.querySelectorAll('[data-valueshown][data-valueant]').forEach((control) => {
+            if (control.name && !control.disabled && control.value !== '' && control.value === control.dataset.valueshown) {
+                formData.set(control.name, control.dataset.valueant);
+            }
+        });
         form.querySelectorAll('[data-valueant]').forEach((control) => {
             if (control.name) formData.append(`Ragnos_value_ant_${control.name}`, control.dataset.valueant || '');
         });

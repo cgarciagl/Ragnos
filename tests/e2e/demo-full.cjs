@@ -333,6 +333,45 @@ async function crud(url, { create, key, edit, check, deleteBlocked, cleanup }) {
     check: { city: 'Uruapan' },
   }));
 
+  // Dos personas con el mismo cliente abierto: la segunda no toca el crédito,
+  // así que guardar su teléfono no debe deshacer el crédito de la primera.
+  await step('dos sesiones, campos distintos', async () => {
+    const first = page;
+    const second = await (await first.context().browser().newContext()).newPage();
+    const open = async (p) => {
+      page = p;
+      const id = await openCatalog('tienda/clientes');
+      await search(id, 'Atelier');
+      await openFirstRow(id);
+      await page.waitForTimeout(500);
+      return id;
+    };
+    try {
+      if (!(await login(second, 'admin', 'admin'))) throw new Error('la segunda sesión no entró');
+      let id1 = await open(first);
+      const id2 = await open(second);
+      const before = { creditLimit: await field(id2, 'creditLimit').inputValue(), phone: await field(id2, 'phone').inputValue() };
+
+      page = first;
+      await fillForm(id1, { creditLimit: '12345.5' });
+      await save(id1);
+      page = second;
+      await fillForm(id2, { phone: '555-ZZ' });
+      await save(id2);
+
+      id1 = await open(first);
+      const credit = await field(id1, 'creditLimit').inputValue();
+      const phone = await field(id1, 'phone').inputValue();
+      if (/12,?345\.50/.test(credit) && phone === '555-ZZ') ok('se conservan los dos cambios');
+      else fail(`se perdió un cambio: crédito ${credit}, teléfono ${phone}`);
+      await fillForm(id1, before);
+      await save(id1);
+    } finally {
+      page = first;
+      await second.context().close();
+    }
+  });
+
   await step('oficinas (pillbox)', () => crud('tienda/oficinas', {
     create: {
       city: 'ZZ Ciudad', officeCode: '99', phone: '555', addressLine1: 'Calle 2',

@@ -123,6 +123,12 @@
                 input.value = moneyFormat(input.value, currency, locale);
             }
         });
+        // Lo que muestra el control no siempre es lo guardado ("$1,500.00" por
+        // 1500.00). Se recuerda lo mostrado: al guardar, un control sin tocar
+        // envía su valor original y no cuenta como cambio (ver submitForm).
+        document.querySelectorAll('#<?= $formCardId ?> :is(input[money], input[type="datetime-local"])').forEach((input) => {
+            input.dataset.valueshown ??= input.value;
+        });
 
         <?php if ($canSave ?? true): ?>
         // Marcar data-dirty="1" cuando el usuario modifica algún campo en un
