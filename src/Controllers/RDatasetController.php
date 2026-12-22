@@ -54,6 +54,16 @@ abstract class RDatasetController extends RDataset
         $this->modelo->setEnableAudit((bool) $band);
     }
 
+    /**
+     * Aviso de conflicto (activo por defecto): si otra persona cambió el mismo
+     * campo mientras se editaba, no se guarda y el usuario elige qué valor
+     * queda. Con false gana el último que guarda.
+     */
+    function setConflictCheck(bool $band): void
+    {
+        $this->modelo->setConflictCheck($band);
+    }
+
     function setSortingField($value, $dir = 'asc')
     {
         $v = -1;
@@ -543,6 +553,9 @@ abstract class RDatasetController extends RDataset
         } else {
             $result['result'] = 'error';
             $result['errors'] = $this->modelo->errors;
+            if ($this->modelo->conflicts !== []) {
+                $result['conflicts'] = $this->modelo->conflicts;
+            }
         }
         returnAsJSON($result);
     }
@@ -964,6 +977,14 @@ abstract class RDatasetController extends RDataset
             // 3. Evaluar los errores arrojados por el modelo
             if (!empty($this->modelo->errors)) {
                 if (isApiCall()) {
+                    if ($this->modelo->conflicts !== []) {
+                        return $this->respond([
+                            'status'    => 409,
+                            'error'     => 409,
+                            'messages'  => $this->modelo->errors,
+                            'conflicts' => $this->modelo->conflicts,
+                        ], 409);
+                    }
                     return $this->failValidationErrors($this->modelo->errors);
                 }
                 return redirect()->back()->withInput()->with('errors', $this->modelo->errors);

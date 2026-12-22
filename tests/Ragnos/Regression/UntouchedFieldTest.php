@@ -82,7 +82,7 @@ namespace Tests\Ragnos\Regression {
 
         public function testEditedAmountIsSaved(): void
         {
-            $this->assertEquals(1500.5, $this->save(['precio' => '1500.5'])['precio']);
+            $this->assertEquals(1500.5, $this->save(['precio' => '1500.5', 'Ragnos_value_ant_precio' => '2000.00'])['precio']);
         }
 
         /** Fuera de los importes, "01" y "1" son valores distintos. */

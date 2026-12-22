@@ -313,6 +313,16 @@ $lang['Ragnos_report_grand_total']       = 'Total Geral: {0} registros';
 
 // Textos adicionados na revisão de pt-BR
 $lang['Ragnos_record_not_accessible']     = 'O registro com ID {0} não existe ou você não tem acesso a ele.';
+$lang['Ragnos_conflict_error'] = 'Outra pessoa alterou este registro enquanto você o editava: {0}. Nada foi salvo.';
+$lang['Ragnos_conflict_title'] = 'Outra pessoa alterou este registro';
+$lang['Ragnos_conflict_text'] = 'Estes dados mudaram enquanto você os editava. Nada foi salvo ainda.';
+$lang['Ragnos_conflict_field'] = 'Campo';
+$lang['Ragnos_conflict_current'] = 'Valor salvo agora';
+$lang['Ragnos_conflict_yours'] = 'Seu valor';
+$lang['Ragnos_conflict_empty'] = '(vazio)';
+$lang['Ragnos_conflict_keep_mine'] = 'Salvar meu valor';
+$lang['Ragnos_conflict_keep_current'] = 'Manter o salvo';
+$lang['Ragnos_conflict_keep_editing'] = 'Continuar editando';
 $lang['Ragnos_master_not_accessible']     = 'O registro mestre não existe ou você não tem acesso a ele.';
 $lang['Ragnos_search_key_not_accessible'] = 'O registro escolhido em "{0}" não existe ou você não tem acesso a ele.';
 $lang['Ragnos_search_field_not_allowed']  = 'Campo de busca não permitido.';

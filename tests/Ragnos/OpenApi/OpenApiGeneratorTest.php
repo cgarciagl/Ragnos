@@ -71,7 +71,7 @@ final class OpenApiGeneratorTest extends CIUnitTestCase
         $this->assertArrayHasKey('/fixture/history/{id}', $document['paths']);
         $this->assertArrayHasKey('/fixture/getFieldsConfig', $document['paths']);
         $this->assertSame(
-            [200, 201, 400, 401, 403, 422, 500],
+            [200, 201, 409, 400, 401, 403, 422, 500],
             array_keys($document['paths']['/fixture/save']['post']['responses']),
         );
         $this->assertArrayHasKey('401', $document['paths']['/fixture/delete/{id}']['delete']['responses']);

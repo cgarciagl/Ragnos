@@ -313,6 +313,16 @@ $lang['Ragnos_report_grand_total']      = 'Total General: {0} registros';
 
 // Textos añadidos en la revisión de pt-BR
 $lang['Ragnos_record_not_accessible']     = 'El registro con ID {0} no existe o no tiene acceso a él.';
+$lang['Ragnos_conflict_error'] = 'Otra persona cambió este registro mientras lo editabas: {0}. No se guardó nada.';
+$lang['Ragnos_conflict_title'] = 'Otra persona cambió este registro';
+$lang['Ragnos_conflict_text'] = 'Estos datos cambiaron mientras los editabas. Todavía no se ha guardado nada.';
+$lang['Ragnos_conflict_field'] = 'Campo';
+$lang['Ragnos_conflict_current'] = 'Valor guardado ahora';
+$lang['Ragnos_conflict_yours'] = 'Tu valor';
+$lang['Ragnos_conflict_empty'] = '(vacío)';
+$lang['Ragnos_conflict_keep_mine'] = 'Guardar mi valor';
+$lang['Ragnos_conflict_keep_current'] = 'Dejar el guardado';
+$lang['Ragnos_conflict_keep_editing'] = 'Seguir editando';
 $lang['Ragnos_master_not_accessible']     = 'El registro maestro no existe o no tiene acceso a él.';
 $lang['Ragnos_search_key_not_accessible'] = 'El registro elegido en "{0}" no existe o no tiene acceso a él.';
 $lang['Ragnos_search_field_not_allowed']  = 'Campo de búsqueda no permitido.';

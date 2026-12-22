@@ -131,6 +131,7 @@ final class OpenApiGenerator
                 'responses'   => $this->responses([
                     '200' => $this->jsonResponse('Registro actualizado', ['$ref' => '#/components/schemas/MutationResponse']),
                     '201' => $this->jsonResponse('Registro creado', ['$ref' => '#/components/schemas/MutationResponse']),
+                    '409' => $this->jsonResponse('Otra persona cambió los mismos campos (solo si se envían los Ragnos_value_ant_)', ['$ref' => '#/components/schemas/ErrorResponse']),
                 ]),
                 'security'    => [['BearerAuth' => []]],
             ],

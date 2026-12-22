@@ -5,6 +5,7 @@ namespace Ragnos\Models\Traits;
 use CodeIgniter\Database\Exceptions\DatabaseException;
 use Ragnos\Database\DbErrorMessage;
 use Ragnos\Models\Fields\RSearchField;
+use Ragnos\Models\Fields\RSwitchField;
 
 trait CrudOperationsTrait
 {
@@ -169,6 +170,17 @@ trait CrudOperationsTrait
             }
             if (sizeof($inputDataArray) > 0) {
                 $this->beginWriteTransaction();
+                $inputDataArray = $this->detectConflicts($inputDataArray, $originalId);
+                if ($this->conflicts !== []) {
+                    $this->db->transRollback();
+                    $this->reportConflicts($originalId);
+                    return;
+                }
+                if ($inputDataArray === []) {
+                    // Otra persona ya había guardado exactamente lo mismo.
+                    $this->db->transCommit();
+                    return;
+                }
                 $this->controller->_beforeUpdate($inputDataArray);
 
                 if ($pkChanged) {
@@ -209,6 +221,142 @@ trait CrudOperationsTrait
         } finally {
             $this->endWriteTransaction();
         }
+    }
+
+    /**
+     * Compara, campo por campo, lo que el usuario vio al abrir el formulario
+     * (Ragnos_value_ant_) con lo que hay ahora en la base. Si otra persona
+     * cambió el mismo campo, lo anota en $conflicts. Un campo que ya tiene en
+     * la base el valor nuevo se quita: no hay nada que guardar ni auditar.
+     *
+     * Solo revisa los campos cuyo valor anterior viene en la petición: la API
+     * y MCP, que no lo envían, guardan como siempre.
+     */
+    private function detectConflicts(array $data, $id): array
+    {
+        $this->conflicts = [];
+        $seen            = [];
+        foreach ($data as $name => $value) {
+            $field = $this->ofieldlist[$name] ?? null;
+            // Un password llega siempre vacío como valor anterior.
+            if ($field === null || $field->getType() === 'password') {
+                continue;
+            }
+            $previous = getInputValue('Ragnos_value_ant_' . ($field instanceof RSearchField ? 'Ragnos_id_' : '') . $name);
+            if (is_scalar($previous)) {
+                $seen[$name] = $previous;
+            }
+        }
+        if (!$this->conflictCheck || $seen === []) {
+            return $data;
+        }
+
+        $this->lockRecord($id);
+        $record = $this->find($id);
+        if (!is_array($record)) {
+            return $data;
+        }
+
+        foreach ($seen as $name => $previous) {
+            if (!array_key_exists($name, $record)) {
+                continue;
+            }
+            $field   = $this->ofieldlist[$name];
+            $current = $record[$name];
+            if ($this->sameStoredValue($field, $current, $previous)) {
+                continue;
+            }
+            // Un NULL se muestra con el valor por defecto del campo, y un
+            // interruptor en NULL se muestra apagado: no es un cambio de nadie.
+            $shownForNull = $field instanceof RSwitchField ? $field->getOffValue() : $field->getDefault();
+            if (($current === null || $current === '') && is_scalar($shownForNull) && $this->sameStoredValue($field, $shownForNull, $previous)) {
+                continue;
+            }
+            if ($this->sameStoredValue($field, $current, $data[$name])) {
+                unset($data[$name]);
+                continue;
+            }
+            $this->conflicts[$name] = ['current' => $current, 'value' => $data[$name]];
+        }
+
+        return $data;
+    }
+
+    /** ¿Son el mismo valor guardado, aunque uno haya pasado por el formulario? */
+    private function sameStoredValue($field, mixed $a, mixed $b): bool
+    {
+        if (is_array($a) || is_array($b)) {
+            return $a === $b;
+        }
+        // El navegador envía los saltos de línea de un texto como CRLF.
+        [$a, $b] = array_map(fn ($v) => str_replace(["\r\n", "\r"], "\n", (string) $this->normalizeDateValue($field, $v)), [$a, $b]);
+        if ($a === $b) {
+            return true;
+        }
+
+        return is_numeric($a) && is_numeric($b) && (float) $a === (float) $b
+            && ($this->textColumnsOfTable()[$field->getFieldName()] ?? true) === false;
+    }
+
+    /**
+     * Bloquea la fila hasta el final de la transacción, para que nadie la
+     * cambie entre la comparación y el UPDATE. En los demás motores ese margen
+     * es de milisegundos; si el bloqueo no se puede (una vista, por ejemplo),
+     * se guarda sin él.
+     */
+    private function lockRecord($id): void
+    {
+        $postgres = $this->isPostgres();
+        if (!$postgres && $this->db->DBDriver !== 'MySQLi') {
+            return;
+        }
+        $sql = $this->db->table($this->table)->select($this->primaryKey)->where($this->primaryKey, $id)->getCompiledSelect() . ' FOR UPDATE';
+        try {
+            // simpleQuery(): un fallo aquí no debe marcar la transacción.
+            if ($postgres) {
+                $this->db->simpleQuery('SAVEPOINT ragnos_lock');
+            }
+            $ok = $this->db->simpleQuery($sql) !== false;
+        } catch (\Throwable) {
+            $ok = false;
+        }
+        if (!$ok && $postgres) {
+            $this->db->simpleQuery('ROLLBACK TO SAVEPOINT ragnos_lock');
+        }
+    }
+
+    /** Prepara los conflictos para el usuario: etiqueta y textos como en la grilla. */
+    private function reportConflicts($id): void
+    {
+        $lookups = array_filter(array_keys($this->conflicts), fn ($name) => $this->ofieldlist[$name] instanceof RSearchField);
+        if ($lookups !== []) {
+            // Lee el texto actual de los campos addSearch en la otra tabla.
+            $this->getValuesFor($id);
+        }
+
+        $text = function (string $name, mixed $value): string {
+            $text = $this->textForTable([$this->realField($name) => $value], $name, false);
+
+            return mb_strimwidth($text, 0, 300, '...');
+        };
+
+        $labels = [];
+        foreach ($this->conflicts as $name => $conflict) {
+            $field    = $this->ofieldlist[$name];
+            $isLookup = $field instanceof RSearchField;
+            $current  = (string) ($conflict['current'] ?? '');
+            $labels[] = $field->getLabel();
+
+            $this->conflicts[$name] = [
+                'field'       => $name,
+                'label'       => $field->getLabel(),
+                'current'     => $current,
+                'currentText' => $isLookup ? ($current === '' ? '' : (string) $field->getValue()) : $text($name, $current),
+                'yoursText'   => $isLookup ? (string) getInputValue($name, '') : $text($name, $conflict['value']),
+            ];
+        }
+        $this->conflicts               = array_values($this->conflicts);
+        $this->errors['general_error'] = lang('Ragnos.Ragnos_conflict_error', [implode(', ', $labels)]);
     }
 
     public function performDelete($pid = null): bool
@@ -666,6 +814,7 @@ trait CrudOperationsTrait
         // Cada guardado parte de la petición actual, sin valores de uno previo.
         setInputOverride(null, null, true);
         setOldRecordCache([]);
+        $this->conflicts = [];
         $this->completeFieldList();
 
         // Si es un update y el cliente no envió campos Ragnos_value_ant_ (modo API),
@@ -768,6 +917,7 @@ trait CrudOperationsTrait
         $this->insertedId = null;
         setInputOverride(null, null, true);
         setOldRecordCache([]);
+        $this->conflicts = [];
         $this->completeFieldList();
 
         setInputOverride('Ragnos_action', 'insert');

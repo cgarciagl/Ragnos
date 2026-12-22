@@ -372,6 +372,29 @@ Ejemplo: Token Inválido (401 Unauthorized)
 }
 ```
 
+### Conflictos (409)
+
+Una actualización por API guarda lo que envía, aunque otra persona haya cambiado ese campo un momento antes. Si tu cliente muestra un formulario, envía también el valor que tenía el campo al leerlo, con el prefijo `Ragnos_value_ant_` (en un campo `addSearch`, `Ragnos_id_<campo>` y `Ragnos_value_ant_Ragnos_id_<campo>`):
+
+```json
+{ "customerNumber": 112, "phone": "702 555 2222", "Ragnos_value_ant_phone": "702 555 1838" }
+```
+
+Si en la base ya hay otro valor, Ragnos no guarda nada y responde **409 Conflict**:
+
+```json
+{
+  "status": 409,
+  "error": 409,
+  "messages": { "general_error": "Otra persona cambió este registro mientras lo editabas: Teléfono. No se guardó nada." },
+  "conflicts": [
+    { "field": "phone", "label": "Teléfono", "current": "702 555 1111", "currentText": "702 555 1111", "yoursText": "702 555 2222" }
+  ]
+}
+```
+
+Para guardar de todos modos, repite la petición con `Ragnos_value_ant_phone` igual a `current`.
+
 ---
 
 ## 💻 Ejemplos de Cliente
