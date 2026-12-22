@@ -356,11 +356,13 @@ Fields with `query` (calculated) can appear in the report, but **cannot be used 
 
 ### Performance with Large Volumes
 
-For datasets with millions of records, consider:
+The report is built whole in memory. If the filters leave more than 20,000 rows, a notice asking for narrower filters appears instead of the report. Change the limit with `setReportLimit()` in the dataset's constructor (0 = no limit):
 
-- Adding indexes on frequently filtered fields
-- Limiting grouping options if they are very expensive
-- Implementing pagination or limits on the query if needed
+```php
+$this->setReportLimit(50000);
+```
+
+Add indexes to the fields people often filter by. More details and measurements in [Performance](rendimiento.md).
 
 ## Advanced Customization
 

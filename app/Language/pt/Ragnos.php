@@ -93,6 +93,7 @@ $lang['Ragnos_level']                   = 'Nível';
 $lang['Ragnos_write_search_value']      = 'Digite o valor a buscar...';
 $lang['Ragnos_no_date']                 = 'Sem Data';
 $lang['Ragnos_all_records']             = 'Todos os registros';
+$lang['Ragnos_report_too_many']         = 'O relatório teria {0} linhas e o máximo é {1}. Volte e adicione filtros (por exemplo, um intervalo de datas).';
 $lang['Ragnos_or_conjunction']          = 'ou';
 $lang['Ragnos_date_range_to']           = 'a';
 $lang['Ragnos_from_lowercase']          = 'de';
