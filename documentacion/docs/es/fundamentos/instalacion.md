@@ -238,7 +238,6 @@ database.default.database = ragnos
 database.default.username = sa
 database.default.password = cambia-esta-clave
 database.default.DBPrefix =
-database.default.schema = dbo
 database.default.charset = utf8
 database.default.encrypt = true
 database.default.trustServerCertificate = true
