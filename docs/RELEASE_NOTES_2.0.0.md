@@ -29,6 +29,7 @@ The biggest Ragnos release so far, published together with **PyroStudio 2.0**. I
 - **Accessibility and mobile:** records can be chosen and opened with the keyboard alone (arrows, `Enter`, `Esc`), the focus returns to where it was, controls have names for screen readers in the interface language, errors are read with their field, and contrast meets WCAG AA in both themes. Grids, forms, dialogs and dashboards fit a 360 px phone, and swiping a list no longer opens a record by accident. Your own views get part of it for free from `ragnos-a11y.js`.
 - **Fixed:** pressing `Esc` or clicking outside a detail panel discarded unsaved changes without asking.
 - **Interface in Spanish, English and Portuguese:** framework, demo and command texts follow `app.defaultLocale` (`es`, `en` or `pt`).
+- **Large tables:** measured with a million records on MariaDB and PostgreSQL. Pages of grids with relations or computed fields are fetched in two steps (the last page of a million orders went from 9 s to under 1 s on MariaDB), totals are counted once or not at all, and import time no longer grows faster than the number of rows (5,000 rows: from 35 s to 11 s). See the new *Performance* page in the docs.
 - **Portuguese and other decimal-comma locales:** with `ragnosconfig.locale = pt_BR` (or `es_ES`), typed amounts such as `1.500` are read as one thousand five hundred in forms and `moneyToNumber()`, the Excel export keeps `40.867` as the number 40867, and percentages, decimals, `currency()` and on-screen messages follow the configured language and locale. New `decimalFormat()` and `percentFormat()` helpers and a `'percent'` report format.
 
 ### 🔒 Security
@@ -62,6 +63,7 @@ The biggest Ragnos release so far, published together with **PyroStudio 2.0**. I
 4. **API login:** accounts with two-step verification turned on must also send `codigo`, and users of a `$twoFactorRequiredGroups` group get no token until they turn it on from their profile.
 5. **`addSearch` keys:** saving a key that doesn't exist or that the user can't see in the related dataset is now a validation error. Integrations that send `0` to mean "none" must send an empty value.
 6. **CodeIgniter 4.7.7:** run `composer require codeigniter4/framework:^4.7.7 -W`. Behind a reverse proxy, list every trusted proxy in `$proxyIPs` (`app/Config/App.php`) or the audit log records the proxy's IP. See the [CodeIgniter 4.7.7 changelog](https://codeigniter4.github.io/userguide/changelogs/v4.7.7.html).
+7. **Advanced report limit:** above 20,000 rows the advanced report (and `RDatasetReportGenerator::generateHTML()`) shows a notice asking for narrower filters. Raise it per dataset with `setReportLimit()`; 0 means no limit, as before.
 
 The full list is in the upgrade guide: https://ragnos.build/docs/en/fundamentos/actualizacion/
 

@@ -93,6 +93,7 @@ $lang['Ragnos_level']                   = 'Level';
 $lang['Ragnos_write_search_value']      = 'Type the value to search...';
 $lang['Ragnos_no_date']                 = 'No Date';
 $lang['Ragnos_all_records']             = 'All records';
+$lang['Ragnos_report_too_many']         = 'The report would have {0} rows and the maximum is {1}. Go back and add filters (for example, a date range).';
 $lang['Ragnos_or_conjunction']          = 'or';
 $lang['Ragnos_date_range_to']           = 'to';
 $lang['Ragnos_from_lowercase']          = 'from';

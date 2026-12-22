@@ -356,11 +356,13 @@ Los campos con `query` (calculados) pueden aparecer en el reporte, pero **no se 
 
 ### Performance en Grandes Volúmenes
 
-Para datasets con millones de registros, considera:
+El reporte se arma completo en memoria. Si los filtros dejan más de 20 000 filas, en lugar del reporte aparece un aviso que pide acotarlos. Cambia el tope con `setReportLimit()` en el constructor del dataset (0 = sin tope):
 
-- Añadir índices en campos frecuentemente filtrados
-- Limitar las opciones de agrupación si son muy costosas
-- Implementar paginación o límites en la consulta si es necesario
+```php
+$this->setReportLimit(50000);
+```
+
+Añade índices en los campos por los que se filtra a menudo. Más detalles y mediciones en [Rendimiento](rendimiento.md).
 
 ## Personalización Avanzada
 

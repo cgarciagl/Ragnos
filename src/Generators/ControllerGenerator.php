@@ -542,6 +542,10 @@ final class ControllerGenerator
                 $config['rules'] = str_replace('|integer', '', $config['rules']);
                 $foreignTable    = $foreignKeys[$field->name];
                 $controller      = $this->findDatasetForTable($foreignTable, $controllersPath);
+                if ($controller === null && $db->getPlatform() === 'SQLSRV' && ! str_contains($foreignTable, '.')) {
+                    // El dataset pudo declararse con el esquema: 'dbo.clientes'.
+                    $controller = $this->findDatasetForTable($db->schema . '.' . $foreignTable, $controllersPath);
+                }
 
                 // addField() y su addSearch() juntos, sin línea en blanco.
                 $generated[] = $this->renderFieldStatement($field->name, $config) . "\n"

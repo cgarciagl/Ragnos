@@ -53,6 +53,7 @@ plugins:
                 - Audit Log: avanzado/auditlog.md
                 - Server Side Events: avanzado/server_side_events.md
                 - Reportes Automáticos: avanzado/reportes_automaticos.md
+                - Rendimiento: avanzado/rendimiento.md
                 - Despliegue: avanzado/despliegue.md
                 - PostgreSQL: avanzado/postgresql.md
                 - SQLite: avanzado/sqlite.md
@@ -96,6 +97,7 @@ plugins:
                 - Audit Log: avanzado/auditlog.md
                 - Server Side Events: avanzado/server_side_events.md
                 - Automatic Reports: avanzado/reportes_automaticos.md
+                - Performance: avanzado/rendimiento.md
                 - Deployment: avanzado/despliegue.md
                 - PostgreSQL: avanzado/postgresql.md
                 - SQLite: avanzado/sqlite.md

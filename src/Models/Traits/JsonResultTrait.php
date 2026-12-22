@@ -6,51 +6,28 @@ trait JsonResultTrait
 {
     function getTableAjax()
     {
-        if ($this->table) {
-            // Contar sin reiniciar el Query Builder: los filtros previos
-            // también deben limitar las filas, no solo el conteo.
-            $count = $this->getCountForSearch(false);
-            $this->setLimitForJsonResult();
-            $this->setOrderByForJsonResult();
-            $query = $this->builder()->get();
-            return $this->generateJsonResult($query, $count);
-        } else
+        if (!$this->table) {
             return NULL;
+        }
+        [$rows, $count] = $this->pageWithTotal();
+
+        return $this->jsonFromRows($rows, $count);
     }
 
     function getTableAjaxBySQL($sql)
     {
-        if ($this->table) {
-            $count = $this->getCountForSearchSQL($sql, false);
-            $this->setLimitForJsonResult();
-            $this->setOrderByForJsonResult();
-            $sqlCompiled = $this->builder()->getCompiledSelect();
-            $sqlCompiled = " WITH {$this->cteName()} AS ({$sql})  " . $sqlCompiled;
-            $db          = db_connect();
-            $query       = $db->query($sqlCompiled);
-            return $this->generateJsonResult($query, $count);
-        } else
+        if (!$this->table) {
             return NULL;
+        }
+        [$rows, $count] = $this->pageWithTotal((string) $sql);
+
+        return $this->jsonFromRows($rows, $count);
     }
 
     function getTableForAPI()
     {
         if ($this->table) {
-            if (!empty($this->baseQuerySQL)) {
-                $count = $this->getCountForSearchSQL($this->baseQuerySQL, false);
-                $this->setLimitForJsonResult();
-                $this->setOrderByForJsonResult();
-                $sqlCompiled = $this->builder()->getCompiledSelect();
-                $sqlCompiled = " WITH {$this->cteName()} AS ({$this->baseQuerySQL})  " . $sqlCompiled;
-                $db          = db_connect();
-                $query       = $db->query($sqlCompiled);
-            } else {
-                $count = $this->getCountForSearch(false);
-                $this->setLimitForJsonResult();
-                $this->setOrderByForJsonResult();
-                $query = $this->builder()->get();
-            }
-            $datos = $query ? $query->getResultArray() : [];
+            [$datos, $count] = $this->pageWithTotal((string) ($this->baseQuerySQL ?? ''));
 
             $processedData = [];
             foreach ($datos as $aRow) {
@@ -68,6 +45,156 @@ trait JsonResultTrait
         } else {
             return null;
         }
+    }
+
+    /**
+     * Las filas de la página pedida y el total de registros que cumplen los
+     * filtros (búsqueda, condiciones y los que ya traiga el Query Builder:
+     * _filters(), maestro-detalle, borrado lógico).
+     *
+     * El total no se consulta cuando la propia página lo dice: si trae menos
+     * filas que el límite, es la última. Una búsqueda con pocos resultados
+     * recorre así la tabla una vez y no dos.
+     *
+     * @param string $baseSql consulta base de un RQueryController ('' = tabla)
+     *
+     * @return array{0: list<array<string, mixed>>, 1: int}
+     */
+    private function pageWithTotal(string $baseSql = ''): array
+    {
+        $this->completeFieldList();
+        $this->checkRelations();
+        $this->performSearchForJson();
+
+        $counter          = clone $this->builder(); // sin ORDER BY ni LIMIT
+        [$limit, $offset] = $this->setLimitForJsonResult();
+        $orderColumn      = $this->setOrderByForJsonResult();
+
+        $rows = $baseSql === '' ? $this->rowsByKey($counter, $orderColumn) : null;
+        if ($rows === null) {
+            $page  = clone $this->builder();
+            $query = $baseSql === ''
+                ? $page->get(null, 0, false)
+                : $this->db->query(" WITH {$this->cteName()} AS ({$baseSql})  " . $page->getCompiledSelect(false));
+            $rows  = $query ? $query->getResultArray() : [];
+        }
+
+        $found = count($rows);
+        if ($found < $limit && ($found > 0 || $offset === 0)) {
+            $count = $offset + $found;
+        } else {
+            $count = $baseSql === '' ? (int) $counter->countAllResults(false) : $this->countWithCte($counter, $baseSql);
+        }
+        $this->discardBuilder();
+
+        return [$rows, $count];
+    }
+
+    /**
+     * La página en dos pasos: primero solo las llaves, ya ordenadas y
+     * recortadas; después, las columnas completas de esas pocas filas.
+     *
+     * En un solo paso, el motor calcula los campos calculados y los textos de
+     * las relaciones de TODA la tabla antes de ordenar y recortar: con un
+     * millón de órdenes y un total por subconsulta, la última página o un
+     * cambio de orden tardaban más de diez segundos.
+     *
+     * Devuelve null cuando no conviene o no se puede garantizar el mismo
+     * resultado; el llamador usa entonces la consulta de un solo paso.
+     *
+     * @param \CodeIgniter\Database\BaseBuilder $filtered la consulta sin el orden de la grilla
+     *
+     * @return list<array<string, mixed>>|null
+     */
+    private function rowsByKey($filtered, ?string $orderColumn): ?array
+    {
+        $pk    = (string) $this->primaryKey;
+        $pkCol = $this->table . '.' . $pk;
+        $order = $orderColumn ?? $pk;
+        // Lo que se conserva del SELECT: la llave y la columna de orden, que
+        // en una relación o un campo calculado es un alias.
+        $plain = [$pkCol, $this->table . '.' . $order];
+        $alias = ' as ' . $this->qi($order);
+
+        // Las partes de la consulta son protegidas en el Query Builder.
+        $usable = (function (): bool {
+            return $this->QBOrderBy === [] && $this->QBGroupBy === [] && $this->QBHaving === []
+                && $this->QBUnion === [] && !$this->QBDistinct;
+        })->call($filtered);
+        if ($pk === '' || !$usable) {
+            return null;
+        }
+
+        $keys   = clone $this->builder();
+        $narrow = (function () use ($plain, $alias, $pkCol, $order, $pk): bool {
+            $select   = [];
+            $noEscape = [];
+            $heavy    = $this->QBJoin !== [];
+            $dropped  = false; // subconsultas que el primer paso se ahorra
+            $byQuery  = false; // el orden es, él mismo, una subconsulta
+            $hasOrder = $order === $pk;
+            foreach ($this->QBSelect as $i => $column) {
+                $column = (string) $column;
+                $heavy   = $heavy || str_contains($column, '(');
+                $query   = preg_match('/\(\s*select\b/i', $column) === 1;
+                if (!in_array($column, $plain, true) && !str_ends_with($column, $alias)) {
+                    $dropped = $dropped || $query;
+                    continue;
+                }
+                $byQuery    = $byQuery || $query;
+                $hasOrder   = $hasOrder || $column !== $pkCol;
+                $select[]   = $this->QBSelect[$i];
+                $noEscape[] = $this->QBNoEscape[$i] ?? null;
+            }
+            if (!in_array($pkCol, $select, true)) {
+                $select[]   = $pkCol;
+                $noEscape[] = null;
+            }
+            $this->QBSelect   = $select;
+            $this->QBNoEscape = $noEscape;
+
+            // Sin relaciones ni campos calculados no hay nada que ahorrar.
+            // Tampoco al ordenar por la única subconsulta: el motor tiene que
+            // calcularla en toda la tabla de cualquier modo.
+            return $heavy && $hasOrder && (!$byQuery || $dropped);
+        })->call($keys);
+        if (!$narrow) {
+            return null;
+        }
+
+        $query = $keys->get(null, 0, false);
+        $found = $query ? $query->getResultArray() : [];
+        if ($found === []) {
+            return $query ? [] : null;
+        }
+        $position = [];
+        foreach ($found as $i => $row) {
+            if (!isset($row[$pk])) {
+                return null;
+            }
+            $position[(string) $row[$pk]] = $i;
+        }
+        if (count($position) !== count($found)) {
+            return null; // la llave se repite: una relación multiplicó filas
+        }
+
+        $query = (clone $filtered)
+            ->whereIn($pkCol, array_map('strval', array_keys($position)))
+            ->get(null, 0, false);
+        $rows  = [];
+        foreach ($query ? $query->getResultArray() : [] as $row) {
+            $i = $position[(string) ($row[$pk] ?? '')] ?? null;
+            if ($i === null || isset($rows[$i])) {
+                return null;
+            }
+            $rows[$i] = $row;
+        }
+        if (count($rows) !== count($found)) {
+            return null; // otra persona cambió la tabla entre las dos consultas
+        }
+        ksort($rows);
+
+        return array_values($rows);
     }
 
     /**
@@ -111,10 +238,12 @@ trait JsonResultTrait
 
     public function generateJsonResult($query, $count)
     {
-        $request = request();
+        return $this->jsonFromRows($query->getResultArray(), $count);
+    }
 
-        $datos = $query->getResultArray();
-
+    /** @param list<array<string, mixed>> $datos */
+    private function jsonFromRows(array $datos, $count)
+    {
         $responseData['draw']            = intval(getInputValue('draw'));
         $responseData['recordsTotal']    = $count;
         $responseData['recordsFiltered'] = $count;
@@ -133,7 +262,8 @@ trait JsonResultTrait
         return json_encode($responseData);
     }
 
-    private function setOrderByForJsonResult()
+    /** @return string|null columna (o alias) de orden; null = solo la llave primaria */
+    private function setOrderByForJsonResult(): ?string
     {
         $orderColumn = getInputValue('order[0][column]');
         $orderDir    = getInputValue('order[0][dir]', 'asc');
@@ -166,6 +296,8 @@ trait JsonResultTrait
         if ($column !== $this->primaryKey) {
             $this->builder()->orderBy($this->qi($this->table . '.' . $this->primaryKey), 'asc', false);
         }
+
+        return $column;
     }
 
     /**
@@ -256,7 +388,8 @@ trait JsonResultTrait
         }
     }
 
-    private function setLimitForJsonResult()
+    /** @return array{0: int, 1: int} límite y desplazamiento */
+    private function setLimitForJsonResult(): array
     {
         $limit = (int) getInputValue('length', 10);
         if ($limit < 1) {
@@ -266,5 +399,7 @@ trait JsonResultTrait
         $limit       = min($limit, $maxPageSize);
         $offset      = max(0, (int) getInputValue('start', 0));
         $this->builder()->limit($limit, $offset);
+
+        return [$limit, $offset];
     }
 }

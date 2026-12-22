@@ -93,6 +93,7 @@ $lang['Ragnos_level']                   = 'Nivel';
 $lang['Ragnos_write_search_value']      = 'Escriba el valor a buscar...';
 $lang['Ragnos_no_date']                 = 'Sin Fecha';
 $lang['Ragnos_all_records']             = 'Todos los registros';
+$lang['Ragnos_report_too_many']         = 'El reporte tendría {0} filas y el máximo es {1}. Vuelve y agrega filtros (por ejemplo, un rango de fechas).';
 $lang['Ragnos_or_conjunction']          = 'o';
 $lang['Ragnos_date_range_to']           = 'al';
 $lang['Ragnos_from_lowercase']          = 'desde';

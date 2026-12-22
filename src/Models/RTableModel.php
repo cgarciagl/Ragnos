@@ -24,6 +24,8 @@ abstract class RTableModel extends Model
     public $importTypes = null;
     /** Máximo de filas por archivo importado. */
     public $importLimit = 5000;
+    /** Máximo de filas del reporte avanzado; 0 = sin tope (ver RDataset::setReportLimit()). */
+    public int $reportLimit = 20000;
     /** Acciones masivas (setBulkActions / addBulkAction del dataset). */
     public $bulkActions = FALSE;
     /** @var array<string, array{label: string, handler: callable, icon: string, confirm: ?string}> */

@@ -24,6 +24,9 @@ class RSearchField extends RFieldDecorator
     /** El texto que muestra es una columna de texto de la otra tabla (lo llena checkRelation()). */
     public bool $displayIsText = false;
 
+    /** Lo que checkRelation() necesita del otro dataset (ver relatedDataset()). */
+    private ?array $related = null;
+
     public function getIdValue()
     {
         return $this->idvalue;
@@ -43,6 +46,7 @@ class RSearchField extends RFieldDecorator
     public function setController($controller)
     {
         $this->controller = $controller;
+        $this->related    = null;
     }
 
     public function getFilter()
@@ -105,23 +109,17 @@ class RSearchField extends RFieldDecorator
 
     public function checkRelation(&$model, $tablefield)
     {
-        $mock              = importModelFromController($this->getController());
-        $tablename         = $mock->table;
-        $joincondition     = "{$tablename}.{$mock->primaryKey} = {$tablefield}.{$this->getFieldName()}";
+        $related           = $this->related ??= $this->relatedDataset();
+        $tablename         = $related['table'];
+        $primaryKey        = $related['primaryKey'];
+        $fieldToShow       = $related['fieldToShow'];
+        $sql               = $related['query'];
+        $baseSQL           = $related['baseSQL'];
+        $joincondition     = "{$tablename}.{$primaryKey} = {$tablefield}.{$this->getFieldName()}";
         $this->tablesearch = $tablename;
-
-        $mock->completeFieldList();
-        $fieldToShow = $mock->tablefields[0];
         $this->setFieldToShow($fieldToShow);
         // Para ordenar sin distinguir mayúsculas (ver JsonResultTrait::addPortableOrderBy()).
-        $this->displayIsText = method_exists($mock, 'isTextColumn')
-            && $mock->fieldByName($fieldToShow)->getQuery() == ''
-            && $mock->isTextColumn($fieldToShow);
-
-        $sql     = $mock->fieldByName($fieldToShow)->getQuery();
-        $baseSQL = $mock->baseQuerySQL ?? null;
-        $primaryKey = $mock->primaryKey;
-        unset($mock);
+        $this->displayIsText = $related['isText'];
 
         $db = $model->builder();
 
@@ -167,6 +165,29 @@ class RSearchField extends RFieldDecorator
             $this->setSQLforSearch($model->qi("{$tablename}.{$fieldToShow}"));
             $this->setFieldToShow($alias);
         }
+    }
+
+    /**
+     * Construye el otro dataset una sola vez por campo: una importación o una
+     * acción masiva arman la misma consulta en cada fila.
+     *
+     * @return array{table: string, primaryKey: string, fieldToShow: string, query: mixed, baseSQL: ?string, isText: bool}
+     */
+    private function relatedDataset(): array
+    {
+        $mock = importModelFromController($this->getController());
+        $mock->completeFieldList();
+        $fieldToShow = $mock->tablefields[0];
+        $query       = $mock->fieldByName($fieldToShow)->getQuery();
+
+        return [
+            'table'       => $mock->table,
+            'primaryKey'  => $mock->primaryKey,
+            'fieldToShow' => $fieldToShow,
+            'query'       => $query,
+            'baseSQL'     => $mock->baseQuerySQL ?? null,
+            'isText'      => method_exists($mock, 'isTextColumn') && $query == '' && $mock->isTextColumn($fieldToShow),
+        ];
     }
 
     /** ¿La tabla ya está en la consulta (es la del dataset o la une otra búsqueda anterior)? */
