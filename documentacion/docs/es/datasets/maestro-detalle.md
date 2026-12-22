@@ -66,12 +66,12 @@ Este es el "padre" de la relación. Aquí definimos la cabecera de la factura.
   Si tu registro principal tiene varios tipos de detalles, pasa un arreglo de controladores. Ragnos genera una pestaña por detalle, con el título (`setTitle()`) de cada uno. En la demo, *Clientes* muestra sus órdenes y sus pagos:
 
   ```php
-  $this->setDetailsController(['Tienda\ClientesOrdenes', 'Tienda\ClientesPagos']);
+  $this->setDetailsController(['Tienda\Clientesordenes', 'Tienda\Clientespagos']);
   ```
 
   ![Cliente con las pestañas Órdenes y Pagos](img/detalles_pestanas.jpg)
 
-  Cada detalle es un dataset completo, con sus propios permisos: si el usuario no puede leer uno (en la demo, el grupo Invitado no lee `ClientesPagos`), su pestaña no aparece. Cada pestaña recibe la llave del maestro en `$this->master`, y sus acciones masivas, su importación y el [servidor MCP](../herramientas/mcp.md#maestro-detalle) trabajan con ella.
+  Cada detalle es un dataset completo, con sus propios permisos: si el usuario no puede leer uno (en la demo, el grupo Invitado no lee `Clientespagos`), su pestaña no aparece. Cada pestaña recibe la llave del maestro en `$this->master`, y sus acciones masivas, su importación y el [servidor MCP](../herramientas/mcp.md#maestro-detalle) trabajan con ella.
 
 ### El footer como primera pestaña
 
@@ -86,7 +86,7 @@ Si el maestro también tiene un [`_customFormDataFooter()`](../avanzado/hooks.md
 
 ### Detalles anidados y protección contra ciclos
 
-Un controlador de detalle también puede declarar su propio `setDetailsController()`. En la demo, `Tienda\ClientesOrdenes` muestra `Tienda\Ordenesdetalles`, así que al abrir una orden desde la pestaña del cliente se consultan también sus renglones de producto.
+Un controlador de detalle también puede declarar su propio `setDetailsController()`. En la demo, `Tienda\Clientesordenes` muestra `Tienda\Ordenesdetalles`, así que al abrir una orden desde la pestaña del cliente se consultan también sus renglones de producto.
 
 - **Sin referencias circulares:** Ragnos propaga la cadena de controladores abiertos (`Ragnos_ancestors`) y omite automáticamente cualquier detalle que ya aparezca como ancestro, cortando cualquier ciclo (`A → B → A`).
 - **Profundidad máxima:** por defecto se permiten hasta `3` niveles de detalle anidados; puedes ajustarlo con `$this->setMaxDetailDepth(2)`.

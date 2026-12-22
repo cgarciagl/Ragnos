@@ -104,6 +104,19 @@ if (fieldHasChanged('status')) {
 }
 ```
 
+La API y el servidor MCP permiten enviar **solo los campos que cambian**. Un campo que la petición no menciona no cambió, así que `fieldHasChanged()` responde `false`:
+
+| La petición trae | `fieldHasChanged('status')` |
+| :--------------- | :-------------------------: |
+| `status` con otro valor (o vacío) | `true` |
+| `status` con el mismo valor | `false` |
+| Otros campos, sin `status` | `false` |
+| Un archivo nuevo o la orden de borrarlo (campos de archivo) | `true` |
+
+!!! warning "No compares `newValue()` con `oldValue()` a mano"
+
+    `newValue('status')` devuelve `null` cuando el campo no viene en la petición. `newValue('status') !== oldValue('status')` funciona en el formulario, que envía todos los campos, pero en una actualización parcial por la API ve un cambio que no existe. `fieldHasChanged()` ya distingue los dos casos.
+
 ### 4. Interrupción segura: `raise()`
 
 Si necesitas detener una operación debido a una regla de negocio, usa `raise()`. Esto detiene el proceso y muestra un mensaje de error al usuario, evitando que la operación CRUD continúe.
@@ -291,7 +304,7 @@ public function _beforeUpdate(&$userData)
 **Explicación:**
 
 1. En `_beforeInsert`, la contraseña siempre viene en texto plano, así que se cifra incondicionalmente.
-2. En `_beforeUpdate`, la contraseña solo llega en `$userData` si el usuario escribió una nueva: un campo de tipo `password` nunca envía el hash al formulario y, si se deja vacío, no se toca. Por eso basta con `isset()`; `fieldHasChanged()` no sirve aquí, porque en una actualización parcial por API (sin el campo) lo daría por cambiado y cifraría una clave vacía.
+2. En `_beforeUpdate`, la contraseña solo llega en `$userData` si el usuario escribió una nueva: un campo de tipo `password` nunca envía el hash al formulario y, si se deja vacío, no se toca. Por eso basta con `isset()`; `fieldHasChanged()` no sirve aquí: si la petición trae la contraseña vacía, la compara con el hash guardado, la da por cambiada y cifrarías una clave vacía.
 3. `Passwords::hash()` usa `password_hash()` de PHP (bcrypt). Las cuentas creadas con versiones anteriores de Ragnos (md5) siguen funcionando y su hash se actualiza solo en su siguiente inicio de sesión.
 
 ---

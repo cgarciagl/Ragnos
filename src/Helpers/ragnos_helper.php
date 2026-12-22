@@ -154,14 +154,36 @@ if (!function_exists('oldValue')) {
 }
 
 if (!function_exists('fieldHasChanged')) {
+    /**
+     * Indica si el guardado cambia el campo.
+     *
+     * La API y MCP pueden enviar solo los campos que cambian: uno que la
+     * petición no menciona no cambió (y tampoco se guarda). El formulario web
+     * siempre envía el valor anterior de cada campo, así que ahí un campo que
+     * llega vacío o no llega sí cuenta como cambio.
+     */
     function fieldHasChanged($fieldname)
     {
+        // Un archivo no llega como valor: cambia si se sube otro o se borra.
+        $request = request();
+        if (getInputValue('delete_' . $fieldname)
+            || ($request instanceof \CodeIgniter\HTTP\IncomingRequest && $request->getFile($fieldname)?->isValid())) {
+            return true;
+        }
+
         // Un campo addSearch envía desde el formulario su texto y, aparte, su
         // llave: manda la llave, porque dos registros pueden llamarse igual.
         $key    = getInputValue('Ragnos_id_' . $fieldname);
         $oldKey = getInputValue('Ragnos_value_ant_Ragnos_id_' . $fieldname);
         if (is_scalar($key) && is_scalar($oldKey)) {
             return (string) $key !== (string) $oldKey;
+        }
+
+        // Mismas condiciones que RField::isInRequest(): solo se responde "no
+        // cambió" cuando el campo tampoco se va a guardar.
+        if ($key === null && newValue($fieldname) === null
+            && getInputValue('Ragnos_value_ant_' . $fieldname) === null) {
+            return false;
         }
 
         return (newValue($fieldname) != oldValue($fieldname));

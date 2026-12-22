@@ -54,7 +54,7 @@ class Clientes extends RDatasetController
 
         // Maestro con dos detalles: cada uno en su pestaña debajo del formulario.
         // La de pagos no aparece para quien no puede leerla (Invitado).
-        $this->setDetailsController(['Tienda\ClientesOrdenes', 'Tienda\ClientesPagos']);
+        $this->setDetailsController(['Tienda\Clientesordenes', 'Tienda\Clientespagos']);
     }
 
     /**

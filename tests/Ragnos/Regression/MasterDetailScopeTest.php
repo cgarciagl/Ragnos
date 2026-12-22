@@ -162,7 +162,7 @@ namespace Tests\Ragnos\Regression {
         {
             $map = RDatasetController::mastersByDetail(APPPATH . 'Controllers');
             sort($map['tienda\ordenesdetalles']);
-            $this->assertSame(['Tienda\ClientesOrdenes', 'Tienda\Ordenes'], $map['tienda\ordenesdetalles']);
+            $this->assertSame(['Tienda\Clientesordenes', 'Tienda\Ordenes'], $map['tienda\ordenesdetalles']);
         }
     }
 }

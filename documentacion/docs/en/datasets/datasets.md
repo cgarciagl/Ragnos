@@ -22,6 +22,10 @@ The framework uses this definition to automatically generate:
 
 A dataset is a controller that extends `RDatasetController`. All configuration is done in the constructor.
 
+!!! warning "A single capital letter in the name"
+
+    `app/Controllers/Tienda/Clientes.php` opens at `/tienda/clientes`. Auto Routing only capitalizes the first letter of each part of the URL, so a detail is called `Ordenesdetalles`, not `OrdenesDetalles`: with the second capital letter, the lowercase URL works on Windows and macOS but answers 404 on a Linux server.
+
 ### Minimal Example
 
 ```php

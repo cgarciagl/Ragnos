@@ -104,6 +104,19 @@ if (fieldHasChanged('status')) {
 }
 ```
 
+The API and the MCP server let you send **only the fields that change**. A field the request doesn't mention did not change, so `fieldHasChanged()` answers `false`:
+
+| The request brings | `fieldHasChanged('status')` |
+| :----------------- | :-------------------------: |
+| `status` with another value (or empty) | `true` |
+| `status` with the same value | `false` |
+| Other fields, without `status` | `false` |
+| A new file, or the order to delete it (file fields) | `true` |
+
+!!! warning "Don't compare `newValue()` with `oldValue()` by hand"
+
+    `newValue('status')` returns `null` when the field is not in the request. `newValue('status') !== oldValue('status')` works in the form, which sends every field, but in a partial API update it sees a change that doesn't exist. `fieldHasChanged()` already tells the two cases apart.
+
 ### 4. Safe Interruption: `raise()`
 
 If you need to stop an operation because of a business rule, use `raise()`. It stops the process and shows an error message to the user, preventing the CRUD operation from continuing.
@@ -291,7 +304,7 @@ public function _beforeUpdate(&$userData)
 **Explanation:**
 
 1. In `_beforeInsert`, the password always arrives as plain text, so it is hashed unconditionally.
-2. In `_beforeUpdate`, the password only reaches `$userData` when the user typed a new one: a `password` field never sends the hash to the form, and if it is left empty it is not touched. That is why `isset()` is enough; `fieldHasChanged()` does not fit here, because in a partial API update (without the field) it would report a change and hash an empty password.
+2. In `_beforeUpdate`, the password only reaches `$userData` when the user typed a new one: a `password` field never sends the hash to the form, and if it is left empty it is not touched. That is why `isset()` is enough; `fieldHasChanged()` does not fit here: if the request brings an empty password, it compares it with the stored hash, reports a change, and you would hash an empty password.
 3. `Passwords::hash()` uses PHP's `password_hash()` (bcrypt). Accounts created with earlier versions of Ragnos (md5) keep working, and their hash is upgraded automatically on their next login.
 
 ---

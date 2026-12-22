@@ -68,12 +68,12 @@ This is the "parent" of the relationship. Here we define the invoice header.
   If your main record has several kinds of details, pass an array of controllers. Ragnos creates one tab per detail, titled with each one's `setTitle()`. In the demo, *Customers* shows its orders and its payments:
 
   ```php
-  $this->setDetailsController(['Tienda\ClientesOrdenes', 'Tienda\ClientesPagos']);
+  $this->setDetailsController(['Tienda\Clientesordenes', 'Tienda\Clientespagos']);
   ```
 
   ![Customer with the Órdenes and Pagos tabs](img/detalles_pestanas.jpg)
 
-  Each detail is a full dataset with its own permissions: if the user can't read one (in the demo, the Invitado group can't read `ClientesPagos`), its tab doesn't appear. Each tab gets the master's key in `$this->master`, and its bulk actions, import and the [MCP server](../herramientas/mcp.md#master-detail) work with it.
+  Each detail is a full dataset with its own permissions: if the user can't read one (in the demo, the Invitado group can't read `Clientespagos`), its tab doesn't appear. Each tab gets the master's key in `$this->master`, and its bulk actions, import and the [MCP server](../herramientas/mcp.md#master-detail) work with it.
 
 ### The Footer as the First Tab
 
@@ -88,7 +88,7 @@ If the master also has a [`_customFormDataFooter()`](../avanzado/hooks.md#_custo
 
 ### Nested Details and Cycle Protection
 
-A detail controller can also declare its own `setDetailsController()`. In the demo, `Tienda\ClientesOrdenes` declares `Tienda\Ordenesdetalles`, so opening an order from a customer's tab also displays its product lines.
+A detail controller can also declare its own `setDetailsController()`. In the demo, `Tienda\Clientesordenes` declares `Tienda\Ordenesdetalles`, so opening an order from a customer's tab also displays its product lines.
 
 - **No circular references:** Ragnos propagates the chain of open controllers (`Ragnos_ancestors`) and automatically omits any detail that already appears as an ancestor, cutting off any cycle (`A → B → A`).
 - **Maximum depth:** up to `3` nested detail levels are allowed by default; you can adjust this with `$this->setMaxDetailDepth(2)`.

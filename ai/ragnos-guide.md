@@ -50,6 +50,8 @@ Book: "Ragnos from Zero to Pro" / "Ragnos de Cero a Pro".
 5. If something fails (connection, `.env`, permissions), run `php spark ragnos:doctor --lang en`.
 
 URL of a dataset: `app/Controllers/Store/Products.php` → `/store/products`.
+Use a single capital letter per name (`Orderdetails`, not `OrderDetails`): with a second
+one, the lowercase URL works on Windows and macOS but answers 404 on Linux.
 
 ## A complete dataset
 
@@ -173,7 +175,8 @@ Helpers available in hooks:
 
 - `newValue('field')`: value being saved (insert, update).
 - `oldValue('field')`: value stored in the database (update, delete).
-- `fieldHasChanged('field')`: true if the update changes it.
+- `fieldHasChanged('field')`: true if the update changes it. False when a partial API/MCP
+  update doesn't send the field; `newValue()` is null there, so don't compare it by hand.
 - `raise('message')`: abort with a friendly message to the user.
 - `setInputOverride('field', $value)`: share a computed value with the rest of the save.
 

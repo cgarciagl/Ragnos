@@ -8,7 +8,7 @@ use Ragnos\Controllers\RDatasetController;
  * Pestaña "Pagos" en el formulario de Clientes. Los invitados no tienen
  * permiso de lectura, así que para ellos la pestaña no aparece.
  */
-class ClientesPagos extends RDatasetController
+class Clientespagos extends RDatasetController
 {
     function __construct()
     {

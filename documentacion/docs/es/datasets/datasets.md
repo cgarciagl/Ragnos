@@ -22,6 +22,10 @@ El framework utiliza esta definición para generar automáticamente:
 
 Un dataset es un controlador que extiende `RDatasetController`. Toda la configuración se realiza en el constructor.
 
+!!! warning "Una sola mayúscula en el nombre"
+
+    `app/Controllers/Tienda/Clientes.php` se abre en `/tienda/clientes`. El Auto Routing solo pone en mayúscula la primera letra de cada parte de la URL, así que un detalle se llama `Ordenesdetalles` y no `OrdenesDetalles`: con la segunda mayúscula, la URL en minúsculas funciona en Windows y macOS, pero da 404 en un servidor Linux.
+
 ### Ejemplo mínimo
 
 ```php

@@ -8,7 +8,7 @@ use Ragnos\Controllers\RDatasetController;
  * Pestaña "Órdenes" en el formulario de Clientes: las órdenes del cliente,
  * solo de consulta (se capturan en Ordenes de compra).
  */
-class ClientesOrdenes extends RDatasetController
+class Clientesordenes extends RDatasetController
 {
     function __construct()
     {

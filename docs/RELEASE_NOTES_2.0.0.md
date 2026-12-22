@@ -39,6 +39,8 @@ The biggest Ragnos release so far, published together with **PyroStudio 2.0**. I
 - **Master-detail checks the master:** a detail only answers if the user can see the `Ragnos_master` record in a master that declares it (read permission and its `_filters()`), and saved rows must still belong to that master. Before, the API and MCP trusted the value the client sent.
 - **`addSearch` keys are checked on save:** the form, the API and MCP only accept a related record the user can see in the other dataset (read permission and its `_filters()`). A record that already pointed to a hidden one can still be edited; override `_isSearchKeyVisible()` for another rule.
 - **Fixed:** in the form, changing an `addSearch` field to another record with the same display text was silently not saved. The keys are compared now, not the texts (`fieldHasChanged()` in hooks too).
+- **Fixed:** `fieldHasChanged()` returned `true` for fields that a partial API or MCP update didn't send, so a hook using it could reject valid changes. It returns `false` now, and detects a new or deleted file.
+- **Fixed:** the demo's `/tienda/clientesordenes` and `/tienda/clientespagos` answered 404 on Linux. The controllers are now `Clientesordenes` and `Clientespagos`: with Auto Routing, only the first letter of a controller name can be uppercase.
 - **Audit history (`history/{id}`) shows only what the dataset shows:** declared fields and the primary key, secrets masked, and who/IP/browser for administrators only.
 - **Hardened import:** `addSearch` lookups only find records the user can see in the related dataset, and an XLSX can't inflate beyond 200 MB whatever its ZIP headers claim.
 
