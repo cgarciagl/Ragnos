@@ -7,12 +7,12 @@ $appTitle     = $ragnosConfig->Ragnos_all_to_uppercase ? strtoupper($ragnosConfi
 <div class="container-fluid px-3 px-lg-4">
     <!-- Brand Logo / App Title -->
     <a class="navbar-brand d-flex align-items-center gap-2 me-lg-4 py-1" href="<?= site_url('admin') ?>">
-        <img src="<?= base_url('img/favicon.webp') ?>" alt="Logo" class="brand-image rounded" style="width: 28px; height: 28px; object-fit: contain;">
+        <img src="<?= base_url('img/favicon.webp') ?>" alt="" class="brand-image rounded" style="width: 28px; height: 28px; object-fit: contain;">
         <span class="brand-text fw-bold fs-5 text-truncate" style="max-width: 240px;"><?= $appTitle ?></span>
     </a>
 
     <!-- Mobile Navbar Toggler -->
-    <button class="navbar-toggler border-0 shadow-none p-2" type="button" data-bs-toggle="collapse" data-bs-target="#topbarNavContent" aria-controls="topbarNavContent" aria-expanded="false" aria-label="Toggle navigation">
+    <button class="navbar-toggler border-0 shadow-none p-2" type="button" data-bs-toggle="collapse" data-bs-target="#topbarNavContent" aria-controls="topbarNavContent" aria-expanded="false" aria-label="<?= esc(lang('Ragnos.a11y_main_menu'), 'attr') ?>">
         <i class="bi bi-list fs-3 text-body"></i>
     </button>
 
@@ -73,8 +73,8 @@ $appTitle     = $ragnosConfig->Ragnos_all_to_uppercase ? strtoupper($ragnosConfi
             <?php if ($auth->isLoggedIn()): ?>
                 <!-- User Profile Dropdown -->
                 <li class="nav-item dropdown user-menu">
-                    <a href="#" class="nav-link dropdown-toggle d-flex align-items-center gap-2 p-1" data-bs-toggle="dropdown" aria-expanded="false">
-                        <img class="user-image rounded-circle shadow-sm border" src="<?= base_url('img/avatar.svg') ?>" alt="Avatar" style="width: 32px; height: 32px; object-fit: cover;">
+                    <a href="#" class="nav-link dropdown-toggle d-flex align-items-center gap-2 p-1" role="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="<?= esc($auth->name(), 'attr') ?>">
+                        <img class="user-image rounded-circle shadow-sm border" src="<?= base_url('img/avatar.svg') ?>" alt="" style="width: 32px; height: 32px; object-fit: cover;">
                         <span class="d-none d-md-inline fw-semibold text-body"><?= esc($auth->name()); ?></span>
                     </a>
                     <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-2" style="min-width: 230px;">

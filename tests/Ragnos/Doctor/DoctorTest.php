@@ -239,6 +239,23 @@ final class DoctorTest extends CIUnitTestCase
         $this->assertSame(DoctorResult::WARN, $doctor->checkDefaultAdminPassword()->status);
     }
 
+    public function testShield(): void
+    {
+        $doctor = $this->doctor();
+        $this->assertSame([], $doctor->checkShield('native'));
+
+        $status = static fn (array $results): array => array_map(static fn (DoctorResult $r) => $r->status, $results);
+
+        $missing = $doctor->checkShield('shield', false);
+        $this->assertSame([DoctorResult::FAIL], $status($missing));
+        $this->assertStringContainsString('codeigniter4/shield', $missing[0]->message);
+
+        $this->assertSame([DoctorResult::OK], $status($doctor->checkShield('shield', true, 'session', true, false)));
+        $this->assertSame([DoctorResult::FAIL], $status($doctor->checkShield('shield', true, 'cookie', true, false)));
+        $this->assertSame([DoctorResult::FAIL], $status($doctor->checkShield('shield', true, 'session', false, false)));
+        $this->assertSame([DoctorResult::WARN], $status($doctor->checkShield('shield', true, 'session', true, true)));
+    }
+
     public function testMessagesInEnglish(): void
     {
         service('language')->setLocale('en');

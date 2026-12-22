@@ -372,6 +372,29 @@ Example: Invalid Token (401 Unauthorized)
 }
 ```
 
+### Conflicts (409)
+
+An API update saves what it sends, even if someone else changed that field a moment earlier. If your client shows a form, also send the value the field had when you read it, with the `Ragnos_value_ant_` prefix (for an `addSearch` field, `Ragnos_id_<field>` and `Ragnos_value_ant_Ragnos_id_<field>`):
+
+```json
+{ "customerNumber": 112, "phone": "702 555 2222", "Ragnos_value_ant_phone": "702 555 1838" }
+```
+
+If the database already holds another value, Ragnos saves nothing and answers **409 Conflict**:
+
+```json
+{
+  "status": 409,
+  "error": 409,
+  "messages": { "general_error": "Someone else changed this record while you were editing it: Phone. Nothing was saved." },
+  "conflicts": [
+    { "field": "phone", "label": "Phone", "current": "702 555 1111", "currentText": "702 555 1111", "yoursText": "702 555 2222" }
+  ]
+}
+```
+
+To save anyway, repeat the request with `Ragnos_value_ant_phone` equal to `current`.
+
 ---
 
 ## 💻 Client Examples

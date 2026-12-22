@@ -2,6 +2,8 @@
 
 namespace Ragnos\Mcp;
 
+use Ragnos\Auth\Drivers\ShieldAuthDriver;
+
 /**
  * Usuario de CodeIgniter Shield con el que corre el servidor MCP
  * (authDriver = 'shield'). Igual que McpAuth, se elige al arrancar y no
@@ -42,10 +44,7 @@ final class ShieldMcpAuth implements McpIdentity
         if ($user === null) {
             return null;
         }
-        if (method_exists($user, 'isBanned') && $user->isBanned()) {
-            return null;
-        }
-        if (method_exists($user, 'isActivated') && ! $user->isActivated()) {
+        if (ShieldAuthDriver::blockedReason($user) !== null) {
             return null;
         }
 

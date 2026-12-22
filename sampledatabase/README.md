@@ -19,5 +19,6 @@ mysql -u root -p ragnos < sampledatabase/demo_classicmodels.sql   # opcional / o
 - Ragnos detecta la demo automáticamente (menús, panel y reportes). / Ragnos detects the demo automatically.
 - Con interfaz gráfica, recomendamos [PyroStudio](https://github.com/cgarciagl/PyroStudio), del mismo autor de Ragnos: clic derecho en la base → *Respaldar / restaurar* → *Restaurar base de datos* → *Restaurar en BD Existente*. / With a GUI, we recommend [PyroStudio](https://github.com/cgarciagl/PyroStudio), by the author of Ragnos: right-click the database → *Backup / restore* → *Restore database* → *Restore into Existing DB*.
 - `esquema.png`: diagrama entidad-relación de Classicmodels. / Classicmodels ER diagram.
+- **Licencia de la demo / Demo license:** `demo_classicmodels.sql` (en todos los motores / for every engine) deriva de la base Classic Models de Eclipse BIRT y conserva la [Eclipse Public License 2.0](LICENSE-EPL-2.0.txt). / derives from Eclipse BIRT's Classic Models database and keeps the Eclipse Public License 2.0. Ver / See [THIRD_PARTY_LICENSES.md](../THIRD_PARTY_LICENSES.md).
 
 Documentación / Docs: <https://ragnos.build/docs/fundamentos/instalacion/>

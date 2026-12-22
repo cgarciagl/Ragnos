@@ -5,7 +5,7 @@
 <script src="<?= base_url(); ?>/assets/js/echarts/echarts.min.js" type="text/javascript"></script>
 <script src="<?= base_url(); ?>/assets/js/echarts/world.js" type="text/javascript"></script>
 
-<main class="app-main">
+<div class="app-main">
     <div class="app-content-header">
         <div class="container-fluid">
             <div class="row">
@@ -43,7 +43,7 @@
 
                                 <div class="col-md-4">
                                     <p class="text-center"><strong><?= lang('Demo.map_leaders') ?></strong></p>
-                                    <div class="table-responsive" style="height: 600px; overflow-y: auto;">
+                                    <div class="table-responsive" style="height: 600px; overflow-y: auto;" tabindex="0" role="region" aria-label="<?= esc(lang('Demo.map_leaders'), 'attr') ?>">
                                         <table
                                             class="table table-hover table-borderless table-striped table-valign-middle table-sm">
                                             <thead>
@@ -142,6 +142,6 @@
             </div>
         </div>
     </div>
-</main>
+</div>
 
 <?= $this->endSection() ?>

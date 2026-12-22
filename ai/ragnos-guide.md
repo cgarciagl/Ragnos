@@ -52,6 +52,7 @@ Book: "Ragnos from Zero to Pro" / "Ragnos de Cero a Pro".
 URL of a dataset: `app/Controllers/Store/Products.php` → `/store/products`.
 Use a single capital letter per name (`Orderdetails`, not `OrderDetails`): with a second
 one, the lowercase URL works on Windows and macOS but answers 404 on Linux.
+Never give a controller the name of a folder: `Sales.php` hides `Sales/Customers.php` (404).
 
 ## A complete dataset
 
@@ -118,6 +119,7 @@ class Products extends RDatasetController
 | `setBulkActions()` / `addBulkAction($name, $label, $methodOrCallable, ['icon'=>..., 'confirm'=>...])` | Row checkboxes + "Selected" menu (delete, export, custom) and `POST <dataset>/bulk`; the handler gets `($id, $record)` once per row in its own transaction; return a string/false or `raise()` to flag that row |
 | `setUseTimeStamps(true)` + `setCreatedField/UpdatedField` | Automatic timestamps |
 | `setUseSoftDeletes(true)` + `setDeletedField('deleted_at')` | Logical delete |
+| `setConflictCheck(bool)` | On by default: if someone else changed the same field since the form was opened, nothing is saved and the user picks a value (409 with `conflicts` in the API, only when `Ragnos_value_ant_<field>` is sent). Different fields never conflict, so a hook that computes from several fields must read the unchanged ones from the DB |
 | `setEnableAudit(bool)` | Audit log on/off (on by default); admins browse it at `/auditoria` (Administración > Auditoría) and from a discreet clock icon in each record |
 | `checkLogin()` / `checkUserInGroup('Admin' or [...])` | Access control |
 | `setPermissions(['Admin' => 'all', 'Sales' => 'read,insert,export', '*' => 'read'])` | Per-group actions (read, insert, update, delete, export, import, bulk); replaces checkLogin(); no `read` = 403; ANDed with setCan*(); `isAllowed('export')`; admins can override a group's entry per dataset in Grupos de usuarios (table gen_permisos, group 1 excluded; with Shield: permissions ragnos.<dataset>.<action> in AuthGroups matrix or the /permisos screen) |
@@ -202,7 +204,7 @@ means "keep the current one").
 
 ## Master-detail
 
-Master: `$this->setDetailsController('Store\OrderDetails');`
+Master: `$this->setDetailsController('Store\Orderdetails');`
 Detail: the FK field is `['type' => 'hidden', 'default' => $this->master]` and
 `_filters()` restricts to `$this->master`. API calls on a detail must send
 `Ragnos_master`.
@@ -236,6 +238,17 @@ rule. The third parameter of `addSearch()` only narrows the lookup window.
   `Accept: application/json` returns the computed widgets.
 - Custom actions are extra public methods of the dataset; return JSON with
   `$this->response->setJSON([...])` and read input with `getInputValue('name')`.
+
+## Custom views: accessibility and mobile
+
+Generated screens already work with the keyboard, screen readers and phones. In
+your own views:
+
+- Icon-only buttons need `title` or `aria-label`; every field needs `<label for>`.
+- Prefer `<button>` / `<a href>`. For any other clickable element add
+  `role="link" tabindex="0" data-ragnos-key` (Enter and Space then act as a click).
+- Use semantic color classes (`text-body`, `bg-body-secondary`), never color alone.
+- Wrap wide tables in `<div class="table-responsive">`; use `col-12 col-md-*`.
 
 ## API mode (automatic)
 

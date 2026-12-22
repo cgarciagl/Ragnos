@@ -39,7 +39,7 @@
     ?>
 
     <div class="row">
-        <div class="col-lg-3 col-6 mb-4 animate__animated animate__fadeInUp" style="animation-delay: 0.1s;">
+        <div class="col-lg-3 col-sm-6 mb-4 animate__animated animate__fadeInUp" style="animation-delay: 0.1s;">
             <div class="custom-info-card">
                 <div class="icon-container" style="background-color: #007bff;">
                     <i class="bi bi-currency-dollar"></i>
@@ -51,7 +51,7 @@
             </div>
         </div>
 
-        <div class="col-lg-3 col-6 mb-4 animate__animated animate__fadeInUp" style="animation-delay: 0.2s;">
+        <div class="col-lg-3 col-sm-6 mb-4 animate__animated animate__fadeInUp" style="animation-delay: 0.2s;">
             <div class="custom-info-card">
                 <div class="icon-container" style="background-color: #28a745;">
                     <i class="bi bi-graph-up"></i>
@@ -63,7 +63,7 @@
             </div>
         </div>
 
-        <div class="col-lg-3 col-6 mb-4 animate__animated animate__fadeInUp" style="animation-delay: 0.3s;">
+        <div class="col-lg-3 col-sm-6 mb-4 animate__animated animate__fadeInUp" style="animation-delay: 0.3s;">
             <div class="custom-info-card">
                 <div class="icon-container" style="background-color: #3f51b5;">
                     <i class="bi bi-bag-check"></i>
@@ -75,7 +75,7 @@
             </div>
         </div>
 
-        <div class="col-lg-3 col-6 mb-4 animate__animated animate__fadeInUp" style="animation-delay: 0.4s;">
+        <div class="col-lg-3 col-sm-6 mb-4 animate__animated animate__fadeInUp" style="animation-delay: 0.4s;">
             <div class="custom-info-card">
                 <div class="icon-container" style="background-color: #6c757d;">
                     <i class="bi bi-truck"></i>
@@ -97,7 +97,7 @@
             <div class="card-header border-0 d-flex justify-content-between align-items-center">
                 <h3 class="card-title"><?= lang('Demo.sales') ?></h3>
                 <div class="card-tools ms-auto">
-                    <a role="button"
+                    <a role="button" tabindex="0" data-ragnos-key
                         class="link-primary link-offset-2 link-underline-opacity-25 link-underline-opacity-100-hover me-2"
                         id="btnVerReporteDeVentas"><?= lang('Demo.view_report') ?></a>
                     <button type="button" class="btn btn-tool" data-lte-toggle="card-collapse">
@@ -158,7 +158,7 @@
                         <tbody>
                             <?php foreach ($empleadosConMasVentasEnElUltimoTrimestre as $empleado): ?>
                                 <tr>
-                                    <td> <span class="btn-link ligaempleado">
+                                    <td> <span class="btn-link ligaempleado" role="link" tabindex="0" data-ragnos-key>
                                             <?= $empleado['employeeNumber'] ?>
                                         </span>
                                     </td>
@@ -215,7 +215,7 @@
                         <?php foreach ($margenDeGananciaPorLinea as $linea): ?>
                             <tr>
                                 <td>
-                                    <span class="btn-link ligalinea"><?= $linea['productLine'] ?></span>
+                                    <span class="btn-link ligalinea" role="link" tabindex="0" data-ragnos-key><?= $linea['productLine'] ?></span>
                                 </td>
                                 <td class="text-success"><?= moneyFormat($linea['MargenTotal']) ?></td>
                                 <td class="text-success"> <?= percentFormat((float) $linea['PorcentajeMargen'], 2) ?> </td>
@@ -270,7 +270,7 @@
                             <?php foreach ($estadosDeCuenta as $item): ?>
                                 <tr>
                                     <td data-customerNumber="<?= $item['customerNumber'] ?>">
-                                        <span class="btn-link ligacliente">
+                                        <span class="btn-link ligacliente" role="link" tabindex="0" data-ragnos-key>
                                             <?= $item['customerName'] ?>
                                         </span>
                                     </td>
@@ -332,7 +332,7 @@
                             <?php foreach ($productosConMenorRotacion as $producto): ?>
                                 <tr>
                                     <td>
-                                        <span class="btn-link ligaproducto"><?= $producto['productCode'] ?></span>
+                                        <span class="btn-link ligaproducto" role="link" tabindex="0" data-ragnos-key><?= $producto['productCode'] ?></span>
                                     </td>
                                     <td><?= $producto['productName'] ?></td>
                                     <td><?= $producto['productLine'] ?></td>

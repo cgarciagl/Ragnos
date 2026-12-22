@@ -89,6 +89,7 @@ final class Doctor
             $this->checkBaseUrl(),
             $this->checkEnvironment(),
             ...$this->checkWritable(),
+            ...$this->checkShield(),
         ];
 
         if ($this->driver() === 'SQLite3') {
@@ -117,7 +118,9 @@ final class Doctor
             // lo único que hay que hacer es cargar los scripts.
             if ($tables->status !== DoctorResult::FAIL) {
                 $results[] = $this->checkPendingMigrations();
-                $results[] = $this->checkDefaultAdminPassword();
+                $results[] = $this->checkShieldTables();
+                // Con Shield, las cuentas de gen_usuarios no pueden entrar.
+                $results[] = $this->usesShield() ? null : $this->checkDefaultAdminPassword();
             }
         }
 
@@ -225,6 +228,79 @@ final class Doctor
         }
 
         return DoctorResult::warn('environment', lang('Doctor.envNotProduction', [$environment]), lang('Doctor.envNotProductionHint'));
+    }
+
+    // ── CodeIgniter Shield (authDriver = 'shield') ────────────────────────
+
+    /**
+     * Lo que Ragnos necesita de Shield. Sin el paquete, la aplicación vuelve
+     * en silencio a la autenticación nativa: entrarían las cuentas de
+     * gen_usuarios, incluida la de ejemplo.
+     *
+     * @param string|null $driver    authDriver (para pruebas); null = el configurado
+     * @param bool|null   $installed ¿está el paquete? (para pruebas)
+     * @param string|null $csrf      Security::$csrfProtection (para pruebas)
+     * @param bool|null   $routes    ¿están las rutas de Shield? (para pruebas)
+     * @param bool|null   $registration Auth::$allowRegistration (para pruebas)
+     *
+     * @return list<DoctorResult>
+     */
+    public function checkShield(?string $driver = null, ?bool $installed = null, ?string $csrf = null, ?bool $routes = null, ?bool $registration = null): array
+    {
+        $driver ??= (string) (config('RagnosConfig')->authDriver ?? 'native');
+        if ($driver !== 'shield') {
+            return [];
+        }
+        if (! ($installed ?? class_exists(\CodeIgniter\Shield\Auth::class))) {
+            return [DoctorResult::fail('shield', lang('Doctor.shieldMissing'), lang('Doctor.shieldMissingHint'))];
+        }
+
+        $results = [];
+        if (($csrf ?? (string) config('Security')->csrfProtection) !== 'session') {
+            $results[] = DoctorResult::fail('shield', lang('Doctor.shieldCsrf'), lang('Doctor.shieldCsrfHint'));
+        }
+        if (! ($routes ?? $this->hasShieldRoutes())) {
+            $results[] = DoctorResult::fail('shield', lang('Doctor.shieldRoutes'), lang('Doctor.shieldRoutesHint'));
+        }
+        // Con el registro abierto (valor de fábrica de Shield), cualquiera se crea una
+        // cuenta y entra a los módulos que solo piden checkLogin().
+        if ($registration ?? (bool) (config('Auth')->allowRegistration ?? false)) {
+            $results[] = DoctorResult::warn('shield', lang('Doctor.shieldRegistration'), lang('Doctor.shieldRegistrationHint'));
+        }
+
+        return $results === [] ? [DoctorResult::ok('shield', lang('Doctor.shieldOk'))] : $results;
+    }
+
+    /** Tablas de Shield (y de Settings, donde se guardan los permisos por dataset). */
+    public function checkShieldTables(?string $driver = null): ?DoctorResult
+    {
+        if (! $this->usesShield($driver)) {
+            return null;
+        }
+
+        $tables   = array_values((array) (config('Auth')->tables ?? []));
+        $tables[] = 'settings';
+        $missing  = array_values(array_filter($tables, fn ($table) => ! $this->connection()->tableExists((string) $table, false)));
+
+        return $missing === []
+            ? null
+            : DoctorResult::fail('shield', lang('Doctor.shieldTables', [implode(', ', $missing)]), lang('Doctor.shieldTablesHint'));
+    }
+
+    private function usesShield(?string $driver = null): bool
+    {
+        return $driver !== null ? $driver === 'shield' : \Ragnos\Auth\Drivers\ShieldAuthDriver::isActive();
+    }
+
+    private function hasShieldRoutes(): bool
+    {
+        try {
+            service('routes')->loadRoutes();
+
+            return (bool) route_to('login');
+        } catch (Throwable) {
+            return false;
+        }
     }
 
     // ── Carpetas ──────────────────────────────────────────────────────────

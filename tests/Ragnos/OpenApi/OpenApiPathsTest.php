@@ -18,7 +18,7 @@ final class OpenApiPathsTest extends RagnosTestCase
     public static function entries(): iterable
     {
         foreach ((new \Config\RagnosConfig())->Ragnos_openapi_controllers as $entry) {
-            yield $entry['id'] => [$entry['path'], $entry['class']];
+            yield $entry['id'] ?? $entry['path'] => [$entry['path'], $entry['class']];
         }
     }
 

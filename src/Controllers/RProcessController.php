@@ -23,8 +23,10 @@ class RProcessController extends RController
     {
         $nombre = get_class($this);
         $nombre = str_replace('App\Controllers\\', '', $nombre);
-        // Procesos en subcarpetas (App\Controllers\Tienda\Proceso) → tienda/proceso
-        $nombre = strtolower(str_replace('\\', '/', $nombre));
+        // Procesos en subcarpetas (App\Controllers\Tienda\Proceso) → Tienda/Proceso.
+        // Con el nombre exacto de la clase: en minúsculas, en Linux no se
+        // encontraría una clase con dos mayúsculas y la barra se quedaría en 0 %.
+        $nombre = str_replace('\\', '/', $nombre);
         $url    = $nombre . '/start';
 
         $confirmMsg = $this->confirmationMessage ?? lang('Ragnos.Ragnos_confirm_process_msg');

@@ -63,14 +63,14 @@ class RagnosSearch {
 
     let searchButton = wrapper.querySelector(".btn-ragnos-search");
     if (!searchButton) {
-      searchButton = this.createButton("search", "Search");
+      searchButton = this.createButton("search", this.buttonLabel(input, "searchField", "Search"));
       searchButton.classList.add("btn-ragnos-search");
       wrapper.append(searchButton);
     }
 
     let clearButton = wrapper.querySelector(".btn-ragnos-clear");
     if (params.canSetToNull !== false && !clearButton) {
-      clearButton = this.createButton("x-lg", "Remove");
+      clearButton = this.createButton("x-lg", this.buttonLabel(input, "clearField", "Clear"));
       clearButton.classList.add("btn-ragnos-clear");
       wrapper.append(clearButton);
     }
@@ -178,6 +178,13 @@ class RagnosSearch {
     return wrapper;
   }
 
+  /** "Buscar: Cliente": con varios buscadores en pantalla, cada botón dice de cuál es. */
+  static buttonLabel(input, key, fallback) {
+    const field = (input.labels?.[0]?.textContent || input.getAttribute("aria-label") || "").trim();
+    const action = globalThis.Ragnos_lang?.[key] || fallback;
+    return field ? `${action}: ${field}` : action;
+  }
+
   static createButton(icon, label) {
     const button = document.createElement("button");
     button.className = "btn btn-outline-secondary";
@@ -206,9 +213,9 @@ class RagnosSearch {
     if (this.control.classList.contains("Ragnosffied")) return;
 
     const controlName = this.control.name;
-    const searchButton = RagnosSearch.createButton("search", "Search");
+    const searchButton = RagnosSearch.createButton("search", RagnosSearch.buttonLabel(this.control, "searchField", "Search"));
     const removeButton = this.params.canSetToNull
-      ? RagnosSearch.createButton("x-lg", "Remove")
+      ? RagnosSearch.createButton("x-lg", RagnosSearch.buttonLabel(this.control, "clearField", "Clear"))
       : null;
     const hiddenField = document.createElement("input");
     hiddenField.type = "hidden";
@@ -443,35 +450,70 @@ class RagnosRichTextEditor {
     return template.innerHTML;
   }
 
+  /** Textos del editor en el idioma de la interfaz (inglés si faltan). */
+  texts() {
+    return {
+      formatBlock: "Paragraph style",
+      bold: "Bold",
+      underline: "Underline",
+      removeFormat: "Clear formatting",
+      insertUnorderedList: "Bulleted list",
+      insertOrderedList: "Numbered list",
+      justifyLeft: "Align left",
+      justifyCenter: "Align center",
+      justifyRight: "Align right",
+      outdent: "Decrease indent",
+      indent: "Increase indent",
+      table: "Insert table",
+      createLink: "Insert link",
+      code: "HTML source",
+      fullscreen: "Fullscreen",
+      help: "Help",
+      p: "Paragraph",
+      h2: "Heading 2",
+      h3: "Heading 3",
+      blockquote: "Quote",
+      pre: "Code block",
+      toolbar: "Text formatting",
+      rows: "Rows",
+      columns: "Columns",
+      title: "Rich text editor",
+      helpText: "Select text and use the toolbar to apply styles, lists, alignment, links or tables. HTML source mode accepts only safe formatting markup.",
+      ...(globalThis.Ragnos_lang?.editor || {}),
+    };
+  }
+
   createEditor() {
     const editor = document.createElement("div");
     editor.className = "ragnos-rich-text border rounded";
+    const t = this.texts();
+    const label = escapeHtml(this.textarea.labels?.[0]?.textContent.trim() || this.textarea.placeholder || t.title);
     editor.innerHTML = `
-      <div class="ragnos-rich-text__toolbar btn-toolbar gap-1 p-2 border-bottom" role="toolbar" aria-label="Text formatting">
-        <select class="form-select form-select-sm ragnos-rich-text__style" data-action="formatBlock" aria-label="Paragraph style" title="Paragraph style">
-          <option value="p">Paragraph</option>
-          <option value="h2">Heading 2</option>
-          <option value="h3">Heading 3</option>
-          <option value="blockquote">Quote</option>
-          <option value="pre">Code block</option>
+      <div class="ragnos-rich-text__toolbar btn-toolbar gap-1 p-2 border-bottom" role="toolbar" aria-label="${t.toolbar}">
+        <select class="form-select form-select-sm ragnos-rich-text__style" data-action="formatBlock" aria-label="${t.formatBlock}" title="${t.formatBlock}">
+          <option value="p">${t.p}</option>
+          <option value="h2">${t.h2}</option>
+          <option value="h3">${t.h3}</option>
+          <option value="blockquote">${t.blockquote}</option>
+          <option value="pre">${t.pre}</option>
         </select>
-        <button type="button" class="btn btn-sm btn-outline-secondary" data-command="bold" aria-label="Bold" title="Bold"><b>B</b></button>
-        <button type="button" class="btn btn-sm btn-outline-secondary" data-command="underline" aria-label="Underline" title="Underline"><u>U</u></button>
-        <button type="button" class="btn btn-sm btn-outline-secondary" data-command="removeFormat" aria-label="Clear formatting" title="Clear formatting"><i class="bi bi-eraser"></i></button>
-        <button type="button" class="btn btn-sm btn-outline-secondary" data-command="insertUnorderedList" aria-label="Bulleted list" title="Bulleted list"><i class="bi bi-list-ul"></i></button>
-        <button type="button" class="btn btn-sm btn-outline-secondary" data-command="insertOrderedList" aria-label="Numbered list" title="Numbered list"><i class="bi bi-list-ol"></i></button>
-        <button type="button" class="btn btn-sm btn-outline-secondary" data-command="justifyLeft" aria-label="Align left" title="Align left"><i class="bi bi-text-left"></i></button>
-        <button type="button" class="btn btn-sm btn-outline-secondary" data-command="justifyCenter" aria-label="Align center" title="Align center"><i class="bi bi-text-center"></i></button>
-        <button type="button" class="btn btn-sm btn-outline-secondary" data-command="justifyRight" aria-label="Align right" title="Align right"><i class="bi bi-text-right"></i></button>
-        <button type="button" class="btn btn-sm btn-outline-secondary" data-command="outdent" aria-label="Decrease indent" title="Decrease indent"><i class="bi bi-text-indent-right"></i></button>
-        <button type="button" class="btn btn-sm btn-outline-secondary" data-command="indent" aria-label="Increase indent" title="Increase indent"><i class="bi bi-text-indent-left"></i></button>
-        <button type="button" class="btn btn-sm btn-outline-secondary" data-action="table" aria-label="Insert table" title="Insert table"><i class="bi bi-table"></i></button>
-        <button type="button" class="btn btn-sm btn-outline-secondary" data-command="createLink" aria-label="Insert link" title="Insert link"><i class="bi bi-link-45deg"></i></button>
-        <button type="button" class="btn btn-sm btn-outline-secondary" data-action="code" aria-label="HTML source" title="HTML source"><i class="bi bi-code-slash"></i></button>
-        <button type="button" class="btn btn-sm btn-outline-secondary" data-action="fullscreen" aria-label="Fullscreen" title="Fullscreen"><i class="bi bi-arrows-fullscreen"></i></button>
-        <button type="button" class="btn btn-sm btn-outline-secondary" data-action="help" aria-label="Help" title="Help"><i class="bi bi-question-circle"></i></button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-command="bold" aria-label="${t.bold}" title="${t.bold}"><b>B</b></button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-command="underline" aria-label="${t.underline}" title="${t.underline}"><u>U</u></button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-command="removeFormat" aria-label="${t.removeFormat}" title="${t.removeFormat}"><i class="bi bi-eraser"></i></button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-command="insertUnorderedList" aria-label="${t.insertUnorderedList}" title="${t.insertUnorderedList}"><i class="bi bi-list-ul"></i></button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-command="insertOrderedList" aria-label="${t.insertOrderedList}" title="${t.insertOrderedList}"><i class="bi bi-list-ol"></i></button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-command="justifyLeft" aria-label="${t.justifyLeft}" title="${t.justifyLeft}"><i class="bi bi-text-left"></i></button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-command="justifyCenter" aria-label="${t.justifyCenter}" title="${t.justifyCenter}"><i class="bi bi-text-center"></i></button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-command="justifyRight" aria-label="${t.justifyRight}" title="${t.justifyRight}"><i class="bi bi-text-right"></i></button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-command="outdent" aria-label="${t.outdent}" title="${t.outdent}"><i class="bi bi-text-indent-right"></i></button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-command="indent" aria-label="${t.indent}" title="${t.indent}"><i class="bi bi-text-indent-left"></i></button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-action="table" aria-label="${t.table}" title="${t.table}"><i class="bi bi-table"></i></button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-command="createLink" aria-label="${t.createLink}" title="${t.createLink}"><i class="bi bi-link-45deg"></i></button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-action="code" aria-label="${t.code}" title="${t.code}"><i class="bi bi-code-slash"></i></button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-action="fullscreen" aria-label="${t.fullscreen}" title="${t.fullscreen}"><i class="bi bi-arrows-fullscreen"></i></button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-action="help" aria-label="${t.help}" title="${t.help}"><i class="bi bi-question-circle"></i></button>
       </div>
-      <div class="ragnos-rich-text__content p-3" contenteditable="true" role="textbox" aria-multiline="true"></div>`;
+      <div class="ragnos-rich-text__content p-3" contenteditable="true" role="textbox" aria-multiline="true" aria-label="${label}"></div>`;
     this.textarea.hidden = true;
     this.textarea.insertAdjacentElement("afterend", editor);
     this.editor = editor;
@@ -575,9 +617,9 @@ class RagnosRichTextEditor {
   }
 
   insertTable() {
-    const requestedRows = prompt("Rows", "2");
+    const requestedRows = prompt(this.texts().rows, "2");
     if (requestedRows === null) return;
-    const requestedColumns = prompt("Columns", "2");
+    const requestedColumns = prompt(this.texts().columns, "2");
     if (requestedColumns === null) return;
 
     const rows = Math.min(
@@ -596,10 +638,9 @@ class RagnosRichTextEditor {
   }
 
   showHelp() {
-    const message =
-      "Select text and use the toolbar to apply styles, lists, alignment, links or tables. HTML source mode accepts only safe formatting markup.";
+    const { helpText: message, title } = this.texts();
     if (globalThis.Swal) {
-      Swal.fire({ icon: "info", title: "Rich text editor", text: message });
+      Swal.fire({ icon: "info", title, text: message });
     } else {
       alert(message);
     }
@@ -657,6 +698,9 @@ class RagnosDetailDrawer {
   static stack = [];
   static el = null;
   static offcanvas = null;
+  static closing = false;
+  static asking = false;
+  static lastFocus = null;
 
   static ensureDom() {
     if (this.el) return this.el;
@@ -668,12 +712,12 @@ class RagnosDetailDrawer {
         <div class="offcanvas-header border-bottom bg-body-tertiary py-2 px-3 flex-column align-items-stretch gap-1">
           <div class="d-flex align-items-center justify-content-between gap-2">
             <div class="d-flex align-items-center gap-2 min-w-0">
-              <button type="button" class="btn btn-sm btn-outline-secondary" id="ragnosDetailDrawer_back" hidden>
+              <button type="button" class="btn btn-sm btn-outline-secondary" id="ragnosDetailDrawer_back" aria-label="${globalThis.Ragnos_lang?.back || "Back"}" hidden>
                 <i class="bi bi-arrow-left"></i>
               </button>
               <h5 class="offcanvas-title mb-0 text-truncate" id="ragnosDetailDrawerTitle"></h5>
             </div>
-            <button type="button" class="btn-close" id="ragnosDetailDrawer_close" aria-label="Close"></button>
+            <button type="button" class="btn-close" id="ragnosDetailDrawer_close" aria-label="${globalThis.Ragnos_lang?.close || "Close"}"></button>
           </div>
           <nav aria-label="breadcrumb" id="ragnosDetailDrawerBreadcrumbWrap" hidden>
             <ol class="breadcrumb mb-0 small" id="ragnosDetailDrawerBreadcrumb"></ol>
@@ -701,13 +745,28 @@ class RagnosDetailDrawer {
       const top = this.current();
       if (top && typeof top.onSave === "function") top.onSave(top.frameEl);
     });
+    // Escape y el clic fuera del panel también preguntan antes de descartar.
+    // Escape vuelve un nivel; el clic fuera cierra todo, como la X.
+    this.el.addEventListener("hide.bs.offcanvas", (event) => {
+      if (event.target !== this.el || this.closing || this.stack.length === 0) return;
+      event.preventDefault();
+      const top = this.current();
+      // La búsqueda atiende Escape por su cuenta (cancela y devuelve el valor anterior).
+      if (Ragnos.A11y.usingKeyboard && top.isSearch && top.frameEl.querySelector(".Ragnos-search-widget")) return;
+      if (Ragnos.A11y.usingKeyboard) this.requestPop();
+      else this.requestCloseAll();
+    });
     this.el.addEventListener("hidden.bs.offcanvas", () => {
+      this.closing = false;
+      const returnFocus = this.stack[0]?.returnFocus || this.lastFocus;
       const body = this.el.querySelector("#ragnosDetailDrawerBody");
       while (this.stack.length > 0) {
         const entry = this.stack.pop();
         if (typeof entry.onAfterClose === "function") entry.onAfterClose();
       }
       body.replaceChildren();
+      Ragnos.A11y.recoverFocus(returnFocus);
+      this.lastFocus = null;
     });
 
     this.offcanvas = bootstrap.Offcanvas.getOrCreateInstance(this.el);
@@ -718,14 +777,19 @@ class RagnosDetailDrawer {
     return this.stack.length > 0 ? this.stack[this.stack.length - 1] : null;
   }
 
+  static isAnyDirty() {
+    return this.stack.some((entry) => entry.frameEl.querySelector('[data-dirty="1"]'));
+  }
+
   static isTopDirty() {
     const top = this.current();
     return Boolean(top?.frameEl?.querySelector('[data-dirty="1"]'));
   }
 
-  static async confirmDiscardIfDirty() {
-    if (!this.isTopDirty()) return true;
+  static async confirmDiscardIfDirty(everything = false) {
+    if (!(everything ? this.isAnyDirty() : this.isTopDirty())) return true;
     if (typeof Swal !== "undefined" && Swal.fire) {
+      this.asking = true;
       const res = await Swal.fire({
         icon: "warning",
         title: globalThis.Ragnos_lang?.unsavedTitle || "Cambios sin guardar",
@@ -734,6 +798,7 @@ class RagnosDetailDrawer {
         confirmButtonText: globalThis.Ragnos_lang?.discard || "Descartar",
         cancelButtonText: globalThis.Ragnos_lang?.keepEditing || "Seguir editando",
       });
+      this.asking = false;
       return Boolean(res.isConfirmed);
     }
     return window.confirm(globalThis.Ragnos_lang?.unsavedText || "Hay cambios sin guardar en este formulario. ¿Deseas descartarlos?");
@@ -762,6 +827,7 @@ class RagnosDetailDrawer {
       onSave,
       onAfterClose,
       frameEl,
+      returnFocus: document.activeElement,
     };
     this.stack.push(entry);
     this.syncChrome();
@@ -786,11 +852,13 @@ class RagnosDetailDrawer {
     top.frameEl.remove();
     if (typeof top.onAfterClose === "function") top.onAfterClose();
     if (this.stack.length === 0) {
+      this.lastFocus = top.returnFocus;
       this.offcanvas?.hide();
     } else {
       const prev = this.current();
       prev.frameEl.hidden = false;
       this.syncChrome();
+      Ragnos.A11y.recoverFocus(top.returnFocus);
       if (typeof DataTable !== "undefined" && DataTable.tables) {
         DataTable.tables({ visible: true, api: true }).columns.adjust();
       }
@@ -798,12 +866,15 @@ class RagnosDetailDrawer {
   }
 
   static async requestPop() {
+    if (this.asking) return;
     if (!(await this.confirmDiscardIfDirty())) return;
     this.pop();
   }
 
   static async requestCloseAll() {
-    if (!(await this.confirmDiscardIfDirty())) return;
+    if (this.asking) return;
+    if (!(await this.confirmDiscardIfDirty(true))) return;
+    this.closing = true;
     this.offcanvas?.hide();
   }
 

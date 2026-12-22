@@ -23,6 +23,12 @@ abstract class RDatasetModel extends RTableModel
 
     protected $enableAudit = true;
 
+    /** ¿Se avisa si otra persona cambió el mismo campo? Ver setConflictCheck(). */
+    protected bool $conflictCheck = true;
+
+    /** Campos que cambió otra persona mientras se editaba; vacío si no hubo choque. */
+    public array $conflicts = [];
+
     /** Orden de los grupos de campos declarados con setFieldGroups(). */
     public array $fieldGroupOrder = [];
 
@@ -48,6 +54,11 @@ abstract class RDatasetModel extends RTableModel
     public function setEnableAudit(bool $value): void
     {
         $this->enableAudit = $value;
+    }
+
+    public function setConflictCheck(bool $value): void
+    {
+        $this->conflictCheck = $value;
     }
 
     public function isAuditEnabled(): bool

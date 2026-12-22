@@ -15,7 +15,7 @@ If you want to **disable** auditing for a specific dataset (e.g. temporary table
 **Example:**
 
 ```php
-class TemporaryLogs extends RDatasetController
+class Temporarylogs extends RDatasetController
 {
     public function __construct()
     {

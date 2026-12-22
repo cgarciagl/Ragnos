@@ -590,6 +590,18 @@ Ragnos.Table = {
     }
   },
 
+  /**
+   * Si la tabla ya con datos no cabe a lo ancho (celular), vuelve a calcular qué
+   * columnas pasan al renglón desplegable: DataTables lo hace antes de recibirlos.
+   */
+  ajustaColumnas(table) {
+    const box = table.closest(".table-responsive");
+    const dataTable = table.ragnosDataTable;
+    if (!box || !dataTable?.responsive || box.scrollWidth <= box.clientWidth + 1) return;
+    dataTable.responsive.rebuild();
+    dataTable.responsive.recalc();
+  },
+
   aplicarDebounceABusqueda(datatableInstance, delay = 500) {
     const table = datatableInstance.table().node();
     const wrapper = table.closest(".dt-container") || table.parentElement;
@@ -1021,12 +1033,12 @@ Ragnos.UI = {
 
       if (!modalElement) {
         const modalTemplate = `
-          <div id="${modalId}" class="modal fade" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="${modalId}Label">
+          <div id="${modalId}" class="modal fade" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="${modalId}-modaltitle">
             <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
               <div class="modal-content">
                 <div class="modal-header">
                   <h5 class="modal-title" id="${modalId}-modaltitle"></h5>
-                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="${Ragnos.DOM.escapeHtml(Ragnos.lang.close || "Close")}"></button>
                 </div>
                 <div class="modal-body">
                   <div id="${modalId}-modalescondido"></div> 

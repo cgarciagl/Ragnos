@@ -138,7 +138,7 @@ namespace Tests\Ragnos\Regression {
         {
             return [
                 'id' => (string) $id, 'Ragnos_value_ant_id' => (string) $id,
-                'texto' => $texto, 'Ragnos_value_ant_texto' => 'antes',
+                'texto' => $texto, 'Ragnos_value_ant_texto' => $this->db->table('llave_pedidos')->where('id', $id)->get()->getRowArray()['texto'],
                 'cliente' => $cliente[1], 'Ragnos_id_cliente' => (string) $cliente[0],
                 'Ragnos_value_ant_cliente' => $clienteAnt[1], 'Ragnos_value_ant_Ragnos_id_cliente' => (string) $clienteAnt[0],
             ];

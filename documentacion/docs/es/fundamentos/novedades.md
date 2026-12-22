@@ -12,6 +12,7 @@ Ragnos 2.0 es la versión más grande hasta ahora y se publica junto con **PyroS
 | **Firebird** | Ragnos funciona sobre Firebird 4.0 o posterior (driver propio sobre `pdo_firebird`), también sobre bases existentes en MAYÚSCULAS con generador + trigger: `php spark ragnos:firebird` crea las tablas y la demo. | [Firebird](../avanzado/firebird.md) |
 | **SQL Server** | Ragnos funciona sobre Microsoft SQL Server 2017 o posterior (`Ragnos\Database\SQLSRV` sobre `sqlsrv`), también sobre bases existentes con esquemas propios, `IDENTITY` y `BIT`: `php spark ragnos:sqlserver` crea las tablas y la demo. | [SQL Server](../avanzado/sqlserver.md) |
 | **Español, inglés y portugués** | La interfaz, la demo y los comandos siguen `app.defaultLocale`; con `ragnosconfig.locale = pt_BR` los importes se leen con coma decimal. | [Configuración](configuracion.md#idioma-de-la-interfaz) |
+| **Accesibilidad y celular** | Los registros se eligen y abren solo con el teclado, los controles tienen nombre para lectores de pantalla y las pantallas caben en un celular. | [Accesibilidad](../frontend/accesibilidad.md) |
 | **`ragnos:doctor`** | Revisa PHP, el `.env`, la conexión, las tablas, las migraciones y la contraseña de ejemplo, y dice cómo arreglar cada problema. | [Instalación](instalacion.md#si-algo-falla) |
 
 ## Desarrollo más rápido
@@ -29,6 +30,7 @@ Ragnos 2.0 es la versión más grande hasta ahora y se publica junto con **PyroS
 |---|---|---|
 | **Importar CSV o Excel** | `setCanImport()` agrega un botón para subir un archivo, revisar las columnas y guardar todo o nada, con las validaciones y los hooks del dataset. Seis modos, los mismos de PyroStudio: agregar, actualizar, agregar o actualizar, agregar sin actualizar, borrar y copiar. | [Datasets](../datasets/datasets.md#importar-desde-csv-o-excel) |
 | **Acciones masivas** | `setBulkActions()` y `addBulkAction()` permiten seleccionar filas y borrarlas, exportarlas o aplicarles una acción propia. | [Datasets](../datasets/datasets.md#acciones-masivas) |
+| **Aviso de conflicto** | Si dos personas cambian el mismo campo de un registro, la segunda ve los dos valores y decide, en lugar de borrar sin saberlo el cambio de la primera. | [Datasets](../datasets/datasets.md#dos-personas-en-el-mismo-registro) |
 | **Filtros de la grilla** | Un botón para combinar condiciones por campo y guardarlas como filtros personales que se aplican con un clic. | [Datasets](../datasets/datasets.md#filtros-de-la-grilla) |
 | **Grupos de campos** | `setFieldGroups()` reparte un formulario largo en pestañas o secciones con título. | [Campos](../datasets/campos.md#grupos-de-campos-setfieldgroups) |
 | **Maestro-detalle renovado** | Varios detalles por maestro (una pestaña cada uno), detalles anidados hasta tres niveles (`setMaxDetailDepth()`), formularios de detalle y búsquedas en un panel lateral con ruta de regreso al maestro, y el pie del formulario como primera pestaña *Resumen* (`setFooterTab()`). | [Maestro-detalle](../datasets/maestro-detalle.md#detalles-anidados-y-proteccion-contra-ciclos) |

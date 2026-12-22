@@ -11,11 +11,11 @@ The Ragnos core travels **inside your project** (`src/` and `public/assets/`), n
 | `public/assets/js/custom.js` and `css/custom.css` | You (`custom.js` also ships demo functions) | Not overwritten; step 5 merges what is new |
 | Your controllers, views, and models in `app/` | You | Left alone |
 | `app/Config/` (`Filters.php`, `Security.php`, `Routes.php`, `RagnosConfig.php`, `RagnosMenu.php`...), `app/Libraries/Passwords.php`, `app/Libraries/MenuBuilder.php`, `app/Services/Admin_aut.php`, `app/Controllers/Admin.php`, `Usuarios.php`, `Gruposdeusuarios.php`, `Searchusuarios.php`, `app/Views/template/`, `app/Views/admin/` (`login.php`, `inicio.php`, `perfil.php`, `busqueda.php`...), `app/Commands/`, `app/Language/*/Ragnos.php`, `app/Language/*/Admin.php` | Shipped with Ragnos but living in your `app/` | Merged: the new changes arrive and yours are kept (step 5) |
-| Classicmodels demo: `app/Controllers/Tienda/`, `app/Views/tienda/`, `app/Views/admin/dashboard.php` and `ventas_por_pais.php`, `app/Models/Dashboard.php`, `app/Controllers/Proceso.php`, `app/Language/*/Demo.php` | Ragnos (demo) | Merged if you keep the demo; exclude them if you deleted it (step 5) |
+| Classicmodels demo: `app/Controllers/Tienda/`, `app/Views/tienda/`, `app/Views/admin/dashboard.php` and `ventas_por_pais.php`, `app/Models/Dashboard.php`, `app/Language/*/Demo.php` | Ragnos (demo) | Merged if you keep the demo; exclude them if you deleted it (step 5) |
 | `app/Database/Migrations/` | Ragnos | New ones arrive in step 5 and run in step 7 |
 | `ai/ragnos-guide.md`, `.cursor/rules/ragnos.mdc`, `.github/copilot-instructions.md` ([AI assistants](../herramientas/asistentes_ia.md)) | Ragnos | Replaced |
 | `AGENTS.md`, `CLAUDE.md` | Both | Replaced; if you added your own rules, add them back at the end |
-| `composer.json` | Both | Merged; if `require` changed, dependencies are updated |
+| `composer.json` | Yours, with the Ragnos dependencies | Not merged; if Ragnos raised a minimum version, you set it with `composer require` |
 | `tests/` | Ragnos (framework and demo tests) | Replaced if you run PHPUnit; keep your own tests |
 
 ## Procedure
@@ -61,7 +61,7 @@ The Ragnos core travels **inside your project** (`src/` and `public/assets/`), n
         refs/tags/v2.0.0:refs/ragnos/new
 
     git diff --output=../ragnos.patch refs/ragnos/old refs/ragnos/new -- \
-        app composer.json public/assets/js/custom.js public/assets/css/custom.css
+        app public/assets/js/custom.js public/assets/css/custom.css
 
     git apply --3way --whitespace=nowarn ../ragnos.patch
     ```
@@ -81,7 +81,7 @@ The Ragnos core travels **inside your project** (`src/` and `public/assets/`), n
 
         ```bash
         git diff --output=../ragnos.patch refs/ragnos/old refs/ragnos/new -- \
-            app composer.json public/assets/js/custom.js public/assets/css/custom.css \
+            app public/assets/js/custom.js public/assets/css/custom.css \
             ':!app/Controllers/Tienda' ':!app/Views/tienda'
         ```
 
@@ -93,7 +93,13 @@ The Ragnos core travels **inside your project** (`src/` and `public/assets/`), n
 
     Repeat for the rest of the table and copy any migrations you don't have.
 
-6. **Dependencies**: if the `require` section of `composer.json` changed, run `composer update` (without the merge in step 5, copy that section first). It did not change from 1.1 to 2.0.
+6. **Dependencies**: from 1.1 to 2.0, the minimum CodeIgniter version went up to 4.7.7:
+
+    ```bash
+    composer require codeigniter4/framework:^4.7.7 -W
+    ```
+
+    `composer.json` is left out of the merge in step 5 on purpose: Composer reorders the list every time you add a package (Shield, for instance) and Git reports it as a conflict. Don't replace it with the Ragnos one, because you would lose your packages. To see what changed between two other versions: `git diff refs/ragnos/old refs/ragnos/new -- composer.json`.
 7. **Database**: `php spark migrate`.
 8. **Test**: `php spark ragnos:doctor` (checks `.env`, the database, `writable/` permissions and pending migrations) and a walk through the critical screens, looking for texts that show up as a key (`Admin.menu_home`, `Ragnos.Ragnos_...`) instead of the text. To run the tests, install the development dependencies (`composer install`, without `--no-dev`), copy `tests/` from the new version and run `vendor/bin/phpunit`. Also test your own forms, `POST` calls and integrations. Then commit and deploy ([Deployment](../avanzado/despliegue.md)).
 
@@ -112,6 +118,7 @@ If you did the merge in step 5, the `app/` files in this list are already in you
     - Your own `fetch()` or `XMLHttpRequest`: add the headers from `Ragnos.Http.csrfHeaders()`. `getObject()` and `getValue()` already send them.
     - Routes that another system calls without a session (webhooks, payment notices): add them to the exception, for example `'csrf' => ['except' => ['admin/login', 'hooks/*']]`, and validate their signature or key in the controller.
     - To find them: `grep -rnE '<form|fetch\(|XMLHttpRequest' app/Views public/assets/js/custom.js`.
+- **CodeIgniter 4.7.7 is the minimum.** Earlier versions have 13 published security advisories (SQL injection, session forgery and filters that could be bypassed, among others). If your application runs behind a reverse proxy or load balancer, add **every** trusted proxy to `$proxyIPs` (`app/Config/App.php`): CodeIgniter no longer accepts the IP reported by a proxy that isn't listed, and the audit log would record the proxy's. The other changes are in the [CodeIgniter 4.7.7 notes](https://codeigniter4.github.io/userguide/changelogs/v4.7.7.html). To check your dependencies at any time: `composer audit`.
 - PostgreSQL, SQLite, Oracle, Firebird and SQL Server support (the `ragnos:sqlite`, `ragnos:oracle`, `ragnos:firebird` and `ragnos:sqlserver` commands, in `app/Commands/`).
 - **`addSearch` keys are checked on save.** The form, the API and MCP reject a key that doesn't exist or that the user can't see in the related dataset (read permission and `_filters()`). Records that already had such a key can still be edited. Check integrations that send a value such as `0` to mean "none": they must now send it empty. If you need another rule, override `_isSearchKeyVisible()` ([details](../datasets/datasets.md#the-key-is-checked-on-save)).
 - **The advanced report has a limit of 20,000 rows.** Above it, a notice asking for narrower filters appears instead of the report. If any of your reports goes over, raise the limit in its dataset with `$this->setReportLimit(50000)` (0 = no limit, as before). It also applies to `RDatasetReportGenerator::generateHTML()`. The notice uses the `Ragnos_report_too_many` key of `Language/{es,en}/Ragnos.php` ([details](../avanzado/rendimiento.md#advanced-report-limit)).
@@ -120,13 +127,21 @@ If you did the merge in step 5, the `app/` files in this list are already in you
 - **Administration texts**: copy the whole `app/Language/{es,en}/Admin.php` (or add every key you are missing; there are more than 160). The menu, the top bar, the login, the home page, the profile and the new screens below take their texts from it: without them, the menu shows `Admin.menu_home` on every screen.
 - **Translatable interface**: compare `Views/template/` (`template_lte.php`, `template_lte_simple.php`, `topbar.php`), `Views/admin/login.php`, `inicio.php`, `busqueda.php` and `Controllers/Searchusuarios.php`: they now use the `Admin.php` keys and the interface language.
 - **Editable group permissions**: for the *Permissions by dataset* screen, copy `Controllers/Gruposdeusuarios.php`, `Views/admin/permisos.php` and the `perm_*` keys in `Language/{es,en}/Admin.php`. With CodeIgniter Shield, also copy `Controllers/Permisos.php`, `Views/admin/permisos_shield.php` and `$shieldAdminGroups` from `Config/RagnosConfig.php`.
-- **New framework texts**: bring the new keys into your `app/Language/{es,en}/Ragnos.php` (filters, import, bulk actions, field groups, details). If they are missing, those screens show the key instead of the text.
+- **Projects with CodeIgniter Shield**: the merge in step 5 keeps your Shield configuration (`Auth.php`, `AuthGroups.php`, its routes and `$csrfProtection = 'session'`). If you copy `Config/Security.php` by hand, don't lose that `'session'`: without it, Shield's login screen stops with an error. Also:
+    - `admin/login` now goes to Shield's screen. If you had added your own route or changed `Controllers/Admin.php` for that, you can remove it; if step 5 leaves a conflict in `login()`, keep the Ragnos version.
+    - *My profile* and *Change password* use the Shield account. They used to show, and change, the `gen_usuarios` account with the same number.
+    - A banned or unactivated account loses access even with an open session.
+    - The *Administration* menu no longer links to *Users*, which edits `gen_usuarios`. If you still use that screen, it remains at `/usuarios` and you can add it in `Config/RagnosMenu.php`.
+    - Check `$allowRegistration` in `Config/Auth.php`: Shield ships it as `true` and anyone can register ([details](../avanzado/autenticacion_integrada.md#installing-and-configuring-shield)).
+    - If you compare by hand, the files are `Controllers/Admin.php`, `Models/SystemSummary.php`, `Libraries/MenuBuilder.php`, `Views/admin/inicio.php` and the `shield_api_login` key in `Language/{es,en}/Admin.php`.
+- **New framework texts**: bring the new keys into your `app/Language/{es,en}/Ragnos.php` (filters, import, bulk actions, field groups, details, accessibility `a11y_*` and `editor`). If they are missing, those screens show the key instead of the text.
 - **Audit explorer**: copy `Controllers/Auditoria.php`, `Views/admin/auditoria.php`, the `audit_*` keys in `Language/{es,en}/Admin.php` and the *Audit* entry in `Libraries/MenuBuilder.php`.
 - **Portuguese**: copy `app/Language/pt/` and add `'pt'` to `$supportedLocales` in `app/Config/App.php`.
 - **Two-step verification**: if you want the screen and the two-step login, bring into your `app/` the changes in `Controllers/Admin.php` (login, `verificar()` and `tfa_*()`), `Views/admin/verificar.php`, the card in `Views/admin/perfil.php`, the `tfa_*` keys in `Language/{es,en}/Admin.php`, `$twoFactorRequiredGroups` in `Config/RagnosConfig.php` and, if you want the action to remove it, `Controllers/Usuarios.php`. (`public/assets/js/qrcode.js` already arrives with step 4).
 - **Commands**: copy `app/Commands/Doctor.php` (`ragnos:doctor`), `app/Commands/Mcp.php` (`ragnos:mcp`) and `app/Commands/MakeDataset.php` (foreign keys, `--menu` and `--from-spec`) from the new version.
 - **Declarative menu**: copy `app/Config/RagnosMenu.php` and bring into your `app/Libraries/MenuBuilder.php` the code that reads it (if you didn't customize it, replace it). If you had added your own entries, the simplest way is to replace it and move your entries to `RagnosMenu.php` (with `parent` to put them in a dropdown).
-- **Classicmodels demo**: if you keep it, copy `Controllers/Tienda/` (including the new `Tablero.php`, `Clientesordenes.php` and `Clientespagos.php`), `Views/tienda/`, `Views/admin/dashboard.php` and `ventas_por_pais.php`, `Models/Dashboard.php`, `Controllers/Proceso.php`, `Language/{es,en}/Demo.php` and the `clientesordenes` and `clientespagos` entries of `$Ragnos_openapi_controllers` in `Config/RagnosConfig.php`. The new `MenuBuilder.php` takes the demo menu texts from `Demo.php` and links to the sales dashboard (`tienda/tablero`): without those files you will see `Demo.menu_catalogs` and a 404 error. Also update `_productCodeOnSearch()` and `_OrdenesdetallesOnChange()` in `public/assets/js/custom.js`: with the old ones, choosing a product in an order's details raises a JavaScript error and doesn't fill in the price.
+- **Classicmodels demo**: if you keep it, copy `Controllers/Tienda/` (including the new `Tablero.php`, `Clientesordenes.php`, `Clientespagos.php` and `Proceso.php`), `Views/tienda/`, `Views/admin/dashboard.php` and `ventas_por_pais.php`, `Models/Dashboard.php`, `Language/{es,en}/Demo.php` and the `clientesordenes` and `clientespagos` entries of `$Ragnos_openapi_controllers` in `Config/RagnosConfig.php`. The new `MenuBuilder.php` takes the demo menu texts from `Demo.php` and links to the sales dashboard (`tienda/tablero`): without those files you will see `Demo.menu_catalogs` and a 404 error. Also update `_productCodeOnSearch()` and `_OrdenesdetallesOnChange()` in `public/assets/js/custom.js`: with the old ones, choosing a product in an order's details raises a JavaScript error and doesn't fill in the price.
+- **Files that no longer exist**: delete `Controllers/Proceso.php` (the demo moved it to `Controllers/Tienda/Proceso.php`) and `Controllers/Catalogos.php` (it was unused), unless you customized them. A controller with the same name as a folder hides it: with `Proceso.php` present, `/proceso/tareas` answers 404 even though `Proceso/Tareas.php` exists.
 - **If you are switching engines** (PostgreSQL, SQLite, Oracle, Firebird or SQL Server): also bring over `Libraries/Passwords.php`, the new keys in `Config/Database.php` (`foreignKeys`, `busyTimeout`, `trustServerCertificate`) and the new version of the `WidenPasswordColumn` migration.
 - **AI assistant kit**: copy `ai/`, `AGENTS.md`, `CLAUDE.md`, `.cursor/rules/ragnos.mdc` and `.github/copilot-instructions.md` (if you already have your own `AGENTS.md`, add your rules at the end of the new one).
 - New features that need no changes, because they live in `src/`: CSV/Excel import (`setCanImport`), bulk actions (`setBulkActions`, `addBulkAction`), permissions by group and action (`setPermissions`) and declarative dashboards (`RDashboardController`).

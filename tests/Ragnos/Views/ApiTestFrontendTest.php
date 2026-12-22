@@ -6,6 +6,14 @@ use CodeIgniter\Test\CIUnitTestCase;
 
 final class ApiTestFrontendTest extends CIUnitTestCase
 {
+    protected function setUp(): void
+    {
+        parent::setUp();
+        if (!is_dir(HOMEPATH . 'apitest')) {
+            $this->markTestSkipped('La carpeta apitest/ solo está en el repositorio de Ragnos.');
+        }
+    }
+
     public function testSavePayloadSelectsTheCorrectRagnosCrudOperation(): void
     {
         $script = file_get_contents(HOMEPATH . 'apitest/app.js');

@@ -13,6 +13,9 @@ use App\Libraries\MenuBuilder;
  */
 class MenuBuilderTest extends CIUnitTestCase
 {
+    /** Menús que solo aparecen con la base de demostración instalada. */
+    private const MENUS_DEMO = ['Catálogos', 'Reportes', 'Procesos'];
+
     private MenuBuilder $menuBuilder;
 
     protected function setUp(): void
@@ -117,9 +120,13 @@ class MenuBuilderTest extends CIUnitTestCase
 
     public function testMenuTieneEstructuraCompletaParaUsuarioNormal(): void
     {
-        $menu = $this->menuBuilder->getTopMenu();
-        $this->assertCount(4, $menu, 'El menú normal debe tener Inicio, Catálogos, Reportes y Procesos');
-        $this->assertNotContains('Administración', array_column($menu, 'title'));
+        $titulos = array_column($this->menuBuilder->getTopMenu(), 'title');
+
+        // Sin contar las entradas: cada proyecto agrega las suyas a MenuBuilder.
+        foreach (['Inicio', ...self::MENUS_DEMO] as $titulo) {
+            $this->assertContains($titulo, $titulos);
+        }
+        $this->assertNotContains('Administración', $titulos);
     }
 
     public function testMenuAdministradorIncluyeAdministracion(): void
@@ -127,7 +134,6 @@ class MenuBuilderTest extends CIUnitTestCase
         $menu = (new MenuBuilder($this->authorization(true), true))->getTopMenu();
         $titulos = array_column($menu, 'title');
 
-        $this->assertCount(5, $menu);
         $this->assertContains('Administración', $titulos);
 
         $administracion = array_values(array_filter(
@@ -142,13 +148,20 @@ class MenuBuilderTest extends CIUnitTestCase
     public function testSinDemoInstaladaSoloMuestraInicio(): void
     {
         $menu = (new MenuBuilder($this->authorization(false), false))->getTopMenu();
-        $this->assertSame(['Inicio'], array_column($menu, 'title'));
+        $titulos = array_column($menu, 'title');
+
+        $this->assertSame('Inicio', $titulos[0]);
+        $this->assertSame([], array_intersect([...self::MENUS_DEMO, 'Administración'], $titulos));
     }
 
     public function testSinDemoElAdministradorConservaAdministracion(): void
     {
         $menu = (new MenuBuilder($this->authorization(true), false))->getTopMenu();
-        $this->assertSame(['Inicio', 'Administración'], array_column($menu, 'title'));
+        $titulos = array_column($menu, 'title');
+
+        $this->assertSame('Inicio', $titulos[0]);
+        $this->assertContains('Administración', $titulos);
+        $this->assertSame([], array_intersect(self::MENUS_DEMO, $titulos));
     }
 
     private function configured(array $items, bool $administrator = false, bool $demo = true): array
@@ -183,7 +196,9 @@ class MenuBuilderTest extends CIUnitTestCase
         $this->assertSame('bi-mortarboard', $escuela['icon']);
         $this->assertSame(['Alumnos', 'Grupos'], array_column($escuela['children'], 'title'));
         $this->assertSame('https://ragnos.build/docs/', $menu[array_search('Ayuda', $titles, true)]['url']);
-        $this->assertSame('Administración', end($titles));
+        $administracion = array_search('Administración', $titles, true);
+        $this->assertLessThan($administracion, array_search('Escuela', $titles, true));
+        $this->assertLessThan($administracion, array_search('Ayuda', $titles, true));
     }
 
     public function testRagnosMenuRespetaGruposYEntradasIncompletas(): void

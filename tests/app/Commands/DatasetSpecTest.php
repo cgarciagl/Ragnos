@@ -26,6 +26,14 @@ final class DatasetSpecTest extends CIUnitTestCase
         ], $extra);
     }
 
+    /** El paquete de Composer no trae docs/: ahí no hay spec que comparar. */
+    private function requireSpecDocs(): void
+    {
+        if (!is_file(self::EXAMPLE)) {
+            $this->markTestSkipped('La carpeta docs/ solo está en el repositorio de Ragnos.');
+        }
+    }
+
     private function errorsOf(array $data): string
     {
         try {
@@ -38,6 +46,8 @@ final class DatasetSpecTest extends CIUnitTestCase
 
     public function testExampleIsValidAndRendersTheDemoDataset(): void
     {
+        $this->requireSpecDocs();
+
         $spec   = DatasetSpec::fromJson((string) file_get_contents(self::EXAMPLE));
         $result = (new ControllerGenerator())->renderFromSpec($spec, APPPATH . 'Controllers');
         $code   = $result['source'];
@@ -99,7 +109,7 @@ final class DatasetSpecTest extends CIUnitTestCase
         $result = (new ControllerGenerator())->renderFromSpec($spec, sys_get_temp_dir() . '/no-existe');
 
         $this->assertSame(['grupo_id' => null], $result['searches']);
-        $this->assertStringContainsString("//   php spark ragnos:make Escuela/GruposEscolares --table grupos_escolares", $result['source']);
+        $this->assertStringContainsString("//   php spark ragnos:make Escuela/Gruposescolares --table grupos_escolares", $result['source']);
         $this->assertStringContainsString("'rules' => 'required',", $result['source']);
         $this->assertStringNotContainsString("'type' => 'number'", $result['source']);
     }
@@ -184,6 +194,8 @@ final class DatasetSpecTest extends CIUnitTestCase
 
     public function testValidatorAndJsonSchemaStayInSync(): void
     {
+        $this->requireSpecDocs();
+
         $schema = json_decode((string) file_get_contents(self::SCHEMA), true, 64, JSON_THROW_ON_ERROR);
 
         $this->assertSame(DatasetSpec::VERSION, $schema['properties']['ragnosSpec']['const']);

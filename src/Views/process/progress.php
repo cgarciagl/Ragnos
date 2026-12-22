@@ -13,10 +13,10 @@
                     </h3>
                 </div>
                 <div class="card-body">
-                    <h4 id="textopbar"><?= lang('Ragnos.Ragnos_process_starting') ?></h4>
+                    <h4 id="textopbar" role="status"><?= lang('Ragnos.Ragnos_process_starting') ?></h4>
 
                     <div class="progress">
-                        <div class="progress-bar" role="progressbar" id="pbar" style="width: 0%;">
+                        <div class="progress-bar" role="progressbar" id="pbar" aria-labelledby="textopbar" style="width: 0%;">
                             0%
                         </div>
                     </div>
@@ -40,7 +40,7 @@
                 text: <?= json_encode($confirmationMessage) ?>,
                 icon: 'warning',
                 showCancelButton: true,
-                confirmButtonColor: '#3085d6',
+                confirmButtonColor: '#2874b8',
                 cancelButtonColor: '#d33',
                 confirmButtonText: <?= json_encode(lang('Ragnos.Ragnos_yes'), JSON_UNESCAPED_UNICODE) ?>,
                 cancelButtonText: <?= json_encode(lang('Ragnos.Ragnos_cancel'), JSON_UNESCAPED_UNICODE) ?>,

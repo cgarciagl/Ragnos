@@ -30,6 +30,8 @@ return [
     'success'               => 'Done! Dataset created at:',
     'successQuery'          => 'Done! Query dataset created at:',
     'adjustLabels'          => 'Remember to adjust the labels and rules as needed.',
+    'routeShadowed'         => 'Warning: app/Controllers/{0} hides the {1} folder: its screens will answer 404 with Auto Routing. Rename one of the two.',
+    'routeCase'             => 'Warning: on Linux, /{0} will answer 404 because the name has a second capital letter. Use {1} instead.',
     'specMissing'           => 'Spec \'{0}\' not found.',
     'specErrors'            => 'The spec \'{0}\' has errors:',
     'tableMissingWarn'      => 'Warning: the table \'{0}\' does not exist in the configured database.',

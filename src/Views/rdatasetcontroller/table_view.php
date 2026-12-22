@@ -19,26 +19,29 @@ $clase              = mapClassToURL($controller_class);
     <?php endif; ?>
 
     <div id="<?= $controllerUniqueID ?>tabs" class="card-body">
-        <nav>
+        <div>
             <ul class="nav nav-tabs" role="tablist" id="<?= $controllerUniqueID ?>ultabs">
                 <li class="nav-item" role="presentation">
                     <button class="nav-link" data-bs-target="#<?= $controllerUniqueID ?>_Form" data-bs-toggle="tab"
-                        id="tab_<?= $controllerUniqueID ?>_Form" type="button" role="tab">
+                        id="tab_<?= $controllerUniqueID ?>_Form" type="button" role="tab"
+                        aria-controls="<?= $controllerUniqueID ?>_Form" aria-selected="false">
                         <i class="bi bi-pencil"></i>&nbsp;
                         <?= lang('Ragnos.Ragnos_form_label') ?>
                     </button>
                 </li>
                 <li class="nav-item" role="presentation">
                     <button class="nav-link active" data-bs-target="#<?= $controllerUniqueID ?>_Tablediv"
-                        data-bs-toggle="tab" id="tab_<?= $controllerUniqueID ?>_Table" type="button" role="tab">
+                        data-bs-toggle="tab" id="tab_<?= $controllerUniqueID ?>_Table" type="button" role="tab"
+                        aria-controls="<?= $controllerUniqueID ?>_Tablediv" aria-selected="true">
                         <i class="bi bi-table"></i>&nbsp;
                         <?= lang('Ragnos.Ragnos_table_label') ?>
                     </button>
                 </li>
             </ul>
-        </nav>
+        </div>
         <div class="tab-content">
-            <div id="<?= $controllerUniqueID ?>_Tablediv" class="tablediv tab-pane show active p-3" role="tabpanel">
+            <div id="<?= $controllerUniqueID ?>_Tablediv" class="tablediv tab-pane show active p-3" role="tabpanel"
+                aria-labelledby="tab_<?= $controllerUniqueID ?>_Table">
                 <!-- Toolbar & Filters -->
                 <div
                     class="d-flex flex-wrap justify-content-between align-items-center mb-3 p-2 px-3 bg-body-secondary rounded-3 border shadow-sm">
@@ -71,15 +74,16 @@ $clase              = mapClassToURL($controller_class);
                                 'label',                      // La clave para el texto de la opción
                                 null,                         // No hay valor preseleccionado
                                 [
-                                    'id'    => $controllerUniqueID . '_sel',
-                                    'class' => 'form-select form-select-sm shadow-sm'
+                                    'id'         => $controllerUniqueID . '_sel',
+                                    'aria-label' => lang('Ragnos.Ragnos_search') . ' ' . lang('Ragnos.Ragnos_in'),
+                                    'class'      => 'form-select form-select-sm shadow-sm'
                                 ]
                             );
                             ?>
                         </div>
                     </div>
 
-                    <div class="d-flex align-items-center gap-2">
+                    <div class="d-flex flex-wrap align-items-center gap-2">
                         <?php if ($modelo->canInsert): ?>
                             <button id="btn_<?= $controllerUniqueID ?>_New" class="toolbtn btn btn-primary shadow-sm"
                                 title="<?= lang('Ragnos.Ragnos_new_record_tooltip') ?>">
@@ -105,7 +109,7 @@ $clase              = mapClassToURL($controller_class);
                         <?php if (!empty($bulkActions)): ?>
                             <div class="dropdown" id="<?= $controllerUniqueID ?>_bulk">
                                 <button type="button" class="btn btn-outline-secondary shadow-sm dropdown-toggle d-inline-flex align-items-center gap-1" data-bs-toggle="dropdown"
-                                    aria-expanded="false" disabled title="<?= lang('Ragnos.Ragnos_bulk_selected') ?>">
+                                    aria-expanded="false" disabled title="<?= lang('Ragnos.Ragnos_bulk_selected') ?>" aria-label="<?= lang('Ragnos.Ragnos_bulk_selected') ?>">
                                     <i class="bi bi-check2-square"></i>
                                     <span class="badge text-bg-primary" data-role="bulk-count">0</span>
                                 </button>
@@ -150,7 +154,7 @@ $clase              = mapClassToURL($controller_class);
                             data-fields="<?= esc(json_encode($filterFields, JSON_UNESCAPED_UNICODE), 'attr') ?>"
                             data-texts="<?= esc(json_encode($filterTexts, JSON_UNESCAPED_UNICODE), 'attr') ?>">
                             <button type="button" class="btn btn-outline-secondary shadow-sm dropdown-toggle d-inline-flex align-items-center gap-1"
-                                data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" title="<?= esc(lang('Ragnos.filters_button'), 'attr') ?>">
+                                data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" title="<?= esc(lang('Ragnos.filters_button'), 'attr') ?>" aria-label="<?= esc(lang('Ragnos.filters_button'), 'attr') ?>">
                                 <i class="bi bi-funnel"></i>
                                 <span class="badge text-bg-light" data-role="filters-count" hidden>0</span>
                             </button>
@@ -175,10 +179,13 @@ $clase              = mapClassToURL($controller_class);
                     </div>
                 </div>
 
+                <p class="visually-hidden" id="<?= $controllerUniqueID ?>_keys"><?= lang('Ragnos.a11y_grid_keys') ?></p>
+
                 <!-- Table -->
                 <div class="table-responsive shadow-sm rounded border">
                     <table class="Ragnos_table table table-hover table-striped mb-0 align-middle"
-                        id="<?= $controllerUniqueID ?>_table">
+                        id="<?= $controllerUniqueID ?>_table"
+                        aria-label="<?= esc(strip_tags((string) $title), 'attr') ?>" aria-describedby="<?= $controllerUniqueID ?>_keys">
                         <thead class="bg-body-secondary">
                             <tr>
                                 <?php foreach ($tablefields as $fieldItem): ?>
@@ -187,6 +194,7 @@ $clase              = mapClassToURL($controller_class);
                                         </th>
                                 <?php endforeach; ?>
                                 <th width="30px" class="border-bottom-0">
+                                    <span class="visually-hidden"><?= lang('Ragnos.a11y_actions') ?></span>
                                     <?php if (!empty($bulkActions)): ?>
                                         <input type="checkbox" class="form-check-input" data-role="bulk-all"
                                             aria-label="<?= lang('Ragnos.Ragnos_bulk_select_all') ?>" title="<?= lang('Ragnos.Ragnos_bulk_select_all') ?>">
@@ -201,7 +209,8 @@ $clase              = mapClassToURL($controller_class);
                     </table>
                 </div>
             </div>
-            <div id="<?= $controllerUniqueID ?>_Form" class="tab-pane " role="tabpanel">
+            <div id="<?= $controllerUniqueID ?>_Form" class="tab-pane " role="tabpanel"
+                aria-labelledby="tab_<?= $controllerUniqueID ?>_Form">
                 <div id="<?= $controllerUniqueID ?>_FormContent" class="Ragnos-formcontent"></div>
                 <div class="card-footer">
                     <button class='btn btn-success' id="<?= $controllerUniqueID ?>btn_ok">

@@ -314,6 +314,16 @@ $lang['Ragnos_report_grand_total']       = 'Total Geral: {0} registros';
 
 // Textos adicionados na revisão de pt-BR
 $lang['Ragnos_record_not_accessible']     = 'O registro com ID {0} não existe ou você não tem acesso a ele.';
+$lang['Ragnos_conflict_error'] = 'Outra pessoa alterou este registro enquanto você o editava: {0}. Nada foi salvo.';
+$lang['Ragnos_conflict_title'] = 'Outra pessoa alterou este registro';
+$lang['Ragnos_conflict_text'] = 'Estes dados mudaram enquanto você os editava. Nada foi salvo ainda.';
+$lang['Ragnos_conflict_field'] = 'Campo';
+$lang['Ragnos_conflict_current'] = 'Valor salvo agora';
+$lang['Ragnos_conflict_yours'] = 'Seu valor';
+$lang['Ragnos_conflict_empty'] = '(vazio)';
+$lang['Ragnos_conflict_keep_mine'] = 'Salvar meu valor';
+$lang['Ragnos_conflict_keep_current'] = 'Manter o salvo';
+$lang['Ragnos_conflict_keep_editing'] = 'Continuar editando';
 $lang['Ragnos_master_not_accessible']     = 'O registro mestre não existe ou você não tem acesso a ele.';
 $lang['Ragnos_search_key_not_accessible'] = 'O registro escolhido em "{0}" não existe ou você não tem acesso a ele.';
 $lang['Ragnos_search_field_not_allowed']  = 'Campo de busca não permitido.';
@@ -330,5 +340,50 @@ $lang['Ragnos_unsaved_changes_text']      = 'Há alterações não salvas neste 
 $lang['Ragnos_discard']                   = 'Descartar';
 $lang['Ragnos_keep_editing']              = 'Continuar editando';
 $lang['Ragnos_save_failed']               = 'Erro ao salvar os dados. Veja o console para mais detalhes.';
+
+// Accesibilidad: textos para lectores de pantalla y teclado
+$lang['a11y_skip'] = 'Ir para o conteúdo';
+$lang['a11y_main_menu'] = 'Menu principal';
+$lang['a11y_actions'] = 'Ações';
+$lang['a11y_grid_keys'] = 'As setas para cima e para baixo escolhem o registro; Enter o abre.';
+$lang['a11y_search_keys'] = 'As setas para cima e para baixo percorrem os resultados; Enter escolhe um; Escape cancela.';
+$lang['a11y_sort'] = 'ordenar por esta coluna';
+$lang['a11y_sort_reverse'] = 'inverter a ordem';
+$lang['a11y_sort_remove'] = 'remover a ordem';
+$lang['a11y_delete_record'] = 'Excluir este registro';
+$lang['a11y_close'] = 'Fechar';
+$lang['a11y_clear_field'] = 'Remover';
+$lang['a11y_maximize'] = 'Maximizar ou restaurar';
+$lang['a11y_collapse'] = 'Recolher ou mostrar';
+
+// Editor de texto enriquecido (htmltextarea)
+$lang['editor'] = [
+    'formatBlock' => 'Estilo do parágrafo',
+    'bold' => 'Negrito',
+    'underline' => 'Sublinhado',
+    'removeFormat' => 'Limpar formatação',
+    'insertUnorderedList' => 'Lista com marcadores',
+    'insertOrderedList' => 'Lista numerada',
+    'justifyLeft' => 'Alinhar à esquerda',
+    'justifyCenter' => 'Centralizar',
+    'justifyRight' => 'Alinhar à direita',
+    'outdent' => 'Diminuir recuo',
+    'indent' => 'Aumentar recuo',
+    'table' => 'Inserir tabela',
+    'createLink' => 'Inserir link',
+    'code' => 'Código HTML',
+    'fullscreen' => 'Tela cheia',
+    'help' => 'Ajuda',
+    'p' => 'Parágrafo',
+    'h2' => 'Título 2',
+    'h3' => 'Título 3',
+    'blockquote' => 'Citação',
+    'pre' => 'Bloco de código',
+    'toolbar' => 'Formatação do texto',
+    'rows' => 'Linhas',
+    'columns' => 'Colunas',
+    'title' => 'Editor de texto',
+    'helpText' => 'Selecione o texto e use a barra para aplicar estilos, listas, alinhamento, links ou tabelas. O modo de código HTML só aceita marcações de formatação seguras.',
+];
 
 return $lang;

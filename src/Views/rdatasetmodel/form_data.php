@@ -100,7 +100,7 @@
                 <?php
             }
             ?>
-            <div id='group_general_error' class='general_error'></div>
+            <div id='group_general_error' class='general_error' role="alert"></div>
         </form>
         <?php if (!empty($auditUrl)): ?>
             <div class="text-end lh-1 mt-n2 mb-n2">
@@ -122,6 +122,12 @@
             if (input.value !== '') {
                 input.value = moneyFormat(input.value, currency, locale);
             }
+        });
+        // Lo que muestra el control no siempre es lo guardado ("$1,500.00" por
+        // 1500.00). Se recuerda lo mostrado: al guardar, un control sin tocar
+        // envía su valor original y no cuenta como cambio (ver submitForm).
+        document.querySelectorAll('#<?= $formCardId ?> :is(input[money], input[type="datetime-local"])').forEach((input) => {
+            input.dataset.valueshown ??= input.value;
         });
 
         <?php if ($canSave ?? true): ?>

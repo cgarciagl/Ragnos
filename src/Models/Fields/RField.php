@@ -253,6 +253,15 @@ abstract class RField
     // Verificar si el campo ha cambiado
     public function hasChanged(): bool
     {
-        return (newValue($this->getFieldName()) !== oldValue($this->getFieldName()));
+        $new = newValue($this->getFieldName());
+        $old = oldValue($this->getFieldName());
+
+        // El mismo importe con otro formato ("1500" y "1500.00") no es un cambio.
+        if (is_numeric($new) && is_numeric($old) && (float) $new === (float) $old
+            && in_array('money', explode('|', (string) $this->getRules()), true)) {
+            return false;
+        }
+
+        return $new !== $old;
     }
 }

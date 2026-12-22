@@ -70,8 +70,8 @@ class GeneratorForeignKeyTest extends RagnosTestCase
         $source = $generator->renderDatasetController('App\\Controllers\\Escuela', 'Alumnos', 'alumnosFk', $pk['name'], $built['fields'], $built['grid'], $pk['autoIncrement']);
 
         $this->assertStringContainsString("\$this->addSearch('idGrupo', 'Escuela\\\\Grupos');", $source);
-        $this->assertStringContainsString('php spark ragnos:make Escuela/TurnosFk --table turnosFk', $source);
-        $this->assertStringContainsString("// \$this->addSearch('idTurno', 'Escuela\\\\TurnosFk');", $source);
+        $this->assertStringContainsString('php spark ragnos:make Escuela/Turnosfk --table turnosFk', $source);
+        $this->assertStringContainsString("// \$this->addSearch('idTurno', 'Escuela\\\\Turnosfk');", $source);
         // El campo relacionado no lleva tipo numérico ni regla integer.
         $this->assertMatchesRegularExpression("/addField\\('idGrupo', \\[\\n\\s+'label' => 'IdGrupo',\\n\\s+'rules' => 'required',\\n\\s+\\]\\);\\n\\s+\\\$this->addSearch/", $source);
 

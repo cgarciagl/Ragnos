@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Controllers;
+namespace App\Controllers\Tienda;
 
 use Ragnos\Controllers\RProcessController;
 

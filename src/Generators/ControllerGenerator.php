@@ -674,13 +674,41 @@ final class ControllerGenerator
         return $matches[0] ?? null;
     }
 
-    /** Nombre sugerido para el dataset de una tabla: 'product_lines' → 'Tienda\ProductLines'. */
+    /** Nombre sugerido para el dataset de una tabla: 'product_lines' → 'Tienda\Productlines' (una sola mayúscula: la URL va en minúsculas). */
     public function suggestDatasetName(string $table, string $namespaceSuffix = ''): string
     {
-        $class = str_replace(' ', '', ucwords(str_replace(['_', '-'], ' ', $table)));
-        $class = preg_replace('/[^A-Za-z0-9_]/', '', $class) ?: 'Catalogo';
+        $class = preg_replace('/[^A-Za-z0-9]/', '', strtolower($table)) ?: 'Catalogo';
 
         return ($namespaceSuffix !== '' ? $namespaceSuffix . '\\' : '') . ucfirst($class);
+    }
+
+    /**
+     * Nombres que el Auto Routing no abrirá en su URL en minúsculas: un
+     * controlador que tapa la carpeta (Ventas.php y Ventas/Clientes.php) o una
+     * segunda mayúscula (OrdenesDetalles), que da 404 en Linux.
+     *
+     * @return list<string>
+     */
+    public function routeWarnings(string $controllersPath, string $namespaceSuffix, string $className): array
+    {
+        $warnings = [];
+        $folders  = $namespaceSuffix !== '' ? explode('\\', $namespaceSuffix) : [];
+
+        $path = '';
+        foreach ($folders as $folder) {
+            $path .= '/' . $folder;
+            if (is_file(rtrim($controllersPath, '/\\') . $path . '.php')) {
+                $warnings[] = Msg::t('routeShadowed', ltrim($path, '/') . '.php', ltrim($path, '/') . '/');
+            }
+        }
+
+        $current   = implode('/', [...$folders, $className]);
+        $suggested = implode('/', array_map('ucfirst', explode('/', strtolower($current))));
+        if ($suggested !== $current) {
+            $warnings[] = Msg::t('routeCase', strtolower($current), $suggested);
+        }
+
+        return $warnings;
     }
 
     /**

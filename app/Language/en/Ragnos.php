@@ -314,6 +314,16 @@ $lang['Ragnos_db_check']                = 'A value does not meet a database rule
 
 // Texts added in the pt-BR review
 $lang['Ragnos_record_not_accessible']     = 'The record with ID {0} does not exist or you do not have access to it.';
+$lang['Ragnos_conflict_error'] = 'Someone else changed this record while you were editing it: {0}. Nothing was saved.';
+$lang['Ragnos_conflict_title'] = 'Someone else changed this record';
+$lang['Ragnos_conflict_text'] = 'These values changed while you were editing them. Nothing has been saved yet.';
+$lang['Ragnos_conflict_field'] = 'Field';
+$lang['Ragnos_conflict_current'] = 'Saved value now';
+$lang['Ragnos_conflict_yours'] = 'Your value';
+$lang['Ragnos_conflict_empty'] = '(empty)';
+$lang['Ragnos_conflict_keep_mine'] = 'Save my value';
+$lang['Ragnos_conflict_keep_current'] = 'Keep the saved one';
+$lang['Ragnos_conflict_keep_editing'] = 'Keep editing';
 $lang['Ragnos_master_not_accessible']     = 'The master record does not exist or you do not have access to it.';
 $lang['Ragnos_search_key_not_accessible'] = 'The record chosen in "{0}" does not exist or you do not have access to it.';
 $lang['Ragnos_search_field_not_allowed']  = 'Search field not allowed.';
@@ -330,5 +340,50 @@ $lang['Ragnos_unsaved_changes_text']      = 'This form has unsaved changes. Do y
 $lang['Ragnos_discard']                   = 'Discard';
 $lang['Ragnos_keep_editing']              = 'Keep editing';
 $lang['Ragnos_save_failed']               = 'Error saving data. See the console for details.';
+
+// Accesibilidad: textos para lectores de pantalla y teclado
+$lang['a11y_skip'] = 'Skip to content';
+$lang['a11y_main_menu'] = 'Main menu';
+$lang['a11y_actions'] = 'Actions';
+$lang['a11y_grid_keys'] = 'Up and down arrows choose the record; Enter opens it.';
+$lang['a11y_search_keys'] = 'Up and down arrows move through the results; Enter picks one; Escape cancels.';
+$lang['a11y_sort'] = 'sort by this column';
+$lang['a11y_sort_reverse'] = 'reverse the order';
+$lang['a11y_sort_remove'] = 'remove the order';
+$lang['a11y_delete_record'] = 'Delete this record';
+$lang['a11y_close'] = 'Close';
+$lang['a11y_clear_field'] = 'Clear';
+$lang['a11y_maximize'] = 'Maximize or restore';
+$lang['a11y_collapse'] = 'Collapse or expand';
+
+// Editor de texto enriquecido (htmltextarea)
+$lang['editor'] = [
+    'formatBlock' => 'Paragraph style',
+    'bold' => 'Bold',
+    'underline' => 'Underline',
+    'removeFormat' => 'Clear formatting',
+    'insertUnorderedList' => 'Bulleted list',
+    'insertOrderedList' => 'Numbered list',
+    'justifyLeft' => 'Align left',
+    'justifyCenter' => 'Align center',
+    'justifyRight' => 'Align right',
+    'outdent' => 'Decrease indent',
+    'indent' => 'Increase indent',
+    'table' => 'Insert table',
+    'createLink' => 'Insert link',
+    'code' => 'HTML source',
+    'fullscreen' => 'Fullscreen',
+    'help' => 'Help',
+    'p' => 'Paragraph',
+    'h2' => 'Heading 2',
+    'h3' => 'Heading 3',
+    'blockquote' => 'Quote',
+    'pre' => 'Code block',
+    'toolbar' => 'Text formatting',
+    'rows' => 'Rows',
+    'columns' => 'Columns',
+    'title' => 'Rich text editor',
+    'helpText' => 'Select text and use the toolbar to apply styles, lists, alignment, links or tables. HTML source mode accepts only safe formatting markup.',
+];
 
 return $lang;

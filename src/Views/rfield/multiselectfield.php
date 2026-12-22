@@ -1,6 +1,6 @@
 <div class="divfield col-sm-3 mb-2">
     <div id='group_<?= $name ?>'>
-        <label class="form-label">
+        <label class="form-label" for="<?= $name ?>_Ragnostemp">
             <?= $label; ?> :
         </label>
         <?php
@@ -9,7 +9,7 @@
             $name . '_Ragnostemp',
             $options,
             $value,
-            'class="form-control" multiple="multiple"'
+            'id="' . $name . '_Ragnostemp" aria-label="' . esc(strip_tags((string) $label), 'attr') . '" class="form-control" multiple="multiple"'
         ); ?>
         <input type="hidden" name="<?= $name; ?>" value="<?= $value; ?>" data-valueant="<?= $value; ?>"
             <?= $extra_attributes; ?> />

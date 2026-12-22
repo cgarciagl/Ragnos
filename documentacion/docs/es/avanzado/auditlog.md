@@ -15,7 +15,7 @@ Si desea **desactivar** la auditoría para un dataset específico (por ejemplo, 
 **Ejemplo:**
 
 ```php
-class LogsTemporales extends RDatasetController
+class Logstemporales extends RDatasetController
 {
     public function __construct()
     {

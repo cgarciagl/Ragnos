@@ -47,7 +47,8 @@ final class OpenApiGenerator
             'servers'    => [['url' => rtrim($serverUrl, '/')]],
             'security'   => [['BearerAuth' => []]],
             'tags'       => [],
-            'paths'      => [
+            // Con CodeIgniter Shield, admin/login no entrega tokens: los emite Shield.
+            'paths'      => \Ragnos\Auth\Drivers\ShieldAuthDriver::isActive() ? [] : [
                 '/admin/login' => $this->loginPath(),
             ],
             'components' => [
@@ -130,6 +131,7 @@ final class OpenApiGenerator
                 'responses'   => $this->responses([
                     '200' => $this->jsonResponse('Registro actualizado', ['$ref' => '#/components/schemas/MutationResponse']),
                     '201' => $this->jsonResponse('Registro creado', ['$ref' => '#/components/schemas/MutationResponse']),
+                    '409' => $this->jsonResponse('Otra persona cambió los mismos campos (solo si se envían los Ragnos_value_ant_)', ['$ref' => '#/components/schemas/ErrorResponse']),
                 ]),
                 'security'    => [['BearerAuth' => []]],
             ],

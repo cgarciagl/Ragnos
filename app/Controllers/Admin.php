@@ -3,6 +3,8 @@
 namespace App\Controllers;
 
 use App\Libraries\Passwords;
+use Ragnos\Auth\Drivers\ShieldAuthDriver;
+use Ragnos\Auth\PermissionStore;
 use Ragnos\Auth\Totp;
 use Ragnos\Auth\TwoFactor;
 use Ragnos\Controllers\BaseController;
@@ -25,12 +27,14 @@ class Admin extends BaseController
         // Sin la demo Classicmodels, el panel de la tienda no tiene datos que
         // mostrar: se presenta el panel de inicio genérico del sistema.
         if (! \App\Libraries\DemoData::isInstalled()) {
+            $auth        = service('Admin_aut');
+            $adminGroups = $auth instanceof ShieldAuthDriver ? PermissionStore::shieldAdminGroups() : ['administrador'];
             $resumen = new \App\Models\SystemSummary();
 
             return view('admin/inicio', [
                 'contadores'      => $resumen->counters(),
                 'actividad'       => $resumen->recentActivity(),
-                'esAdministrador' => service('Admin_aut')->isUserInGroup('administrador'),
+                'esAdministrador' => array_filter($adminGroups, static fn ($g) => $auth->isUserInGroup($g)) !== [],
                 'aviso'           => session()->getFlashdata('warning'),
             ]);
         }
@@ -58,14 +62,18 @@ class Admin extends BaseController
     {
         $this->checkLogin();
 
-        $id = (int) service('Admin_aut')->id();
-        $db = db_connect();
+        $auth = service('Admin_aut');
+        $id   = (int) $auth->id();
+        $db   = db_connect();
 
-        $usuario = $db->table('gen_usuarios u')
-            ->select('u.usu_id, u.usu_login, u.usu_nombre, u.usu_activo, u.usu_avatar, g.gru_nombre')
-            ->join('gen_gruposdeusuarios g', 'g.gru_id = u.usu_grupo', 'left')
-            ->where('u.usu_id', $id)
-            ->get()->getFirstRow('array') ?? [];
+        // Con Shield la cuenta no está en gen_usuarios: el mismo id sería otra persona.
+        $usuario = $auth instanceof ShieldAuthDriver
+            ? $auth->profile()
+            : $db->table('gen_usuarios u')
+                ->select('u.usu_id, u.usu_login, u.usu_nombre, u.usu_activo, u.usu_avatar, g.gru_nombre')
+                ->join('gen_gruposdeusuarios g', 'g.gru_id = u.usu_grupo', 'left')
+                ->where('u.usu_id', $id)
+                ->get()->getFirstRow('array') ?? [];
 
         $actividad = $db->table('gen_audit_logs')
             ->where('user_id', $id)
@@ -97,6 +105,19 @@ class Admin extends BaseController
 
     public function login()
     {
+        // Con CodeIgniter Shield, las cuentas y el inicio de sesión son los suyos.
+        $auth = service('Admin_aut');
+        if ($auth instanceof ShieldAuthDriver) {
+            if (isApiCall()) {
+                return $this->response->setStatusCode(400)->setJSON([
+                    'status'  => 'error',
+                    'message' => lang('Admin.shield_api_login'),
+                ]);
+            }
+
+            return redirect()->to($auth->loginUrl());
+        }
+
         $validation = \Config\Services::validation();
         $token      = '';
 
@@ -314,6 +335,12 @@ class Admin extends BaseController
 
         if (mb_strlen($nueva) < 8) {
             returnAsJSON(['result' => 'error', 'errors' => ['password' => lang('Admin.pw_min_length')]]);
+        }
+
+        $auth = service('Admin_aut');
+        if ($auth instanceof ShieldAuthDriver) {
+            $errors = $auth->changePassword($actual, $nueva);
+            returnAsJSON($errors === [] ? ['result' => 'ok'] : ['result' => 'error', 'errors' => $errors]);
         }
 
         $db     = db_connect();

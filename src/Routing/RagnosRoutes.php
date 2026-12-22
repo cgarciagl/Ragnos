@@ -30,7 +30,7 @@ use ReflectionMethod;
  * O, si prefieres declarar cada controlador a mano:
  *
  *     RagnosRoutes::dataset($routes, 'tienda/productos', Productos::class);
- *     RagnosRoutes::process($routes, 'proceso', Proceso::class);
+ *     RagnosRoutes::process($routes, 'tienda/proceso', Proceso::class);
  *     RagnosRoutes::controller($routes, 'admin', Admin::class);
  */
 final class RagnosRoutes
