@@ -158,6 +158,21 @@ database.default.DBCollat =
 
     If you leave both the MySQL and the PostgreSQL lines active, the **first** one in the file wins: since the MySQL block comes first, Ragnos would keep trying to reach MySQL. If something "does not connect", first check that there is only one uncommented `DBDriver`.
 
+### Tables in several schemas
+
+There are two ways to work with schemas other than `public`:
+
+1. **One main schema for the whole app:** set `database.default.schema = sales` in `.env`. Tables in `public` are still found.
+2. **Tables in several schemas at once:** give the schema in each controller with `$this->setTableName('sales.invoices')`.
+
+The generator takes the same name:
+
+```bash
+php spark ragnos:make Sales/Invoices --table sales.invoices
+```
+
+Relations keep the schema: a foreign key to `sales.customers` links the dataset for `sales.customers`, even if `public` has another `customers` table.
+
 ## 5. Load the Ragnos tables and the demo
 
 The PostgreSQL scripts are in `sampledatabase/postgresql/`. They are the equivalents of the MySQL scripts one level up:

@@ -150,14 +150,14 @@ class MakeDataset extends BaseCommand
         // 3. Conectar a BD y obtener metadata
         $db = \Config\Database::connect();
 
-        if (!$db->tableExists($tableName)) {
+        if (!$generator->tableExists($db, $tableName)) {
             CLI::error(Msg::t('tableMissing', $tableName));
             return;
         }
 
         CLI::write(Msg::t('analyzingTable', $tableName), 'yellow');
 
-        $fields          = $generator->withEnumTypes($db, $tableName, $db->getFieldData($tableName));
+        $fields          = $generator->withEnumTypes($db, $tableName, $generator->fieldData($db, $tableName));
         $pkInfo     = $generator->detectPrimaryKey($db, $tableName, $fields);
         $primaryKey = $pkInfo['name'];
         if ($pkInfo['warning'] !== null) {
@@ -257,7 +257,7 @@ class MakeDataset extends BaseCommand
         // Aviso, no error: la spec puede generarse antes de crear la tabla.
         try {
             $db = \Config\Database::connect();
-            if (! $db->tableExists($d['table'])) {
+            if (! $generator->tableExists($db, $d['table'])) {
                 CLI::write(Msg::t('tableMissingWarn', $d['table']), 'yellow');
             }
         } catch (\Throwable) {

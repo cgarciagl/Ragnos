@@ -106,7 +106,6 @@ database.default.database = ragnos
 database.default.username = sa
 database.default.password = TuPassword#2026
 database.default.DBPrefix =
-database.default.schema = dbo
 database.default.charset = utf8
 database.default.encrypt = true
 database.default.trustServerCertificate = true
@@ -184,10 +183,7 @@ El Query Builder de `Ragnos\Database\SQLSRV` maneja ambos casos automáticamente
 
 ### Esquemas distintos de `dbo`
 
-Puedes trabajar con esquemas propios de dos formas:
-
-1. **Un esquema principal para toda la app:** configura `database.default.schema = ventas` en `.env`.
-2. **Tablas en varios esquemas a la vez:** indica el esquema en el controlador con `$this->setTableName('ventas.facturas')`. El driver consulta `sys.columns`, llaves foráneas e índices filtrando por el esquema real de la tabla.
+Indica el esquema en el controlador con `$this->setTableName('ventas.facturas')`; sin esquema, Ragnos usa `dbo`. Una misma aplicación puede usar tablas de varios esquemas, y el generador acepta el mismo nombre: `php spark ragnos:make Ventas/Facturas --table ventas.facturas`. El driver consulta `sys.columns`, llaves foráneas e índices filtrando por el esquema real de la tabla.
 
 ### Tipos de datos en el generador (`ragnos:make`)
 

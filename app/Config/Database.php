@@ -201,6 +201,13 @@ class Database extends Config
     {
         parent::__construct();
 
+        // PostgreSQL: database.default.schema del .env. No se declara en
+        // $default porque, vacío, borraría el del driver ('public').
+        $schema = (string) env('database.default.schema', '');
+        if ($schema !== '' && $this->default['DBDriver'] === 'Postgre') {
+            $this->default['schema'] = $schema;
+        }
+
         // Ensure that we always set the database group to 'tests' if
         // we are currently running an automated test suite, so that
         // we don't overwrite live data on accident.

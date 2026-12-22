@@ -158,6 +158,21 @@ database.default.DBCollat =
 
     Si dejas activas las líneas de MySQL y de PostgreSQL, gana la **primera** que aparece en el archivo: como el bloque de MySQL va antes, Ragnos seguiría intentando conectarse a MySQL. Si algo "no se conecta", revisa primero que solo haya un `DBDriver` sin comentar.
 
+### Tablas en varios esquemas
+
+Tienes dos formas de trabajar con esquemas distintos de `public`:
+
+1. **Un esquema principal para toda la app:** configura `database.default.schema = ventas` en `.env`. Las tablas de `public` se siguen encontrando.
+2. **Tablas en varios esquemas a la vez:** indica el esquema en cada controlador con `$this->setTableName('ventas.facturas')`.
+
+El generador acepta el mismo nombre:
+
+```bash
+php spark ragnos:make Ventas/Facturas --table ventas.facturas
+```
+
+Las relaciones conservan el esquema: una llave foránea hacia `ventas.clientes` enlaza el dataset de `ventas.clientes`, aunque exista otra tabla `clientes` en `public`.
+
 ## 5. Cargar las tablas de Ragnos y la demo
 
 Los scripts para PostgreSQL están en `sampledatabase/postgresql/`. Son los equivalentes de los de MySQL que están un nivel arriba:

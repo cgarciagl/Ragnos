@@ -129,6 +129,53 @@ final class ControllerGenerator
     }
 
     /**
+     * ¿Existe la tabla? En PostgreSQL acepta "esquema.tabla" y encuentra las de
+     * public aunque la conexión use otro esquema, igual que las consultas;
+     * tableExists() de CodeIgniter solo conoce las del esquema de la conexión.
+     */
+    public function tableExists(\CodeIgniter\Database\ConnectionInterface $db, string $table, bool $cached = true): bool
+    {
+        return $db->getPlatform() === 'Postgre'
+            ? $this->postgresSchema($db, $table) !== null
+            : $db->tableExists($table, $cached);
+    }
+
+    /**
+     * getFieldData() de la tabla. En PostgreSQL se pide siempre con su esquema:
+     * sin él, CodeIgniter junta las columnas de todas las tablas que se llamen
+     * igual (public.clientes y ventas.clientes).
+     *
+     * @return list<object>
+     */
+    public function fieldData(\CodeIgniter\Database\ConnectionInterface $db, string $table): array
+    {
+        if ($db->getPlatform() === 'Postgre' && ! str_contains($table, '.')) {
+            $schema = $this->postgresSchema($db, $table);
+            $table  = $schema !== null ? $schema . '.' . $table : $table;
+        }
+
+        return $db->getFieldData($table);
+    }
+
+    /** Esquema de una tabla o vista de PostgreSQL, o null si no existe. */
+    private function postgresSchema(\CodeIgniter\Database\ConnectionInterface $db, string $table): ?string
+    {
+        $row = $db->query(
+            'SELECT n.nspname FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace'
+            . " WHERE c.oid = to_regclass(?) AND c.relkind IN ('r', 'p', 'v', 'f')",
+            [$this->postgresName($db, $table)]
+        )->getRowArray();
+
+        return $row['nspname'] ?? null;
+    }
+
+    /** Nombre entre comillas para regclass, con DBPrefix como en getFieldData(). */
+    private function postgresName(\CodeIgniter\Database\ConnectionInterface $db, string $table): string
+    {
+        return $db->escapeIdentifiers($db->protectIdentifiers($table, true, false, false));
+    }
+
+    /**
      * Clave primaria de una tabla para ragnos:make, igual en MySQL,
      * PostgreSQL y SQLite.
      *
@@ -158,7 +205,7 @@ final class ControllerGenerator
                 . ' JOIN pg_attribute a ON a.attrelid = i.indrelid AND a.attnum = ANY(i.indkey)'
                 . ' WHERE i.indrelid = CAST(? AS regclass) AND i.indisprimary'
                 . ' ORDER BY array_position(i.indkey, a.attnum)',
-                [$db->escapeIdentifiers($table)]
+                [$this->postgresName($db, $table)]
             )->getResultArray();
             $pkColumns = array_column($rows, 'attname');
         }
@@ -185,10 +232,23 @@ final class ControllerGenerator
     private function singleColumnUniqueKey(\CodeIgniter\Database\ConnectionInterface $db, string $table): ?string
     {
         try {
+            if ($db->getPlatform() === 'Postgre') {
+                // getIndexData() de CodeIgniter solo mira el esquema public.
+                $row = $db->query(
+                    'SELECT a.attname FROM pg_index i'
+                    . ' JOIN pg_attribute a ON a.attrelid = i.indrelid AND a.attnum = i.indkey[0]'
+                    . ' WHERE i.indrelid = CAST(? AS regclass) AND i.indisunique AND i.indnkeyatts = 1'
+                    . ' AND i.indpred IS NULL AND i.indexprs IS NULL'
+                    . ' ORDER BY i.indexrelid LIMIT 1',
+                    [$this->postgresName($db, $table)]
+                )->getRowArray();
+
+                return $row['attname'] ?? null;
+            }
+
             foreach ($db->getIndexData($table) as $index) {
                 $type = strtoupper((string) ($index->type ?? ''));
                 if (in_array($type, ['UNIQUE', 'PRIMARY'], true) && count((array) ($index->fields ?? [])) === 1) {
-                    // PostgreSQL entrega los nombres camelCase entre comillas.
                     return trim((string) array_values((array) $index->fields)[0], '"`');
                 }
             }
@@ -246,11 +306,11 @@ final class ControllerGenerator
     private function postgresIsIdentity(\CodeIgniter\Database\ConnectionInterface $db, string $table, string $column): bool
     {
         $row = $db->query(
-            'SELECT is_identity FROM information_schema.columns WHERE table_schema = current_schema() AND table_name = ? AND column_name = ?',
-            [$table, $column]
+            'SELECT attidentity FROM pg_attribute WHERE attrelid = CAST(? AS regclass) AND attname = ?',
+            [$this->postgresName($db, $table), $column]
         )->getRowArray();
 
-        return ($row['is_identity'] ?? 'NO') === 'YES';
+        return ($row['attidentity'] ?? '') !== '';
     }
 
     /**
@@ -275,7 +335,7 @@ final class ControllerGenerator
                 . ' JOIN pg_enum e ON e.enumtypid = t.oid'
                 . ' WHERE a.attrelid = CAST(? AS regclass) AND a.attnum > 0 AND NOT a.attisdropped'
                 . ' ORDER BY a.attnum, e.enumsortorder',
-                [$db->escapeIdentifiers($table)]
+                [$this->postgresName($db, $table)]
             )->getResultArray();
         } catch (\Throwable) {
             return [];
@@ -542,9 +602,14 @@ final class ControllerGenerator
                 $config['rules'] = str_replace('|integer', '', $config['rules']);
                 $foreignTable    = $foreignKeys[$field->name];
                 $controller      = $this->findDatasetForTable($foreignTable, $controllersPath);
-                if ($controller === null && $db->getPlatform() === 'SQLSRV' && ! str_contains($foreignTable, '.')) {
-                    // El dataset pudo declararse con el esquema: 'dbo.clientes'.
-                    $controller = $this->findDatasetForTable($db->schema . '.' . $foreignTable, $controllersPath);
+                if ($controller === null && ! str_contains($foreignTable, '.')) {
+                    // El dataset pudo declararse con el esquema: 'dbo.clientes', 'public.clientes'.
+                    $schema = match ($db->getPlatform()) {
+                        'SQLSRV'  => $db->schema,
+                        'Postgre' => $this->postgresSchema($db, $foreignTable),
+                        default   => null,
+                    };
+                    $controller = $schema !== null ? $this->findDatasetForTable($schema . '.' . $foreignTable, $controllersPath) : null;
                 }
 
                 // addField() y su addSearch() juntos, sin línea en blanco.
@@ -613,6 +678,10 @@ final class ControllerGenerator
      */
     public function foreignKeys(\CodeIgniter\Database\ConnectionInterface $db, string $table): array
     {
+        if ($db->getPlatform() === 'Postgre') {
+            return $this->postgresForeignKeys($db, $table);
+        }
+
         $result = [];
 
         try {
@@ -645,6 +714,34 @@ final class ControllerGenerator
         }
 
         return $result;
+    }
+
+    /**
+     * getForeignKeyData() de CodeIgniter no encuentra "esquema.tabla" ni dice
+     * el esquema de la tabla referida. Aquí sale como "esquema.tabla" cuando el
+     * nombre solo no bastaría para llegar a ella (search_path de la conexión).
+     *
+     * @return array<string, string>
+     */
+    private function postgresForeignKeys(\CodeIgniter\Database\ConnectionInterface $db, string $table): array
+    {
+        try {
+            $rows = $db->query(
+                'SELECT a.attname AS column_name,'
+                . " CASE WHEN pg_table_is_visible(r.oid) THEN r.relname ELSE n.nspname || '.' || r.relname END AS foreign_table"
+                . ' FROM pg_constraint c'
+                . ' JOIN pg_class r ON r.oid = c.confrelid'
+                . ' JOIN pg_namespace n ON n.oid = r.relnamespace'
+                . ' JOIN pg_attribute a ON a.attrelid = c.conrelid AND a.attnum = c.conkey[1]'
+                . " WHERE c.conrelid = CAST(? AS regclass) AND c.contype = 'f' AND cardinality(c.conkey) = 1"
+                . ' ORDER BY c.conname',
+                [$this->postgresName($db, $table)]
+            )->getResultArray();
+        } catch (\Throwable) {
+            return []; // Sin metadatos (permisos): se genera sin relaciones.
+        }
+
+        return array_column($rows, 'foreign_table', 'column_name');
     }
 
     /**

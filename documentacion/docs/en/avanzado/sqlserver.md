@@ -106,7 +106,6 @@ database.default.database = ragnos
 database.default.username = sa
 database.default.password = YourPassword#2026
 database.default.DBPrefix =
-database.default.schema = dbo
 database.default.charset = utf8
 database.default.encrypt = true
 database.default.trustServerCertificate = true
@@ -184,10 +183,7 @@ SQL Server enforces two well-known rules on `IDENTITY` columns:
 
 ### Non-`dbo` schemas
 
-You can work with custom schemas in two ways:
-
-1. **One main schema for the whole app:** set `database.default.schema = sales` in `.env`.
-2. **Tables across multiple schemas:** qualify the table in the controller with `$this->setTableName('sales.invoices')`. The driver queries `sys.columns`, foreign keys, and indexes filtered by the table's actual schema.
+Give the schema in the controller with `$this->setTableName('sales.invoices')`; without one, Ragnos uses `dbo`. One application can use tables from several schemas, and the generator takes the same name: `php spark ragnos:make Sales/Invoices --table sales.invoices`. The driver queries `sys.columns`, foreign keys, and indexes filtered by the table's actual schema.
 
 ### Data types in the generator (`ragnos:make`)
 

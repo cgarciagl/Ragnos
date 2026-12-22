@@ -219,12 +219,12 @@ final class DatasetGateway
 
     public function describeTable(string $table): array
     {
-        $db = db_connect();
-        if (!$db->tableExists($table, false)) {
+        $db        = db_connect();
+        $generator = new ControllerGenerator();
+        if (!$generator->tableExists($db, $table, false)) {
             throw new McpToolError("La tabla {$table} no existe.");
         }
-        $generator = new ControllerGenerator();
-        $fields    = $db->getFieldData($table);
+        $fields    = $generator->fieldData($db, $table);
         $pk        = $generator->detectPrimaryKey($db, $table, $fields);
 
         return [
@@ -247,8 +247,9 @@ final class DatasetGateway
      */
     public function proposeDataset(string $table, string $controller): array
     {
-        $db = db_connect();
-        if (!$db->tableExists($table, false)) {
+        $db        = db_connect();
+        $generator = new ControllerGenerator();
+        if (!$generator->tableExists($db, $table, false)) {
             throw new McpToolError("La tabla {$table} no existe.");
         }
         $parts = explode('/', str_replace('\\', '/', trim($controller, '/\\')));
@@ -257,8 +258,7 @@ final class DatasetGateway
             throw new McpToolError('controller debe ser como Tienda/Productos (clase con mayúscula inicial).');
         }
         $suffix    = implode('\\', $parts);
-        $generator = new ControllerGenerator();
-        $fields    = $db->getFieldData($table);
+        $fields    = $generator->fieldData($db, $table);
         $pk        = $generator->detectPrimaryKey($db, $table, $fields);
         $built     = $generator->buildDatasetFields($db, $table, $fields, $pk, APPPATH . 'Controllers', $suffix);
         $source    = $generator->renderDatasetController(
