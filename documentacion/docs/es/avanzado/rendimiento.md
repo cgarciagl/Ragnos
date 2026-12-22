@@ -4,16 +4,16 @@ Esta página dice qué esperar de Ragnos con tablas de un millón de registros, 
 
 ## Cuánto tarda
 
-Mediciones con la demo Classicmodels ampliada a un millón de clientes, un millón de órdenes, un millón de pagos y dos millones de renglones, en una máquina de 4 núcleos y 15 GB de memoria. Es el tiempo completo de la petición, sin agregar ningún índice a los que trae la demo. Tómalas como orden de magnitud: tu servidor y tus datos darán otras.
+Mediciones con la demo Classicmodels ampliada a un millón de clientes, un millón de órdenes, un millón de pagos y dos millones de renglones, en una máquina de 4 núcleos y 15 GB de memoria. Es el tiempo completo de la petición, sin agregar ningún índice a los que trae la demo. En los ordenamientos y las búsquedas, MariaDB trabajó con 2 GB de memoria para datos (mira [Memoria de la base de datos](#memoria-de-la-base-de-datos)). Tómalas como orden de magnitud: tu servidor y tus datos darán otras.
 
 | Operación | MariaDB 10.11 | PostgreSQL 16 |
 |---|---|---|
 | Primera página de un listado | 0.3 a 0.7 s | 0.1 a 0.2 s |
 | Última página (registro 1 000 000) | 0.5 a 0.8 s | 0.2 a 1.3 s |
 | Filtrar por estado o por fecha | 0.5 a 0.7 s | 0.2 s |
-| Ordenar por el texto de una relación (`addSearch`) | 1 a 6 s | 0.3 a 1 s |
+| Ordenar por el texto de una relación (`addSearch`) | 1 a 4 s | 0.3 a 1 s |
 | Buscar un texto en clientes, en todas las columnas | 2 s | 4 a 5 s |
-| Buscar un número en órdenes, con un total calculado | 14 s | 18 s |
+| Buscar un número en órdenes, con un total calculado | 2 a 4 s | 7 s |
 | El mismo número, solo en su columna | 0.5 s | 0.7 s |
 
 El reporte avanzado y las importaciones se midieron en MariaDB:
@@ -30,6 +30,7 @@ El reporte avanzado y las importaciones se midieron en MariaDB:
 - **Solo trae la página que se ve.** Cuando la grilla tiene relaciones o campos calculados, primero pide las llaves de la página, ya ordenadas, y después completa esas pocas filas. Así un total por subconsulta se calcula para 10 filas y no para toda la tabla.
 - **Cuenta una vez, o ninguna.** Si la página trae menos filas que el límite, el total ya se sabe y no se consulta.
 - **No busca letras en números.** Al buscar "garcía", omite los campos calculados con regla `money`, `decimal`, `numeric` o `integer`.
+- **Resuelve de una vez los totales y las relaciones que buscas.** En una tabla de más de 20 000 registros no suma los renglones orden por orden: pide en un solo recorrido qué órdenes suman lo que buscas (mira [Campos calculados](#campos-calculados-que-se-buscan-filtran-u-ordenan)).
 - **Pone un tope al reporte avanzado**, para que un reporte sin filtros no agote la memoria del servidor.
 
 ## Qué te toca a ti
@@ -46,9 +47,22 @@ La búsqueda de la grilla busca el texto en cualquier parte del valor ("contiene
 
 ### Campos calculados que se buscan, filtran u ordenan
 
-Un campo con `query` no se puede indexar. Mostrarlo en la grilla sale barato, pero **buscar, filtrar u ordenar por él obliga a calcularlo en cada fila**. En la prueba, filtrar las órdenes con total mayor que 10 000 tardó unos 8 s.
+Un campo con `query` no se puede indexar. Mostrarlo en la grilla sale barato, pero **buscar, filtrar u ordenar por él obliga a calcularlo en cada fila**. En la prueba, filtrar las órdenes con total mayor que 10 000 tardó 3 s en MariaDB y 4 s en PostgreSQL.
 
-Si se usa mucho, guarda el valor en una columna con índice y actualízalo desde el detalle, en los hooks. En la prueba, las consultas del mismo filtro bajaron a 0.5 s:
+Esos tiempos dependen de que Ragnos reconozca la consulta y pueda calcular todos los totales en un solo recorrido. Lo hace cuando tiene esta forma:
+
+```sql
+select sum(od.`quantityOrdered` * od.`priceEach`) from orderdetails od where od.`orderNumber` = orders.`orderNumber`
+```
+
+- Es un solo `SUM`, `AVG`, `MIN` o `MAX` sobre una tabla, sin más condiciones que la que une el renglón con el registro.
+- La condición usa el campo ID del dataset, y es un número entero en las dos tablas.
+- El motor es MySQL, MariaDB o PostgreSQL.
+- La búsqueda es de tres caracteres o más y no hay otra condición: ni otro filtro, ni `_filters()`, ni un maestro. Con otra condición quedan menos filas y conviene ir una por una.
+
+Con cualquier otra consulta (`COUNT`, `COALESCE(SUM(...), 0)`, varias tablas) el resultado es igual de correcto, pero se calcula registro por registro: en la prueba, de dos a cinco veces más lento.
+
+Si la pregunta es diaria, guarda el valor en una columna con índice y actualízalo desde el detalle, en los hooks. En la prueba, las consultas del mismo filtro bajaron a 0.5 s:
 
 ```php
 // En el dataset de renglones; orders.total es una columna real con índice
@@ -68,6 +82,15 @@ private function actualizarTotal(): void
 ```
 
 Los hooks corren dentro de la transacción del guardado: el renglón y el total cambian juntos o no cambia ninguno.
+
+### Memoria de la base de datos
+
+MariaDB y MySQL reservan 128 MB para tener datos a mano si no se les dice otra cosa. Cuando las tablas no caben ahí, cada consulta grande vuelve a leer el disco: en la prueba, una misma consulta pasó de 4 a más de 20 s. En un servidor dedicado a la base, se suele dar a `innodb_buffer_pool_size` entre la mitad y tres cuartas partes de la memoria:
+
+```ini
+[mysqld]
+innodb_buffer_pool_size = 2G
+```
 
 ### Tope del reporte avanzado
 

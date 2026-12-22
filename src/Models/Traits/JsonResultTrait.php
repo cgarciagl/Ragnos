@@ -64,13 +64,14 @@ trait JsonResultTrait
     {
         $this->completeFieldList();
         $this->checkRelations();
+        $base = clone $this->builder(); // sin lo que buscó el usuario
         $this->performSearchForJson();
 
         $counter          = clone $this->builder(); // sin ORDER BY ni LIMIT
         [$limit, $offset] = $this->setLimitForJsonResult();
         $orderColumn      = $this->setOrderByForJsonResult();
 
-        $rows = $baseSql === '' ? $this->rowsByKey($counter, $orderColumn) : null;
+        $rows = $baseSql === '' ? $this->rowsByKey($counter, $base, $orderColumn) : null;
         if ($rows === null) {
             $page  = clone $this->builder();
             $query = $baseSql === ''
@@ -103,10 +104,11 @@ trait JsonResultTrait
      * resultado; el llamador usa entonces la consulta de un solo paso.
      *
      * @param \CodeIgniter\Database\BaseBuilder $filtered la consulta sin el orden de la grilla
+     * @param \CodeIgniter\Database\BaseBuilder $base     lo mismo, sin la búsqueda del usuario
      *
      * @return list<array<string, mixed>>|null
      */
-    private function rowsByKey($filtered, ?string $orderColumn): ?array
+    private function rowsByKey($filtered, $base, ?string $orderColumn): ?array
     {
         $pk    = (string) $this->primaryKey;
         $pkCol = $this->table . '.' . $pk;
@@ -125,8 +127,9 @@ trait JsonResultTrait
             return null;
         }
 
-        $keys   = clone $this->builder();
-        $narrow = (function () use ($plain, $alias, $pkCol, $order, $pk): bool {
+        $ownColumns = $this->idIsNotClustered($orderColumn) ? '/^[`"]?' . preg_quote($this->table, '/') . '[`"]?\.[^(]+$/' : null;
+        $keys       = clone $this->builder();
+        $narrow     = (function () use ($plain, $alias, $pkCol, $order, $pk, $ownColumns): bool {
             $select   = [];
             $noEscape = [];
             $heavy    = $this->QBJoin !== [];
@@ -137,6 +140,11 @@ trait JsonResultTrait
                 $column = (string) $column;
                 $heavy   = $heavy || str_contains($column, '(');
                 $query   = preg_match('/\(\s*select\b/i', $column) === 1;
+                if ($ownColumns !== null && $column !== $pkCol && preg_match($ownColumns, $column) === 1) {
+                    $select[]   = $this->QBSelect[$i];
+                    $noEscape[] = $this->QBNoEscape[$i] ?? null;
+                    continue;
+                }
                 if (!in_array($column, $plain, true) && !str_ends_with($column, $alias)) {
                     $dropped = $dropped || $query;
                     continue;
@@ -178,7 +186,8 @@ trait JsonResultTrait
             return null; // la llave se repite: una relación multiplicó filas
         }
 
-        $query = (clone $filtered)
+        // Las llaves ya cumplen la búsqueda: no se vuelve a evaluar.
+        $query = (clone $base)
             ->whereIn($pkCol, array_map('strval', array_keys($position)))
             ->get(null, 0, false);
         $rows  = [];
@@ -195,6 +204,34 @@ trait JsonResultTrait
         ksort($rows);
 
         return array_values($rows);
+    }
+
+    /**
+     * ¿Se ordena por una relación en MySQL/MariaDB y el campo ID no es la llave
+     * primaria de la tabla? InnoDB guarda las filas en el orden de la llave
+     * primaria. Si el primer paso pide solo el ID, recorre el índice del ID y
+     * salta al azar por la otra tabla: los pagos ordenados por cliente tardaban
+     * el doble que en un solo paso. Con las columnas propias recorre la tabla.
+     */
+    private function idIsNotClustered(?string $orderColumn): bool
+    {
+        if ($orderColumn === null || $this->db->getPlatform() !== 'MySQLi') {
+            return false;
+        }
+        $relation = false;
+        foreach ($this->ofieldlist as $field) {
+            $relation = $relation || ($field instanceof \Ragnos\Models\Fields\RSearchField && $field->getFieldToShow() === $orderColumn);
+        }
+        if (!$relation) {
+            return false;
+        }
+        try {
+            $primary = $this->db->getIndexData($this->table)['PRIMARY'] ?? null;
+        } catch (\Throwable) {
+            return false;
+        }
+
+        return $primary !== null && $primary->fields !== [$this->primaryKey];
     }
 
     /**

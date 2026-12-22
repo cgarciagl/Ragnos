@@ -197,6 +197,108 @@ namespace Tests\Ragnos\Regression {
             $this->assertSame(1, $this->counts());
         }
 
+        /** @return array{0: string, 1: string} respuesta y consultas, con la búsqueda por conjuntos desde $from filas */
+        private function gridFrom(int $from, array $request): array
+        {
+            $this->resetRequest();
+            $this->setGet($request);
+            $model                 = (new OrdenesGrandes())->modelo;
+            $model->wholeTableFrom = $from;
+            $this->listen();
+
+            return [(string) $model->getTableAjax(), implode("\n", $this->queries)];
+        }
+
+        public function testBuscarPorConjuntosDaLoMismoQueUnoPorUno(): void
+        {
+            // Una orden sin renglones: su total es NULL y no debe aparecer ni sobrar.
+            $this->insertTestData('ordenesGrandes', ['folio' => 'F100', 'cliente' => 1]);
+            $this->insertTestData('renglonesGrandes', ['orden' => 3, 'importe' => 1210]);
+
+            $condition = static fn (string $f, string $op, string $v): array
+                => ['sConditions' => json_encode([['field' => $f, 'op' => $op, 'value' => $v]])];
+            $grouped = in_array($this->db->getPlatform(), ['MySQLi', 'Postgre'], true);
+            $related = $this->db->getPlatform() === 'MySQLi';
+
+            $cases = [
+                // [petición, usa GROUP BY, busca la relación en su propia tabla]
+                [['search' => ['value' => '123']], $grouped, $related],
+                [['search' => ['value' => '100']], $grouped, $related],
+                [['search' => ['value' => 'garcia']], false, $related],
+                [['search' => ['value' => 'nadie']], false, $related],
+                [['search' => ['value' => '1']], false, false],
+                [['search' => ['value' => '123'], 'sOnlyField' => 'total'], $grouped, false],
+                [$condition('total', '>', '15'), $grouped, false],
+                [$condition('total', '!=', '15'), $grouped, false],
+                [$condition('total', 'contains', '1'), $grouped, false],
+                [$condition('total', 'empty', ''), false, false],
+                [$condition('cliente', 'contains', 'ÑIGA'), false, $related],
+                [$condition('cliente', 'contains', 'zuniga'), false, $related],
+                // Dos condiciones: cada una reduce lo que revisa la otra.
+                [['search' => ['value' => '123']] + $condition('folio', 'contains', 'F0'), false, false],
+            ];
+            foreach ($cases as [$request, $usesGroup, $usesRelated]) {
+                $request += ['length' => 7, 'order' => [['name' => 'cliente', 'dir' => 'desc']]];
+                $label = (string) json_encode($request);
+
+                [$expected, $before] = $this->gridFrom(1000, $request);
+                [$actual, $after]    = $this->gridFrom(5, $request);
+
+                $this->assertSame($expected, $actual, $label);
+                $this->assertStringNotContainsString('GROUP BY', $before, $label);
+                $this->assertSame($usesGroup, str_contains($after, 'GROUP BY'), $label);
+                $this->assertSame($usesRelated, preg_match('/IN \(SELECT \S*clientesGrandes/', $after) === 1, $label);
+            }
+        }
+
+        public function testConFiltroDelDatasetSeBuscaUnoPorUno(): void
+        {
+            $this->setGet(['search' => ['value' => '123']]);
+            $model                 = (new OrdenesGrandes())->modelo;
+            $model->wholeTableFrom = 5;
+            $model->builder()->where('ordenesGrandes.cliente', 1);
+            $this->listen();
+            $model->getTableAjax();
+
+            $this->assertStringNotContainsString('GROUP BY', implode("\n", $this->queries));
+        }
+
+        public function testSoloSeAgrupanLosTotalesQueNoCambianDeResultado(): void
+        {
+            $model = (new OrdenesGrandes())->modelo;
+            $parts = fn (string $sql): ?array => (new \ReflectionMethod(\Ragnos\Models\RDatasetModel::class, 'totalOfRows'))
+                ->invoke($model, \Ragnos\Database\PortableSql::translate($sql));
+            if (!in_array($this->db->getPlatform(), ['MySQLi', 'Postgre'], true)) {
+                $this->markTestSkipped('Solo MySQL/MariaDB y PostgreSQL buscan por conjuntos.');
+            }
+
+            $from  = 'from `renglonesGrandes` r where r.`orden` = `ordenesGrandes`.`id`';
+            $valid = [
+                "select sum(r.`importe`) {$from}",
+                "SELECT AVG(r.`importe` * 1.16 + coalesce(`importe`, 0)) AS total {$from};",
+                'select max(`importe`) from `renglonesGrandes` where `ordenesGrandes`.`id` = `orden`',
+                'select sum(`renglonesGrandes`.`importe`) from `renglonesGrandes` where `renglonesGrandes`.`orden` = `ordenesGrandes`.`id`',
+            ];
+            foreach ($valid as $sql) {
+                $this->assertNotNull($parts($sql), $sql);
+            }
+
+            $invalid = [
+                "select count(*) {$from}",                              // sin renglones vale 0
+                "select coalesce(sum(r.`importe`), 0) {$from}",         // igual
+                "select sum(r.`importe` * `ordenesGrandes`.`cliente`) {$from}", // depende del registro
+                "select sum(r.`importe` * `cliente`) {$from}",          // también, sin decirlo
+                "select sum(r.`importe`) {$from} and r.`importe` > 5",
+                "select sum(r.`importe`) {$from} limit 1",
+                'select sum(r.`importe`) from `renglonesGrandes` r where r.`orden` = `ordenesGrandes`.`cliente`',
+                "select r.`importe` {$from}",
+                "concat(`folio`, 'x')",
+            ];
+            foreach ($invalid as $sql) {
+                $this->assertNull($parts($sql), $sql);
+            }
+        }
+
         public function testRevisarMuchosRegistrosNoAcumulaValores(): void
         {
             $controller = new OrdenesGrandes();

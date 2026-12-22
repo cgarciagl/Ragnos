@@ -24,6 +24,9 @@ class RSearchField extends RFieldDecorator
     /** El texto que muestra es una columna de texto de la otra tabla (lo llena checkRelation()). */
     public bool $displayIsText = false;
 
+    /** @var array{0: string, 1: string}|null Tabla y llave unidas con JOIN (lo llena checkRelation()). */
+    public ?array $joined = null;
+
     /** Lo que checkRelation() necesita del otro dataset (ver relatedDataset()). */
     private ?array $related = null;
 
@@ -120,6 +123,7 @@ class RSearchField extends RFieldDecorator
         $this->setFieldToShow($fieldToShow);
         // Para ordenar sin distinguir mayúsculas (ver JsonResultTrait::addPortableOrderBy()).
         $this->displayIsText = $related['isText'];
+        $this->joined        = null;
 
         $db = $model->builder();
 
@@ -148,6 +152,7 @@ class RSearchField extends RFieldDecorator
             $db->join("({$baseSQL}) {$tablename}", $joincondition, 'left');
         } else {
             $db->join($tablename, $joincondition, 'left');
+            $this->joined = [$tablename, $primaryKey];
         }
 
         if ($sql) {

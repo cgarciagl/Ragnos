@@ -6,21 +6,41 @@ use Ragnos\Models\Fields\RSearchField;
 
 trait SearchFilterTrait
 {
-    private function setWhereForSearchInMultipleFields($textForSearch, $onlyfield = '')
+    use WholeTableSearchTrait;
+
+    /** @param bool $alone la búsqueda es la única condición que pidió el usuario */
+    private function setWhereForSearchInMultipleFields($textForSearch, $onlyfield = '', bool $alone = false)
     {
         if ($onlyfield !== null && $onlyfield !== '' && !in_array($onlyfield, $this->tablefields, true)) {
             throw new \InvalidArgumentException(lang('Ragnos.Ragnos_search_field_not_allowed'));
         }
 
         $campos     = $onlyfield ? [$onlyfield] : $this->tablefields;
-        $conditions = array_map(function ($k) use ($textForSearch) {
-            return $this->buildConditionForField($k, $textForSearch);
-        }, $campos);
-        $conditions = array_filter($conditions);
+        $large      = $alone && $this->isSelective((string) $textForSearch) && $this->scansLargeTable();
+        $keyQueries = [];
+        $conditions = [];
+        foreach ($campos as $k) {
+            $condition = $this->buildConditionForField($k, $textForSearch);
+            if ($condition !== '' && $large) {
+                $field    = $this->ofieldlist[$k];
+                $contains = fn (string $expression): string => $this->containsCondition($expression, $textForSearch);
+                if ($field->getType() !== 'dropdown') {
+                    $keys = $this->groupedKeys($field, $contains);
+                    if ($keys !== null) {
+                        $keyQueries[] = $keys;
+                        continue;
+                    }
+                    $condition = $this->relatedKeys($field, $contains) ?? $condition;
+                }
+            }
+            if ($condition !== '') {
+                $conditions[] = $condition;
+            }
+        }
         // Si ningún campo produce condición (p. ej. se busca en un dropdown y el
         // texto no coincide con ninguna opción) no hay resultados; sin esto se
         // generaba "WHERE ()", que es SQL inválido.
-        $where = $conditions ? implode(' OR ', $conditions) : '1 = 0';
+        $where = $conditions || $keyQueries ? $this->anyOf($conditions, $keyQueries) : '1 = 0';
         $this->builder()->where('(' . $where . ')', NULL, FALSE);
     }
 
@@ -105,6 +125,20 @@ trait SearchFilterTrait
 
     private function buildTextCondition($field, $textForSearch)
     {
+        $sqlExpression = $field->getQuery() ?: ($field instanceof RSearchField ? $field->getSqlForSearch() : '');
+
+        if (empty($sqlExpression)) {
+            $table         = $field instanceof RSearchField ? $field->tablesearch : $this->table;
+            $fieldName     = $this->realField($field->getFieldName());
+            $sqlExpression = $this->qi("$table.$fieldName");
+        }
+
+        return $this->containsCondition($sqlExpression, $textForSearch);
+    }
+
+    /** Condición "la expresión contiene el texto", sin distinguir mayúsculas ni acentos. */
+    private function containsCondition(string $sqlExpression, $textForSearch): string
+    {
         // 1. Obtener la conexión a la base de datos de CodeIgniter 4
         $db = \Config\Database::connect();
 
@@ -119,16 +153,7 @@ trait SearchFilterTrait
         $escapedText  = $unicode . "'%" . $db->escapeLikeString((string) $textForSearch) . "%'";
         $escapeClause = sprintf($db->likeEscapeStr, $db->likeEscapeChar);
 
-        // 3. Determinar la columna/expresión a buscar (igual que antes)
-        $sqlExpression = $field->getQuery() ?: ($field instanceof RSearchField ? $field->getSqlForSearch() : '');
-
-        if (empty($sqlExpression)) {
-            $table         = $field instanceof RSearchField ? $field->tablesearch : $this->table;
-            $fieldName     = $this->realField($field->getFieldName());
-            $sqlExpression = $this->qi("$table.$fieldName");
-        }
-
-        // 4. Construir la condición. Se busca sin distinguir mayúsculas ni
+        // 3. Construir la condición. Se busca sin distinguir mayúsculas ni
         // acentos en los tres motores, como hacen las collations _ci de MySQL
         // ("jose" encuentra "José"): en PostgreSQL con lower() + translate()
         // y en SQLite con la función RAGNOS_FOLD (su LIKE solo ignora
@@ -210,9 +235,12 @@ trait SearchFilterTrait
         $request     = request();
         $searchValue = htmlspecialchars_decode((string) getInputValue('search[value]'));
 
+        // ¿Hay una sola condición? Si hay varias, cada una reduce las filas de las demás.
+        $alone = count(array_filter([$searchValue, getInputValue('sConditions'), getInputValue('sFilter')])) === 1;
+
         if ($searchValue) {
             $field = getInputValue('sOnlyField');
-            $this->setWhereForSearchInMultipleFields($searchValue, $field);
+            $this->setWhereForSearchInMultipleFields($searchValue, $field, $alone);
         }
 
         // Condiciones de la grilla (botón Filtros): campo, operador y valor.
@@ -225,7 +253,7 @@ trait SearchFilterTrait
             if (!is_array($conditions)) {
                 throw new \InvalidArgumentException(lang('Ragnos.filters_bad_condition'));
             }
-            $this->applyGridConditions(\Ragnos\Grid\SavedFilters::normalizeConditions($conditions, $this->tablefields));
+            $this->applyGridConditions(\Ragnos\Grid\SavedFilters::normalizeConditions($conditions, $this->tablefields), $alone);
         }
 
         $filterJson = getInputValue('sFilter');
@@ -266,19 +294,27 @@ trait SearchFilterTrait
      *   columnas que no son de texto).
      *
      * @param list<array{field: string, op: string, value: string}> $conditions ya validadas
+     * @param bool $alone no hay además un texto de búsqueda ni otro filtro
      */
-    public function applyGridConditions(array $conditions): void
+    public function applyGridConditions(array $conditions, bool $alone = false): void
     {
-        $db = $this->db ?? db_connect();
+        $db    = $this->db ?? db_connect();
+        $large = $alone && count($conditions) === 1 && $this->scansLargeTable();
         foreach ($conditions as $condition) {
             $field = $this->ofieldlist[$condition['field']];
             $op    = $condition['op'];
             $value = $condition['value'];
 
             if ($op === 'contains') {
-                $sql = $field->getType() === 'dropdown'
-                    ? $this->buildDropdownCondition($field, $value)
-                    : $this->buildTextCondition($field, $value);
+                if ($field->getType() === 'dropdown') {
+                    $sql = $this->buildDropdownCondition($field, $value);
+                } else {
+                    $contains = fn (string $expression): string => $this->containsCondition($expression, $value);
+                    $keys     = $large ? $this->groupedKeys($field, $contains) : null;
+                    $sql      = $keys !== null
+                        ? $this->anyOf([], [$keys])
+                        : (($large && $this->isSelective($value) ? $this->relatedKeys($field, $contains) : null) ?? $this->buildTextCondition($field, $value));
+                }
                 $this->builder()->where($sql !== '' ? '(' . $sql . ')' : '1 = 0', null, false);
                 continue;
             }
@@ -299,6 +335,11 @@ trait SearchFilterTrait
             // columna: comparada con '400' (texto) siempre sale menor. Ahí el
             // número va sin comillas; una columna convierte el literal sola.
             $literal = (!$isColumn && is_numeric($value) && $this->isSqlite()) ? (string) (0 + $value) : $db->escape($value);
+            $keys    = $large ? $this->groupedKeys($field, static fn (string $total): string => "{$total} {$op} {$literal}") : null;
+            if ($keys !== null) {
+                $this->builder()->where($this->anyOf([], [$keys]), null, false);
+                continue;
+            }
             $this->builder()->where("{$expression} {$op} {$literal}", null, false);
         }
     }
