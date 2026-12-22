@@ -392,7 +392,7 @@
 <p>Repeat for the rest of the table and copy any migrations you don't have.</p>
 </li>
 <li>
-<p><strong>Dependencies</strong>: if the <code>require</code> section of <code>composer.json</code> changed, run <code>composer update</code> (without the merge in step 5, copy that section first). It did not change from 1.1 to 2.0.</p>
+<p><strong>Dependencies</strong>: if the <code>require</code> section of <code>composer.json</code> changed, run <code>composer update</code> (without the merge in step 5, copy that section first). It did change from 1.1 to 2.0: CodeIgniter 4.7.7 is now the minimum, so run <code>composer update</code>.</p>
 </li>
 <li><strong>Database</strong>: <code>php spark migrate</code>.</li>
 <li><strong>Test</strong>: <code>php spark ragnos:doctor</code> (checks <code>.env</code>, the database, <code>writable/</code> permissions and pending migrations) and a walk through the critical screens, looking for texts that show up as a key (<code>Admin.menu_home</code>, <code>Ragnos.Ragnos_...</code>) instead of the text. To run the tests, install the development dependencies (<code>composer install</code>, without <code>--no-dev</code>), copy <code>tests/</code> from the new version and run <code>vendor/bin/phpunit</code>. Also test your own forms, <code>POST</code> calls and integrations. Then commit and deploy (<a href="../../avanzado/despliegue/">Deployment</a>).</li>
@@ -410,6 +410,7 @@
 <li>To find them: <code>grep -rnE '&lt;form|fetch\(|XMLHttpRequest' app/Views public/assets/js/custom.js</code>.</li>
 </ul>
 </li>
+<li><strong>CodeIgniter 4.7.7 is the minimum.</strong> Earlier versions have 13 published security advisories (SQL injection, session forgery and filters that could be bypassed, among others). If your application runs behind a reverse proxy or load balancer, add <strong>every</strong> trusted proxy to <code>$proxyIPs</code> (<code>app/Config/App.php</code>): CodeIgniter no longer accepts the IP reported by a proxy that isn't listed, and the audit log would record the proxy's. The other changes are in the <a href="https://codeigniter4.github.io/userguide/changelogs/v4.7.7.html">CodeIgniter 4.7.7 notes</a>. To check your dependencies at any time: <code>composer audit</code>.</li>
 <li>PostgreSQL, SQLite, Oracle, Firebird and SQL Server support (the <code>ragnos:sqlite</code>, <code>ragnos:oracle</code>, <code>ragnos:firebird</code> and <code>ragnos:sqlserver</code> commands, in <code>app/Commands/</code>).</li>
 <li><strong><code>addSearch</code> keys are checked on save.</strong> The form, the API and MCP reject a key that doesn't exist or that the user can't see in the related dataset (read permission and <code>_filters()</code>). Records that already had such a key can still be edited. Check integrations that send a value such as <code>0</code> to mean "none": they must now send it empty. If you need another rule, override <code>_isSearchKeyVisible()</code> (<a href="../../datasets/datasets/#the-key-is-checked-on-save">details</a>).</li>
 <li>New <code>multiselect</code> field type.</li>

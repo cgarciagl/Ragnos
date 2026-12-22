@@ -392,7 +392,7 @@
 <p>Repite con el resto de la tabla y copia las migraciones que no tengas.</p>
 </li>
 <li>
-<p><strong>Dependencias</strong>: si cambió la sección <code>require</code> del <code>composer.json</code>, ejecuta <code>composer update</code> (sin la fusión del paso 5, copia antes esa sección). De la 1.1 a la 2.0 no cambió.</p>
+<p><strong>Dependencias</strong>: si cambió la sección <code>require</code> del <code>composer.json</code>, ejecuta <code>composer update</code> (sin la fusión del paso 5, copia antes esa sección). De la 1.1 a la 2.0 cambió: el mínimo de CodeIgniter es ahora la 4.7.7, así que ejecuta <code>composer update</code>.</p>
 </li>
 <li><strong>Base de datos</strong>: <code>php spark migrate</code>.</li>
 <li><strong>Prueba</strong>: <code>php spark ragnos:doctor</code> (revisa <code>.env</code>, base de datos, permisos de <code>writable/</code> y migraciones pendientes) y un recorrido por las pantallas críticas, buscando textos que aparezcan como clave (<code>Admin.menu_home</code>, <code>Ragnos.Ragnos_...</code>) en lugar del texto. Si quieres correr las pruebas, instala las dependencias de desarrollo (<code>composer install</code>, sin <code>--no-dev</code>), copia <code>tests/</code> de la versión nueva y ejecuta <code>vendor/bin/phpunit</code>. Prueba también tus propios formularios, llamadas <code>POST</code> e integraciones. Después, <em>commit</em> y despliegue (<a href="../../avanzado/despliegue/">Despliegue</a>).</li>
@@ -410,6 +410,7 @@
 <li>Para encontrarlos: <code>grep -rnE '&lt;form|fetch\(|XMLHttpRequest' app/Views public/assets/js/custom.js</code>.</li>
 </ul>
 </li>
+<li><strong>CodeIgniter 4.7.7 como mínimo.</strong> Las versiones anteriores tienen 13 avisos de seguridad publicados (inyección SQL, falsificación de sesiones y filtros que se podían saltar, entre otros). Si tu aplicación está detrás de un proxy inverso o balanceador, agrega en <code>$proxyIPs</code> (<code>app/Config/App.php</code>) <strong>todos</strong> los proxies de confianza: CodeIgniter ya no acepta la IP que declara un proxy que no esté en la lista, y la auditoría registraría la del proxy. Los demás cambios están en las <a href="https://codeigniter4.github.io/userguide/changelogs/v4.7.7.html">notas de CodeIgniter 4.7.7</a>. Para comprobar tus dependencias en cualquier momento: <code>composer audit</code>.</li>
 <li>Soporte para PostgreSQL, SQLite, Oracle, Firebird y SQL Server (comandos <code>ragnos:sqlite</code>, <code>ragnos:oracle</code>, <code>ragnos:firebird</code> y <code>ragnos:sqlserver</code>, en <code>app/Commands/</code>).</li>
 <li><strong>Las llaves de <code>addSearch</code> se comprueban al guardar.</strong> El formulario, la API y MCP rechazan una llave que no existe o que el usuario no puede ver en el dataset relacionado (permiso de lectura y <code>_filters()</code>). Los registros que ya tenían una llave así se pueden seguir editando. Revisa las integraciones que envían un valor como <code>0</code> para decir "ninguno": ahora deben enviarlo vacío. Si necesitas otra regla, redefine <code>_isSearchKeyVisible()</code> (<a href="../../datasets/datasets/#la-llave-se-comprueba-al-guardar">detalle</a>).</li>
 <li>Nuevo tipo de campo <code>multiselect</code>.</li>
