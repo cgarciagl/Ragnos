@@ -174,11 +174,11 @@ ragnos.authDriver = shield
 
 ### Instalar y configurar Shield
 
-1. Instala el paquete y deja que configure tu `app/` (publica `Auth.php`, `AuthGroups.php` y `AuthToken.php`, agrega sus rutas y pone `$csrfProtection = 'session'`):
+1. Instala el paquete y configúralo con `ragnos:shield`. El comando corre `shield:setup` (publica `Auth.php`, `AuthGroups.php` y `AuthToken.php`, agrega sus rutas, pone `$csrfProtection = 'session'` y ofrece correr las migraciones) y deja el registro público cerrado:
 
     ```bash
     composer require codeigniter4/shield
-    php spark shield:setup
+    php spark ragnos:shield
     php spark migrate --all
     ```
 
@@ -189,15 +189,17 @@ ragnos.authDriver = shield
     'capturista'    => ['title' => 'Capturista', 'description' => 'Captura de datos'],
     ```
 
-3. En `app/Config/Auth.php`, cierra el registro si las cuentas las crea un administrador:
+3. Revisa el registro en `app/Config/Auth.php`. `ragnos:shield` lo deja cerrado, así que las cuentas las crea un administrador:
 
     ```php
     public bool $allowRegistration = false;
     ```
 
+    Si tu sistema necesita registro público, cámbialo a `true` a propósito y protege cada módulo con `setPermissions()` en lugar de solo `checkLogin()`.
+
     !!! warning "Shield trae el registro abierto"
 
-        Con el valor de fábrica, cualquiera puede crearse una cuenta desde la pantalla de entrada, y esa cuenta abre todos los módulos que solo llaman a `checkLogin()`.
+        Si instalas con `php spark shield:setup` en lugar de `ragnos:shield`, el registro queda abierto: cualquiera puede crearse una cuenta desde la pantalla de entrada, y esa cuenta abre todos los módulos que solo llaman a `checkLogin()`. `ragnos:doctor` lo marca como error en producción.
 
 4. Activa el driver en `.env` con `ragnos.authDriver = shield` y crea el primer administrador (pide la contraseña):
 

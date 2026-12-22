@@ -79,7 +79,7 @@ return [
     'adminDefaultHint'        => 'Altere-a pelo menu do usuário > Alterar senha antes de publicar o sistema.',
     'shieldOk'               => 'CodeIgniter Shield instalado, com suas rotas e csrfProtection = session',
     'shieldMissing'          => 'authDriver = shield, mas o pacote codeigniter4/shield não está instalado: a aplicação está usando a autenticação nativa.',
-    'shieldMissingHint'      => 'Execute composer require codeigniter4/shield e php spark shield:setup, ou volte para authDriver = native.',
+    'shieldMissingHint'      => 'Execute composer require codeigniter4/shield e php spark ragnos:shield, ou volte para authDriver = native.',
     'shieldCsrf'             => 'O Shield precisa de csrfProtection = session e app/Config/Security.php tem outro valor: a tela de entrada dele para com um erro.',
     'shieldCsrfHint'         => 'Em app/Config/Security.php use: public string $csrfProtection = \'session\';',
     'shieldRoutes'           => 'Faltam as rotas do Shield: ninguém consegue chegar à tela de entrada dele.',

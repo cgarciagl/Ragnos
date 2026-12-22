@@ -79,7 +79,7 @@ return [
     'adminDefaultHint'       => 'Change it from the user menu > Change password before going live.',
     'shieldOk'               => 'CodeIgniter Shield installed, with its routes and csrfProtection = session',
     'shieldMissing'          => 'authDriver = shield, but the codeigniter4/shield package is not installed: the application is using native authentication.',
-    'shieldMissingHint'      => 'Run composer require codeigniter4/shield and php spark shield:setup, or go back to authDriver = native.',
+    'shieldMissingHint'      => 'Run composer require codeigniter4/shield and php spark ragnos:shield, or go back to authDriver = native.',
     'shieldCsrf'             => 'Shield needs csrfProtection = session and app/Config/Security.php has another value: its login screen stops with an error.',
     'shieldCsrfHint'         => 'In app/Config/Security.php use: public string $csrfProtection = \'session\';',
     'shieldRoutes'           => 'The Shield routes are missing: nobody can reach its login screen.',

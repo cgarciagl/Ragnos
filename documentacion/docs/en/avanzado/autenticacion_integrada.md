@@ -174,11 +174,11 @@ ragnos.authDriver = shield
 
 ### Installing and configuring Shield
 
-1. Install the package and let it configure your `app/` (it publishes `Auth.php`, `AuthGroups.php` and `AuthToken.php`, adds its routes and sets `$csrfProtection = 'session'`):
+1. Install the package and set it up with `ragnos:shield`. The command runs `shield:setup` (it publishes `Auth.php`, `AuthGroups.php` and `AuthToken.php`, adds its routes, sets `$csrfProtection = 'session'` and offers to run the migrations) and leaves public registration closed:
 
     ```bash
     composer require codeigniter4/shield
-    php spark shield:setup
+    php spark ragnos:shield
     php spark migrate --all
     ```
 
@@ -189,15 +189,17 @@ ragnos.authDriver = shield
     'capturista'    => ['title' => 'Data entry', 'description' => 'Captures data'],
     ```
 
-3. In `app/Config/Auth.php`, close registration if an administrator creates the accounts:
+3. Check registration in `app/Config/Auth.php`. `ragnos:shield` leaves it closed, so an administrator creates the accounts:
 
     ```php
     public bool $allowRegistration = false;
     ```
 
+    If your system needs public registration, set it to `true` on purpose and protect every module with `setPermissions()` instead of just `checkLogin()`.
+
     !!! warning "Shield ships with registration open"
 
-        With the default value, anyone can create an account from the login screen, and that account opens every module that only calls `checkLogin()`.
+        If you install with `php spark shield:setup` instead of `ragnos:shield`, registration stays open: anyone can create an account from the login screen, and that account opens every module that only calls `checkLogin()`. `ragnos:doctor` flags it as an error in production.
 
 4. Turn on the driver in `.env` with `ragnos.authDriver = shield` and create the first administrator (it asks for the password):
 

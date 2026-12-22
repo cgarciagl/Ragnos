@@ -294,6 +294,7 @@ php spark ragnos:sqlite --demo               # SQLite database with the demo
 php spark ragnos:oracle --demo               # Ragnos tables (+ demo) on the Oracle connection
 php spark ragnos:firebird --demo             # Ragnos tables (+ demo) on the Firebird connection
 php spark ragnos:sqlserver --demo            # Ragnos tables (+ demo) on the SQL Server connection
+php spark ragnos:shield                      # set up CodeIgniter Shield (shield:setup) with public registration closed
 php spark ragnos:doctor --lang en            # check the installation (exit 1 on errors)
 vendor/bin/phpunit --no-coverage             # tests
 ```
