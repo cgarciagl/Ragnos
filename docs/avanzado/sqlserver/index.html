@@ -370,10 +370,9 @@
 <a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="na">database.default.username</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">sa</span>
 <a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="na">database.default.password</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">TuPassword</span><span class="c1">#2026</span>
 <a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="na">database.default.DBPrefix</span><span class="w"> </span><span class="o">=</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="na">database.default.schema</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">dbo</span>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="na">database.default.charset</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">utf8</span>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="na">database.default.encrypt</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">true</span>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="na">database.default.trustServerCertificate</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">true</span>
+<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="na">database.default.charset</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">utf8</span>
+<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="na">database.default.encrypt</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">true</span>
+<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="na">database.default.trustServerCertificate</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">true</span>
 </code></pre></div>
 <h3 id="certificados-y-odbc-driver-18">Certificados y ODBC Driver 18</h3>
 <p>A partir de <strong>ODBC Driver 18</strong>, Microsoft cifra todas las conexiones por omisión y <strong>rechaza certificados autofirmados</strong>. El driver <code>SQLSRV</code> de CodeIgniter 4 solo envía <code>Encrypt</code>, sin <code>TrustServerCertificate</code>. El driver de Ragnos (<code>Ragnos\Database\SQLSRV</code>) agrega <code>database.default.trustServerCertificate</code>:</p>
@@ -428,11 +427,7 @@
 <li>En <code>insertBatch</code>, las filas con id explícito van dentro de <code>IDENTITY_INSERT</code> y las filas con id <code>NULL</code> van en otro <code>INSERT</code> sin esa columna, así que puedes mezclarlas en el mismo lote.</li>
 </ul>
 <h3 id="esquemas-distintos-de-dbo">Esquemas distintos de <code>dbo</code></h3>
-<p>Puedes trabajar con esquemas propios de dos formas:</p>
-<ol>
-<li><strong>Un esquema principal para toda la app:</strong> configura <code>database.default.schema = ventas</code> en <code>.env</code>.</li>
-<li><strong>Tablas en varios esquemas a la vez:</strong> indica el esquema en el controlador con <code>$this-&gt;setTableName('ventas.facturas')</code>. El driver consulta <code>sys.columns</code>, llaves foráneas e índices filtrando por el esquema real de la tabla.</li>
-</ol>
+<p>Indica el esquema en el controlador con <code>$this-&gt;setTableName('ventas.facturas')</code>; sin esquema, Ragnos usa <code>dbo</code>. Una misma aplicación puede usar tablas de varios esquemas, y el generador acepta el mismo nombre: <code>php spark ragnos:make Ventas/Facturas --table ventas.facturas</code>. El driver consulta <code>sys.columns</code>, llaves foráneas e índices filtrando por el esquema real de la tabla.</p>
 <h3 id="tipos-de-datos-en-el-generador-ragnosmake">Tipos de datos en el generador (<code>ragnos:make</code>)</h3>
 <p><code>php spark ragnos:make</code> inspecciona <code>sys.columns</code> y traduce los tipos propios de SQL Server:</p>
 <table>

@@ -27,8 +27,8 @@ Book: "Ragnos from Zero to Pro" / "Ragnos de Cero a Pro".
    create databases with `DEFAULT CHARACTER SET UTF8` and prefer `SMALLINT`
    (with `CHECK (col IN (0, 1))`) for switches. On SQL Server, use
    `DBDriver = Ragnos\Database\SQLSRV`, `NVARCHAR`/`NVARCHAR(MAX)`, and qualify
-   non-`dbo` tables as `schema.table` (or set `database.default.schema`). On PostgreSQL,
-   tables outside `public` are also `schema.table`.
+   non-`dbo` tables as `schema.table`. On PostgreSQL, tables outside
+   `public` are also `schema.table` (or set `database.default.schema`).
 7. Never build SQL by concatenating user input. Use the Query Builder or bindings.
 8. Comments and UI labels in this project are usually in Spanish; follow the
    language already used in the file.
