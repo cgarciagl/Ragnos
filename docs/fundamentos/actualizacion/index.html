@@ -435,7 +435,7 @@
 <li><em>Mi perfil</em> y <em>Cambiar contraseña</em> usan la cuenta de Shield. Antes mostraban, y cambiaban, la de <code>gen_usuarios</code> que tuviera el mismo número.</li>
 <li>Una cuenta suspendida o sin activar pierde el acceso aunque tenga la sesión abierta.</li>
 <li>El menú <em>Administración</em> ya no enlaza a <em>Usuarios</em>, que edita <code>gen_usuarios</code>. Si todavía usas esa pantalla, sigue en <code>/usuarios</code> y puedes agregarla en <code>Config/RagnosMenu.php</code>.</li>
-<li>Revisa <code>$allowRegistration</code> en <code>Config/Auth.php</code>: Shield lo trae en <code>true</code> y cualquiera puede registrarse (<a href="../../avanzado/autenticacion_integrada/#instalar-y-configurar-shield">detalle</a>).</li>
+<li>Revisa <code>$allowRegistration</code> en <code>Config/Auth.php</code>: Shield lo trae en <code>true</code> y cualquiera puede registrarse. Si lo quieres abierto, agrega <code>public bool $shieldPublicRegistration = true;</code> a <code>Config/RagnosConfig.php</code> para que <code>ragnos:doctor</code> no lo marque como error en producción (<a href="../../avanzado/autenticacion_integrada/#instalar-y-configurar-shield">detalle</a>).</li>
 <li>Si comparas a mano, los archivos son <code>Controllers/Admin.php</code>, <code>Models/SystemSummary.php</code>, <code>Libraries/MenuBuilder.php</code>, <code>Views/admin/inicio.php</code> y la clave <code>shield_api_login</code> de <code>Language/{es,en}/Admin.php</code>.</li>
 </ul>
 </li>

@@ -435,7 +435,7 @@
 <li><em>My profile</em> and <em>Change password</em> use the Shield account. They used to show, and change, the <code>gen_usuarios</code> account with the same number.</li>
 <li>A banned or unactivated account loses access even with an open session.</li>
 <li>The <em>Administration</em> menu no longer links to <em>Users</em>, which edits <code>gen_usuarios</code>. If you still use that screen, it remains at <code>/usuarios</code> and you can add it in <code>Config/RagnosMenu.php</code>.</li>
-<li>Check <code>$allowRegistration</code> in <code>Config/Auth.php</code>: Shield ships it as <code>true</code> and anyone can register (<a href="../../avanzado/autenticacion_integrada/#installing-and-configuring-shield">details</a>).</li>
+<li>Check <code>$allowRegistration</code> in <code>Config/Auth.php</code>: Shield ships it as <code>true</code> and anyone can register. If you want it open, add <code>public bool $shieldPublicRegistration = true;</code> to <code>Config/RagnosConfig.php</code> so <code>ragnos:doctor</code> doesn't flag it as an error in production (<a href="../../avanzado/autenticacion_integrada/#installing-and-configuring-shield">details</a>).</li>
 <li>If you compare by hand, the files are <code>Controllers/Admin.php</code>, <code>Models/SystemSummary.php</code>, <code>Libraries/MenuBuilder.php</code>, <code>Views/admin/inicio.php</code> and the <code>shield_api_login</code> key in <code>Language/{es,en}/Admin.php</code>.</li>
 </ul>
 </li>

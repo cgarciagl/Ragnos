@@ -404,6 +404,11 @@
 <td style="text-align: left;">With Shield, groups treated as administrators (<code>superadmin</code>, <code>admin</code>, <code>administrador</code> by default): they see the audit log and the permissions screen.</td>
 </tr>
 <tr>
+<td style="text-align: left;"><code>$shieldPublicRegistration</code></td>
+<td style="text-align: left;"><code>bool</code></td>
+<td style="text-align: left;">With Shield, <code>true</code> if public registration (<code>$allowRegistration</code> in <code>Config/Auth.php</code>) is open on purpose: <code>ragnos:doctor</code> reports it as a warning instead of an error in production (<code>false</code> by default). See <a href="../../avanzado/autenticacion_integrada/#installing-and-configuring-shield">Installing and configuring Shield</a>.</td>
+</tr>
+<tr>
 <td style="text-align: left;"><code>$Ragnos_openapi_*</code></td>
 <td style="text-align: left;">various</td>
 <td style="text-align: left;">Enable and configure the OpenAPI documentation (<code>enabled</code>, <code>public</code>, <code>title</code>, <code>version</code>, <code>controllers</code>). See <a href="../../avanzado/guia_modo_api/#openapi-documentation">API Mode</a>.</td>
