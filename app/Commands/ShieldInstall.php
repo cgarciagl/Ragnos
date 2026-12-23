@@ -52,8 +52,8 @@ class ShieldInstall extends BaseCommand
                 : 'El registro público ya estaba cerrado / Public registration was already closed',
             'green'
         );
-        CLI::write('Las cuentas las crea un administrador. Para abrir el registro, cámbialo a true en app/Config/Auth.php.');
-        CLI::write('Accounts are created by an administrator. To open registration, set it to true in app/Config/Auth.php.');
+        CLI::write('Las cuentas las crea un administrador. Para abrir el registro, cámbialo a true en app/Config/Auth.php y pon $shieldPublicRegistration = true en app/Config/RagnosConfig.php.');
+        CLI::write('Accounts are created by an administrator. To open registration, set it to true in app/Config/Auth.php and $shieldPublicRegistration = true in app/Config/RagnosConfig.php.');
         CLI::newLine();
         CLI::write('Siguientes pasos / Next steps:', 'yellow');
         CLI::write('  1. app/Config/AuthGroups.php: agrega tus grupos / add your groups (administrador, capturista...)');

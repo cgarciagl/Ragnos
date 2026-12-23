@@ -195,7 +195,13 @@ ragnos.authDriver = shield
     public bool $allowRegistration = false;
     ```
 
-    Si tu sistema necesita registro público, cámbialo a `true` a propósito y protege cada módulo con `setPermissions()` en lugar de solo `checkLogin()`.
+    Si tu sistema necesita registro público (un portal de alumnos, por ejemplo), cámbialo a `true` a propósito, protege cada módulo con `setPermissions()` en lugar de solo `checkLogin()` y márcalo como intencional en `app/Config/RagnosConfig.php`:
+
+    ```php
+    public bool $shieldPublicRegistration = true;
+    ```
+
+    Así `ragnos:doctor` lo reporta como aviso y no como error en producción.
 
     !!! warning "Shield trae el registro abierto"
 
@@ -207,7 +213,7 @@ ragnos.authDriver = shield
     php spark shield:user create -n ana -e ana@empresa.com -g administrador
     ```
 
-5. Comprueba todo con `php spark ragnos:doctor`: avisa si faltan el paquete, sus rutas o sus tablas, si `csrfProtection` no es `session` y si el registro está abierto. Con `CI_ENVIRONMENT = production`, el registro abierto cuenta como error, no como aviso.
+5. Comprueba todo con `php spark ragnos:doctor`: avisa si faltan el paquete, sus rutas o sus tablas, si `csrfProtection` no es `session` y si el registro está abierto. Con `CI_ENVIRONMENT = production`, el registro abierto cuenta como error, no como aviso, salvo que `$shieldPublicRegistration` en `app/Config/RagnosConfig.php` diga que es intencional.
 
 Las cuentas de `gen_usuarios` no se copian a Shield: crea las tuyas con `shield:user`.
 

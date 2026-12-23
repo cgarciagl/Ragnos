@@ -87,5 +87,7 @@ return [
     'shieldTables'           => 'Shield tables are missing: {0}',
     'shieldTablesHint'       => 'Run php spark migrate --all.',
     'shieldRegistration'     => 'Shield lets anyone register: that account can open every module that only calls checkLogin().',
-    'shieldRegistrationHint' => 'If an administrator creates the accounts, in app/Config/Auth.php use: public bool $allowRegistration = false;',
+    'shieldRegistrationHint' => 'If an administrator creates the accounts, in app/Config/Auth.php use: public bool $allowRegistration = false; if you opened it on purpose, in app/Config/RagnosConfig.php use: public bool $shieldPublicRegistration = true;',
+    'shieldRegistrationIntended'     => 'Shield public registration is open on purpose ($shieldPublicRegistration = true): anyone can create an account.',
+    'shieldRegistrationIntendedHint' => 'Protect every module with setPermissions(): the ones that only call checkLogin() open to any new account.',
 ];

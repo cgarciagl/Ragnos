@@ -87,5 +87,7 @@ return [
     'shieldTables'           => 'Faltan tablas de Shield: {0}',
     'shieldTablesHint'       => 'Ejecuta php spark migrate --all.',
     'shieldRegistration'     => 'Shield permite que cualquiera se registre: esa cuenta entra a todo módulo que solo pide checkLogin().',
-    'shieldRegistrationHint' => 'Si las cuentas las crea un administrador, en app/Config/Auth.php usa: public bool $allowRegistration = false;',
+    'shieldRegistrationHint' => 'Si las cuentas las crea un administrador, en app/Config/Auth.php usa: public bool $allowRegistration = false; si lo abriste a propósito, en app/Config/RagnosConfig.php usa: public bool $shieldPublicRegistration = true;',
+    'shieldRegistrationIntended'     => 'El registro público de Shield está abierto a propósito ($shieldPublicRegistration = true): cualquiera puede crearse una cuenta.',
+    'shieldRegistrationIntendedHint' => 'Protege cada módulo con setPermissions(): los que solo piden checkLogin() abren a cualquier cuenta nueva.',
 ];

@@ -132,7 +132,7 @@ If you did the merge in step 5, the `app/` files in this list are already in you
     - *My profile* and *Change password* use the Shield account. They used to show, and change, the `gen_usuarios` account with the same number.
     - A banned or unactivated account loses access even with an open session.
     - The *Administration* menu no longer links to *Users*, which edits `gen_usuarios`. If you still use that screen, it remains at `/usuarios` and you can add it in `Config/RagnosMenu.php`.
-    - Check `$allowRegistration` in `Config/Auth.php`: Shield ships it as `true` and anyone can register ([details](../avanzado/autenticacion_integrada.md#installing-and-configuring-shield)).
+    - Check `$allowRegistration` in `Config/Auth.php`: Shield ships it as `true` and anyone can register. If you want it open, add `public bool $shieldPublicRegistration = true;` to `Config/RagnosConfig.php` so `ragnos:doctor` doesn't flag it as an error in production ([details](../avanzado/autenticacion_integrada.md#installing-and-configuring-shield)).
     - If you compare by hand, the files are `Controllers/Admin.php`, `Models/SystemSummary.php`, `Libraries/MenuBuilder.php`, `Views/admin/inicio.php` and the `shield_api_login` key in `Language/{es,en}/Admin.php`.
 - **New framework texts**: bring the new keys into your `app/Language/{es,en}/Ragnos.php` (filters, import, bulk actions, field groups, details, accessibility `a11y_*` and `editor`). If they are missing, those screens show the key instead of the text.
 - **Audit explorer**: copy `Controllers/Auditoria.php`, `Views/admin/auditoria.php`, the `audit_*` keys in `Language/{es,en}/Admin.php` and the *Audit* entry in `Libraries/MenuBuilder.php`.

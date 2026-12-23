@@ -132,7 +132,7 @@ Si hiciste la fusión del paso 5, los archivos de `app/` de esta lista ya están
     - *Mi perfil* y *Cambiar contraseña* usan la cuenta de Shield. Antes mostraban, y cambiaban, la de `gen_usuarios` que tuviera el mismo número.
     - Una cuenta suspendida o sin activar pierde el acceso aunque tenga la sesión abierta.
     - El menú *Administración* ya no enlaza a *Usuarios*, que edita `gen_usuarios`. Si todavía usas esa pantalla, sigue en `/usuarios` y puedes agregarla en `Config/RagnosMenu.php`.
-    - Revisa `$allowRegistration` en `Config/Auth.php`: Shield lo trae en `true` y cualquiera puede registrarse ([detalle](../avanzado/autenticacion_integrada.md#instalar-y-configurar-shield)).
+    - Revisa `$allowRegistration` en `Config/Auth.php`: Shield lo trae en `true` y cualquiera puede registrarse. Si lo quieres abierto, agrega `public bool $shieldPublicRegistration = true;` a `Config/RagnosConfig.php` para que `ragnos:doctor` no lo marque como error en producción ([detalle](../avanzado/autenticacion_integrada.md#instalar-y-configurar-shield)).
     - Si comparas a mano, los archivos son `Controllers/Admin.php`, `Models/SystemSummary.php`, `Libraries/MenuBuilder.php`, `Views/admin/inicio.php` y la clave `shield_api_login` de `Language/{es,en}/Admin.php`.
 - **Textos nuevos del framework**: lleva a tu `app/Language/{es,en}/Ragnos.php` las claves nuevas (filtros, importación, acciones masivas, grupos de campos, detalles, accesibilidad `a11y_*` y `editor`). Si faltan, esas pantallas muestran la clave en lugar del texto.
 - **Explorador de auditoría**: copia `Controllers/Auditoria.php`, `Views/admin/auditoria.php`, las claves `audit_*` de `Language/{es,en}/Admin.php` y la entrada *Auditoría* de `Libraries/MenuBuilder.php`.

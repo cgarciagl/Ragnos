@@ -34,6 +34,15 @@ class RagnosConfig extends BaseConfig
      */
     public array $twoFactorRequiredGroups = [];
 
+    /**
+     * Con authDriver = 'shield': true si el registro público de Shield
+     * ($allowRegistration en app/Config/Auth.php) está abierto a propósito,
+     * por ejemplo en un portal de alumnos. Así ragnos:doctor lo reporta como
+     * aviso y no como error en producción. Protege cada módulo con
+     * setPermissions(): con checkLogin() a secas, cualquier cuenta nueva entra.
+     */
+    public bool $shieldPublicRegistration = false;
+
     public function __construct()
     {
         parent::__construct();

@@ -195,7 +195,13 @@ ragnos.authDriver = shield
     public bool $allowRegistration = false;
     ```
 
-    If your system needs public registration, set it to `true` on purpose and protect every module with `setPermissions()` instead of just `checkLogin()`.
+    If your system needs public registration (a student portal, for example), set it to `true` on purpose, protect every module with `setPermissions()` instead of just `checkLogin()` and mark it as intended in `app/Config/RagnosConfig.php`:
+
+    ```php
+    public bool $shieldPublicRegistration = true;
+    ```
+
+    Then `ragnos:doctor` reports it as a warning instead of an error in production.
 
     !!! warning "Shield ships with registration open"
 
@@ -207,7 +213,7 @@ ragnos.authDriver = shield
     php spark shield:user create -n ana -e ana@company.com -g administrador
     ```
 
-5. Check everything with `php spark ragnos:doctor`: it warns if the package, its routes or its tables are missing, if `csrfProtection` is not `session` and if registration is open. With `CI_ENVIRONMENT = production`, open registration counts as an error, not a warning.
+5. Check everything with `php spark ragnos:doctor`: it warns if the package, its routes or its tables are missing, if `csrfProtection` is not `session` and if registration is open. With `CI_ENVIRONMENT = production`, open registration counts as an error, not a warning, unless `$shieldPublicRegistration` in `app/Config/RagnosConfig.php` says it is intended.
 
 The accounts in `gen_usuarios` are not copied to Shield: create yours with `shield:user`.
 
