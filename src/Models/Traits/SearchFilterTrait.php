@@ -2,6 +2,7 @@
 
 namespace Ragnos\Models\Traits;
 
+use Ragnos\Database\SqliteOnce;
 use Ragnos\Models\Fields\RSearchField;
 
 trait SearchFilterTrait
@@ -439,7 +440,12 @@ trait SearchFilterTrait
     private function countWithCte($builder, string $baseSql): int
     {
         $sql   = $builder->testMode()->countAllResults(false);
-        $query = $this->db->query(" WITH {$this->cteName()} AS ({$baseSql})  {$sql}", $builder->getBinds(), false);
+        $sql   = " WITH {$this->cteName()} AS ({$baseSql})  {$sql}";
+        $count = SqliteOnce::value($this->db, $sql, $builder->getBinds());
+        if ($count !== null) {
+            return (int) $count;
+        }
+        $query = $this->db->query($sql, $builder->getBinds(), false);
         $row   = $query ? $query->getRowArray() : null;
 
         return $row ? (int) reset($row) : 0;

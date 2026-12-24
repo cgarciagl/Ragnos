@@ -2,6 +2,8 @@
 
 namespace Ragnos\Models\Traits;
 
+use Ragnos\Database\SqliteOnce;
+
 trait JsonResultTrait
 {
     function getTableAjax()
@@ -85,7 +87,7 @@ trait JsonResultTrait
         if ($found < $limit && ($found > 0 || $offset === 0)) {
             $count = $offset + $found;
         } else {
-            $count = $baseSql === '' ? (int) $counter->countAllResults(false) : $this->countWithCte($counter, $baseSql);
+            $count = $baseSql === '' ? $this->countRows($counter) : $this->countWithCte($counter, $baseSql);
         }
         $this->discardBuilder();
 
@@ -130,7 +132,8 @@ trait JsonResultTrait
 
         $ownColumns = $this->idIsNotClustered($orderColumn) ? '/^[`"]?' . preg_quote($this->table, '/') . '[`"]?\.[^(]+$/' : null;
         $keys       = clone $this->builder();
-        $narrow     = (function () use ($plain, $alias, $pkCol, $order, $pk, $ownColumns): bool {
+        $sqlite     = $this->isSqlite();
+        $narrow     = (function () use ($plain, $alias, $pkCol, $order, $pk, $ownColumns, $sqlite): bool {
             $select   = [];
             $noEscape = [];
             $heavy    = $this->QBJoin !== [];
@@ -164,16 +167,24 @@ trait JsonResultTrait
 
             // Sin relaciones ni campos calculados no hay nada que ahorrar.
             // Tampoco al ordenar por la única subconsulta: el motor tiene que
-            // calcularla en toda la tabla de cualquier modo.
-            return $heavy && $hasOrder && (!$byQuery || $dropped);
+            // calcularla en toda la tabla de cualquier modo. En SQLite siempre
+            // conviene: ordenar solo las llaves evita que PHP ejecute dos veces
+            // la consulta (ver SqliteOnce).
+            return $sqlite ? $hasOrder : $heavy && $hasOrder && (!$byQuery || $dropped);
         })->call($keys);
         if (!$narrow) {
             return null;
         }
 
         $this->dropIdleJoins($keys, true);
-        $query = $keys->get(null, 0, false);
-        $found = $query ? $query->getResultArray() : [];
+        $list = $this->isSqlite() ? SqliteOnce::column($this->db, $keys->getCompiledSelect(false), $pk) : null;
+        if ($list !== null) {
+            $query = true;
+            $found = array_map(static fn ($key): array => [$pk => $key], $list);
+        } else {
+            $query = $keys->get(null, 0, false);
+            $found = $query ? $query->getResultArray() : [];
+        }
         if ($found === []) {
             return $query ? [] : null;
         }
@@ -208,12 +219,29 @@ trait JsonResultTrait
         return array_values($rows);
     }
 
+    /** COUNT(*) de la consulta; en SQLite, en una sola pasada (ver SqliteOnce). */
+    private function countRows($builder): int
+    {
+        if ($this->isSqlite()) {
+            $copy  = clone $builder;
+            $sql   = $copy->testMode()->countAllResults(false);
+            $count = SqliteOnce::value($this->db, (string) $sql, $copy->getBinds());
+            if ($count !== null) {
+                return (int) $count;
+            }
+        }
+
+        return (int) $builder->countAllResults(false);
+    }
+
     /**
-     * En Firebird, quita los LEFT JOIN de los campos addSearch() que no cambian
-     * el resultado: si ninguna condición lo menciona, contar los clientes no
-     * necesita leer al vendedor de cada uno. Los demás motores ya lo hacen solos; Firebird busca
-     * el registro relacionado fila por fila, y con varias personas a la vez
-     * todas esperan por las mismas páginas.
+     * En Firebird y SQLite, quita los LEFT JOIN de los campos addSearch() que
+     * no cambian el resultado: si ninguna condición lo menciona, contar los
+     * clientes no necesita leer al vendedor de cada uno. MySQL y PostgreSQL ya
+     * lo hacen solos. Firebird busca el registro relacionado fila por fila, y
+     * con varias personas a la vez todas esperan por las mismas páginas. SQLite
+     * no lo lee, pero elige recorrer la tabla por el índice de la relación, en
+     * desorden: la primera página de un millón de órdenes tardaba veinte veces más.
      *
      * Solo si todos los JOIN son de campos addSearch() y la llave de la otra
      * tabla es única (si no, el JOIN repite filas).
@@ -223,7 +251,7 @@ trait JsonResultTrait
      */
     private function dropIdleJoins($builder, bool $checkSelect = false): void
     {
-        if ($this->db->getPlatform() !== 'Firebird') {
+        if (!in_array($this->db->getPlatform(), ['Firebird', 'SQLite3'], true)) {
             return;
         }
         $own  = $checkSelect ? '/^[`"]?' . preg_quote($this->table, '/') . '[`"]?\.[^(\s]+$/' : null;
@@ -276,10 +304,11 @@ trait JsonResultTrait
         }
         $known = [...$columns, strtolower($this->table), 'and', 'or', 'not', 'null', 'is', 'in', 'like', 'similar', 'to', 'escape',
             'between', 'case', 'when', 'then', 'else', 'end', 'cast', 'as', 'blob', 'sub_type', 'text', 'varchar', 'character', 'set',
-            'utf8', 'collate', 'unicode_ci_ai', 'coalesce', 'upper', 'lower', 'trim'];
+            'utf8', 'collate', 'unicode_ci_ai', 'coalesce', 'upper', 'lower', 'trim',
+            'ragnos_fold', 'typeof', 'glob'];
         $code  = (string) preg_replace("/'(?:[^']|'')*'/", ' ', $condition);
         // "otra_tabla"."id" también es una columna propia por su nombre: se revisa el dueño.
-        preg_match_all('/"?(\w+)"?\s*\.\s*"?\w+"?/', $code, $owners);
+        preg_match_all('/["`]?(\w+)["`]?\s*\.\s*["`]?\w+["`]?/', $code, $owners);
         foreach ($owners[1] as $owner) {
             if (!is_numeric($owner) && strcasecmp($owner, $this->table) !== 0) {
                 return false;
@@ -499,7 +528,11 @@ trait JsonResultTrait
         if ($this->isSqlite()) {
             // NOCASE solo afecta a valores de texto: los números siguen
             // ordenando como números, así que sirve para cualquier columna.
-            $expression .= ' COLLATE NOCASE';
+            // Se omite en las que no son de texto (fechas, números): ahí no
+            // cambia nada y SQLite no podría usar su índice.
+            if (!$this->isPlainSqliteColumn($column)) {
+                $expression .= ' COLLATE NOCASE';
+            }
         } elseif (($textExpression = $this->textExpressionForOrder($column)) !== null) {
             // En PostgreSQL un alias del SELECT no se puede usar dentro de una
             // expresión del ORDER BY: se usa la columna de origen.
@@ -510,6 +543,19 @@ trait JsonResultTrait
             $direction .= $orderDir === 'asc' ? ' NULLS FIRST' : ' NULLS LAST';
         }
         $this->builder()->orderBy("{$expression} {$direction}", '', false);
+    }
+
+    /** ¿Es una columna de la tabla, declarada con un tipo que no es de texto? */
+    private function isPlainSqliteColumn(string $column): bool
+    {
+        if (!empty($this->baseQuerySQL)) {
+            return false;
+        }
+        try {
+            return ($this->textColumnsOfTable()[$column] ?? null) === false;
+        } catch (\Throwable) {
+            return false;
+        }
     }
 
     /**

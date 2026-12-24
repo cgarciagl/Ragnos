@@ -55,6 +55,36 @@ SQLite lets many people **read** at once, but only one **writes** at any moment:
 | Several web servers serving the same application | ❌ Each server would see its own file |
 | You need users and permissions inside the database | ❌ SQLite has none: whoever can read the file reads everything |
 
+### How much data can it take?
+
+More than it seems. We measured it with a million customers, a million orders, a million payments and two million order lines (a 514 MB file), on a 4-core machine and in the same session as MariaDB with 2 GB of memory for data:
+
+| Operation with a million records | SQLite | MariaDB |
+| :-- | :-- | :-- |
+| First page of orders | 0.06 s | 0.2 s |
+| Last page of orders | 1.6 s | 0.3 s |
+| Filter orders by status | 0.1 s | 0.3 s |
+| Sort by the text of a relation | 0.2 s | 0.6 to 1.2 s |
+| Search a text in customers, all columns | 1.4 s | 0.5 s |
+| Search a number in orders, with a computed total | 1.3 s | 1 s |
+| Orders with a total above 10,000 | 1.1 s | 1.1 s |
+
+Saving a record takes about 5 milliseconds and importing 5,000 rows, less than 2 seconds. What sets the limit is how many people work on those tables at once (typical time, with one action every 3 seconds per person):
+
+| People at once | First page | Save | Search all columns |
+| :-- | :-- | :-- | :-- |
+| 10 | 0.07 s | 0.01 s | 1.5 s |
+| 25 | 0.07 s | 0.01 s | 1.6 s |
+| 50 | 0.2 s | 0.02 s | 4 s |
+| 100 | 1.7 s | 2 s | 8.5 s |
+
+No save was lost in the test and *database is locked* never appeared. As a rule, SQLite is comfortable with **a million records and about 25 people**. With 50 it is still usable, except for searches across all columns. Beyond that, use MySQL/MariaDB or PostgreSQL.
+
+Two things to watch with large tables:
+
+- **Reports that add up the whole table are the weak spot.** The demo's sales summaries, which go through the two million lines, took 2 to 9 seconds, and one did not finish in 100 (6 on MariaDB). PHP also runs every SQLite query twice: once up to the first row and again when reading it. Ragnos avoids this in its lists; in your own reports, keep the result with `getCachedData()`.
+- **A large import holds up anyone who wants to save.** Importing 20,000 rows took 6 seconds; people who saved meanwhile waited up to 3.6. If you raise the limit with `setImportLimit()`, raise `busyTimeout` to match.
+
 ## 2. Versions and PHP extension
 
 | Component | Version | Notes |

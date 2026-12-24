@@ -55,6 +55,36 @@ SQLite permite que muchas personas **lean** a la vez, pero solo una **escribe** 
 | Varios servidores web atendiendo la misma aplicación | ❌ Cada servidor vería su propio archivo |
 | Necesitas usuarios y permisos dentro de la base de datos | ❌ SQLite no los tiene: quien puede leer el archivo, lee todo |
 
+### ¿Cuántos datos aguanta?
+
+Más de los que parece. Lo medimos con un millón de clientes, un millón de órdenes, un millón de pagos y dos millones de renglones (un archivo de 514 MB), en una máquina de 4 núcleos y en la misma sesión que MariaDB con 2 GB de memoria para datos:
+
+| Operación con un millón de registros | SQLite | MariaDB |
+| :-- | :-- | :-- |
+| Primera página de órdenes | 0.06 s | 0.2 s |
+| Última página de órdenes | 1.6 s | 0.3 s |
+| Filtrar órdenes por estado | 0.1 s | 0.3 s |
+| Ordenar por el texto de una relación | 0.2 s | 0.6 a 1.2 s |
+| Buscar un texto en clientes, en todas las columnas | 1.4 s | 0.5 s |
+| Buscar un número en órdenes, con un total calculado | 1.3 s | 1 s |
+| Órdenes con total mayor que 10 000 | 1.1 s | 1.1 s |
+
+Guardar un registro toma unos 5 milisegundos e importar 5 000 filas, menos de 2 segundos. Lo que pone el límite es la gente trabajando a la vez sobre esas tablas (tiempo normal, con una acción cada 3 segundos por persona):
+
+| Personas a la vez | Primera página | Guardar | Buscar en todas las columnas |
+| :-- | :-- | :-- | :-- |
+| 10 | 0.07 s | 0.01 s | 1.5 s |
+| 25 | 0.07 s | 0.01 s | 1.6 s |
+| 50 | 0.2 s | 0.02 s | 4 s |
+| 100 | 1.7 s | 2 s | 8.5 s |
+
+En la prueba no se perdió ningún guardado ni apareció *database is locked*. Como regla, SQLite va cómodo con **un millón de registros y unas 25 personas**. Con 50 sigue siendo usable, salvo las búsquedas en todas las columnas. Para más, usa MySQL/MariaDB o PostgreSQL.
+
+Dos cuidados con tablas grandes:
+
+- **Los reportes que suman toda la tabla son el punto débil.** Los resúmenes de ventas de la demo, que recorren los dos millones de renglones, tardaron de 2 a 9 segundos, y uno no terminó en 100 (en MariaDB, 6). PHP, además, ejecuta dos veces cada consulta de SQLite: una hasta la primera fila y otra al leerla. Ragnos lo evita en sus listados; en tus propios reportes, guarda el resultado con `getCachedData()`.
+- **Una importación grande detiene a quien quiere guardar.** Importar 20 000 filas tomó 6 segundos; quien guardó mientras tanto esperó hasta 3.6. Si subes el tope con `setImportLimit()`, sube también `busyTimeout` para que alcance.
+
 ## 2. Versiones y extensión de PHP
 
 | Componente | Versión | Notas |

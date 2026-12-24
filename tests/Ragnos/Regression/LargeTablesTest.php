@@ -282,8 +282,8 @@ namespace Tests\Ragnos\Regression {
 
             $condition = static fn (string $f, string $op, string $v): array
                 => ['sConditions' => json_encode([['field' => $f, 'op' => $op, 'value' => $v]])];
-            $grouped = in_array($this->db->getPlatform(), ['MySQLi', 'Postgre'], true);
-            $related = $this->db->getPlatform() === 'MySQLi';
+            $grouped = in_array($this->db->getPlatform(), ['MySQLi', 'Postgre', 'SQLite3'], true);
+            $related = in_array($this->db->getPlatform(), ['MySQLi', 'SQLite3'], true);
 
             $cases = [
                 // [petición, usa GROUP BY, busca la relación en su propia tabla]
@@ -333,8 +333,8 @@ namespace Tests\Ragnos\Regression {
             $model = (new OrdenesGrandes())->modelo;
             $parts = fn (string $sql): ?array => (new \ReflectionMethod(\Ragnos\Models\RDatasetModel::class, 'totalOfRows'))
                 ->invoke($model, \Ragnos\Database\PortableSql::translate($sql));
-            if (!in_array($this->db->getPlatform(), ['MySQLi', 'Postgre'], true)) {
-                $this->markTestSkipped('Solo MySQL/MariaDB y PostgreSQL buscan por conjuntos.');
+            if (!in_array($this->db->getPlatform(), ['MySQLi', 'Postgre', 'SQLite3'], true)) {
+                $this->markTestSkipped('Solo MySQL/MariaDB, PostgreSQL y SQLite buscan por conjuntos.');
             }
 
             $from  = 'from `renglonesGrandes` r where r.`orden` = `ordenesGrandes`.`id`';
@@ -362,6 +362,19 @@ namespace Tests\Ragnos\Regression {
             foreach ($invalid as $sql) {
                 $this->assertNull($parts($sql), $sql);
             }
+        }
+
+        public function testSinBuscarLaRelacionNoEntraEnElConteo(): void
+        {
+            if (!in_array($this->db->getPlatform(), ['SQLite3', 'Firebird'], true)) {
+                $this->markTestSkipped('Los demás motores omiten solos la relación.');
+            }
+            $this->listen();
+            $page = $this->grid(['length' => 5, 'order' => [['name' => 'folio', 'dir' => 'asc']]]);
+
+            $this->assertSame(25, $page['recordsTotal']);
+            $count = implode('', array_filter($this->queries, static fn (string $q) => preg_match('/\bCOUNT\((\*|1)\)/i', $q) === 1));
+            $this->assertStringNotContainsString('JOIN', $count);
         }
 
         public function testRevisarMuchosRegistrosNoAcumulaValores(): void

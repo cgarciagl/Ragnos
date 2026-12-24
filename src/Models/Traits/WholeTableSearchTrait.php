@@ -15,7 +15,7 @@ use Ragnos\Models\Fields\RSearchField;
  *
  * Solo se usa cuando de todos modos hay que recorrer la tabla (no hay otra
  * condición que la reduzca) y la tabla es grande. En MySQL/MariaDB,
- * PostgreSQL y Firebird (ahí solo las relaciones), que es donde se midió.
+ * PostgreSQL, SQLite y Firebird (ahí solo las relaciones), que es donde se midió.
  */
 trait WholeTableSearchTrait
 {
@@ -28,7 +28,7 @@ trait WholeTableSearchTrait
     /** ¿La búsqueda va a recorrer toda la tabla, y la tabla es grande? */
     private function scansLargeTable(): bool
     {
-        if (!in_array($this->db->getPlatform(), ['MySQLi', 'Postgre', 'Firebird'], true) || !empty($this->baseQuerySQL)) {
+        if (!in_array($this->db->getPlatform(), ['MySQLi', 'Postgre', 'SQLite3', 'Firebird'], true) || !empty($this->baseQuerySQL)) {
             return false;
         }
         // Con filtros del dataset o de un maestro quedan pocas filas, y ahí
@@ -156,8 +156,8 @@ trait WholeTableSearchTrait
 
     /**
      * "contiene" sobre el texto de una relación: los registros cuya relación
-     * está entre las que lo contienen. Solo en MySQL/MariaDB, que buscaba la
-     * relación de cada registro, y en Firebird, que además repite la subconsulta
+     * está entre las que lo contienen. Solo en MySQL/MariaDB y SQLite, que buscaban
+     * la relación de cada registro, y en Firebird, que además repite la subconsulta
      * por cada fila; PostgreSQL ya lee la otra tabla de corrido.
      *
      * @param \Closure(string): string $condition

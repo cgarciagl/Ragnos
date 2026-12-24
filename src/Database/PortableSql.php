@@ -211,10 +211,23 @@ final class PortableSql
         if ($db->getPlatform() === 'Firebird') {
             return FirebirdSql::contains($expression, $text, static fn (string $value): string => (string) $db->escapeString($value));
         }
+        $folded = (string) self::fold($text);
+        if ($db->getPlatform() === 'SQLite3' && preg_match('/\bselect\b/i', $expression) !== 1) {
+            // RAGNOS_FOLD es una función de PHP: llamarla por cada valor de una
+            // tabla grande es casi todo el tiempo de la búsqueda. El LIKE de
+            // SQLite ya ignora mayúsculas en ASCII, así que solo hace falta en
+            // los valores con otras letras, y en ninguno si se buscan cifras.
+            // Un decimal se escribe distinto en SQLite (100.0) y en PHP (100).
+            // Con una subconsulta no: repetirla costaría más.
+            $other      = preg_match('/\p{L}/u', $folded) === 1 ? " OR ({$expression}) GLOB '*[^ -~]*'" : '';
+            $expression = "CASE WHEN typeof({$expression}) = 'real'{$other} THEN RAGNOS_FOLD({$expression}) ELSE ({$expression}) END";
+
+            return "({$expression}) LIKE '%" . $db->escapeLikeString($folded) . "%'" . sprintf($db->likeEscapeStr, $db->likeEscapeChar);
+        }
         // En SQL Server el patrón va como literal Unicode (N'...').
         $prefix = $db->getPlatform() === 'SQLSRV' ? 'N' : '';
 
-        return self::foldExpression($expression, $db) . " LIKE {$prefix}'%" . $db->escapeLikeString(self::fold($text)) . "%'"
+        return self::foldExpression($expression, $db) . " LIKE {$prefix}'%" . $db->escapeLikeString($folded) . "%'"
             . sprintf($db->likeEscapeStr, $db->likeEscapeChar);
     }
 
