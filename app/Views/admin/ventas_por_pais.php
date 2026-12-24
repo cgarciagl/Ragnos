@@ -57,7 +57,7 @@
                                                     <tr>
                                                         <td>
                                                             <i class="bi bi-flag-fill text-muted"></i>
-                                                            <?= $pais['Pais'] ?>
+                                                            <?= esc($pais['Pais']) ?>
                                                         </td>
                                                         <td class="text-right text-success text-bold">
                                                             <?= esc(moneyFormat((float) $pais['Total'])) ?>

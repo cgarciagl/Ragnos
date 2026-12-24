@@ -159,11 +159,11 @@
                             <?php foreach ($empleadosConMasVentasEnElUltimoTrimestre as $empleado): ?>
                                 <tr>
                                     <td> <span class="btn-link ligaempleado" role="link" tabindex="0" data-ragnos-key>
-                                            <?= $empleado['employeeNumber'] ?>
+                                            <?= esc($empleado['employeeNumber']) ?>
                                         </span>
                                     </td>
-                                    <td><?= $empleado['Empleado'] ?></td>
-                                    <td><?= $empleado['Oficina'] ?></td>
+                                    <td><?= esc($empleado['Empleado']) ?></td>
+                                    <td><?= esc($empleado['Oficina']) ?></td>
                                     <td class="text-success">
                                         <?= moneyFormat($empleado['TotalVentasTrimestre']) ?>
                                     </td>
@@ -215,7 +215,7 @@
                         <?php foreach ($margenDeGananciaPorLinea as $linea): ?>
                             <tr>
                                 <td>
-                                    <span class="btn-link ligalinea" role="link" tabindex="0" data-ragnos-key><?= $linea['productLine'] ?></span>
+                                    <span class="btn-link ligalinea" role="link" tabindex="0" data-ragnos-key><?= esc($linea['productLine']) ?></span>
                                 </td>
                                 <td class="text-success"><?= moneyFormat($linea['MargenTotal']) ?></td>
                                 <td class="text-success"> <?= percentFormat((float) $linea['PorcentajeMargen'], 2) ?> </td>
@@ -269,9 +269,9 @@
                         <tbody>
                             <?php foreach ($estadosDeCuenta as $item): ?>
                                 <tr>
-                                    <td data-customerNumber="<?= $item['customerNumber'] ?>">
+                                    <td data-customerNumber="<?= esc($item['customerNumber'], 'attr') ?>">
                                         <span class="btn-link ligacliente" role="link" tabindex="0" data-ragnos-key>
-                                            <?= $item['customerName'] ?>
+                                            <?= esc($item['customerName']) ?>
                                         </span>
                                     </td>
                                     <td class="text-success"><?= moneyFormat($item['Comprado']) ?></td>
@@ -332,11 +332,11 @@
                             <?php foreach ($productosConMenorRotacion as $producto): ?>
                                 <tr>
                                     <td>
-                                        <span class="btn-link ligaproducto" role="link" tabindex="0" data-ragnos-key><?= $producto['productCode'] ?></span>
+                                        <span class="btn-link ligaproducto" role="link" tabindex="0" data-ragnos-key><?= esc($producto['productCode']) ?></span>
                                     </td>
-                                    <td><?= $producto['productName'] ?></td>
-                                    <td><?= $producto['productLine'] ?></td>
-                                    <td><?= $producto['quantityInStock'] ?></td>
+                                    <td><?= esc($producto['productName']) ?></td>
+                                    <td><?= esc($producto['productLine']) ?></td>
+                                    <td><?= esc($producto['quantityInStock']) ?></td>
                                     <td class="text-danger">
                                         <?= moneyFormat($producto['TotalVendidoUltimos6Meses']) ?>
                                     </td>
