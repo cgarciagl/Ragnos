@@ -1,0 +1,14 @@
+# El sitio es la carpeta public/, no esta. Si el servidor web apunta aquí
+# (http://localhost/mi-proyecto/public/, o el ZIP descomprimido en public_html),
+# este archivo impide descargar .env, .git, la base SQLite y el código.
+# public/ no se ve afectada: su propio .htaccess reemplaza estas reglas.
+#
+# The site is the public/ folder, not this one. If the web server points here,
+# this file blocks downloads of .env, .git, the SQLite database and the code.
+# public/ is not affected: its own .htaccess replaces these rules.
+#
+# Nginx no lee este archivo / does not read this file: point root to public/.
+<IfModule mod_rewrite.c>
+	RewriteEngine On
+	RewriteRule ^ - [F,L]
+</IfModule>

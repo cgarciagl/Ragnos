@@ -19,6 +19,13 @@ use Throwable;
  */
 final class Passwords
 {
+    /**
+     * Hash de una contraseña al azar que nadie conoce. El login lo compara
+     * cuando el usuario no existe: si respondiera antes, el tiempo de
+     * respuesta revelaría qué usuarios existen.
+     */
+    public const UNUSABLE = '$2y$10$NPLiePjcO1cy/7BqkGvq7OkgbIfWSDV9qgQdJ0KsGlb4nvx7D2ksC';
+
     public static function hash(string $plain): string
     {
         return password_hash($plain, PASSWORD_DEFAULT);

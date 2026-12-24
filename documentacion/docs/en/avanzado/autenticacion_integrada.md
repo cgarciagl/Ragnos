@@ -254,6 +254,28 @@ To guarantee 100% backward compatibility, both drivers and the `Admin_aut` servi
 
 ---
 
+## Password Attempt Limit
+
+The native login, on the web and in the API, slows down mass password guessing with three counters. Past a limit no password is accepted for 15 minutes, not even the right one:
+
+| Counter | Limit | Attack it stops |
+| :-- | :-- | :-- |
+| User + IP address | `$loginMaxFailures = 5` | Trying many passwords on one account. The owner can still sign in from another network, so nobody can shut them out by failing on purpose from their own. |
+| IP address | `$loginMaxFailuresPerIp = 100` | Trying one password on many accounts. It is high because a whole office usually shares one address. |
+| Account | `$loginMaxFailuresPerAccount = 100` | An attack spread over many addresses. |
+
+- The limits and the duration (`$loginLockSeconds = 900`) are set in `app/Config/RagnosConfig.php`; `0` turns a limit off.
+- The API answers **429** with the `Retry-After` header (seconds).
+- A correct password clears that account's failures from that address.
+- The answer is the same when the user doesn't exist, so it doesn't reveal which accounts there are.
+- Every lock is logged in `writable/logs/` with the user and address. To lift a lock early: `php spark cache:clear`.
+- *Change password* and *Turn off two-step verification* have the same limit for the current password.
+- It doesn't apply with Shield, which has its own login.
+
+!!! warning "Behind a proxy or load balancer"
+
+    List the proxy's address in `$proxyIPs` (`app/Config/App.php`). Otherwise Ragnos sees every user with the proxy's address: they share the per-IP limit, and one person's failures lock that account for everyone. With several servers, use a shared cache (Redis or Memcached) so they count together.
+
 ## Two-Step Verification (TOTP)
 
 Each user can turn on two-step verification from **My profile**: they scan the QR code with their authenticator app (Google Authenticator, Microsoft Authenticator, Authy, 1Password...), confirm with a code and get 10 single-use **recovery codes**. From then on, signing in asks for the 6-digit code after the password.

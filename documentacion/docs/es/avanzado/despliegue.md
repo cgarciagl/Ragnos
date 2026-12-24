@@ -76,6 +76,8 @@ Antes de abrir el sistema, cambia la contraseña de `admin` desde el menú de us
 
 Apunta el *Document Root* del servidor a la carpeta pública de Ragnos (`public`). Si tu hosting exige otro nombre (`content`, `public_html`, `www`), renómbrala y actualiza `$publicDirectory` en `app/Config/Paths.php`; consulta [Configuración](../fundamentos/configuracion.md#carpeta-publica-public).
 
+Si no puedes elegir la carpeta raíz y descomprimes el proyecto completo dentro de `public_html`, el `.htaccess` de la raíz del proyecto impide que Apache entregue el `.env`, la base SQLite o el código. No lo borres. Nginx no lo lee: ahí `root` tiene que apuntar a la carpeta pública.
+
 Desactiva el Auto Routing (`$autoRoute = false`). Ragnos no lo necesita: registrará rutas explícitas solo para sus acciones y los métodos que declares, con las mismas URLs. Consulta [Trabajar sin Auto Routing](../fundamentos/configuracion.md#trabajar-sin-auto-routing-rutas-explicitas).
 
 ## 5. Eliminar archivos de desarrollo
@@ -93,7 +95,13 @@ El núcleo de Ragnos vive en tu proyecto (`src/`), así que `composer update` no
 
 !!! tip "Revisión final con `ragnos:doctor`"
 
-    En el servidor, ejecuta `php spark ragnos:doctor`. En producción no debe quedar ningún ✘ ni el aviso de la contraseña de ejemplo de `admin`. El comando sale con código 1 si hay errores, así que puedes usarlo en tu script de despliegue o en CI; con `--json` entrega el resultado en JSON.
+    En el servidor, ejecuta `php spark ragnos:doctor`. En producción no debe quedar ningún ✘. Si `CI_ENVIRONMENT = production` o `app.baseURL` es una dirección pública, el doctor es más estricto y marca como error:
+
+    - la contraseña de ejemplo de `admin`;
+    - `CI_ENVIRONMENT` distinto de `production` en una dirección pública;
+    - un `.env`, un `.git`, un `composer.lock` o una base SQLite que el servidor web entregue a cualquiera (los pide por HTTP para comprobarlo).
+
+    También avisa si el sitio no usa `https`, si falta `cookie.secure = true` y si el login no limita los intentos de contraseña. El comando sale con código 1 si hay errores, así que puedes usarlo en tu script de despliegue o en CI; con `--json` entrega el resultado en JSON.
 
 ## Solución de Problemas Comunes
 

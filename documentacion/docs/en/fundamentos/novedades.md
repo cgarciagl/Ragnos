@@ -44,6 +44,8 @@ Ragnos 2.0 is the biggest release so far, and it ships together with **PyroStudi
 | **Permissions by group and action** | `setPermissions()` decides which group can view, create, edit, delete, import or export in each dataset, in API mode too, and administrators can adjust it per group from the groups screen, also with Shield. | [Datasets](../datasets/datasets.md#permissions-by-group-and-action) |
 | **Audit explorer** | Administration > Audit: who changed what and when, with filters and each field's before/after; a discreet icon in every record opens its history. | [Audit Log](../avanzado/auditlog.md#audit-explorer) |
 | **Two-step verification** | TOTP codes with any authenticator app, recovery codes, required per group, and a lockout after 5 failed attempts. | [Authentication](../avanzado/autenticacion_integrada.md#two-step-verification-totp) |
+| **Password attempt limit** | The web and API logins lock for 15 minutes after 5 failures, and nobody can shut out the account's owner from another network. | [Authentication](../avanzado/autenticacion_integrada.md#password-attempt-limit) |
+| **Protected internal files** | An `.htaccess` in the root blocks downloads of the `.env` if Apache points to the project, and `ragnos:doctor` checks it over HTTP. | [Configuration](configuracion.md#public-folder-public) |
 | **CSRF and secure headers** | Enabled by default in new projects. | [Configuration](configuracion.md#security-csrf-and-secure-headers) |
 
 ## Artificial intelligence

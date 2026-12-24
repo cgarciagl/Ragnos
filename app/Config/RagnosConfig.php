@@ -35,6 +35,20 @@ class RagnosConfig extends BaseConfig
     public array $twoFactorRequiredGroups = [];
 
     /**
+     * Freno a los intentos de contraseña del login nativo, web y API (0 = sin
+     * límite). Pasado un límite, no se acepta ninguna contraseña durante
+     * $loginLockSeconds, ni siquiera la correcta.
+     *
+     * Detrás de un proxy o balanceador, declara su dirección en $proxyIPs
+     * (app/Config/App.php): si no, todos los usuarios comparten la IP del proxy
+     * y también el límite por IP.
+     */
+    public int $loginMaxFailures = 5;             // por usuario y dirección IP
+    public int $loginMaxFailuresPerIp = 100;      // por dirección IP, con cualquier usuario
+    public int $loginMaxFailuresPerAccount = 100; // por usuario, desde cualquier dirección
+    public int $loginLockSeconds = 900;
+
+    /**
      * Con authDriver = 'shield': true si el registro público de Shield
      * ($allowRegistration en app/Config/Auth.php) está abierto a propósito,
      * por ejemplo en un portal de alumnos. Así ragnos:doctor lo reporta como

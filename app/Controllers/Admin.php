@@ -4,6 +4,7 @@ namespace App\Controllers;
 
 use App\Libraries\Passwords;
 use Ragnos\Auth\Drivers\ShieldAuthDriver;
+use Ragnos\Auth\LoginThrottle;
 use Ragnos\Auth\PermissionStore;
 use Ragnos\Auth\Totp;
 use Ragnos\Auth\TwoFactor;
@@ -128,13 +129,14 @@ class Admin extends BaseController
         }
 
         $needsCode = false;
+        $throttle  = new LoginThrottle();
         $validation->setRule('usuario', lang('Admin.username_label'), 'required');
         $validation->setRule(
             'pword',
             lang('Admin.password_label'),
             [
                 'required',
-                function ($value, $data, &$error, $field) use (&$needsCode) {
+                function ($value, $data, &$error, $field) use (&$needsCode, $throttle) {
                     $request  = request();
                     $session  = session();
                     $usuario  = strtoupper((string) getInputValue('usuario'));
@@ -151,10 +153,26 @@ class Admin extends BaseController
                         ->get();
                     $cuenta = $query->getFirstRow('array');
 
+                    // Freno a los intentos masivos. Se cuenta por el id de la cuenta y no por
+                    // lo escrito: MySQL encuentra a "admin" también como "ádmin" o "admin ",
+                    // y cada variante daría intentos nuevos. Un usuario que no existe se
+                    // cuenta igual, para no revelar cuáles existen.
+                    $ip    = $request->getIPAddress();
+                    $quien = $cuenta === null ? $usuario : '#' . $cuenta['usu_id'];
+                    if (! $throttle->attempt($quien, $ip)) {
+                        $error = lang('Admin.login_locked', [$throttle->retryMinutes()]);
+                        return false;
+                    }
+
+                    if ($cuenta === null) {
+                        // Tarda lo mismo que con un usuario que sí existe.
+                        Passwords::verify($password, Passwords::UNUSABLE);
+                    }
                     if ($cuenta === null || ! Passwords::verify($password, (string) $cuenta['usu_pword'])) {
                         $error = lang('Admin.login_invalid');
                         return false;
                     }
+                    $throttle->succeeded($quien, $ip);
 
                     // Migra en silencio los hashes antiguos (md5) a password_hash().
                     if (Passwords::needsRehash((string) $cuenta['usu_pword']) && Passwords::storageSupportsModernHashes()) {
@@ -198,8 +216,12 @@ class Admin extends BaseController
 
         if (!$validation->withRequest($this->request)->run()) {
 
+            if ($throttle->retryAfter() > 0) {
+                $this->response->setStatusCode(429)->setHeader('Retry-After', (string) $throttle->retryAfter());
+            }
+
             if (isApiCall()) {
-                return $this->response->setStatusCode(400)->setJSON([
+                return $this->response->setStatusCode($throttle->retryAfter() > 0 ? 429 : 400)->setJSON([
                     'status'  => 'error',
                     'message' => 'Validation failed',
                     'errors'  => $validation->getErrors(),
@@ -346,9 +368,7 @@ class Admin extends BaseController
         $db     = db_connect();
         $cuenta = $db->table('gen_usuarios')->select('usu_pword')->where('usu_id', $id)->get()->getFirstRow('array');
 
-        if ($cuenta === null || ! Passwords::verify($actual, (string) $cuenta['usu_pword'])) {
-            returnAsJSON(['result' => 'error', 'errors' => ['actual' => lang('Admin.pw_wrong_current')]]);
-        }
+        $this->checkCurrentPassword((int) $id, $actual, $cuenta['usu_pword'] ?? null, lang('Admin.pw_wrong_current'));
 
         if (! Passwords::storageSupportsModernHashes()) {
             returnAsJSON(['result' => 'error', 'errors' => ['password' => lang('Admin.pw_migrate')]]);
@@ -359,6 +379,26 @@ class Admin extends BaseController
             ->update(['usu_pword' => Passwords::hash($nueva)]);
 
         returnAsJSON(['result' => 'ok']);
+    }
+
+    /**
+     * Contraseña actual de quien ya tiene la sesión abierta, con el mismo freno
+     * del login: una sesión ajena abierta no debe servir para adivinarla.
+     * Termina la petición con el error si no es correcta.
+     */
+    private function checkCurrentPassword(int $id, string $plain, ?string $stored, string $wrongMessage): void
+    {
+        $throttle = new LoginThrottle();
+        $account  = "sesion #{$id}"; // aparte del login: equivocarse aquí no bloquea la entrada
+        $ip       = $this->request->getIPAddress();
+
+        if (! $throttle->attempt($account, $ip)) {
+            returnAsJSON(['result' => 'error', 'errors' => ['actual' => lang('Admin.login_locked', [$throttle->retryMinutes()])]]);
+        }
+        if ($stored === null || ! Passwords::verify($plain, $stored)) {
+            returnAsJSON(['result' => 'error', 'errors' => ['actual' => $wrongMessage]]);
+        }
+        $throttle->succeeded($account, $ip);
     }
 
     // ── Verificación en dos pasos ───────────────────────────────────────
@@ -479,9 +519,7 @@ class Admin extends BaseController
         }
 
         $cuenta = db_connect()->table('gen_usuarios')->select('usu_pword')->where('usu_id', $id)->get()->getFirstRow('array');
-        if ($cuenta === null || ! Passwords::verify((string) getInputValue('actual'), (string) $cuenta['usu_pword'])) {
-            returnAsJSON(['result' => 'error', 'errors' => ['actual' => lang('Admin.tfa_wrong_password')]]);
-        }
+        $this->checkCurrentPassword($id, (string) getInputValue('actual'), $cuenta['usu_pword'] ?? null, lang('Admin.tfa_wrong_password'));
 
         $twoFactor = new TwoFactor();
         if (! $twoFactor->verify($id, (string) getInputValue('codigo'))) {

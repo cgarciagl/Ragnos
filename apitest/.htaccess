@@ -1,0 +1,5 @@
+# Herramienta de desarrollo: se abre en http://localhost/mi-proyecto/apitest/.
+# Con reglas propias, aquí no aplica el bloqueo del .htaccess de la raíz.
+<IfModule mod_rewrite.c>
+	RewriteEngine On
+</IfModule>

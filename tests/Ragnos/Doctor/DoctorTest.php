@@ -127,6 +127,65 @@ final class DoctorTest extends CIUnitTestCase
         $this->assertSame(DoctorResult::WARN, $this->doctor()->checkEnvironment('development')->status);
     }
 
+    public function testUnaDireccionPublicaNoAdmiteDescuidos(): void
+    {
+        $doctor = $this->doctor();
+        foreach (['http://localhost/app/public/', 'http://mi-app.test/', 'http://192.168.1.20/', 'http://127.0.0.1:8080/', 'http://[::1]/', 'http://servidor/'] as $local) {
+            $this->assertSame(DoctorResult::WARN, $doctor->checkEnvironment('development', $local)->status, $local);
+            $this->assertNull($doctor->checkHttps($local, false), $local);
+        }
+        foreach (['https://crm.miempresa.com/', 'http://8.8.8.8/app/'] as $public) {
+            $this->assertSame(DoctorResult::FAIL, $doctor->checkEnvironment('development', $public)->status, $public);
+            $this->assertSame(DoctorResult::OK, $doctor->checkEnvironment('production', $public)->status, $public);
+        }
+
+        $this->assertSame(DoctorResult::WARN, $doctor->checkHttps('http://crm.miempresa.com/', true)->status);
+        $this->assertStringContainsString('cookie.secure', (string) $doctor->checkHttps('https://crm.miempresa.com/', false)->hint);
+        $this->assertSame(DoctorResult::OK, $doctor->checkHttps('https://crm.miempresa.com/', true)->status);
+    }
+
+    public function testArchivosInternosALaVista(): void
+    {
+        $doctor = $this->doctor(['DBDriver' => 'SQLite3', 'database' => 'ragnos.db']);
+        $asked  = [];
+        $server = static function (array $files) use (&$asked): callable {
+            return static function (string $url) use ($files, &$asked): string {
+                $asked[] = $url;
+
+                return $files[$url] ?? '';
+            };
+        };
+
+        $safe = $doctor->checkExposedFiles('https://a.com/crm/public/', $server([]), 'production');
+        $this->assertSame(DoctorResult::OK, $safe->status);
+        $this->assertContains('https://a.com/crm/.env', $asked);
+        $this->assertContains('https://a.com/crm/writable/ragnos.db', $asked);
+
+        $open = $server(['https://a.com/crm/.env' => "# nota\nCI_ENVIRONMENT = production\n", 'https://a.com/crm/writable/ragnos.db' => "SQLite format 3\0"]);
+        $bad  = $doctor->checkExposedFiles('https://a.com/crm/public/', $open, 'production');
+        $this->assertSame(DoctorResult::FAIL, $bad->status);
+        $this->assertStringContainsString('https://a.com/crm/.env', $bad->message);
+        $this->assertStringContainsString('ragnos.db', $bad->message);
+
+        // En tu equipo es un aviso.
+        $local = $server(['http://localhost/crm/.env' => 'database.default.password = x']);
+        $this->assertSame(DoctorResult::WARN, $doctor->checkExposedFiles('http://localhost/crm/public/', $local, 'development')->status);
+
+        // Una página que contesta 200 a todo no es el archivo.
+        $this->assertSame(DoctorResult::OK, $doctor->checkExposedFiles('https://a.com/', static fn () => '<html>Entrar</html>', 'production')->status);
+
+        // Sin respuesta: se dice en producción; en desarrollo el servidor puede estar apagado.
+        $this->assertSame(DoctorResult::WARN, $doctor->checkExposedFiles('https://a.com/', static fn () => null, 'production')->status);
+        $this->assertNull($doctor->checkExposedFiles('http://localhost:8080/', static fn () => null, 'development'));
+    }
+
+    public function testFrenoDelLogin(): void
+    {
+        $this->assertSame(DoctorResult::OK, $this->doctor()->checkLoginThrottle('file', 'native')->status);
+        $this->assertSame(DoctorResult::WARN, $this->doctor()->checkLoginThrottle('dummy', 'native')->status);
+        $this->assertNull($this->doctor()->checkLoginThrottle('dummy', 'shield'));
+    }
+
     public function testWritableFolders(): void
     {
         $this->assertSame(DoctorResult::OK, $this->doctor()->checkWritable()[0]->status);
@@ -229,7 +288,9 @@ final class DoctorTest extends CIUnitTestCase
         $this->assertFalse($db->tableExists('migrations', false));
 
         $db->table('gen_usuarios')->insert(['usu_login' => 'ADMIN', 'usu_pword' => password_hash('admin', PASSWORD_DEFAULT), 'usu_activo' => 'S']);
-        $this->assertSame(DoctorResult::WARN, $doctor->checkDefaultAdminPassword()->status);
+        $this->assertSame(DoctorResult::WARN, $doctor->checkDefaultAdminPassword('development', 'http://localhost/')->status);
+        $this->assertSame(DoctorResult::FAIL, $doctor->checkDefaultAdminPassword('production', 'http://localhost/')->status);
+        $this->assertSame(DoctorResult::FAIL, $doctor->checkDefaultAdminPassword('development', 'https://crm.miempresa.com/')->status);
 
         $db->table('gen_usuarios')->update(['usu_pword' => password_hash('otra-clave-larga', PASSWORD_DEFAULT)]);
         $this->assertSame(DoctorResult::OK, $doctor->checkDefaultAdminPassword()->status);

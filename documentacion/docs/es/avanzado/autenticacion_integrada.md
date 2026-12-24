@@ -254,6 +254,28 @@ Para mantener 100% de retrocompatibilidad, los drivers y el servicio `Admin_aut`
 
 ---
 
+## Límite de intentos de contraseña
+
+El login nativo, en la web y en la API, frena los intentos masivos de contraseña con tres contadores. Pasado un límite no se acepta ninguna contraseña durante 15 minutos, ni siquiera la correcta:
+
+| Contador | Límite | Qué ataque frena |
+| :-- | :-- | :-- |
+| Usuario + dirección IP | `$loginMaxFailures = 5` | Probar muchas contraseñas en una cuenta. El dueño puede seguir entrando desde otra red, así que nadie puede dejarlo fuera equivocándose a propósito desde la suya. |
+| Dirección IP | `$loginMaxFailuresPerIp = 100` | Probar una misma contraseña en muchas cuentas. Es alto porque una oficina entera suele salir por una sola dirección. |
+| Cuenta | `$loginMaxFailuresPerAccount = 100` | Un ataque repartido entre muchas direcciones. |
+
+- Los límites y la duración (`$loginLockSeconds = 900`) se cambian en `app/Config/RagnosConfig.php`; `0` desactiva un límite.
+- La API responde **429** con la cabecera `Retry-After` (segundos).
+- Una contraseña correcta borra los fallos de esa cuenta desde esa dirección.
+- La respuesta es la misma si el usuario no existe, para no revelar qué cuentas hay.
+- Cada bloqueo queda en `writable/logs/` con el usuario y la dirección. Para quitar un bloqueo antes de tiempo: `php spark cache:clear`.
+- *Cambiar contraseña* y *Desactivar la verificación en dos pasos* tienen el mismo límite para la contraseña actual.
+- Con Shield no aplica: el login es el suyo.
+
+!!! warning "Detrás de un proxy o balanceador"
+
+    Declara la dirección del proxy en `$proxyIPs` (`app/Config/App.php`). Si no, Ragnos ve a todos los usuarios con la dirección del proxy: comparten el límite por IP y los fallos de uno bloquean esa cuenta para todos. Con varios servidores, usa una caché compartida (Redis o Memcached) para que cuenten juntos.
+
 ## Verificación en dos pasos (TOTP)
 
 Cada usuario puede activar la verificación en dos pasos desde **Mi perfil**: escanea el código QR con su app autenticadora (Google Authenticator, Microsoft Authenticator, Authy, 1Password...), confirma con un código y recibe 10 **códigos de respaldo** de un solo uso. Desde entonces, al entrar se le pide el código de 6 dígitos después de la contraseña.

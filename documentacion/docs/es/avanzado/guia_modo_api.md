@@ -41,6 +41,8 @@ Body (JSON):
 
 Así obtendrás un token que deberás usar en las cabeceras de tus futuras solicitudes API.
 
+Tras 5 contraseñas equivocadas, el login responde **429** durante 15 minutos, con los segundos de espera en la cabecera `Retry-After` ([detalle](autenticacion_integrada.md#limite-de-intentos-de-contrasena)). Guarda el token y reúsalo: no inicies sesión en cada petición.
+
 ## 🔐 Autenticación y Cabeceras
 
 Para activar el "Modo API", el cliente **debe** enviar las siguientes cabeceras HTTP. Si no se envían, Ragnos responderá con HTML (redirecciones y vistas).

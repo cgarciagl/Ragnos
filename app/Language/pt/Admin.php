@@ -130,6 +130,7 @@ return [
     'pw_wrong_current' => 'A senha atual não está correta',
     'pw_migrate'       => 'Execute "php spark migrate" para habilitar a alteração de senha',
     'login_invalid'    => 'Usuário ou senha incorretos!',
+    'login_locked' => 'Muitas tentativas incorretas. Por segurança, aguarde {0} min antes de tentar novamente.',
 
     // Profile and home
     'col_date'                => 'Data',

@@ -58,6 +58,7 @@ Como referencia al revisar el código:
 - **Protección CSRF y cabeceras seguras activadas por defecto.** El JavaScript de Ragnos envía el token CSRF automáticamente (`Ragnos.Http.csrfHeaders()` para tus propias llamadas `fetch`).
 - **Contraseñas** guardadas con `password_hash()` de PHP (`PASSWORD_DEFAULT`); los hashes antiguos se actualizan al iniciar sesión.
 - **Verificación en dos pasos (TOTP)** con códigos de respaldo de un solo uso; un código no se puede reutilizar y varios códigos equivocados bloquean la cuenta temporalmente.
+- **Límite de intentos de contraseña** en el login web y de la API: por usuario y dirección IP, por dirección y por cuenta.
 - **Validación en el servidor:** los permisos y los campos `readonly` se comprueban en el servidor, no solo se ocultan en la interfaz.
 - **Subida de archivos:** se bloquean las extensiones ejecutables.
 - **Bitácora de auditoría:** registra quién cambió qué y está activa por defecto en cada dataset.

@@ -44,6 +44,8 @@ Ragnos 2.0 es la versión más grande hasta ahora y se publica junto con **PyroS
 | **Permisos por grupo y acción** | `setPermissions()` decide qué grupo puede ver, crear, editar, borrar, importar o exportar en cada dataset, también en el modo API, y el administrador puede ajustarlo por grupo desde la pantalla de grupos, también con Shield. | [Datasets](../datasets/datasets.md#permisos-por-grupo-y-accion) |
 | **Explorador de auditoría** | Administración > Auditoría: quién cambió qué y cuándo, con filtros y el antes/después de cada campo; un ícono discreto en cada ficha abre su historial. | [Auditoría](../avanzado/auditlog.md#explorador-de-auditoria) |
 | **Verificación en dos pasos** | Códigos TOTP con cualquier app autenticadora, códigos de respaldo, obligatoria por grupo y bloqueo tras 5 intentos fallidos. | [Autenticación](../avanzado/autenticacion_integrada.md#verificacion-en-dos-pasos-totp) |
+| **Límite de intentos de contraseña** | El login web y el de la API se bloquean 15 minutos tras 5 fallos, sin que nadie pueda dejar fuera al dueño de la cuenta desde otra red. | [Autenticación](../avanzado/autenticacion_integrada.md#limite-de-intentos-de-contrasena) |
+| **Archivos internos protegidos** | Un `.htaccess` en la raíz impide descargar el `.env` si Apache apunta al proyecto, y `ragnos:doctor` lo comprueba por HTTP. | [Configuración](configuracion.md#carpeta-publica-public) |
 | **CSRF y cabeceras seguras** | Activas por defecto en los proyectos nuevos. | [Configuración](configuracion.md#seguridad-csrf-y-cabeceras-seguras) |
 
 ## Inteligencia artificial
