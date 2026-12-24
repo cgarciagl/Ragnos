@@ -311,7 +311,7 @@
 <li><strong><code>$confirmationMessage</code></strong>: String property to set a custom message for the confirmation dialog if <code>$requireConfirmation</code> is <code>true</code>. By default, it uses a generic message defined in the framework's language files.</li>
 <li><strong><code>__construct()</code></strong>: Loads <code>process_helper</code> automatically.</li>
 <li><strong><code>showProgress()</code></strong>: Shows the user interface with the progress bar. It works out the URL of the <code>start</code> endpoint automatically from the class name.</li>
-<li><strong><code>start()</code></strong>: <strong>Must be overridden</strong>. This is where the logic of the long-running process lives.</li>
+<li><strong><code>start()</code></strong>: <strong>Must be overridden</strong>. This is where the logic of the long-running process lives. <code>EventSource</code> only makes <code>GET</code> requests, so it carries no CSRF token: Ragnos answers 403 when the browser marks the start as coming from another site with <code>Sec-Fetch-Site</code>, sent only over HTTPS or on <code>localhost</code>. Also protect the process with <code>checkUserInGroup()</code> in the constructor.</li>
 </ul>
 <hr />
 <h2 id="helper-functions-process_helper">Helper Functions (process_helper)</h2>

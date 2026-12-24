@@ -346,7 +346,7 @@ They are the main mechanism for <strong>extending behavior</strong> without brea
 <p>To make business logic easier, Ragnos provides helper functions to inspect the state of the data:</p>
 <ul>
 <li><strong><code>newValue('field')</code></strong>: The value being saved (the request payload).</li>
-<li><strong><code>oldValue('field')</code></strong>: The original value already stored in the database (before the change).</li>
+<li><strong><code>oldValue('field')</code></strong>: The original value already stored in the database (before the change). In <code>_beforeUpdate()</code> and <code>_afterUpdate()</code> it is read from the stored record, not from the request, so you can base a business rule on it. In an <code>addSearch</code> field it is the key. Computed fields (<code>query</code>) are not in the table: query them again if a rule depends on them.</li>
 </ul>
 <table>
 <thead>

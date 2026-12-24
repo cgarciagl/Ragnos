@@ -561,6 +561,38 @@ Simply add the <code>tab</code> key to the field configuration array with the de
 <li>Not editable</li>
 </ul>
 <p><strong>How does it work?</strong> Ragnos translates <code>readonly</code> into the internal rule <code>readonly_Ragnos[field]</code>, defined in the <code>RagnosRules</code> class. On save, it compares the received value with the record's original value (<code>fieldHasChanged()</code>); if someone altered it (for example, by tampering with the form or sending it through the API), validation fails with the message <em>"The field can not be modified."</em>. So <code>readonly</code> is not just visual: it is also enforced on the server.</p>
+<p>Before writing, Ragnos checks again against the stored record, not against what the browser sends, and does the same for <code>disabled</code> fields:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Operation</th>
+<th style="text-align: left;">What happens to a <code>readonly</code> or <code>disabled</code> field</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Update, same value or not sent</td>
+<td style="text-align: left;">Nothing: the stored value stays</td>
+</tr>
+<tr>
+<td style="text-align: left;">Update, another value</td>
+<td style="text-align: left;">The save is rejected with the message above</td>
+</tr>
+<tr>
+<td style="text-align: left;">Insert, the field has a <code>default</code></td>
+<td style="text-align: left;">The <code>default</code> is saved, even if the request brings another value</td>
+</tr>
+<tr>
+<td style="text-align: left;">Insert, no <code>default</code></td>
+<td style="text-align: left;">Any value sent is rejected</td>
+</tr>
+</tbody>
+</table>
+<p>Your hooks can still change it with <code>$data['field'] = ...</code>.</p>
+<div class="admonition warning">
+<p class="admonition-title">Fields enabled by JavaScript</p>
+<p>Don't use <code>disabled</code> on a field your JavaScript enables later: the server will reject what is typed. Declare a normal field and disable the control from your JavaScript.</p>
+</div>
 <hr />
 <h2 id="8-hidden-field">8. Hidden Field</h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="x">$this-&gt;addField('Contacto', [</span>

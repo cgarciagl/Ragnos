@@ -852,7 +852,7 @@
 <p>También puedes declarar acciones propias. Cada una se ejecuta <strong>una vez por fila seleccionada</strong>, dentro de su propia transacción:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="x">$this-&gt;addBulkAction('marcarEnviadas', 'Marcar como enviadas', 'marcarEnviada', ['icon' =&gt; 'bi-truck']);</span>
 <a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="x">public function marcarEnviada($id, array $orden)</span>
+<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="x">protected function marcarEnviada($id, array $orden)</span>
 <a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="x">{</span>
 <a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a><span class="x">    if ($orden['status'] === 'Cancelled') {</span>
 <a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a><span class="x">        return 'Está cancelada; no se puede enviar.';   // esta fila queda con error</span>
@@ -862,7 +862,7 @@
 <a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a><span class="x">}</span>
 </code></pre></div>
 <ul>
-<li>El tercer parámetro es el nombre de un método público del dataset o cualquier <em>callable</em>. Recibe la llave primaria y el registro completo.</li>
+<li>El tercer parámetro es el nombre de un método del dataset o cualquier <em>callable</em>. Recibe la llave primaria y el registro completo. Declara el método <code>protected</code>: solo lo llama la acción masiva. Si es <code>public</code>, Ragnos tampoco lo deja responder por URL, porque ahí se saltaría el token, los permisos y los filtros.</li>
 <li>Devolver un texto o <code>false</code>, o llamar a <code>raise()</code>, marca esa fila con error y deshace lo que se hizo en ella. Las demás filas siguen.</li>
 <li><code>addBulkAction()</code> activa por sí sola las acciones masivas. Opciones: <code>icon</code> (Bootstrap Icons) y <code>confirm</code> (texto de confirmación; <code>{0}</code> es el número de registros).</li>
 <li>Solo se procesan registros visibles con los filtros del dataset (<code>_filters()</code>, maestro-detalle, borrado lógico).</li>

@@ -311,7 +311,7 @@
 <li><strong><code>$confirmationMessage</code></strong>: Propiedad de cadena para configurar un mensaje personalizado para el cuadro de diálogo de confirmación si <code>$requireConfirmation</code> es <code>true</code>. Por defecto, usa un mensaje genérico definido en los archivos de idioma del framework.</li>
 <li><strong><code>__construct()</code></strong>: Carga automáticamente el <code>process_helper</code>.</li>
 <li><strong><code>showProgress()</code></strong>: Muestra la interfaz de usuario con la barra de progreso. Calcula automáticamente la URL del endpoint <code>start</code> basándose en el nombre de la clase.</li>
-<li><strong><code>start()</code></strong>: <strong>Debe ser sobreescrito</strong>. Aquí reside la lógica de tu proceso larga duración.</li>
+<li><strong><code>start()</code></strong>: <strong>Debe ser sobreescrito</strong>. Aquí reside la lógica de tu proceso larga duración. Como <code>EventSource</code> solo hace <code>GET</code>, no lleva token CSRF: Ragnos rechaza con 403 el arranque que el navegador marca como venido de otro sitio (<code>Sec-Fetch-Site</code>, que solo se envía por HTTPS o en <code>localhost</code>). Protege además el proceso con <code>checkUserInGroup()</code> en el constructor.</li>
 </ul>
 <hr />
 <h2 id="funciones-del-helper-process_helper">Funciones del Helper (process_helper)</h2>

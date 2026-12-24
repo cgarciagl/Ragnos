@@ -117,7 +117,7 @@ class Products extends RDatasetController
 | `setCanInsert/Update/Delete(bool)` | Allowed operations |
 | `setCanImport(bool)` / `setImportLimit(int)` / `setImportModes([...])` | CSV/XLSX import wizard + `POST <dataset>/import`. Modes (`Ragnos_import_type`): append, update, append_update, append_without_update, delete, copy; each needs its permission (insert/update/delete); delete and copy are off unless listed in setImportModes(). Rows are matched by key fields (`Ragnos_import_keys`; default PK or an is_unique field; addSearch keys accepted by their text) among the records the user can see. Rows go through validation, hooks and audit; all-or-nothing. copy empties only the visible records. |
 | `setReportLimit(int)` | Maximum rows of the advanced report (default 20000; 0 = no limit). Above it, a notice asks for narrower filters. |
-| `setBulkActions()` / `addBulkAction($name, $label, $methodOrCallable, ['icon'=>..., 'confirm'=>...])` | Row checkboxes + "Selected" menu (delete, export, custom) and `POST <dataset>/bulk`; the handler gets `($id, $record)` once per row in its own transaction; return a string/false or `raise()` to flag that row |
+| `setBulkActions()` / `addBulkAction($name, $label, $methodOrCallable, ['icon'=>..., 'confirm'=>...])` | Row checkboxes + "Selected" menu (delete, export, custom) and `POST <dataset>/bulk`; the handler (make it `protected`; it never answers by URL) gets `($id, $record)` once per row in its own transaction; return a string/false or `raise()` to flag that row |
 | `setUseTimeStamps(true)` + `setCreatedField/UpdatedField` | Automatic timestamps |
 | `setUseSoftDeletes(true)` + `setDeletedField('deleted_at')` | Logical delete |
 | `setConflictCheck(bool)` | On by default: if someone else changed the same field since the form was opened, nothing is saved and the user picks a value (409 with `conflicts` in the API, only when `Ragnos_value_ant_<field>` is sent). Different fields never conflict, so a hook that computes from several fields must read the unchanged ones from the DB |
@@ -180,7 +180,8 @@ end of `_after*` because they cannot be rolled back.
 Helpers available in hooks:
 
 - `newValue('field')`: value being saved (insert, update).
-- `oldValue('field')`: value stored in the database (update, delete).
+- `oldValue('field')`: value stored in the database, never the client's (update, delete); the key in
+  `addSearch` fields, null when empty. Not for computed (`query`) fields: query them again.
 - `fieldHasChanged('field')`: true if the update changes it. False when a partial API/MCP
   update doesn't send the field; `newValue()` is null there, so don't compare it by hand.
 - `raise('message')`: abort with a friendly message to the user.
@@ -239,7 +240,8 @@ rule. The third parameter of `addSearch()` only narrows the lookup window.
   `cache` (seconds). SQL is portable (backticks); for dates use
   `Ragnos\Database\PortableSql::year()/month()/yearMonth()`. A callable can replace the SQL.
   `Accept: application/json` returns the computed widgets.
-- Custom actions are extra public methods of the dataset; return JSON with
+- Custom actions are extra public methods of the dataset (reachable by URL with any verb: check
+  the method and permissions if they write; keep helpers `protected`); return JSON with
   `$this->response->setJSON([...])` and read input with `getInputValue('name')`.
 
 ## Custom views: accessibility and mobile
@@ -271,7 +273,10 @@ separate API controllers for datasets.
 
 CSRF and secure headers are on by default; Ragnos' JavaScript sends the token
 (`Ragnos.Http.csrfHeaders()` for your own `fetch`). File uploads block executable
-extensions. `readonly` is enforced server-side. Audit log records who changed what.
+extensions. `readonly` and `disabled` are enforced server-side against the
+stored record (an insert saves the field's `default`); hooks may still set them. Changing a
+password closes the account's other sessions and revokes its API token. Never change data on
+`GET`: save/delete/import/bulk answer 405. Audit log records who changed what.
 The native login (web and API) locks after 5 wrong passwords per user and IP for 15
 minutes (API: 429 + `Retry-After`); limits are `RagnosConfig::$loginMaxFailures*`.
 Export CSV with `arrayToCSVFile()` (or `csvSafeCell()` per cell): it neutralizes

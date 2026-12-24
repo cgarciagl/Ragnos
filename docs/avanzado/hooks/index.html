@@ -346,7 +346,7 @@ Son el mecanismo principal para <strong>extender comportamiento</strong> sin rom
 <p>Para facilitar la lógica de negocio, Ragnos proporciona funciones helper para inspeccionar el estado de los datos:</p>
 <ul>
 <li><strong><code>newValue('campo')</code></strong>: Valor que se está intentando guardar (payload de la petición).</li>
-<li><strong><code>oldValue('campo')</code></strong>: Valor original que ya existe en la base de datos (antes de la modificación).</li>
+<li><strong><code>oldValue('campo')</code></strong>: Valor original que ya existe en la base de datos (antes de la modificación). En <code>_beforeUpdate()</code> y <code>_afterUpdate()</code> se lee del registro guardado, no de la petición, así que puedes apoyar en él una regla de negocio. En un campo <code>addSearch</code> es la llave. Los campos calculados (<code>query</code>) no están en la tabla: vuelve a consultarlos si una regla depende de ellos.</li>
 </ul>
 <table>
 <thead>

@@ -561,6 +561,38 @@ Simplemente agrega la clave <code>tab</code> al array de configuracion del campo
 <li>No editable</li>
 </ul>
 <p><strong>¿Cómo funciona?</strong> Ragnos traduce <code>readonly</code> a la regla interna <code>readonly_Ragnos[campo]</code>, definida en la clase <code>RagnosRules</code>. Al guardar, compara el valor recibido con el valor original del registro (<code>fieldHasChanged()</code>); si alguien lo alteró (por ejemplo, manipulando el formulario o enviándolo por la API), la validación falla con el mensaje <em>"El campo no puede modificarse."</em>. Así, <code>readonly</code> no es solo visual: también se protege en el servidor.</p>
+<p>Antes de escribir, Ragnos hace una segunda comprobación contra el registro guardado, no contra lo que envía el navegador, y la aplica igual a los campos <code>disabled</code>:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Operación</th>
+<th style="text-align: left;">Qué hace con un campo <code>readonly</code> o <code>disabled</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Edición, mismo valor o sin enviar</td>
+<td style="text-align: left;">Nada: conserva lo guardado</td>
+</tr>
+<tr>
+<td style="text-align: left;">Edición, otro valor</td>
+<td style="text-align: left;">Rechaza el guardado con el mensaje anterior</td>
+</tr>
+<tr>
+<td style="text-align: left;">Alta, el campo tiene <code>default</code></td>
+<td style="text-align: left;">Guarda el <code>default</code>, aunque la petición traiga otro valor</td>
+</tr>
+<tr>
+<td style="text-align: left;">Alta, sin <code>default</code></td>
+<td style="text-align: left;">Rechaza cualquier valor enviado</td>
+</tr>
+</tbody>
+</table>
+<p>Tus hooks sí pueden cambiarlo con <code>$data['campo'] = ...</code>.</p>
+<div class="admonition warning">
+<p class="admonition-title">Campos que se habilitan con JavaScript</p>
+<p>No uses <code>disabled</code> en un campo que tu JavaScript habilita después: el servidor rechazará lo que se capture. Declara el campo normal y deshabilita el control desde tu JavaScript.</p>
+</div>
 <hr />
 <h2 id="8-campo-hidden">8. Campo hidden</h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="x">$this-&gt;addField('Contacto', [</span>

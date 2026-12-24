@@ -229,6 +229,10 @@
 <ul class="nav flex-column">
 </ul>
 </li>
+<li class="nav-item" data-bs-level="2"><a class="nav-link" href="#password-changes-and-open-sessions">Password Changes and Open Sessions</a>
+<ul class="nav flex-column">
+</ul>
+</li>
 <li class="nav-item" data-bs-level="2"><a class="nav-link" href="#two-step-verification-totp">Two-Step Verification (TOTP)</a>
 <ul class="nav flex-column">
 </ul>
@@ -541,6 +545,8 @@ Call it at the start of any function that requires authentication, or in the con
 <p class="admonition-title">Behind a proxy or load balancer</p>
 <p>List the proxy's address in <code>$proxyIPs</code> (<code>app/Config/App.php</code>). Otherwise Ragnos sees every user with the proxy's address: they share the per-IP limit, and one person's failures lock that account for everyone. With several servers, use a shared cache (Redis or Memcached) so they count together.</p>
 </div>
+<h2 id="password-changes-and-open-sessions">Password Changes and Open Sessions</h2>
+<p>With the native login, changing the password closes the account's other sessions and revokes its API token, whether the user does it from <em>Change password</em> (the current session stays open) or an administrator does it in <em>Users</em>. That is what you want when you suspect someone else knows the password. API clients must request a new token.</p>
 <h2 id="two-step-verification-totp">Two-Step Verification (TOTP)</h2>
 <p>Each user can turn on two-step verification from <strong>My profile</strong>: they scan the QR code with their authenticator app (Google Authenticator, Microsoft Authenticator, Authy, 1Password...), confirm with a code and get 10 single-use <strong>recovery codes</strong>. From then on, signing in asks for the 6-digit code after the password.</p>
 <ul>

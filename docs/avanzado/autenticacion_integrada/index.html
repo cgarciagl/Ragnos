@@ -229,6 +229,10 @@
 <ul class="nav flex-column">
 </ul>
 </li>
+<li class="nav-item" data-bs-level="2"><a class="nav-link" href="#cambio-de-contrasena-y-sesiones-abiertas">Cambio de contraseña y sesiones abiertas</a>
+<ul class="nav flex-column">
+</ul>
+</li>
 <li class="nav-item" data-bs-level="2"><a class="nav-link" href="#verificacion-en-dos-pasos-totp">Verificación en dos pasos (TOTP)</a>
 <ul class="nav flex-column">
 </ul>
@@ -541,6 +545,8 @@ Se recomienda llamarlo al inicio de cualquier función que requiera autenticaci�
 <p class="admonition-title">Detrás de un proxy o balanceador</p>
 <p>Declara la dirección del proxy en <code>$proxyIPs</code> (<code>app/Config/App.php</code>). Si no, Ragnos ve a todos los usuarios con la dirección del proxy: comparten el límite por IP y los fallos de uno bloquean esa cuenta para todos. Con varios servidores, usa una caché compartida (Redis o Memcached) para que cuenten juntos.</p>
 </div>
+<h2 id="cambio-de-contrasena-y-sesiones-abiertas">Cambio de contraseña y sesiones abiertas</h2>
+<p>Con el login nativo, cambiar la contraseña cierra las demás sesiones de esa cuenta y anula su token de la API, tanto si la cambia el usuario desde <em>Cambiar contraseña</em> (su sesión actual sigue abierta) como si lo hace un administrador en <em>Usuarios</em>. Es lo que esperas al sospechar que alguien más conoce la contraseña. Los clientes de la API deben volver a pedir su token.</p>
 <h2 id="verificacion-en-dos-pasos-totp">Verificación en dos pasos (TOTP)</h2>
 <p>Cada usuario puede activar la verificación en dos pasos desde <strong>Mi perfil</strong>: escanea el código QR con su app autenticadora (Google Authenticator, Microsoft Authenticator, Authy, 1Password...), confirma con un código y recibe 10 <strong>códigos de respaldo</strong> de un solo uso. Desde entonces, al entrar se le pide el código de 6 dígitos después de la contraseña.</p>
 <ul>

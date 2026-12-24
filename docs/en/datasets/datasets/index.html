@@ -852,7 +852,7 @@
 <p>You can also declare your own actions. Each one runs <strong>once per selected row</strong>, inside its own transaction:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="x">$this-&gt;addBulkAction('markShipped', 'Mark as shipped', 'markOneShipped', ['icon' =&gt; 'bi-truck']);</span>
 <a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="x">public function markOneShipped($id, array $order)</span>
+<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="x">protected function markOneShipped($id, array $order)</span>
 <a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="x">{</span>
 <a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a><span class="x">    if ($order['status'] === 'Cancelled') {</span>
 <a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a><span class="x">        return 'It is cancelled; it cannot be shipped.';   // this row is flagged</span>
@@ -862,7 +862,7 @@
 <a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a><span class="x">}</span>
 </code></pre></div>
 <ul>
-<li>The third parameter is the name of a public method of the dataset or any <em>callable</em>. It receives the primary key and the full record.</li>
+<li>The third parameter is the name of a method of the dataset or any <em>callable</em>. It receives the primary key and the full record. Declare the method <code>protected</code>: only the bulk action calls it. If it is <code>public</code>, Ragnos still won't let it answer by URL, because there it would skip the token, the permissions and the filters.</li>
 <li>Returning a string or <code>false</code>, or calling <code>raise()</code>, flags that row with an error and rolls back what was done to it. The other rows go on.</li>
 <li><code>addBulkAction()</code> turns bulk actions on by itself. Options: <code>icon</code> (Bootstrap Icons) and <code>confirm</code> (confirmation text; <code>{0}</code> is the number of records).</li>
 <li>Only records visible with the dataset filters are processed (<code>_filters()</code>, master-detail, soft delete).</li>
