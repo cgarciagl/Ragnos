@@ -409,6 +409,97 @@
 </tr>
 </tbody>
 </table>
+<h3 id="how-much-data-can-it-take">How much data can it take?</h3>
+<p>More than it seems. We measured it with a million customers, a million orders, a million payments and two million order lines (a 514 MB file), on a 4-core machine and in the same session as MariaDB with 2 GB of memory for data:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Operation with a million records</th>
+<th style="text-align: left;">SQLite</th>
+<th style="text-align: left;">MariaDB</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">First page of orders</td>
+<td style="text-align: left;">0.06 s</td>
+<td style="text-align: left;">0.2 s</td>
+</tr>
+<tr>
+<td style="text-align: left;">Last page of orders</td>
+<td style="text-align: left;">1.6 s</td>
+<td style="text-align: left;">0.3 s</td>
+</tr>
+<tr>
+<td style="text-align: left;">Filter orders by status</td>
+<td style="text-align: left;">0.1 s</td>
+<td style="text-align: left;">0.3 s</td>
+</tr>
+<tr>
+<td style="text-align: left;">Sort by the text of a relation</td>
+<td style="text-align: left;">0.2 s</td>
+<td style="text-align: left;">0.6 to 1.2 s</td>
+</tr>
+<tr>
+<td style="text-align: left;">Search a text in customers, all columns</td>
+<td style="text-align: left;">1.4 s</td>
+<td style="text-align: left;">0.5 s</td>
+</tr>
+<tr>
+<td style="text-align: left;">Search a number in orders, with a computed total</td>
+<td style="text-align: left;">1.3 s</td>
+<td style="text-align: left;">1 s</td>
+</tr>
+<tr>
+<td style="text-align: left;">Orders with a total above 10,000</td>
+<td style="text-align: left;">1.1 s</td>
+<td style="text-align: left;">1.1 s</td>
+</tr>
+</tbody>
+</table>
+<p>Saving a record takes about 5 milliseconds and importing 5,000 rows, less than 2 seconds. What sets the limit is how many people work on those tables at once (typical time, with one action every 3 seconds per person):</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">People at once</th>
+<th style="text-align: left;">First page</th>
+<th style="text-align: left;">Save</th>
+<th style="text-align: left;">Search all columns</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">10</td>
+<td style="text-align: left;">0.07 s</td>
+<td style="text-align: left;">0.01 s</td>
+<td style="text-align: left;">1.5 s</td>
+</tr>
+<tr>
+<td style="text-align: left;">25</td>
+<td style="text-align: left;">0.07 s</td>
+<td style="text-align: left;">0.01 s</td>
+<td style="text-align: left;">1.6 s</td>
+</tr>
+<tr>
+<td style="text-align: left;">50</td>
+<td style="text-align: left;">0.2 s</td>
+<td style="text-align: left;">0.02 s</td>
+<td style="text-align: left;">4 s</td>
+</tr>
+<tr>
+<td style="text-align: left;">100</td>
+<td style="text-align: left;">1.7 s</td>
+<td style="text-align: left;">2 s</td>
+<td style="text-align: left;">8.5 s</td>
+</tr>
+</tbody>
+</table>
+<p>No save was lost in the test and <em>database is locked</em> never appeared. As a rule, SQLite is comfortable with <strong>a million records and about 25 people</strong>. With 50 it is still usable, except for searches across all columns. Beyond that, use MySQL/MariaDB or PostgreSQL.</p>
+<p>Two things to watch with large tables:</p>
+<ul>
+<li><strong>Reports that add up the whole table are the weak spot.</strong> The demo's sales summaries, which go through the two million lines, took 2 to 9 seconds, and one did not finish in 100 (6 on MariaDB). PHP also runs every SQLite query twice: once up to the first row and again when reading it. Ragnos avoids this in its lists; in your own reports, keep the result with <code>getCachedData()</code>.</li>
+<li><strong>A large import holds up anyone who wants to save.</strong> Importing 20,000 rows took 6 seconds; people who saved meanwhile waited up to 3.6. If you raise the limit with <code>setImportLimit()</code>, raise <code>busyTimeout</code> to match.</li>
+</ul>
 <h2 id="2-versions-and-php-extension">2. Versions and PHP extension</h2>
 <table>
 <thead>

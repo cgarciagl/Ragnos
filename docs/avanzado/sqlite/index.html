@@ -409,6 +409,97 @@
 </tr>
 </tbody>
 </table>
+<h3 id="cuantos-datos-aguanta">¿Cuántos datos aguanta?</h3>
+<p>Más de los que parece. Lo medimos con un millón de clientes, un millón de órdenes, un millón de pagos y dos millones de renglones (un archivo de 514 MB), en una máquina de 4 núcleos y en la misma sesión que MariaDB con 2 GB de memoria para datos:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Operación con un millón de registros</th>
+<th style="text-align: left;">SQLite</th>
+<th style="text-align: left;">MariaDB</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Primera página de órdenes</td>
+<td style="text-align: left;">0.06 s</td>
+<td style="text-align: left;">0.2 s</td>
+</tr>
+<tr>
+<td style="text-align: left;">Última página de órdenes</td>
+<td style="text-align: left;">1.6 s</td>
+<td style="text-align: left;">0.3 s</td>
+</tr>
+<tr>
+<td style="text-align: left;">Filtrar órdenes por estado</td>
+<td style="text-align: left;">0.1 s</td>
+<td style="text-align: left;">0.3 s</td>
+</tr>
+<tr>
+<td style="text-align: left;">Ordenar por el texto de una relación</td>
+<td style="text-align: left;">0.2 s</td>
+<td style="text-align: left;">0.6 a 1.2 s</td>
+</tr>
+<tr>
+<td style="text-align: left;">Buscar un texto en clientes, en todas las columnas</td>
+<td style="text-align: left;">1.4 s</td>
+<td style="text-align: left;">0.5 s</td>
+</tr>
+<tr>
+<td style="text-align: left;">Buscar un número en órdenes, con un total calculado</td>
+<td style="text-align: left;">1.3 s</td>
+<td style="text-align: left;">1 s</td>
+</tr>
+<tr>
+<td style="text-align: left;">Órdenes con total mayor que 10 000</td>
+<td style="text-align: left;">1.1 s</td>
+<td style="text-align: left;">1.1 s</td>
+</tr>
+</tbody>
+</table>
+<p>Guardar un registro toma unos 5 milisegundos e importar 5 000 filas, menos de 2 segundos. Lo que pone el límite es la gente trabajando a la vez sobre esas tablas (tiempo normal, con una acción cada 3 segundos por persona):</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Personas a la vez</th>
+<th style="text-align: left;">Primera página</th>
+<th style="text-align: left;">Guardar</th>
+<th style="text-align: left;">Buscar en todas las columnas</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">10</td>
+<td style="text-align: left;">0.07 s</td>
+<td style="text-align: left;">0.01 s</td>
+<td style="text-align: left;">1.5 s</td>
+</tr>
+<tr>
+<td style="text-align: left;">25</td>
+<td style="text-align: left;">0.07 s</td>
+<td style="text-align: left;">0.01 s</td>
+<td style="text-align: left;">1.6 s</td>
+</tr>
+<tr>
+<td style="text-align: left;">50</td>
+<td style="text-align: left;">0.2 s</td>
+<td style="text-align: left;">0.02 s</td>
+<td style="text-align: left;">4 s</td>
+</tr>
+<tr>
+<td style="text-align: left;">100</td>
+<td style="text-align: left;">1.7 s</td>
+<td style="text-align: left;">2 s</td>
+<td style="text-align: left;">8.5 s</td>
+</tr>
+</tbody>
+</table>
+<p>En la prueba no se perdió ningún guardado ni apareció <em>database is locked</em>. Como regla, SQLite va cómodo con <strong>un millón de registros y unas 25 personas</strong>. Con 50 sigue siendo usable, salvo las búsquedas en todas las columnas. Para más, usa MySQL/MariaDB o PostgreSQL.</p>
+<p>Dos cuidados con tablas grandes:</p>
+<ul>
+<li><strong>Los reportes que suman toda la tabla son el punto débil.</strong> Los resúmenes de ventas de la demo, que recorren los dos millones de renglones, tardaron de 2 a 9 segundos, y uno no terminó en 100 (en MariaDB, 6). PHP, además, ejecuta dos veces cada consulta de SQLite: una hasta la primera fila y otra al leerla. Ragnos lo evita en sus listados; en tus propios reportes, guarda el resultado con <code>getCachedData()</code>.</li>
+<li><strong>Una importación grande detiene a quien quiere guardar.</strong> Importar 20 000 filas tomó 6 segundos; quien guardó mientras tanto esperó hasta 3.6. Si subes el tope con <code>setImportLimit()</code>, sube también <code>busyTimeout</code> para que alcance.</li>
+</ul>
 <h2 id="2-versiones-y-extension-de-php">2. Versiones y extensión de PHP</h2>
 <table>
 <thead>

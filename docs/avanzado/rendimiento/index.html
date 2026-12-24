@@ -331,6 +331,7 @@
 </tr>
 </tbody>
 </table>
+<p>SQLite se midió después, en otra máquina: sus tiempos están en <a href="../sqlite/#cuantos-datos-aguanta">¿Cuántos datos aguanta?</a>.</p>
 <p>El reporte avanzado y las importaciones se midieron en MariaDB:</p>
 <table>
 <thead>
@@ -380,7 +381,7 @@
 <ul>
 <li>Es un solo <code>SUM</code>, <code>AVG</code>, <code>MIN</code> o <code>MAX</code> sobre una tabla, sin más condiciones que la que une el renglón con el registro.</li>
 <li>La condición usa el campo ID del dataset, y es un número entero en las dos tablas.</li>
-<li>El motor es MySQL, MariaDB o PostgreSQL.</li>
+<li>El motor es MySQL, MariaDB, PostgreSQL o SQLite.</li>
 <li>La búsqueda es de tres caracteres o más y no hay otra condición: ni otro filtro, ni <code>_filters()</code>, ni un maestro. Con otra condición quedan menos filas y conviene ir una por una.</li>
 </ul>
 <p>Con cualquier otra consulta (<code>COUNT</code>, <code>COALESCE(SUM(...), 0)</code>, varias tablas) el resultado es igual de correcto, pero se calcula registro por registro: en la prueba, de dos a cinco veces más lento.</p>
