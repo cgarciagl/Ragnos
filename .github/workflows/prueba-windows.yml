@@ -35,37 +35,6 @@ jobs:
         run: |
           git clone -q --depth 1 https://github.com/cgarciagl/Ragnos /c/src2; mkdir -p /c/temp/ragnos-nuevo
           cd /c/src2; git -c core.autocrlf=false archive HEAD | tar x -C /c/temp/ragnos-nuevo; ls -a /c/temp/ragnos-nuevo
-      - name: rsync y circunflejo en Git Bash
-        continue-on-error: true
-        shell: bash
-        run: |
-          which rsync || echo "SIN RSYNC en Git Bash"
-          mkdir -p /c/t1; cd /c/t1; composer init -q -n --name=a/b; composer require --no-install -n codeigniter4/framework:^4.7.7 -W 2>&1 | tail -2; grep framework composer.json
-      - name: Circunflejo en PowerShell
-        continue-on-error: true
-        shell: pwsh
-        run: |
-          foreach ($q in 'sin','con') {
-            mkdir C:\ps$q | Out-Null; cd C:\ps$q; composer init -q -n --name=a/b
-            if ($q -eq 'sin') { composer require --no-install -q -n codeigniter4/framework:^4.7.7 -W } else { composer require --no-install -q -n "codeigniter4/framework:^4.7.7" -W }
-            echo "PowerShell $q comillas:"; Select-String framework composer.json
-          }
-      - name: Circunflejo en cmd
-        continue-on-error: true
-        shell: cmd
-        run: |
-          mkdir C:\t4
-          cd C:\t4
-          call composer init -q -n --name=a/b
-          call composer require --no-install -q -n codeigniter4/framework:^4.7.7 -W
-          echo cmd sin comillas
-          findstr framework composer.json
-          mkdir C:\t5
-          cd C:\t5
-          call composer init -q -n --name=a/b
-          call composer require --no-install -q -n "codeigniter4/framework:^4.7.7" -W
-          echo cmd con comillas
-          findstr framework composer.json
       - name: Paso 4 con robocopy
         shell: pwsh
         run: |
@@ -73,17 +42,6 @@ jobs:
           robocopy C:\temp\ragnos-nuevo\src src /MIR /NFL /NDL /NJH; echo "robocopy src: $LASTEXITCODE"
           robocopy C:\temp\ragnos-nuevo\public\assets public\assets /E /XF custom.js custom.css /NFL /NDL /NJH; echo "robocopy assets: $LASTEXITCODE"
           echo "queda src\Viejo.php: $(Test-Path src\Viejo.php)"; Select-String miFuncion public\assets\js\custom.js
-          git diff --no-index --stat --ignore-space-at-eol src C:\temp\ragnos-nuevo\src
-          exit 0
-      - name: Paso 5 en PowerShell (copia aparte)
-        continue-on-error: true
-        shell: pwsh
-        run: |
-          git clone -q C:\crm C:\crmps; cd C:\crmps
-          git fetch --no-tags --depth 1 https://github.com/cgarciagl/Ragnos refs/tags/v${{ matrix.desde }}:refs/ragnos/anterior refs/heads/main:refs/ragnos/nueva
-          git diff --output=../ps.patch refs/ragnos/anterior refs/ragnos/nueva -- app public/assets/js/custom.js public/assets/css/custom.css ':!app/Controllers/Tienda'
-          git apply --3way --whitespace=nowarn ../ps.patch 2>&1 | Select-String -NotMatch 'cleanly|direct'
-          echo "archivos cambiados:"; (git status --short | Measure-Object -Line).Lines
           exit 0
       - name: Paso 5 en Git Bash (texto de la guía)
         shell: bash
@@ -108,8 +66,8 @@ jobs:
         shell: bash
         run: |
           cd /c/crm; composer require -n codeigniter4/framework:^4.7.7 -W 2>&1 | tail -4; grep codeigniter4 composer.json
-          D="$(ls -d /c/Program\ Files/MySQL/*/bin /c/mysql*/bin 2>/dev/null | head -1)"; echo "mysql en: $D"; export PATH="$PATH:$D"
-          mysqld --version; mkdir -p /c/mydata; mysqld --initialize-insecure --datadir='C:\mydata'; (mysqld --datadir='C:\mydata' --port=3307 --mysqlx=OFF > /c/my.log 2>&1 &); sleep 12
+          curl -sL -o /c/m.zip https://archive.mariadb.org/mariadb-10.11.9/winx64-packages/mariadb-10.11.9-winx64.zip; cd /c; 7z x -y m.zip > /dev/null; export PATH="$PATH:/c/mariadb-10.11.9-winx64/bin"; cd /c/crm
+          mysql_install_db.exe --datadir='C:\mydata' --port=3307 | tail -1; (mysqld --datadir='C:\mydata' --port=3307 --console > /c/my.log 2>&1 &); sleep 8
           M="mysql -uroot --protocol=TCP --port=3307 -h127.0.0.1 --default-character-set=utf8mb4"
           $M -e "create database ragnos character set utf8mb4"; $M ragnos < sampledatabase/ragnos_base.sql; $M ragnos < sampledatabase/demo_classicmodels.sql
           sed -i "s#^app.baseURL.*#app.baseURL = 'http://localhost:8080/'#; s#^database.default.hostname.*#database.default.hostname = 127.0.0.1#; s#^database.default.port.*#database.default.port = 3307#" .env
@@ -118,3 +76,4 @@ jobs:
           curl -s -c /c/j -o /dev/null -w 'login %{http_code} %{redirect_url}\n' -d 'usuario=admin&pword=admin' http://localhost:8080/admin/login
           for u in admin/index usuarios tienda/clientes tienda/tablero auditoria admin/perfil tienda/proceso/showprogress; do curl -s -b /c/j -o /c/o.html -w "$u %{http_code} " http://localhost:8080/$u; (grep -oE '\b(Admin|Ragnos|Demo)\.[a-zA-Z]+_[a-zA-Z_]+' /c/o.html || true) | sort -u | head -3; echo; done
           grep -hE '^(CRITICAL|ERROR)' writable/logs/*.log | head -5 || true
+          git add -A 2>/dev/null; git reset -q --hard; git clean -fdq app src public/assets; echo "tras volver atrás: $(git status --short | wc -l) cambios; Viejo.php: $(ls src/Viejo.php)"
