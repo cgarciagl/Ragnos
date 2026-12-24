@@ -430,10 +430,52 @@ $this->addField('documento_adjunto', [
 | `uploadPath` | Ruta relativa a la carpeta pública donde se guardarán los archivos. Por defecto: `assets/uploads`.               |
 | `rules`      | Reglas de validación estándar de CodeIgniter 4 para archivos (`uploaded`, `max_size`, `ext_in`, `mime_in`, etc). |
 | `accept`     | (Opcional) Atributo HTML `accept` del selector de archivos, p. ej. `'.pdf,.docx'`. Solo filtra el diálogo del navegador; la validación real la hacen `ext_in` o `mime_in`. En `imageupload` vale `image/*` por defecto. |
+| `downloadExtensions` | (Opcional) Lista de extensiones que normalmente se bloquean pero que **este** campo acepta, entregándolas siempre como **descarga** (nunca se abren en el navegador). Útil para formatos que son datos, como el XML de una factura CFDI. Ver [Seguridad de las subidas](#seguridad-de-las-subidas). |
 
 !!! warning "Importante sobre `uploaded`"
 
     Aunque Ragnos maneja la opcionalidad en edición, si deseas que el archivo sea **obligatorio al crear**, debes incluir la regla `uploaded[campo]`. Ragnos la removerá automáticamente solo cuando sea seguro hacerlo (edición manteniendo archivo previo).
+
+### Seguridad de las subidas
+
+Los archivos subidos se guardan dentro de la carpeta pública (`public/`) y los sirve el servidor web **directamente**, sin pasar por los filtros de CodeIgniter. Por eso Ragnos protege las subidas de forma automática, sin que tengas que configurar nada:
+
+- **Código que ejecutaría el servidor** (`.php`, `.phtml`, `.phar`, `.cgi`, `.pl`, `.py`, `.sh`, `.asp`, `.aspx`, `.jsp`, `.htaccess`…) se **rechaza siempre**. No hay forma de habilitarlo.
+- **Archivos que el navegador interpreta como una página** (`.html`, `.htm`, `.xhtml`, `.svg`, `.xml`, `.xsl`, `.mhtml`…) se rechazan **por defecto**, porque un `.svg` o `.html` con un script, abierto por su URL, ejecutaría código en el dominio de tu aplicación (XSS almacenado).
+- La comprobación no se basa solo en la extensión del nombre: Ragnos revisa la extensión del cliente, la que deduce del **contenido real** (finfo) y el tipo MIME, así que renombrar un archivo malicioso no sirve.
+
+Cuando el dato mismo es uno de esos formatos interpretables (por ejemplo, el **XML de una factura CFDI**), puedes permitirlo en un campo concreto con `downloadExtensions`:
+
+```php
+$this->addField('cfdi', [
+    'label'              => 'XML de la factura (CFDI)',
+    'type'               => 'fileupload',
+    'uploadPath'         => 'assets/docs/cfdi',
+    'downloadExtensions' => ['xml'],   // por defecto: nada permitido
+]);
+```
+
+Al activarlo:
+
+- El archivo se acepta **solo si todas** sus extensiones detectadas están en la lista blanca (renombrar un `.php` a `.xml` sigue sin colarse).
+- Los ejecutables del servidor (`.php`, `.htaccess`…) **nunca** se permiten, aunque los pongas en la lista; se descartan y se registra un aviso.
+- Ragnos deja en la carpeta de subida un archivo `.htaccess` que obliga a **descargar** esos tipos en lugar de abrirlos (`Content-Disposition: attachment`, `X-Content-Type-Options: nosniff`) y apaga el motor PHP. Así el archivo nunca se ejecuta, ni siquiera abriéndolo por su URL directa.
+
+!!! danger "Nginx no lee `.htaccess`"
+
+    El `.htaccess` que genera Ragnos **solo protege en Apache**. Nginx sirve `public/` directamente e ignora los `.htaccess`, así que **sin una regla equivalente el archivo NO se entrega como descarga** y volvería a abrirse en el navegador. Si usas Nginx y activas `downloadExtensions`, añade a mano una regla como esta en el bloque `server` del sitio:
+
+    ```nginx
+    # Entrega como descarga los archivos que el navegador interpretaría.
+    location ~* ^/assets/.*\.(xml|xsl|xslt|svg|svgz|html?|xht|xhtml|shtml|mht|mhtml|hta|swf)$ {
+        types { }
+        default_type application/octet-stream;
+        add_header Content-Disposition "attachment" always;
+        add_header X-Content-Type-Options "nosniff" always;
+    }
+    ```
+
+    Ajusta la ruta (`/assets/...`) a tu `uploadPath`. Las imágenes y los PDF no se ven afectados.
 
 ---
 

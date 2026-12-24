@@ -430,10 +430,52 @@ $this->addField('attached_document', [
 | `uploadPath` | Path relative to the public folder where files will be saved. Default: `assets/uploads`.         |
 | `rules`      | Standard CodeIgniter 4 file validation rules (`uploaded`, `max_size`, `ext_in`, `mime_in`, etc). |
 | `accept`     | (Optional) HTML `accept` attribute of the file picker, e.g. `'.pdf,.docx'`. It only filters the browser dialog; real validation comes from `ext_in` or `mime_in`. For `imageupload` it defaults to `image/*`. |
+| `downloadExtensions` | (Optional) List of extensions that are normally blocked but that **this** field accepts, always serving them as a **download** (never opened in the browser). Useful for formats that are data, such as the XML of a CFDI invoice. See [Upload security](#upload-security). |
 
 !!! warning "Important on `uploaded`"
 
     Although Ragnos handles optionality during editing, if you want the file to be **mandatory upon creation**, you must include the `uploaded[field]` rule. Ragnos will automatically remove it only when it is safe to do so (editing while keeping the previous file).
+
+### Upload security
+
+Uploaded files are stored inside the public folder (`public/`) and served by the web server **directly**, without going through CodeIgniter's filters. That is why Ragnos protects uploads automatically, with no configuration on your part:
+
+- **Code the server would execute** (`.php`, `.phtml`, `.phar`, `.cgi`, `.pl`, `.py`, `.sh`, `.asp`, `.aspx`, `.jsp`, `.htaccess`…) is **always rejected**. There is no way to enable it.
+- **Files the browser interprets as a page** (`.html`, `.htm`, `.xhtml`, `.svg`, `.xml`, `.xsl`, `.mhtml`…) are rejected **by default**, because a `.svg` or `.html` containing a script, opened by its URL, would run code in your application's origin (stored XSS).
+- The check is not based on the file name's extension alone: Ragnos inspects the client extension, the one it derives from the **real content** (finfo) and the MIME type, so renaming a malicious file does not help.
+
+When the data itself is one of those renderable formats (for example, the **XML of a CFDI invoice**), you can allow it on a specific field with `downloadExtensions`:
+
+```php
+$this->addField('cfdi', [
+    'label'              => 'Invoice XML (CFDI)',
+    'type'               => 'fileupload',
+    'uploadPath'         => 'assets/docs/cfdi',
+    'downloadExtensions' => ['xml'],   // default: nothing allowed
+]);
+```
+
+When enabled:
+
+- The file is accepted **only if all** of its detected extensions are on the allow list (renaming a `.php` to `.xml` still does not get through).
+- Server executables (`.php`, `.htaccess`…) are **never** allowed, even if you list them; they are dropped and a warning is logged.
+- Ragnos drops a `.htaccess` file in the upload folder that forces those types to be **downloaded** instead of opened (`Content-Disposition: attachment`, `X-Content-Type-Options: nosniff`) and turns the PHP engine off. The file therefore never executes, not even when opened by its direct URL.
+
+!!! danger "Nginx does not read `.htaccess`"
+
+    The `.htaccess` Ragnos generates **only protects Apache**. Nginx serves `public/` directly and ignores `.htaccess` files, so **without an equivalent rule the file is NOT delivered as a download** and would open in the browser again. If you use Nginx and enable `downloadExtensions`, add a rule like this by hand in the site's `server` block:
+
+    ```nginx
+    # Serve as a download the files the browser would interpret.
+    location ~* ^/assets/.*\.(xml|xsl|xslt|svg|svgz|html?|xht|xhtml|shtml|mht|mhtml|hta|swf)$ {
+        types { }
+        default_type application/octet-stream;
+        add_header Content-Disposition "attachment" always;
+        add_header X-Content-Type-Options "nosniff" always;
+    }
+    ```
+
+    Adjust the path (`/assets/...`) to match your `uploadPath`. Images and PDFs are not affected.
 
 ---
 
