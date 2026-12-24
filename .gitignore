@@ -14,6 +14,7 @@ build/*
 .phpunit*
 .vscode/*
 public/assets/img/usuarios/*
+public/assets/uploads/*
 vendor/*
 .env
 writable/*.db

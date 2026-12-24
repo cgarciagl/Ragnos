@@ -55,6 +55,7 @@ plugins:
                 - Reportes Automáticos: avanzado/reportes_automaticos.md
                 - Rendimiento: avanzado/rendimiento.md
                 - Despliegue: avanzado/despliegue.md
+                - Respaldos y recuperación: avanzado/respaldos.md
                 - PostgreSQL: avanzado/postgresql.md
                 - SQLite: avanzado/sqlite.md
                 - Oracle: avanzado/oracle.md
@@ -99,6 +100,7 @@ plugins:
                 - Automatic Reports: avanzado/reportes_automaticos.md
                 - Performance: avanzado/rendimiento.md
                 - Deployment: avanzado/despliegue.md
+                - Backup & Recovery: avanzado/respaldos.md
                 - PostgreSQL: avanzado/postgresql.md
                 - SQLite: avanzado/sqlite.md
                 - Oracle: avanzado/oracle.md

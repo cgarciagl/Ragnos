@@ -93,6 +93,8 @@ return [
     'migrationsNoPermissions' => 'The database lacks the gen_permisos table (editable group permissions).',
     'migrationsNoTwoFactor'  => 'The database lacks the two-step verification columns (older than 2.0).',
     'migrationsHint'         => 'Run php spark migrate.',
+    'migrationsLost'         => 'The migrations table says {0} was already applied, but the change is not in the database. {1}',
+    'migrationsLostHint'     => 'This usually happens when a backup is restored over a newer database. Restore it into an empty one. If it already has new data: DELETE FROM migrations WHERE version IN ({0}), then php spark migrate.',
     'adminOk'                => 'The ADMIN user does not use the sample password',
     'adminDefault'           => 'The ADMIN user still has the sample password "admin".',
     'adminDefaultHint'       => 'Change it from the user menu > Change password before going live.',

@@ -229,5 +229,12 @@ namespace Tests\Ragnos\Regression {
             $this->assertNull($dataset->modelo->runBulkRow('cerrar', 1, $dataset->modelo->customBulkActions['cerrar']['handler']));
             $this->assertSame('cerrada', $this->row()['estado']);
         }
+
+        /** PostgreSQL, Oracle, Firebird y SQL Server fallan al comparar "abc" con una llave numérica. */
+        public function testAnIdOfAnotherTypeIsJustNotFound(): void
+        {
+            $dataset = new Facturas();
+            $this->assertFalse($dataset->_isRecordVisible('abc'));
+        }
     }
 }
