@@ -114,6 +114,9 @@ final class UploadFileTypeTest extends CIUnitTestCase
         $htaccess = FCPATH . 'assets/_uplpoc/.htaccess';
         $this->assertFileExists($htaccess, 'Debe dejarse el .htaccess de descarga');
         $contents = (string) file_get_contents($htaccess);
+        // Con mod_php, Apache responde 500 si un .htaccess usa php_admin_flag.
+        $this->assertStringNotContainsString('php_admin_flag', $contents);
+        $this->assertStringContainsString('php_flag engine off', $contents);
         $this->assertStringContainsString('Content-Disposition attachment', $contents);
         $this->assertStringContainsString('X-Content-Type-Options nosniff', $contents);
         $this->assertStringContainsString('ForceType application/octet-stream', $contents);

@@ -89,7 +89,11 @@ Se recomienda no subir archivos innecesarios al servidor de producción:
 - Documentación interna (`documentacion/`)
 - Archivos SQL de ejemplos (`sampledatabase/`)
 
-## 6. Actualizar Ragnos más adelante
+## 6. Respaldos
+
+Programa desde el primer día un respaldo de la base **y** de los archivos subidos: [Respaldos y recuperación](respaldos.md) trae el script y los pasos para restaurar.
+
+## 7. Actualizar Ragnos más adelante
 
 El núcleo de Ragnos vive en tu proyecto (`src/`), así que `composer update` no lo actualiza. Sigue la guía [Actualizar Ragnos](../fundamentos/actualizacion.md). Antes de salir a producción, confirma también que los filtros `csrf` y `secureheaders` están activos en `app/Config/Filters.php` ([Configuración](../fundamentos/configuracion.md#seguridad-csrf-y-cabeceras-seguras)).
 

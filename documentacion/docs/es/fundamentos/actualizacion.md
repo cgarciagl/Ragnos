@@ -20,13 +20,21 @@ El núcleo de Ragnos viaja **dentro de tu proyecto** (`src/` y `public/assets/`)
 
 ## Procedimiento
 
-1. **Respalda**: *commit* de todo el proyecto en Git y copia de la base de datos. El paso 5 necesita que no queden cambios sin *commit*.
+Funciona igual desde la 1.0 y desde la 1.1. Para saber cuál tienes, mira `require` en tu `composer.json`: la 1.0 pide `"php": "^8.1"` y la 1.1, `"^8.2"`. Si vienes de la 1.0, lee también [Si vienes de la 1.0](#si-vienes-de-la-10).
+
+!!! warning "En Windows, usa Git Bash"
+
+    Ejecuta los comandos de esta guía en **Git Bash** (se instala con Git para Windows). En PowerShell y en `cmd`, Composer no recibe el `^`: `^4.7.7` se convierte en `4.7.7` y tu proyecto se queda fijo en esa versión, sin los parches de seguridad siguientes. La única diferencia es el paso 4, porque Git Bash no trae `rsync`: ahí tienes los comandos para Windows.
+
+1. **Respalda**: *commit* de todo el proyecto en Git y copia de la base de datos y de los archivos subidos ([Respaldos y recuperación](../avanzado/respaldos.md)). El paso 5 necesita que no queden cambios sin *commit*.
 
     El paquete de la 1.1 no traía `.gitignore`. Si tu proyecto no tiene uno, créalo **antes** de ese *commit* para no guardar tus contraseñas ni `vendor/` con el de Ragnos:
 
     ```bash
     curl -o .gitignore https://raw.githubusercontent.com/cgarciagl/Ragnos/main/.gitignore
     ```
+
+    Si ya tienes uno, agrégale `public/assets/uploads/*` y las demás carpetas donde tus usuarios suben archivos: así ni el *commit* ni la vuelta atrás los tocan.
 
 2. **Lee las notas de la versión** en [GitHub Releases](https://github.com/cgarciagl/Ragnos/releases): indican qué archivos de `app/` cambiaron y si hay migraciones.
 3. **Descarga la versión nueva en otra carpeta** (nunca encima de tu proyecto):
@@ -47,7 +55,16 @@ El núcleo de Ragnos viaja **dentro de tu proyecto** (`src/` y `public/assets/`)
           /tmp/ragnos-nuevo/public/assets/ public/assets/
     ```
 
-    En Windows, copia las carpetas con el Explorador sin sobrescribir `custom.js` ni `custom.css`.
+    En Windows, desde PowerShell o `cmd`, en la raíz de tu proyecto:
+
+    ```bat
+    robocopy C:\temp\ragnos-nuevo\src src /MIR
+    robocopy C:\temp\ragnos-nuevo\public\assets public\assets /E /XF custom.js custom.css
+    ```
+
+    `/MIR` borra de `src/` los archivos que ya no existen en la versión nueva; copiar con el Explorador los dejaría ahí. No uses `/MIR` en `public/assets`: borraría los archivos que subieron tus usuarios.
+
+    Copia también el `.htaccess` de la raíz de la versión nueva. Si ya tenías uno propio, agrega sus reglas al tuyo.
 
 5. **Fusiona los archivos compartidos.** Git puede aplicar a tu proyecto solo lo que cambió entre tu versión de Ragnos y la nueva, sin perder lo que tú modificaste.
 
@@ -73,7 +90,13 @@ El núcleo de Ragnos viaja **dentro de tu proyecto** (`src/` y `public/assets/`)
     git checkout --theirs app/Libraries/MenuBuilder.php  # quedarte con el de Ragnos
     ```
 
-    O abre el archivo y decide entre las marcas `<<<<<<<` y `>>>>>>>`: arriba está lo tuyo y abajo lo de Ragnos. Al terminar, `git add` de cada archivo resuelto.
+    O abre el archivo y decide entre las marcas `<<<<<<<` y `>>>>>>>`: arriba está lo tuyo y abajo lo de Ragnos. Al terminar, `git add` de cada archivo resuelto. Los conflictos más comunes son `app/Libraries/MenuBuilder.php` (si agregaste entradas al menú) y `app/Views/admin/login.php` (si pusiste tu logo o tus textos).
+
+    Comprueba que no quede ninguna marca; este comando no debe mostrar nada:
+
+    ```bash
+    grep -rnE '^(<<<<<<<|>>>>>>>)' app public/assets/js/custom.js public/assets/css/custom.css
+    ```
 
     !!! note "Si borraste archivos de Ragnos (por ejemplo, la demo)"
 
@@ -97,13 +120,42 @@ El núcleo de Ragnos viaja **dentro de tu proyecto** (`src/` y `public/assets/`)
 
     ```bash
     composer require codeigniter4/framework:^4.7.7 -W
+    composer update
+    composer audit
+    composer check-platform-reqs
     ```
+
+    `composer update` pone al día las demás librerías y `composer audit` avisa si alguna tiene fallas de seguridad conocidas. No omitas estos dos: un proyecto instalado hace tiempo puede conservar versiones con fallas, como la de `symfony/yaml` que traía la 1.0.0. `composer check-platform-reqs` confirma que lo instalado funciona con tu versión de PHP: ejecútalo también en el servidor, porque el `composer.json` de Ragnos elige los paquetes como si tuvieras PHP 8.4.
 
     `composer.json` no va en la fusión del paso 5 a propósito: Composer reordena la lista cada vez que agregas un paquete (Shield, por ejemplo) y Git lo marca como conflicto. No lo reemplaces por el de Ragnos, porque perderías tus paquetes. Para ver qué cambió entre otras dos versiones: `git diff refs/ragnos/anterior refs/ragnos/nueva -- composer.json`.
 7. **Base de datos**: `php spark migrate`.
 8. **Prueba**: `php spark ragnos:doctor` (revisa `.env`, base de datos, permisos de `writable/` y migraciones pendientes) y un recorrido por las pantallas críticas, buscando textos que aparezcan como clave (`Admin.menu_home`, `Ragnos.Ragnos_...`) en lugar del texto. Si quieres correr las pruebas, instala las dependencias de desarrollo (`composer install`, sin `--no-dev`), copia `tests/` de la versión nueva y ejecuta `vendor/bin/phpunit`. Prueba también tus propios formularios, llamadas `POST` e integraciones. Después, *commit* y despliegue ([Despliegue](../avanzado/despliegue.md)).
 
-Si algo sale mal antes del *commit* final, `git reset --hard` y `git clean -fd app src public/assets` devuelven los archivos al paso 1 (`git clean` borra también cualquier archivo tuyo sin *commit* en esas carpetas); la base se restaura con tu copia.
+## Volver a la versión anterior
+
+**Antes del *commit* final**, desde la raíz del proyecto:
+
+```bash
+git reset --hard            # archivos como en el paso 1
+git clean -fd app src       # quita los que agregó la versión nueva
+composer install --no-dev   # regresa CodeIgniter a la versión de tu composer.lock
+```
+
+`git clean` borra también cualquier archivo tuyo sin *commit* en `app/` y `src/`. **No lo uses sobre `public/`**: ahí están los archivos que suben tus usuarios y los borraría. Los archivos nuevos que queden en `public/assets/` no estorban.
+
+**Después del *commit***, deshazlo con otro, y Composer regresa las dependencias:
+
+```bash
+git revert --no-edit HEAD   # o el identificador del commit de la actualización
+composer install --no-dev
+```
+
+En los dos casos, reinicia PHP (`php-fpm` o Apache): puede dar error 500 mientras conserve en memoria el código nuevo. Los clientes de la API tienen que iniciar sesión otra vez.
+
+**La base de datos**, según lo que haya pasado desde la actualización:
+
+- **Ya hay datos nuevos que quieres conservar**: déjala como está. Ragnos 1.1 funciona sobre una base migrada a la 2.0, porque las migraciones solo agregan columnas y tablas. Ten en cuenta que la 1.1 no pide la verificación en dos pasos ni aplica los permisos editados en pantalla.
+- **Quieres la base de antes**: carga tu copia en una base **vacía**, no encima de la actual ([cómo restaurarla](../avanzado/respaldos.md#restaurar)). Encima, la tabla `migrations` se queda, y cuando vuelvas a actualizar `php spark migrate` creerá que no hay nada que hacer. `ragnos:doctor` detecta ese caso.
 
 ## Notas por versión
 
@@ -145,6 +197,8 @@ Si hiciste la fusión del paso 5, los archivos de `app/` de esta lista ya están
 - **Cambiar la contraseña cierra las demás sesiones y anula el token de la API.** Si comparas a mano, lleva los cambios de `completeLogin()`, `sess()` y `cambiar_password()` de `Controllers/Admin.php` y los de `Controllers/Usuarios.php`.
 - **El token de la API caduca a los 30 días y los que ya existen dejan de valer al actualizar.** Tus integraciones deben iniciar sesión otra vez, y hacerlo de nuevo cuando la API responda 401. El plazo es `$apiTokenLifetime` de `Config/RagnosConfig.php` (0 = no caduca; sin la propiedad valen los 30 días). La base guarda solo la huella del token: si escribías uno a mano en `usu_token`, usa `\Ragnos\Auth\ApiToken::issue($usuarioId)`; si lo leías de la sesión, ya no está ahí ([detalle](../avanzado/guia_modo_api.md#caducidad-del-token)). Si comparas a mano, lleva `login()` y `completeLogin()` de `Controllers/Admin.php`: sin ese cambio la API no acepta ningún token.
 - **La bitácora ya no guarda contraseñas, tokens ni secretos.** Los anteriores siguen ahí hasta que los limpies: copia `app/Commands/AuditRedact.php`, respalda `gen_audit_logs` y ejecuta `php spark ragnos:audit-redact` ([detalle](../avanzado/auditlog.md#contrasenas-tokens-y-secretos)).
+- **Las sesiones abiertas siguen abiertas después de actualizar.** Si quieres que todos vuelvan a entrar, borra los archivos `ci_session*` de `writable/session/` (o vacía la tabla `ci_sessions`, si guardas ahí las sesiones). Las contraseñas no cambian, tampoco las antiguas en MD5: se convierten solas al siguiente inicio de sesión.
+- **Las subidas rechazan archivos SVG, HTML y XML**, porque el navegador podría ejecutar su contenido. Los que ya subieron tus usuarios se conservan y sus registros se pueden editar, pero **siguen abriéndose en el navegador**: revisa los que no reconozcas con `find public -type f \( -name '*.svg' -o -name '*.htm*' -o -name '*.xml' \)`. Si un campo necesita XML (facturas CFDI, por ejemplo), agrega `'downloadExtensions' => ['xml']` a su definición ([detalle](../datasets/campos.md)).
 - **El alta de usuarios ya no propone una contraseña**: hay que escribirla, también por la API y la importación. Si comparas a mano, quita el `default` de `usu_pword` en `Controllers/Usuarios.php`, y pide que la cambien a los usuarios que se hayan quedado con la propuesta.
 - **`.htaccess` en la raíz del proyecto**: cópialo de la versión nueva. En Apache impide descargar el `.env` y el código si el servidor apunta al proyecto y no a `public/`. Si publicas a propósito otra carpeta del proyecto, ponle su propio `.htaccess` con `RewriteEngine On`.
 - **`arrayToCSVFile()`** antepone un apóstrofo a los textos que empiezan como fórmula. Si un programa lee ese archivo, agrega `escapeFormulas: false` ([detalle](../avanzado/helpers.md#arraytocsvfile)).
@@ -158,3 +212,9 @@ Si hiciste la fusión del paso 5, los archivos de `app/` de esta lista ya están
 - **Kit para asistentes de IA**: copia `ai/`, `AGENTS.md`, `CLAUDE.md`, `.cursor/rules/ragnos.mdc` y `.github/copilot-instructions.md` (si ya tienes un `AGENTS.md` propio, agrega tus reglas al final del nuevo).
 - Novedades que no piden cambios, porque viven en `src/`: importar CSV/Excel (`setCanImport`), acciones masivas (`setBulkActions`, `addBulkAction`), permisos por grupo y acción (`setPermissions`) y tableros declarativos (`RDashboardController`).
 
+#### Si vienes de la 1.0
+
+El procedimiento es el mismo; en el paso 5 escribe `refs/tags/v1.0.2` como versión anterior (la 1.0.0, la 1.0.1 y la 1.0.2 tienen el mismo código en `app/` y `src/`). Además de lo anterior:
+
+- **PHP 8.2 como mínimo**, porque la 1.0 aceptaba 8.1. Compruébalo con `php -v` en el servidor antes de empezar y cambia `"php": "^8.1"` por `"^8.2"` en tu `composer.json`.
+- **Si tu API respondía `Undefined property: Config\Format::$jsonEncodeDepth`**, le pasaba a la 1.0 con CodeIgniter 4.7. El paso 5 lo corrige; si comparas a mano, agrega `public int $jsonEncodeDepth = 512;` a `app/Config/Format.php`.

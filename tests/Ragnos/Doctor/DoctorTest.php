@@ -300,6 +300,40 @@ final class DoctorTest extends CIUnitTestCase
         $this->assertSame(DoctorResult::WARN, $doctor->checkDefaultAdminPassword()->status);
     }
 
+    /**
+     * Un respaldo de la 1.1 restaurado encima de una base 2.0 deja la tabla
+     * migrations (que no venía en el respaldo) sin las columnas nuevas.
+     */
+    public function testMigrationRecordedButMissingFromSchema(): void
+    {
+        $db     = $this->memoryDb();
+        $doctor = $this->doctor(['DBDriver' => 'SQLite3', 'database' => ':memory:'], static fn () => $db);
+
+        $db->query('CREATE TABLE gen_usuarios (usu_id INTEGER PRIMARY KEY, usu_login TEXT, usu_pword TEXT)');
+        $db->query('CREATE TABLE gen_permisos (per_id INTEGER PRIMARY KEY)');
+        $db->query('CREATE TABLE gen_filtros (fil_id INTEGER PRIMARY KEY)');
+        $db->query('CREATE TABLE migrations (id INTEGER PRIMARY KEY, version TEXT, class TEXT, "group" TEXT, namespace TEXT, time INTEGER, batch INTEGER)');
+        $record = static fn (string $version) => $db->table('migrations')->insert([
+            'version' => $version, 'class' => 'X', 'group' => 'default', 'namespace' => 'App', 'time' => 1, 'batch' => 1,
+        ]);
+
+        // Sin aplicar todavía: es una migración pendiente, no una perdida.
+        $record('2026-11-02-000000');
+        $this->assertSame(DoctorResult::WARN, $doctor->checkPendingMigrations()->status);
+
+        foreach (['2026-12-05-000000', '2026-12-06-000000', '2026-12-06-100000'] as $version) {
+            $record($version);
+        }
+        $lost = $doctor->checkPendingMigrations();
+        $this->assertSame(DoctorResult::FAIL, $lost->status);
+        $this->assertStringContainsString('2026-12-05-000000', $lost->message);
+        $this->assertStringContainsString("version IN ('2026-12-05-000000')", $lost->hint);
+
+        $db->query('ALTER TABLE gen_usuarios ADD COLUMN usu_totp_secret VARCHAR(64) NULL');
+        // La de ejemplo de CodeIgniter para pruebas (_support) queda pendiente: solo importa que ya no falle.
+        $this->assertNotSame(DoctorResult::FAIL, $doctor->checkPendingMigrations()->status);
+    }
+
     public function testShield(): void
     {
         $doctor = $this->doctor();

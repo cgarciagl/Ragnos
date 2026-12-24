@@ -253,7 +253,7 @@ sqlite3 writable/ragnos.db ".backup 'backups/ragnos-2026-12-04.db'"
 # 3. With the application stopped: copy the .db (and the -wal, if present)
 ```
 
-`VACUUM INTO` also works from PHP or from any tool that runs SQL on the file. Keep backups **outside `public/`**. To restore, stop the application and replace the file.
+`VACUUM INTO` also works from PHP or from any tool that runs SQL on the file. Keep backups **outside `public/`**. To restore, stop the application, **delete `ragnos.db-wal` and `ragnos.db-shm`**, and replace the file: if the old ones stay, SQLite applies them to the restored database and damages it. To back up the uploaded files and the `.env` too, follow [Backup and Recovery](respaldos.md).
 
 ## 12. Tools to manage the database
 

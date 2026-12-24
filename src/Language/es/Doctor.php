@@ -93,6 +93,8 @@ return [
     'migrationsNoPermissions' => 'La base no tiene la tabla gen_permisos (permisos editables por grupo).',
     'migrationsNoTwoFactor'  => 'La base no tiene las columnas de la verificación en dos pasos (anterior a 2.0).',
     'migrationsHint'         => 'Ejecuta php spark migrate.',
+    'migrationsLost'         => 'La tabla migrations dice que ya se aplicó {0}, pero el cambio no está en la base. {1}',
+    'migrationsLostHint'     => 'Suele pasar al restaurar un respaldo encima de una base más nueva. Restáuralo en una base vacía. Si ya tiene datos nuevos: DELETE FROM migrations WHERE version IN ({0}) y luego php spark migrate.',
     'adminOk'                => 'El usuario ADMIN no usa la contraseña de ejemplo',
     'adminDefault'           => 'El usuario ADMIN sigue con la contraseña de ejemplo "admin".',
     'adminDefaultHint'       => 'Cámbiala desde el menú de usuario > Cambiar contraseña antes de publicar el sistema.',
