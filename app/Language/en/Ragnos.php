@@ -287,6 +287,7 @@ $lang['Ragnos_modal_failed']            = 'Error showing the modal window';
 
 // Server messages
 $lang['Ragnos_id_missing']              = 'ID not provided';
+$lang['Ragnos_method_not_allowed']       = 'Method not allowed';
 $lang['Ragnos_delete_failed_or_missing'] = 'The record could not be deleted or does not exist.';
 $lang['Ragnos_delete_error']            = 'Error deleting: {0}';
 $lang['Ragnos_record_not_found']        = 'Record not found.';

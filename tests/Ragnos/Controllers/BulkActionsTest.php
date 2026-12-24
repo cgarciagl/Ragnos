@@ -94,6 +94,8 @@ namespace Tests\Ragnos\Controllers {
 
         private function controller(): PedidosBulk
         {
+            // bulk() solo responde a métodos inseguros (POST/...), nunca GET.
+            Services::injectMock('request', Services::incomingrequest(null, false)->withMethod('POST'));
             $controller = new PedidosBulk();
             $controller->initController(Services::request(), Services::response(), Services::logger());
 

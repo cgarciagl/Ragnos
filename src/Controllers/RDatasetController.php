@@ -409,6 +409,28 @@ abstract class RDatasetController extends RDataset
     }
 
     /**
+     * Las acciones que cambian datos (guardar, borrar, masivas, importar) no
+     * deben responder a GET/HEAD: el token CSRF solo se exige en métodos
+     * "inseguros" (POST/PUT/PATCH/DELETE), así que un GET los ejecutaría sin
+     * token, y bastaría un enlace o <img src> para hacer cambios con la sesión
+     * de la víctima. Devuelve una respuesta 405 si el método no corresponde, o
+     * null si puede continuar. La interfaz usa POST (formProcess/ajaxdelete) y
+     * la API usa POST/PUT/PATCH/DELETE, así que ninguna se ve afectada.
+     */
+    protected function rejectUnsafeGet(): ?\CodeIgniter\HTTP\ResponseInterface
+    {
+        $method = strtoupper((string) $this->request->getMethod());
+        if ($method === 'GET' || $method === 'HEAD') {
+            return $this->response
+                ->setStatusCode(405)
+                ->setHeader('Allow', 'POST, PUT, PATCH, DELETE')
+                ->setJSON(['error' => lang('Ragnos.Ragnos_method_not_allowed')]);
+        }
+
+        return null;
+    }
+
+    /**
      * Devuelve la vista inicial con los datos de la relación definida
      */
     public function index(): string|\CodeIgniter\HTTP\Response
@@ -577,6 +599,9 @@ abstract class RDatasetController extends RDataset
      */
     public function import()
     {
+        if ($blocked = $this->rejectUnsafeGet()) {
+            return $blocked;
+        }
         // El modo API recibe el código HTTP del error; la interfaz, siempre 200
         // con result = 'error' (su fetch trata cualquier 4xx como falla de red).
         $status = static fn (int $code): int => isApiCall() ? $code : 200;
@@ -645,6 +670,9 @@ abstract class RDatasetController extends RDataset
      */
     public function bulk()
     {
+        if ($blocked = $this->rejectUnsafeGet()) {
+            return $blocked;
+        }
         $status  = static fn (int $code): int => isApiCall() ? $code : 200;
         $actions = $this->bulkActions();
         $action  = (string) (getInputValue('Ragnos_bulk_action') ?? '');
@@ -1033,6 +1061,9 @@ abstract class RDatasetController extends RDataset
      */
     public function save()
     {
+        if ($blocked = $this->rejectUnsafeGet()) {
+            return $blocked;
+        }
         // 1. Obtener datos (Soporte híbrido JSON o POST).
         // No se copian a $_POST: getInputValue() y Validation::withRequest()
         // ya leen el cuerpo JSON directamente.
@@ -1094,6 +1125,9 @@ abstract class RDatasetController extends RDataset
      */
     public function delete($id = null)
     {
+        if ($blocked = $this->rejectUnsafeGet()) {
+            return $blocked;
+        }
         // Si no viene por parámetro, intentar buscarlo en POST (para forms web) o JSON body
         if (!$id) {
             $id = getInputValue($this->modelo->primaryKey) ?? getInputValue('id');

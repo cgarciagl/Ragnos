@@ -286,6 +286,7 @@ $lang['Ragnos_modal_failed']            = 'Error al mostrar la ventana modal';
 
 // Mensajes del servidor
 $lang['Ragnos_id_missing']              = 'ID no proporcionado';
+$lang['Ragnos_method_not_allowed']       = 'Método no permitido';
 $lang['Ragnos_delete_failed_or_missing'] = 'No se pudo eliminar el registro o no existe.';
 $lang['Ragnos_delete_error']            = 'Error al eliminar: {0}';
 $lang['Ragnos_record_not_found']        = 'Registro no encontrado.';

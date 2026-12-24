@@ -1034,7 +1034,15 @@ trait CrudOperationsTrait
     private function completeRules($field)
     {
         $validationRules = $field->getRules();
-        $id              = oldValue($this->primaryKey);
+        // El id del registro actual (para que is_unique no se compare consigo
+        // mismo) lo manda el cliente en Ragnos_value_ant_<pk>. Se interpola en
+        // la cadena de reglas de validación, así que se le quitan los
+        // caracteres con significado en esa sintaxis ( | [ ] , \ ): sin esto,
+        // un valor como "1]|passthru|max_length[9" inyectaba una regla nueva, y
+        // como CodeIgniter llama como callable cualquier regla que sea una
+        // función de PHP, se lograba ejecución de código (RCE). Un id legítimo
+        // (entero o clave simple) no usa esos caracteres.
+        $id = str_replace(['|', '[', ']', ',', '\\'], '', (string) oldValue($this->primaryKey));
 
         $replacements = [
             'is_unique' => "is_unique[{$this->table}.{$field->getFieldName()},{$this->primaryKey},{$id}]",
