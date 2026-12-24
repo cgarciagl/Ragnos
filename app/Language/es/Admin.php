@@ -130,6 +130,7 @@ return [
     'pw_wrong_current' => 'La contraseña actual no es correcta',
     'pw_migrate' => 'Ejecuta "php spark migrate" para habilitar el cambio de contraseña',
     'login_invalid' => '¡Usuario o contraseña incorrectos!',
+    'login_locked' => 'Demasiados intentos fallidos. Por seguridad, espera {0} min antes de volver a intentarlo.',
 
     // Profile and home
     'col_date' => 'Fecha',

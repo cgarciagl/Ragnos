@@ -29,6 +29,7 @@ final class ApiLoginTwoFactorTest extends RagnosTestCase
         $this->loadRagnosHelpers();
         $this->resetRequest();
         $this->mockSession();
+        $this->mockCache(); // los intentos de contraseña se cuentan en la caché
         $this->dropTables();
         $this->db->query('CREATE TABLE gen_gruposdeusuarios (' . self::autoIncrementPk('gru_id') . ', gru_nombre VARCHAR(50))');
         $this->db->query('CREATE TABLE gen_usuarios (' . self::autoIncrementPk('usu_id') . ', usu_login VARCHAR(50) NOT NULL, usu_nombre VARCHAR(50), usu_pword VARCHAR(255) NOT NULL, usu_grupo INTEGER, usu_activo CHAR(1), usu_token VARCHAR(100))');
