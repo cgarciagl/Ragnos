@@ -1276,7 +1276,7 @@ abstract class RDatasetController extends RDataset
                 }
                 $hide           = $visible[$field] || \Ragnos\Audit\AuditExplorer::isSensitive($field);
                 $result[$field] = !$hide || $value === null ? $value
-                    : (is_array($value) ? array_map(static fn ($v) => $v === null || $v === '' ? $v : '••••••', $value) : '••••••');
+                    : (is_array($value) ? array_map(static fn ($v) => $v === null || $v === '' ? $v : \Ragnos\Audit\AuditExplorer::MASK, $value) : \Ragnos\Audit\AuditExplorer::MASK);
             }
 
             return $result;

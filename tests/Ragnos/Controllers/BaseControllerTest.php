@@ -2,6 +2,7 @@
 
 namespace Tests\Ragnos\Controllers;
 
+use Ragnos\Auth\ApiToken;
 use Ragnos\Controllers\BaseController;
 use Tests\Ragnos\RagnosTestCase;
 
@@ -26,9 +27,9 @@ class BaseControllerTest extends RagnosTestCase
             ['gru_id' => 2, 'gru_nombre' => 'Operador'],
         ]);
         $this->db->table('gen_usuarios')->insertBatch([
-            ['usu_id' => 1, 'usu_token' => 'token-admin', 'usu_activo' => 'S', 'usu_grupo' => 1],
-            ['usu_id' => 2, 'usu_token' => 'token-operador', 'usu_activo' => 'S', 'usu_grupo' => 2],
-            ['usu_id' => 3, 'usu_token' => 'token-inactivo', 'usu_activo' => 'N', 'usu_grupo' => 1],
+            ['usu_id' => 1, 'usu_token' => ApiToken::fingerprint('token-admin.ffffffff'), 'usu_activo' => 'S', 'usu_grupo' => 1],
+            ['usu_id' => 2, 'usu_token' => ApiToken::fingerprint('token-operador.ffffffff'), 'usu_activo' => 'S', 'usu_grupo' => 2],
+            ['usu_id' => 3, 'usu_token' => ApiToken::fingerprint('token-inactivo.ffffffff'), 'usu_activo' => 'N', 'usu_grupo' => 1],
         ]);
 
         $this->controller = new class extends BaseController {
@@ -37,21 +38,21 @@ class BaseControllerTest extends RagnosTestCase
 
     public function testTokenAdministradorAutorizaGrupoAdministrador(): void
     {
-        $this->assertTrue($this->controller->validarTokenEnGrupos('token-admin', 'Administrador'));
+        $this->assertTrue($this->controller->validarTokenEnGrupos('token-admin.ffffffff', 'Administrador'));
     }
 
     public function testTokenDeOtroGrupoNoAutorizaAdministrador(): void
     {
-        $this->assertFalse($this->controller->validarTokenEnGrupos('token-operador', 'Administrador'));
+        $this->assertFalse($this->controller->validarTokenEnGrupos('token-operador.ffffffff', 'Administrador'));
     }
 
     public function testGruposSeComparanNormalizados(): void
     {
-        $this->assertTrue($this->controller->validarTokenEnGrupos('token-operador', [' administrador ', ' OPERADOR ']));
+        $this->assertTrue($this->controller->validarTokenEnGrupos('token-operador.ffffffff', [' administrador ', ' OPERADOR ']));
     }
 
     public function testTokenInactivoEsRechazado(): void
     {
-        $this->assertFalse($this->controller->validarToken('token-inactivo'));
+        $this->assertFalse($this->controller->validarToken('token-inactivo.ffffffff'));
     }
 }

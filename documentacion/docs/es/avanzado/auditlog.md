@@ -86,6 +86,19 @@ El sistema funciona a través de `Ragnos\Models\Traits\CrudOperationsTrait`. Cua
 - Antes de eliminar el registro físico, el sistema realiza una consulta para obtener los datos actuales.
 - Guarda una copia completa de los datos del registro eliminado bajo la clave `deleted_data` para permitir una eventual consulta histórica o restauración manual.
 
+### Contraseñas, tokens y secretos
+
+La bitácora anota que esos campos cambiaron, pero nunca su valor: guarda `••••••`. Vale para los campos de tipo `password` y para las columnas cuyo nombre contiene `pword`, `passw`, `contrase`, `token`, `secret`, `totp`, `recovery` o `api_key`, también en la copia completa de una baja. Si restauras a mano un usuario borrado, ponle una contraseña nueva.
+
+Para limpiar los valores que ya estuvieran guardados:
+
+```bash
+php spark ragnos:audit-redact --dry-run            # solo cuenta los movimientos afectados
+php spark ragnos:audit-redact --fields clave,pin   # --fields: otros campos tuyos que ocultar
+```
+
+No borra movimientos, solo cambia esos valores. No se puede deshacer: respalda antes la tabla.
+
 ## Información Registrada
 
 Para cada evento, el modelo `AuditLogModel` (tabla `gen_audit_logs`) almacena la siguiente información de contexto:

@@ -49,6 +49,14 @@ class RagnosConfig extends BaseConfig
     public int $loginLockSeconds = 900;
 
     /**
+     * Segundos que vale un token de la API del login nativo desde que se emite
+     * (0 = no caduca). Pasado el plazo, la API responde 401 y el cliente debe
+     * volver a iniciar sesión. Un plazo nuevo vale también para los tokens ya
+     * emitidos. No se usa con Shield, que maneja sus propios tokens.
+     */
+    public int $apiTokenLifetime = 2592000; // 30 días
+
+    /**
      * Con authDriver = 'shield': true si el registro público de Shield
      * ($allowRegistration en app/Config/Auth.php) está abierto a propósito,
      * por ejemplo en un portal de alumnos. Así ragnos:doctor lo reporta como

@@ -257,7 +257,8 @@ your own views:
 
 ## API mode (automatic)
 
-Every dataset is also a JSON API with a bearer token (`POST /admin/login` returns it):
+Every dataset is also a JSON API with a bearer token (`POST /admin/login` returns it with
+`expires_at`; 30 days, `RagnosConfig::$apiTokenLifetime`; on 401, sign in again):
 
 | Operation | Request |
 |---|---|
@@ -276,7 +277,9 @@ CSRF and secure headers are on by default; Ragnos' JavaScript sends the token
 extensions. `readonly` and `disabled` are enforced server-side against the
 stored record (an insert saves the field's `default`); hooks may still set them. Changing a
 password closes the account's other sessions and revokes its API token. Never change data on
-`GET`: save/delete/import/bulk answer 405. Audit log records who changed what.
+`GET`: save/delete/import/bulk answer 405. Audit log records who changed what;
+values of `password` fields and of columns named like passwords, tokens or secrets are
+stored as `••••••`. `usu_token` holds only a hash: issue tokens with `Ragnos\Auth\ApiToken::issue($userId)`.
 The native login (web and API) locks after 5 wrong passwords per user and IP for 15
 minutes (API: 429 + `Retry-After`); limits are `RagnosConfig::$loginMaxFailures*`.
 Export CSV with `arrayToCSVFile()` (or `csvSafeCell()` per cell): it neutralizes
@@ -309,6 +312,7 @@ php spark ragnos:sqlserver --demo            # Ragnos tables (+ demo) on the SQL
 php spark ragnos:shield                      # set up CodeIgniter Shield (shield:setup) with public registration closed
 php spark ragnos:doctor --lang en            # check the installation (exit 1 on errors)
 php spark ragnos:uploads-migrate Tienda/Facturas cfdi [--dry-run]  # move a field's existing files to private storage after setting 'private' => true
+php spark ragnos:audit-redact [--dry-run] [--fields a,b]  # mask passwords/tokens stored in the audit log by older versions
 vendor/bin/phpunit --no-coverage             # tests
 ```
 

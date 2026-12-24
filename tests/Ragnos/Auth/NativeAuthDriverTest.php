@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Ragnos\Auth;
 
+use Ragnos\Auth\ApiToken;
 use Ragnos\Auth\Drivers\NativeAuthDriver;
 use Ragnos\Auth\RagnosAuthInterface;
 use Tests\Ragnos\RagnosTestCase;
@@ -50,7 +51,7 @@ class NativeAuthDriverTest extends RagnosTestCase
                 'usu_nombre' => 'Super Admin',
                 'usu_login'  => 'admin',
                 'usu_email'  => 'admin@ragnos.dev',
-                'usu_token'  => 'token-valido-admin',
+                'usu_token'  => ApiToken::fingerprint('token-valido-admin.ffffffff'),
                 'usu_activo' => 'S',
                 'usu_grupo'  => 1,
             ],
@@ -59,7 +60,7 @@ class NativeAuthDriverTest extends RagnosTestCase
                 'usu_nombre' => 'Juan Perez',
                 'usu_login'  => 'juan@empresa.com',
                 'usu_email'  => null,
-                'usu_token'  => 'token-valido-operador',
+                'usu_token'  => ApiToken::fingerprint('token-valido-operador.ffffffff'),
                 'usu_activo' => 'S',
                 'usu_grupo'  => 2,
             ],
@@ -68,7 +69,7 @@ class NativeAuthDriverTest extends RagnosTestCase
                 'usu_nombre' => 'Usuario Inactivo',
                 'usu_login'  => 'inactivo',
                 'usu_email'  => null,
-                'usu_token'  => 'token-inactivo',
+                'usu_token'  => ApiToken::fingerprint('token-inactivo.ffffffff'),
                 'usu_activo' => 'N',
                 'usu_grupo'  => 2,
             ],
@@ -125,7 +126,7 @@ class NativeAuthDriverTest extends RagnosTestCase
 
     public function testValidarTokenApiExitoso(): void
     {
-        $this->assertTrue($this->driver->checkApiToken('token-valido-admin'));
+        $this->assertTrue($this->driver->checkApiToken('token-valido-admin.ffffffff'));
         $this->assertSame(1, $this->driver->getUserId());
         $this->assertSame('Super Admin', $this->driver->getUserName());
         $this->assertTrue($this->driver->isUserInGroup('administrador'));
@@ -133,7 +134,7 @@ class NativeAuthDriverTest extends RagnosTestCase
 
     public function testValidarTokenInactivoFalla(): void
     {
-        $this->assertFalse($this->driver->checkApiToken('token-inactivo'));
+        $this->assertFalse($this->driver->checkApiToken('token-inactivo.ffffffff'));
         $this->assertFalse($this->driver->checkApiToken('token-inexistente'));
         $this->assertFalse($this->driver->checkApiToken(''));
     }
@@ -167,7 +168,7 @@ class NativeAuthDriverTest extends RagnosTestCase
 
         $row = $this->db->table('gen_usuarios')->where('usu_id', 1)->get()->getRowArray();
         $this->assertNull($row['usu_token']);
-        $this->assertFalse((new NativeAuthDriver())->checkApiToken('token-valido-admin'));
+        $this->assertFalse((new NativeAuthDriver())->checkApiToken('token-valido-admin.ffffffff'));
     }
 
     public function testSesionDeCuentaDesactivadaDejaDeValer(): void

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Ragnos\Auth\Drivers;
 
+use Ragnos\Auth\ApiToken;
 use Ragnos\Auth\RagnosAuthInterface;
 use CodeIgniter\Session\Session;
 
@@ -234,7 +235,7 @@ class NativeAuthDriver implements RagnosAuthInterface
      */
     public function checkApiToken(string $token): bool
     {
-        if (trim($token) === '') {
+        if (trim($token) === '' || ApiToken::isExpired($token)) {
             return false;
         }
 
@@ -243,7 +244,7 @@ class NativeAuthDriver implements RagnosAuthInterface
             $user = $db->table('gen_usuarios u')
                 ->select('u.*, g.gru_nombre')
                 ->join('gen_gruposdeusuarios g', 'g.gru_id = u.usu_grupo', 'inner')
-                ->where('u.usu_token', $token)
+                ->where('u.usu_token', ApiToken::fingerprint($token))
                 ->where('u.usu_activo', 'S')
                 ->get()
                 ->getRowArray();

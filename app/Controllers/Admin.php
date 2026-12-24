@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use App\Libraries\Passwords;
+use Ragnos\Auth\ApiToken;
 use Ragnos\Auth\Drivers\NativeAuthDriver;
 use Ragnos\Auth\Drivers\ShieldAuthDriver;
 use Ragnos\Auth\LoginThrottle;
@@ -130,6 +131,7 @@ class Admin extends BaseController
         }
 
         $needsCode = false;
+        $token     = '';
         $throttle  = new LoginThrottle();
         $validation->setRule('usuario', lang('Admin.username_label'), 'required');
         $validation->setRule(
@@ -137,7 +139,7 @@ class Admin extends BaseController
             lang('Admin.password_label'),
             [
                 'required',
-                function ($value, $data, &$error, $field) use (&$needsCode, $throttle) {
+                function ($value, $data, &$error, $field) use (&$needsCode, &$token, $throttle) {
                     $request  = request();
                     $session  = session();
                     $usuario  = strtoupper((string) getInputValue('usuario'));
@@ -208,7 +210,7 @@ class Admin extends BaseController
                         return false;
                     }
 
-                    $this->completeLogin($cuenta);
+                    $token = $this->completeLogin($cuenta);
 
                     return true;
                 },
@@ -234,10 +236,13 @@ class Admin extends BaseController
             ]);
         } else {
             if (isApiCall()) {
+                $expiresAt = ApiToken::expiresAt($token);
+
                 return $this->response->setStatusCode(200)->setJSON([
                     'status'     => 'success',
                     'message'    => 'Login successful',
-                    'token'      => sessionValue('usu_token'),
+                    'token'      => $token,
+                    'expires_at' => $expiresAt === null ? null : date(DATE_ATOM, $expiresAt),
                     'user_id'    => sessionValue('usu_id'),
                     'user_name'  => sessionValue('usu_nombre'),
                     'user_group' => sessionValue('gru_nombre'),
@@ -257,21 +262,23 @@ class Admin extends BaseController
      * tiene, código de verificación).
      *
      * @param array{usu_id: int|string, usu_nombre: string, gru_nombre: string} $cuenta
+     *
+     * @return string token de la API recién emitido
      */
-    private function completeLogin(array $cuenta): void
+    private function completeLogin(array $cuenta): string
     {
         $session = session();
         $db      = db_connect();
 
         // Nuevo identificador de sesión al autenticarse (evita la fijación de sesión).
         $session->regenerate();
-        $session->remove('tfa_pending');
+        $session->remove(['tfa_pending', 'usu_token']);
         $session->set('usu_id', $cuenta['usu_id']);
         $session->set('usu_nombre', $cuenta['usu_nombre']);
         $session->set('gru_nombre', $cuenta['gru_nombre']);
-        $token = bin2hex(random_bytes(32)); // Genera un token seguro de 64 caracteres
-        $session->set('usu_token', $token);
-        $db->table('gen_usuarios')->update(['usu_token' => $token], ['usu_id' => $cuenta['usu_id']]);
+        // Cada inicio de sesión renueva el token de la API. No se deja en la
+        // sesión: solo lo recibe el cliente de la API, en la respuesta del login.
+        $token = ApiToken::issue((int) $cuenta['usu_id']);
 
         // Si la contraseña cambia, esta sesión deja de valer.
         $stored = $db->table('gen_usuarios')->select('usu_pword')->where('usu_id', $cuenta['usu_id'])->get()->getFirstRow('array');
@@ -286,6 +293,8 @@ class Admin extends BaseController
         } else {
             $session->remove('tfa_enroll');
         }
+
+        return $token;
     }
 
     private function redirectAfterLogin()

@@ -6,7 +6,7 @@
 
 ## 📋 Prerequisites
 
-1. **Access Token:** Must have valid `api_token` assigned to user in database.
+1. **Access token:** request it with the user name and password, as explained below.
 2. **Endpoint:** URL is same as used in browser (e.g. `https://your-site.com/tienda/productos`).
 
 ---
@@ -34,14 +34,29 @@ Body (JSON):
 {
   "status": "success",
   "message": "Login successful",
-  "token": "4984656be2ff893362b3b023d0b55df74494fb87552916031143e6431e8d9a7c",
-  "user_id": "1"
+  "token": "4984656be2ff893362b3b023d0b55df74494fb87552916031143e6431e8d9a7c.6a5c1e80",
+  "expires_at": "2026-08-18T00:46:56+00:00",
+  "user_id": "1",
+  "user_name": "Administrador",
+  "user_group": "Administrador"
 }
 ```
 
 You get a token to use in headers for future API requests.
 
 After 5 wrong passwords the login answers **429** for 15 minutes, with the seconds to wait in the `Retry-After` header ([details](autenticacion_integrada.md#password-attempt-limit)). Store the token and reuse it: don't sign in on every request.
+
+### Token Expiration
+
+The token is valid for **30 days** from the moment it is issued; `expires_at` tells until when (`null` if it doesn't expire). It also stops working if the user signs in again (on the web too), signs out, changes the password, or the account is deactivated. In every case the API answers **401**: the client must sign in again and repeat the request.
+
+Change the lifetime in `app/Config/RagnosConfig.php`; it also applies to tokens already issued:
+
+```php
+public int $apiTokenLifetime = 7776000; // 90 days, in seconds (0 = never expires)
+```
+
+The database only stores the token's SHA-256 fingerprint, so it can't be looked up again: a client that loses it requests another. To issue one from the server, for example in a command of yours, use `\Ragnos\Auth\ApiToken::issue($userId)`, which returns it only once and revokes the previous one. With Shield, tokens belong to Shield ([details](autenticacion_integrada.md)).
 
 ## 🔐 Authentication and Headers
 

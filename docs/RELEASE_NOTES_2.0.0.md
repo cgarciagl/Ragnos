@@ -59,6 +59,7 @@ The biggest Ragnos release so far, published together with **PyroStudio 2.0**. I
 - **Fixed:** in projects created with Composer, some of the bundled tests failed because `docs/` and `apitest/` are not in the package, or as soon as you added your own menu or API entries.
 - **Audit history (`history/{id}`) shows only what the dataset shows:** declared fields and the primary key, secrets masked, and who/IP/browser for administrators only.
 - **Security review fixes:** validation of `is_unique` no longer builds rules from request data; saving and deleting through `GET` links; stored XSS in the demo panels and in `convertToTable()`; hooks, audit log and `readonly`/`disabled` fields now trust the stored record, never the previous values the browser sends; bulk action methods and inherited dataset methods can't be called by URL; changing a password closes the other sessions and revokes the API token; mandatory two-step enrollment can't be skipped with a crafted URL; processes can't be started from another site.
+- **Stored secrets:** API tokens are stored as a SHA-256 fingerprint and expire after 30 days (`$apiTokenLifetime`; the login answer includes `expires_at`); the audit log no longer stores passwords, tokens or secrets, and `php spark ragnos:audit-redact` cleans older entries; the new user form no longer proposes a password.
 - **Hardened import:** `addSearch` lookups only find records the user can see in the related dataset, and an XLSX can't inflate beyond 200 MB whatever its ZIP headers claim.
 
 ### ⚠️ Breaking changes and migration
@@ -71,6 +72,8 @@ The biggest Ragnos release so far, published together with **PyroStudio 2.0**. I
 6. **CodeIgniter 4.7.7:** run `composer require codeigniter4/framework:^4.7.7 -W`. Behind a reverse proxy, list every trusted proxy in `$proxyIPs` (`app/Config/App.php`) or the audit log records the proxy's IP. See the [CodeIgniter 4.7.7 changelog](https://codeigniter4.github.io/userguide/changelogs/v4.7.7.html).
 7. **Advanced report limit:** above 20,000 rows the advanced report (and `RDatasetReportGenerator::generateHTML()`) shows a notice asking for narrower filters. Raise it per dataset with `setReportLimit()`; 0 means no limit, as before.
 8. **Stricter saves:** save, delete, import and bulk endpoints answer 405 to `GET`; `disabled` fields are enforced on the server like `readonly`; in update hooks `oldValue()` is always the stored value (the key in `addSearch` fields, `null` when empty); `addBulkAction()` methods are not reachable by URL.
+9. **API tokens:** existing tokens stop working on upgrade and new ones expire after 30 days, so integrations must sign in again when they get a 401. Set `$apiTokenLifetime = 0` to keep tokens that don't expire. The token is no longer in the session (`usu_token`).
+10. **Clean the audit log:** back up `gen_audit_logs` and run `php spark ragnos:audit-redact` to remove passwords and tokens stored by earlier versions.
 
 The full list is in the upgrade guide: https://ragnos.build/docs/en/fundamentos/actualizacion/
 

@@ -24,8 +24,14 @@ final class AuditExplorer
     public const PER_PAGE = 25;
     public const ACTIONS  = ['INSERT', 'UPDATE', 'DELETE'];
 
-    /** Campos cuyo valor nunca se muestra (contraseñas, tokens, secretos). */
-    private const SENSITIVE = '/(pword|passw|contrase|token|secret|totp|recovery|api_?key)/i';
+    /** Lo que se guarda y se muestra en lugar de un valor sensible. */
+    public const MASK = '••••••';
+
+    /**
+     * Campos cuyo valor nunca se guarda ni se muestra (contraseñas, tokens,
+     * secretos). "secretaria" y "secretary" son personas, no secretos.
+     */
+    private const SENSITIVE = '/(pword|passw|contrase|token|secret(?!ar[iy])|totp|recovery|api_?key)/i';
 
     private ConnectionInterface $db;
 
@@ -138,8 +144,8 @@ final class AuditExplorer
             $hide     = self::isSensitive($field);
             $fields[] = [
                 'field'  => $field,
-                'before' => $before === null ? null : ($hide ? '••••••' : self::stringify($before)),
-                'after'  => $after === null ? null : ($hide ? '••••••' : self::stringify($after)),
+                'before' => $before === null ? null : ($hide ? self::MASK : self::stringify($before)),
+                'after'  => $after === null ? null : ($hide ? self::MASK : self::stringify($after)),
             ];
         };
 
@@ -164,7 +170,42 @@ final class AuditExplorer
         return $fields;
     }
 
-    /** ¿El valor de ese campo nunca se muestra? (contraseñas, tokens, secretos) */
+    /**
+     * Quita de los cambios de un movimiento los valores sensibles, antes de
+     * guardarlos. La bitácora conserva que el campo cambió, no su valor. Los
+     * vacíos (null y '') se quedan: dicen que no había nada.
+     *
+     * @param array<string, mixed> $changes mismos formatos que describe()
+     * @param list<string>         $fields  otros campos que ocultar, además de isSensitive()
+     *
+     * @return array<string, mixed>
+     */
+    public static function redact(string $action, array $changes, array $fields = []): array
+    {
+        $mask = static fn (mixed $value): mixed => $value === null || $value === '' ? $value : self::MASK;
+        $hide = static fn (string|int $field): bool => self::isSensitive((string) $field) || in_array((string) $field, $fields, true);
+
+        $group = ['INSERT' => 'new', 'DELETE' => 'deleted_data'][$action] ?? null;
+        if ($group !== null && is_array($changes[$group] ?? null)) {
+            foreach ($changes[$group] as $field => $value) {
+                if ($hide($field)) {
+                    $changes[$group][$field] = $mask($value);
+                }
+            }
+
+            return $changes;
+        }
+
+        foreach ($changes as $field => $value) {
+            if ($hide($field)) {
+                $changes[$field] = is_array($value) ? array_map($mask, $value) : $mask($value);
+            }
+        }
+
+        return $changes;
+    }
+
+    /** ¿El valor de ese campo nunca se guarda ni se muestra? (contraseñas, tokens, secretos) */
     public static function isSensitive(string $field): bool
     {
         return preg_match(self::SENSITIVE, $field) === 1;

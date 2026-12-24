@@ -86,6 +86,19 @@ The system works through `Ragnos\Models\Traits\CrudOperationsTrait`. When a writ
 - Before deleting the physical record, the system reads its current data.
 - It saves a full copy of the deleted record under the `deleted_data` key, so it can be consulted later or restored manually.
 
+### Passwords, tokens and secrets
+
+The log records that these fields changed, never their value: it stores `••••••`. This applies to fields of type `password` and to columns whose name contains `pword`, `passw`, `contrase`, `token`, `secret`, `totp`, `recovery` or `api_key`, including the full copy of a deleted record. If you restore a deleted user by hand, give them a new password.
+
+To clean values that were already stored:
+
+```bash
+php spark ragnos:audit-redact --dry-run           # only counts the affected entries
+php spark ragnos:audit-redact --fields code,pin   # --fields: other fields of yours to hide
+```
+
+It doesn't delete entries, it only replaces those values. It can't be undone: back up the table first.
+
 ## Logged Information
 
 For each event, `AuditLogModel` (the `gen_audit_logs` table) stores:

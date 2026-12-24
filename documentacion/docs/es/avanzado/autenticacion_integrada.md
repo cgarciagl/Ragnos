@@ -46,7 +46,7 @@ graph TD
 Este método verifica si el usuario tiene una sesión activa. Si no la tiene:
 
 1.  Para peticiones Web: Redirige al login (`admin/login`).
-2.  Para API: Verifica el header `Authorization` contra el `usu_token` en base de datos. Si falla, devuelve un error 401 JSON.
+2.  Para API: Verifica el header `Authorization` contra la huella guardada en `usu_token` y revisa que el token no haya caducado. Si falla, devuelve un error 401 JSON.
 
 **Uso:**
 Se recomienda llamarlo al inicio de cualquier función que requiera autenticación, o en el constructor si todo el controlador es privado.
@@ -150,7 +150,7 @@ En Ragnos Framework, el sistema de autenticación está desacoplado bajo el patr
 
 1. **`native` (Por defecto)**:
    - Basado en sesiones nativas de PHP y las tablas `gen_usuarios` y `gen_gruposdeusuarios`.
-   - Incluye soporte para Bearer Tokens en peticiones API contra `usu_token`.
+   - Incluye soporte para Bearer Tokens en peticiones API: `usu_token` guarda solo la huella SHA-256 del token.
    - Comparación de roles insensible a mayúsculas/minúsculas.
 2. **`shield`**:
    - Integración directa con [CodeIgniter 4 Shield](https://shield.codeigniter.com/).
@@ -300,7 +300,7 @@ Cada usuario puede activar la verificación en dos pasos desde **Mi perfil**: es
 
 El sistema soporta autenticación para APIs REST de forma transparente.
 
-1.  Al hacer login, se genera un token seguro en `usu_token`.
+1.  Al hacer login por la API, la respuesta trae un token que vale 30 días (`$apiTokenLifetime`). La base guarda solo su huella SHA-256 en `usu_token`: quien lea la tabla o un respaldo no obtiene un token que sirva.
 2.  El cliente debe enviar este token en el header `Authorization`.
 3.  `checkLogin()` detecta automáticamente si la petición es una llamada API (`isApiCall()`) y valida el token en lugar de la sesión de PHP.
 

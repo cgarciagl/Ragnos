@@ -6,7 +6,7 @@
 
 ## 📋 Requisitos Previos
 
-1. **Token de Acceso:** Debes tener un `api_token` válido asignado a tu usuario en la base de datos.
+1. **Token de acceso:** se pide con el usuario y la contraseña, como se explica abajo.
 2. **Endpoint:** La URL es la misma que usas en el navegador (ej. `https://tu-sitio.com/tienda/productos`).
 
 ---
@@ -34,14 +34,29 @@ Body (JSON):
 {
   "status": "success",
   "message": "Login successful",
-  "token": "4984656be2ff893362b3b023d0b55df74494fb87552916031143e6431e8d9a7c",
-  "user_id": "1"
+  "token": "4984656be2ff893362b3b023d0b55df74494fb87552916031143e6431e8d9a7c.6a5c1e80",
+  "expires_at": "2026-08-18T00:46:56+00:00",
+  "user_id": "1",
+  "user_name": "Administrador",
+  "user_group": "Administrador"
 }
 ```
 
 Así obtendrás un token que deberás usar en las cabeceras de tus futuras solicitudes API.
 
 Tras 5 contraseñas equivocadas, el login responde **429** durante 15 minutos, con los segundos de espera en la cabecera `Retry-After` ([detalle](autenticacion_integrada.md#limite-de-intentos-de-contrasena)). Guarda el token y reúsalo: no inicies sesión en cada petición.
+
+### Caducidad del token
+
+El token vale **30 días** desde que se emite; `expires_at` dice hasta cuándo (`null` si no caduca). También deja de valer si el usuario vuelve a iniciar sesión (también en la web), cierra sesión, cambia su contraseña o se desactiva su cuenta. En todos los casos la API responde **401**: el cliente debe iniciar sesión otra vez y repetir la petición.
+
+El plazo se cambia en `app/Config/RagnosConfig.php` y vale también para los tokens ya emitidos:
+
+```php
+public int $apiTokenLifetime = 7776000; // 90 días, en segundos (0 = no caduca)
+```
+
+La base guarda solo la huella SHA-256 del token, así que no se puede volver a consultar: si el cliente lo pierde, pide otro. Para emitirlo desde el servidor, por ejemplo en un comando propio, usa `\Ragnos\Auth\ApiToken::issue($usuarioId)`, que lo devuelve una sola vez y anula el anterior. Con Shield los tokens son de Shield ([detalle](autenticacion_integrada.md)).
 
 ## 🔐 Autenticación y Cabeceras
 

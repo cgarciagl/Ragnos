@@ -282,7 +282,7 @@ final class OpenApiGenerator
     private function commonSchemas(): array
     {
         return [
-            'LoginResponse'    => ['type' => 'object', 'properties' => ['status' => ['type' => 'string'], 'token' => ['type' => 'string'], 'user_id' => ['type' => 'string'], 'user_name' => ['type' => 'string'], 'user_group' => ['type' => 'string']]],
+            'LoginResponse'    => ['type' => 'object', 'properties' => ['status' => ['type' => 'string'], 'token' => ['type' => 'string'], 'expires_at' => ['type' => ['string', 'null'], 'format' => 'date-time'], 'user_id' => ['type' => 'string'], 'user_name' => ['type' => 'string'], 'user_group' => ['type' => 'string']]],
             'MutationResponse' => ['type' => 'object', 'properties' => ['status' => ['type' => 'integer'], 'message' => ['type' => 'string'], 'data' => ['type' => 'object']]],
             'ErrorResponse'    => ['type' => 'object', 'properties' => ['error' => ['type' => 'string'], 'message' => ['type' => 'string'], 'errors' => ['type' => 'object']]],
         ];

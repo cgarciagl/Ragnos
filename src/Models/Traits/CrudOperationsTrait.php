@@ -1357,6 +1357,18 @@ trait CrudOperationsTrait
 
             $auditModel = new \Ragnos\Models\AuditLogModel($this->db ?? null);
 
+            // La bitácora guarda que cambió una contraseña o un token, nunca su valor.
+            if (is_array($changes)) {
+                $secret = [];
+                foreach ($this->ofieldlist as $name => $field) {
+                    if ($field->getType() === 'password') {
+                        $secret[] = (string) $name;
+                        $secret[] = (string) $this->realField($name);
+                    }
+                }
+                $changes = \Ragnos\Audit\AuditExplorer::redact((string) $action, $changes, $secret);
+            }
+
             $row = [
                 'user_id'    => $userId,
                 'table_name' => $this->table,

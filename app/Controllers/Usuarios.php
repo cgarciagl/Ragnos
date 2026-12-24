@@ -23,10 +23,9 @@ class Usuarios extends RDatasetController
         $this->addField(
             'usu_pword',
             [
-                'label'   => lang('Admin.users_password'),
-                'rules'   => 'required',
-                'type'    => 'password',
-                'default' => 'pword123',
+                'label' => lang('Admin.users_password'),
+                'rules' => 'required',
+                'type'  => 'password',
             ]
         );
 

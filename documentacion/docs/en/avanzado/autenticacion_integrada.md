@@ -46,7 +46,7 @@ graph TD
 This method checks whether the user has an active session. If not:
 
 1.  Web requests: it redirects to the login page (`admin/login`).
-2.  API requests: it validates the `Authorization` header against `usu_token` in the database. If validation fails, it returns a 401 error in JSON.
+2.  API requests: it validates the `Authorization` header against the fingerprint stored in `usu_token` and checks that the token has not expired. If validation fails, it returns a 401 error in JSON.
 
 **Usage:**
 Call it at the start of any function that requires authentication, or in the constructor if the whole controller is private.
@@ -150,7 +150,7 @@ In Ragnos Framework, the authentication subsystem is decoupled under an **Adapte
 
 1. **`native` (Default)**:
    - Built on native PHP sessions and the `gen_usuarios` and `gen_gruposdeusuarios` tables.
-   - Includes Bearer token support for REST APIs, validated against `usu_token`.
+   - Includes Bearer token support for REST APIs: `usu_token` stores only the token's SHA-256 fingerprint.
    - Case-insensitive role comparison.
 2. **`shield`**:
    - Direct integration with [CodeIgniter 4 Shield](https://shield.codeigniter.com/).
@@ -300,7 +300,7 @@ Each user can turn on two-step verification from **My profile**: they scan the Q
 
 The system supports REST API authentication transparently.
 
-1.  On login, a secure token is generated in `usu_token`.
+1.  When signing in through the API, the answer brings a token valid for 30 days (`$apiTokenLifetime`). The database only stores its SHA-256 fingerprint in `usu_token`: whoever reads the table or a backup doesn't get a working token.
 2.  The client must send the token in the `Authorization` header.
 3.  `checkLogin()` automatically detects API calls (`isApiCall()`) and validates the token instead of the PHP session.
 
