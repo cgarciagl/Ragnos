@@ -43,6 +43,40 @@ class RFileUploadField extends RField
         'application/x-shockwave-flash',
     ];
 
+    /**
+     * Extensiones que este campo acepta aunque estén en la lista de bloqueo,
+     * porque el dato mismo es ese formato (p. ej. un XML de factura CFDI). El
+     * archivo se guarda con un .htaccess que obliga a descargarlo en lugar de
+     * abrirlo, para que un XML con XSLT/script no se ejecute en el navegador.
+     * Se activa por campo: addField('cfdi', ['type'=>'fileupload', 'downloadExtensions'=>['xml']]).
+     *
+     * @var list<string>
+     */
+    protected array $downloadExtensions = [];
+
+    /**
+     * Contenido del .htaccess que se deja en la carpeta de subida cuando el
+     * campo permite extensiones "de descarga": fuerza la descarga y el
+     * nosniff de los tipos que el navegador interpretaría como página, sin
+     * afectar a las imágenes ni a los PDF. Envuelto en IfModule para no
+     * provocar un 500 si falta mod_headers. (En Nginx hay que añadir la regla
+     * equivalente a mano; ver la documentación.)
+     */
+    private const DOWNLOAD_GUARD_HTACCESS = <<<'HT'
+# Generado por Ragnos: los archivos que el navegador interpretaría como una
+# página se entregan como descarga y nunca se ejecutan. No editar a mano.
+<FilesMatch "(?i)\.(xml|xsl|xslt|svg|svgz|html?|xht|xhtml|shtml|mht|mhtml|hta|swf)$">
+    ForceType application/octet-stream
+    <IfModule mod_headers.c>
+        Header set Content-Disposition attachment
+        Header set X-Content-Type-Options nosniff
+    </IfModule>
+</FilesMatch>
+<IfModule mod_php.c>
+    php_admin_flag engine off
+</IfModule>
+HT;
+
     public function setUploadPath(string $path)
     {
         $this->uploadPath = $path;
@@ -57,6 +91,30 @@ class RFileUploadField extends RField
         if (isset($array['accept'])) {
             $this->accept = (string) $array['accept'];
         }
+        if (isset($array['downloadExtensions'])) {
+            $this->setDownloadExtensions($array['downloadExtensions']);
+        }
+    }
+
+    /**
+     * Extensiones permitidas aunque estén bloqueadas por defecto; se entregan
+     * como descarga. Acepta un arreglo o una lista separada por comas.
+     *
+     * @param list<string>|string $extensions
+     */
+    public function setDownloadExtensions(array|string $extensions): void
+    {
+        $list = is_string($extensions) ? explode(',', $extensions) : $extensions;
+        $this->downloadExtensions = array_values(array_filter(array_map(
+            static fn ($e): string => strtolower(ltrim(trim((string) $e), '.')),
+            $list,
+        ), static fn (string $e): bool => $e !== ''));
+    }
+
+    /** @return list<string> */
+    public function getDownloadExtensions(): array
+    {
+        return $this->downloadExtensions;
     }
 
     public function loadVars(): array
@@ -113,8 +171,15 @@ class RFileUploadField extends RField
                 strtolower((string) $file->guessExtension()),
                 strtolower((string) pathinfo($newName, PATHINFO_EXTENSION)),
             ]);
-            if (array_intersect($extensions, self::BLOCKED_EXTENSIONS) !== []
-                || in_array(strtolower((string) $file->getMimeType()), self::BLOCKED_MIME_TYPES, true)) {
+            // Un campo puede permitir, a propósito, una extensión bloqueada
+            // (p. ej. 'xml' para facturas CFDI): el bloqueo se salta solo si
+            // TODAS las extensiones del archivo están en esa lista blanca, para
+            // que renombrar un .php a .xml no sirva (el .php seguiría presente).
+            $permitted   = $this->downloadExtensions;
+            $allPermitted = $permitted !== [] && $extensions !== [] && array_diff($extensions, $permitted) === [];
+            if (! $allPermitted
+                && (array_intersect($extensions, self::BLOCKED_EXTENSIONS) !== []
+                    || in_array(strtolower((string) $file->getMimeType()), self::BLOCKED_MIME_TYPES, true))) {
                 throw new \RuntimeException(lang('Ragnos.Ragnos_file_type_not_allowed'));
             }
 
@@ -125,6 +190,12 @@ class RFileUploadField extends RField
                 mkdir($targetDir, 0777, true);
             }
 
+            // Si el campo permite tipos que el navegador interpretaría, se deja
+            // en la carpeta un .htaccess que obliga a descargarlos.
+            if ($permitted !== []) {
+                $this->guardUploadDir($targetDir);
+            }
+
             $file->move($targetDir, $newName);
 
             // Retornar ruta relativa normalizada (con slashes normales)
@@ -132,6 +203,22 @@ class RFileUploadField extends RField
         }
 
         return '';
+    }
+
+    /**
+     * Deja (una sola vez) el .htaccess que obliga a descargar los archivos
+     * interpretables en la carpeta de subida. Un fallo al escribirlo no
+     * detiene el guardado: solo se registra.
+     */
+    private function guardUploadDir(string $targetDir): void
+    {
+        $file = rtrim($targetDir, '/\\') . '/.htaccess';
+        if (is_file($file) && str_contains((string) @file_get_contents($file), 'Generado por Ragnos')) {
+            return;
+        }
+        if (@file_put_contents($file, self::DOWNLOAD_GUARD_HTACCESS) === false) {
+            log_message('error', '[RFileUploadField] No se pudo escribir el .htaccess de descarga en ' . $targetDir);
+        }
     }
 
     /**

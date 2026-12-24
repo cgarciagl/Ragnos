@@ -35,7 +35,8 @@ final class UploadFileTypeTest extends CIUnitTestCase
             @unlink($f);
         }
         if (is_dir(FCPATH . 'assets/_uplpoc')) {
-            array_map('unlink', glob(FCPATH . 'assets/_uplpoc/*') ?: []);
+            array_map('unlink', glob(FCPATH . 'assets/_uplpoc/{,.}[!.,!..]*', GLOB_BRACE) ?: []);
+            @unlink(FCPATH . 'assets/_uplpoc/.htaccess');
             @rmdir(FCPATH . 'assets/_uplpoc');
         }
         // La petición de prueba no debe filtrar servicios compartidos a otras pruebas.
@@ -43,8 +44,11 @@ final class UploadFileTypeTest extends CIUnitTestCase
         parent::tearDown();
     }
 
-    /** @return bool true si el archivo fue aceptado (guardado), false si se rechazó. */
-    private function upload(string $clientName, string $content, string $clientMime): bool
+    /**
+     * @param list<string> $downloadExtensions extensiones permitidas como descarga en este campo.
+     * @return bool true si el archivo fue aceptado (guardado), false si se rechazó.
+     */
+    private function upload(string $clientName, string $content, string $clientMime, array $downloadExtensions = []): bool
     {
         $tmp = tempnam(sys_get_temp_dir(), 'upl');
         file_put_contents($tmp, $content);
@@ -54,7 +58,11 @@ final class UploadFileTypeTest extends CIUnitTestCase
         $request = new TestUploadRequest($file);
 
         $field = new RFileUploadField('archivo');
-        $field->loadFromArray(['uploadPath' => 'assets/_uplpoc']);
+        $config = ['uploadPath' => 'assets/_uplpoc'];
+        if ($downloadExtensions !== []) {
+            $config['downloadExtensions'] = $downloadExtensions;
+        }
+        $field->loadFromArray($config);
 
         try {
             return $field->getDataFromInput($request) !== '';
@@ -83,6 +91,48 @@ final class UploadFileTypeTest extends CIUnitTestCase
         // PNG de 1x1 válido.
         $png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==');
         $this->assertTrue($this->upload('foto.png', $png, 'image/png'), 'Una imagen PNG válida debe guardarse');
+    }
+
+    /**
+     * Un campo con downloadExtensions=['xml'] (p. ej. facturas CFDI) acepta el
+     * XML y deja en la carpeta el .htaccess que lo entrega como descarga.
+     */
+    public function testXmlAcceptedOnOptInFieldAndGuardWritten(): void
+    {
+        $cfdi = '<?xml version="1.0"?><cfdi:Comprobante xmlns:cfdi="http://www.sat.gob.mx/cfd/4"></cfdi:Comprobante>';
+        $this->assertTrue(
+            $this->upload('factura.xml', $cfdi, 'application/xml', ['xml']),
+            'Un XML debe aceptarse en un campo que lo permite como descarga',
+        );
+
+        $htaccess = FCPATH . 'assets/_uplpoc/.htaccess';
+        $this->assertFileExists($htaccess, 'Debe dejarse el .htaccess de descarga');
+        $contents = (string) file_get_contents($htaccess);
+        $this->assertStringContainsString('Content-Disposition attachment', $contents);
+        $this->assertStringContainsString('X-Content-Type-Options nosniff', $contents);
+        $this->assertStringContainsString('ForceType application/octet-stream', $contents);
+    }
+
+    /**
+     * El opt-in es por extensión: permitir 'xml' no abre la puerta a PHP, HTML
+     * ni SVG en ese mismo campo (renombrar un .php a .xml tampoco sirve, porque
+     * se revisan todas las extensiones del archivo).
+     */
+    public function testOptInFieldStillRejectsOtherDangerousTypes(): void
+    {
+        $this->assertFalse(
+            $this->upload('shell.php', "<?php system(\$_GET['c']); ?>", 'application/octet-stream', ['xml']),
+            'PHP debe seguir rechazándose aunque el campo permita XML',
+        );
+        $this->assertFalse(
+            $this->upload('p.html', '<html><script>alert(1)</script></html>', 'text/html', ['xml']),
+            'HTML debe seguir rechazándose aunque el campo permita XML',
+        );
+        $svg = '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>';
+        $this->assertFalse(
+            $this->upload('logo.svg', $svg, 'image/svg+xml', ['xml']),
+            'SVG debe seguir rechazándose aunque el campo permita XML',
+        );
     }
 }
 
