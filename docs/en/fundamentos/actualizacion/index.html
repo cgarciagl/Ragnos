@@ -343,6 +343,11 @@
 </tbody>
 </table>
 <h2 id="procedure">Procedure</h2>
+<p>It works the same from 1.0 and from 1.1. To find out which one you have, look at <code>require</code> in your <code>composer.json</code>: 1.0 asks for <code>"php": "^8.1"</code> and 1.1 for <code>"^8.2"</code>. If you come from 1.0, also read <a href="#if-you-come-from-10">If you come from 1.0</a>.</p>
+<div class="admonition warning">
+<p class="admonition-title">On Windows, use Git Bash</p>
+<p>Run the commands in this guide in <strong>Git Bash</strong> (it is installed with Git for Windows). In PowerShell and <code>cmd</code>, Composer does not receive the <code>^</code>: <code>^4.7.7</code> becomes <code>4.7.7</code> and your project stays pinned to that version, without the security patches that follow. The only difference is step 4, because Git Bash does not include <code>rsync</code>: the Windows commands are there.</p>
+</div>
 <ol>
 <li>
 <p><strong>Back up</strong>: commit the whole project to Git and copy the database. Step 5 needs a project with no uncommitted changes.</p>
@@ -366,43 +371,55 @@
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>rsync<span class="w"> </span>-a<span class="w"> </span>--exclude<span class="w"> </span>js/custom.js<span class="w"> </span>--exclude<span class="w"> </span>css/custom.css<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">      </span>/tmp/ragnos-new/public/assets/<span class="w"> </span>public/assets/
 </code></pre></div>
-<p>On Windows, copy the folders with Explorer without overwriting <code>custom.js</code> or <code>custom.css</code>.</p>
+<p>On Windows, from PowerShell or <code>cmd</code>, in the root of your project:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>robocopy C:\temp\ragnos-new\src src /MIR
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>robocopy C:\temp\ragnos-new\public\assets public\assets /E /XF custom.js custom.css
+</code></pre></div>
+<p><code>/MIR</code> deletes from <code>src/</code> the files that no longer exist in the new version; copying with Explorer would leave them there. Do not use <code>/MIR</code> on <code>public/assets</code>: it would delete the files your users uploaded.</p>
+<p>Also copy the new version's root <code>.htaccess</code>. If you already had your own, add its rules to yours.</p>
 </li>
 <li>
 <p><strong>Merge the shared files.</strong> Git can apply to your project only what changed between your Ragnos version and the new one, without losing what you modified.</p>
 <p><img alt="Three-way merge: Git keeps your changes and adds those of Ragnos" src="../img/fusion_tres_vias.jpg" /></p>
 <p>Put the version you have in the first line and the new one in the second:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>git<span class="w"> </span>fetch<span class="w"> </span>--no-tags<span class="w"> </span>--depth<span class="w"> </span><span class="m">1</span><span class="w"> </span>https://github.com/cgarciagl/Ragnos<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">    </span>refs/tags/v1.1.0:refs/ragnos/old<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">    </span>refs/tags/v2.0.0:refs/ragnos/new
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>git<span class="w"> </span>diff<span class="w"> </span>--output<span class="o">=</span>../ragnos.patch<span class="w"> </span>refs/ragnos/old<span class="w"> </span>refs/ragnos/new<span class="w"> </span>--<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">    </span>app<span class="w"> </span>public/assets/js/custom.js<span class="w"> </span>public/assets/css/custom.css
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>git<span class="w"> </span>apply<span class="w"> </span>--3way<span class="w"> </span>--whitespace<span class="o">=</span>nowarn<span class="w"> </span>../ragnos.patch
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>git<span class="w"> </span>fetch<span class="w"> </span>--no-tags<span class="w"> </span>--depth<span class="w"> </span><span class="m">1</span><span class="w"> </span>https://github.com/cgarciagl/Ragnos<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">    </span>refs/tags/v1.1.0:refs/ragnos/old<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">    </span>refs/tags/v2.0.0:refs/ragnos/new
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>git<span class="w"> </span>diff<span class="w"> </span>--output<span class="o">=</span>../ragnos.patch<span class="w"> </span>refs/ragnos/old<span class="w"> </span>refs/ragnos/new<span class="w"> </span>--<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">    </span>app<span class="w"> </span>public/assets/js/custom.js<span class="w"> </span>public/assets/css/custom.css
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>git<span class="w"> </span>apply<span class="w"> </span>--3way<span class="w"> </span>--whitespace<span class="o">=</span>nowarn<span class="w"> </span>../ragnos.patch
 </code></pre></div>
 <p>This includes the new migrations, commands, languages and screens. Where you and the new version changed the same lines, Git leaves a conflict. To see and resolve them:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>git<span class="w"> </span>diff<span class="w"> </span>--name-only<span class="w"> </span>--diff-filter<span class="o">=</span>U<span class="w">               </span><span class="c1"># files with conflicts</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>git<span class="w"> </span>checkout<span class="w"> </span>--theirs<span class="w"> </span>app/Libraries/MenuBuilder.php<span class="w">  </span><span class="c1"># keep the Ragnos one</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>git<span class="w"> </span>diff<span class="w"> </span>--name-only<span class="w"> </span>--diff-filter<span class="o">=</span>U<span class="w">               </span><span class="c1"># files with conflicts</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>git<span class="w"> </span>checkout<span class="w"> </span>--theirs<span class="w"> </span>app/Libraries/MenuBuilder.php<span class="w">  </span><span class="c1"># keep the Ragnos one</span>
 </code></pre></div>
-<p>Or open the file and decide between the <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code> and <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code> marks: yours is above and the Ragnos one below. When you finish, <code>git add</code> each resolved file.</p>
+<p>Or open the file and decide between the <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code> and <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code> marks: yours is above and the Ragnos one below. When you finish, <code>git add</code> each resolved file. The most common conflicts are <code>app/Libraries/MenuBuilder.php</code> (if you added menu entries) and <code>app/Views/admin/login.php</code> (if you put in your logo or your texts).</p>
+<p>Check that no marks are left; this command must show nothing:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>grep<span class="w"> </span>-rnE<span class="w"> </span><span class="s1">'^(&lt;&lt;&lt;&lt;&lt;&lt;&lt;|&gt;&gt;&gt;&gt;&gt;&gt;&gt;)'</span><span class="w"> </span>app<span class="w"> </span>public/assets/js/custom.js<span class="w"> </span>public/assets/css/custom.css
+</code></pre></div>
 <div class="admonition note">
 <p class="admonition-title">If you deleted Ragnos files (for example, the demo)</p>
 <p><code>git apply</code> stops with <code>does not exist in index</code> and changes nothing. Exclude those paths at the end of <code>git diff</code> and repeat:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>git<span class="w"> </span>diff<span class="w"> </span>--output<span class="o">=</span>../ragnos.patch<span class="w"> </span>refs/ragnos/old<span class="w"> </span>refs/ragnos/new<span class="w"> </span>--<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">    </span>app<span class="w"> </span>public/assets/js/custom.js<span class="w"> </span>public/assets/css/custom.css<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">    </span><span class="s1">':!app/Controllers/Tienda'</span><span class="w"> </span><span class="s1">':!app/Views/tienda'</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>git<span class="w"> </span>diff<span class="w"> </span>--output<span class="o">=</span>../ragnos.patch<span class="w"> </span>refs/ragnos/old<span class="w"> </span>refs/ragnos/new<span class="w"> </span>--<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="w">    </span>app<span class="w"> </span>public/assets/js/custom.js<span class="w"> </span>public/assets/css/custom.css<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="w">    </span><span class="s1">':!app/Controllers/Tienda'</span><span class="w"> </span><span class="s1">':!app/Views/tienda'</span>
 </code></pre></div>
 </div>
 <p><strong>Without Git</strong>, compare folder by folder against the new version and bring the changes over by hand, following the <a href="#version-notes">version notes</a>. You will see your changes mixed with those of Ragnos:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>git<span class="w"> </span>diff<span class="w"> </span>--no-index<span class="w"> </span>app/Config<span class="w"> </span>/tmp/ragnos-new/app/Config
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>git<span class="w"> </span>diff<span class="w"> </span>--no-index<span class="w"> </span>app/Config<span class="w"> </span>/tmp/ragnos-new/app/Config
 </code></pre></div>
 <p>Repeat for the rest of the table and copy any migrations you don't have.</p>
 </li>
 <li>
 <p><strong>Dependencies</strong>: from 1.1 to 2.0, the minimum CodeIgniter version went up to 4.7.7:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>composer<span class="w"> </span>require<span class="w"> </span>codeigniter4/framework:^4.7.7<span class="w"> </span>-W
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>composer<span class="w"> </span>require<span class="w"> </span>codeigniter4/framework:^4.7.7<span class="w"> </span>-W
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>composer<span class="w"> </span>update
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>composer<span class="w"> </span>audit
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>composer<span class="w"> </span>check-platform-reqs
 </code></pre></div>
+<p><code>composer update</code> brings the other libraries up to date and <code>composer audit</code> warns you if any has known security flaws. Do not skip these two: a project installed a while ago may keep flawed versions, such as the <code>symfony/yaml</code> that came with 1.0.0. <code>composer check-platform-reqs</code> confirms that what was installed works with your PHP version: run it on the server too, because Ragnos's <code>composer.json</code> picks packages as if you had PHP 8.4.</p>
 <p><code>composer.json</code> is left out of the merge in step 5 on purpose: Composer reorders the list every time you add a package (Shield, for instance) and Git reports it as a conflict. Don't replace it with the Ragnos one, because you would lose your packages. To see what changed between two other versions: <code>git diff refs/ragnos/old refs/ragnos/new -- composer.json</code>.
 7. <strong>Database</strong>: <code>php spark migrate</code>.
 8. <strong>Test</strong>: <code>php spark ragnos:doctor</code> (checks <code>.env</code>, the database, <code>writable/</code> permissions and pending migrations) and a walk through the critical screens, looking for texts that show up as a key (<code>Admin.menu_home</code>, <code>Ragnos.Ragnos_...</code>) instead of the text. To run the tests, install the development dependencies (<code>composer install</code>, without <code>--no-dev</code>), copy <code>tests/</code> from the new version and run <code>vendor/bin/phpunit</code>. Also test your own forms, <code>POST</code> calls and integrations. Then commit and deploy (<a href="../../avanzado/despliegue/">Deployment</a>).</p>
@@ -450,6 +467,8 @@
 <li><strong>Changing the password closes the other sessions and revokes the API token.</strong> If you compare by hand, bring the changes to <code>completeLogin()</code>, <code>sess()</code> and <code>cambiar_password()</code> in <code>Controllers/Admin.php</code> and those in <code>Controllers/Usuarios.php</code>.</li>
 <li><strong>API tokens expire after 30 days, and existing ones stop working when you upgrade.</strong> Your integrations must sign in again, and do so whenever the API answers 401. The lifetime is <code>$apiTokenLifetime</code> in <code>Config/RagnosConfig.php</code> (0 = never expires; without the property, 30 days apply). The database only stores the token's fingerprint: if you used to write one by hand in <code>usu_token</code>, use <code>\Ragnos\Auth\ApiToken::issue($userId)</code>; if you read it from the session, it is no longer there (<a href="../../avanzado/guia_modo_api/#token-expiration">details</a>). If you compare by hand, bring <code>login()</code> and <code>completeLogin()</code> of <code>Controllers/Admin.php</code>: without that change the API accepts no token.</li>
 <li><strong>The audit log no longer stores passwords, tokens or secrets.</strong> Older ones stay until you clean them: copy <code>app/Commands/AuditRedact.php</code>, back up <code>gen_audit_logs</code> and run <code>php spark ragnos:audit-redact</code> (<a href="../../avanzado/auditlog/#passwords-tokens-and-secrets">details</a>).</li>
+<li><strong>Open sessions stay open after the upgrade.</strong> If you want everyone to sign in again, delete the <code>ci_session*</code> files in <code>writable/session/</code> (or empty the <code>ci_sessions</code> table, if you store sessions there). Passwords do not change, not even the old MD5 ones: they are converted at the next sign-in.</li>
+<li><strong>Uploads reject SVG, HTML and XML files</strong>, because the browser could run their contents. Those your users already uploaded are kept and their records can be edited, but they <strong>still open in the browser</strong>: review the ones you don't recognize with <code>find public -type f \( -name '*.svg' -o -name '*.htm*' -o -name '*.xml' \)</code>. If a field needs XML (e-invoices, for example), add <code>'downloadExtensions' =&gt; ['xml']</code> to its definition (<a href="../../datasets/campos/">details</a>).</li>
 <li><strong>The new user form no longer proposes a password</strong>: it must be typed, through the API and the import too. If you compare by hand, remove the <code>default</code> of <code>usu_pword</code> in <code>Controllers/Usuarios.php</code>, and ask users who kept the proposed one to change it.</li>
 <li><strong><code>.htaccess</code> in the project root</strong>: copy it from the new version. On Apache it blocks downloads of the <code>.env</code> and the code when the server points to the project instead of <code>public/</code>. If you publish another project folder on purpose, give it its own <code>.htaccess</code> with <code>RewriteEngine On</code>.</li>
 <li><strong><code>arrayToCSVFile()</code></strong> puts an apostrophe before texts that start like a formula. If a program reads that file, add <code>escapeFormulas: false</code> (<a href="../../avanzado/helpers/#arraytocsvfile">details</a>).</li>
@@ -462,6 +481,12 @@
 <li><strong>If you are switching engines</strong> (PostgreSQL, SQLite, Oracle, Firebird or SQL Server): also bring over <code>Libraries/Passwords.php</code>, the new keys in <code>Config/Database.php</code> (<code>foreignKeys</code>, <code>busyTimeout</code>, <code>trustServerCertificate</code>) and the new version of the <code>WidenPasswordColumn</code> migration.</li>
 <li><strong>AI assistant kit</strong>: copy <code>ai/</code>, <code>AGENTS.md</code>, <code>CLAUDE.md</code>, <code>.cursor/rules/ragnos.mdc</code> and <code>.github/copilot-instructions.md</code> (if you already have your own <code>AGENTS.md</code>, add your rules at the end of the new one).</li>
 <li>New features that need no changes, because they live in <code>src/</code>: CSV/Excel import (<code>setCanImport</code>), bulk actions (<code>setBulkActions</code>, <code>addBulkAction</code>), permissions by group and action (<code>setPermissions</code>) and declarative dashboards (<code>RDashboardController</code>).</li>
+</ul>
+<h4 id="if-you-come-from-10">If you come from 1.0</h4>
+<p>The procedure is the same; in step 5 write <code>refs/tags/v1.0.2</code> as the old version (1.0.0, 1.0.1 and 1.0.2 have the same code in <code>app/</code> and <code>src/</code>). On top of the above:</p>
+<ul>
+<li><strong>PHP 8.2 as a minimum</strong>, because 1.0 accepted 8.1. Check it with <code>php -v</code> on the server before you start and change <code>"php": "^8.1"</code> to <code>"^8.2"</code> in your <code>composer.json</code>.</li>
+<li><strong>If your API answered <code>Undefined property: Config\Format::$jsonEncodeDepth</code></strong>, that happened to 1.0 with CodeIgniter 4.7. Step 5 fixes it; if you compare by hand, add <code>public int $jsonEncodeDepth = 512;</code> to <code>app/Config/Format.php</code>.</li>
 </ul></div>
             </div>
         </div>
