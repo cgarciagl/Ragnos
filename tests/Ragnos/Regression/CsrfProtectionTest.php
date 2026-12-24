@@ -44,7 +44,7 @@ final class CsrfProtectionTest extends RagnosTestCase
 
     public function testPostWithTokenPasses(): void
     {
-        $result = $this->call('POST', 'ragnos/export-xlsx', ['html' => self::HTML, 'filename' => 'x.xlsx'] + $this->csrfFields());
+        $result = $this->withSession(['usu_id' => 1])->call('POST', 'ragnos/export-xlsx', ['html' => self::HTML, 'filename' => 'x.xlsx'] + $this->csrfFields());
 
         $result->assertStatus(200);
     }
@@ -54,7 +54,7 @@ final class CsrfProtectionTest extends RagnosTestCase
         $fields = $this->csrfFields();
         $config = config(\Config\Security::class);
 
-        $result = $this->withHeaders([$config->headerName => reset($fields)])
+        $result = $this->withSession(['usu_id' => 1])->withHeaders([$config->headerName => reset($fields)])
             ->call('POST', 'ragnos/export-xlsx', ['html' => self::HTML, 'filename' => 'x.xlsx']);
 
         $result->assertStatus(200);
@@ -62,7 +62,9 @@ final class CsrfProtectionTest extends RagnosTestCase
 
     public function testBearerRequestSkipsCsrf(): void
     {
-        $result = $this->withHeaders(['Authorization' => 'Bearer abc123'])
+        // Con Bearer el filtro CSRF no actúa; se inicia sesión para pasar checkLogin
+        // y comprobar que la petición llega al controlador (200), no que la frena el CSRF.
+        $result = $this->withSession(['usu_id' => 1])->withHeaders(['Authorization' => 'Bearer abc123'])
             ->call('POST', 'ragnos/export-xlsx', ['html' => self::HTML, 'filename' => 'x.xlsx']);
 
         $result->assertStatus(200);

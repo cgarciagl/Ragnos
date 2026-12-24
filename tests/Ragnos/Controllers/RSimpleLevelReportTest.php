@@ -74,7 +74,9 @@ class RSimpleLevelReportTest extends RagnosTestCase
 
     public function testExportHtmlToXlsxRejectsEmptyHtml(): void
     {
-        $reporte = new RSimpleLevelReport();
+        // exportHtmlToXlsx exige sesión; se simula una para probar el 400 de HTML vacío.
+        session()->set('usu_id', 1);
+        $reporte  = new RSimpleLevelReport();
         $response = $reporte->exportHtmlToXlsx();
 
         $this->assertNotNull($response);
@@ -84,7 +86,7 @@ class RSimpleLevelReportTest extends RagnosTestCase
     public function testExportRouteDispatchesAndReturnsXlsx(): void
     {
         $html = '<table border="1"><thead><tr><th>ID</th><th>Nombre</th></tr></thead><tbody><tr><td>1</td><td>Test</td></tr></tbody></table>';
-        $result = $this->call('post', 'ragnos/export-xlsx', [
+        $result = $this->withSession(['usu_id' => 1])->call('post', 'ragnos/export-xlsx', [
             'html'     => $html,
             'filename' => 'reporte_test.xlsx',
         ] + $this->csrfFields());

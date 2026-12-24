@@ -490,6 +490,10 @@ class RSimpleLevelReport extends BaseController
      */
     public function exportHtmlToXlsx()
     {
+        // Convertir HTML a Excel exige sesión iniciada (o token API): es un
+        // servicio que consume CPU/memoria y no debe quedar abierto a anónimos.
+        $this->checkLogin();
+
         helper('Ragnos\Helpers\xlsxfiles_helper');
         $request  = service('request');
         $html     = $request ? ($request->getPost('html') ?? '') : '';
