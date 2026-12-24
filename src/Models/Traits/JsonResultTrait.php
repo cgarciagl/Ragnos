@@ -68,6 +68,7 @@ trait JsonResultTrait
         $this->performSearchForJson();
 
         $counter          = clone $this->builder(); // sin ORDER BY ni LIMIT
+        $this->dropIdleJoins($counter);
         [$limit, $offset] = $this->setLimitForJsonResult();
         $orderColumn      = $this->setOrderByForJsonResult();
 
@@ -170,6 +171,7 @@ trait JsonResultTrait
             return null;
         }
 
+        $this->dropIdleJoins($keys, true);
         $query = $keys->get(null, 0, false);
         $found = $query ? $query->getResultArray() : [];
         if ($found === []) {
@@ -204,6 +206,69 @@ trait JsonResultTrait
         ksort($rows);
 
         return array_values($rows);
+    }
+
+    /**
+     * En Firebird, quita los LEFT JOIN de los campos addSearch() que no cambian
+     * el resultado: sin condiciones, contar los clientes no necesita leer al
+     * vendedor de cada uno. Los demás motores ya lo hacen solos; Firebird busca
+     * el registro relacionado fila por fila, y con varias personas a la vez
+     * todas esperan por las mismas páginas.
+     *
+     * Solo si todos los JOIN son de campos addSearch() y la llave de la otra
+     * tabla es única (si no, el JOIN repite filas).
+     *
+     * @param \CodeIgniter\Database\BaseBuilder $builder
+     * @param bool $checkSelect además, el SELECT solo puede traer columnas propias
+     */
+    private function dropIdleJoins($builder, bool $checkSelect = false): void
+    {
+        if ($this->db->getPlatform() !== 'Firebird') {
+            return;
+        }
+        $own  = $checkSelect ? '/^[`"]?' . preg_quote($this->table, '/') . '[`"]?\.[^(\s]+$/' : null;
+        $idle = (function () use ($own): int {
+            $plain = $this->QBWhere === [] && $this->QBGroupBy === [] && $this->QBHaving === []
+                && $this->QBUnion === [] && !$this->QBDistinct;
+            foreach ($own === null ? [] : $this->QBSelect as $column) {
+                $plain = $plain && preg_match($own, (string) $column) === 1;
+            }
+
+            return $plain ? count($this->QBJoin) : 0;
+        })->call($builder);
+
+        $joined = [];
+        foreach ($this->ofieldlist as $field) {
+            if ($field instanceof \Ragnos\Models\Fields\RSearchField && $field->joined !== null && $field->getQuery() == '') {
+                $joined[] = $field->joined;
+            }
+        }
+        if ($idle === 0 || $idle !== count($joined)) {
+            return;
+        }
+        foreach ($joined as [$table, $key]) {
+            if (!$this->isUniqueKey($table, $key)) {
+                return;
+            }
+        }
+        (function (): void {
+            $this->QBJoin = [];
+        })->call($builder);
+    }
+
+    private function isUniqueKey(string $table, string $key): bool
+    {
+        try {
+            foreach ($this->db->getIndexData($table) as $index) {
+                if (in_array($index->type, ['PRIMARY', 'UNIQUE'], true) && $index->fields === [$key]) {
+                    return true;
+                }
+            }
+        } catch (\Throwable) {
+            // Una vista, por ejemplo: se queda el JOIN.
+        }
+
+        return false;
     }
 
     /**

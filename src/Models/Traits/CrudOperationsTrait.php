@@ -19,7 +19,13 @@ trait CrudOperationsTrait
     private array $decimalScales = [];
 
     /** Veces que se intenta un alta cuyo número calculado por un hook ya tomó otra persona. */
-    private const INSERT_ATTEMPTS = 20;
+    private const INSERT_ATTEMPTS = 100;
+
+    /** Segundos que se insiste, como mucho, cuando otras personas guardan lo mismo a la vez. */
+    private const RETRY_SECONDS = 30;
+
+    /** @var list<string> bloqueos que pidió la transacción actual, en orden (Firebird) */
+    private array $firebirdLocks = [];
 
     /** Verbosidad de errores de PostgreSQL antes de un guardado (ver DbErrorMessage::prepare()). */
     private ?int $pgErrorVerbosity = null;
@@ -93,6 +99,7 @@ trait CrudOperationsTrait
     {
         $outermost = (int) $this->db->transDepth === 0;
         $previous  = null;
+        $deadline  = microtime(true) + self::RETRY_SECONDS;
         for ($attempt = 1;; $attempt++) {
             $this->beginWriteTransaction();
             $data = $input;
@@ -102,7 +109,7 @@ trait CrudOperationsTrait
             $this->allowHookColumns($data);
 
             $key = $this->runWriteStatement(fn () => $this->insert($data));
-            if ($key !== false || !$outermost || $attempt >= self::INSERT_ATTEMPTS) {
+            if ($key !== false || !$outermost || $attempt >= self::INSERT_ATTEMPTS || microtime(true) > $deadline) {
                 return [$key, $data];
             }
             $kind  = DbErrorMessage::classify($this->lastWriteError ?? DbErrorMessage::capture($this->db));
@@ -116,7 +123,7 @@ trait CrudOperationsTrait
                 $this->db->transRollback();
             }
             $this->endWriteTransaction();
-            usleep(random_int(1, 10 * $attempt) * 1000);
+            usleep(random_int(1, min(200, 10 * $attempt)) * 1000);
         }
     }
 
@@ -448,6 +455,10 @@ trait CrudOperationsTrait
     /** @param string $postgresMode en PostgreSQL, 'FOR NO KEY UPDATE' no estorba a quien solo enlaza la fila. */
     private function lockRow(string $table, string $key, $id, string $postgresMode = 'FOR UPDATE'): void
     {
+        if ($this->db->getPlatform() === 'Firebird') {
+            $this->lockFirebirdRow($table, $key, $id);
+            return;
+        }
         $postgres = $this->isPostgres();
         if (!$postgres && $this->db->DBDriver !== 'MySQLi') {
             return;
@@ -465,6 +476,54 @@ trait CrudOperationsTrait
         if (!$ok && $postgres) {
             $this->db->simpleQuery('ROLLBACK TO SAVEPOINT ragnos_lock');
         }
+    }
+
+    /**
+     * En Firebird cada transacción ve la base como estaba al empezar
+     * (SNAPSHOT; pdo_firebird no deja elegir otro aislamiento en PHP 8.3).
+     * Si otra persona guardó la fila mientras se esperaba el bloqueo, el motor
+     * lo niega ("update conflicts with concurrent update") y la transacción ya
+     * no puede escribirla: hay que empezar otra, que sí ve lo que se guardó.
+     * Se puede repetir porque los bloqueos son lo primero de la transacción.
+     */
+    private function lockFirebirdRow(string $table, string $key, $id): void
+    {
+        $this->firebirdLocks[] = $this->db->table($table)->select($key)->where($key, $id)->getCompiledSelect() . ' WITH LOCK';
+
+        $pending  = array_slice($this->firebirdLocks, -1);
+        $deadline = microtime(true) + self::RETRY_SECONDS;
+        while ($this->firebirdLocksAreTaken($pending)) {
+            if ((int) $this->db->transDepth !== 1) {
+                return; // Transacción ajena (una importación): no se puede reiniciar.
+            }
+            if (microtime(true) > $deadline) {
+                throw new \RuntimeException(lang('Ragnos.Ragnos_db_busy'));
+            }
+            $this->db->transRollback();
+            usleep(random_int(1, 20) * 1000);
+            $this->db->transBegin();
+            $this->db->resetTransStatus();
+            $pending = $this->firebirdLocks;
+        }
+    }
+
+    /** ¿Otra persona guardó alguna de estas filas? Si no, quedan bloqueadas. */
+    private function firebirdLocksAreTaken(array $locks): bool
+    {
+        foreach ($locks as $sql) {
+            try {
+                // simpleQuery(): un fallo aquí no debe marcar la transacción.
+                $error = $this->db->simpleQuery($sql) === false ? DbErrorMessage::capture($this->db) : null;
+            } catch (DatabaseException $e) {
+                $error = ['code' => $e->getCode(), 'message' => $e->getMessage()];
+            }
+            // Otro error (una vista, por ejemplo): se guarda sin el bloqueo.
+            if ($error !== null && DbErrorMessage::classify($error) === 'busy') {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /** Prepara los conflictos para el usuario: etiqueta y textos como en la grilla. */
@@ -601,6 +660,7 @@ trait CrudOperationsTrait
         $this->pgErrorVerbosity = DbErrorMessage::prepare($this->db);
         $this->db->transBegin();
         if ((int) $this->db->transDepth === 1) {
+            $this->firebirdLocks = [];
             $this->db->resetTransStatus();
             if ($this->isSqlite()) {
                 // Toma el turno de escritura desde el principio (como BEGIN

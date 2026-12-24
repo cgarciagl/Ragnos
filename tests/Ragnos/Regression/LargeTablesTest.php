@@ -171,6 +171,25 @@ namespace Tests\Ragnos\Regression {
             $this->assertSame([], $beyond['data']);
         }
 
+        public function testEnFirebirdContarNoRecorreLasRelaciones(): void
+        {
+            if ($this->db->getPlatform() !== 'Firebird') {
+                $this->markTestSkipped('Los demás motores descartan solos el JOIN que no cambia el resultado.');
+            }
+            $conJoin = fn (): array => array_values(array_filter($this->queries, static fn (string $q) => str_contains($q, 'LEFT JOIN')));
+
+            $this->listen();
+            $page = $this->grid(['order' => [['name' => 'folio', 'dir' => 'asc']], 'start' => 0, 'length' => 10]);
+            $this->assertSame(25, $page['recordsTotal']);
+            $this->assertNotSame('', (string) $page['data'][0][1], 'El nombre del cliente sigue en la página');
+            $this->assertCount(1, $conJoin(), 'Solo las filas de la página leen al cliente');
+
+            // Al ordenar por el cliente, el JOIN sí hace falta para las llaves.
+            $this->listen();
+            $this->grid(['order' => [['name' => 'cliente', 'dir' => 'asc']], 'start' => 0, 'length' => 10]);
+            $this->assertCount(2, $conJoin());
+        }
+
         public function testBuscarLetrasNoCalculaElCampoNumerico(): void
         {
             $this->listen();

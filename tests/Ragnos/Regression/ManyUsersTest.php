@@ -20,6 +20,8 @@ namespace App\Controllers\MuchosUsuarios {
     {
         /** @var (callable(): void)|null */
         public static $enElHook = null;
+        /** @var (callable(): void)|null lo que otra persona guarda cuando esta ya abrió su transacción */
+        public static $antesDelBloqueo = null;
 
         public function __construct()
         {
@@ -33,6 +35,15 @@ namespace App\Controllers\MuchosUsuarios {
         public function _filters()
         {
             $this->modelo->builder()->where('pedido', $this->master);
+        }
+
+        public function _masterSource(): ?array
+        {
+            if (self::$antesDelBloqueo !== null) {
+                (self::$antesDelBloqueo)();
+            }
+
+            return parent::_masterSource();
         }
 
         public function _beforeInsert(&$data)
@@ -108,6 +119,7 @@ namespace Tests\Ragnos\Regression {
             Folios::$llamadas    = 0;
             Folios::$otraPersona = null;
             Renglones::$enElHook = null;
+            Renglones::$antesDelBloqueo = null;
         }
 
         protected function tearDown(): void
@@ -189,12 +201,7 @@ namespace Tests\Ragnos\Regression {
             if (! in_array($this->db->DBDriver, ['MySQLi', 'Postgre'], true)) {
                 $this->markTestSkipped('Solo MySQL/MariaDB y PostgreSQL bloquean la fila del maestro.');
             }
-            $config = config('Database')->tests;
-            if ($this->db->DBDriver === 'Postgre') {
-                // pg_connect() reutiliza la conexión si los datos son idénticos.
-                $config['DSN'] = "host={$config['hostname']} port={$config['port']} dbname={$config['database']} user={$config['username']} password='{$config['password']}' application_name=otra";
-            }
-            $otra = \Config\Database::connect($config, false);
+            $otra = $this->otraConexion();
             $libre  = fn (): bool => $this->puedeBloquear($otra);
             $enHook = null;
             Renglones::$enElHook = function () use (&$enHook, $libre): void {
@@ -212,6 +219,53 @@ namespace Tests\Ragnos\Regression {
             $this->assertFalse($enHook, 'Mientras corre el hook, nadie más guarda en ese maestro');
             $this->assertTrue($libre(), 'Al terminar, el maestro queda libre');
             $otra->close();
+        }
+
+        private function otraConexion(): \CodeIgniter\Database\BaseConnection
+        {
+            $config = config('Database')->tests;
+            if ($this->db->DBDriver === 'Postgre') {
+                // pg_connect() reutiliza la conexión si los datos son idénticos.
+                $config['DSN'] = "host={$config['hostname']} port={$config['port']} dbname={$config['database']} user={$config['username']} password='{$config['password']}' application_name=otra";
+            }
+
+            return \Config\Database::connect($config, false);
+        }
+
+        /**
+         * En Firebird la transacción ve la base como estaba al empezar: si otra
+         * persona guardó el maestro un instante después, hay que empezar otra.
+         */
+        public function testElHookVeLoQueOtraPersonaAcabaDeGuardarEnElMaestro(): void
+        {
+            if (! in_array($this->db->getPlatform(), ['MySQLi', 'Postgre', 'Firebird'], true)) {
+                $this->markTestSkipped('Solo donde se bloquea la fila del maestro.');
+            }
+            $otra                       = $this->otraConexion();
+            $veces                      = 0;
+            Renglones::$antesDelBloqueo = function () use ($otra, &$veces): void {
+                if ($veces++ === 0) {
+                    $otra->table('mu_pedidos')->where('id', 1)->update(['cliente' => 'Eva']);
+                }
+            };
+            $visto               = null;
+            Renglones::$enElHook = function () use (&$visto): void {
+                $visto = $this->db->table('mu_pedidos')->where('id', 1)->get()->getRowArray()['cliente'];
+                // Escribir el maestro es lo que el motor rechazaba.
+                $this->db->table('mu_pedidos')->where('id', 1)->update(['cliente' => 'Eva 2']);
+            };
+
+            $this->setRequest(['Ragnos_master' => '1'], ['Ragnos_master' => '1']);
+            $dataset = new Renglones();
+            $dataset->setEnableAudit(false);
+            $this->setPost(['Ragnos_master' => '1', 'Ragnos_action' => 'insert', 'pedido' => '1', 'texto' => 'uno']);
+            $dataset->modelo->processFormInput();
+            $otra->close();
+
+            $this->assertSame([], $dataset->modelo->errors);
+            $this->assertSame('Eva', $visto);
+            $this->assertSame('Eva 2', $this->db->table('mu_pedidos')->where('id', 1)->get()->getRowArray()['cliente']);
+            $this->assertSame(1, $this->db->table('mu_renglones')->countAllResults());
         }
 
         /** ¿Otra conexión puede tomar el pedido 1 en este momento? */
