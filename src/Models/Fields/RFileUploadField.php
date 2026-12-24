@@ -99,8 +99,9 @@ class RFileUploadField extends RField
      * campo permite extensiones "de descarga": fuerza la descarga y el
      * nosniff de los tipos que el navegador interpretaría como página, sin
      * afectar a las imágenes ni a los PDF. Envuelto en IfModule para no
-     * provocar un 500 si falta mod_headers. (En Nginx hay que añadir la regla
-     * equivalente a mano; ver la documentación.)
+     * provocar un 500 si falta mod_headers. php_flag, no php_admin_flag: Apache
+     * no acepta ese en un .htaccess y daría 500 en toda la carpeta. (En Nginx
+     * hay que añadir la regla equivalente a mano; ver la documentación.)
      */
     private const DOWNLOAD_GUARD_HTACCESS = <<<'HT'
 # Generado por Ragnos: los archivos que el navegador interpretaría como una
@@ -113,7 +114,7 @@ class RFileUploadField extends RField
     </IfModule>
 </FilesMatch>
 <IfModule mod_php.c>
-    php_admin_flag engine off
+    php_flag engine off
 </IfModule>
 HT;
 
@@ -321,14 +322,14 @@ HT;
     }
 
     /**
-     * Deja (una sola vez) el .htaccess que obliga a descargar los archivos
-     * interpretables en la carpeta de subida. Un fallo al escribirlo no
+     * Deja (o actualiza, si es de otra versión) el .htaccess que obliga a
+     * descargar los archivos interpretables en la carpeta de subida. Un fallo al escribirlo no
      * detiene el guardado: solo se registra.
      */
     private function guardUploadDir(string $targetDir): void
     {
         $file = rtrim($targetDir, '/\\') . '/.htaccess';
-        if (is_file($file) && str_contains((string) @file_get_contents($file), 'Generado por Ragnos')) {
+        if (is_file($file) && @file_get_contents($file) === self::DOWNLOAD_GUARD_HTACCESS) {
             return;
         }
         if (@file_put_contents($file, self::DOWNLOAD_GUARD_HTACCESS) === false) {
