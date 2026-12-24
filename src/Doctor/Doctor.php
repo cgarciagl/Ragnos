@@ -88,6 +88,9 @@ final class Doctor
             $this->checkSingleDatabaseBlock(),
             $this->checkBaseUrl(),
             $this->checkEnvironment(),
+            $this->checkHttps(),
+            $this->checkExposedFiles(),
+            $this->checkLoginThrottle(),
             ...$this->checkWritable(),
             ...$this->checkShield(),
         ];
@@ -219,15 +222,117 @@ final class Doctor
         return DoctorResult::ok('baseurl', lang('Doctor.baseUrlOk', [$baseUrl]));
     }
 
-    public function checkEnvironment(?string $environment = null): DoctorResult
+    /**
+     * En modo desarrollo, un error muestra rutas, consultas y configuración a
+     * quien esté mirando. Es normal en tu equipo; con una dirección pública es
+     * un error.
+     */
+    public function checkEnvironment(?string $environment = null, ?string $baseUrl = null): DoctorResult
     {
         $environment ??= ENVIRONMENT;
 
         if ($environment === 'production') {
             return DoctorResult::ok('environment', lang('Doctor.envProduction'));
         }
+        if ($this->isPublicUrl($baseUrl)) {
+            return DoctorResult::fail('environment', lang('Doctor.envPublicNotProduction', [$environment, $this->baseUrl($baseUrl)]), lang('Doctor.envPublicNotProductionHint'));
+        }
 
         return DoctorResult::warn('environment', lang('Doctor.envNotProduction', [$environment]), lang('Doctor.envNotProductionHint'));
+    }
+
+    /** Con una dirección pública: https, y la cookie de sesión solo por https. */
+    public function checkHttps(?string $baseUrl = null, ?bool $secureCookie = null): ?DoctorResult
+    {
+        if (! $this->isPublicUrl($baseUrl)) {
+            return null;
+        }
+        if (stripos($this->baseUrl($baseUrl), 'https://') !== 0) {
+            return DoctorResult::warn('https', lang('Doctor.httpsMissing', [$this->baseUrl($baseUrl)]), lang('Doctor.httpsMissingHint'));
+        }
+        if (! ($secureCookie ?? (bool) config('Cookie')->secure)) {
+            return DoctorResult::warn('https', lang('Doctor.cookieInsecure'), lang('Doctor.cookieInsecureHint'));
+        }
+
+        return DoctorResult::ok('https', lang('Doctor.httpsOk'));
+    }
+
+    /**
+     * ¿El servidor web entrega archivos internos? Pasa cuando su carpeta raíz
+     * es la del proyecto y no la pública: cualquiera descarga el .env con la
+     * contraseña de la base de datos. Se comprueba como lo haría un extraño,
+     * pidiendo los archivos por HTTP, porque depende del servidor web y no de
+     * nada que PHP pueda leer.
+     *
+     * @param (callable(string): ?string)|null $fetch Inicio del contenido de una URL, '' si el
+     *                                                servidor no lo entrega, null si no contesta.
+     */
+    public function checkExposedFiles(?string $baseUrl = null, ?callable $fetch = null, ?string $environment = null): ?DoctorResult
+    {
+        $url = $this->baseUrl($baseUrl);
+        if (! preg_match('#^(https?://[^/]+)(/.*)?$#i', $url, $m)) {
+            return null; // ya lo reporta checkBaseUrl()
+        }
+        $fetch ??= $this->fetch(...);
+        $live    = $this->isLive($environment, $baseUrl);
+
+        // La carpeta de app.baseURL y la que la contiene (http://sitio/app/public/ → http://sitio/app/).
+        $path  = trim($m[2] ?? '', '/');
+        $roots = [$m[1] . '/' . ($path === '' ? '' : $path . '/')];
+        if ($path !== '') {
+            $parent  = str_contains($path, '/') ? substr($path, 0, (int) strrpos($path, '/')) . '/' : '';
+            $roots[] = $m[1] . '/' . $parent;
+        }
+
+        $files = [
+            '.env'          => '/^\s*(CI_ENVIRONMENT|app\.baseURL|database\.default\.\w+)\s*=/m',
+            '.git/HEAD'     => '#^(ref: refs/|[0-9a-f]{40}\s*$)#',
+            'composer.lock' => '/"content-hash"/',
+        ];
+        $database = (string) ($this->dbConfig()['database'] ?? '');
+        if ($this->driver() === 'SQLite3' && preg_match('/^[\w.-]+$/', $database)) {
+            $files['writable/' . $database] = '/^SQLite format 3/';
+        }
+
+        // El contenido, y no el código 200: muchas aplicaciones contestan 200 a cualquier dirección.
+        $exposed = [];
+        foreach ($roots as $root) {
+            foreach ($files as $file => $pattern) {
+                $body = $fetch($root . $file);
+                if ($body === null) {
+                    return $live
+                        ? DoctorResult::warn('exposed', lang('Doctor.exposedUnknown', [$url]), lang('Doctor.exposedUnknownHint', [implode(', ', array_map(static fn ($r) => $r . '.env', $roots))]))
+                        : null;
+                }
+                if (preg_match($pattern, $body)) {
+                    $exposed[] = $root . $file;
+                }
+            }
+        }
+
+        if ($exposed === []) {
+            return DoctorResult::ok('exposed', lang('Doctor.exposedOk'));
+        }
+        $message = lang('Doctor.exposed', [implode(', ', $exposed)]);
+        $hint    = lang('Doctor.exposedHint', [basename($this->publicPath)]);
+
+        return $live ? DoctorResult::fail('exposed', $message, $hint) : DoctorResult::warn('exposed', $message, $hint);
+    }
+
+    /** El freno a los intentos de contraseña cuenta en la caché: sin caché no hay freno. */
+    public function checkLoginThrottle(?string $cacheHandler = null, ?string $driver = null): ?DoctorResult
+    {
+        if ($this->usesShield($driver)) {
+            return null; // el login es el de Shield
+        }
+        if (($cacheHandler ?? (string) config('Cache')->handler) === 'dummy') {
+            return DoctorResult::warn('login', lang('Doctor.loginNoCache'), lang('Doctor.loginNoCacheHint'));
+        }
+        if ((int) (config('RagnosConfig')->loginMaxFailures ?? 1) <= 0) {
+            return DoctorResult::warn('login', lang('Doctor.loginNoLimit'), lang('Doctor.loginNoLimitHint'));
+        }
+
+        return DoctorResult::ok('login', lang('Doctor.loginOk'));
     }
 
     // ── CodeIgniter Shield (authDriver = 'shield') ────────────────────────
@@ -584,7 +689,7 @@ final class Doctor
     }
 
     /** La base de ejemplo trae ADMIN / admin: en un servidor real es una puerta abierta. */
-    public function checkDefaultAdminPassword(): ?DoctorResult
+    public function checkDefaultAdminPassword(?string $environment = null, ?string $baseUrl = null): ?DoctorResult
     {
         try {
             $db  = $this->connection();
@@ -598,13 +703,56 @@ final class Doctor
         }
 
         if ($row !== null && self::isPassword('admin', (string) $row['usu_pword'])) {
-            return DoctorResult::warn('admin', lang('Doctor.adminDefault'), lang('Doctor.adminDefaultHint'));
+            return $this->isLive($environment, $baseUrl)
+                ? DoctorResult::fail('admin', lang('Doctor.adminDefault'), lang('Doctor.adminDefaultHint'))
+                : DoctorResult::warn('admin', lang('Doctor.adminDefault'), lang('Doctor.adminDefaultHint'));
         }
 
         return DoctorResult::ok('admin', lang('Doctor.adminOk'));
     }
 
     // ── Apoyo ─────────────────────────────────────────────────────────────
+
+    private function baseUrl(?string $baseUrl = null): string
+    {
+        return $baseUrl ?? (string) config('App')->baseURL;
+    }
+
+    /** ¿Lo usa gente de verdad? Producción, o una dirección pública aunque el .env diga otra cosa. */
+    private function isLive(?string $environment = null, ?string $baseUrl = null): bool
+    {
+        return ($environment ?? ENVIRONMENT) === 'production' || $this->isPublicUrl($baseUrl);
+    }
+
+    /** ¿app.baseURL es una dirección de internet, y no la de tu equipo o tu red local? */
+    private function isPublicUrl(?string $baseUrl = null): bool
+    {
+        $host = strtolower(trim((string) parse_url($this->baseUrl($baseUrl), PHP_URL_HOST), '[].'));
+        if ($host === '') {
+            return false;
+        }
+        if (filter_var($host, FILTER_VALIDATE_IP) !== false) {
+            return filter_var($host, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) !== false;
+        }
+
+        return str_contains($host, '.')
+            && ! preg_match('/\.(test|local|localhost|localdomain|lan|home|internal|example|invalid)$|(^|\.)example\.(com|net|org)$/', $host);
+    }
+
+    /** Primeros 8 KB de una URL; '' si no responde 200; null si no se pudo conectar. */
+    private function fetch(string $url): ?string
+    {
+        $context = stream_context_create(['http' => ['timeout' => 3, 'follow_location' => 0, 'ignore_errors' => true, 'header' => 'Connection: close']]);
+        $stream  = @fopen($url, 'r', false, $context);
+        if ($stream === false) {
+            return null;
+        }
+        $status = (string) (stream_get_meta_data($stream)['wrapper_data'][0] ?? '');
+        $body   = (string) @stream_get_contents($stream, 8192);
+        fclose($stream);
+
+        return preg_match('#^HTTP/\S+ 200\b#', $status) ? $body : '';
+    }
 
     /** Igual que App\Libraries\Passwords::verify(): bcrypt/argon o el md5 anterior en mayúsculas. */
     private static function isPassword(string $plain, string $stored): bool
