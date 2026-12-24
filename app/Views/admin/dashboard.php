@@ -410,12 +410,12 @@
         ], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
 
         // Obtención de datos desde PHP
-        let ventasultimos12meses = <?= json_encode($ventasultimos12meses) ?>;
+        let ventasultimos12meses = <?= json_encode($ventasultimos12meses, JSON_HEX_TAG) ?>;
         // Invertimos para que sea cronológico (Ene -> Dic)
         let meses = ventasultimos12meses.map(item => item.Mes).reverse();
         let datosVentasTotales = ventasultimos12meses.map(item => item.Total).reverse();
 
-        let ventasporlinea = <?= json_encode($ventasporlinea) ?>;
+        let ventasporlinea = <?= json_encode($ventasporlinea, JSON_HEX_TAG) ?>;
 
         <?php use Ragnos\Controllers\Ragnos; ?>
         let currency = '<?= Ragnos::config()->currency ?? 'USD' ?>';
@@ -466,10 +466,10 @@
                 borderColor: isDark ? '#334155' : '#e2e8f0',
                 textStyle: { color: isDark ? '#f8fafc' : '#1e293b' },
                 formatter: function (params) {
-                    let tooltipResult = params[0].axisValueLabel + '<br/>';
+                    let tooltipResult = escapeHtml(params[0].axisValueLabel) + '<br/>';
                     params.forEach(item => {
                         let val = typeof moneyFormat === 'function' ? moneyFormat(item.value, currency) : item.value;
-                        tooltipResult += `${item.marker} ${item.seriesName}: <b>${val}</b><br/>`;
+                        tooltipResult += `${item.marker} ${escapeHtml(item.seriesName)}: <b>${val}</b><br/>`;
                     });
                     return tooltipResult;
                 }
@@ -514,7 +514,7 @@
                     if (mes) {
                         let ventasPorLineaHTML = serieslineas.map(linea => {
                             let ventas = linea.data[index];
-                            return `<tr><td>${linea.name}</td><td>${moneyFormat(ventas, currency)}</td></tr>`;
+                            return `<tr><td>${escapeHtml(linea.name)}</td><td>${moneyFormat(ventas, currency)}</td></tr>`;
                         }).join('');
 
                         Swal.fire({
@@ -571,7 +571,7 @@
             }
 
             // --- GRÁFICA 3: DONA DE RENTABILIDAD ---
-            const datosMargen = <?= json_encode($margenDeGananciaPorLinea) ?>;
+            const datosMargen = <?= json_encode($margenDeGananciaPorLinea, JSON_HEX_TAG) ?>;
             const chartMargenDom = document.getElementById('chartMargenDona');
             if (chartMargenDom) {
                 chartMargen = echarts.init(chartMargenDom, theme);
@@ -589,7 +589,7 @@
                         textStyle: { color: isDark ? '#f8fafc' : '#1e293b' },
                         formatter: function (params) {
                             let val = typeof moneyFormat === 'function' ? moneyFormat(params.value, currency) : params.value;
-                            return `${params.name}<br/><b>${val}</b> (${params.percent}%)`;
+                            return `${escapeHtml(params.name)}<br/><b>${val}</b> (${params.percent}%)`;
                         }
                     },
                     series: [
@@ -631,7 +631,7 @@
             }
 
             // --- GRÁFICA 4: RANKING DE EMPLEADOS ---
-            const datosEmpleados = <?= json_encode($empleadosConMasVentasEnElUltimoTrimestre) ?>;
+            const datosEmpleados = <?= json_encode($empleadosConMasVentasEnElUltimoTrimestre, JSON_HEX_TAG) ?>;
             datosEmpleados.sort((a, b) => parseFloat(a.TotalVentasTrimestre) - parseFloat(b.TotalVentasTrimestre));
             const chartEmpDom = document.getElementById('chartEmpleadosRanking');
             if (chartEmpDom) {
@@ -702,7 +702,7 @@
             }
 
             // --- GRÁFICA 5: MATRIZ DE INVENTARIO (SCATTER) ---
-            const datosInventario = <?= json_encode($productosConMenorRotacion) ?>;
+            const datosInventario = <?= json_encode($productosConMenorRotacion, JSON_HEX_TAG) ?>;
             const chartInvDom = document.getElementById('chartInventarioMuerto');
             if (chartInvDom) {
                 chartInv = echarts.init(chartInvDom, theme);
@@ -721,7 +721,7 @@
                         borderColor: isDark ? '#334155' : '#e2e8f0',
                         textStyle: { color: isDark ? '#f8fafc' : '#1e293b' },
                         formatter: function (params) {
-                            return `<b>${params.data[2]}</b><br/>` +
+                            return `<b>${escapeHtml(params.data[2])}</b><br/>` +
                                 `${L.stock}: <b>${params.data[1]}</b> ${L.units_abbr}<br/>` +
                                 `${L.sales}: <b>${typeof moneyFormat === 'function' ? moneyFormat(params.data[0], currency) : '$' + params.data[0]}</b>`;
                         }
@@ -802,7 +802,7 @@
             }
 
             // --- GRÁFICA 6: PARETO DE DEUDA ---
-            const datosDeudaRaw = <?= json_encode($estadosDeCuenta) ?>;
+            const datosDeudaRaw = <?= json_encode($estadosDeCuenta, JSON_HEX_TAG) ?>;
             const datosDeuda = datosDeudaRaw.map(item => ({
                 name: item.customerName,
                 value: parseFloat(item.Deuda)
@@ -845,7 +845,7 @@
                             var deuda = params[0];
                             var percent = params[1];
                             var valDeuda = typeof moneyFormat === 'function' ? moneyFormat(deuda.value, currency) : deuda.value;
-                            return `<b>${deuda.name}</b><br/>` +
+                            return `<b>${escapeHtml(deuda.name)}</b><br/>` +
                                 `${L.debt}: <b>${valDeuda}</b><br/>` +
                                 `${L.accumulated}: <b>${percent.value}%</b> ${L.of_total}`;
                         }

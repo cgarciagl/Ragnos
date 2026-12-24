@@ -221,6 +221,21 @@ $this->addField('Contacto', [
 
 **¿Cómo funciona?** Ragnos traduce `readonly` a la regla interna `readonly_Ragnos[campo]`, definida en la clase `RagnosRules`. Al guardar, compara el valor recibido con el valor original del registro (`fieldHasChanged()`); si alguien lo alteró (por ejemplo, manipulando el formulario o enviándolo por la API), la validación falla con el mensaje *"El campo no puede modificarse."*. Así, `readonly` no es solo visual: también se protege en el servidor.
 
+Antes de escribir, Ragnos hace una segunda comprobación contra el registro guardado, no contra lo que envía el navegador, y la aplica igual a los campos `disabled`:
+
+| Operación | Qué hace con un campo `readonly` o `disabled` |
+| :-- | :-- |
+| Edición, mismo valor o sin enviar | Nada: conserva lo guardado |
+| Edición, otro valor | Rechaza el guardado con el mensaje anterior |
+| Alta, el campo tiene `default` | Guarda el `default`, aunque la petición traiga otro valor |
+| Alta, sin `default` | Rechaza cualquier valor enviado |
+
+Tus hooks sí pueden cambiarlo con `$data['campo'] = ...`.
+
+!!! warning "Campos que se habilitan con JavaScript"
+
+    No uses `disabled` en un campo que tu JavaScript habilita después: el servidor rechazará lo que se capture. Declara el campo normal y deshabilita el control desde tu JavaScript.
+
 ---
 
 ## 8. Campo hidden

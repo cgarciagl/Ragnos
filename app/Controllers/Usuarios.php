@@ -70,7 +70,7 @@ class Usuarios extends RDatasetController
     }
 
     /** Acción masiva: quita la verificación en dos pasos de cada usuario seleccionado. */
-    public function quitarDosPasos($id)
+    protected function quitarDosPasos($id)
     {
         (new \Ragnos\Auth\TwoFactor($this->db))->disable((int) $id);
     }
@@ -115,7 +115,9 @@ class Usuarios extends RDatasetController
         $this->assertLoginLibre($userData, $id);
         if (isset($userData['usu_pword'])) {
             // Sólo llega si se escribió una contraseña nueva.
+            // Sus sesiones abiertas se cierran solas; el token de la API se anula aquí.
             $userData['usu_pword'] = \App\Libraries\Passwords::hash((string) $userData['usu_pword']);
+            $userData['usu_token'] = null;
         }
     }
 

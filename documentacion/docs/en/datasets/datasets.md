@@ -411,7 +411,7 @@ You can also declare your own actions. Each one runs **once per selected row**, 
 ```php
 $this->addBulkAction('markShipped', 'Mark as shipped', 'markOneShipped', ['icon' => 'bi-truck']);
 
-public function markOneShipped($id, array $order)
+protected function markOneShipped($id, array $order)
 {
     if ($order['status'] === 'Cancelled') {
         return 'It is cancelled; it cannot be shipped.';   // this row is flagged
@@ -421,7 +421,7 @@ public function markOneShipped($id, array $order)
 }
 ```
 
-- The third parameter is the name of a public method of the dataset or any *callable*. It receives the primary key and the full record.
+- The third parameter is the name of a method of the dataset or any *callable*. It receives the primary key and the full record. Declare the method `protected`: only the bulk action calls it. If it is `public`, Ragnos still won't let it answer by URL, because there it would skip the token, the permissions and the filters.
 - Returning a string or `false`, or calling `raise()`, flags that row with an error and rolls back what was done to it. The other rows go on.
 - `addBulkAction()` turns bulk actions on by itself. Options: `icon` (Bootstrap Icons) and `confirm` (confirmation text; `{0}` is the number of records).
 - Only records visible with the dataset filters are processed (`_filters()`, master-detail, soft delete).

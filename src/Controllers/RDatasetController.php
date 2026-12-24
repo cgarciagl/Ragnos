@@ -409,6 +409,46 @@ abstract class RDatasetController extends RDataset
     }
 
     /**
+     * El Auto Routing de CodeIgniter expone por URL todo método público. En un
+     * dataset solo responden las acciones de Ragnos y los métodos propios del
+     * controlador; no los heredados que sirven para configurarlo ni los que
+     * ejecutan una acción masiva (addBulkAction), que solo pueden correr dentro
+     * de bulk(): ahí se comprueban el POST con token, el permiso, los
+     * _filters() y la transacción de cada fila.
+     */
+    public function initController(
+        \CodeIgniter\HTTP\RequestInterface $request,
+        \CodeIgniter\HTTP\ResponseInterface $response,
+        \Psr\Log\LoggerInterface $logger
+    ) {
+        parent::initController($request, $response, $logger);
+
+        $method = $this->routedMethod();
+        if ($method !== null && ! $this->_isRoutable($method)) {
+            throw \CodeIgniter\Exceptions\PageNotFoundException::forMethodNotFound($method);
+        }
+    }
+
+    /** ¿Puede llamarse este método desde una URL? */
+    public function _isRoutable(string $method): bool
+    {
+        if (! method_exists($this, $method)) {
+            return false;
+        }
+        foreach ($this->modelo->customBulkActions as $action) {
+            $handler = $action['method'] ?? null;
+            if ($handler !== null && strcasecmp($handler, $method) === 0) {
+                return false;
+            }
+        }
+        if (in_array(strtolower($method), array_map('strtolower', \Ragnos\Routing\RagnosRoutes::DATASET_ACTIONS), true)) {
+            return true;
+        }
+
+        return ! str_starts_with((new \ReflectionMethod($this, $method))->class, 'Ragnos\\');
+    }
+
+    /**
      * Las acciones que cambian datos (guardar, borrar, masivas, importar) no
      * deben responder a GET/HEAD: el token CSRF solo se exige en métodos
      * "inseguros" (POST/PUT/PATCH/DELETE), así que un GET los ejecutaría sin

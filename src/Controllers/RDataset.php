@@ -406,25 +406,29 @@ abstract class RDataset extends RController
      * Acción masiva propia. $handler recibe ($id, $registro) por cada fila
      * seleccionada, dentro de su propia transacción: raise() o devolver false
      * o un texto marca esa fila con error (y deshace lo que hizo en ella).
-     * $handler puede ser un callable o el nombre de un método público del
-     * dataset. Opciones: 'icon' (bi-*), 'confirm' (texto de confirmación).
+     * $handler puede ser un callable o el nombre de un método del dataset (mejor
+     * protected; en cualquier caso, no responde por URL). Opciones: 'icon' (bi-*), 'confirm' (texto de confirmación).
      */
     function addBulkAction(string $name, string $label, callable|string $handler, array $options = []): void
     {
         if (preg_match('/^[A-Za-z][A-Za-z0-9_]*$/', $name) !== 1 || in_array($name, ['delete', 'export'], true)) {
             throw new \InvalidArgumentException("Nombre de acción masiva no válido: {$name}");
         }
-        if (is_string($handler) && !is_callable($handler)) {
+        // Se recuerda el método para que no responda por URL: ver _isRoutable().
+        $method = is_array($handler) && ($handler[0] ?? null) === $this ? (string) $handler[1] : null;
+        if (is_string($handler) && (method_exists($this, $handler) || !is_callable($handler))) {
             if (!method_exists($this, $handler)) {
                 throw new \InvalidArgumentException("El dataset no tiene el método {$handler}() para la acción masiva {$name}.");
             }
-            $handler = [$this, $handler];
+            $method  = $handler;
+            $handler = fn (...$args) => $this->{$method}(...$args); // también si es protected
         }
 
         $this->modelo->bulkActions          = true;
         $this->modelo->customBulkActions[$name] = [
             'label'   => $label,
             'handler' => $handler,
+            'method'  => $method,
             'icon'    => (string) ($options['icon'] ?? 'bi-lightning'),
             'confirm' => isset($options['confirm']) ? (string) $options['confirm'] : null,
         ];

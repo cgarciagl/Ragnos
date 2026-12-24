@@ -83,7 +83,7 @@ public function _beforeInsert(&$data)
 Para facilitar la lógica de negocio, Ragnos proporciona funciones helper para inspeccionar el estado de los datos:
 
 - **`newValue('campo')`**: Valor que se está intentando guardar (payload de la petición).
-- **`oldValue('campo')`**: Valor original que ya existe en la base de datos (antes de la modificación).
+- **`oldValue('campo')`**: Valor original que ya existe en la base de datos (antes de la modificación). En `_beforeUpdate()` y `_afterUpdate()` se lee del registro guardado, no de la petición, así que puedes apoyar en él una regla de negocio. En un campo `addSearch` es la llave. Los campos calculados (`query`) no están en la tabla: vuelve a consultarlos si una regla depende de ellos.
 
 | Helper       | Insert | Update | Delete |
 | :----------- | :----: | :----: | :----: |

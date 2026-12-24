@@ -36,7 +36,7 @@ To create a new process, create a controller that extends `RProcessController`.
 - **`$confirmationMessage`**: String property to set a custom message for the confirmation dialog if `$requireConfirmation` is `true`. By default, it uses a generic message defined in the framework's language files.
 - **`__construct()`**: Loads `process_helper` automatically.
 - **`showProgress()`**: Shows the user interface with the progress bar. It works out the URL of the `start` endpoint automatically from the class name.
-- **`start()`**: **Must be overridden**. This is where the logic of the long-running process lives.
+- **`start()`**: **Must be overridden**. This is where the logic of the long-running process lives. `EventSource` only makes `GET` requests, so it carries no CSRF token: Ragnos answers 403 when the browser marks the start as coming from another site with `Sec-Fetch-Site`, sent only over HTTPS or on `localhost`. Also protect the process with `checkUserInGroup()` in the constructor.
 
 ---
 

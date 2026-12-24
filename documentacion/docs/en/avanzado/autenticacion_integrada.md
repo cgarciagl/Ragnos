@@ -276,6 +276,10 @@ The native login, on the web and in the API, slows down mass password guessing w
 
     List the proxy's address in `$proxyIPs` (`app/Config/App.php`). Otherwise Ragnos sees every user with the proxy's address: they share the per-IP limit, and one person's failures lock that account for everyone. With several servers, use a shared cache (Redis or Memcached) so they count together.
 
+## Password Changes and Open Sessions
+
+With the native login, changing the password closes the account's other sessions and revokes its API token, whether the user does it from *Change password* (the current session stays open) or an administrator does it in *Users*. That is what you want when you suspect someone else knows the password. API clients must request a new token.
+
 ## Two-Step Verification (TOTP)
 
 Each user can turn on two-step verification from **My profile**: they scan the QR code with their authenticator app (Google Authenticator, Microsoft Authenticator, Authy, 1Password...), confirm with a code and get 10 single-use **recovery codes**. From then on, signing in asks for the 6-digit code after the password.

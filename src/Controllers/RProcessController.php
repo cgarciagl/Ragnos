@@ -14,6 +14,26 @@ class RProcessController extends RController
         helper(['Ragnos\Helpers\process_helper']);
     }
 
+    /**
+     * start() responde a un EventSource, que siempre es GET y no puede llevar
+     * token CSRF. Para que un enlace o una imagen en otro sitio no lance el
+     * proceso con la sesión del usuario, se rechaza lo que el navegador marca
+     * como venido de fuera (Sec-Fetch-Site; solo lo envía por HTTPS o localhost).
+     */
+    public function initController(
+        \CodeIgniter\HTTP\RequestInterface $request,
+        \CodeIgniter\HTTP\ResponseInterface $response,
+        \Psr\Log\LoggerInterface $logger
+    ) {
+        parent::initController($request, $response, $logger);
+
+        $method = $this->routedMethod();
+        if ($method !== null && strcasecmp($method, 'showProgress') !== 0
+            && in_array(strtolower($request->getHeaderLine('Sec-Fetch-Site')), ['cross-site', 'same-site'], true)) {
+            $this->denyForbidden();
+        }
+    }
+
     public function start()
     {
 

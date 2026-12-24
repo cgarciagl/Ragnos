@@ -43,7 +43,7 @@ trait CrudOperationsTrait
         try {
             $this->assertMasterVisible();
             $inputDataArray = $this->createInputDataArray(false);
-            if (!$this->checkSearchKeys($inputDataArray, null)) {
+            if (!$this->enforceLockedFields($inputDataArray, null) || !$this->checkSearchKeys($inputDataArray, null)) {
                 return;
             }
             if ($this->usesAutoIncrement()) {
@@ -165,7 +165,8 @@ trait CrudOperationsTrait
             $this->assertRecordVisible($originalId);
 
             $inputDataArray = $this->createInputDataArray(true);
-            if (!$this->checkSearchKeys($inputDataArray, $originalId)) {
+            if (!$this->enforceLockedFields($inputDataArray, (array) ($this->find($originalId) ?? []))
+                || !$this->checkSearchKeys($inputDataArray, $originalId)) {
                 return;
             }
             if (sizeof($inputDataArray) > 0) {
@@ -181,6 +182,7 @@ trait CrudOperationsTrait
                     $this->db->transCommit();
                     return;
                 }
+                $this->trustStoredValues($inputDataArray, $originalId);
                 $this->controller->_beforeUpdate($inputDataArray);
 
                 if ($pkChanged) {
@@ -221,6 +223,99 @@ trait CrudOperationsTrait
         } finally {
             $this->endWriteTransaction();
         }
+    }
+
+    /**
+     * Campos 'readonly' y 'disabled': el servidor decide su valor, no la
+     * petición. La regla readonly_Ragnos compara con Ragnos_value_ant_, que
+     * también manda el cliente; aquí se compara con la base ($record) o, en un
+     * alta ($record null), con el valor por defecto del campo.
+     *
+     * Un control deshabilitado no lo envía el navegador: eso no lo borra.
+     */
+    private function enforceLockedFields(array &$data, ?array $record): bool
+    {
+        $valid = true;
+        foreach ($data as $name => $value) {
+            $field = $this->ofieldlist[$name] ?? null;
+            if ($field === null || $name === $this->primaryKey
+                || array_intersect(['readonly', 'disabled'], explode('|', (string) $field->getRules())) === []) {
+                continue;
+            }
+
+            $default = $field->getDefault();
+            if (is_array($default)) {
+                $default = $default['id'] ?? null;
+            }
+            $empty   = $value === null || $value === '';
+            $trusted = $record === null ? $default : ($record[$name] ?? null);
+
+            if ($record === null && $default !== null && $default !== '') {
+                // Alta: el valor por defecto, aunque la petición traiga otro
+                // (un default como la hora actual ya no es el que se mostró).
+                $data[$name] = $default;
+                setInputOverride($field instanceof RSearchField ? 'Ragnos_id_' . $name : $name, $default);
+                continue;
+            }
+            $same = $empty && ($trusted === null || $trusted === '')
+                || !$empty && $this->sameStoredValue($field, $trusted, $value);
+            // Un NULL guardado se muestra en el formulario con su valor por defecto.
+            $shown = !$empty && $record !== null && ($trusted === null || $trusted === '')
+                && is_scalar($default) && $this->sameStoredValue($field, $default, $value);
+            $notSent = getInputValue($name) === null && getInputValue('Ragnos_id_' . $name) === null;
+
+            if ($same || $shown || $notSent) {
+                unset($data[$name]);
+                continue;
+            }
+            $this->errors[$name] = lang('Ragnos.form_validation_readonly_Ragnos');
+            $valid               = false;
+        }
+
+        return $valid;
+    }
+
+    /**
+     * Desde aquí, oldValue() y fieldHasChanged() leen el registro de la base y
+     * no los Ragnos_value_ant_ del cliente: una regla de negocio en un hook
+     * (oldValue('bloqueado') == 1) no se salta alterando la petición, y la
+     * bitácora anota el valor anterior real. Los campos que no se van a
+     * guardar ($data no los trae) exponen también en newValue() lo que hay en
+     * la base.
+     */
+    private function trustStoredValues(array $data, $id): void
+    {
+        $record = $this->find($id);
+        if (!is_array($record)) {
+            return;
+        }
+
+        foreach ($this->ofieldlist as $name => $field) {
+            if (!array_key_exists($name, $record)) {
+                continue;
+            }
+            $previous = getInputValue('Ragnos_value_ant_' . $name);
+            if ($field->getType() === 'password' && $previous !== null) {
+                // El formulario lo manda vacío: el hash no sale a hooks ni bitácora.
+                $record[$name] = '';
+                continue;
+            }
+
+            // Como en la petición del formulario: texto, y '' en lugar de NULL.
+            $text = is_bool($record[$name]) ? (string) (int) $record[$name] : (is_scalar($record[$name]) ? (string) $record[$name] : '');
+            if (getInputValue('Ragnos_value_ant_Ragnos_id_' . $name) !== null) {
+                setInputOverride('Ragnos_value_ant_Ragnos_id_' . $name, $text);
+                if (!array_key_exists($name, $data)) {
+                    setInputOverride('Ragnos_id_' . $name, $text);
+                }
+            } elseif ($previous !== null && $name !== $this->primaryKey && !array_key_exists($name, $data)) {
+                setInputOverride($name, $text);
+            }
+            if ($previous !== null && is_scalar($record[$name])) {
+                $record[$name] = $text;
+            }
+        }
+        setOldRecordCache($record, true);
     }
 
     /**
@@ -842,12 +937,18 @@ trait CrudOperationsTrait
         $this->conflicts = [];
         $this->completeFieldList();
 
-        // Si es un update y el cliente no envió campos Ragnos_value_ant_ (modo API),
-        // pre-cargamos el registro actual desde la DB para que oldValue() funcione
-        // en callbacks, validaciones is_unique y el audit log.
-        $id = getInputValue($this->primaryKey);
-        if ($id !== null && getInputValue('Ragnos_value_ant_' . $this->primaryKey) === null) {
-            $currentRecord = $this->find($id);
+        // En un update pre-cargamos el registro de la base: oldValue() lo usa en
+        // las validaciones para todo campo cuyo Ragnos_value_ant_ no venga en
+        // la petición (el modo API no los envía). En los hooks manda siempre la
+        // base: ver trustStoredValues().
+        $id = getInputValue('Ragnos_value_ant_' . $this->primaryKey) ?? getInputValue($this->primaryKey);
+        if (is_scalar($id) && $id !== '') {
+            try {
+                $currentRecord = $this->find($id);
+            } catch (\Throwable) {
+                // PostgreSQL rechaza "abc" en una llave numérica: no hay registro.
+                $currentRecord = null;
+            }
             if ($currentRecord) {
                 setOldRecordCache($currentRecord);
             }

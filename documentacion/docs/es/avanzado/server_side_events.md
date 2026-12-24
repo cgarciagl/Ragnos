@@ -36,7 +36,7 @@ Para crear un nuevo proceso, debes crear un controlador que extienda de `RProces
 - **`$confirmationMessage`**: Propiedad de cadena para configurar un mensaje personalizado para el cuadro de diálogo de confirmación si `$requireConfirmation` es `true`. Por defecto, usa un mensaje genérico definido en los archivos de idioma del framework.
 - **`__construct()`**: Carga automáticamente el `process_helper`.
 - **`showProgress()`**: Muestra la interfaz de usuario con la barra de progreso. Calcula automáticamente la URL del endpoint `start` basándose en el nombre de la clase.
-- **`start()`**: **Debe ser sobreescrito**. Aquí reside la lógica de tu proceso larga duración.
+- **`start()`**: **Debe ser sobreescrito**. Aquí reside la lógica de tu proceso larga duración. Como `EventSource` solo hace `GET`, no lleva token CSRF: Ragnos rechaza con 403 el arranque que el navegador marca como venido de otro sitio (`Sec-Fetch-Site`, que solo se envía por HTTPS o en `localhost`). Protege además el proceso con `checkUserInGroup()` en el constructor.
 
 ---
 

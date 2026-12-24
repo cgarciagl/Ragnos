@@ -16,6 +16,9 @@ use CodeIgniter\Session\Session;
  */
 class NativeAuthDriver implements RagnosAuthInterface
 {
+    /** Dato de la sesión con la huella de la contraseña: ver passwordSeal(). */
+    public const SESSION_SEAL = 'usu_sello';
+
     /**
      * Instancia del gestor de sesiones de CodeIgniter.
      */
@@ -75,7 +78,6 @@ class NativeAuthDriver implements RagnosAuthInterface
 
         try {
             $active = \Config\Database::connect()->table('gen_usuarios')
-                ->select('usu_activo')
                 ->where('usu_id', $this->getUserId())
                 ->get()
                 ->getRowArray();
@@ -83,7 +85,24 @@ class NativeAuthDriver implements RagnosAuthInterface
             return true;
         }
 
-        return $active !== null && ($active['usu_activo'] ?? 'S') === 'S';
+        if ($active === null || ($active['usu_activo'] ?? 'S') !== 'S') {
+            return false;
+        }
+
+        // La contraseña cambió después de abrir esta sesión: ya no vale. Una
+        // sesión sin huella (de antes de actualizar) se acepta.
+        $seal = $this->session?->get(self::SESSION_SEAL);
+
+        return ! is_string($seal) || ! isset($active['usu_pword']) || hash_equals($seal, self::passwordSeal((string) $active['usu_pword']));
+    }
+
+    /**
+     * Huella de la contraseña guardada, para la sesión: si la contraseña
+     * cambia, las demás sesiones de la cuenta se cierran.
+     */
+    public static function passwordSeal(string $storedHash): string
+    {
+        return hash('sha256', 'ragnos-sesion|' . $storedHash);
     }
 
     /**
@@ -200,7 +219,7 @@ class NativeAuthDriver implements RagnosAuthInterface
 
         if ($this->session !== null) {
             try {
-                $this->session->remove([$this->campoId, 'usu_nombre', 'gru_nombre', 'usu_token']);
+                $this->session->remove([$this->campoId, 'usu_nombre', 'gru_nombre', 'usu_token', self::SESSION_SEAL]);
                 $this->session->destroy();
             } catch (\Throwable) {
             }

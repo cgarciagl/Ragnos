@@ -72,7 +72,7 @@ class Ordenes extends RDatasetController
      * propia transacción. Devolver un texto (o raise()) marca esa orden con
      * error sin detener a las demás.
      */
-    public function marcarEnviada($id, array $orden)
+    protected function marcarEnviada($id, array $orden)
     {
         if ($orden['status'] === 'Cancelled') {
             return lang('Demo.cancelled_cannot_ship');

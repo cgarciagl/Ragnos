@@ -67,7 +67,7 @@
                                         ?>
                                         <tr class="position-relative">
                                             <td class="ps-0 py-3 border-bottom-0">
-                                                <span class="fw-bold text-body">#<?= $orden['orderNumber'] ?></span>
+                                                <span class="fw-bold text-body">#<?= esc($orden['orderNumber']) ?></span>
                                             </td>
                                             <td class="py-3 border-bottom-0">
                                                 <div class="d-flex align-items-center text-muted small">
@@ -80,7 +80,7 @@
                                                     class="badge rounded-pill <?= $badgeBg ?> bg-opacity-10 text-body border border-opacity-10 d-inline-flex align-items-center px-2 py-1">
                                                     <i
                                                         class="bi <?= $statusConfig['icon'] ?> me-1 <?= str_replace('bg-', 'text-', $badgeBg) ?>"></i>
-                                                    <?= $orderStatuses[$orden['status']] ?? $orden['status'] ?>
+                                                    <?= esc($orderStatuses[$orden['status']] ?? $orden['status']) ?>
                                                 </span>
                                             </td>
                                             <td class="text-end pe-0 py-3 border-bottom-0">
@@ -113,7 +113,7 @@
         <!-- ECharts Logic -->
         <script>
             function initChartVentas() {
-                var rawData = <?= json_encode($ventas) ?>;
+                var rawData = <?= json_encode($ventas, JSON_HEX_TAG) ?>;
                 var chartDom = document.getElementById('chartVentasPedidos');
 
                 if (!rawData || rawData.length === 0) return;
@@ -146,7 +146,7 @@
                             var valor = typeof moneyFormat === 'function' ? moneyFormat(rawItem.TotalVenta) : '$' + rawItem.TotalVenta;
                             return `<div class="p-1">
                                 <div class="small text-muted mb-1">${rawItem.fechaTexto}</div>
-                                <div class="fw-bold mb-1"><?= esc(lang('Demo.hist_order_hash')) ?>${rawItem.orderNumber}</div>
+                                <div class="fw-bold mb-1"><?= esc(lang('Demo.hist_order_hash')) ?>${escapeHtml(rawItem.orderNumber)}</div>
                                 <div class="text-primary fw-bold fs-6">${valor}</div>
                             </div>`;
                         }

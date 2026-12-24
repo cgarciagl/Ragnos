@@ -43,7 +43,7 @@ final class RagnosRoutes
         'index', 'getAjaxGridData', 'getFormData', 'formProcess', 'searchByAjax',
         'search', 'tableByAjax', 'getRecordByAjax', 'ajaxdelete', 'save', 'delete',
         'history', 'getFieldsConfig', 'getTableFields', 'genericAdvancedReport',
-        'import', 'bulk', 'file',
+        'import', 'bulk', 'file', 'savedFilters',
     ];
 
     /** Acciones de RProcessController. */

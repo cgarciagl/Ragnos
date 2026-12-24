@@ -58,6 +58,7 @@ The biggest Ragnos release so far, published together with **PyroStudio 2.0**. I
 - **Fixed:** the progress screen of a process whose class name has several capitals stayed at 0 % on Linux.
 - **Fixed:** in projects created with Composer, some of the bundled tests failed because `docs/` and `apitest/` are not in the package, or as soon as you added your own menu or API entries.
 - **Audit history (`history/{id}`) shows only what the dataset shows:** declared fields and the primary key, secrets masked, and who/IP/browser for administrators only.
+- **Security review fixes:** validation of `is_unique` no longer builds rules from request data; saving and deleting through `GET` links; stored XSS in the demo panels and in `convertToTable()`; hooks, audit log and `readonly`/`disabled` fields now trust the stored record, never the previous values the browser sends; bulk action methods and inherited dataset methods can't be called by URL; changing a password closes the other sessions and revokes the API token; mandatory two-step enrollment can't be skipped with a crafted URL; processes can't be started from another site.
 - **Hardened import:** `addSearch` lookups only find records the user can see in the related dataset, and an XLSX can't inflate beyond 200 MB whatever its ZIP headers claim.
 
 ### ⚠️ Breaking changes and migration
@@ -69,6 +70,7 @@ The biggest Ragnos release so far, published together with **PyroStudio 2.0**. I
 5. **`addSearch` keys:** saving a key that doesn't exist or that the user can't see in the related dataset is now a validation error. Integrations that send `0` to mean "none" must send an empty value.
 6. **CodeIgniter 4.7.7:** run `composer require codeigniter4/framework:^4.7.7 -W`. Behind a reverse proxy, list every trusted proxy in `$proxyIPs` (`app/Config/App.php`) or the audit log records the proxy's IP. See the [CodeIgniter 4.7.7 changelog](https://codeigniter4.github.io/userguide/changelogs/v4.7.7.html).
 7. **Advanced report limit:** above 20,000 rows the advanced report (and `RDatasetReportGenerator::generateHTML()`) shows a notice asking for narrower filters. Raise it per dataset with `setReportLimit()`; 0 means no limit, as before.
+8. **Stricter saves:** save, delete, import and bulk endpoints answer 405 to `GET`; `disabled` fields are enforced on the server like `readonly`; in update hooks `oldValue()` is always the stored value (the key in `addSearch` fields, `null` when empty); `addBulkAction()` methods are not reachable by URL.
 
 The full list is in the upgrade guide: https://ragnos.build/docs/en/fundamentos/actualizacion/
 

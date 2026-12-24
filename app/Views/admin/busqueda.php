@@ -1,7 +1,7 @@
 <div class="row">
     <div id="formbusqueda" style="width: 90%;">
         <label for="buscando"><?= esc(lang('Admin.search_label')) ?></label>
-        <input type="text" name="buscando" id="buscando" value="<?= @$valorabuscar ?>" style="width: 90%">
+        <input type="text" name="buscando" id="buscando" value="<?= esc(is_scalar($valorabuscar ?? null) ? (string) $valorabuscar : '', 'attr') ?>" style="width: 90%">
     </div>
 </div>
 
@@ -20,7 +20,7 @@
 
         function buscar() {
             const buscando = input.value;
-            getObject('<?= @$ruta ?>', {
+            getObject(<?= json_encode(is_scalar($ruta ?? null) ? (string) $ruta : '', JSON_HEX_TAG) ?>, {
                 searchTerm: buscando
             }, function (data) {
 

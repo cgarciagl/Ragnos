@@ -75,7 +75,7 @@
 
                 <script>
                     document.addEventListener("DOMContentLoaded", function () {
-                        var dbData = <?= json_encode($mapa_ventas) ?>;
+                        var dbData = <?= json_encode($mapa_ventas, JSON_HEX_TAG) ?>;
                         var chartDom = document.getElementById('echarts-map');
                         var myChart = echarts.init(chartDom);
                         var nameMap = {
@@ -99,9 +99,9 @@
                                 formatter: function (params) {
                                     if (params.value) {
                                         var value = typeof moneyFormat === 'function' ? moneyFormat(params.value) : params.value;
-                                        return params.name + '<br/>' + value;
+                                        return escapeHtml(params.name) + '<br/>' + value;
                                     }
-                                    return params.name + '<br/>' + <?= json_encode(lang('Demo.map_no_sales')) ?>;
+                                    return escapeHtml(params.name) + '<br/>' + <?= json_encode(lang('Demo.map_no_sales')) ?>;
                                 }
                             },
                             visualMap: {

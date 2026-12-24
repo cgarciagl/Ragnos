@@ -953,9 +953,8 @@ Ragnos.Table = {
       formatted = `${formatted.substring(0, settings.maxCellLength)}...`;
     }
     if (settings.stripHtml) {
-      const tempDiv = document.createElement("div");
-      tempDiv.innerHTML = formatted;
-      formatted = tempDiv.textContent || tempDiv.innerText || "";
+      // Documento inerte: un <div> suelto ya ejecutaría <img onerror> del dato.
+      formatted = new DOMParser().parseFromString(formatted, "text/html").body.textContent || "";
     }
     return Ragnos.DOM.escapeHtml(formatted);
   },

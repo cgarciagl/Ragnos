@@ -57,6 +57,21 @@ abstract class BaseController extends Controller
     }
 
     /**
+     * Método de este controlador que pidió la URL, o null si la petición no
+     * va dirigida a él (otro controlador lo construyó para consultarlo).
+     */
+    protected function routedMethod(): ?string
+    {
+        $router = service('router');
+        $class  = $router->controllerName();
+        if (! is_string($class) || strcasecmp(ltrim($class, '\\'), static::class) !== 0) {
+            return null;
+        }
+
+        return $router->methodName();
+    }
+
+    /**
      * Verifica la autenticación del usuario. Si no está autenticado,
      * deniega el acceso con 401 (API) o redirige al login (Web).
      */
@@ -97,11 +112,11 @@ abstract class BaseController extends Controller
             return;
         }
 
-        $path = trim((string) service('request')->getUri()->getPath(), '/');
-        foreach (['admin/perfil', 'admin/tfa_', 'admin/logout', 'admin/sess'] as $allowed) {
-            if (str_contains(strtolower($path), $allowed)) {
-                return;
-            }
+        // Ruta exacta: buscar el texto en cualquier parte de la URL dejaba pasar
+        // direcciones como tienda/clientes/index/admin/perfil.
+        $path = strtolower(trim((string) service('request')->getPath(), '/'));
+        if (preg_match('#^admin/(perfil|logout|sess|tfa_[a-z]+)(/|$)#', $path) === 1) {
+            return;
         }
         redirectAndDie('admin/perfil', 302);
     }

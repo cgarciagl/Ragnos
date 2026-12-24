@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use App\Libraries\Passwords;
+use Ragnos\Auth\Drivers\NativeAuthDriver;
 use Ragnos\Auth\Drivers\ShieldAuthDriver;
 use Ragnos\Auth\LoginThrottle;
 use Ragnos\Auth\PermissionStore;
@@ -272,6 +273,10 @@ class Admin extends BaseController
         $session->set('usu_token', $token);
         $db->table('gen_usuarios')->update(['usu_token' => $token], ['usu_id' => $cuenta['usu_id']]);
 
+        // Si la contraseña cambia, esta sesión deja de valer.
+        $stored = $db->table('gen_usuarios')->select('usu_pword')->where('usu_id', $cuenta['usu_id'])->get()->getFirstRow('array');
+        $session->set(NativeAuthDriver::SESSION_SEAL, NativeAuthDriver::passwordSeal((string) ($stored['usu_pword'] ?? '')));
+
         // Grupo que exige verificación en dos pasos y el usuario aún no la activa:
         // BaseController::checkLogin() lo manda a su perfil hasta que lo haga.
         $twoFactor = new TwoFactor($db);
@@ -337,7 +342,7 @@ class Admin extends BaseController
 
         // El token de la API no se expone al JavaScript del navegador.
         $datos = session()->get();
-        unset($datos['usu_token']);
+        unset($datos['usu_token'], $datos[NativeAuthDriver::SESSION_SEAL]);
 
         return $this->response->setStatusCode(200)->setJSON($datos);
     }
@@ -374,9 +379,14 @@ class Admin extends BaseController
             returnAsJSON(['result' => 'error', 'errors' => ['password' => lang('Admin.pw_migrate')]]);
         }
 
+        // Se cierran las demás sesiones de la cuenta y se anula el token de la API;
+        // esta sesión sigue.
+        $hash = Passwords::hash($nueva);
         $db->table('gen_usuarios')
             ->where('usu_id', $id)
-            ->update(['usu_pword' => Passwords::hash($nueva)]);
+            ->update(['usu_pword' => $hash, 'usu_token' => null]);
+        session()->remove('usu_token');
+        session()->set(NativeAuthDriver::SESSION_SEAL, NativeAuthDriver::passwordSeal($hash));
 
         returnAsJSON(['result' => 'ok']);
     }

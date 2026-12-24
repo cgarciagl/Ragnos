@@ -68,7 +68,7 @@ Ragnos **no necesita** el Auto Routing (Legacy) de CodeIgniter 4 para cumplir es
 | | Auto Routing (Legacy) | Rutas explícitas (`RagnosRoutes::discover`) |
 | :-- | :-- | :-- |
 | Cuándo actúa | `$autoRoute = true` en `app/Config/Routing.php` (valor de la instalación) | `$autoRoute = false`; la llamada ya está en `app/Config/Routes.php` |
-| Qué queda expuesto | Cualquier método público, incluso heredado | Solo las acciones de Ragnos y los métodos que declara tu controlador |
+| Qué queda expuesto | Cualquier método público, incluso heredado (en un dataset, solo sus acciones y los métodos públicos de tu clase) | Solo las acciones de Ragnos y los métodos que declara tu controlador |
 | Rutas que escribes | Ninguna | Ninguna |
 | Recomendado para | Desarrollo | Producción |
 
@@ -86,7 +86,7 @@ Al detectarlo, `app/Config/Routes.php` llama a `Ragnos\Routing\RagnosRoutes::dis
 
 | Tipo de controlador | Rutas que registra |
 | :------------------ | :----------------- |
-| `RDatasetController` / `RQueryController` | `index` y las acciones que usan las vistas, el JavaScript y el modo API (`getAjaxGridData`, `getFormData`, `formProcess`, `searchByAjax`, `tableByAjax`, `getRecordByAjax`, `ajaxdelete`, `save`, `delete`, `history`, `getFieldsConfig`, `getTableFields`, `genericAdvancedReport`, `search`) |
+| `RDatasetController` / `RQueryController` | `index` y las acciones que usan las vistas, el JavaScript y el modo API (`getAjaxGridData`, `getFormData`, `formProcess`, `searchByAjax`, `tableByAjax`, `getRecordByAjax`, `ajaxdelete`, `save`, `delete`, `history`, `getFieldsConfig`, `getTableFields`, `genericAdvancedReport`, `search`, `import`, `bulk`, `file`, `savedFilters`) |
 | `RProcessController` | `showProgress` y `start` |
 | Cualquier otro controlador | Sus métodos públicos propios |
 
@@ -94,7 +94,7 @@ En todos los casos se agregan además los métodos públicos que declara la prop
 
 !!! tip "Más seguro que el Auto Routing"
 
-    Con el Auto Routing cualquier método público, incluso heredado (como `setSortingField()`), es alcanzable por URL. `RagnosRoutes` solo expone acciones conocidas y los métodos que tú declaraste.
+    Con el Auto Routing cualquier método público, incluso heredado, es alcanzable por URL. Los datasets se protegen solos (un *setter* como `setSortingField()` o el método de una acción masiva dan 404), pero en los demás controladores todo método público responde: declara `protected` lo que no sea una pantalla. `RagnosRoutes` solo expone acciones conocidas y los métodos que tú declaraste.
 
 Si prefieres declarar cada controlador a mano, usa los métodos individuales en `Routes.php`:
 

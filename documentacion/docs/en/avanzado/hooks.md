@@ -83,7 +83,7 @@ public function _beforeInsert(&$data)
 To make business logic easier, Ragnos provides helper functions to inspect the state of the data:
 
 - **`newValue('field')`**: The value being saved (the request payload).
-- **`oldValue('field')`**: The original value already stored in the database (before the change).
+- **`oldValue('field')`**: The original value already stored in the database (before the change). In `_beforeUpdate()` and `_afterUpdate()` it is read from the stored record, not from the request, so you can base a business rule on it. In an `addSearch` field it is the key. Computed fields (`query`) are not in the table: query them again if a rule depends on them.
 
 | Helper       | Insert | Update | Delete |
 | :----------- | :----: | :----: | :----: |

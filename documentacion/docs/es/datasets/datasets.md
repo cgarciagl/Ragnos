@@ -411,7 +411,7 @@ También puedes declarar acciones propias. Cada una se ejecuta **una vez por fil
 ```php
 $this->addBulkAction('marcarEnviadas', 'Marcar como enviadas', 'marcarEnviada', ['icon' => 'bi-truck']);
 
-public function marcarEnviada($id, array $orden)
+protected function marcarEnviada($id, array $orden)
 {
     if ($orden['status'] === 'Cancelled') {
         return 'Está cancelada; no se puede enviar.';   // esta fila queda con error
@@ -421,7 +421,7 @@ public function marcarEnviada($id, array $orden)
 }
 ```
 
-- El tercer parámetro es el nombre de un método público del dataset o cualquier *callable*. Recibe la llave primaria y el registro completo.
+- El tercer parámetro es el nombre de un método del dataset o cualquier *callable*. Recibe la llave primaria y el registro completo. Declara el método `protected`: solo lo llama la acción masiva. Si es `public`, Ragnos tampoco lo deja responder por URL, porque ahí se saltaría el token, los permisos y los filtros.
 - Devolver un texto o `false`, o llamar a `raise()`, marca esa fila con error y deshace lo que se hizo en ella. Las demás filas siguen.
 - `addBulkAction()` activa por sí sola las acciones masivas. Opciones: `icon` (Bootstrap Icons) y `confirm` (texto de confirmación; `{0}` es el número de registros).
 - Solo se procesan registros visibles con los filtros del dataset (`_filters()`, maestro-detalle, borrado lógico).

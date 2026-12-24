@@ -276,6 +276,10 @@ El login nativo, en la web y en la API, frena los intentos masivos de contraseñ
 
     Declara la dirección del proxy en `$proxyIPs` (`app/Config/App.php`). Si no, Ragnos ve a todos los usuarios con la dirección del proxy: comparten el límite por IP y los fallos de uno bloquean esa cuenta para todos. Con varios servidores, usa una caché compartida (Redis o Memcached) para que cuenten juntos.
 
+## Cambio de contraseña y sesiones abiertas
+
+Con el login nativo, cambiar la contraseña cierra las demás sesiones de esa cuenta y anula su token de la API, tanto si la cambia el usuario desde *Cambiar contraseña* (su sesión actual sigue abierta) como si lo hace un administrador en *Usuarios*. Es lo que esperas al sospechar que alguien más conoce la contraseña. Los clientes de la API deben volver a pedir su token.
+
 ## Verificación en dos pasos (TOTP)
 
 Cada usuario puede activar la verificación en dos pasos desde **Mi perfil**: escanea el código QR con su app autenticadora (Google Authenticator, Microsoft Authenticator, Authy, 1Password...), confirma con un código y recibe 10 **códigos de respaldo** de un solo uso. Desde entonces, al entrar se le pide el código de 6 dígitos después de la contraseña.

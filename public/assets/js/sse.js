@@ -84,11 +84,13 @@ class SSEProgressTracker {
 
       backButton.innerHTML = `
             <hr>
-            <h6>${message} , ${data.time} ${timeText}</h6>
+            <h6></h6>
             <a href="${window.base_url || "/"}" class="btn btn-success col-3">
               <i class="bi bi-house-door-fill"></i> ${backButtonText}
             </a>
         `;
+      // Como texto: el mensaje del proceso puede traer datos de usuarios.
+      backButton.querySelector("h6").textContent = `${message} , ${data.time} ${timeText}`;
       progressDiv.after(backButton);
     }
   }

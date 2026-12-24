@@ -221,6 +221,21 @@ $this->addField('Contacto', [
 
 **How does it work?** Ragnos translates `readonly` into the internal rule `readonly_Ragnos[field]`, defined in the `RagnosRules` class. On save, it compares the received value with the record's original value (`fieldHasChanged()`); if someone altered it (for example, by tampering with the form or sending it through the API), validation fails with the message *"The field can not be modified."*. So `readonly` is not just visual: it is also enforced on the server.
 
+Before writing, Ragnos checks again against the stored record, not against what the browser sends, and does the same for `disabled` fields:
+
+| Operation | What happens to a `readonly` or `disabled` field |
+| :-- | :-- |
+| Update, same value or not sent | Nothing: the stored value stays |
+| Update, another value | The save is rejected with the message above |
+| Insert, the field has a `default` | The `default` is saved, even if the request brings another value |
+| Insert, no `default` | Any value sent is rejected |
+
+Your hooks can still change it with `$data['field'] = ...`.
+
+!!! warning "Fields enabled by JavaScript"
+
+    Don't use `disabled` on a field your JavaScript enables later: the server will reject what is typed. Declare a normal field and disable the control from your JavaScript.
+
 ---
 
 ## 8. Hidden Field

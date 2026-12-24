@@ -68,7 +68,7 @@ Ragnos **does not need** CodeIgniter 4's Auto Routing (Legacy) to fulfill that c
 | | Auto Routing (Legacy) | Explicit routes (`RagnosRoutes::discover`) |
 | :-- | :-- | :-- |
 | When it acts | `$autoRoute = true` in `app/Config/Routing.php` (installation value) | `$autoRoute = false`; the call already ships in `app/Config/Routes.php` |
-| What is reachable | Any public method, even inherited ones | Only Ragnos actions and the methods your controller declares |
+| What is reachable | Any public method, even inherited ones (in a dataset, only its actions and your class's public methods) | Only Ragnos actions and the methods your controller declares |
 | Routes you write | None | None |
 | Recommended for | Development | Production |
 
@@ -86,7 +86,7 @@ When it detects this, `app/Config/Routes.php` calls `Ragnos\Routing\RagnosRoutes
 
 | Controller type | Routes registered |
 | :-------------- | :---------------- |
-| `RDatasetController` / `RQueryController` | `index` and the actions used by the views, the JavaScript and API mode (`getAjaxGridData`, `getFormData`, `formProcess`, `searchByAjax`, `tableByAjax`, `getRecordByAjax`, `ajaxdelete`, `save`, `delete`, `history`, `getFieldsConfig`, `getTableFields`, `genericAdvancedReport`, `search`) |
+| `RDatasetController` / `RQueryController` | `index` and the actions used by the views, the JavaScript and API mode (`getAjaxGridData`, `getFormData`, `formProcess`, `searchByAjax`, `tableByAjax`, `getRecordByAjax`, `ajaxdelete`, `save`, `delete`, `history`, `getFieldsConfig`, `getTableFields`, `genericAdvancedReport`, `search`, `import`, `bulk`, `file`, `savedFilters`) |
 | `RProcessController` | `showProgress` and `start` |
 | Any other controller | Its own public methods |
 
@@ -94,7 +94,7 @@ In every case, the public methods the class itself declares are added as well (f
 
 !!! tip "Safer than Auto Routing"
 
-    With Auto Routing, any public method, even inherited ones (like `setSortingField()`), is reachable by URL. `RagnosRoutes` only exposes known actions and the methods you declared.
+    With Auto Routing, any public method, even inherited ones, is reachable by URL. Datasets protect themselves (a setter like `setSortingField()` or the method of a bulk action answers 404), but in any other controller every public method responds: declare `protected` whatever is not a screen. `RagnosRoutes` only exposes known actions and the methods you declared.
 
 If you prefer to declare each controller by hand, use the individual methods in `Routes.php`:
 

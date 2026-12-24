@@ -19,10 +19,16 @@ class RagnosRules
     public function is_unique_Ragnos($value, $params = null, $data = [], &$error = null, $field = null): bool
     {
         [$tableField, $pk] = array_pad(explode(',', (string) $params), 2, '');
-        [$table, $column]  = array_pad(explode('.', (string) $tableField, 2), 2, '');
-        if ($table === '' || $column === '') {
+        // La columna va tras el último punto: la tabla puede ser "esquema.tabla".
+        $dot = strrpos((string) $tableField, '.');
+        if ($dot === false || $dot === 0) {
             return true;
         }
+        if (is_array($value) || is_object($value)) {
+            return false;
+        }
+        $table  = substr($tableField, 0, $dot);
+        $column = substr($tableField, $dot + 1);
 
         $builder = db_connect()->table($table)->where($column, $value);
 
