@@ -11,7 +11,7 @@
             $value,
             'id="' . $name . '_Ragnostemp" aria-label="' . esc(strip_tags((string) $label), 'attr') . '" class="form-control" multiple="multiple"'
         ); ?>
-        <input type="hidden" name="<?= $name; ?>" value="<?= $value; ?>" data-valueant="<?= $value; ?>"
+        <input type="hidden" name="<?= $name; ?>" value="<?= esc($value); ?>" data-valueant="<?= esc($value); ?>"
             <?= $extra_attributes; ?> />
     </div>
     <script>
