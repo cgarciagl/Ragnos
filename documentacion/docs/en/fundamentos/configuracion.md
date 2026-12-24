@@ -54,6 +54,7 @@ class RagnosConfig extends BaseConfig
 | :-- | :-- | :-- |
 | `$authDriver` | `string` | Authentication driver: `native` (default) or `shield`. It can be set in `.env` with `ragnos.authDriver`. See [Authentication](../avanzado/autenticacion_integrada.md). |
 | `$twoFactorRequiredGroups` | `array` | Groups that must use two-step verification (empty by default). Native authentication only. See [Two-step verification](../avanzado/autenticacion_integrada.md#two-step-verification-totp). |
+| `$loginMaxFailures`, `$loginMaxFailuresPerIp`, `$loginMaxFailuresPerAccount`, `$loginLockSeconds` | `int` | Password attempt limit of the native login: 5 per user and IP address, 100 per address, 100 per account and a 900-second lock (0 = without that limit). See [Password attempts](../avanzado/autenticacion_integrada.md#password-attempt-limit). |
 | `$shieldAdminGroups` | `array` | With Shield, groups treated as administrators (`superadmin`, `admin`, `administrador` by default): they see the audit log and the permissions screen. |
 | `$shieldPublicRegistration` | `bool` | With Shield, `true` if public registration (`$allowRegistration` in `Config/Auth.php`) is open on purpose: `ragnos:doctor` reports it as a warning instead of an error in production (`false` by default). See [Installing and configuring Shield](../avanzado/autenticacion_integrada.md#installing-and-configuring-shield). |
 | `$Ragnos_openapi_*` | various | Enable and configure the OpenAPI documentation (`enabled`, `public`, `title`, `version`, `controllers`). See [API Mode](../avanzado/guia_modo_api.md#openapi-documentation). |
@@ -120,6 +121,10 @@ By default, the website root folder is called `public`, just like in CodeIgniter
 4. Adjust any path that mentions the old name: the access URL (`app.baseURL` in `.env`), the `.gitignore` line that excludes user-uploaded images (`public/assets/img/usuarios/*`) and, if you use the API tester, `apitest/config.js` and `apitest/app.js` (they point to `../public/index.php`).
 
 The browser enters through that folder's `index.php`, which needs no changes. `$publicDirectory` is used by `php spark` (including `php spark serve`) and the automated tests.
+
+!!! warning "The site root is the public folder, not the project"
+
+    If the web server points to the project folder, anyone can request `https://your-site/.env` and read the database password. On Apache, the `.htaccess` in the project root prevents it (it answers 403 to everything outside the public folder); keep it when you upload the project and copy it if you upgrade from an earlier version. **Nginx does not read `.htaccess`**: there, `root` must point to `public/`. `php spark ragnos:doctor` requests those files over HTTP, as a stranger would, and warns you if the server hands them over.
 
 !!! note "Folder names in this documentation"
 

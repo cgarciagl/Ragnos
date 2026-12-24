@@ -41,6 +41,8 @@ Body (JSON):
 
 You get a token to use in headers for future API requests.
 
+After 5 wrong passwords the login answers **429** for 15 minutes, with the seconds to wait in the `Retry-After` header ([details](autenticacion_integrada.md#password-attempt-limit)). Store the token and reuse it: don't sign in on every request.
+
 ## 🔐 Authentication and Headers
 
 To activate "API Mode", client **must** send following HTTP headers. If not sent, Ragnos responds with HTML.

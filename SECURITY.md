@@ -58,6 +58,7 @@ For reference when reviewing the code:
 - **CSRF protection and secure headers are on by default.** Ragnos' JavaScript sends the CSRF token automatically (`Ragnos.Http.csrfHeaders()` for your own `fetch` calls).
 - **Passwords** are stored with PHP's `password_hash()` (`PASSWORD_DEFAULT`), and legacy hashes are upgraded on login.
 - **Two-step verification (TOTP)** with single-use recovery codes; a code cannot be reused, and repeated wrong codes lock the account temporarily.
+- **Password attempt limit** on the web and API logins: per user and IP address, per address and per account.
 - **Server-side enforcement:** permissions and `readonly` fields are checked on the server, not only hidden in the UI.
 - **File uploads** block executable extensions.
 - **Audit log** records who changed what, and is on by default for every dataset.

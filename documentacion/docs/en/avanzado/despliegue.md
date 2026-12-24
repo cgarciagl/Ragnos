@@ -76,6 +76,8 @@ Before opening the system, change the `admin` password from the user menu → *C
 
 Point the server's *Document Root* to the Ragnos public folder (`public`). If your hosting requires another name (`content`, `public_html`, `www`), rename it and update `$publicDirectory` in `app/Config/Paths.php`; see [Configuration](../fundamentos/configuracion.md#public-folder-public).
 
+If you can't choose the root folder and you unzip the whole project inside `public_html`, the `.htaccess` in the project root keeps Apache from serving the `.env`, the SQLite database or the code. Don't delete it. Nginx doesn't read it: there, `root` has to point to the public folder.
+
 Turn off Auto Routing (`$autoRoute = false`). Ragnos does not need it: it will register explicit routes only for its actions and the methods you declare, with the same URLs. See [Working Without Auto Routing](../fundamentos/configuracion.md#working-without-auto-routing-explicit-routes).
 
 ## 5. Remove Development Files
@@ -93,7 +95,13 @@ The Ragnos core lives in your project (`src/`), so `composer update` does not up
 
 !!! tip "Final check with `ragnos:doctor`"
 
-    On the server, run `php spark ragnos:doctor --lang en`. In production there should be no ✘ and no warning about `admin`'s sample password. The command exits with code 1 when there are errors, so you can use it in your deployment script or in CI; `--json` prints the result as JSON.
+    On the server, run `php spark ragnos:doctor --lang en`. In production there should be no ✘. If `CI_ENVIRONMENT = production` or `app.baseURL` is a public address, the doctor is stricter and reports as an error:
+
+    - `admin`'s sample password;
+    - `CI_ENVIRONMENT` other than `production` on a public address;
+    - a `.env`, `.git`, `composer.lock` or SQLite database that the web server hands to anyone (it requests them over HTTP to find out).
+
+    It also warns if the site doesn't use `https`, if `cookie.secure = true` is missing and if the login doesn't limit password attempts. The command exits with code 1 when there are errors, so you can use it in your deployment script or in CI; `--json` prints the result as JSON.
 
 ## Common Troubleshooting
 

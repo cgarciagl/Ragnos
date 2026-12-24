@@ -54,6 +54,7 @@ class RagnosConfig extends BaseConfig
 | :-- | :-- | :-- |
 | `$authDriver` | `string` | Driver de autenticación: `native` (por defecto) o `shield`. Se puede fijar en `.env` con `ragnos.authDriver`. Ver [Autenticación](../avanzado/autenticacion_integrada.md). |
 | `$twoFactorRequiredGroups` | `array` | Grupos que deben usar la verificación en dos pasos (vacío por defecto). Solo con la autenticación nativa. Ver [Verificación en dos pasos](../avanzado/autenticacion_integrada.md#verificacion-en-dos-pasos-totp). |
+| `$loginMaxFailures`, `$loginMaxFailuresPerIp`, `$loginMaxFailuresPerAccount`, `$loginLockSeconds` | `int` | Límite de intentos de contraseña del login nativo: 5 por usuario y dirección IP, 100 por dirección, 100 por cuenta y 900 segundos de bloqueo (0 = sin ese límite). Ver [Intentos de contraseña](../avanzado/autenticacion_integrada.md#limite-de-intentos-de-contrasena). |
 | `$shieldAdminGroups` | `array` | Con Shield, grupos que se tratan como administradores (`superadmin`, `admin`, `administrador` por defecto): ven la auditoría y la pantalla de permisos. |
 | `$shieldPublicRegistration` | `bool` | Con Shield, `true` si el registro público (`$allowRegistration` en `Config/Auth.php`) está abierto a propósito: `ragnos:doctor` lo reporta como aviso y no como error en producción (`false` por defecto). Ver [Instalar y configurar Shield](../avanzado/autenticacion_integrada.md#instalar-y-configurar-shield). |
 | `$Ragnos_openapi_*` | varios | Activan y configuran la documentación OpenAPI (`enabled`, `public`, `title`, `version`, `controllers`). Ver [Modo API](../avanzado/guia_modo_api.md#documentacion-openapi). |
@@ -120,6 +121,10 @@ Por defecto, la carpeta raíz del sitio web se llama `public`, igual que en Code
 4. Ajusta las rutas que mencionen el nombre anterior: la URL de acceso (`app.baseURL` en `.env`), la línea de `.gitignore` que excluye las imágenes subidas por los usuarios (`public/assets/img/usuarios/*`) y, si usas el probador de API, `apitest/config.js` y `apitest/app.js` (apuntan a `../public/index.php`).
 
 El navegador entra por el `index.php` de esa carpeta, que no necesita cambios. `$publicDirectory` lo usan `php spark` (incluido `php spark serve`) y las pruebas automatizadas.
+
+!!! warning "La raíz del sitio es la carpeta pública, no el proyecto"
+
+    Si el servidor web apunta a la carpeta del proyecto, cualquiera puede pedir `https://tu-sitio/.env` y leer la contraseña de la base de datos. En Apache, el `.htaccess` de la raíz del proyecto lo impide (responde 403 a todo lo que no esté en la carpeta pública); consérvalo al subir el proyecto y si actualizas desde una versión anterior, cópialo. **Nginx no lee `.htaccess`**: ahí, `root` debe apuntar a `public/`. `php spark ragnos:doctor` pide esos archivos por HTTP, como lo haría un extraño, y avisa si el servidor los entrega.
 
 !!! note "Nombres de carpeta en esta documentación"
 
