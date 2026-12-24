@@ -137,6 +137,8 @@ class Products extends RDatasetController
 | `query` | SQL expression for a computed, read-only field (not stored) |
 | `tab` | Groups the field in a form tab (setFieldGroups() does the same for many fields at once) |
 | `uploadPath`, `accept` | For `fileupload` / `imageupload` (path relative to `public/`) |
+| `downloadExtensions` | For `fileupload` / `imageupload`: extensions normally blocked that this field accepts and serves as a download (e.g. `['xml']` for CFDI). Server executables are never allowed. |
+| `private` | For `fileupload` / `imageupload`: store outside `public/` and serve only via `<dataset>/file/<id>?f=<field>`, which checks login + record visibility. Default `false`. |
 | `onValue`, `offValue` | For `switch` (default `1` / `0`) |
 
 ### Field types
@@ -301,6 +303,7 @@ php spark ragnos:firebird --demo             # Ragnos tables (+ demo) on the Fir
 php spark ragnos:sqlserver --demo            # Ragnos tables (+ demo) on the SQL Server connection
 php spark ragnos:shield                      # set up CodeIgniter Shield (shield:setup) with public registration closed
 php spark ragnos:doctor --lang en            # check the installation (exit 1 on errors)
+php spark ragnos:uploads-migrate Tienda/Facturas cfdi [--dry-run]  # move a field's existing files to private storage after setting 'private' => true
 vendor/bin/phpunit --no-coverage             # tests
 ```
 

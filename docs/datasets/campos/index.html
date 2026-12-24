@@ -777,6 +777,10 @@ Simplemente agrega la clave <code>tab</code> al array de configuracion del campo
 <td><code>downloadExtensions</code></td>
 <td>(Opcional) Lista de extensiones que normalmente se bloquean pero que <strong>este</strong> campo acepta, entregándolas siempre como <strong>descarga</strong> (nunca se abren en el navegador). Útil para formatos que son datos, como el XML de una factura CFDI. Ver <a href="#seguridad-de-las-subidas">Seguridad de las subidas</a>.</td>
 </tr>
+<tr>
+<td><code>private</code></td>
+<td>(Opcional) <code>true</code> guarda el archivo <strong>fuera</strong> de <code>public/</code> y solo lo entrega por una ruta de Ragnos que verifica sesión y permisos por registro. Para datos sensibles (facturas, identificaciones, contratos). Por defecto <code>false</code>. Ver <a href="#archivos-privados">Archivos privados</a>.</td>
+</tr>
 </tbody>
 </table>
 <div class="admonition warning">
@@ -817,6 +821,31 @@ Simplemente agrega la clave <code>tab</code> al array de configuracion del campo
 </code></pre></div>
 <p>Ajusta la ruta (<code>/assets/...</code>) a tu <code>uploadPath</code>. Las imágenes y los PDF no se ven afectados.</p>
 </div>
+<h3 id="archivos-privados">Archivos privados</h3>
+<p>El bloqueo anterior evita que un archivo subido <em>ejecute</em> código. Pero hay otro riesgo: un archivo guardado en <code>public/</code> lo sirve el servidor web <strong>a cualquiera que tenga la URL</strong>, sin iniciar sesión, aunque el registro al que pertenece esté protegido. Para datos sensibles (facturas, identificaciones, contratos) eso no basta.</p>
+<p>Marca el campo como <code>private</code> para guardarlo <strong>fuera</strong> de <code>public/</code> (en <code>writable/uploads/</code>) y entregarlo solo por una ruta de Ragnos que verifica sesión y permisos:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a><span class="x">$this-&gt;addField('identificacion', [</span>
+<a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a><span class="x">    'label'   =&gt; 'Identificación oficial',</span>
+<a id="__codelineno-23-3" name="__codelineno-23-3" href="#__codelineno-23-3"></a><span class="x">    'type'    =&gt; 'fileupload',</span>
+<a id="__codelineno-23-4" name="__codelineno-23-4" href="#__codelineno-23-4"></a><span class="x">    'private' =&gt; true,</span>
+<a id="__codelineno-23-5" name="__codelineno-23-5" href="#__codelineno-23-5"></a><span class="x">]);</span>
+</code></pre></div>
+<p>Con un campo privado:</p>
+<ul>
+<li>El archivo se guarda en <code>writable/uploads/&lt;uploadPath&gt;</code>, que el servidor web no expone. <strong>No existe URL directa.</strong></li>
+<li>La única vía es la ruta <code>&lt;dataset&gt;/file/&lt;id&gt;?f=&lt;campo&gt;</code>, que antes de entregar nada comprueba que haya <strong>sesión iniciada</strong> (<code>checkLogin()</code>) y que el <strong>registro sea visible</strong> para ese usuario (<code>_isRecordVisible()</code>, que aplica <code>_filters()</code>). Si no lo es, responde 404 sin revelar si el archivo existe.</li>
+<li>La ruta guardada se resuelve con <code>realpath()</code> dentro de la carpeta del campo, así que un valor manipulado como <code>../../.env</code> no puede salir de ella.</li>
+<li>Los documentos se entregan como <strong>descarga</strong> (<code>attachment</code> + <code>nosniff</code>); las imágenes, en línea con su tipo real para poder previsualizarlas en el formulario.</li>
+<li>No hace falta ninguna regla de Nginx: como el archivo no se sirve en crudo, el tema del servidor web desaparece para los campos privados.</li>
+</ul>
+<div class="admonition tip">
+<p class="admonition-title">Volver privado un campo que ya tenía archivos</p>
+<p>Cambiar un campo a <code>private</code> no mueve los archivos que ya estaban en <code>public/</code>. Para trasladarlos a la carpeta privada usa:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a>php<span class="w"> </span>spark<span class="w"> </span>ragnos:uploads-migrate<span class="w"> </span>Tienda/Facturas<span class="w"> </span>identificacion<span class="w"> </span>--dry-run
+<a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a>php<span class="w"> </span>spark<span class="w"> </span>ragnos:uploads-migrate<span class="w"> </span>Tienda/Facturas<span class="w"> </span>identificacion
+</code></pre></div>
+<p><code>ragnos:doctor</code> avisa si la carpeta privada quedara dentro de la raíz pública por una mala configuración.</p>
+</div>
 <hr />
 <h2 id="17-carga-de-imagenes-imageupload">17. Carga de Imágenes (<code>imageupload</code>)</h2>
 <p>Una especialización de <code>fileupload</code> optimizada para imágenes.</p>
@@ -825,18 +854,18 @@ Simplemente agrega la clave <code>tab</code> al array de configuracion del campo
 <li><strong>Visualización:</strong> Muestra la imagen actual almacenada si existe.</li>
 <li><strong>Validación:</strong> Idéntica a <code>fileupload</code>, compatible con reglas <code>is_image</code>, <code>max_dims</code>, etc.</li>
 </ul>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a><span class="x">$this-&gt;addField('foto_perfil', [</span>
-<a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a><span class="x">    'label'      =&gt; 'Avatar',</span>
-<a id="__codelineno-23-3" name="__codelineno-23-3" href="#__codelineno-23-3"></a><span class="x">    'type'       =&gt; 'imageupload',</span>
-<a id="__codelineno-23-4" name="__codelineno-23-4" href="#__codelineno-23-4"></a><span class="x">    'uploadPath' =&gt; 'assets/img/usuarios',</span>
-<a id="__codelineno-23-5" name="__codelineno-23-5" href="#__codelineno-23-5"></a><span class="x">    'rules'      =&gt; 'is_image[foto_perfil]|max_size[foto_perfil,2048]',</span>
-<a id="__codelineno-23-6" name="__codelineno-23-6" href="#__codelineno-23-6"></a><span class="x">    'accept'     =&gt; 'image/*' // Atributo HTML para el input file</span>
-<a id="__codelineno-23-7" name="__codelineno-23-7" href="#__codelineno-23-7"></a><span class="x">]);</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a><span class="x">$this-&gt;addField('foto_perfil', [</span>
+<a id="__codelineno-25-2" name="__codelineno-25-2" href="#__codelineno-25-2"></a><span class="x">    'label'      =&gt; 'Avatar',</span>
+<a id="__codelineno-25-3" name="__codelineno-25-3" href="#__codelineno-25-3"></a><span class="x">    'type'       =&gt; 'imageupload',</span>
+<a id="__codelineno-25-4" name="__codelineno-25-4" href="#__codelineno-25-4"></a><span class="x">    'uploadPath' =&gt; 'assets/img/usuarios',</span>
+<a id="__codelineno-25-5" name="__codelineno-25-5" href="#__codelineno-25-5"></a><span class="x">    'rules'      =&gt; 'is_image[foto_perfil]|max_size[foto_perfil,2048]',</span>
+<a id="__codelineno-25-6" name="__codelineno-25-6" href="#__codelineno-25-6"></a><span class="x">    'accept'     =&gt; 'image/*' // Atributo HTML para el input file</span>
+<a id="__codelineno-25-7" name="__codelineno-25-7" href="#__codelineno-25-7"></a><span class="x">]);</span>
 </code></pre></div>
 <div class="admonition tip">
 <p class="admonition-title">Hacer la imagen opcional</p>
 <p>Si quieres que la imagen sea opcional incluso al crear el registro, simplemente <strong>omite</strong> la regla <code>uploaded</code>.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a><span class="x">'rules' =&gt; 'is_image[foto_perfil]' // Opcional, pero si subes algo, debe ser imagen</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a><span class="x">'rules' =&gt; 'is_image[foto_perfil]' // Opcional, pero si subes algo, debe ser imagen</span>
 </code></pre></div>
 </div>
 <hr />
@@ -844,34 +873,34 @@ Simplemente agrega la clave <code>tab</code> al array de configuracion del campo
 <p>Ragnos hereda la capacidad de CodeIgniter 4 para definir reglas de validación personalizadas. Si necesitas una validación que no existe por defecto (por ejemplo, validar un formato específico de ID o verificar contra un servicio externo), sigue estos pasos:</p>
 <h3 id="1-crear-la-clase-de-reglas">1. Crear la clase de reglas</h3>
 <p>Crea un archivo en el directorio <code>app/Validation/MyCustomRules.php</code> (deberás crear la carpeta si no existe):</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a><span class="x">namespace App\Validation;</span>
-<a id="__codelineno-25-2" name="__codelineno-25-2" href="#__codelineno-25-2"></a>
-<a id="__codelineno-25-3" name="__codelineno-25-3" href="#__codelineno-25-3"></a><span class="x">class MyCustomRules</span>
-<a id="__codelineno-25-4" name="__codelineno-25-4" href="#__codelineno-25-4"></a><span class="x">{</span>
-<a id="__codelineno-25-5" name="__codelineno-25-5" href="#__codelineno-25-5"></a><span class="x">    public function even_number(string $str, string &amp;$error = null): bool</span>
-<a id="__codelineno-25-6" name="__codelineno-25-6" href="#__codelineno-25-6"></a><span class="x">    {</span>
-<a id="__codelineno-25-7" name="__codelineno-25-7" href="#__codelineno-25-7"></a><span class="x">        if ((int)$str % 2 !== 0) {</span>
-<a id="__codelineno-25-8" name="__codelineno-25-8" href="#__codelineno-25-8"></a><span class="x">            $error = "El campo {field} debe ser un número par.";</span>
-<a id="__codelineno-25-9" name="__codelineno-25-9" href="#__codelineno-25-9"></a><span class="x">            return false;</span>
-<a id="__codelineno-25-10" name="__codelineno-25-10" href="#__codelineno-25-10"></a><span class="x">        }</span>
-<a id="__codelineno-25-11" name="__codelineno-25-11" href="#__codelineno-25-11"></a><span class="x">        return true;</span>
-<a id="__codelineno-25-12" name="__codelineno-25-12" href="#__codelineno-25-12"></a><span class="x">    }</span>
-<a id="__codelineno-25-13" name="__codelineno-25-13" href="#__codelineno-25-13"></a><span class="x">}</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a><span class="x">namespace App\Validation;</span>
+<a id="__codelineno-27-2" name="__codelineno-27-2" href="#__codelineno-27-2"></a>
+<a id="__codelineno-27-3" name="__codelineno-27-3" href="#__codelineno-27-3"></a><span class="x">class MyCustomRules</span>
+<a id="__codelineno-27-4" name="__codelineno-27-4" href="#__codelineno-27-4"></a><span class="x">{</span>
+<a id="__codelineno-27-5" name="__codelineno-27-5" href="#__codelineno-27-5"></a><span class="x">    public function even_number(string $str, string &amp;$error = null): bool</span>
+<a id="__codelineno-27-6" name="__codelineno-27-6" href="#__codelineno-27-6"></a><span class="x">    {</span>
+<a id="__codelineno-27-7" name="__codelineno-27-7" href="#__codelineno-27-7"></a><span class="x">        if ((int)$str % 2 !== 0) {</span>
+<a id="__codelineno-27-8" name="__codelineno-27-8" href="#__codelineno-27-8"></a><span class="x">            $error = "El campo {field} debe ser un número par.";</span>
+<a id="__codelineno-27-9" name="__codelineno-27-9" href="#__codelineno-27-9"></a><span class="x">            return false;</span>
+<a id="__codelineno-27-10" name="__codelineno-27-10" href="#__codelineno-27-10"></a><span class="x">        }</span>
+<a id="__codelineno-27-11" name="__codelineno-27-11" href="#__codelineno-27-11"></a><span class="x">        return true;</span>
+<a id="__codelineno-27-12" name="__codelineno-27-12" href="#__codelineno-27-12"></a><span class="x">    }</span>
+<a id="__codelineno-27-13" name="__codelineno-27-13" href="#__codelineno-27-13"></a><span class="x">}</span>
 </code></pre></div>
 <h3 id="2-registrar-la-regla">2. Registrar la regla</h3>
 <p>Edita <code>app/Config/Validation.php</code> para incluir tu nueva clase en el array <code>$ruleSets</code>:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a><span class="x">public array $ruleSets = [</span>
-<a id="__codelineno-26-2" name="__codelineno-26-2" href="#__codelineno-26-2"></a><span class="x">    // ... reglas de CodeIgniter existentes</span>
-<a id="__codelineno-26-3" name="__codelineno-26-3" href="#__codelineno-26-3"></a><span class="x">    \Ragnos\Controllers\RagnosRules::class, // No la quites: implementa 'readonly'</span>
-<a id="__codelineno-26-4" name="__codelineno-26-4" href="#__codelineno-26-4"></a><span class="x">    \App\Validation\MyCustomRules::class,</span>
-<a id="__codelineno-26-5" name="__codelineno-26-5" href="#__codelineno-26-5"></a><span class="x">];</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a><span class="x">public array $ruleSets = [</span>
+<a id="__codelineno-28-2" name="__codelineno-28-2" href="#__codelineno-28-2"></a><span class="x">    // ... reglas de CodeIgniter existentes</span>
+<a id="__codelineno-28-3" name="__codelineno-28-3" href="#__codelineno-28-3"></a><span class="x">    \Ragnos\Controllers\RagnosRules::class, // No la quites: implementa 'readonly'</span>
+<a id="__codelineno-28-4" name="__codelineno-28-4" href="#__codelineno-28-4"></a><span class="x">    \App\Validation\MyCustomRules::class,</span>
+<a id="__codelineno-28-5" name="__codelineno-28-5" href="#__codelineno-28-5"></a><span class="x">];</span>
 </code></pre></div>
 <h3 id="3-usar-la-regla-en-el-dataset">3. Usar la regla en el Dataset</h3>
 <p>Ahora puedes usar tu regla personalizada en el método <code>addField()</code> de tu controlador:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a><span class="x">$this-&gt;addField('cantidad', [</span>
-<a id="__codelineno-27-2" name="__codelineno-27-2" href="#__codelineno-27-2"></a><span class="x">    'label' =&gt; 'Cantidad Par',</span>
-<a id="__codelineno-27-3" name="__codelineno-27-3" href="#__codelineno-27-3"></a><span class="x">    'rules' =&gt; 'required|even_number'</span>
-<a id="__codelineno-27-4" name="__codelineno-27-4" href="#__codelineno-27-4"></a><span class="x">]);</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a><span class="x">$this-&gt;addField('cantidad', [</span>
+<a id="__codelineno-29-2" name="__codelineno-29-2" href="#__codelineno-29-2"></a><span class="x">    'label' =&gt; 'Cantidad Par',</span>
+<a id="__codelineno-29-3" name="__codelineno-29-3" href="#__codelineno-29-3"></a><span class="x">    'rules' =&gt; 'required|even_number'</span>
+<a id="__codelineno-29-4" name="__codelineno-29-4" href="#__codelineno-29-4"></a><span class="x">]);</span>
 </code></pre></div>
 <hr />
 <p><strong>En Ragnos, los campos son declaraciones del dominio, no simples inputs.</strong></p>
