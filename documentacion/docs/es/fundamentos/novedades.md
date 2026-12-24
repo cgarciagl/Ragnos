@@ -36,6 +36,7 @@ Ragnos 2.0 es la versión más grande hasta ahora y se publica junto con **PyroS
 | **Maestro-detalle renovado** | Varios detalles por maestro (una pestaña cada uno), detalles anidados hasta tres niveles (`setMaxDetailDepth()`), formularios de detalle y búsquedas en un panel lateral con ruta de regreso al maestro, y el pie del formulario como primera pestaña *Resumen* (`setFooterTab()`). | [Maestro-detalle](../datasets/maestro-detalle.md#detalles-anidados-y-proteccion-contra-ciclos) |
 | **Tableros declarativos** | `RDashboardController` arma un tablero con indicadores, gráficas y tablas a partir de consultas, sin escribir HTML ni JavaScript. | [Tableros](../frontend/tableros.md) |
 | **Tablas grandes** | Los listados, las búsquedas y la importación se midieron con un millón de registros y se corrigió lo que salía lento; el reporte avanzado tiene un tope de filas configurable (`setReportLimit()`). | [Rendimiento](../avanzado/rendimiento.md) |
+| **Muchas personas a la vez** | Se midió con hasta 200 personas simuladas y se corrigieron los choques: altas con el mismo número consecutivo, renglones simultáneos de una orden, reportes lentos que detenían las otras pestañas y consultas en caché que todos repetían al vencer (`releaseSession()` para tus propios reportes). | [Rendimiento](../avanzado/rendimiento.md#muchas-personas-al-mismo-tiempo) |
 
 ## Seguridad
 

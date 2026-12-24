@@ -164,6 +164,10 @@ public function _beforeInsert(&$data)
 }
 ```
 
+!!! tip "El siguiente número"
+
+    Con una columna que es llave primaria o tiene índice único, el hook puede calcular el consecutivo con `MAX + 1`. Si otra persona toma ese número un instante antes, Ragnos deshace el intento y vuelve a llamar a `_beforeInsert()`. Por eso este hook puede ejecutarse más de una vez en un mismo guardado: deja los correos y las llamadas externas para `_afterInsert()`.
+
 ### `_afterInsert()`
 
 Se ejecuta **después** de un INSERT exitoso, todavía dentro de la transacción.

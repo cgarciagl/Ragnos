@@ -165,7 +165,9 @@ $this->addField('contact', [
 Define any of these public methods in the dataset. They run **inside the save
 transaction**: a `raise()` or failed query rolls back everything, including writes
 made by the hook. Side effects outside the database (emails, HTTP calls) go at the
-end of `_after*` because they cannot be rolled back.
+end of `_after*` because they cannot be rolled back. `_beforeInsert` may run again in
+the same save: if a number it computed (`MAX + 1`) was just taken by someone else, the
+unique key rejects it and Ragnos retries (the column needs a unique index).
 
 | Hook | When |
 |---|---|
@@ -237,7 +239,7 @@ rule. The third parameter of `addSearch()` only narrows the lookup window.
   `addChart($id, $label, 'bar|hbar|line|area|pie|doughnut|map', $sql, ['width'=>6])`,
   `addTable($id, $label, $sql, ['formats'=>['Total'=>'money']])`. Chart SQL: first column =
   label, each next numeric column = one series. Options for all: `width` (1-12), `groups`,
-  `cache` (seconds). SQL is portable (backticks); for dates use
+  `cache` (seconds; set it on heavy widgets). SQL is portable (backticks); for dates use
   `Ragnos\Database\PortableSql::year()/month()/yearMonth()`. A callable can replace the SQL.
   `Accept: application/json` returns the computed widgets.
 - Custom actions are extra public methods of the dataset (reachable by URL with any verb: check
@@ -322,6 +324,9 @@ vendor/bin/phpunit --no-coverage             # tests
 - Forgetting `checkLogin()`: the module becomes public.
 - `addSearch` cycles (A → B → A): infinite recursion. Keep relations one-way,
   from catalogs toward transactions.
+- A slow custom report without `releaseSession()` after `checkLogin()`: it blocks the
+  user's other tabs (session writes after that call are lost).
+- `cache()->clean()` in a hook: it also deletes the login attempt counters. Delete keys.
 - Using `$_POST` directly: use `newValue()` in hooks or `getInputValue()` in actions.
 - MySQL-only SQL (`IFNULL`, `DATE_FORMAT`, backticks without `portableSql()`):
   breaks on PostgreSQL, SQLite, Oracle, Firebird and SQL Server. Prefer the Query Builder.

@@ -49,6 +49,25 @@ public function getMetrics()
 1.  **Real-Time Data:** Do not use it for critical data that changes constantly (e.g. real-time inventory with high concurrency, bank balances). The data served can be up to `$ttl` seconds old.
 2.  **Cache Invalidation:** If you use a custom `$cacheKey` (like `'dashboard_metrics'`), you can manually clear that cache when data changes using `cache()->delete('dashboard_metrics')`. Automatic keys are harder to manually invalidate.
 3.  **Development Environment:** Remember that while you develop and change data, you might see old data until the cache is cleared (`php spark cache:clear`).
+4.  **Many users at once:** When the copy expires, a single request runs the query and the rest wait for its result (up to 30 seconds). If someone saved in Ragnos while it was being computed, the result could be older than that change: it is kept for 60 seconds at most, not the whole `$ttl`.
+5.  **Delete keys, not the whole cache:** `cache()->clean()` also deletes the password attempt counters and whatever other modules keep there. Use `cache()->delete('key')`, or `cache()->deleteMatching('sql_*')` for automatic keys.
+
+### `releaseSession()`
+
+PHP serves the requests of one session one by one: while a report takes 10 seconds, that user's other tabs wait. This function releases the session so they don't.
+
+```php
+public function yearlySales()
+{
+    $this->checkLogin();
+    releaseSession();          // after checkLogin() and before the slow part
+
+    $rows = getCachedData($sql, [], 'yearly_sales', 3600);
+    // ...
+}
+```
+
+After calling it you can still read the session, but anything you write to it (`session()->set()`, flash messages) is no longer saved. The grid, the advanced report, dashboards and the Excel export already call it.
 
 ### `portableSql()`
 

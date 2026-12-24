@@ -36,6 +36,7 @@ Ragnos 2.0 is the biggest release so far, and it ships together with **PyroStudi
 | **Master-detail, rebuilt** | Several details per master (one tab each), details nested up to three levels (`setMaxDetailDepth()`), detail forms and lookups in a side panel with a path back to the master, and the form footer as a first *Summary* tab (`setFooterTab()`). | [Master-detail](../datasets/maestro-detalle.md#nested-details-and-cycle-protection) |
 | **Declarative dashboards** | `RDashboardController` builds a dashboard with KPIs, charts and tables from queries, with no HTML or JavaScript. | [Dashboards](../frontend/tableros.md) |
 | **Large tables** | Lists, searches and imports were measured with a million records and the slow parts were fixed; the advanced report has a configurable row limit (`setReportLimit()`). | [Performance](../avanzado/rendimiento.md) |
+| **Many people at once** | Measured with up to 200 simulated people, and the clashes were fixed: inserts with the same consecutive number, simultaneous lines on one order, slow reports that blocked the user's other tabs, and cached queries that everyone repeated on expiry (`releaseSession()` for your own reports). | [Performance](../avanzado/rendimiento.md#many-people-at-the-same-time) |
 
 ## Security
 

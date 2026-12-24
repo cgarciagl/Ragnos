@@ -49,6 +49,25 @@ public function obtenerMetricas()
 1.  **Datos en Tiempo Real:** No utilice esta función para datos críticos que cambian constantemente (ej. inventario en tiempo real si hay alta concurrencia, saldos bancarios). La información servida puede tener hasta `$ttl` segundos de antigüedad.
 2.  **Invalidación de Caché:** Si utiliza una `$cacheKey` personalizada (como `'metricas_dashboard'`), puede limpiar manualmente ese caché cuando los datos cambien usando `cache()->delete('metricas_dashboard')`. Si deja que el sistema genere la clave automáticamente, la invalidación manual es más difícil.
 3.  **Entorno de Desarrollo:** Recuerde que si está desarrollando y cambiando datos, es posible que siga viendo los datos antiguos hasta que limpie el caché (`php spark cache:clear`).
+4.  **Muchos usuarios a la vez:** Al vencer la copia, una sola petición ejecuta la consulta y las demás esperan su resultado (hasta 30 segundos). Si alguien guardó en Ragnos mientras se calculaba, el resultado podría ser anterior a ese cambio: se conserva 60 segundos como máximo, no todo el `$ttl`.
+5.  **Borra claves, no toda la caché:** `cache()->clean()` también borra los contadores de intentos de contraseña y lo que guarden otros módulos. Usa `cache()->delete('clave')`, o `cache()->deleteMatching('sql_*')` para las claves automáticas.
+
+### `releaseSession()`
+
+PHP atiende de una en una las peticiones de una misma sesión: mientras un reporte tarda 10 segundos, las otras pestañas de ese usuario esperan. Esta función suelta la sesión para que no esperen.
+
+```php
+public function ventasAnuales()
+{
+    $this->checkLogin();
+    releaseSession();          // después de checkLogin() y antes de lo que tarda
+
+    $filas = getCachedData($sql, [], 'ventas_anuales', 3600);
+    // ...
+}
+```
+
+Después de llamarla, la sesión se puede leer, pero lo que escribas en ella (`session()->set()`, mensajes *flash*) ya no se guarda. La grilla, el reporte avanzado, los tableros y la exportación a Excel ya la llaman.
 
 ### `portableSql()`
 

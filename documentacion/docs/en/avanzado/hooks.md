@@ -164,6 +164,10 @@ public function _beforeInsert(&$data)
 }
 ```
 
+!!! tip "The next number"
+
+    With a column that is the primary key or has a unique index, the hook can work out the next number with `MAX + 1`. If someone else takes that number a moment earlier, Ragnos undoes the attempt and calls `_beforeInsert()` again. So this hook can run more than once in a single save: leave emails and external calls for `_afterInsert()`.
+
 ### `_afterInsert()`
 
 Runs **after** a successful INSERT, still inside the transaction.

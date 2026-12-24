@@ -1,6 +1,6 @@
-# Performance with Large Tables
+# Performance with Large Tables and Many Users
 
-This page tells you what to expect from Ragnos on tables with a million records, what it does for you and what is up to you.
+This page tells you what to expect from Ragnos on tables with a million records and with [many people at the same time](#many-people-at-the-same-time), what it does for you and what is up to you.
 
 ## How long it takes
 
@@ -108,3 +108,33 @@ Time grows in proportion to the rows: 400 to 500 per second in the test, because
 
 - In the modes that look records up (update, delete), the **key fields need an index**: without it, the engine reads the whole table for every row.
 - For an initial load of hundreds of thousands of records, use your database's own tool (`LOAD DATA`, `COPY`) or a `php spark` command. It is much faster, but runs no validation, hooks or audit.
+
+## Many people at the same time
+
+Measured with 100, then 200, simulated people opening lists, searching, changing pages, editing customers and running reports, each with their own session and one action every 3 seconds (a real person is usually slower). The database had 100,000 customers, 100,000 orders and 200,000 order lines. Nginx, PHP-FPM with 20 processes and MariaDB shared a 4-core machine. Each cell is the usual time (half of the requests take less) and, in parentheses, the one 95% of them stay under.
+
+| Operation | 50 people | 100 people | 200 people |
+|---|---|---|---|
+| A page of a list | 0.04 s (0.05) | 0.04 s (0.2) | 0.06 s (1.0) |
+| Search in every column | 0.08 s (0.15) | 0.09 s (0.4) | 0.14 s (1.4) |
+| Open a record | 0.02 s (0.02) | 0.01 s (0.1) | 0.02 s (1.1) |
+| Save | 0.02 s (0.02) | 0.02 s (0.06) | 0.02 s (0.8) |
+| Advanced report with about 2,800 rows | 0.14 s (0.2) | 0.16 s (0.7) | 0.18 s (1.6) |
+
+With 200 people at that pace the machine is at its limit: it answers, but sometimes you wait your turn.
+
+### What Ragnos does for you
+
+- **Consecutive numbers.** If `_beforeInsert()` works out "the next number" with `MAX + 1` and someone else took it a moment earlier, the unique key rejects the insert. Ragnos undoes the attempt, calls the hook again and saves with the new number. The column must be the primary key or have a unique index: without one, nobody notices the duplicate. It does not retry inside an import.
+- **Lines of the same master, one at a time.** Two people adding lines to the same order don't get the same line number, and a hook that updates the order's total doesn't cause a deadlock. Different orders don't wait for each other. MySQL, MariaDB and PostgreSQL lock the master's row; in SQLite writes already go one at a time. Oracle, Firebird and SQL Server don't have this lock.
+- **A slow report doesn't stop the user.** PHP serves the requests of one session one by one. The grid, the advanced report, dashboards and the Excel export release the session before querying, so the user can keep working in another tab.
+- **The cache is computed once.** When a `getCachedData()` result or a widget with `cache` expires, one request computes it and the rest wait for it, instead of all repeating the same query.
+- **A clash is explained.** If the engine cancels a save because someone else was writing the same data, the user reads that nothing was saved and to try again.
+
+### What is up to you
+
+- **Use a real web server.** `php spark serve` handles one request at a time: it is for development.
+- **Set PHP-FPM's `pm.max_children`.** It is how many requests are handled at once; the rest queue. Each process can use up to `memory_limit`, and the database's `max_connections` must be higher than the total number of processes.
+- **Give a dashboard's heavy widgets a `cache`** (`'cache' => 60`). In the test with 200 people, the demo's dashboard went from 8 s to 0.2 s, and everything else got faster because the database stopped repeating the same sums.
+- **In your own slow reports call [`releaseSession()`](helpers.md#releasesession)** after `checkLogin()`.
+- **With several web servers**, keep sessions and cache in a shared place such as Redis: each server's files are not shared.

@@ -1,6 +1,6 @@
-# Rendimiento con muchos datos
+# Rendimiento con muchos datos y muchos usuarios
 
-Esta página dice qué esperar de Ragnos con tablas de un millón de registros, qué hace por ti y qué te toca decidir a ti.
+Esta página dice qué esperar de Ragnos con tablas de un millón de registros y con [muchas personas al mismo tiempo](#muchas-personas-al-mismo-tiempo), qué hace por ti y qué te toca decidir a ti.
 
 ## Cuánto tarda
 
@@ -108,3 +108,33 @@ El tiempo crece en proporción a las filas: entre 400 y 500 por segundo en la pr
 
 - En los modos que buscan registros (actualizar, borrar), los **campos clave deben tener índice**: sin él, el motor recorre la tabla en cada fila.
 - Para una carga inicial de cientos de miles de registros, usa la herramienta de tu base de datos (`LOAD DATA`, `COPY`) o un comando de `php spark`. Es mucho más rápida, pero no ejecuta validaciones, hooks ni auditoría.
+
+## Muchas personas al mismo tiempo
+
+Medido con 100, y luego 200, personas simuladas que abren listados, buscan, cambian de página, editan clientes y piden reportes, cada una con su sesión y una acción cada 3 segundos (una persona real suele ir más despacio). La base tenía 100 000 clientes, 100 000 órdenes y 200 000 renglones. Nginx, PHP-FPM con 20 procesos y MariaDB compartían una máquina de 4 núcleos. Cada celda es el tiempo normal (la mitad de las peticiones tarda menos) y, entre paréntesis, el que no rebasa el 95 % de ellas.
+
+| Operación | 50 personas | 100 personas | 200 personas |
+|---|---|---|---|
+| Página de un listado | 0.04 s (0.05) | 0.04 s (0.2) | 0.06 s (1.0) |
+| Buscar en todas las columnas | 0.08 s (0.15) | 0.09 s (0.4) | 0.14 s (1.4) |
+| Abrir una ficha | 0.02 s (0.02) | 0.01 s (0.1) | 0.02 s (1.1) |
+| Guardar | 0.02 s (0.02) | 0.02 s (0.06) | 0.02 s (0.8) |
+| Reporte avanzado de unas 2 800 filas | 0.14 s (0.2) | 0.16 s (0.7) | 0.18 s (1.6) |
+
+Con 200 personas a ese ritmo la máquina ya está en su límite: responde, pero a veces hay que esperar turno.
+
+### Qué hace Ragnos por ti
+
+- **Números consecutivos.** Si `_beforeInsert()` calcula "el siguiente número" con `MAX + 1` y otra persona lo tomó un instante antes, la llave única rechaza el alta. Ragnos deshace el intento, vuelve a llamar al hook y guarda con el número nuevo. La columna debe ser llave primaria o tener índice único: sin él, nadie detecta el repetido. Dentro de una importación no se reintenta.
+- **Renglones de un mismo maestro, de uno en uno.** Dos personas que agregan renglones a la misma orden no reciben el mismo número de renglón, y un hook que actualiza el total de la orden no provoca un interbloqueo (*deadlock*). Las órdenes distintas no se esperan entre sí. En MySQL, MariaDB y PostgreSQL se bloquea la fila del maestro; en SQLite las escrituras ya van de una en una. En Oracle, Firebird y SQL Server no hay este bloqueo.
+- **Un reporte lento no detiene al usuario.** PHP atiende de una en una las peticiones de una misma sesión. La grilla, el reporte avanzado, los tableros y la exportación a Excel sueltan la sesión antes de consultar, así que se puede seguir trabajando en otra pestaña.
+- **La caché se calcula una vez.** Cuando vence un resultado de `getCachedData()` o de un widget con `cache`, una petición lo calcula y las demás lo esperan, en lugar de repetir todas la misma consulta.
+- **Un choque se explica.** Si el motor cancela un guardado porque otra persona escribía lo mismo, el usuario lee que no se guardó nada y que lo intente de nuevo.
+
+### Qué te toca a ti
+
+- **Usa un servidor web de verdad.** `php spark serve` atiende una petición a la vez: es para desarrollar.
+- **Ajusta `pm.max_children` de PHP-FPM.** Es cuántas peticiones se atienden a la vez; las demás hacen fila. Cada proceso puede usar hasta `memory_limit`, y `max_connections` de la base debe ser mayor que la suma de procesos.
+- **Pon `cache` a los widgets pesados de un tablero** (`'cache' => 60`). En la prueba con 200 personas, el tablero de la demo bajó de 8 s a 0.2 s, y todo lo demás se aceleró porque la base dejó de repetir las mismas sumas.
+- **En tus propios reportes lentos llama a [`releaseSession()`](helpers.md#releasesession)** después de `checkLogin()`.
+- **Con varios servidores web**, guarda sesiones y caché en un lugar común, como Redis: los archivos de cada servidor no se comparten.
