@@ -67,7 +67,7 @@ jobs:
         run: |
           cd /c/crm; composer require -n codeigniter4/framework:^4.7.7 -W 2>&1 | tail -4; grep codeigniter4 composer.json
           curl -sL -o /c/m.zip https://archive.mariadb.org/mariadb-10.11.9/winx64-packages/mariadb-10.11.9-winx64.zip; cd /c; 7z x -y m.zip > /dev/null; export PATH="$PATH:/c/mariadb-10.11.9-winx64/bin"; cd /c/crm
-          mysql_install_db.exe --datadir='C:\mydata' --port=3307 | tail -1; (mysqld --datadir='C:\mydata' --port=3307 --console > /c/my.log 2>&1 &); sleep 8
+          mysql_install_db.exe --datadir='C:\mydata' --port=3307 | tail -1; ls /c/mariadb-10.11.9-winx64/bin | grep -E 'mysqld|mariadbd'; (/c/mariadb-10.11.9-winx64/bin/mariadbd.exe '--defaults-file=C:\mydata\my.ini' --console > /c/my.log 2>&1 &); for i in $(seq 40); do mysqladmin -uroot --protocol=TCP -h127.0.0.1 --port=3307 ping 2>/dev/null && break; sleep 1; done; tail -3 /c/my.log
           M="mysql -uroot --protocol=TCP --port=3307 -h127.0.0.1 --default-character-set=utf8mb4"
           $M -e "create database ragnos character set utf8mb4"; $M ragnos < sampledatabase/ragnos_base.sql; $M ragnos < sampledatabase/demo_classicmodels.sql
           sed -i "s#^app.baseURL.*#app.baseURL = 'http://localhost:8080/'#; s#^database.default.hostname.*#database.default.hostname = 127.0.0.1#; s#^database.default.port.*#database.default.port = 3307#" .env
