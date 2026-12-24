@@ -157,7 +157,11 @@ $this->addField('productDescription', [
 ]);
 ```
 
-- **HTML Variant:** Use `type => 'htmltextarea'` to enable the native rich text editor. It includes paragraph styles, lists, alignment, indentation, tables, links, source view, and fullscreen mode. Pasted or edited content is sanitized before submission so that only safe formatting HTML is retained.
+- **HTML Variant:** Use `type => 'htmltextarea'` to enable the native rich text editor. It includes paragraph styles, lists, alignment, indentation, tables, links, source view, and fullscreen mode. Content is cleaned twice: in the editor and, on save, on the server. That way, what arrives through the API, the import or MCP, which don't go through the editor, is cleaned too.
+    - **Kept:** formatting such as paragraphs, headings, lists, tables, links, images and text styles (color, size, alignment, margins).
+    - **Removed:** anything that can run code or cover the page: `<script>`, `<iframe>`, `<svg>`, video and audio, forms (their text stays), `on...` attributes, `javascript:` links and styles such as `position`.
+    - **Content already stored doesn't change** until someone edits that field. To show old content in a view of your own, clean it as you print it: `<?= \Ragnos\Models\Fields\HtmlCleaner::clean($html) ?>`.
+    - What a hook writes to `$data` is not cleaned: that is your code's decision.
 
 ---
 
