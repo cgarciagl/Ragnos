@@ -205,4 +205,84 @@ final class FirebirdSql
 
         return null;
     }
+
+    /** Más largo que esto, la búsqueda usa la collation: el patrón crece con cada letra. */
+    private const MAX_PATTERN_LETTERS = 100;
+
+    /**
+     * "La expresión contiene el texto", sin distinguir mayúsculas ni acentos.
+     *
+     * Con la collation UNICODE_CI_AI, Firebird convierte el texto de cada fila
+     * antes de compararlo: buscar en 100 000 clientes ocupaba un núcleo segundo
+     * y medio. SIMILAR TO recorre el texto tal cual con una lista de las
+     * variantes de cada letra ([eEéÉèÈ...]) y tarda alrededor de la décima parte.
+     *
+     * @param \Closure(string): string $escape escapa una cadena para ponerla entre comillas simples
+     */
+    public static function contains(string $expression, string $text, \Closure $escape): string
+    {
+        if (mb_strlen($text) > self::MAX_PATTERN_LETTERS) {
+            $like = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], PortableSql::fold($text));
+
+            return "CAST(({$expression}) AS BLOB SUB_TYPE TEXT CHARACTER SET UTF8) COLLATE UNICODE_CI_AI LIKE '%" . $escape($like) . "%' ESCAPE '!'";
+        }
+
+        // Un número, una fecha o una columna WIN1252 no se pueden comparar con un
+        // patrón con acentos ("Cannot transliterate"): unirlos con '' los pasa a UTF8.
+        $expression = "'' || ({$expression})";
+
+        return "({$expression}) SIMILAR TO '" . $escape(self::containsPattern($text)) . "' ESCAPE '!'";
+    }
+
+    /** Patrón de SIMILAR TO para {@see contains()}, con "!" como carácter de escape. */
+    public static function containsPattern(string $text): string
+    {
+        $pattern = '%';
+        foreach (mb_str_split(self::withoutMarks($text)) as $char) {
+            if (preg_match('/^\p{L}$/u', $char) === 1) {
+                $lower    = mb_strtolower($char, 'UTF-8');
+                $variants = array_filter([$lower, mb_strtoupper($char, 'UTF-8')], static fn (string $c): bool => mb_strlen($c) === 1);
+                $variants = array_unique([...$variants, $char, ...(self::letterVariants()[$lower] ?? [])]);
+                // Tras la letra puede venir el acento como carácter aparte (texto de macOS).
+                $pattern .= '[' . implode('', $variants) . "][\u{300}-\u{36F}]*";
+                continue;
+            }
+            $pattern .= preg_match('/^[!%_\[\]()|^\-+*?{}]$/', $char) === 1 ? '!' . $char : $char;
+        }
+
+        return $pattern . '%';
+    }
+
+    /** "Muñoz" => "Munoz": cada letra sin sus acentos. */
+    private static function withoutMarks(string $text): string
+    {
+        if (!class_exists(\Normalizer::class)) {
+            return PortableSql::fold($text);
+        }
+        $decomposed = \Normalizer::normalize($text, \Normalizer::FORM_D);
+
+        return $decomposed === false ? $text : (string) preg_replace('/[\x{300}-\x{36F}]/u', '', $decomposed);
+    }
+
+    /** @return array<string, list<string>> letra minúscula sin acento => sus variantes con acento */
+    private static function letterVariants(): array
+    {
+        static $variants = null;
+        if ($variants !== null) {
+            return $variants;
+        }
+        $variants = [];
+        // Latín, griego y cirílico con acentos.
+        foreach ([[0xC0, 0x24F], [0x386, 0x3CE], [0x400, 0x4FF], [0x1E00, 0x1EFF]] as [$from, $to]) {
+            for ($code = $from; $code <= $to; $code++) {
+                $letter = mb_chr($code, 'UTF-8');
+                $plain  = self::withoutMarks($letter);
+                if ($plain !== $letter && mb_strlen($plain) === 1) {
+                    $variants[mb_strtolower($plain, 'UTF-8')][] = $letter;
+                }
+            }
+        }
+
+        return $variants;
+    }
 }

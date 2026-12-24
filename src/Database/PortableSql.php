@@ -201,6 +201,23 @@ final class PortableSql
         };
     }
 
+    /**
+     * Condición "la expresión contiene el texto", sin distinguir mayúsculas ni
+     * acentos, en los motores cuyo LIKE sí los distingue. En SQLite hay que
+     * llamar antes a prepareSqlite().
+     */
+    public static function foldContains(string $expression, string $text, BaseConnection $db): string
+    {
+        if ($db->getPlatform() === 'Firebird') {
+            return FirebirdSql::contains($expression, $text, static fn (string $value): string => (string) $db->escapeString($value));
+        }
+        // En SQL Server el patrón va como literal Unicode (N'...').
+        $prefix = $db->getPlatform() === 'SQLSRV' ? 'N' : '';
+
+        return self::foldExpression($expression, $db) . " LIKE {$prefix}'%" . $db->escapeLikeString(self::fold($text)) . "%'"
+            . sprintf($db->likeEscapeStr, $db->likeEscapeChar);
+    }
+
     /** @internal */
     public static function registerFold(\SQLite3 $conn): void
     {

@@ -210,8 +210,8 @@ trait JsonResultTrait
 
     /**
      * En Firebird, quita los LEFT JOIN de los campos addSearch() que no cambian
-     * el resultado: sin condiciones, contar los clientes no necesita leer al
-     * vendedor de cada uno. Los demás motores ya lo hacen solos; Firebird busca
+     * el resultado: si ninguna condición lo menciona, contar los clientes no
+     * necesita leer al vendedor de cada uno. Los demás motores ya lo hacen solos; Firebird busca
      * el registro relacionado fila por fila, y con varias personas a la vez
      * todas esperan por las mismas páginas.
      *
@@ -227,8 +227,14 @@ trait JsonResultTrait
             return;
         }
         $own  = $checkSelect ? '/^[`"]?' . preg_quote($this->table, '/') . '[`"]?\.[^(\s]+$/' : null;
+        $where = (fn (): array => array_column($this->QBWhere, 'condition'))->call($builder);
+        foreach ($where as $condition) {
+            if (!$this->mentionsOnlyOwnColumns((string) $condition)) {
+                return;
+            }
+        }
         $idle = (function () use ($own): int {
-            $plain = $this->QBWhere === [] && $this->QBGroupBy === [] && $this->QBHaving === []
+            $plain = $this->QBGroupBy === [] && $this->QBHaving === []
                 && $this->QBUnion === [] && !$this->QBDistinct;
             foreach ($own === null ? [] : $this->QBSelect as $column) {
                 $plain = $plain && preg_match($own, (string) $column) === 1;
@@ -254,6 +260,34 @@ trait JsonResultTrait
         (function (): void {
             $this->QBJoin = [];
         })->call($builder);
+    }
+
+    /**
+     * ¿La condición usa solo columnas de la tabla del dataset? Ante cualquier
+     * palabra que no se reconozca (una subconsulta, una función propia) la
+     * respuesta es no.
+     */
+    private function mentionsOnlyOwnColumns(string $condition): bool
+    {
+        try {
+            $columns = array_map('strtolower', array_map('strval', array_keys($this->textColumnsOfTable())));
+        } catch (\Throwable) {
+            return false;
+        }
+        $known = [...$columns, strtolower($this->table), 'and', 'or', 'not', 'null', 'is', 'in', 'like', 'similar', 'to', 'escape',
+            'between', 'case', 'when', 'then', 'else', 'end', 'cast', 'as', 'blob', 'sub_type', 'text', 'varchar', 'character', 'set',
+            'utf8', 'collate', 'unicode_ci_ai', 'coalesce', 'upper', 'lower', 'trim'];
+        $code  = (string) preg_replace("/'(?:[^']|'')*'/", ' ', $condition);
+        // "otra_tabla"."id" también es una columna propia por su nombre: se revisa el dueño.
+        preg_match_all('/"?(\w+)"?\s*\.\s*"?\w+"?/', $code, $owners);
+        foreach ($owners[1] as $owner) {
+            if (!is_numeric($owner) && strcasecmp($owner, $this->table) !== 0) {
+                return false;
+            }
+        }
+        preg_match_all('/[^\W\d]\w*/u', $code, $words);
+
+        return array_diff(array_map('strtolower', $words[0]), $known) === [];
     }
 
     private function isUniqueKey(string $table, string $key): bool
@@ -395,11 +429,37 @@ trait JsonResultTrait
         // columna de orden, cada motor (y cada página de LIMIT/OFFSET) podía
         // devolverlos en otro orden, y al paginar una fila salía dos veces y
         // otra ninguna.
-        if ($column !== $this->primaryKey) {
+        if ($column !== $this->primaryKey && ($column === null || !$this->firebirdIndexGivesOrder($column, $orderDir))) {
             $this->builder()->orderBy($this->qi($this->table . '.' . $this->primaryKey), 'asc', false);
         }
 
         return $column;
+    }
+
+    /**
+     * ¿Hay en Firebird un índice que ya da este orden? Sin él, cada página
+     * ordena la tabla completa. Con el desempate por la llave primaria, Firebird
+     * no puede usarlo, y tampoco hace falta: en un índice, los valores repetidos
+     * van siempre en el mismo orden. Solo sin condiciones: al buscar conviene
+     * recorrer la tabla.
+     *
+     * El índice de un texto es por LOWER(), y uno ascendente no sirve para el
+     * orden descendente:
+     *     CREATE INDEX clientes_nombre ON clientes COMPUTED BY (LOWER(nombre));
+     */
+    private function firebirdIndexGivesOrder(string $column, string $orderDir): bool
+    {
+        if (!$this->db instanceof \Ragnos\Database\Firebird\Connection || !empty($this->baseQuerySQL)
+            || (fn (): bool => $this->QBWhere !== [])->call($this->builder())) {
+            return false;
+        }
+        try {
+            $text = $this->textColumnsOfTable()[$column] ?? null;
+
+            return $text !== null && $this->db->hasOrderIndex($this->table, $column, $text, $orderDir === 'desc');
+        } catch (\Throwable) {
+            return false;
+        }
     }
 
     /**

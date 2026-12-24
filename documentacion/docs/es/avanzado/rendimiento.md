@@ -123,7 +123,7 @@ Medido con 100, y luego 200, personas simuladas que abren listados, buscan, camb
 
 Con 200 personas a ese ritmo la máquina ya está en su límite: responde, pero a veces hay que esperar turno.
 
-En Firebird el límite llega antes, por el costo de buscar texto: mira [sus medidas y ajustes](firebird.md#13-muchas-personas-al-mismo-tiempo).
+Firebird también atiende bien a 100 personas, con cuatro ajustes: mira [sus medidas y cómo hacerlos](firebird.md#13-muchas-personas-al-mismo-tiempo).
 
 ### Qué hace Ragnos por ti
 

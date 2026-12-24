@@ -142,4 +142,26 @@ class FirebirdSqlTest extends CIUnitTestCase
         $this->assertTrue($db->isWriteType('UPDATE t SET a = 1'));
         $this->assertTrue($db->isWriteType('UPDATE OR INSERT INTO t (a) VALUES (1)'));
     }
+
+    public function testElPatronDeBusquedaCubreLasVariantesDeCadaLetra(): void
+    {
+        $pattern = FirebirdSql::containsPattern('Ñu 5%');
+
+        $this->assertStringStartsWith('%[', $pattern);
+        $this->assertStringEndsWith(' 5!%%', $pattern);
+        foreach (['n', 'N', 'ñ', 'Ñ', 'u', 'U', 'ú', 'Ü'] as $variant) {
+            $this->assertStringContainsString($variant, $pattern);
+        }
+        $this->assertSame($pattern, FirebirdSql::containsPattern('nú 5%'), 'Da igual cómo se escriba');
+        $this->assertSame('%!(1!-2!)!!%', FirebirdSql::containsPattern('(1-2)!'));
+    }
+
+    public function testBuscarConvierteLosNumerosATexto(): void
+    {
+        $escape = static fn (string $value): string => str_replace("'", "''", $value);
+
+        $this->assertStringStartsWith("('' || (\"precio\")) SIMILAR TO '", FirebirdSql::contains('"precio"', '5', $escape));
+        $this->assertStringContainsString("''", FirebirdSql::contains('"a"', "O'Neil", $escape));
+        $this->assertStringContainsString('UNICODE_CI_AI', FirebirdSql::contains('"a"', str_repeat('a', 101), $escape));
+    }
 }

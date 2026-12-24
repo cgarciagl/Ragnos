@@ -147,10 +147,7 @@ trait SearchFilterTrait
         // además, neutraliza los comodines % y _ que escriba el usuario, para
         // que buscar "50%" encuentre literalmente "50%". La cláusula ESCAPE
         // le indica al motor qué carácter se usó para escaparlos.
-        // En SQL Server el patrón va como literal Unicode (N'...') para no
-        // perder lo que no cabe en la página de códigos de la base.
-        $unicode      = $this->isSqlsrv() ? 'N' : '';
-        $escapedText  = $unicode . "'%" . $db->escapeLikeString((string) $textForSearch) . "%'";
+        $escapedText  = "'%" . $db->escapeLikeString((string) $textForSearch) . "%'";
         $escapeClause = sprintf($db->likeEscapeStr, $db->likeEscapeChar);
 
         // 3. Construir la condición. Se busca sin distinguir mayúsculas ni
@@ -162,8 +159,8 @@ trait SearchFilterTrait
             if ($this->isSqlite()) {
                 \Ragnos\Database\PortableSql::prepareSqlite($db);
             }
-            $pattern = $unicode . "'%" . $db->escapeLikeString(\Ragnos\Database\PortableSql::fold((string) $textForSearch)) . "%'";
-            return \Ragnos\Database\PortableSql::foldExpression($sqlExpression, $db) . " LIKE {$pattern}{$escapeClause}";
+
+            return \Ragnos\Database\PortableSql::foldContains($sqlExpression, (string) $textForSearch, $db);
         }
 
         // El texto escapado ya incluye las comillas simples

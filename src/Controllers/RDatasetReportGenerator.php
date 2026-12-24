@@ -763,8 +763,8 @@ class RDatasetReportGenerator
             if ($this->model->isSqlite()) {
                 \Ragnos\Database\PortableSql::prepareSqlite($db);
             }
-            $pattern = "'%" . $db->escapeLikeString(\Ragnos\Database\PortableSql::fold($value)) . "%'";
-            return \Ragnos\Database\PortableSql::foldExpression($column, $db) . " LIKE {$pattern}{$escape}";
+
+            return \Ragnos\Database\PortableSql::foldContains($column, $value, $db);
         }
 
         return "{$column} LIKE {$pattern}{$escape}";

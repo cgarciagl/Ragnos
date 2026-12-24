@@ -190,6 +190,52 @@ namespace Tests\Ragnos\Regression {
             $this->assertCount(2, $conJoin());
         }
 
+        public function testEnFirebirdBuscarNoRecorreLasRelaciones(): void
+        {
+            if ($this->db->getPlatform() !== 'Firebird') {
+                $this->markTestSkipped('Solo Firebird escribe las llaves de la relación en la consulta.');
+            }
+            $buscar = function (string $texto, int $desde): array {
+                $this->resetRequest();
+                $this->setGet(['search' => ['value' => $texto], 'start' => 0, 'length' => 100]);
+                $modelo                 = (new OrdenesGrandes())->modelo;
+                $modelo->wholeTableFrom = $desde;
+                $this->listen();
+
+                return json_decode($modelo->getTableAjax(), true);
+            };
+            $nombre  = (string) $this->db->table('clientesGrandes')->orderBy('id')->get()->getRowArray()['nombre'];
+            $normal  = $buscar($nombre, 1000000);
+            $porLlave = $buscar($nombre, 0);
+
+            $this->assertNotSame([], $normal['data']);
+            $this->assertSame($normal['data'], $porLlave['data']);
+            $this->assertSame($normal['recordsTotal'], $porLlave['recordsTotal']);
+            $this->assertNotSame([], array_filter($this->queries, static fn (string $q) => preg_match('/"cliente" IN \(/i', $q) === 1));
+        }
+
+        public function testEnFirebirdUnIndiceDaElOrden(): void
+        {
+            if ($this->db->getPlatform() !== 'Firebird') {
+                $this->markTestSkipped('Solo Firebird deja el desempate cuando un índice da el orden.');
+            }
+            $orden = function (string $dir): array {
+                $this->listen();
+                $page  = $this->grid(['order' => [['name' => 'folio', 'dir' => $dir]], 'start' => 0, 'length' => 10]);
+                $first = array_values(array_filter($this->queries, static fn (string $q) => str_contains($q, 'ORDER BY')))[0];
+
+                return [$page['data'], str_contains(substr($first, (int) strpos($first, 'ORDER BY')), '"ID"')];
+            };
+            [$antes, $desempata] = $orden('asc');
+            $this->assertTrue($desempata);
+
+            $this->db->query('CREATE INDEX og_folio ON "ordenesGrandes" COMPUTED BY (LOWER(folio))');
+            [$despues, $desempata] = $orden('asc');
+            $this->assertFalse($desempata, 'El índice ya da el orden');
+            $this->assertSame($antes, $despues);
+            $this->assertTrue($orden('desc')[1], 'Un índice ascendente no sirve para el orden descendente');
+        }
+
         public function testBuscarLetrasNoCalculaElCampoNumerico(): void
         {
             $this->listen();

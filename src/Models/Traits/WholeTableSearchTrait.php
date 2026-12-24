@@ -14,18 +14,21 @@ use Ragnos\Models\Fields\RSearchField;
  * recorrido. El resultado es el mismo.
  *
  * Solo se usa cuando de todos modos hay que recorrer la tabla (no hay otra
- * condición que la reduzca) y la tabla es grande. En MySQL/MariaDB y
- * PostgreSQL, que es donde se midió.
+ * condición que la reduzca) y la tabla es grande. En MySQL/MariaDB,
+ * PostgreSQL y Firebird (ahí solo las relaciones), que es donde se midió.
  */
 trait WholeTableSearchTrait
 {
     /** Con menos filas, ir una por una es igual de rápido y no se cambia nada. */
     public int $wholeTableFrom = 20000;
 
+    /** Relaciones que caben en la lista de llaves de Firebird; la versión 4 acepta 1 500 valores. */
+    private const RELATED_KEYS = 1000;
+
     /** ¿La búsqueda va a recorrer toda la tabla, y la tabla es grande? */
     private function scansLargeTable(): bool
     {
-        if (!in_array($this->db->getPlatform(), ['MySQLi', 'Postgre'], true) || !empty($this->baseQuerySQL)) {
+        if (!in_array($this->db->getPlatform(), ['MySQLi', 'Postgre', 'Firebird'], true) || !empty($this->baseQuerySQL)) {
             return false;
         }
         // Con filtros del dataset o de un maestro quedan pocas filas, y ahí
@@ -66,7 +69,8 @@ trait WholeTableSearchTrait
      */
     private function groupedKeys($field, \Closure $condition): ?string
     {
-        $parts = $this->totalOfRows((string) $field->getQuery());
+        // Firebird evalúa `llave IN (SELECT ... GROUP BY)` por cada fila.
+        $parts = $this->isFirebird() ? null : $this->totalOfRows((string) $field->getQuery());
         if ($parts === null) {
             return null;
         }
@@ -153,7 +157,8 @@ trait WholeTableSearchTrait
     /**
      * "contiene" sobre el texto de una relación: los registros cuya relación
      * está entre las que lo contienen. Solo en MySQL/MariaDB, que buscaba la
-     * relación de cada registro; PostgreSQL ya lee la otra tabla de corrido.
+     * relación de cada registro, y en Firebird, que además repite la subconsulta
+     * por cada fila; PostgreSQL ya lee la otra tabla de corrido.
      *
      * @param \Closure(string): string $condition
      */
@@ -163,10 +168,37 @@ trait WholeTableSearchTrait
             return null;
         }
         [$table, $key] = $field->joined;
+        if ($this->isFirebird()) {
+            return $this->relatedKeyList($field, $table, $key, $condition);
+        }
 
         return $this->qi($this->table . '.' . $field->getFieldName())
             . ' IN (SELECT ' . $this->qi("{$table}.{$key}") . ' FROM ' . $this->qi($table)
             . ' WHERE ' . $condition($field->getSqlForSearch()) . ')';
+    }
+
+    /**
+     * Para Firebird: busca primero qué relaciones contienen el texto y deja sus
+     * llaves escritas en la consulta. Null si son demasiadas.
+     *
+     * @param \Closure(string): string $condition
+     */
+    private function relatedKeyList(RSearchField $field, string $table, string $key, \Closure $condition): ?string
+    {
+        try {
+            $query = $this->db->table($table)->select($key)
+                ->where($condition($field->getSqlForSearch()), null, false)
+                ->limit(self::RELATED_KEYS + 1)->get();
+        } catch (\Throwable) {
+            return null;
+        }
+        $keys = $query ? array_column($query->getResultArray(), $key) : null;
+        if ($keys === null || count($keys) > self::RELATED_KEYS) {
+            return null;
+        }
+
+        return $keys === [] ? '1 = 0' : $this->qi($this->table . '.' . $field->getFieldName())
+            . ' IN (' . implode(',', array_map(fn ($value) => $this->db->escape($value), $keys)) . ')';
     }
 
     /**

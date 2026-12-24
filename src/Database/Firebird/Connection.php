@@ -116,36 +116,74 @@ class Connection extends BaseConnection
         }
 
         try {
-            $pdo = new PDO($this->buildDSN(), $this->username, $this->password, [
-                PDO::ATTR_ERRMODE           => PDO::ERRMODE_EXCEPTION,
-                PDO::ATTR_AUTOCOMMIT        => false,
-                PDO::ATTR_PERSISTENT        => $persistent,
-                PDO::ATTR_STRINGIFY_FETCHES => false,
-            ]);
-            // Firebird 4+ promueve SUM(DECIMAL) a INT128 y tiene DECFLOAT y
-            // tipos con zona horaria que libfbclient 3 / pdo_firebird rechazan
-            // con -204 ("Data type unknown"). LEGACY los entrega como texto exacto.
-            try {
-                $pdo->beginTransaction();
-                $pdo->exec('SET BIND OF INT128 TO LEGACY');
-                $pdo->exec('SET BIND OF DECFLOAT TO LEGACY');
-                $pdo->exec('SET BIND OF TIME WITH TIME ZONE TO LEGACY');
-                $pdo->exec('SET BIND OF TIMESTAMP WITH TIME ZONE TO LEGACY');
-                $pdo->commit();
-            } catch (\Throwable) {
-                if ($pdo->inTransaction()) {
-                    try {
-                        $pdo->rollBack();
-                    } catch (\Throwable) {
-                    }
-                }
+            $pdo = $this->open($persistent);
+            if ($persistent && !$this->isAlive($pdo)) {
+                // La conexión guardada era de antes de un reinicio de Firebird.
+                $pdo = $this->open(false);
             }
+            $this->bindLegacyTypes($pdo);
 
             return $pdo;
         } catch (PDOException $e) {
             $message = str_replace([(string) $this->password], '****', $e->getMessage());
 
             throw new DatabaseException('Firebird: ' . $message, (int) $e->getCode(), $e);
+        }
+    }
+
+    private function open(bool $persistent): PDO
+    {
+        return new PDO($this->buildDSN(), $this->username, $this->password, [
+            PDO::ATTR_ERRMODE           => PDO::ERRMODE_EXCEPTION,
+            PDO::ATTR_AUTOCOMMIT        => false,
+            PDO::ATTR_PERSISTENT        => $persistent,
+            PDO::ATTR_STRINGIFY_FETCHES => false,
+        ]);
+    }
+
+    /** ¿Responde una conexión persistente? De paso cierra lo que haya quedado abierto. */
+    private function isAlive(PDO $pdo): bool
+    {
+        try {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            $pdo->beginTransaction();
+            $pdo->query('SELECT 1 FROM RDB$DATABASE')->fetchAll();
+            $pdo->commit();
+
+            return true;
+        } catch (\Throwable) {
+            return false;
+        }
+    }
+
+    /**
+     * Firebird 4+ promueve SUM(DECIMAL) a INT128 y tiene DECFLOAT y tipos con
+     * zona horaria que libfbclient 3 / pdo_firebird rechazan con -204 ("Data
+     * type unknown"). LEGACY los entrega como texto exacto. Dura lo que dure la
+     * conexión: una persistente que ya lo tiene no lo repite.
+     */
+    private function bindLegacyTypes(PDO $pdo): void
+    {
+        try {
+            $pdo->beginTransaction();
+            $done = $pdo->query("SELECT RDB\$GET_CONTEXT('USER_SESSION', 'RAGNOS_BIND') FROM RDB\$DATABASE")->fetchColumn();
+            if ($done !== '1') {
+                $pdo->exec('SET BIND OF INT128 TO LEGACY');
+                $pdo->exec('SET BIND OF DECFLOAT TO LEGACY');
+                $pdo->exec('SET BIND OF TIME WITH TIME ZONE TO LEGACY');
+                $pdo->exec('SET BIND OF TIMESTAMP WITH TIME ZONE TO LEGACY');
+                $pdo->query("SELECT RDB\$SET_CONTEXT('USER_SESSION', 'RAGNOS_BIND', '1') FROM RDB\$DATABASE")->fetchAll();
+            }
+            $pdo->commit();
+        } catch (\Throwable) {
+            if ($pdo->inTransaction()) {
+                try {
+                    $pdo->rollBack();
+                } catch (\Throwable) {
+                }
+            }
         }
     }
 
@@ -523,10 +561,15 @@ class Connection extends BaseConnection
 
     public function tableExists(string $tableName, bool $cached = true): bool
     {
-        $rows = $this->dictionary(
-            'SELECT 1 AS X FROM RDB$RELATIONS WHERE RDB$RELATION_NAME = ?',
-            [$this->storedTable($tableName)]
-        );
+        $name = $this->storedTable($tableName);
+        if ($cached && isset($this->dataCache['firebird_tables'][$name])) {
+            return true;
+        }
+        $rows = $this->dictionary('SELECT 1 AS X FROM RDB$RELATIONS WHERE RDB$RELATION_NAME = ?', [$name]);
+        // Solo se recuerda que sí existe; un CREATE o un DROP borran la memoria.
+        if ($rows !== []) {
+            $this->dataCache['firebird_tables'][$name] = true;
+        }
 
         return $rows !== [];
     }
@@ -786,6 +829,38 @@ class Connection extends BaseConnection
         uasort($retVal, static fn ($a, $b): int => ($b->type === 'PRIMARY') <=> ($a->type === 'PRIMARY'));
 
         return $retVal;
+    }
+
+    /**
+     * ¿Hay un índice activo que recorra la tabla en el orden de la columna (o
+     * de LOWER(columna), si $lower)? En Firebird cada índice sirve para un solo
+     * sentido.
+     */
+    public function hasOrderIndex(string $table, string $column, bool $lower, bool $descending): bool
+    {
+        $stored = self::storedName($column);
+        $rows   = $this->dictionary(
+            'SELECT CAST(I.RDB$EXPRESSION_SOURCE AS VARCHAR(500)) AS SRC, S.RDB$FIELD_NAME AS COLUMN_NAME
+             FROM RDB$INDICES I
+             LEFT JOIN RDB$INDEX_SEGMENTS S ON S.RDB$INDEX_NAME = I.RDB$INDEX_NAME
+             WHERE I.RDB$RELATION_NAME = ? AND COALESCE(I.RDB$INDEX_INACTIVE, 0) = 0
+               AND COALESCE(I.RDB$INDEX_TYPE, 0) = ? AND COALESCE(I.RDB$SEGMENT_COUNT, 0) <= 1',
+            [$this->storedTable($table), $descending ? 1 : 0]
+        );
+        foreach ($rows as $row) {
+            if (!$lower) {
+                if ($row['COLUMN_NAME'] === $stored) {
+                    return true;
+                }
+                continue;
+            }
+            if (preg_match('/^[\s(]*LOWER\s*\(\s*(?:"([^"]+)"|(\w+))[\s)]*$/i', (string) $row['SRC'], $m) === 1
+                && ($m[1] !== '' ? $m[1] : strtoupper($m[2])) === $stored) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     protected function _foreignKeyData(string $table): array

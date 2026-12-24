@@ -89,6 +89,24 @@ class FirebirdSchemaTest extends RagnosTestCase
         $this->assertSame(1, $this->model->getCountForSearch(), 'Búsqueda dentro de un BLOB de texto largo');
     }
 
+    public function testBuscaEnColumnasDeOtrosJuegosDeCaracteres(): void
+    {
+        $this->db->query('CREATE TABLE HEREDADA (HER_ID INTEGER NOT NULL PRIMARY KEY, HER_WIN VARCHAR(30) CHARACTER SET WIN1252,
+            HER_ISO VARCHAR(30) CHARACTER SET ISO8859_1, HER_MONTO NUMERIC(10,2), HER_FECHA DATE)');
+        $this->testTable = 'heredada';
+        $this->db->table('heredada')->insert(['her_id' => 1, 'her_win' => 'José', 'her_iso' => 'Núñez', 'her_monto' => 12.5, 'her_fecha' => '2026-01-31']);
+
+        $found = fn (string $expression, string $text): int => $this->db->table('heredada')
+            ->where(\Ragnos\Database\PortableSql::foldContains(portableSql($expression), $text, $this->db), null, false)
+            ->countAllResults();
+        $this->assertSame(1, $found('`her_win`', 'JOSE'));
+        $this->assertSame(1, $found('`her_iso`', 'nuñez'));
+        $this->assertSame(1, $found("CONCAT(`her_win`, ' ', `her_iso`)", 'jose nunez'));
+        $this->assertSame(1, $found('`her_monto`', '12.5'));
+        $this->assertSame(0, $found('`her_fecha`', 'jose'));
+        $this->assertSame(1, $found('`her_fecha`', '2026-01'));
+    }
+
     public function testGeneradorReconoceTriggerYSmallintConCheckComoSwitch(): void
     {
         $this->legacyGeneratorTable();

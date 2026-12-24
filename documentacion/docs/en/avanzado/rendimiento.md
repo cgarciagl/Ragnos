@@ -123,7 +123,7 @@ Measured with 100, then 200, simulated people opening lists, searching, changing
 
 With 200 people at that pace the machine is at its limit: it answers, but sometimes you wait your turn.
 
-On Firebird the limit comes sooner, because of the cost of text search: see [its measurements and settings](firebird.md#13-many-people-at-the-same-time).
+Firebird also handles 100 people well, with four settings: see [its measurements and how to apply them](firebird.md#13-many-people-at-the-same-time).
 
 ### What Ragnos does for you
 

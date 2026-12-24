@@ -189,7 +189,7 @@ Wrap hand-written queries in `portableSql()` (or `Ragnos\Database\PortableSql`) 
 - **`CONCAT_WS(sep, a, b, ...)`** → non-null parts joined with `sep` via `SUBSTRING(... FROM CHAR_LENGTH(sep) + 1)`.
 - **`SELECT` without `FROM`** → appends `FROM RDB$DATABASE`.
 - **Portable date helpers:** `PortableSql::year($col)`, `PortableSql::month($col)`, and `PortableSql::yearMonth($col)` (`SUBSTRING(CAST(col AS VARCHAR(10)) FROM 1 FOR 7)`).
-- **Case- and accent-insensitive search:** `PortableSql::foldExpression($expr, $db)` uses `CAST((expr) AS BLOB SUB_TYPE TEXT CHARACTER SET UTF8) COLLATE UNICODE_CI_AI`.
+- **Case- and accent-insensitive search:** `PortableSql::foldContains($expr, $text, $db)` returns the complete "contains" condition, the same one the grid uses (on Firebird, a `SIMILAR TO` with the variants of each letter). `$expr` goes into the SQL as is: never put user input there; `$text` is escaped.
 
 ```php
 $sql = portableSql("
@@ -207,7 +207,7 @@ $sql = portableSql("
 
 To point Ragnos at an existing Firebird database:
 
-1. **Check the character set:** if text columns are `UTF8` (or the database uses `DEFAULT CHARACTER SET UTF8`), `UNICODE_CI_AI` search works out of the box. For `WIN1252` or `ISO8859_1` columns, the driver casts to `BLOB SUB_TYPE TEXT CHARACTER SET UTF8` (so long texts are searched too); it only fails if a column uses `NONE` with invalid UTF-8 bytes.
+1. **Check the character set:** if text columns are `UTF8` (or the database uses `DEFAULT CHARACTER SET UTF8`), search works out of the box. For `WIN1252` or `ISO8859_1` columns, Ragnos converts the text to UTF-8 when searching; it only fails if a column uses `NONE` with invalid UTF-8 bytes.
 2. **Write identifiers in lowercase:** if your table is `INVOICES` with columns `INV_ID`, `INV_CUSTOMER`, write `setTableName('invoices')`, `setIdField('inv_id')`, `addField('inv_customer', ...)` in your Ragnos controller.
 3. **Generators and triggers:** if a `BEFORE INSERT` trigger assigns `NEW.INV_ID = GEN_ID(GEN_INVOICES_ID, 1)` or `NEXT VALUE FOR GEN_INVOICES_ID`, `ragnos:make` automatically detects it as auto-increment and `insertID()` reads the generated value via `RETURNING`.
 4. **Scaffold the starting controller:**
@@ -251,34 +251,53 @@ vendor/bin/phpunit --no-coverage
 
 ## 13. Many people at the same time
 
-Measured with Firebird 5, Nginx and PHP-FPM on a 4-core machine, with 100,000 customers, 100,000 orders and 200,000 order lines. Each simulated person does something every 3 seconds. This is the usual time: half of the requests take less.
+Measured with Firebird 5, Nginx and PHP-FPM on a 4-core machine, with 100,000 customers, 100,000 orders and 200,000 order lines, and with the four settings below. Each simulated person does something every 3 seconds. Each cell is the usual time (half of the requests take less) and, in parentheses, the one 95% of them stay under.
 
-| Operation | 25 people | 50 people, with more memory | 100 people, with more memory |
-|---|---|---|---|
-| First page of a list | 0.12 s | 0.7 s | 2.7 s |
-| Open a record | 0.07 s | 0.5 s | 2.7 s |
-| Save | 0.09 s | 0.6 s | 2.7 s |
-| Search text in every column | 4.3 s | 14 s | 17 s |
+| Operation | 25 people | 50 people | 100 people | 200 people |
+|---|---|---|---|---|
+| First page of a list | 0.06 s (0.08) | 0.06 s (0.1) | 0.13 s (0.6) | 1.3 s (2.4) |
+| Search text in every column | 0.19 s (0.3) | 0.19 s (0.3) | 0.34 s (1.0) | 1.7 s (2.8) |
+| Open a record | 0.05 s (0.07) | 0.05 s (0.08) | 0.09 s (0.7) | 1.3 s (2.4) |
+| Save | 0.05 s (0.07) | 0.05 s (0.09) | 0.10 s (0.5) | 1.3 s (2.3) |
+| Advanced report | 0.18 s (0.3) | 0.21 s (0.4) | 0.34 s (1.1) | 1.6 s (2.8) |
 
-Text search is what fills the server: comparing without case or accents makes Firebird read and convert the whole table. A single search over 100,000 customers keeps one core busy for about a second and a half.
+With 100 people it has room to spare; with 200, that machine reaches its limit and you wait your turn. Without the settings, 25 people work just as well, but with 100 opening a list takes 3 s and a search 5 s.
 
 Thirty people saving at the same instant don't get in each other's way: inserts with a consecutive number, lines of the same order and the total a hook writes on the order are all saved, with no repeated numbers.
 
-What is worth adjusting:
+### The four settings
 
-- **Give the database more memory.** Firebird reserves 2,048 pages (16 MB with 8 KB pages), and with several people everyone waits for the same ones. With 256 MB and 100 people, opening a list went from 6.9 s to 2.7 s:
+1. **More memory for the database.** This is the most important one. Firebird reserves 2,048 pages (16 MB with 8 KB pages), and with several people everyone waits for the same ones. You change it once and the database remembers it; 32,768 pages are 256 MB:
 
     ```bash
     gfix -buffers 32768 -user SYSDBA -password ... localhost:/path/ragnos.fdb
     ```
 
-- **Create a descending index if a hook uses `MAX + 1`.** Firebird doesn't walk an index backwards, so `MAX()` reads the whole table even when the column is the primary key. With this index it went from 50 ms to under 2 ms:
+2. **Reused connections.** Connecting to Firebird costs about 15 ms of processor time, because it checks the password with a deliberately long calculation. With this line in `.env`, each PHP-FPM process keeps its connection:
 
-    ```sql
-    CREATE DESCENDING INDEX customers_max ON customers (id);
+    ```ini
+    database.default.pConnect = true
     ```
 
+    If Firebird restarts, Ragnos notices and opens a new one.
+
+3. **An index for the order of your large lists.** Without it, every page sorts the whole table (about 100 ms with 100,000 customers; with the index, 5 ms). Ragnos sorts text without regard to case, so a text column's index uses `LOWER()`. In Firebird each index works in one direction only: for "most recent first", create it descending.
+
+    ```sql
+    CREATE INDEX customers_name ON customers COMPUTED BY (LOWER(name));
+    CREATE DESCENDING INDEX orders_date ON orders (order_date);
+    ```
+
+4. **`cache` on a dashboard's heavy widgets** (`'cache' => 60`), as on the other engines.
+
+### Consecutive numbers
+
+- **Create a descending index if a hook uses `MAX + 1`.** Firebird doesn't walk an index backwards, so `MAX()` reads the whole table even when the column is the primary key. With `CREATE DESCENDING INDEX customers_max ON customers (id)` it went from 50 ms to under 2 ms.
 - **For document numbers, use a generator** (`NEXT VALUE FOR`), not a counter table. Each transaction sees the database as it was when it started: if two hooks update the same counter at once, Firebird rejects the second one and the user has to save again.
+
+### How Ragnos searches on Firebird
+
+The `UNICODE_CI_AI` collation converts each row's text before comparing it, and searching 100,000 customers kept one core busy for a second and a half. Ragnos writes a `SIMILAR TO` pattern instead, with the variants of each letter (`[eEéÉèÈ...]`), which reads the text as it is: the same search takes about 0.2 s. When you search the text of a relation, it first finds which records of the other table contain it and then looks them up by key. You don't have to do anything; this is what you will see if you inspect the queries.
 
 ## 14. Honest limits
 

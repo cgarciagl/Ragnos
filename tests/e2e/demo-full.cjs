@@ -203,8 +203,12 @@ async function save(id) {
 
 async function deleteFirstRow(id) {
   const resp = page.waitForResponse((r) => r.url().includes('/ajaxdelete'), { timeout: 15000 });
-  await page.locator(`#${id}_table tbody tr`).first().locator(`.${id}deleteme .ybtndelete`).click();
-  await page.locator('.swal2-confirm').click();
+  const trash   = page.locator(`#${id}_table tbody tr`).first().locator(`.${id}deleteme .ybtndelete`);
+  const confirm = page.locator('.swal2-confirm');
+  await trash.click();
+  // Si la grilla se redibuja justo en ese momento, el clic cae en la fila vieja y no pregunta nada.
+  await confirm.waitFor({ timeout: 4000 }).catch(() => trash.click());
+  await confirm.click();
   const reload = page.waitForResponse((x) => x.url().includes('getAjaxGridData'), { timeout: 15000 }).catch(() => null);
   const r = await resp;
   const body = await r.json().catch(() => null);
