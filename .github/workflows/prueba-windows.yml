@@ -1,0 +1,120 @@
+# Temporal: prueba la guía de actualización en Windows. No va a main.
+name: Prueba de actualización en Windows
+on:
+  push:
+    branches: [claude/project-thread-ugjei1]
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        desde: ['1.0.2', '1.1.0']
+        clonado: ['no', 'si']
+    steps:
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: '8.3', extensions: 'intl, mbstring, mysqli, gd, zip, curl', tools: composer }
+      - name: Proyecto viejo con cambios propios
+        shell: bash
+        run: |
+          cd /c; git --version; echo "autocrlf: $(git config core.autocrlf)"
+          composer create-project --no-dev -n -q "cgarciagl/ragnos:${{ matrix.desde }}" /c/crm; cd /c/crm
+          curl -s -o .gitignore https://raw.githubusercontent.com/cgarciagl/Ragnos/main/.gitignore
+          sed -i "s/title = 'Ragnos'/title = 'Constructora Sur'/" app/Config/RagnosConfig.php
+          sed -i "s#        // 5. Administración#        \$menu[] = ['title' => 'Obras', 'url' => site_url('obra/obras'), 'icon' => 'bi-bricks'];\n        // 5. Administración#" app/Libraries/MenuBuilder.php
+          echo 'function miFuncion(){return 1}' >> public/assets/js/custom.js
+          echo '<?php // archivo viejo que ya no existe en la 2.0' > src/Viejo.php
+          git config --global user.name x; git config --global user.email x@x.x
+          git init -q; git add -A 2>/dev/null; git commit -qm "antes"
+          if [ "${{ matrix.clonado }}" = si ]; then git clone -q /c/crm /c/crm2; cp .env /c/crm2/; cp -r vendor/. /c/crm2/vendor/; cd /c; mv crm crm0; mv crm2 crm; fi
+          cd /c/crm; file app/Config/RagnosConfig.php; git status --short | head
+      - name: Versión nueva (main)
+        shell: bash
+        run: |
+          git clone -q --depth 1 https://github.com/cgarciagl/Ragnos /c/src2; mkdir -p /c/temp/ragnos-nuevo
+          cd /c/src2; git -c core.autocrlf=false archive HEAD | tar x -C /c/temp/ragnos-nuevo; ls -a /c/temp/ragnos-nuevo
+      - name: rsync y circunflejo en Git Bash
+        continue-on-error: true
+        shell: bash
+        run: |
+          which rsync || echo "SIN RSYNC en Git Bash"
+          mkdir -p /c/t1; cd /c/t1; composer init -q -n --name=a/b; composer require --no-install -n codeigniter4/framework:^4.7.7 -W 2>&1 | tail -2; grep framework composer.json
+      - name: Circunflejo en PowerShell
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          foreach ($q in 'sin','con') {
+            mkdir C:\ps$q | Out-Null; cd C:\ps$q; composer init -q -n --name=a/b
+            if ($q -eq 'sin') { composer require --no-install -q -n codeigniter4/framework:^4.7.7 -W } else { composer require --no-install -q -n "codeigniter4/framework:^4.7.7" -W }
+            echo "PowerShell $q comillas:"; Select-String framework composer.json
+          }
+      - name: Circunflejo en cmd
+        continue-on-error: true
+        shell: cmd
+        run: |
+          mkdir C:\t4
+          cd C:\t4
+          call composer init -q -n --name=a/b
+          call composer require --no-install -q -n codeigniter4/framework:^4.7.7 -W
+          echo cmd sin comillas
+          findstr framework composer.json
+          mkdir C:\t5
+          cd C:\t5
+          call composer init -q -n --name=a/b
+          call composer require --no-install -q -n "codeigniter4/framework:^4.7.7" -W
+          echo cmd con comillas
+          findstr framework composer.json
+      - name: Paso 4 con robocopy
+        shell: pwsh
+        run: |
+          cd C:\crm
+          robocopy C:\temp\ragnos-nuevo\src src /MIR /NFL /NDL /NJH; echo "robocopy src: $LASTEXITCODE"
+          robocopy C:\temp\ragnos-nuevo\public\assets public\assets /E /XF custom.js custom.css /NFL /NDL /NJH; echo "robocopy assets: $LASTEXITCODE"
+          echo "queda src\Viejo.php: $(Test-Path src\Viejo.php)"; Select-String miFuncion public\assets\js\custom.js
+          git diff --no-index --stat --ignore-space-at-eol src C:\temp\ragnos-nuevo\src
+          exit 0
+      - name: Paso 5 en PowerShell (copia aparte)
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          git clone -q C:\crm C:\crmps; cd C:\crmps
+          git fetch --no-tags --depth 1 https://github.com/cgarciagl/Ragnos refs/tags/v${{ matrix.desde }}:refs/ragnos/anterior refs/heads/main:refs/ragnos/nueva
+          git diff --output=../ps.patch refs/ragnos/anterior refs/ragnos/nueva -- app public/assets/js/custom.js public/assets/css/custom.css ':!app/Controllers/Tienda'
+          git apply --3way --whitespace=nowarn ../ps.patch 2>&1 | Select-String -NotMatch 'cleanly|direct'
+          echo "archivos cambiados:"; (git status --short | Measure-Object -Line).Lines
+          exit 0
+      - name: Paso 5 en Git Bash (texto de la guía)
+        shell: bash
+        run: |
+          cd /c/crm
+          git fetch --no-tags --depth 1 https://github.com/cgarciagl/Ragnos \
+              refs/tags/v${{ matrix.desde }}:refs/ragnos/anterior \
+              refs/heads/main:refs/ragnos/nueva
+
+          git diff --output=../ragnos.patch refs/ragnos/anterior refs/ragnos/nueva -- \
+              app public/assets/js/custom.js public/assets/css/custom.css
+
+          (git apply --3way --whitespace=nowarn ../ragnos.patch 2>&1 || true) | grep -v cleanly | grep -v direct || true
+          echo "CONFLICTOS:"; git diff --name-only --diff-filter=U
+          git checkout --theirs app/Libraries/MenuBuilder.php || true; git add app/Libraries/MenuBuilder.php
+          echo "DIFERENCIAS CON LA 2.0:"; git diff --stat refs/ragnos/nueva -- app public/assets/js/custom.js
+          grep -c Constructora app/Config/RagnosConfig.php || true; tail -1 public/assets/js/custom.js; cp ../temp/ragnos-nuevo/.htaccess .
+          file app/Config/RagnosConfig.php app/Controllers/Admin.php
+          find app -name '*.php' -print0 | xargs -0 -n1 php -l | grep -v '^No syntax' || true
+          git diff --output=../x.patch refs/ragnos/anterior refs/ragnos/nueva -- app ':!app/Controllers/Tienda' ':!app/Views/tienda'; echo "Tienda en el parche con exclusión: $(grep -c '^diff.*Tienda/' ../x.patch)"
+      - name: Pasos 6 a 8 con MySQL
+        shell: bash
+        run: |
+          cd /c/crm; composer require -n codeigniter4/framework:^4.7.7 -W 2>&1 | tail -4; grep codeigniter4 composer.json
+          D="$(ls -d /c/Program\ Files/MySQL/*/bin /c/mysql*/bin 2>/dev/null | head -1)"; echo "mysql en: $D"; export PATH="$PATH:$D"
+          mysqld --version; mkdir -p /c/mydata; mysqld --initialize-insecure --datadir='C:\mydata'; (mysqld --datadir='C:\mydata' --port=3307 --mysqlx=OFF > /c/my.log 2>&1 &); sleep 12
+          M="mysql -uroot --protocol=TCP --port=3307 -h127.0.0.1 --default-character-set=utf8mb4"
+          $M -e "create database ragnos character set utf8mb4"; $M ragnos < sampledatabase/ragnos_base.sql; $M ragnos < sampledatabase/demo_classicmodels.sql
+          sed -i "s#^app.baseURL.*#app.baseURL = 'http://localhost:8080/'#; s#^database.default.hostname.*#database.default.hostname = 127.0.0.1#; s#^database.default.port.*#database.default.port = 3307#" .env
+          php spark migrate; php spark ragnos:doctor || true
+          (php spark serve --port 8080 > /c/serve.log 2>&1 &); sleep 4
+          curl -s -c /c/j -o /dev/null -w 'login %{http_code} %{redirect_url}\n' -d 'usuario=admin&pword=admin' http://localhost:8080/admin/login
+          for u in admin/index usuarios tienda/clientes tienda/tablero auditoria admin/perfil tienda/proceso/showprogress; do curl -s -b /c/j -o /c/o.html -w "$u %{http_code} " http://localhost:8080/$u; (grep -oE '\b(Admin|Ragnos|Demo)\.[a-zA-Z]+_[a-zA-Z_]+' /c/o.html || true) | sort -u | head -3; echo; done
+          grep -hE '^(CRITICAL|ERROR)' writable/logs/*.log | head -5 || true
