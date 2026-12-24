@@ -421,6 +421,11 @@
 <td>Los listados, las búsquedas y la importación se midieron con un millón de registros y se corrigió lo que salía lento; el reporte avanzado tiene un tope de filas configurable (<code>setReportLimit()</code>).</td>
 <td><a href="../../avanzado/rendimiento/">Rendimiento</a></td>
 </tr>
+<tr>
+<td><strong>Muchas personas a la vez</strong></td>
+<td>Se midió con hasta 200 personas simuladas y se corrigieron los choques: altas con el mismo número consecutivo, renglones simultáneos de una orden, reportes lentos que detenían las otras pestañas y consultas en caché que todos repetían al vencer (<code>releaseSession()</code> para tus propios reportes).</td>
+<td><a href="../../avanzado/rendimiento/#muchas-personas-al-mismo-tiempo">Rendimiento</a></td>
+</tr>
 </tbody>
 </table>
 <h2 id="seguridad">Seguridad</h2>

@@ -421,6 +421,11 @@
 <td>Lists, searches and imports were measured with a million records and the slow parts were fixed; the advanced report has a configurable row limit (<code>setReportLimit()</code>).</td>
 <td><a href="../../avanzado/rendimiento/">Performance</a></td>
 </tr>
+<tr>
+<td><strong>Many people at once</strong></td>
+<td>Measured with up to 200 simulated people, and the clashes were fixed: inserts with the same consecutive number, simultaneous lines on one order, slow reports that blocked the user's other tabs, and cached queries that everyone repeated on expiry (<code>releaseSession()</code> for your own reports).</td>
+<td><a href="../../avanzado/rendimiento/#many-people-at-the-same-time">Performance</a></td>
+</tr>
 </tbody>
 </table>
 <h2 id="security">Security</h2>
