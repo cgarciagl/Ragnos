@@ -20,6 +20,35 @@ class RFileUploadField extends RField
      * abierto por su URL ejecutaría código en el dominio de la aplicación
      * (XSS almacenado).
      */
+    /**
+     * Ejecutables del lado del servidor: NUNCA se guardan, ni siquiera cuando
+     * el campo los liste en downloadExtensions. El .htaccess de descarga solo
+     * protege en Apache; en Nginx (que sirve public/ directo e ignora
+     * .htaccess) un .php se ejecutaría igual, así que estos se bloquean siempre.
+     */
+    public const SERVER_EXECUTABLE_EXTENSIONS = [
+        'php', 'php1', 'php2', 'php3', 'php4', 'php5', 'php6', 'php7', 'php8',
+        'phtml', 'phtm', 'phar', 'pht', 'phps', 'cgi', 'pl', 'py', 'sh',
+        'asp', 'aspx', 'asa', 'asax', 'jsp', 'jspx', 'cer', 'htaccess', 'htpasswd',
+    ];
+
+    /** Tipos MIME de ejecutables del servidor: bloqueados siempre (ver arriba). */
+    public const SERVER_EXECUTABLE_MIME_TYPES = [
+        'application/x-php', 'text/x-php', 'application/x-httpd-php',
+        'application/x-httpd-php-source', 'text/x-asp',
+    ];
+
+    /**
+     * Tipos que el navegador interpreta como una página (XSS al abrirlos por su
+     * URL). Se bloquean por defecto, pero un campo puede permitirlos con
+     * downloadExtensions (se entregan como descarga).
+     */
+    public const BROWSER_RENDERED_EXTENSIONS = [
+        'html', 'htm', 'shtml', 'xhtml', 'xht', 'htc', 'svg', 'svgz',
+        'xml', 'xsl', 'xslt', 'mht', 'mhtml', 'hta', 'swf',
+    ];
+
+    /** Todas las extensiones bloqueadas por defecto (ejecutables + interpretables). */
     public const BLOCKED_EXTENSIONS = [
         // Ejecutables del lado del servidor.
         'php', 'php1', 'php2', 'php3', 'php4', 'php5', 'php6', 'php7', 'php8',
@@ -104,11 +133,20 @@ HT;
      */
     public function setDownloadExtensions(array|string $extensions): void
     {
-        $list = is_string($extensions) ? explode(',', $extensions) : $extensions;
-        $this->downloadExtensions = array_values(array_filter(array_map(
+        $list  = is_string($extensions) ? explode(',', $extensions) : $extensions;
+        $clean = array_values(array_filter(array_map(
             static fn ($e): string => strtolower(ltrim(trim((string) $e), '.')),
             $list,
         ), static fn (string $e): bool => $e !== ''));
+
+        // Los ejecutables del servidor (php, phtml, htaccess…) nunca se permiten,
+        // aunque el programador los liste por error: el .htaccess de descarga no
+        // los protegería en Nginx. Se descartan en silencio y se registra.
+        $rejected = array_intersect($clean, self::SERVER_EXECUTABLE_EXTENSIONS);
+        if ($rejected !== []) {
+            log_message('warning', '[RFileUploadField] downloadExtensions ignora extensiones ejecutables del servidor: ' . implode(', ', $rejected));
+        }
+        $this->downloadExtensions = array_values(array_diff($clean, self::SERVER_EXECUTABLE_EXTENSIONS));
     }
 
     /** @return list<string> */
@@ -175,11 +213,25 @@ HT;
             // (p. ej. 'xml' para facturas CFDI): el bloqueo se salta solo si
             // TODAS las extensiones del archivo están en esa lista blanca, para
             // que renombrar un .php a .xml no sirva (el .php seguiría presente).
-            $permitted   = $this->downloadExtensions;
+            $mime = strtolower((string) $file->getMimeType());
+
+            // Los ejecutables del servidor (PHP, CGI, ASP, JSP…) se rechazan
+            // SIEMPRE, aunque el campo los listara en downloadExtensions: el
+            // .htaccess de descarga solo protege en Apache, no en Nginx.
+            if (array_intersect($extensions, self::SERVER_EXECUTABLE_EXTENSIONS) !== []
+                || in_array($mime, self::SERVER_EXECUTABLE_MIME_TYPES, true)) {
+                throw new \RuntimeException(lang('Ragnos.Ragnos_file_type_not_allowed'));
+            }
+
+            // El resto de tipos bloqueados (los que el navegador interpreta:
+            // HTML, SVG, XML…) solo se saltan si el campo los permite y TODAS
+            // las extensiones del archivo están en esa lista blanca, para que
+            // renombrar un archivo no sirva.
+            $permitted    = $this->downloadExtensions;
             $allPermitted = $permitted !== [] && $extensions !== [] && array_diff($extensions, $permitted) === [];
             if (! $allPermitted
                 && (array_intersect($extensions, self::BLOCKED_EXTENSIONS) !== []
-                    || in_array(strtolower((string) $file->getMimeType()), self::BLOCKED_MIME_TYPES, true))) {
+                    || in_array($mime, self::BLOCKED_MIME_TYPES, true))) {
                 throw new \RuntimeException(lang('Ragnos.Ragnos_file_type_not_allowed'));
             }
 

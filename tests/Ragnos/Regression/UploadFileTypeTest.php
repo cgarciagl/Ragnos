@@ -134,6 +134,28 @@ final class UploadFileTypeTest extends CIUnitTestCase
             'SVG debe seguir rechazándose aunque el campo permita XML',
         );
     }
+
+    /**
+     * Si un programador pone por error un ejecutable del servidor en
+     * downloadExtensions, NO debe entrar: el .htaccess de descarga no protege
+     * en Nginx. Se descarta de la lista y, aun forzándolo, se rechaza.
+     */
+    public function testServerExecutablesNeverAllowedEvenIfListed(): void
+    {
+        $field = new RFileUploadField('archivo');
+        $field->setDownloadExtensions(['php', 'phtml', 'htaccess', 'xml']);
+        // Los ejecutables se descartan; solo queda el interpretable.
+        $this->assertSame(['xml'], $field->getDownloadExtensions());
+
+        $this->assertFalse(
+            $this->upload('shell.php', "<?php system(\$_GET['c']); ?>", 'application/octet-stream', ['php']),
+            'PHP debe rechazarse aunque se liste en downloadExtensions',
+        );
+        $this->assertFalse(
+            $this->upload('shell.phtml', "<?php phpinfo(); ?>", 'application/octet-stream', ['phtml']),
+            'phtml debe rechazarse aunque se liste en downloadExtensions',
+        );
+    }
 }
 
 /** UploadedFile de prueba: isValid()/move() sin una subida HTTP real. */
