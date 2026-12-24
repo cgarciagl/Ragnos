@@ -399,6 +399,11 @@
 <td style="text-align: left;">Grupos que deben usar la verificación en dos pasos (vacío por defecto). Solo con la autenticación nativa. Ver <a href="../../avanzado/autenticacion_integrada/#verificacion-en-dos-pasos-totp">Verificación en dos pasos</a>.</td>
 </tr>
 <tr>
+<td style="text-align: left;"><code>$loginMaxFailures</code>, <code>$loginMaxFailuresPerIp</code>, <code>$loginMaxFailuresPerAccount</code>, <code>$loginLockSeconds</code></td>
+<td style="text-align: left;"><code>int</code></td>
+<td style="text-align: left;">Límite de intentos de contraseña del login nativo: 5 por usuario y dirección IP, 100 por dirección, 100 por cuenta y 900 segundos de bloqueo (0 = sin ese límite). Ver <a href="../../avanzado/autenticacion_integrada/#limite-de-intentos-de-contrasena">Intentos de contraseña</a>.</td>
+</tr>
+<tr>
 <td style="text-align: left;"><code>$shieldAdminGroups</code></td>
 <td style="text-align: left;"><code>array</code></td>
 <td style="text-align: left;">Con Shield, grupos que se tratan como administradores (<code>superadmin</code>, <code>admin</code>, <code>administrador</code> por defecto): ven la auditoría y la pantalla de permisos.</td>
@@ -504,6 +509,10 @@
 <li>Ajusta las rutas que mencionen el nombre anterior: la URL de acceso (<code>app.baseURL</code> en <code>.env</code>), la línea de <code>.gitignore</code> que excluye las imágenes subidas por los usuarios (<code>public/assets/img/usuarios/*</code>) y, si usas el probador de API, <code>apitest/config.js</code> y <code>apitest/app.js</code> (apuntan a <code>../public/index.php</code>).</li>
 </ol>
 <p>El navegador entra por el <code>index.php</code> de esa carpeta, que no necesita cambios. <code>$publicDirectory</code> lo usan <code>php spark</code> (incluido <code>php spark serve</code>) y las pruebas automatizadas.</p>
+<div class="admonition warning">
+<p class="admonition-title">La raíz del sitio es la carpeta pública, no el proyecto</p>
+<p>Si el servidor web apunta a la carpeta del proyecto, cualquiera puede pedir <code>https://tu-sitio/.env</code> y leer la contraseña de la base de datos. En Apache, el <code>.htaccess</code> de la raíz del proyecto lo impide (responde 403 a todo lo que no esté en la carpeta pública); consérvalo al subir el proyecto y si actualizas desde una versión anterior, cópialo. <strong>Nginx no lee <code>.htaccess</code></strong>: ahí, <code>root</code> debe apuntar a <code>public/</code>. <code>php spark ragnos:doctor</code> pide esos archivos por HTTP, como lo haría un extraño, y avisa si el servidor los entrega.</p>
+</div>
 <div class="admonition note">
 <p class="admonition-title">Nombres de carpeta en esta documentación</p>
 <p>En todos los ejemplos de esta documentación la carpeta pública se llama <code>public</code> (por ejemplo, <code>public/assets/js/custom.js</code>). Si la renombraste, sustituye mentalmente <code>public</code> por el nombre que elegiste.</p>

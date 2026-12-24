@@ -399,6 +399,11 @@
 <td style="text-align: left;">Groups that must use two-step verification (empty by default). Native authentication only. See <a href="../../avanzado/autenticacion_integrada/#two-step-verification-totp">Two-step verification</a>.</td>
 </tr>
 <tr>
+<td style="text-align: left;"><code>$loginMaxFailures</code>, <code>$loginMaxFailuresPerIp</code>, <code>$loginMaxFailuresPerAccount</code>, <code>$loginLockSeconds</code></td>
+<td style="text-align: left;"><code>int</code></td>
+<td style="text-align: left;">Password attempt limit of the native login: 5 per user and IP address, 100 per address, 100 per account and a 900-second lock (0 = without that limit). See <a href="../../avanzado/autenticacion_integrada/#password-attempt-limit">Password attempts</a>.</td>
+</tr>
+<tr>
 <td style="text-align: left;"><code>$shieldAdminGroups</code></td>
 <td style="text-align: left;"><code>array</code></td>
 <td style="text-align: left;">With Shield, groups treated as administrators (<code>superadmin</code>, <code>admin</code>, <code>administrador</code> by default): they see the audit log and the permissions screen.</td>
@@ -504,6 +509,10 @@
 <li>Adjust any path that mentions the old name: the access URL (<code>app.baseURL</code> in <code>.env</code>), the <code>.gitignore</code> line that excludes user-uploaded images (<code>public/assets/img/usuarios/*</code>) and, if you use the API tester, <code>apitest/config.js</code> and <code>apitest/app.js</code> (they point to <code>../public/index.php</code>).</li>
 </ol>
 <p>The browser enters through that folder's <code>index.php</code>, which needs no changes. <code>$publicDirectory</code> is used by <code>php spark</code> (including <code>php spark serve</code>) and the automated tests.</p>
+<div class="admonition warning">
+<p class="admonition-title">The site root is the public folder, not the project</p>
+<p>If the web server points to the project folder, anyone can request <code>https://your-site/.env</code> and read the database password. On Apache, the <code>.htaccess</code> in the project root prevents it (it answers 403 to everything outside the public folder); keep it when you upload the project and copy it if you upgrade from an earlier version. <strong>Nginx does not read <code>.htaccess</code></strong>: there, <code>root</code> must point to <code>public/</code>. <code>php spark ragnos:doctor</code> requests those files over HTTP, as a stranger would, and warns you if the server hands them over.</p>
+</div>
 <div class="admonition note">
 <p class="admonition-title">Folder names in this documentation</p>
 <p>Every example in this documentation uses <code>public</code> as the public folder name (for example, <code>public/assets/js/custom.js</code>). If you renamed it, mentally replace <code>public</code> with the name you chose.</p>

@@ -225,6 +225,10 @@
 <ul class="nav flex-column">
 </ul>
 </li>
+<li class="nav-item" data-bs-level="2"><a class="nav-link" href="#limite-de-intentos-de-contrasena">Límite de intentos de contraseña</a>
+<ul class="nav flex-column">
+</ul>
+</li>
 <li class="nav-item" data-bs-level="2"><a class="nav-link" href="#verificacion-en-dos-pasos-totp">Verificación en dos pasos (TOTP)</a>
 <ul class="nav flex-column">
 </ul>
@@ -496,6 +500,47 @@ Se recomienda llamarlo al inicio de cualquier función que requiera autenticaci�
 </table>
 <p>Para mantener 100% de retrocompatibilidad, los drivers y el servicio <code>Admin_aut</code> también exponen los métodos clásicos <code>$auth-&gt;isLoggedIn()</code>, <code>$auth-&gt;id()</code>, <code>$auth-&gt;name()</code>, <code>$auth-&gt;getField($field)</code> y <code>$auth-&gt;checkUserInGroup($grupos)</code>.</p>
 <hr/>
+<h2 id="limite-de-intentos-de-contrasena">Límite de intentos de contraseña</h2>
+<p>El login nativo, en la web y en la API, frena los intentos masivos de contraseña con tres contadores. Pasado un límite no se acepta ninguna contraseña durante 15 minutos, ni siquiera la correcta:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Contador</th>
+<th style="text-align: left;">Límite</th>
+<th style="text-align: left;">Qué ataque frena</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Usuario + dirección IP</td>
+<td style="text-align: left;"><code>$loginMaxFailures = 5</code></td>
+<td style="text-align: left;">Probar muchas contraseñas en una cuenta. El dueño puede seguir entrando desde otra red, así que nadie puede dejarlo fuera equivocándose a propósito desde la suya.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Dirección IP</td>
+<td style="text-align: left;"><code>$loginMaxFailuresPerIp = 100</code></td>
+<td style="text-align: left;">Probar una misma contraseña en muchas cuentas. Es alto porque una oficina entera suele salir por una sola dirección.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Cuenta</td>
+<td style="text-align: left;"><code>$loginMaxFailuresPerAccount = 100</code></td>
+<td style="text-align: left;">Un ataque repartido entre muchas direcciones.</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Los límites y la duración (<code>$loginLockSeconds = 900</code>) se cambian en <code>app/Config/RagnosConfig.php</code>; <code>0</code> desactiva un límite.</li>
+<li>La API responde <strong>429</strong> con la cabecera <code>Retry-After</code> (segundos).</li>
+<li>Una contraseña correcta borra los fallos de esa cuenta desde esa dirección.</li>
+<li>La respuesta es la misma si el usuario no existe, para no revelar qué cuentas hay.</li>
+<li>Cada bloqueo queda en <code>writable/logs/</code> con el usuario y la dirección. Para quitar un bloqueo antes de tiempo: <code>php spark cache:clear</code>.</li>
+<li><em>Cambiar contraseña</em> y <em>Desactivar la verificación en dos pasos</em> tienen el mismo límite para la contraseña actual.</li>
+<li>Con Shield no aplica: el login es el suyo.</li>
+</ul>
+<div class="admonition warning">
+<p class="admonition-title">Detrás de un proxy o balanceador</p>
+<p>Declara la dirección del proxy en <code>$proxyIPs</code> (<code>app/Config/App.php</code>). Si no, Ragnos ve a todos los usuarios con la dirección del proxy: comparten el límite por IP y los fallos de uno bloquean esa cuenta para todos. Con varios servidores, usa una caché compartida (Redis o Memcached) para que cuenten juntos.</p>
+</div>
 <h2 id="verificacion-en-dos-pasos-totp">Verificación en dos pasos (TOTP)</h2>
 <p>Cada usuario puede activar la verificación en dos pasos desde <strong>Mi perfil</strong>: escanea el código QR con su app autenticadora (Google Authenticator, Microsoft Authenticator, Authy, 1Password...), confirma con un código y recibe 10 <strong>códigos de respaldo</strong> de un solo uso. Desde entonces, al entrar se le pide el código de 6 dígitos después de la contraseña.</p>
 <ul>

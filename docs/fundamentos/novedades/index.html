@@ -445,6 +445,16 @@
 <td><a href="../../avanzado/autenticacion_integrada/#verificacion-en-dos-pasos-totp">Autenticación</a></td>
 </tr>
 <tr>
+<td><strong>Límite de intentos de contraseña</strong></td>
+<td>El login web y el de la API se bloquean 15 minutos tras 5 fallos, sin que nadie pueda dejar fuera al dueño de la cuenta desde otra red.</td>
+<td><a href="../../avanzado/autenticacion_integrada/#limite-de-intentos-de-contrasena">Autenticación</a></td>
+</tr>
+<tr>
+<td><strong>Archivos internos protegidos</strong></td>
+<td>Un <code>.htaccess</code> en la raíz impide descargar el <code>.env</code> si Apache apunta al proyecto, y <code>ragnos:doctor</code> lo comprueba por HTTP.</td>
+<td><a href="../configuracion/#carpeta-publica-public">Configuración</a></td>
+</tr>
+<tr>
 <td><strong>CSRF y cabeceras seguras</strong></td>
 <td>Activas por defecto en los proyectos nuevos.</td>
 <td><a href="../configuracion/#seguridad-csrf-y-cabeceras-seguras">Configuración</a></td>

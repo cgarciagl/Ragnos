@@ -225,6 +225,10 @@
 <ul class="nav flex-column">
 </ul>
 </li>
+<li class="nav-item" data-bs-level="2"><a class="nav-link" href="#password-attempt-limit">Password Attempt Limit</a>
+<ul class="nav flex-column">
+</ul>
+</li>
 <li class="nav-item" data-bs-level="2"><a class="nav-link" href="#two-step-verification-totp">Two-Step Verification (TOTP)</a>
 <ul class="nav flex-column">
 </ul>
@@ -496,6 +500,47 @@ Call it at the start of any function that requires authentication, or in the con
 </table>
 <p>To guarantee 100% backward compatibility, both drivers and the <code>Admin_aut</code> service also support legacy methods: <code>$auth-&gt;isLoggedIn()</code>, <code>$auth-&gt;id()</code>, <code>$auth-&gt;name()</code>, <code>$auth-&gt;getField($field)</code>, and <code>$auth-&gt;checkUserInGroup($grupos)</code>.</p>
 <hr/>
+<h2 id="password-attempt-limit">Password Attempt Limit</h2>
+<p>The native login, on the web and in the API, slows down mass password guessing with three counters. Past a limit no password is accepted for 15 minutes, not even the right one:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Counter</th>
+<th style="text-align: left;">Limit</th>
+<th style="text-align: left;">Attack it stops</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">User + IP address</td>
+<td style="text-align: left;"><code>$loginMaxFailures = 5</code></td>
+<td style="text-align: left;">Trying many passwords on one account. The owner can still sign in from another network, so nobody can shut them out by failing on purpose from their own.</td>
+</tr>
+<tr>
+<td style="text-align: left;">IP address</td>
+<td style="text-align: left;"><code>$loginMaxFailuresPerIp = 100</code></td>
+<td style="text-align: left;">Trying one password on many accounts. It is high because a whole office usually shares one address.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Account</td>
+<td style="text-align: left;"><code>$loginMaxFailuresPerAccount = 100</code></td>
+<td style="text-align: left;">An attack spread over many addresses.</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>The limits and the duration (<code>$loginLockSeconds = 900</code>) are set in <code>app/Config/RagnosConfig.php</code>; <code>0</code> turns a limit off.</li>
+<li>The API answers <strong>429</strong> with the <code>Retry-After</code> header (seconds).</li>
+<li>A correct password clears that account's failures from that address.</li>
+<li>The answer is the same when the user doesn't exist, so it doesn't reveal which accounts there are.</li>
+<li>Every lock is logged in <code>writable/logs/</code> with the user and address. To lift a lock early: <code>php spark cache:clear</code>.</li>
+<li><em>Change password</em> and <em>Turn off two-step verification</em> have the same limit for the current password.</li>
+<li>It doesn't apply with Shield, which has its own login.</li>
+</ul>
+<div class="admonition warning">
+<p class="admonition-title">Behind a proxy or load balancer</p>
+<p>List the proxy's address in <code>$proxyIPs</code> (<code>app/Config/App.php</code>). Otherwise Ragnos sees every user with the proxy's address: they share the per-IP limit, and one person's failures lock that account for everyone. With several servers, use a shared cache (Redis or Memcached) so they count together.</p>
+</div>
 <h2 id="two-step-verification-totp">Two-Step Verification (TOTP)</h2>
 <p>Each user can turn on two-step verification from <strong>My profile</strong>: they scan the QR code with their authenticator app (Google Authenticator, Microsoft Authenticator, Authy, 1Password...), confirm with a code and get 10 single-use <strong>recovery codes</strong>. From then on, signing in asks for the 6-digit code after the password.</p>
 <ul>

@@ -332,6 +332,7 @@
 <a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="p">}</span>
 </code></pre></div>
 <p>Así obtendrás un token que deberás usar en las cabeceras de tus futuras solicitudes API.</p>
+<p>Tras 5 contraseñas equivocadas, el login responde <strong>429</strong> durante 15 minutos, con los segundos de espera en la cabecera <code>Retry-After</code> (<a href="../autenticacion_integrada/#limite-de-intentos-de-contrasena">detalle</a>). Guarda el token y reúsalo: no inicies sesión en cada petición.</p>
 <h2 id="autenticacion-y-cabeceras">🔐 Autenticación y Cabeceras</h2>
 <p>Para activar el "Modo API", el cliente <strong>debe</strong> enviar las siguientes cabeceras HTTP. Si no se envían, Ragnos responderá con HTML (redirecciones y vistas).</p>
 <table>

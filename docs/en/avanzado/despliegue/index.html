@@ -343,6 +343,7 @@
 </div>
 <h2 id="4-public-folder-and-web-server">4. Public Folder and Web Server</h2>
 <p>Point the server's <em>Document Root</em> to the Ragnos public folder (<code>public</code>). If your hosting requires another name (<code>content</code>, <code>public_html</code>, <code>www</code>), rename it and update <code>$publicDirectory</code> in <code>app/Config/Paths.php</code>; see <a href="../../fundamentos/configuracion/#public-folder-public">Configuration</a>.</p>
+<p>If you can't choose the root folder and you unzip the whole project inside <code>public_html</code>, the <code>.htaccess</code> in the project root keeps Apache from serving the <code>.env</code>, the SQLite database or the code. Don't delete it. Nginx doesn't read it: there, <code>root</code> has to point to the public folder.</p>
 <p>Turn off Auto Routing (<code>$autoRoute = false</code>). Ragnos does not need it: it will register explicit routes only for its actions and the methods you declare, with the same URLs. See <a href="../../fundamentos/configuracion/#working-without-auto-routing-explicit-routes">Working Without Auto Routing</a>.</p>
 <h2 id="5-remove-development-files">5. Remove Development Files</h2>
 <p>We recommend not uploading files that are unnecessary in production:</p>
@@ -356,7 +357,13 @@
 <p>The Ragnos core lives in your project (<code>src/</code>), so <code>composer update</code> does not upgrade it. Follow the <a href="../../fundamentos/actualizacion/">Upgrading Ragnos</a> guide. Before going to production, also confirm that the <code>csrf</code> and <code>secureheaders</code> filters are enabled in <code>app/Config/Filters.php</code> (<a href="../../fundamentos/configuracion/#security-csrf-and-secure-headers">Configuration</a>).</p>
 <div class="admonition tip">
 <p class="admonition-title">Final check with <code>ragnos:doctor</code></p>
-<p>On the server, run <code>php spark ragnos:doctor --lang en</code>. In production there should be no ✘ and no warning about <code>admin</code>'s sample password. The command exits with code 1 when there are errors, so you can use it in your deployment script or in CI; <code>--json</code> prints the result as JSON.</p>
+<p>On the server, run <code>php spark ragnos:doctor --lang en</code>. In production there should be no ✘. If <code>CI_ENVIRONMENT = production</code> or <code>app.baseURL</code> is a public address, the doctor is stricter and reports as an error:</p>
+<ul>
+<li><code>admin</code>'s sample password;</li>
+<li><code>CI_ENVIRONMENT</code> other than <code>production</code> on a public address;</li>
+<li>a <code>.env</code>, <code>.git</code>, <code>composer.lock</code> or SQLite database that the web server hands to anyone (it requests them over HTTP to find out).</li>
+</ul>
+<p>It also warns if the site doesn't use <code>https</code>, if <code>cookie.secure = true</code> is missing and if the login doesn't limit password attempts. The command exits with code 1 when there are errors, so you can use it in your deployment script or in CI; <code>--json</code> prints the result as JSON.</p>
 </div>
 <h2 id="common-troubleshooting">Common Troubleshooting</h2>
 <p><strong>404 Error on all pages except Home:</strong>

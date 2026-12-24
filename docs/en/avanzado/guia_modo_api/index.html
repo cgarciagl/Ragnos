@@ -332,6 +332,7 @@
 <a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="p">}</span>
 </code></pre></div>
 <p>You get a token to use in headers for future API requests.</p>
+<p>After 5 wrong passwords the login answers <strong>429</strong> for 15 minutes, with the seconds to wait in the <code>Retry-After</code> header (<a href="../autenticacion_integrada/#password-attempt-limit">details</a>). Store the token and reuse it: don't sign in on every request.</p>
 <h2 id="authentication-and-headers">🔐 Authentication and Headers</h2>
 <p>To activate "API Mode", client <strong>must</strong> send following HTTP headers. If not sent, Ragnos responds with HTML.</p>
 <table>

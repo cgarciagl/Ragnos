@@ -343,6 +343,7 @@
 </div>
 <h2 id="4-carpeta-publica-y-servidor-web">4. Carpeta pública y servidor web</h2>
 <p>Apunta el <em>Document Root</em> del servidor a la carpeta pública de Ragnos (<code>public</code>). Si tu hosting exige otro nombre (<code>content</code>, <code>public_html</code>, <code>www</code>), renómbrala y actualiza <code>$publicDirectory</code> en <code>app/Config/Paths.php</code>; consulta <a href="../../fundamentos/configuracion/#carpeta-publica-public">Configuración</a>.</p>
+<p>Si no puedes elegir la carpeta raíz y descomprimes el proyecto completo dentro de <code>public_html</code>, el <code>.htaccess</code> de la raíz del proyecto impide que Apache entregue el <code>.env</code>, la base SQLite o el código. No lo borres. Nginx no lo lee: ahí <code>root</code> tiene que apuntar a la carpeta pública.</p>
 <p>Desactiva el Auto Routing (<code>$autoRoute = false</code>). Ragnos no lo necesita: registrará rutas explícitas solo para sus acciones y los métodos que declares, con las mismas URLs. Consulta <a href="../../fundamentos/configuracion/#trabajar-sin-auto-routing-rutas-explicitas">Trabajar sin Auto Routing</a>.</p>
 <h2 id="5-eliminar-archivos-de-desarrollo">5. Eliminar archivos de desarrollo</h2>
 <p>Se recomienda no subir archivos innecesarios al servidor de producción:</p>
@@ -356,7 +357,13 @@
 <p>El núcleo de Ragnos vive en tu proyecto (<code>src/</code>), así que <code>composer update</code> no lo actualiza. Sigue la guía <a href="../../fundamentos/actualizacion/">Actualizar Ragnos</a>. Antes de salir a producción, confirma también que los filtros <code>csrf</code> y <code>secureheaders</code> están activos en <code>app/Config/Filters.php</code> (<a href="../../fundamentos/configuracion/#seguridad-csrf-y-cabeceras-seguras">Configuración</a>).</p>
 <div class="admonition tip">
 <p class="admonition-title">Revisión final con <code>ragnos:doctor</code></p>
-<p>En el servidor, ejecuta <code>php spark ragnos:doctor</code>. En producción no debe quedar ningún ✘ ni el aviso de la contraseña de ejemplo de <code>admin</code>. El comando sale con código 1 si hay errores, así que puedes usarlo en tu script de despliegue o en CI; con <code>--json</code> entrega el resultado en JSON.</p>
+<p>En el servidor, ejecuta <code>php spark ragnos:doctor</code>. En producción no debe quedar ningún ✘. Si <code>CI_ENVIRONMENT = production</code> o <code>app.baseURL</code> es una dirección pública, el doctor es más estricto y marca como error:</p>
+<ul>
+<li>la contraseña de ejemplo de <code>admin</code>;</li>
+<li><code>CI_ENVIRONMENT</code> distinto de <code>production</code> en una dirección pública;</li>
+<li>un <code>.env</code>, un <code>.git</code>, un <code>composer.lock</code> o una base SQLite que el servidor web entregue a cualquiera (los pide por HTTP para comprobarlo).</li>
+</ul>
+<p>También avisa si el sitio no usa <code>https</code>, si falta <code>cookie.secure = true</code> y si el login no limita los intentos de contraseña. El comando sale con código 1 si hay errores, así que puedes usarlo en tu script de despliegue o en CI; con <code>--json</code> entrega el resultado en JSON.</p>
 </div>
 <h2 id="solucion-de-problemas-comunes">Solución de Problemas Comunes</h2>
 <p><strong>Error 404 en todas las páginas excepto el Home:</strong>

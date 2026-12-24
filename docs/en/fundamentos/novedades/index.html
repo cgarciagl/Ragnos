@@ -445,6 +445,16 @@
 <td><a href="../../avanzado/autenticacion_integrada/#two-step-verification-totp">Authentication</a></td>
 </tr>
 <tr>
+<td><strong>Password attempt limit</strong></td>
+<td>The web and API logins lock for 15 minutes after 5 failures, and nobody can shut out the account's owner from another network.</td>
+<td><a href="../../avanzado/autenticacion_integrada/#password-attempt-limit">Authentication</a></td>
+</tr>
+<tr>
+<td><strong>Protected internal files</strong></td>
+<td>An <code>.htaccess</code> in the root blocks downloads of the <code>.env</code> if Apache points to the project, and <code>ragnos:doctor</code> checks it over HTTP.</td>
+<td><a href="../configuracion/#public-folder-public">Configuration</a></td>
+</tr>
+<tr>
 <td><strong>CSRF and secure headers</strong></td>
 <td>Enabled by default in new projects.</td>
 <td><a href="../configuracion/#security-csrf-and-secure-headers">Configuration</a></td>
