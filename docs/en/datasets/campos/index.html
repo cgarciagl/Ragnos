@@ -515,7 +515,13 @@ Simply add the <code>tab</code> key to the field configuration array with the de
 <a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="x">]);</span>
 </code></pre></div>
 <ul>
-<li><strong>HTML Variant:</strong> Use <code>type =&gt; 'htmltextarea'</code> to enable the native rich text editor. It includes paragraph styles, lists, alignment, indentation, tables, links, source view, and fullscreen mode. Pasted or edited content is sanitized before submission so that only safe formatting HTML is retained.</li>
+<li><strong>HTML Variant:</strong> Use <code>type =&gt; 'htmltextarea'</code> to enable the native rich text editor. It includes paragraph styles, lists, alignment, indentation, tables, links, source view, and fullscreen mode. Content is cleaned twice: in the editor and, on save, on the server. That way, what arrives through the API, the import or MCP, which don't go through the editor, is cleaned too.<ul>
+<li><strong>Kept:</strong> formatting such as paragraphs, headings, lists, tables, links, images and text styles (color, size, alignment, margins).</li>
+<li><strong>Removed:</strong> anything that can run code or cover the page: <code>&lt;script&gt;</code>, <code>&lt;iframe&gt;</code>, <code>&lt;svg&gt;</code>, video and audio, forms (their text stays), <code>on...</code> attributes, <code>javascript:</code> links and styles such as <code>position</code>.</li>
+<li><strong>Content already stored doesn't change</strong> until someone edits that field. To show old content in a view of your own, clean it as you print it: <code>&lt;?= \Ragnos\Models\Fields\HtmlCleaner::clean($html) ?&gt;</code>.</li>
+<li>What a hook writes to <code>$data</code> is not cleaned: that is your code's decision.</li>
+</ul>
+</li>
 </ul>
 <hr />
 <h2 id="4-date-and-time-field">4. Date and Time Field</h2>

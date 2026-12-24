@@ -143,7 +143,7 @@ class Products extends RDatasetController
 
 ### Field types
 
-`text` (default), `textarea`, `htmltextarea` (sanitized rich text), `date`,
+`text` (default), `textarea`, `htmltextarea` (rich text, sanitized on the server on every save; to print it unescaped in your own view use `Ragnos\Models\Fields\HtmlCleaner::clean($html)`), `date`,
 `datetime`, `dropdown`, `multiselect` (keys stored comma-separated), `switch`,
 `pillbox` (JSON array of tags), `fileupload`, `imageupload`, `hidden`.
 Money is `rules => 'money'`, not a type. Read-only is `rules => 'readonly'`

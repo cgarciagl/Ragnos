@@ -515,7 +515,13 @@ Simplemente agrega la clave <code>tab</code> al array de configuracion del campo
 <a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="x">]);</span>
 </code></pre></div>
 <ul>
-<li><strong>Variante HTML:</strong> Usa <code>type =&gt; 'htmltextarea'</code> para activar el editor de texto enriquecido nativo. Incluye estilos de párrafo, listas, alineación, sangría, tablas, enlaces, vista de código y pantalla completa. El contenido pegado o editado se sanea antes de enviarse para conservar únicamente HTML de formato seguro.</li>
+<li><strong>Variante HTML:</strong> Usa <code>type =&gt; 'htmltextarea'</code> para activar el editor de texto enriquecido nativo. Incluye estilos de párrafo, listas, alineación, sangría, tablas, enlaces, vista de código y pantalla completa. El contenido se limpia dos veces: en el editor y, al guardar, en el servidor. Así también queda limpio lo que llega por la API, la importación o MCP, que no pasan por el editor.<ul>
+<li><strong>Se conserva</strong> el formato: párrafos, títulos, listas, tablas, enlaces, imágenes y estilos de texto (color, tamaño, alineación, márgenes).</li>
+<li><strong>Se quita</strong> lo que puede ejecutar código o tapar la página: <code>&lt;script&gt;</code>, <code>&lt;iframe&gt;</code>, <code>&lt;svg&gt;</code>, video y audio, formularios (queda su texto), atributos <code>on...</code>, enlaces <code>javascript:</code> y estilos como <code>position</code>.</li>
+<li><strong>Lo que ya estaba guardado no cambia</strong> hasta que alguien edite ese campo. Para mostrar contenido antiguo en una vista propia, límpialo al imprimirlo: <code>&lt;?= \Ragnos\Models\Fields\HtmlCleaner::clean($html) ?&gt;</code>.</li>
+<li>Lo que un hook escribe en <code>$data</code> no se limpia: ahí decide tu código.</li>
+</ul>
+</li>
 </ul>
 <hr />
 <h2 id="4-campo-de-fecha-y-hora">4. Campo de Fecha y Hora</h2>
