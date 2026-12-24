@@ -85,6 +85,13 @@
         <xhtml:link rel="alternate" hreflang="en" href="https://cgarciagl.github.io/Ragnos/docs/en/avanzado/reportes_automaticos/"/>
     </url>
     <url>
+        <loc>https://cgarciagl.github.io/Ragnos/docs/avanzado/respaldos/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="es" href="https://cgarciagl.github.io/Ragnos/docs/avanzado/respaldos/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://cgarciagl.github.io/Ragnos/docs/en/avanzado/respaldos/"/>
+    </url>
+    <url>
         <loc>https://cgarciagl.github.io/Ragnos/docs/avanzado/server_side_events/</loc>
         <lastmod>2026-12-24</lastmod>
         <changefreq>daily</changefreq>
@@ -321,6 +328,13 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="en" href="https://cgarciagl.github.io/Ragnos/docs/en/avanzado/reportes_automaticos/"/>
         <xhtml:link rel="alternate" hreflang="es" href="https://cgarciagl.github.io/Ragnos/docs/avanzado/reportes_automaticos/"/>
+    </url>
+    <url>
+        <loc>https://cgarciagl.github.io/Ragnos/docs/en/avanzado/respaldos/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://cgarciagl.github.io/Ragnos/docs/en/avanzado/respaldos/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://cgarciagl.github.io/Ragnos/docs/avanzado/respaldos/"/>
     </url>
     <url>
         <loc>https://cgarciagl.github.io/Ragnos/docs/en/avanzado/server_side_events/</loc>

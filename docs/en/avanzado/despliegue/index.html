@@ -148,6 +148,10 @@
 </li>
                                     
 <li>
+    <a href="../respaldos/" class="dropdown-item">Backup & Recovery</a>
+</li>
+                                    
+<li>
     <a href="../postgresql/" class="dropdown-item">PostgreSQL</a>
 </li>
                                     
@@ -227,7 +231,7 @@
                                 </a>
                             </li>
                             <li class="nav-item">
-                                <a rel="next" href="../postgresql/" class="nav-link">
+                                <a rel="next" href="../respaldos/" class="nav-link">
                                     Next <i class="fa fa-arrow-right"></i>
                                 </a>
                             </li>
@@ -274,7 +278,11 @@
               <ul class="nav flex-column">
               </ul>
             </li>
-            <li class="nav-item" data-bs-level="2"><a href="#6-upgrading-ragnos-later" class="nav-link">6. Upgrading Ragnos Later</a>
+            <li class="nav-item" data-bs-level="2"><a href="#6-backups" class="nav-link">6. Backups</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#7-upgrading-ragnos-later" class="nav-link">7. Upgrading Ragnos Later</a>
               <ul class="nav flex-column">
               </ul>
             </li>
@@ -353,7 +361,9 @@
 <li>Internal documentation (<code>documentacion/</code>)</li>
 <li>SQL sample files (<code>sampledatabase/</code>)</li>
 </ul>
-<h2 id="6-upgrading-ragnos-later">6. Upgrading Ragnos Later</h2>
+<h2 id="6-backups">6. Backups</h2>
+<p>From day one, schedule a backup of the database <strong>and</strong> the uploaded files: <a href="../respaldos/">Backup and Recovery</a> has the script and the steps to restore.</p>
+<h2 id="7-upgrading-ragnos-later">7. Upgrading Ragnos Later</h2>
 <p>The Ragnos core lives in your project (<code>src/</code>), so <code>composer update</code> does not upgrade it. Follow the <a href="../../fundamentos/actualizacion/">Upgrading Ragnos</a> guide. Before going to production, also confirm that the <code>csrf</code> and <code>secureheaders</code> filters are enabled in <code>app/Config/Filters.php</code> (<a href="../../fundamentos/configuracion/#security-csrf-and-secure-headers">Configuration</a>).</p>
 <div class="admonition tip">
 <p class="admonition-title">Final check with <code>ragnos:doctor</code></p>

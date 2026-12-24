@@ -148,6 +148,10 @@
 </li>
                                     
 <li>
+    <a href="../../avanzado/respaldos/" class="dropdown-item">Respaldos y recuperación</a>
+</li>
+                                    
+<li>
     <a href="../../avanzado/postgresql/" class="dropdown-item">PostgreSQL</a>
 </li>
                                     
@@ -262,6 +266,10 @@
               <ul class="nav flex-column">
               </ul>
             </li>
+            <li class="nav-item" data-bs-level="2"><a href="#volver-a-la-version-anterior" class="nav-link">Volver a la versión anterior</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
             <li class="nav-item" data-bs-level="2"><a href="#notas-por-version" class="nav-link">Notas por versión</a>
               <ul class="nav flex-column">
               </ul>
@@ -350,10 +358,11 @@
 </div>
 <ol>
 <li>
-<p><strong>Respalda</strong>: <em>commit</em> de todo el proyecto en Git y copia de la base de datos. El paso 5 necesita que no queden cambios sin <em>commit</em>.</p>
+<p><strong>Respalda</strong>: <em>commit</em> de todo el proyecto en Git y copia de la base de datos y de los archivos subidos (<a href="../../avanzado/respaldos/">Respaldos y recuperación</a>). El paso 5 necesita que no queden cambios sin <em>commit</em>.</p>
 <p>El paquete de la 1.1 no traía <code>.gitignore</code>. Si tu proyecto no tiene uno, créalo <strong>antes</strong> de ese <em>commit</em> para no guardar tus contraseñas ni <code>vendor/</code> con el de Ragnos:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>curl<span class="w"> </span>-o<span class="w"> </span>.gitignore<span class="w"> </span>https://raw.githubusercontent.com/cgarciagl/Ragnos/main/.gitignore
 </code></pre></div>
+<p>Si ya tienes uno, agrégale <code>public/assets/uploads/*</code> y las demás carpetas donde tus usuarios suben archivos: así ni el <em>commit</em> ni la vuelta atrás los tocan.</p>
 </li>
 <li>
 <p><strong>Lee las notas de la versión</strong> en <a href="https://github.com/cgarciagl/Ragnos/releases">GitHub Releases</a>: indican qué archivos de <code>app/</code> cambiaron y si hay migraciones.</p>
@@ -425,7 +434,23 @@
 8. <strong>Prueba</strong>: <code>php spark ragnos:doctor</code> (revisa <code>.env</code>, base de datos, permisos de <code>writable/</code> y migraciones pendientes) y un recorrido por las pantallas críticas, buscando textos que aparezcan como clave (<code>Admin.menu_home</code>, <code>Ragnos.Ragnos_...</code>) en lugar del texto. Si quieres correr las pruebas, instala las dependencias de desarrollo (<code>composer install</code>, sin <code>--no-dev</code>), copia <code>tests/</code> de la versión nueva y ejecuta <code>vendor/bin/phpunit</code>. Prueba también tus propios formularios, llamadas <code>POST</code> e integraciones. Después, <em>commit</em> y despliegue (<a href="../../avanzado/despliegue/">Despliegue</a>).</p>
 </li>
 </ol>
-<p>Si algo sale mal antes del <em>commit</em> final, <code>git reset --hard</code> y <code>git clean -fd app src public/assets</code> devuelven los archivos al paso 1 (<code>git clean</code> borra también cualquier archivo tuyo sin <em>commit</em> en esas carpetas); la base se restaura con tu copia.</p>
+<h2 id="volver-a-la-version-anterior">Volver a la versión anterior</h2>
+<p><strong>Antes del <em>commit</em> final</strong>, desde la raíz del proyecto:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>git<span class="w"> </span>reset<span class="w"> </span>--hard<span class="w">            </span><span class="c1"># archivos como en el paso 1</span>
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>git<span class="w"> </span>clean<span class="w"> </span>-fd<span class="w"> </span>app<span class="w"> </span>src<span class="w">       </span><span class="c1"># quita los que agregó la versión nueva</span>
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>composer<span class="w"> </span>install<span class="w"> </span>--no-dev<span class="w">   </span><span class="c1"># regresa CodeIgniter a la versión de tu composer.lock</span>
+</code></pre></div>
+<p><code>git clean</code> borra también cualquier archivo tuyo sin <em>commit</em> en <code>app/</code> y <code>src/</code>. <strong>No lo uses sobre <code>public/</code></strong>: ahí están los archivos que suben tus usuarios y los borraría. Los archivos nuevos que queden en <code>public/assets/</code> no estorban.</p>
+<p><strong>Después del <em>commit</em></strong>, deshazlo con otro, y Composer regresa las dependencias:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>git<span class="w"> </span>revert<span class="w"> </span>--no-edit<span class="w"> </span>HEAD<span class="w">   </span><span class="c1"># o el identificador del commit de la actualización</span>
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>composer<span class="w"> </span>install<span class="w"> </span>--no-dev
+</code></pre></div>
+<p>En los dos casos, reinicia PHP (<code>php-fpm</code> o Apache): puede dar error 500 mientras conserve en memoria el código nuevo. Los clientes de la API tienen que iniciar sesión otra vez.</p>
+<p><strong>La base de datos</strong>, según lo que haya pasado desde la actualización:</p>
+<ul>
+<li><strong>Ya hay datos nuevos que quieres conservar</strong>: déjala como está. Ragnos 1.1 funciona sobre una base migrada a la 2.0, porque las migraciones solo agregan columnas y tablas. Ten en cuenta que la 1.1 no pide la verificación en dos pasos ni aplica los permisos editados en pantalla.</li>
+<li><strong>Quieres la base de antes</strong>: carga tu copia en una base <strong>vacía</strong>, no encima de la actual (<a href="../../avanzado/respaldos/#restaurar">cómo restaurarla</a>). Encima, la tabla <code>migrations</code> se queda, y cuando vuelvas a actualizar <code>php spark migrate</code> creerá que no hay nada que hacer. <code>ragnos:doctor</code> detecta ese caso.</li>
+</ul>
 <h2 id="notas-por-version">Notas por versión</h2>
 <h3 id="de-11-a-20">De 1.1 a 2.0</h3>
 <p>La versión 1.2 no se publicó por separado: todo lo que traía viene en la 2.0.</p>

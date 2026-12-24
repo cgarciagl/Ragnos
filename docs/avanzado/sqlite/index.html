@@ -148,6 +148,10 @@
 </li>
                                     
 <li>
+    <a href="../respaldos/" class="dropdown-item">Respaldos y recuperación</a>
+</li>
+                                    
+<li>
     <a href="../postgresql/" class="dropdown-item">PostgreSQL</a>
 </li>
                                     
@@ -678,7 +682,7 @@
 <a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>
 <a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a><span class="c1"># 3. Con la aplicación detenida: copiar el .db (y el -wal, si existe)</span>
 </code></pre></div>
-<p><code>VACUUM INTO</code> también funciona desde PHP o desde cualquier herramienta que ejecute SQL sobre el archivo. Guarda los respaldos <strong>fuera de <code>public/</code></strong>. Para restaurar, detén la aplicación y reemplaza el archivo.</p>
+<p><code>VACUUM INTO</code> también funciona desde PHP o desde cualquier herramienta que ejecute SQL sobre el archivo. Guarda los respaldos <strong>fuera de <code>public/</code></strong>. Para restaurar, detén la aplicación, <strong>borra <code>ragnos.db-wal</code> y <code>ragnos.db-shm</code></strong> y reemplaza el archivo: si se quedan los anteriores, SQLite los aplica sobre la base restaurada y la daña. Para respaldar también los archivos subidos y el <code>.env</code>, sigue <a href="../respaldos/">Respaldos y recuperación</a>.</p>
 <h2 id="12-herramientas-para-administrar-la-base">12. Herramientas para administrar la base</h2>
 <div class="admonition success">
 <p class="admonition-title">Recomendado: PyroStudio, del mismo autor de Ragnos</p>

@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        
+        
+        <link rel="canonical" href="https://cgarciagl.github.io/Ragnos/docs/en/avanzado/respaldos/">
+        <link rel="shortcut icon" href="../../../img/favicon.ico">
+        <title>Backup & Recovery - Ragnos Docs</title>
+        <link href="../../../css/bootstrap.min.css" rel="stylesheet">
+        <link href="../../../css/fontawesome.min.css" rel="stylesheet">
+        <link href="../../../css/brands.min.css" rel="stylesheet">
+        <link href="../../../css/solid.min.css" rel="stylesheet">
+        <link href="../../../css/v4-font-face.min.css" rel="stylesheet">
+        <link href="../../../css/base.css" rel="stylesheet">
+        <link id="hljs-light" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/panda-syntax-dark.min.css" >
+        <link id="hljs-dark" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github-dark.min.css" disabled>
+        <link href="../../../css/ragnos_style.css" rel="stylesheet">
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+        <script>hljs.highlightAll();</script>
+<!-- Google tag (gtag.js) -->
+<script
+  async
+  src="https://www.googletagmanager.com/gtag/js?id=G-JGEDJD0GZP"
+></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() {
+    dataLayer.push(arguments);
+  }
+  gtag("js", new Date());
+
+  gtag("config", "G-JGEDJD0GZP");
+</script>
+  
+    </head>
+
+    <body>
+        <div class="navbar fixed-top navbar-expand-lg navbar-dark bg-primary">
+            <div class="container">
+                <a class="navbar-brand" href="../../">Ragnos Docs</a>
+                <!-- Expander button -->
+                <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar-collapse" aria-controls="navbar-collapse" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <!-- Expanded navigation -->
+                <div id="navbar-collapse" class="navbar-collapse collapse">
+                        <!-- Main navigation -->
+                        <ul class="nav navbar-nav">
+                            <li class="nav-item">
+                                <a href="../../" class="nav-link">Home</a>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Fundamentals</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../fundamentos/novedades/" class="dropdown-item">What's new in 2.0</a>
+</li>
+                                    
+<li>
+    <a href="../../fundamentos/instalacion/" class="dropdown-item">Installation</a>
+</li>
+                                    
+<li>
+    <a href="../../fundamentos/primeros_pasos/" class="dropdown-item">Getting Started</a>
+</li>
+                                    
+<li>
+    <a href="../../fundamentos/demo_database/" class="dropdown-item">Demo Database</a>
+</li>
+                                    
+<li>
+    <a href="../../fundamentos/configuracion/" class="dropdown-item">Configuration</a>
+</li>
+                                    
+<li>
+    <a href="../../fundamentos/plantilla/" class="dropdown-item">CLI Generator</a>
+</li>
+                                    
+<li>
+    <a href="../../fundamentos/actualizacion/" class="dropdown-item">Upgrading Ragnos</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Datasets & Models</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../datasets/datasets/" class="dropdown-item">Creating Datasets</a>
+</li>
+                                    
+<li>
+    <a href="../../datasets/campos/" class="dropdown-item">Field Reference</a>
+</li>
+                                    
+<li>
+    <a href="../../datasets/guia_RQueryController/" class="dropdown-item">Advanced Queries (RQuery)</a>
+</li>
+                                    
+<li>
+    <a href="../../datasets/maestro-detalle/" class="dropdown-item">Master-Detail</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle active" aria-current="page" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Advanced Backend</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../guia_modo_api/" class="dropdown-item">API Mode</a>
+</li>
+                                    
+<li>
+    <a href="../helpers/" class="dropdown-item">Helpers & Utilities</a>
+</li>
+                                    
+<li>
+    <a href="../hooks/" class="dropdown-item">Hooks & Events</a>
+</li>
+                                    
+<li>
+    <a href="../autenticacion_integrada/" class="dropdown-item">Authentication</a>
+</li>
+                                    
+<li>
+    <a href="../auditlog/" class="dropdown-item">Audit Log</a>
+</li>
+                                    
+<li>
+    <a href="../server_side_events/" class="dropdown-item">Server Side Events</a>
+</li>
+                                    
+<li>
+    <a href="../reportes_automaticos/" class="dropdown-item">Automatic Reports</a>
+</li>
+                                    
+<li>
+    <a href="../rendimiento/" class="dropdown-item">Performance</a>
+</li>
+                                    
+<li>
+    <a href="../despliegue/" class="dropdown-item">Deployment</a>
+</li>
+                                    
+<li>
+    <a href="./" class="dropdown-item active" aria-current="page">Backup & Recovery</a>
+</li>
+                                    
+<li>
+    <a href="../postgresql/" class="dropdown-item">PostgreSQL</a>
+</li>
+                                    
+<li>
+    <a href="../sqlite/" class="dropdown-item">SQLite</a>
+</li>
+                                    
+<li>
+    <a href="../oracle/" class="dropdown-item">Oracle</a>
+</li>
+                                    
+<li>
+    <a href="../firebird/" class="dropdown-item">Firebird</a>
+</li>
+                                    
+<li>
+    <a href="../sqlserver/" class="dropdown-item">SQL Server</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Frontend & Reports</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../frontend/personalizacion_ui/" class="dropdown-item">UI Customization</a>
+</li>
+                                    
+<li>
+    <a href="../../frontend/accesibilidad/" class="dropdown-item">Accessibility & Mobile</a>
+</li>
+                                    
+<li>
+    <a href="../../frontend/reportes_simples/" class="dropdown-item">Simple Reports</a>
+</li>
+                                    
+<li>
+    <a href="../../frontend/tableros/" class="dropdown-item">Dashboards</a>
+</li>
+                                    
+<li>
+    <a href="../../frontend/funciones_javascript/" class="dropdown-item">JavaScript Functions</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Tools</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../herramientas/pyrostudio/" class="dropdown-item">PyroStudio</a>
+</li>
+                                    
+<li>
+    <a href="../../herramientas/asistentes_ia/" class="dropdown-item">AI assistants</a>
+</li>
+                                    
+<li>
+    <a href="../../herramientas/mcp/" class="dropdown-item">MCP server</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item">
+                                <a href="https://ragnos.build" class="nav-link">🏠 Website</a>
+                            </li>
+                        </ul>
+
+                    <ul class="nav navbar-nav ms-md-auto">
+                        <li class="nav-item">
+                            <a href="#" class="nav-link" data-bs-toggle="modal" data-bs-target="#mkdocs_search_modal">
+                                <i class="fa fa-search"></i> Search
+                            </a>
+                        </li>
+                            <li class="nav-item">
+                                <a rel="prev" href="../despliegue/" class="nav-link">
+                                    <i class="fa fa-arrow-left"></i> Previous
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a rel="next" href="../postgresql/" class="nav-link">
+                                    Next <i class="fa fa-arrow-right"></i>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="https://github.com/cgarciagl/ragnos" class="nav-link"><i class="fa-brands fa-github"></i> GitHub</a>
+                            </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="row">
+                    <div class="col-md-3"><div class="navbar-expand-md bs-sidebar hidden-print affix" role="complementary">
+    <div class="navbar-header">
+        <button type="button" class="navbar-toggler collapsed" data-bs-toggle="collapse" data-bs-target="#toc-collapse" title="Table of Contents">
+            <span class="fa fa-angle-down"></span>
+        </button>
+    </div>
+
+    
+    <div id="toc-collapse" class="navbar-collapse collapse card bg-body-tertiary">
+        <ul class="nav flex-column">
+            
+            <li class="nav-item" data-bs-level="1"><a href="#backup-and-recovery" class="nav-link">Backup and Recovery</a>
+              <ul class="nav flex-column">
+            <li class="nav-item" data-bs-level="2"><a href="#what-to-back-up" class="nav-link">What to Back Up</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#backing-up" class="nav-link">Backing Up</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#restoring" class="nav-link">Restoring</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#rolling-back-a-ragnos-upgrade" class="nav-link">Rolling Back a Ragnos Upgrade</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+              </ul>
+            </li>
+        </ul>
+    </div>
+</div></div>
+                    <div class="col-md-9" role="main">
+
+<h1 id="backup-and-recovery">Backup and Recovery</h1>
+<p>A system built with Ragnos lives in two places: the <strong>database</strong> and the <strong>project folder</strong>. Backing up only the database leaves out the files your users uploaded; backing up with Git leaves out those files and the <code>.env</code> too.</p>
+<p><img alt="What you back up and what is created again" src="../img/respaldo_partes.jpg" /></p>
+<h2 id="what-to-back-up">What to Back Up</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">What</th>
+<th style="text-align: left;">Where it is</th>
+<th style="text-align: left;">Does Git keep it?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Data, users, permissions, saved filters, and audit log</td>
+<td style="text-align: left;">Database</td>
+<td style="text-align: left;">No</td>
+</tr>
+<tr>
+<td style="text-align: left;">Passwords and server configuration</td>
+<td style="text-align: left;"><code>.env</code></td>
+<td style="text-align: left;">No</td>
+</tr>
+<tr>
+<td style="text-align: left;">Uploaded public files</td>
+<td style="text-align: left;"><code>public/assets/uploads/</code>, <code>public/assets/img/usuarios/</code> (user photos), and every <code>uploadPath</code> you declare</td>
+<td style="text-align: left;">No</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="../../datasets/campos/">Private</a> files (<code>'private' =&gt; true</code>)</td>
+<td style="text-align: left;"><code>writable/uploads/</code></td>
+<td style="text-align: left;">No</td>
+</tr>
+<tr>
+<td style="text-align: left;">Your code, <code>src/</code>, and <code>composer.lock</code></td>
+<td style="text-align: left;">The rest of the project</td>
+<td style="text-align: left;">Yes</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>vendor/</code>, <code>writable/cache/</code>, <code>writable/session/</code>, <code>writable/debugbar/</code></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">Not needed: they are created again</td>
+</tr>
+</tbody>
+</table>
+<p>The database only stores the <strong>path</strong> of each file. If you restore the database without the files, the screens open normally, <code>ragnos:doctor</code> reports no errors, and downloads return 404.</p>
+<div class="admonition warning">
+<p class="admonition-title">If you use your own <code>uploadPath</code>, add it to <code>.gitignore</code></p>
+<p>The Ragnos <code>.gitignore</code> excludes <code>public/assets/uploads/</code> and <code>public/assets/img/usuarios/</code>. For any other folder (say, <code>'uploadPath' =&gt; 'assets/img/fotos'</code>), add <code>public/assets/img/fotos/*</code>. Otherwise your users' documents end up in the Git history.</p>
+<p>If they are already in Git, don't run <code>git rm --cached</code> without a copy: the next <code>git pull</code> on the server deletes them there.</p>
+</div>
+<h2 id="backing-up">Backing Up</h2>
+<p>Database first, files second. Ragnos doesn't delete replaced files from disk, so in that order every file the database mentions is in the copy, even if someone uploads one halfway through.</p>
+<h3 id="1-the-database">1. The Database</h3>
+<p><strong>MySQL / MariaDB</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>mysqldump<span class="w"> </span>--single-transaction<span class="w"> </span>--routines<span class="w"> </span>--triggers<span class="w"> </span>--no-tablespaces<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">    </span>--default-character-set<span class="o">=</span>utf8mb4<span class="w"> </span>-u<span class="w"> </span>ragnos<span class="w"> </span>-p<span class="w"> </span>ragnos<span class="w"> </span>&gt;<span class="w"> </span>ragnos.sql
+</code></pre></div>
+<p><code>--single-transaction</code> copies one exact moment without stopping the system. <code>utf8mb4</code> keeps accents and emojis.</p>
+<p><strong>PostgreSQL</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>pg_dump<span class="w"> </span>-h<span class="w"> </span>localhost<span class="w"> </span>-U<span class="w"> </span>ragnos<span class="w"> </span>-Fc<span class="w"> </span>ragnos<span class="w"> </span>&gt;<span class="w"> </span>ragnos.dump
+</code></pre></div>
+<p><strong>SQLite</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>sqlite3<span class="w"> </span>writable/ragnos.db<span class="w"> </span><span class="s2">"VACUUM INTO '/path/backups/ragnos.db'"</span>
+</code></pre></div>
+<p>Don't copy the <code>.db</code> directly while the system is in use: the latest changes may still be in <code>ragnos.db-wal</code>.</p>
+<p><strong>Others</strong></p>
+<p>Use your engine's own tool: <code>expdp</code> for Oracle, <code>gbak</code> for Firebird, and <code>BACKUP DATABASE</code> for SQL Server.</p>
+<p>With <a href="../../herramientas/pyrostudio/">PyroStudio</a> you can also do it without a terminal: <em>Backup / restore</em> → <em>Backup database</em>.</p>
+<h3 id="2-the-files">2. The Files</h3>
+<p>From the project folder:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>tar<span class="w"> </span>-czf<span class="w"> </span>/path/backups/files.tar.gz<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">    </span>--exclude<span class="o">=</span>./vendor<span class="w"> </span>--exclude<span class="o">=</span><span class="s1">'./writable/cache/*'</span><span class="w"> </span>--exclude<span class="o">=</span><span class="s1">'./writable/session/*'</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">    </span>--exclude<span class="o">=</span><span class="s1">'./writable/debugbar/*'</span><span class="w"> </span>--exclude<span class="o">=</span><span class="s1">'./writable/logs/*'</span><span class="w"> </span>--exclude<span class="o">=</span><span class="s1">'./writable/*.db*'</span><span class="w"> </span>.
+</code></pre></div>
+<p>It includes the <code>.env</code>, the code, and every folder with uploaded files. On a host without a terminal, compress the project folder with the file manager (turn on <em>show hidden files</em> so the <code>.env</code> is included).</p>
+<h3 id="doing-it-every-day">Doing It Every Day</h3>
+<p>Keep this script outside the public folder and schedule it with <code>cron</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="ch">#!/bin/sh</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="c1"># backup.sh: database + files, keeps 30 days</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="nb">set</span><span class="w"> </span>-eu
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="nb">umask</span><span class="w"> </span><span class="m">077</span><span class="w">                               </span><span class="c1"># only the owner can read the backups</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="nv">PROJECT</span><span class="o">=</span>/var/www/ragnos
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="nv">TARGET</span><span class="o">=</span>/var/backups/ragnos
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="nv">DATABASE</span><span class="o">=</span>ragnos
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="nv">TODAY</span><span class="o">=</span><span class="k">$(</span>date<span class="w"> </span>+%Y-%m-%d-%H%M<span class="k">)</span>
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>
+<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>mkdir<span class="w"> </span>-p<span class="w"> </span><span class="s2">"</span><span class="nv">$TARGET</span><span class="s2">"</span>
+<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="c1"># /root/ragnos.cnf contains: [client], user=... and password=...</span>
+<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>mysqldump<span class="w"> </span>--defaults-extra-file<span class="o">=</span>/root/ragnos.cnf<span class="w"> </span>--single-transaction<span class="w"> </span>--routines<span class="w"> </span>--triggers<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="w">    </span>--no-tablespaces<span class="w"> </span>--default-character-set<span class="o">=</span>utf8mb4<span class="w"> </span><span class="s2">"</span><span class="nv">$DATABASE</span><span class="s2">"</span><span class="w"> </span>&gt;<span class="w"> </span><span class="s2">"</span><span class="nv">$TARGET</span><span class="s2">/database-</span><span class="nv">$TODAY</span><span class="s2">.sql"</span>
+<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>gzip<span class="w"> </span><span class="s2">"</span><span class="nv">$TARGET</span><span class="s2">/database-</span><span class="nv">$TODAY</span><span class="s2">.sql"</span>
+<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a>tar<span class="w"> </span>-czf<span class="w"> </span><span class="s2">"</span><span class="nv">$TARGET</span><span class="s2">/files-</span><span class="nv">$TODAY</span><span class="s2">.tar.gz"</span><span class="w"> </span>-C<span class="w"> </span><span class="s2">"</span><span class="nv">$PROJECT</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a><span class="w">    </span>--exclude<span class="o">=</span>./vendor<span class="w"> </span>--exclude<span class="o">=</span><span class="s1">'./writable/cache/*'</span><span class="w"> </span>--exclude<span class="o">=</span><span class="s1">'./writable/session/*'</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a><span class="w">    </span>--exclude<span class="o">=</span><span class="s1">'./writable/debugbar/*'</span><span class="w"> </span>--exclude<span class="o">=</span><span class="s1">'./writable/logs/*'</span><span class="w"> </span>--exclude<span class="o">=</span><span class="s1">'./writable/*.db*'</span><span class="w"> </span>.
+<a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a>find<span class="w"> </span><span class="s2">"</span><span class="nv">$TARGET</span><span class="s2">"</span><span class="w"> </span>-name<span class="w"> </span><span class="s1">'*.gz'</span><span class="w"> </span>-mtime<span class="w"> </span>+30<span class="w"> </span>-delete
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>30 2 * * * /root/backup.sh
+</code></pre></div>
+<p>Copy the backups to <strong>another server or service</strong>: if the disk is lost, so are the ones stored on it. Treat them as confidential data, because they carry the <code>.env</code> and all of your users' information. Never leave them inside <code>public/</code>.</p>
+<h2 id="restoring">Restoring</h2>
+<p>These steps work for a new server and for replacing a damaged installation. In the second case, close access to the site first and <strong>rename the old folder</strong> instead of extracting over it.</p>
+<ol>
+<li>
+<p><strong>The files</strong>, into an empty folder:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>mkdir<span class="w"> </span>/var/www/ragnos
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>tar<span class="w"> </span>-xzf<span class="w"> </span>files.tar.gz<span class="w"> </span>-C<span class="w"> </span>/var/www/ragnos
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="nb">cd</span><span class="w"> </span>/var/www/ragnos
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>composer<span class="w"> </span>install<span class="w"> </span>--no-dev
+</code></pre></div>
+</li>
+<li>
+<p><strong>The database, always into an empty one.</strong> If it exists, drop it and create it again (make a copy first if it holds anything you want to keep). A backup loaded on top only replaces its own tables; the ones created later stay, including <code>migrations</code>, and you end up with a mixed database.</p>
+<p><strong>MySQL / MariaDB</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>mysql<span class="w"> </span>-u<span class="w"> </span>root<span class="w"> </span>-p<span class="w"> </span>-e<span class="w"> </span><span class="s2">"CREATE DATABASE ragnos CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>mysql<span class="w"> </span>-u<span class="w"> </span>ragnos<span class="w"> </span>-p<span class="w"> </span>ragnos<span class="w"> </span>&lt;<span class="w"> </span>ragnos.sql
+</code></pre></div>
+<p>If you added views, triggers, or functions and the user is a different one, the load stops <strong>halfway</strong> with <code>ERROR 1227 ... SUPER</code>. Create the empty database again and load the backup without the original owner:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>sed<span class="w"> </span>-E<span class="w"> </span><span class="s1">'s/DEFINER=`[^`]+`@`[^`]+`//g'</span><span class="w"> </span>ragnos.sql<span class="w"> </span><span class="p">|</span><span class="w"> </span>mysql<span class="w"> </span>-u<span class="w"> </span>ragnos<span class="w"> </span>-p<span class="w"> </span>ragnos
+</code></pre></div>
+<p><strong>PostgreSQL</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>createdb<span class="w"> </span>-h<span class="w"> </span>localhost<span class="w"> </span>-U<span class="w"> </span>postgres<span class="w"> </span>-O<span class="w"> </span>ragnos<span class="w"> </span>ragnos
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>pg_restore<span class="w"> </span>-h<span class="w"> </span>localhost<span class="w"> </span>-U<span class="w"> </span>ragnos<span class="w"> </span>--no-owner<span class="w"> </span>--no-privileges<span class="w"> </span>-d<span class="w"> </span>ragnos<span class="w"> </span>ragnos.dump
+</code></pre></div>
+<p><strong>SQLite</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>rm<span class="w"> </span>-f<span class="w"> </span>writable/ragnos.db<span class="w"> </span>writable/ragnos.db-wal<span class="w"> </span>writable/ragnos.db-shm
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>cp<span class="w"> </span>/path/backups/ragnos.db<span class="w"> </span>writable/ragnos.db
+</code></pre></div>
+<p>Always delete the old <code>-wal</code> and <code>-shm</code>: SQLite would apply them to the restored database and damage it.</p>
+</li>
+<li>
+<p><strong>The <code>.env</code></strong>: if the server, the domain, or the database password changed, adjust <code>app.baseURL</code> and <code>database.default.*</code>.</p>
+</li>
+<li>
+<p><strong>Permissions</strong>: the web server must be able to write to <code>writable/</code> and to the upload folders.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>chown<span class="w"> </span>-R<span class="w"> </span>www-data:www-data<span class="w"> </span>writable<span class="w"> </span>public/assets/uploads<span class="w"> </span>public/assets/img/usuarios
+</code></pre></div>
+</li>
+<li>
+<p><strong>Restart PHP</strong> (<code>php-fpm</code> or Apache) so it doesn't keep using old code from memory.</p>
+</li>
+<li><strong>Check</strong>: run <code>php spark ragnos:doctor --lang en</code>, sign in, and open one record with a public file and one with a private file.</li>
+</ol>
+<p>Users sign in with the same password and the same authenticator app, and API tokens that were valid at backup time keep working. Anyone who changed their password <strong>after</strong> the backup goes back to the previous one.</p>
+<div class="admonition tip">
+<p class="admonition-title">Rehearse it before you need it</p>
+<p>Restore a real backup into another folder and another database, with a different <code>app.baseURL</code>. It is the only way to know that it works and how long it takes you.</p>
+</div>
+<h2 id="rolling-back-a-ragnos-upgrade">Rolling Back a Ragnos Upgrade</h2>
+<p>The procedure is in <a href="../../fundamentos/actualizacion/#going-back-to-the-previous-version">Upgrading Ragnos</a>.</p></div>
+            </div>
+        </div>
+
+        <footer class="col-md-12">
+            <hr>
+            <p>Documentation built with <a href="https://www.mkdocs.org/">MkDocs</a>.</p>
+        </footer>
+        <script src="../../../js/bootstrap.bundle.min.js"></script>
+        <script>
+            var base_url = "../../..",
+                shortcuts = {"help": 191, "next": 78, "previous": 80, "search": 83};
+        </script>
+        <script src="../../../js/base.js"></script>
+        <script src="../../../back_particles.js"></script>
+        <script src="../../../search/main.js"></script>
+
+        <div class="modal" id="mkdocs_search_modal" tabindex="-1" role="dialog" aria-labelledby="searchModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="searchModalLabel">Search</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>From here you can search these documents. Enter your search terms below.</p>
+                <form>
+                    <div class="form-group">
+                        <input type="search" class="form-control" placeholder="Search..." id="mkdocs-search-query" title="Type search term here">
+                    </div>
+                </form>
+                <div id="mkdocs-search-results" data-no-results-text="No results found"></div>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div><div class="modal" id="mkdocs_keyboard_modal" tabindex="-1" role="dialog" aria-labelledby="keyboardModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="keyboardModalLabel">Keyboard Shortcuts</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th style="width: 20%;">Keys</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="help shortcut"><kbd>?</kbd></td>
+                    <td>Open this help</td>
+                  </tr>
+                  <tr>
+                    <td class="next shortcut"><kbd>n</kbd></td>
+                    <td>Next page</td>
+                  </tr>
+                  <tr>
+                    <td class="prev shortcut"><kbd>p</kbd></td>
+                    <td>Previous page</td>
+                  </tr>
+                  <tr>
+                    <td class="search shortcut"><kbd>s</kbd></td>
+                    <td>Search</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div>
+
+    </body>
+</html>

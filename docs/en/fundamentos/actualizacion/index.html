@@ -148,6 +148,10 @@
 </li>
                                     
 <li>
+    <a href="../../avanzado/respaldos/" class="dropdown-item">Backup & Recovery</a>
+</li>
+                                    
+<li>
     <a href="../../avanzado/postgresql/" class="dropdown-item">PostgreSQL</a>
 </li>
                                     
@@ -262,6 +266,10 @@
               <ul class="nav flex-column">
               </ul>
             </li>
+            <li class="nav-item" data-bs-level="2"><a href="#going-back-to-the-previous-version" class="nav-link">Going Back to the Previous Version</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
             <li class="nav-item" data-bs-level="2"><a href="#version-notes" class="nav-link">Version Notes</a>
               <ul class="nav flex-column">
               </ul>
@@ -350,10 +358,11 @@
 </div>
 <ol>
 <li>
-<p><strong>Back up</strong>: commit the whole project to Git and copy the database. Step 5 needs a project with no uncommitted changes.</p>
+<p><strong>Back up</strong>: commit the whole project to Git and copy the database and the uploaded files (<a href="../../avanzado/respaldos/">Backup and Recovery</a>). Step 5 needs a project with no uncommitted changes.</p>
 <p>The 1.1 package did not include a <code>.gitignore</code>. If your project doesn't have one, create it <strong>before</strong> that commit so you don't store your passwords or <code>vendor/</code> using the one from Ragnos:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>curl<span class="w"> </span>-o<span class="w"> </span>.gitignore<span class="w"> </span>https://raw.githubusercontent.com/cgarciagl/Ragnos/main/.gitignore
 </code></pre></div>
+<p>If you already have one, add <code>public/assets/uploads/*</code> and any other folder your users upload files to: that way neither the commit nor going back touches them.</p>
 </li>
 <li>
 <p><strong>Read the release notes</strong> on <a href="https://github.com/cgarciagl/Ragnos/releases">GitHub Releases</a>: they list which <code>app/</code> files changed and whether there are migrations.</p>
@@ -425,7 +434,23 @@
 8. <strong>Test</strong>: <code>php spark ragnos:doctor</code> (checks <code>.env</code>, the database, <code>writable/</code> permissions and pending migrations) and a walk through the critical screens, looking for texts that show up as a key (<code>Admin.menu_home</code>, <code>Ragnos.Ragnos_...</code>) instead of the text. To run the tests, install the development dependencies (<code>composer install</code>, without <code>--no-dev</code>), copy <code>tests/</code> from the new version and run <code>vendor/bin/phpunit</code>. Also test your own forms, <code>POST</code> calls and integrations. Then commit and deploy (<a href="../../avanzado/despliegue/">Deployment</a>).</p>
 </li>
 </ol>
-<p>If something goes wrong before the final commit, <code>git reset --hard</code> and <code>git clean -fd app src public/assets</code> return the files to step 1 (<code>git clean</code> also deletes any uncommitted file of yours in those folders); restore the database from your copy.</p>
+<h2 id="going-back-to-the-previous-version">Going Back to the Previous Version</h2>
+<p><strong>Before the final commit</strong>, from the project root:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>git<span class="w"> </span>reset<span class="w"> </span>--hard<span class="w">            </span><span class="c1"># files as they were in step 1</span>
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>git<span class="w"> </span>clean<span class="w"> </span>-fd<span class="w"> </span>app<span class="w"> </span>src<span class="w">       </span><span class="c1"># removes the ones the new version added</span>
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>composer<span class="w"> </span>install<span class="w"> </span>--no-dev<span class="w">   </span><span class="c1"># returns CodeIgniter to the version in your composer.lock</span>
+</code></pre></div>
+<p><code>git clean</code> also deletes any uncommitted file of yours in <code>app/</code> and <code>src/</code>. <strong>Don't run it on <code>public/</code></strong>: that is where your users' uploaded files are, and it would delete them. New files left in <code>public/assets/</code> do no harm.</p>
+<p><strong>After the commit</strong>, undo it with another one, and Composer brings the dependencies back:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>git<span class="w"> </span>revert<span class="w"> </span>--no-edit<span class="w"> </span>HEAD<span class="w">   </span><span class="c1"># or the id of the upgrade commit</span>
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>composer<span class="w"> </span>install<span class="w"> </span>--no-dev
+</code></pre></div>
+<p>In both cases, restart PHP (<code>php-fpm</code> or Apache): it may return error 500 while it keeps the new code in memory. API clients have to sign in again.</p>
+<p><strong>The database</strong>, depending on what happened since the upgrade:</p>
+<ul>
+<li><strong>There is new data you want to keep</strong>: leave it as it is. Ragnos 1.1 works on a database migrated to 2.0, because the migrations only add columns and tables. Keep in mind that 1.1 doesn't ask for two-step verification or apply the permissions edited on screen.</li>
+<li><strong>You want the database from before</strong>: load your copy into an <strong>empty</strong> database, not over the current one (<a href="../../avanzado/respaldos/#restoring">how to restore it</a>). Loaded on top, the <code>migrations</code> table stays, and the next time you upgrade <code>php spark migrate</code> will think there is nothing to do. <code>ragnos:doctor</code> detects that case.</li>
+</ul>
 <h2 id="version-notes">Version Notes</h2>
 <h3 id="from-11-to-20">From 1.1 to 2.0</h3>
 <p>Version 1.2 was never released on its own: everything it had ships in 2.0.</p>

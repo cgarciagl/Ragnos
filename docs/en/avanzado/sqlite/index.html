@@ -148,6 +148,10 @@
 </li>
                                     
 <li>
+    <a href="../respaldos/" class="dropdown-item">Backup & Recovery</a>
+</li>
+                                    
+<li>
     <a href="../postgresql/" class="dropdown-item">PostgreSQL</a>
 </li>
                                     
@@ -678,7 +682,7 @@
 <a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>
 <a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a><span class="c1"># 3. With the application stopped: copy the .db (and the -wal, if present)</span>
 </code></pre></div>
-<p><code>VACUUM INTO</code> also works from PHP or from any tool that runs SQL on the file. Keep backups <strong>outside <code>public/</code></strong>. To restore, stop the application and replace the file.</p>
+<p><code>VACUUM INTO</code> also works from PHP or from any tool that runs SQL on the file. Keep backups <strong>outside <code>public/</code></strong>. To restore, stop the application, <strong>delete <code>ragnos.db-wal</code> and <code>ragnos.db-shm</code></strong>, and replace the file: if the old ones stay, SQLite applies them to the restored database and damages it. To back up the uploaded files and the <code>.env</code> too, follow <a href="../respaldos/">Backup and Recovery</a>.</p>
 <h2 id="12-tools-to-manage-the-database">12. Tools to manage the database</h2>
 <div class="admonition success">
 <p class="admonition-title">Recommended: PyroStudio, by the author of Ragnos</p>

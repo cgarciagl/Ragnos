@@ -148,6 +148,10 @@
 </li>
                                     
 <li>
+    <a href="../respaldos/" class="dropdown-item">Respaldos y recuperación</a>
+</li>
+                                    
+<li>
     <a href="../postgresql/" class="dropdown-item">PostgreSQL</a>
 </li>
                                     
@@ -227,7 +231,7 @@
                                 </a>
                             </li>
                             <li class="nav-item">
-                                <a rel="next" href="../postgresql/" class="nav-link">
+                                <a rel="next" href="../respaldos/" class="nav-link">
                                     Siguiente <i class="fa fa-arrow-right"></i>
                                 </a>
                             </li>
@@ -274,7 +278,11 @@
               <ul class="nav flex-column">
               </ul>
             </li>
-            <li class="nav-item" data-bs-level="2"><a href="#6-actualizar-ragnos-mas-adelante" class="nav-link">6. Actualizar Ragnos más adelante</a>
+            <li class="nav-item" data-bs-level="2"><a href="#6-respaldos" class="nav-link">6. Respaldos</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#7-actualizar-ragnos-mas-adelante" class="nav-link">7. Actualizar Ragnos más adelante</a>
               <ul class="nav flex-column">
               </ul>
             </li>
@@ -353,7 +361,9 @@
 <li>Documentación interna (<code>documentacion/</code>)</li>
 <li>Archivos SQL de ejemplos (<code>sampledatabase/</code>)</li>
 </ul>
-<h2 id="6-actualizar-ragnos-mas-adelante">6. Actualizar Ragnos más adelante</h2>
+<h2 id="6-respaldos">6. Respaldos</h2>
+<p>Programa desde el primer día un respaldo de la base <strong>y</strong> de los archivos subidos: <a href="../respaldos/">Respaldos y recuperación</a> trae el script y los pasos para restaurar.</p>
+<h2 id="7-actualizar-ragnos-mas-adelante">7. Actualizar Ragnos más adelante</h2>
 <p>El núcleo de Ragnos vive en tu proyecto (<code>src/</code>), así que <code>composer update</code> no lo actualiza. Sigue la guía <a href="../../fundamentos/actualizacion/">Actualizar Ragnos</a>. Antes de salir a producción, confirma también que los filtros <code>csrf</code> y <code>secureheaders</code> están activos en <code>app/Config/Filters.php</code> (<a href="../../fundamentos/configuracion/#seguridad-csrf-y-cabeceras-seguras">Configuración</a>).</p>
 <div class="admonition tip">
 <p class="admonition-title">Revisión final con <code>ragnos:doctor</code></p>
