@@ -20,6 +20,12 @@ El núcleo de Ragnos viaja **dentro de tu proyecto** (`src/` y `public/assets/`)
 
 ## Procedimiento
 
+Funciona igual desde la 1.0 y desde la 1.1. Para saber cuál tienes, mira `require` en tu `composer.json`: la 1.0 pide `"php": "^8.1"` y la 1.1, `"^8.2"`. Si vienes de la 1.0, lee también [Si vienes de la 1.0](#si-vienes-de-la-10).
+
+!!! warning "En Windows, usa Git Bash"
+
+    Ejecuta los comandos de esta guía en **Git Bash** (se instala con Git para Windows). En PowerShell y en `cmd`, Composer no recibe el `^`: `^4.7.7` se convierte en `4.7.7` y tu proyecto se queda fijo en esa versión, sin los parches de seguridad siguientes. La única diferencia es el paso 4, porque Git Bash no trae `rsync`: ahí tienes los comandos para Windows.
+
 1. **Respalda**: *commit* de todo el proyecto en Git y copia de la base de datos. El paso 5 necesita que no queden cambios sin *commit*.
 
     El paquete de la 1.1 no traía `.gitignore`. Si tu proyecto no tiene uno, créalo **antes** de ese *commit* para no guardar tus contraseñas ni `vendor/` con el de Ragnos:
@@ -47,7 +53,16 @@ El núcleo de Ragnos viaja **dentro de tu proyecto** (`src/` y `public/assets/`)
           /tmp/ragnos-nuevo/public/assets/ public/assets/
     ```
 
-    En Windows, copia las carpetas con el Explorador sin sobrescribir `custom.js` ni `custom.css`.
+    En Windows, desde PowerShell o `cmd`, en la raíz de tu proyecto:
+
+    ```bat
+    robocopy C:\temp\ragnos-nuevo\src src /MIR
+    robocopy C:\temp\ragnos-nuevo\public\assets public\assets /E /XF custom.js custom.css
+    ```
+
+    `/MIR` borra de `src/` los archivos que ya no existen en la versión nueva; copiar con el Explorador los dejaría ahí. No uses `/MIR` en `public/assets`: borraría los archivos que subieron tus usuarios.
+
+    Copia también el `.htaccess` de la raíz de la versión nueva. Si ya tenías uno propio, agrega sus reglas al tuyo.
 
 5. **Fusiona los archivos compartidos.** Git puede aplicar a tu proyecto solo lo que cambió entre tu versión de Ragnos y la nueva, sin perder lo que tú modificaste.
 
@@ -73,7 +88,13 @@ El núcleo de Ragnos viaja **dentro de tu proyecto** (`src/` y `public/assets/`)
     git checkout --theirs app/Libraries/MenuBuilder.php  # quedarte con el de Ragnos
     ```
 
-    O abre el archivo y decide entre las marcas `<<<<<<<` y `>>>>>>>`: arriba está lo tuyo y abajo lo de Ragnos. Al terminar, `git add` de cada archivo resuelto.
+    O abre el archivo y decide entre las marcas `<<<<<<<` y `>>>>>>>`: arriba está lo tuyo y abajo lo de Ragnos. Al terminar, `git add` de cada archivo resuelto. Los conflictos más comunes son `app/Libraries/MenuBuilder.php` (si agregaste entradas al menú) y `app/Views/admin/login.php` (si pusiste tu logo o tus textos).
+
+    Comprueba que no quede ninguna marca; este comando no debe mostrar nada:
+
+    ```bash
+    grep -rnE '^(<<<<<<<|>>>>>>>)' app public/assets/js/custom.js public/assets/css/custom.css
+    ```
 
     !!! note "Si borraste archivos de Ragnos (por ejemplo, la demo)"
 
@@ -97,7 +118,12 @@ El núcleo de Ragnos viaja **dentro de tu proyecto** (`src/` y `public/assets/`)
 
     ```bash
     composer require codeigniter4/framework:^4.7.7 -W
+    composer update
+    composer audit
+    composer check-platform-reqs
     ```
+
+    `composer update` pone al día las demás librerías y `composer audit` avisa si alguna tiene fallas de seguridad conocidas. No omitas estos dos: un proyecto instalado hace tiempo puede conservar versiones con fallas, como la de `symfony/yaml` que traía la 1.0.0. `composer check-platform-reqs` confirma que lo instalado funciona con tu versión de PHP: ejecútalo también en el servidor, porque el `composer.json` de Ragnos elige los paquetes como si tuvieras PHP 8.4.
 
     `composer.json` no va en la fusión del paso 5 a propósito: Composer reordena la lista cada vez que agregas un paquete (Shield, por ejemplo) y Git lo marca como conflicto. No lo reemplaces por el de Ragnos, porque perderías tus paquetes. Para ver qué cambió entre otras dos versiones: `git diff refs/ragnos/anterior refs/ragnos/nueva -- composer.json`.
 7. **Base de datos**: `php spark migrate`.
@@ -145,6 +171,8 @@ Si hiciste la fusión del paso 5, los archivos de `app/` de esta lista ya están
 - **Cambiar la contraseña cierra las demás sesiones y anula el token de la API.** Si comparas a mano, lleva los cambios de `completeLogin()`, `sess()` y `cambiar_password()` de `Controllers/Admin.php` y los de `Controllers/Usuarios.php`.
 - **El token de la API caduca a los 30 días y los que ya existen dejan de valer al actualizar.** Tus integraciones deben iniciar sesión otra vez, y hacerlo de nuevo cuando la API responda 401. El plazo es `$apiTokenLifetime` de `Config/RagnosConfig.php` (0 = no caduca; sin la propiedad valen los 30 días). La base guarda solo la huella del token: si escribías uno a mano en `usu_token`, usa `\Ragnos\Auth\ApiToken::issue($usuarioId)`; si lo leías de la sesión, ya no está ahí ([detalle](../avanzado/guia_modo_api.md#caducidad-del-token)). Si comparas a mano, lleva `login()` y `completeLogin()` de `Controllers/Admin.php`: sin ese cambio la API no acepta ningún token.
 - **La bitácora ya no guarda contraseñas, tokens ni secretos.** Los anteriores siguen ahí hasta que los limpies: copia `app/Commands/AuditRedact.php`, respalda `gen_audit_logs` y ejecuta `php spark ragnos:audit-redact` ([detalle](../avanzado/auditlog.md#contrasenas-tokens-y-secretos)).
+- **Las sesiones abiertas siguen abiertas después de actualizar.** Si quieres que todos vuelvan a entrar, borra los archivos `ci_session*` de `writable/session/` (o vacía la tabla `ci_sessions`, si guardas ahí las sesiones). Las contraseñas no cambian, tampoco las antiguas en MD5: se convierten solas al siguiente inicio de sesión.
+- **Las subidas rechazan archivos SVG, HTML y XML**, porque el navegador podría ejecutar su contenido. Los que ya subieron tus usuarios se conservan y sus registros se pueden editar, pero **siguen abriéndose en el navegador**: revisa los que no reconozcas con `find public -type f \( -name '*.svg' -o -name '*.htm*' -o -name '*.xml' \)`. Si un campo necesita XML (facturas CFDI, por ejemplo), agrega `'downloadExtensions' => ['xml']` a su definición ([detalle](../datasets/campos.md)).
 - **El alta de usuarios ya no propone una contraseña**: hay que escribirla, también por la API y la importación. Si comparas a mano, quita el `default` de `usu_pword` en `Controllers/Usuarios.php`, y pide que la cambien a los usuarios que se hayan quedado con la propuesta.
 - **`.htaccess` en la raíz del proyecto**: cópialo de la versión nueva. En Apache impide descargar el `.env` y el código si el servidor apunta al proyecto y no a `public/`. Si publicas a propósito otra carpeta del proyecto, ponle su propio `.htaccess` con `RewriteEngine On`.
 - **`arrayToCSVFile()`** antepone un apóstrofo a los textos que empiezan como fórmula. Si un programa lee ese archivo, agrega `escapeFormulas: false` ([detalle](../avanzado/helpers.md#arraytocsvfile)).
@@ -158,3 +186,9 @@ Si hiciste la fusión del paso 5, los archivos de `app/` de esta lista ya están
 - **Kit para asistentes de IA**: copia `ai/`, `AGENTS.md`, `CLAUDE.md`, `.cursor/rules/ragnos.mdc` y `.github/copilot-instructions.md` (si ya tienes un `AGENTS.md` propio, agrega tus reglas al final del nuevo).
 - Novedades que no piden cambios, porque viven en `src/`: importar CSV/Excel (`setCanImport`), acciones masivas (`setBulkActions`, `addBulkAction`), permisos por grupo y acción (`setPermissions`) y tableros declarativos (`RDashboardController`).
 
+#### Si vienes de la 1.0
+
+El procedimiento es el mismo; en el paso 5 escribe `refs/tags/v1.0.2` como versión anterior (la 1.0.0, la 1.0.1 y la 1.0.2 tienen el mismo código en `app/` y `src/`). Además de lo anterior:
+
+- **PHP 8.2 como mínimo**, porque la 1.0 aceptaba 8.1. Compruébalo con `php -v` en el servidor antes de empezar y cambia `"php": "^8.1"` por `"^8.2"` en tu `composer.json`.
+- **Si tu API respondía `Undefined property: Config\Format::$jsonEncodeDepth`**, le pasaba a la 1.0 con CodeIgniter 4.7. El paso 5 lo corrige; si comparas a mano, agrega `public int $jsonEncodeDepth = 512;` a `app/Config/Format.php`.

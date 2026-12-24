@@ -74,6 +74,9 @@ The biggest Ragnos release so far, published together with **PyroStudio 2.0**. I
 8. **Stricter saves:** save, delete, import and bulk endpoints answer 405 to `GET`; `disabled` fields are enforced on the server like `readonly`; in update hooks `oldValue()` is always the stored value (the key in `addSearch` fields, `null` when empty); `addBulkAction()` methods are not reachable by URL.
 9. **API tokens:** existing tokens stop working on upgrade and new ones expire after 30 days, so integrations must sign in again when they get a 401. Set `$apiTokenLifetime = 0` to keep tokens that don't expire. The token is no longer in the session (`usu_token`).
 10. **Clean the audit log:** back up `gen_audit_logs` and run `php spark ragnos:audit-redact` to remove passwords and tokens stored by earlier versions.
+11. **Uploads reject SVG, HTML and XML files.** Files already uploaded stay as they are. If a field needs XML (e-invoices, for example), add `'downloadExtensions' => ['xml']` to it.
+12. **Upgrading from 1.0.x:** the same steps apply, with `refs/tags/v1.0.2` as the old version. PHP 8.2 is now the minimum.
+13. **Upgrading on Windows:** run the commands in Git Bash. PowerShell and `cmd` drop the `^` from `^4.7.7` and pin your project to that exact version.
 
 The full list is in the upgrade guide: https://ragnos.build/docs/en/fundamentos/actualizacion/
 
