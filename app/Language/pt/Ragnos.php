@@ -188,6 +188,7 @@ $lang['Ragnos_import_row'] = 'Linha';
 $lang['Ragnos_import_message'] = 'Erro';
 $lang['Ragnos_import_hint'] = 'Datas em AAAA-MM-DD ou DD/MM/AAAA. Em listas e buscas você pode digitar a chave ou o texto visível (por exemplo, o nome do cliente). Todas as linhas são salvas ou nenhuma.';
 $lang['Ragnos_import_not_allowed'] = 'Este catálogo não permite importação.';
+$lang['Ragnos_file_type_not_allowed'] = 'Tipo de arquivo não permitido.';
 $lang['Ragnos_import_no_file'] = 'Nenhum arquivo foi recebido.';
 $lang['Ragnos_import_too_big'] = 'O arquivo excede 10 MB.';
 $lang['Ragnos_import_bad_format'] = 'O arquivo não é um CSV ou Excel (.xlsx) válido.';

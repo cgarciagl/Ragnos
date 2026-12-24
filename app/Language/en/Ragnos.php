@@ -188,6 +188,7 @@ $lang['Ragnos_import_row'] = 'Row';
 $lang['Ragnos_import_message'] = 'Error';
 $lang['Ragnos_import_hint'] = 'Dates as YYYY-MM-DD or DD/MM/YYYY. In lists and lookups you can type the key or the visible text (for example, the customer name). Either all rows are saved or none.';
 $lang['Ragnos_import_not_allowed'] = 'This catalog does not allow imports.';
+$lang['Ragnos_file_type_not_allowed'] = 'File type not allowed.';
 $lang['Ragnos_import_no_file'] = 'No file was received.';
 $lang['Ragnos_import_too_big'] = 'The file is larger than 10 MB.';
 $lang['Ragnos_import_bad_format'] = 'The file is not a valid CSV or Excel (.xlsx) file.';

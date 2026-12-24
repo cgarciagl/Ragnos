@@ -11,10 +11,36 @@ class RFileUploadField extends RField
     /** Valor del atributo HTML accept del selector de archivos (opcional). */
     protected string $accept = '';
 
-    /** Extensiones que nunca se guardan en la carpeta pública. */
+    /**
+     * Extensiones que nunca se guardan en la carpeta pública. Incluye tanto
+     * código que el servidor podría ejecutar (PHP, CGI, ASP, JSP…) como
+     * archivos que el navegador interpreta como una página (HTML, SVG, XML…):
+     * los archivos subidos los sirve el servidor web directamente, sin pasar
+     * por los filtros de CodeIgniter, así que un .svg o .html con <script>
+     * abierto por su URL ejecutaría código en el dominio de la aplicación
+     * (XSS almacenado).
+     */
     public const BLOCKED_EXTENSIONS = [
-        'php', 'php3', 'php4', 'php5', 'php7', 'php8', 'phtml', 'phar', 'pht', 'phps',
-        'cgi', 'pl', 'py', 'sh', 'asp', 'aspx', 'jsp', 'htaccess', 'htpasswd', 'shtml',
+        // Ejecutables del lado del servidor.
+        'php', 'php1', 'php2', 'php3', 'php4', 'php5', 'php6', 'php7', 'php8',
+        'phtml', 'phtm', 'phar', 'pht', 'phps', 'cgi', 'pl', 'py', 'sh',
+        'asp', 'aspx', 'asa', 'asax', 'jsp', 'jspx', 'cer', 'htaccess', 'htpasswd',
+        // Se interpretan en el navegador (XSS al abrirlos por su URL).
+        'html', 'htm', 'shtml', 'xhtml', 'xht', 'htc', 'svg', 'svgz',
+        'xml', 'xsl', 'xslt', 'mht', 'mhtml', 'hta', 'swf',
+    ];
+
+    /**
+     * Tipos MIME (detectados del contenido real, no de lo que declare el
+     * cliente) que nunca se guardan: así un archivo renombrado como imagen pero
+     * con contenido HTML/SVG/PHP tampoco pasa.
+     */
+    public const BLOCKED_MIME_TYPES = [
+        'text/html', 'application/xhtml+xml', 'image/svg+xml',
+        'text/xml', 'application/xml', 'text/xsl',
+        'application/x-php', 'text/x-php', 'application/x-httpd-php',
+        'application/x-httpd-php-source', 'text/x-asp', 'application/hta',
+        'application/x-shockwave-flash',
     ];
 
     public function setUploadPath(string $path)
@@ -76,17 +102,21 @@ class RFileUploadField extends RField
         // Caso: subir archivo
         if ($file && $file->isValid() && !$file->hasMoved()) {
             // Los archivos se guardan dentro de la carpeta pública: nunca se
-            // acepta código ejecutable por el servidor, aunque el campo no
-            // tenga reglas ext_in/mime_in.
+            // acepta código que el servidor ejecute ni contenido que el
+            // navegador interprete como página, aunque el campo no tenga reglas
+            // ext_in/mime_in. Se revisan la extensión del cliente, la deducida
+            // del contenido, la que tendría el archivo guardado y el tipo MIME
+            // real (finfo), para que no baste con renombrar el archivo.
+            $newName    = $file->getRandomName(); // Nombre aleatorio (extensión según el contenido)
             $extensions = array_filter([
                 strtolower((string) $file->getClientExtension()),
                 strtolower((string) $file->guessExtension()),
+                strtolower((string) pathinfo($newName, PATHINFO_EXTENSION)),
             ]);
-            if (array_intersect($extensions, self::BLOCKED_EXTENSIONS) !== []) {
-                throw new \RuntimeException('Tipo de archivo no permitido.');
+            if (array_intersect($extensions, self::BLOCKED_EXTENSIONS) !== []
+                || in_array(strtolower((string) $file->getMimeType()), self::BLOCKED_MIME_TYPES, true)) {
+                throw new \RuntimeException(lang('Ragnos.Ragnos_file_type_not_allowed'));
             }
-
-            $newName = $file->getRandomName(); // Nombre aleatorio
 
             // Ruta física en public
             $targetDir = FCPATH . $this->uploadPath;
