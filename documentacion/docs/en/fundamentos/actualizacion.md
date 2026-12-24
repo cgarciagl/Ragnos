@@ -26,13 +26,15 @@ It works the same from 1.0 and from 1.1. To find out which one you have, look at
 
     Run the commands in this guide in **Git Bash** (it is installed with Git for Windows). In PowerShell and `cmd`, Composer does not receive the `^`: `^4.7.7` becomes `4.7.7` and your project stays pinned to that version, without the security patches that follow. The only difference is step 4, because Git Bash does not include `rsync`: the Windows commands are there.
 
-1. **Back up**: commit the whole project to Git and copy the database. Step 5 needs a project with no uncommitted changes.
+1. **Back up**: commit the whole project to Git and copy the database and the uploaded files ([Backup and Recovery](../avanzado/respaldos.md)). Step 5 needs a project with no uncommitted changes.
 
     The 1.1 package did not include a `.gitignore`. If your project doesn't have one, create it **before** that commit so you don't store your passwords or `vendor/` using the one from Ragnos:
 
     ```bash
     curl -o .gitignore https://raw.githubusercontent.com/cgarciagl/Ragnos/main/.gitignore
     ```
+
+    If you already have one, add `public/assets/uploads/*` and any other folder your users upload files to: that way neither the commit nor going back touches them.
 
 2. **Read the release notes** on [GitHub Releases](https://github.com/cgarciagl/Ragnos/releases): they list which `app/` files changed and whether there are migrations.
 3. **Download the new version into another folder** (never on top of your project):
@@ -129,7 +131,31 @@ It works the same from 1.0 and from 1.1. To find out which one you have, look at
 7. **Database**: `php spark migrate`.
 8. **Test**: `php spark ragnos:doctor` (checks `.env`, the database, `writable/` permissions and pending migrations) and a walk through the critical screens, looking for texts that show up as a key (`Admin.menu_home`, `Ragnos.Ragnos_...`) instead of the text. To run the tests, install the development dependencies (`composer install`, without `--no-dev`), copy `tests/` from the new version and run `vendor/bin/phpunit`. Also test your own forms, `POST` calls and integrations. Then commit and deploy ([Deployment](../avanzado/despliegue.md)).
 
-If something goes wrong before the final commit, `git reset --hard` and `git clean -fd app src public/assets` return the files to step 1 (`git clean` also deletes any uncommitted file of yours in those folders); restore the database from your copy.
+## Going Back to the Previous Version
+
+**Before the final commit**, from the project root:
+
+```bash
+git reset --hard            # files as they were in step 1
+git clean -fd app src       # removes the ones the new version added
+composer install --no-dev   # returns CodeIgniter to the version in your composer.lock
+```
+
+`git clean` also deletes any uncommitted file of yours in `app/` and `src/`. **Don't run it on `public/`**: that is where your users' uploaded files are, and it would delete them. New files left in `public/assets/` do no harm.
+
+**After the commit**, undo it with another one, and Composer brings the dependencies back:
+
+```bash
+git revert --no-edit HEAD   # or the id of the upgrade commit
+composer install --no-dev
+```
+
+In both cases, restart PHP (`php-fpm` or Apache): it may return error 500 while it keeps the new code in memory. API clients have to sign in again.
+
+**The database**, depending on what happened since the upgrade:
+
+- **There is new data you want to keep**: leave it as it is. Ragnos 1.1 works on a database migrated to 2.0, because the migrations only add columns and tables. Keep in mind that 1.1 doesn't ask for two-step verification or apply the permissions edited on screen.
+- **You want the database from before**: load your copy into an **empty** database, not over the current one ([how to restore it](../avanzado/respaldos.md#restoring)). Loaded on top, the `migrations` table stays, and the next time you upgrade `php spark migrate` will think there is nothing to do. `ragnos:doctor` detects that case.
 
 ## Version Notes
 

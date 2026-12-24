@@ -26,13 +26,15 @@ Funciona igual desde la 1.0 y desde la 1.1. Para saber cuál tienes, mira `requi
 
     Ejecuta los comandos de esta guía en **Git Bash** (se instala con Git para Windows). En PowerShell y en `cmd`, Composer no recibe el `^`: `^4.7.7` se convierte en `4.7.7` y tu proyecto se queda fijo en esa versión, sin los parches de seguridad siguientes. La única diferencia es el paso 4, porque Git Bash no trae `rsync`: ahí tienes los comandos para Windows.
 
-1. **Respalda**: *commit* de todo el proyecto en Git y copia de la base de datos. El paso 5 necesita que no queden cambios sin *commit*.
+1. **Respalda**: *commit* de todo el proyecto en Git y copia de la base de datos y de los archivos subidos ([Respaldos y recuperación](../avanzado/respaldos.md)). El paso 5 necesita que no queden cambios sin *commit*.
 
     El paquete de la 1.1 no traía `.gitignore`. Si tu proyecto no tiene uno, créalo **antes** de ese *commit* para no guardar tus contraseñas ni `vendor/` con el de Ragnos:
 
     ```bash
     curl -o .gitignore https://raw.githubusercontent.com/cgarciagl/Ragnos/main/.gitignore
     ```
+
+    Si ya tienes uno, agrégale `public/assets/uploads/*` y las demás carpetas donde tus usuarios suben archivos: así ni el *commit* ni la vuelta atrás los tocan.
 
 2. **Lee las notas de la versión** en [GitHub Releases](https://github.com/cgarciagl/Ragnos/releases): indican qué archivos de `app/` cambiaron y si hay migraciones.
 3. **Descarga la versión nueva en otra carpeta** (nunca encima de tu proyecto):
@@ -129,7 +131,31 @@ Funciona igual desde la 1.0 y desde la 1.1. Para saber cuál tienes, mira `requi
 7. **Base de datos**: `php spark migrate`.
 8. **Prueba**: `php spark ragnos:doctor` (revisa `.env`, base de datos, permisos de `writable/` y migraciones pendientes) y un recorrido por las pantallas críticas, buscando textos que aparezcan como clave (`Admin.menu_home`, `Ragnos.Ragnos_...`) en lugar del texto. Si quieres correr las pruebas, instala las dependencias de desarrollo (`composer install`, sin `--no-dev`), copia `tests/` de la versión nueva y ejecuta `vendor/bin/phpunit`. Prueba también tus propios formularios, llamadas `POST` e integraciones. Después, *commit* y despliegue ([Despliegue](../avanzado/despliegue.md)).
 
-Si algo sale mal antes del *commit* final, `git reset --hard` y `git clean -fd app src public/assets` devuelven los archivos al paso 1 (`git clean` borra también cualquier archivo tuyo sin *commit* en esas carpetas); la base se restaura con tu copia.
+## Volver a la versión anterior
+
+**Antes del *commit* final**, desde la raíz del proyecto:
+
+```bash
+git reset --hard            # archivos como en el paso 1
+git clean -fd app src       # quita los que agregó la versión nueva
+composer install --no-dev   # regresa CodeIgniter a la versión de tu composer.lock
+```
+
+`git clean` borra también cualquier archivo tuyo sin *commit* en `app/` y `src/`. **No lo uses sobre `public/`**: ahí están los archivos que suben tus usuarios y los borraría. Los archivos nuevos que queden en `public/assets/` no estorban.
+
+**Después del *commit***, deshazlo con otro, y Composer regresa las dependencias:
+
+```bash
+git revert --no-edit HEAD   # o el identificador del commit de la actualización
+composer install --no-dev
+```
+
+En los dos casos, reinicia PHP (`php-fpm` o Apache): puede dar error 500 mientras conserve en memoria el código nuevo. Los clientes de la API tienen que iniciar sesión otra vez.
+
+**La base de datos**, según lo que haya pasado desde la actualización:
+
+- **Ya hay datos nuevos que quieres conservar**: déjala como está. Ragnos 1.1 funciona sobre una base migrada a la 2.0, porque las migraciones solo agregan columnas y tablas. Ten en cuenta que la 1.1 no pide la verificación en dos pasos ni aplica los permisos editados en pantalla.
+- **Quieres la base de antes**: carga tu copia en una base **vacía**, no encima de la actual ([cómo restaurarla](../avanzado/respaldos.md#restaurar)). Encima, la tabla `migrations` se queda, y cuando vuelvas a actualizar `php spark migrate` creerá que no hay nada que hacer. `ragnos:doctor` detecta ese caso.
 
 ## Notas por versión
 

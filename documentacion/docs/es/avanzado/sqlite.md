@@ -253,7 +253,7 @@ sqlite3 writable/ragnos.db ".backup 'respaldos/ragnos-2026-12-04.db'"
 # 3. Con la aplicación detenida: copiar el .db (y el -wal, si existe)
 ```
 
-`VACUUM INTO` también funciona desde PHP o desde cualquier herramienta que ejecute SQL sobre el archivo. Guarda los respaldos **fuera de `public/`**. Para restaurar, detén la aplicación y reemplaza el archivo.
+`VACUUM INTO` también funciona desde PHP o desde cualquier herramienta que ejecute SQL sobre el archivo. Guarda los respaldos **fuera de `public/`**. Para restaurar, detén la aplicación, **borra `ragnos.db-wal` y `ragnos.db-shm`** y reemplaza el archivo: si se quedan los anteriores, SQLite los aplica sobre la base restaurada y la daña. Para respaldar también los archivos subidos y el `.env`, sigue [Respaldos y recuperación](respaldos.md).
 
 ## 12. Herramientas para administrar la base
 

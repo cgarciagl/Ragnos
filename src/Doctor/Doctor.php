@@ -623,17 +623,9 @@ final class Doctor
         // Cada migración deja algo comprobable en el esquema: con la tabla vacía
         // se revisa eso en lugar del historial (los scripts no registran migraciones).
         if (! $db->tableExists('migrations', false) || $db->table('migrations')->countAllResults() === 0) {
-            if (! $this->passwordColumnIsWide($db)) {
-                return DoctorResult::warn('migrations', lang('Doctor.migrationsNarrow'), lang('Doctor.migrationsHint'));
-            }
-            if (! $this->hasTwoFactorColumns($db)) {
-                return DoctorResult::warn('migrations', lang('Doctor.migrationsNoTwoFactor'), lang('Doctor.migrationsHint'));
-            }
-            if (! $db->tableExists('gen_permisos', false)) {
-                return DoctorResult::warn('migrations', lang('Doctor.migrationsNoPermissions'), lang('Doctor.migrationsHint'));
-            }
-            if (! $db->tableExists('gen_filtros', false)) {
-                return DoctorResult::warn('migrations', lang('Doctor.migrationsNoFilters'), lang('Doctor.migrationsHint'));
+            $missing = $this->missingSchema($db);
+            if ($missing !== []) {
+                return DoctorResult::warn('migrations', lang('Doctor.' . reset($missing)), lang('Doctor.migrationsHint'));
             }
 
             return DoctorResult::ok('migrations', lang('Doctor.migrationsFresh'));
@@ -653,11 +645,40 @@ final class Doctor
             return DoctorResult::warn('migrations', lang('Doctor.migrationsUnknown', [$e->getMessage()]), lang('Doctor.migrationsHint'));
         }
 
+        // Una migración anotada como hecha cuyo cambio no está: pasa al restaurar un
+        // respaldo encima de una base más nueva sin recrearla. Las tablas vuelven
+        // a su versión anterior y `migrations`, que no venía en el respaldo, se
+        // queda; `php spark migrate` no vuelve a ejecutarla.
+        $lost = array_intersect_key($this->missingSchema($db), array_flip($applied));
+        if ($lost !== []) {
+            return DoctorResult::fail(
+                'migrations',
+                lang('Doctor.migrationsLost', [implode(', ', array_keys($lost)), lang('Doctor.' . reset($lost))]),
+                lang('Doctor.migrationsLostHint', ["'" . implode("', '", array_keys($lost)) . "'"]),
+            );
+        }
+
         if ($pending === []) {
             return DoctorResult::ok('migrations', lang('Doctor.migrationsOk'));
         }
 
         return DoctorResult::warn('migrations', lang('Doctor.migrationsPending', [implode(', ', $pending)]), lang('Doctor.migrationsHint'));
+    }
+
+    /**
+     * Migraciones de Ragnos cuyo cambio no está en la base: versión de la
+     * migración => clave del mensaje que lo explica.
+     *
+     * @return array<string, string>
+     */
+    private function missingSchema(ConnectionInterface $db): array
+    {
+        return array_filter([
+            '2026-11-02-000000' => $this->passwordColumnIsWide($db) ? null : 'migrationsNarrow',
+            '2026-12-05-000000' => $this->hasTwoFactorColumns($db) ? null : 'migrationsNoTwoFactor',
+            '2026-12-06-000000' => $db->tableExists('gen_permisos', false) ? null : 'migrationsNoPermissions',
+            '2026-12-06-100000' => $db->tableExists('gen_filtros', false) ? null : 'migrationsNoFilters',
+        ]);
     }
 
     /** Columnas de AddTwoFactorColumns (verificación en dos pasos, Ragnos 2.0). */

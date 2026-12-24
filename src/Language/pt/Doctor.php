@@ -93,6 +93,8 @@ return [
     'migrationsNoPermissions' => 'O banco não possui a tabela gen_permisos (permissões editáveis por grupo).',
     'migrationsNoTwoFactor'   => 'O banco não possui as colunas de verificação em duas etapas (anterior à 2.0).',
     'migrationsHint'          => 'Execute php spark migrate.',
+    'migrationsLost'         => 'A tabela migrations diz que {0} já foi aplicada, mas a mudança não está no banco. {1}',
+    'migrationsLostHint'     => 'Costuma acontecer ao restaurar um backup por cima de um banco mais novo. Restaure-o em um banco vazio. Se ele já tem dados novos: DELETE FROM migrations WHERE version IN ({0}) e depois php spark migrate.',
     'adminOk'                 => 'O usuário ADMIN não usa a senha de exemplo',
     'adminDefault'            => 'O usuário ADMIN ainda usa a senha de exemplo "admin".',
     'adminDefaultHint'        => 'Altere-a pelo menu do usuário > Alterar senha antes de publicar o sistema.',
