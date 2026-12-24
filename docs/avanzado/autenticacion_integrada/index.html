@@ -289,7 +289,7 @@
 <p>Este método verifica si el usuario tiene una sesión activa. Si no la tiene:</p>
 <ol>
 <li>Para peticiones Web: Redirige al login (<code>admin/login</code>).</li>
-<li>Para API: Verifica el header <code>Authorization</code> contra el <code>usu_token</code> en base de datos. Si falla, devuelve un error 401 JSON.</li>
+<li>Para API: Verifica el header <code>Authorization</code> contra la huella guardada en <code>usu_token</code> y revisa que el token no haya caducado. Si falla, devuelve un error 401 JSON.</li>
 </ol>
 <p><strong>Uso:</strong>
 Se recomienda llamarlo al inicio de cualquier función que requiera autenticación, o en el constructor si todo el controlador es privado.</p>
@@ -362,7 +362,7 @@ Se recomienda llamarlo al inicio de cualquier función que requiera autenticaci�
 <ol>
 <li><strong><code>native</code> (Por defecto)</strong>:</li>
 <li>Basado en sesiones nativas de PHP y las tablas <code>gen_usuarios</code> y <code>gen_gruposdeusuarios</code>.</li>
-<li>Incluye soporte para Bearer Tokens en peticiones API contra <code>usu_token</code>.</li>
+<li>Incluye soporte para Bearer Tokens en peticiones API: <code>usu_token</code> guarda solo la huella SHA-256 del token.</li>
 <li>Comparación de roles insensible a mayúsculas/minúsculas.</li>
 <li><strong><code>shield</code></strong>:</li>
 <li>Integración directa con <a href="https://shield.codeigniter.com/">CodeIgniter 4 Shield</a>.</li>
@@ -565,7 +565,7 @@ Se recomienda llamarlo al inicio de cualquier función que requiera autenticaci�
 <h2 id="autenticacion-via-api">Autenticación vía API</h2>
 <p>El sistema soporta autenticación para APIs REST de forma transparente.</p>
 <ol>
-<li>Al hacer login, se genera un token seguro en <code>usu_token</code>.</li>
+<li>Al hacer login por la API, la respuesta trae un token que vale 30 días (<code>$apiTokenLifetime</code>). La base guarda solo su huella SHA-256 en <code>usu_token</code>: quien lea la tabla o un respaldo no obtiene un token que sirva.</li>
 <li>El cliente debe enviar este token en el header <code>Authorization</code>.</li>
 <li><code>checkLogin()</code> detecta automáticamente si la petición es una llamada API (<code>isApiCall()</code>) y valida el token en lugar de la sesión de PHP.</li>
 </ol>

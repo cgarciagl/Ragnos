@@ -404,6 +404,11 @@
 <td style="text-align: left;">Password attempt limit of the native login: 5 per user and IP address, 100 per address, 100 per account and a 900-second lock (0 = without that limit). See <a href="../../avanzado/autenticacion_integrada/#password-attempt-limit">Password attempts</a>.</td>
 </tr>
 <tr>
+<td style="text-align: left;"><code>$apiTokenLifetime</code></td>
+<td style="text-align: left;"><code>int</code></td>
+<td style="text-align: left;">Seconds an API token of the native login is valid: <code>2592000</code> (30 days). 0 = never expires. See <a href="../../avanzado/guia_modo_api/#token-expiration">Token expiration</a>.</td>
+</tr>
+<tr>
 <td style="text-align: left;"><code>$shieldAdminGroups</code></td>
 <td style="text-align: left;"><code>array</code></td>
 <td style="text-align: left;">With Shield, groups treated as administrators (<code>superadmin</code>, <code>admin</code>, <code>administrador</code> by default): they see the audit log and the permissions screen.</td>
