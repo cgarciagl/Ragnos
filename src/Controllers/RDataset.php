@@ -2,6 +2,8 @@
 
 namespace Ragnos\Controllers;
 
+use CodeIgniter\Database\Exceptions\DatabaseException;
+use Ragnos\Database\DbErrorMessage;
 use Ragnos\Models\RConcreteDatasetModel;
 use Ragnos\Models\Fields\RSearchField;
 use Ragnos\Models\Fields\RSimpleTextField;
@@ -546,13 +548,24 @@ abstract class RDataset extends RController
         $model->checkRelations();
         $model->builder()->where($model->table . '.' . $model->primaryKey, $id);
 
-        if (!empty($model->baseQuerySQL)) {
-            $sql   = " WITH {$model->cteName()} AS ({$model->baseQuerySQL}) " . $model->builder()->limit(1)->getCompiledSelect();
-            $query = $model->db->query($sql);
-            return $query && $query->getNumRows() > 0;
-        }
+        try {
+            if (!empty($model->baseQuerySQL)) {
+                $sql   = " WITH {$model->cteName()} AS ({$model->baseQuerySQL}) " . $model->builder()->limit(1)->getCompiledSelect();
+                $query = $model->db->query($sql);
+                return $query && $query->getNumRows() > 0;
+            }
 
-        return $model->builder()->countAllResults() > 0;
+            return $model->builder()->countAllResults() > 0;
+        } catch (DatabaseException $e) {
+            // Un ID que no es del tipo de la llave ("abc" en una numérica) no
+            // existe. MySQL y SQLite responden eso; los demás motores fallan.
+            $kind = DbErrorMessage::classify(['code' => $e->getCode(), 'message' => $e->getMessage()]);
+            if ($kind === 'format' || $kind === 'range') {
+                $model->discardBuilder();
+                return false;
+            }
+            throw $e;
+        }
     }
 
     /**

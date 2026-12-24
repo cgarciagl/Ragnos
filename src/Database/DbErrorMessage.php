@@ -186,7 +186,11 @@ final class DbErrorMessage
         }
 
         // SQL Server: CI4 entrega code como "SQLSTATE/código" (p. ej. "23000/2627", "23000/547").
+        // En una excepción el código viene solo en el texto ("SQLSTATE: 22018, code: 245").
         $sqlsrvCode = str_contains($code, '/') ? substr($code, (int) strrpos($code, '/') + 1) : $code;
+        if (preg_match('/SQLSTATE: \w+, code: (\d+)/', $message, $m) === 1) {
+            $sqlsrvCode = $m[1];
+        }
         if (in_array($sqlsrvCode, ['2627', '2601'], true)) {
             return 'unique';
         }

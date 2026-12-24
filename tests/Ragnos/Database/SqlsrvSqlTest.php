@@ -121,6 +121,11 @@ class SqlsrvSqlTest extends CIUnitTestCase
             'code'    => '22005/245',
             'message' => "Conversion failed when converting the nvarchar value 'abc' to data type int.",
         ]));
+        // Una excepción de CodeIgniter trae el código solo en el texto.
+        $this->assertSame('format', DbErrorMessage::classify([
+            'code'    => 0,
+            'message' => "[SQL Server]Conversion failed when converting the nvarchar value 'abc' to data type int. SQLSTATE: 22018, code: 245",
+        ]));
     }
 
     public function testElInstaladorDivideScriptsPorGo(): void
