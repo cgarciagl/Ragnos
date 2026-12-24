@@ -121,6 +121,24 @@ final class TwoFactor
      */
     public function verify(int $userId, string $code): bool
     {
+        // De uno en uno por cuenta: dos peticiones a la vez podían usar el mismo
+        // código, y sus fallos simultáneos se contaban como uno solo.
+        $handle = @fopen(WRITEPATH . 'cache/ragnos_tfa_' . $userId . '.lock', 'c');
+        if ($handle !== false) {
+            flock($handle, LOCK_EX);
+        }
+        try {
+            return $this->verifyOnce($userId, $code);
+        } finally {
+            if ($handle !== false) {
+                flock($handle, LOCK_UN);
+                fclose($handle);
+            }
+        }
+    }
+
+    private function verifyOnce(int $userId, string $code): bool
+    {
         // Seis dígitos se adivinan a fuerza de intentos si no hay límite (cada
         // login con la contraseña correcta daba intentos nuevos, y la API no
         // tenía tope): tras MAX_FAILURES códigos malos, la cuenta no acepta

@@ -313,6 +313,7 @@ $lang['Ragnos_db_too_long']              = 'Um valor é mais longo do que o camp
 $lang['Ragnos_db_range']                 = 'Um número está fora do intervalo permitido pelo campo.';
 $lang['Ragnos_db_format']                = 'Um valor não está no formato esperado (por exemplo, uma data ou um número).';
 $lang['Ragnos_db_check']                 = 'Um valor não atende a uma regra do banco de dados.';
+$lang['Ragnos_db_busy']               = 'Outra pessoa estava salvando os mesmos dados nesse momento e nada foi salvo. Tente novamente.';
 $lang['Ragnos_report_grand_total']       = 'Total Geral: {0} registros';
 
 // Textos adicionados na revisão de pt-BR

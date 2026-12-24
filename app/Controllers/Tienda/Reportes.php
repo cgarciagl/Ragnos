@@ -19,6 +19,7 @@ class Reportes extends BaseController
     function ventaspormes()
     {
         $this->checkLogin();
+        releaseSession(); // un reporte lento no detiene las otras pestañas del usuario
         //cargar el helper utiles
         helper('Ragnos\Helpers\ragnos_helper');
         $model = new \App\Models\Dashboard();
@@ -37,6 +38,7 @@ class Reportes extends BaseController
     function estadosdecuenta()
     {
         $this->checkLogin();
+        releaseSession(); // un reporte lento no detiene las otras pestañas del usuario
         helper('Ragnos\Helpers\ragnos_helper');
         $model = new \App\Models\Dashboard();
         $datos = $model->estadosDeCuenta();
@@ -65,6 +67,7 @@ class Reportes extends BaseController
     function ventasporlinea()
     {
         $this->checkLogin();
+        releaseSession(); // un reporte lento no detiene las otras pestañas del usuario
         helper('Ragnos\Helpers\ragnos_helper');
         $model = new \App\Models\Dashboard();
         $datos = $model->ventasPorLinea();
@@ -88,6 +91,7 @@ class Reportes extends BaseController
     function mejoresempleados()
     {
         $this->checkLogin();
+        releaseSession(); // un reporte lento no detiene las otras pestañas del usuario
         helper('Ragnos\Helpers\ragnos_helper');
         $model = new \App\Models\Dashboard();
         $datos = $model->empleadosConMasVentasEnElUltimoTrimestre();
@@ -115,6 +119,7 @@ class Reportes extends BaseController
     function menorrotacion()
     {
         $this->checkLogin();
+        releaseSession(); // un reporte lento no detiene las otras pestañas del usuario
         helper('Ragnos\Helpers\ragnos_helper');
         $model = new \App\Models\Dashboard();
         $datos = $model->productosConMenorRotacion();
@@ -143,6 +148,7 @@ class Reportes extends BaseController
     function margenporlinea()
     {
         $this->checkLogin();
+        releaseSession(); // un reporte lento no detiene las otras pestañas del usuario
         helper('Ragnos\Helpers\ragnos_helper');
         $model = new \App\Models\Dashboard();
         $datos = $model->margenDeGananciaPorLinea();
@@ -166,6 +172,7 @@ class Reportes extends BaseController
     function ventasporpais()
     {
         $this->checkLogin();
+        releaseSession(); // un reporte lento no detiene las otras pestañas del usuario
         //cargar el helper utiles
         helper('Ragnos\Helpers\ragnos_helper');
         $model               = new \App\Models\Dashboard();

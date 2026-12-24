@@ -493,6 +493,7 @@ class RSimpleLevelReport extends BaseController
         // Convertir HTML a Excel exige sesión iniciada (o token API): es un
         // servicio que consume CPU/memoria y no debe quedar abierto a anónimos.
         $this->checkLogin();
+        releaseSession();
 
         helper('Ragnos\Helpers\xlsxfiles_helper');
         $request  = service('request');

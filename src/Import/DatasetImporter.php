@@ -285,6 +285,7 @@ final class DatasetImporter
                 }
             } else {
                 $db->transCommit();
+                \Ragnos\Cache\ResultCache::noteWrite();
             }
         }
 

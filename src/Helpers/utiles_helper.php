@@ -525,8 +525,6 @@ if (!function_exists('getCachedData')) {
      */
     function getCachedData(string $sql, array $params = [], ?string $cacheKey = null, int $ttl = 86400): array
     {
-        $cache = \Config\Services::cache();
-
         // Generar una clave única basada en la conexión, la consulta y los parámetros si no se
         // proporciona una. Incluir servidor y base de datos evita servir resultados de otra base
         // (por ejemplo, al cambiar el .env o al compartir el directorio de caché entre proyectos).
@@ -535,20 +533,32 @@ if (!function_exists('getCachedData')) {
             $cacheKey = 'sql_' . md5($db->hostname . '|' . $db->getDatabase() . '|' . $sql . json_encode($params));
         }
 
-        // Intentar recuperar los datos del caché
-        $cachedData = $cache->get($cacheKey);
+        // Si no hay datos en caché, una sola petición ejecuta la consulta y las demás la esperan
+        return \Ragnos\Cache\ResultCache::remember($cacheKey, $ttl, static fn (): array => executeQuery($sql, $params));
+    }
+}
 
-        // Verificar explícitamente si no es null (el caché puede devolver false o null dependiendo del driver)
-        if ($cachedData !== null) {
-            return $cachedData;
+if (!function_exists('releaseSession')) {
+    /**
+     * Suelta la sesión para que el usuario pueda seguir trabajando en otra
+     * pestaña mientras esta petición termina. PHP atiende de una en una las
+     * peticiones de una misma sesión: sin esto, un reporte de 10 segundos deja
+     * esperando 10 segundos a todas las demás pantallas de ese usuario.
+     *
+     * Llámala después de checkLogin() y antes de lo que tarda. La sesión se
+     * puede seguir leyendo, pero lo que se escriba en ella ya no se guarda.
+     */
+    function releaseSession(): void
+    {
+        if (session_status() !== PHP_SESSION_ACTIVE) {
+            return;
         }
-
-        // Si no hay datos en caché, ejecutar la consulta usando la función helper existente
-        $result = executeQuery($sql, $params);
-
-        // Guardar el resultado en caché
-        $cache->save($cacheKey, $result, $ttl);
-
-        return $result;
+        // CodeIgniter anota la página actual al terminar, cuando ya sería tarde:
+        // redirect()->back() volvería a una página anterior a esta.
+        $request = request();
+        if ($request instanceof \CodeIgniter\HTTP\IncomingRequest && !$request->isAJAX()) {
+            session()->set('_ci_previous_url', (string) $request->getUri());
+        }
+        session()->close();
     }
 }

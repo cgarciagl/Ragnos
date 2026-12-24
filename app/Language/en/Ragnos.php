@@ -314,6 +314,7 @@ $lang['Ragnos_db_too_long']             = 'A value is longer than its field allo
 $lang['Ragnos_db_range']                = 'A number is outside the range its field allows.';
 $lang['Ragnos_db_format']               = 'A value does not have the expected format (for example, a date or a number).';
 $lang['Ragnos_db_check']                = 'A value does not meet a database rule.';
+$lang['Ragnos_db_busy']               = 'Someone else was saving the same data at that moment, so nothing was saved. Please try again.';
 
 // Texts added in the pt-BR review
 $lang['Ragnos_record_not_accessible']     = 'The record with ID {0} does not exist or you do not have access to it.';

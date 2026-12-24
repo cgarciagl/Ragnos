@@ -18,6 +18,9 @@ trait CrudOperationsTrait
     /** @var array<string, int> columna DECIMAL/NUMERIC => decimales (se llena con textColumnsOfTable()) */
     private array $decimalScales = [];
 
+    /** Veces que se intenta un alta cuyo número calculado por un hook ya tomó otra persona. */
+    private const INSERT_ATTEMPTS = 20;
+
     /** Verbosidad de errores de PostgreSQL antes de un guardado (ver DbErrorMessage::prepare()). */
     private ?int $pgErrorVerbosity = null;
 
@@ -53,11 +56,7 @@ trait CrudOperationsTrait
                 unset($inputDataArray[$this->primaryKey]);
             }
 
-            $this->beginWriteTransaction();
-            $this->controller->_beforeInsert($inputDataArray);
-            $inputDataArray = $this->withoutUnsentNulls($inputDataArray);
-            $this->allowHookColumns($inputDataArray);
-            $primaryKey = $this->runWriteStatement(fn () => $this->insert($inputDataArray));
+            [$primaryKey, $inputDataArray] = $this->insertWithRetries($inputDataArray);
             if ($primaryKey === false) {
                 throw $this->dbFailure(DbErrorMessage::SAVE, lang('Ragnos.Ragnos_insert_failed'));
             }
@@ -76,6 +75,48 @@ trait CrudOperationsTrait
             $this->errors['general_error'] = $this->messageForUser($e, DbErrorMessage::SAVE);
         } finally {
             $this->endWriteTransaction();
+        }
+    }
+
+    /**
+     * Abre la transacción, llama a _beforeInsert() e inserta. Un hook que
+     * calcula "el siguiente número" (MAX + 1) da el mismo a dos personas que
+     * guardan a la vez, y a la segunda la rechaza la llave única. Si el valor
+     * repetido lo pudo poner el hook, se deshace todo y se le pide otro.
+     *
+     * No se reintenta dentro de una transacción ajena (una importación), ni
+     * si el hook vuelve a dar los mismos valores: ahí el repetido es del usuario.
+     *
+     * @return array{0: mixed, 1: array} la llave (false si falló) y lo que se insertó.
+     */
+    private function insertWithRetries(array $input): array
+    {
+        $outermost = (int) $this->db->transDepth === 0;
+        $previous  = null;
+        for ($attempt = 1;; $attempt++) {
+            $this->beginWriteTransaction();
+            $data = $input;
+            $this->controller->_beforeInsert($data);
+            $generated = array_filter($data, static fn ($value, $name) => !array_key_exists($name, $input) || $input[$name] !== $value, ARRAY_FILTER_USE_BOTH);
+            $data      = $this->withoutUnsentNulls($data);
+            $this->allowHookColumns($data);
+
+            $key = $this->runWriteStatement(fn () => $this->insert($data));
+            if ($key !== false || !$outermost || $attempt >= self::INSERT_ATTEMPTS) {
+                return [$key, $data];
+            }
+            $kind  = DbErrorMessage::classify($this->lastWriteError ?? DbErrorMessage::capture($this->db));
+            $retry = $kind === 'busy' || ($kind === 'unique' && $generated !== [] && $generated !== $previous);
+            if (!$retry) {
+                return [$key, $data];
+            }
+
+            $previous = $generated;
+            if ((int) $this->db->transDepth > 0) {
+                $this->db->transRollback();
+            }
+            $this->endWriteTransaction();
+            usleep(random_int(1, 10 * $attempt) * 1000);
         }
     }
 
@@ -401,11 +442,17 @@ trait CrudOperationsTrait
      */
     private function lockRecord($id): void
     {
+        $this->lockRow($this->table, $this->primaryKey, $id);
+    }
+
+    /** @param string $postgresMode en PostgreSQL, 'FOR NO KEY UPDATE' no estorba a quien solo enlaza la fila. */
+    private function lockRow(string $table, string $key, $id, string $postgresMode = 'FOR UPDATE'): void
+    {
         $postgres = $this->isPostgres();
         if (!$postgres && $this->db->DBDriver !== 'MySQLi') {
             return;
         }
-        $sql = $this->db->table($this->table)->select($this->primaryKey)->where($this->primaryKey, $id)->getCompiledSelect() . ' FOR UPDATE';
+        $sql = $this->db->table($table)->select($key)->where($key, $id)->getCompiledSelect() . ' ' . ($postgres ? $postgresMode : 'FOR UPDATE');
         try {
             // simpleQuery(): un fallo aquí no debe marcar la transacción.
             if ($postgres) {
@@ -555,6 +602,38 @@ trait CrudOperationsTrait
         $this->db->transBegin();
         if ((int) $this->db->transDepth === 1) {
             $this->db->resetTransStatus();
+            if ($this->isSqlite()) {
+                // Toma el turno de escritura desde el principio (como BEGIN
+                // IMMEDIATE) con un DELETE que no borra nada. Si la transacción
+                // empieza leyendo y otra guarda entretanto, SQLite la rechaza al
+                // escribir ("database is locked") sin esperar busyTimeout.
+                try {
+                    $this->db->simpleQuery('DELETE FROM ' . $this->db->escapeIdentifiers($this->db->prefixTable($this->table)) . ' WHERE 1 = 0');
+                } catch (\Throwable) {
+                    // Una vista, por ejemplo: se guarda sin el turno.
+                }
+            }
+            $this->lockMaster();
+        }
+    }
+
+    /**
+     * Los renglones de un mismo maestro se guardan de uno en uno: bloquea el
+     * maestro hasta el final de la transacción. Sin esto, dos personas que
+     * agregaban renglones a la misma orden recibían el mismo número de
+     * renglón, y si un hook actualiza el maestro (un total), el motor cancelaba
+     * a una por interbloqueo (deadlock). Renglones de maestros distintos no se
+     * esperan entre sí.
+     */
+    private function lockMaster(): void
+    {
+        $master = $this->controller->master ?? null;
+        if (!is_scalar($master) || (string) $master === '' || !method_exists($this->controller, '_masterSource')) {
+            return;
+        }
+        $source = $this->controller->_masterSource();
+        if ($source !== null) {
+            $this->lockRow($source['table'], $source['key'], $master, 'FOR NO KEY UPDATE');
         }
     }
 
@@ -575,6 +654,9 @@ trait CrudOperationsTrait
         }
         if (!$this->db->transCommit()) {
             throw $this->dbFailure($operation, $fallback);
+        }
+        if ((int) $this->db->transDepth === 0) {
+            \Ragnos\Cache\ResultCache::noteWrite();
         }
     }
 

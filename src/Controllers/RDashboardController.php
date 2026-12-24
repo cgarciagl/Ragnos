@@ -124,13 +124,9 @@ abstract class RDashboardController extends RController
             }
             $ttl  = (int) ($widget['options']['cache'] ?? 0);
             $key  = 'ragnos_dash_' . md5(static::class . ':' . $widget['id']);
-            $data = $ttl > 0 ? cache($key) : null;
-            if ($data === null) {
-                $data = $this->resolve($widget);
-                if ($ttl > 0) {
-                    cache()->save($key, $data, $ttl);
-                }
-            }
+            $data = $ttl > 0
+                ? \Ragnos\Cache\ResultCache::remember($key, $ttl, fn () => $this->resolve($widget))
+                : $this->resolve($widget);
             $options = $widget['options'];
             unset($options['groups'], $options['cache']);
             $result[] = ['id' => $widget['id'], 'kind' => $widget['kind'], 'label' => $widget['label'], 'options' => $options, 'data' => $data];
@@ -174,6 +170,7 @@ abstract class RDashboardController extends RController
 
     public function index()
     {
+        releaseSession();
         $widgets = $this->widgetData();
         if (isApiCall()) {
             return $this->response->setJSON(['title' => $this->title, 'widgets' => $widgets]);

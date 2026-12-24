@@ -8,6 +8,9 @@ use Ragnos\Database\PortableSql;
 /**
  * Tablero declarativo de la demo: cada widget es una consulta.
  * Compáralo con app/Views/admin/dashboard.php, hecho a mano.
+ *
+ * 'cache' => 60: las sumas sobre todas las ventas se calculan una vez por
+ * minuto, no una vez por persona que abre el tablero.
  */
 class Tablero extends RDashboardController
 {
@@ -35,19 +38,19 @@ class Tablero extends RDashboardController
 
         $this->addKpi('clientes', lang('Demo.tb_customers'), 'SELECT COUNT(*) FROM `customers`', ['icon' => 'bi-people', 'color' => 'primary']);
         $this->addKpi('ordenes', lang('Demo.tb_orders_kpi'), 'SELECT COUNT(*) FROM `orders`', ['icon' => 'bi-send', 'color' => 'info']);
-        $this->addKpi('ventas', lang('Demo.tb_total_sales'), "SELECT SUM({$venta}) FROM `orderdetails` `d`", ['icon' => 'bi-currency-dollar', 'color' => 'success', 'format' => 'money']);
+        $this->addKpi('ventas', lang('Demo.tb_total_sales'), "SELECT SUM({$venta}) FROM `orderdetails` `d`", ['icon' => 'bi-currency-dollar', 'color' => 'success', 'format' => 'money', 'cache' => 60]);
         $this->addKpi('enviadas', lang('Demo.tb_shipped_orders'), "SELECT 100.0 * SUM(CASE WHEN `status` = 'Shipped' THEN 1 ELSE 0 END) / COUNT(*) FROM `orders`", ['icon' => 'bi-truck', 'color' => 'warning', 'format' => 'percent']);
 
         $this->addChart('ventasMes', lang('Demo.tb_sales_by_month'), 'area', "
             SELECT {$mes} AS `{$cMes}`, SUM({$venta}) AS `{$cVentas}`
             FROM `orders` `o` JOIN `orderdetails` `d` ON `d`.`orderNumber` = `o`.`orderNumber`
-            GROUP BY {$mes} ORDER BY 1", ['width' => 8, 'format' => 'money']);
+            GROUP BY {$mes} ORDER BY 1", ['width' => 8, 'format' => 'money', 'cache' => 60]);
         $this->addChart('estados', lang('Demo.tb_orders_by_status'), 'doughnut', "
             SELECT `status` AS `{$cEstado}`, COUNT(*) AS `{$cOrdenes}` FROM `orders` GROUP BY `status` ORDER BY 2 DESC", ['width' => 4]);
         $this->addChart('lineas', lang('Demo.tb_sales_by_line'), 'hbar', "
             SELECT `p`.`productLine` AS `{$cLinea}`, SUM({$venta}) AS `{$cVentas}`
             FROM `orderdetails` `d` JOIN `products` `p` ON `p`.`productCode` = `d`.`productCode`
-            GROUP BY `p`.`productLine` ORDER BY 2", ['format' => 'money']);
+            GROUP BY `p`.`productLine` ORDER BY 2", ['format' => 'money', 'cache' => 60]);
         $this->addChart('paises', lang('Demo.tb_sales_by_country'), 'map', "
             SELECT `c`.`country` AS `{$cPais}`, SUM({$venta}) AS `{$cVentas}`
             FROM `customers` `c`
@@ -61,6 +64,6 @@ class Tablero extends RDashboardController
             JOIN `orders` `o` ON `o`.`customerNumber` = `c`.`customerNumber`
             JOIN `orderdetails` `d` ON `d`.`orderNumber` = `o`.`orderNumber`
             GROUP BY `c`.`customerNumber`, `c`.`customerName`, `c`.`country`
-            ORDER BY 4 DESC LIMIT 10", ['formats' => [$cOrdenesTabla => 'number', $cTotal => 'money']]);
+            ORDER BY 4 DESC LIMIT 10", ['cache' => 60, 'formats' => [$cOrdenesTabla => 'number', $cTotal => 'money']]);
     }
 }

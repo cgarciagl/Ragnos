@@ -127,6 +127,15 @@ abstract class RDatasetController extends RDataset
     /** @var bool|null caché de _isMasterVisible() */
     private ?bool $masterVisible = null;
 
+    /** @var array{table: string, key: string}|null tabla del maestro que dejó pasar _isMasterVisible() */
+    private ?array $masterSource = null;
+
+    /** @return array{table: string, key: string}|null */
+    public function _masterSource(): ?array
+    {
+        return $this->masterSource;
+    }
+
     /** @var array<string, array<string, list<string>>> raíz => detalle => maestros que lo declaran */
     private static array $mastersByDetail = [];
 
@@ -176,6 +185,9 @@ abstract class RDatasetController extends RDataset
                 if (!$c->isAllowed('read')) {
                     return false;
                 }
+                $this->masterSource = empty($c->modelo->baseQuerySQL)
+                    ? ['table' => (string) $c->modelo->table, 'key' => (string) $c->modelo->primaryKey]
+                    : null;
                 if (!$nested) {
                     return $c->_isRecordVisible($this->master);
                 }
@@ -770,6 +782,7 @@ abstract class RDatasetController extends RDataset
     {
         $this->modelo->builder()->resetQuery();
         $this->applyFilters();
+        releaseSession();
         $rows = $this->modelo->rowsForExport($ids);
 
         if (isApiCall()) {
@@ -865,6 +878,7 @@ abstract class RDatasetController extends RDataset
     {
         checkAjaxRequest();
         $this->applyFilters();
+        releaseSession();
         try {
             $ajaxTableResponse = $this->modelo->getTableAjax();
         } catch (\InvalidArgumentException $e) {
@@ -1340,6 +1354,7 @@ abstract class RDatasetController extends RDataset
         // A. Procesar POST (Generación)
         if (strtolower($request->getMethod()) === 'post') {
             $generator->processRequest($request);
+            releaseSession();
             return $generator->renderResultView();
         }
 

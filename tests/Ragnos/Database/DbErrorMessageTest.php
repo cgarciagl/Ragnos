@@ -40,6 +40,14 @@ final class DbErrorMessageTest extends CIUnitTestCase
             'sqlite duplicado'   => [19, 'UNIQUE constraint failed: t.nombre', $s, 'unique'],
             'sqlite nulo'        => [19, 'NOT NULL constraint failed: t.nombre', $s, 'not_null'],
             'sqlite check'       => [19, 'CHECK constraint failed: precio > 0', $s, 'check'],
+            'mysql interbloqueo' => [1213, 'Deadlock found when trying to get lock; try restarting transaction', $s, 'busy'],
+            'mysql espera'       => [1205, 'Lock wait timeout exceeded; try restarting transaction', $s, 'busy'],
+            'pg interbloqueo'    => ['', 'ERROR:  40P01: deadlock detected DETAIL:  Process 1 waits for ShareLock', $s, 'busy'],
+            'sqlite ocupada'     => [5, 'database is locked', $s, 'busy'],
+            'oracle interbloqueo' => [60, 'ORA-00060: deadlock detected while waiting for resource', $s, 'busy'],
+            'firebird choque'    => [-913, 'deadlock update conflicts with concurrent update', $s, 'busy'],
+            'sqlsrv interbloqueo' => ['40001/1205', 'Transaction was deadlocked on lock resources and has been chosen as the deadlock victim.', $s, 'busy'],
+            'valor 40001'        => [1062, "Duplicate entry '40001' for key 'PRIMARY'", $s, 'unique'],
             'desconocido'        => [0, 'algo raro', $s, null],
         ];
     }

@@ -99,6 +99,7 @@ final class DbErrorMessage
             'range'       => lang('Ragnos.Ragnos_db_range'),
             'format'      => lang('Ragnos.Ragnos_db_format'),
             'check'       => lang('Ragnos.Ragnos_db_check'),
+            'busy'        => lang('Ragnos.Ragnos_db_busy'),
             default       => $fallback,
         };
     }
@@ -124,6 +125,15 @@ final class DbErrorMessage
         $code    = (string) ($error['code'] ?? '');
         $message = (string) ($error['message'] ?? '');
         $lower   = strtolower($message);
+
+        // Dos personas guardaban lo mismo y el motor canceló a una: interbloqueo,
+        // espera agotada o base ocupada (SQLite). Va primero porque algunos
+        // códigos se repiten entre motores con otro significado.
+        if (in_array($code, ['1213', '1205', '1020', '-913', '40001/1205', 'HYT00/1222'], true)
+            || preg_match('/:\s+(?:40P01|40001|55P03):\s|^\W*(?:\S+ )?ORA-(?:00060|00054|08177):/', $message) === 1
+            || preg_match('/deadlock (?:found when|detected|victim)|update conflicts with concurrent update|lock conflict on no wait|database (?:table )?is locked/', $lower) === 1) {
+            return 'busy';
+        }
 
         // Oracle: el texto empieza con ORA-NNNNN, que no cambia con el idioma.
         if (preg_match('/\bORA-(\d{5})\b/', $message, $ora) === 1) {

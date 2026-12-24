@@ -35,8 +35,7 @@ class Ordenesdetalles extends RDatasetController
 
     function _afterUpdate()
     {
-        $cache = \Config\Services::cache();
-        $cache->clean();
+        $this->olvidarReportes();
     }
 
     /**
@@ -57,13 +56,24 @@ class Ordenesdetalles extends RDatasetController
 
     function _afterInsert()
     {
-        $cache = \Config\Services::cache();
-        $cache->clean();
+        $this->olvidarReportes();
     }
 
     function _afterDelete()
     {
+        $this->olvidarReportes();
+    }
+
+    /**
+     * Las ventas cambiaron: borra los reportes guardados por getCachedData()
+     * (las claves sql_* son las automáticas). No cache()->clean(): vacía la
+     * caché entera, con los contadores de intentos de contraseña.
+     */
+    private function olvidarReportes(): void
+    {
         $cache = \Config\Services::cache();
-        $cache->clean();
+        $cache->deleteMatching('sql_*');
+        $cache->delete('estadosdecuenta');
+        $cache->delete('ventaspais');
     }
 }

@@ -313,6 +313,7 @@ $lang['Ragnos_db_too_long']             = 'Un valor es más largo de lo que admi
 $lang['Ragnos_db_range']                = 'Un número está fuera del rango que admite su campo.';
 $lang['Ragnos_db_format']               = 'Un valor no tiene el formato esperado (por ejemplo, una fecha o un número).';
 $lang['Ragnos_db_check']                = 'Un valor no cumple una regla de la base de datos.';
+$lang['Ragnos_db_busy']               = 'Otra persona estaba guardando lo mismo en ese momento y no se guardó nada. Vuelve a intentarlo.';
 $lang['Ragnos_report_grand_total']      = 'Total General: {0} registros';
 
 // Textos añadidos en la revisión de pt-BR
