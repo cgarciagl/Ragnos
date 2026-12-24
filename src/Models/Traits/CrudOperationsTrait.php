@@ -673,6 +673,16 @@ trait CrudOperationsTrait
 
             $fieldValue = $this->normalizeDateValue($fieldItem, $fieldItem->getDataFromInput($request));
 
+            // Texto enriquecido: el editor limpia en el navegador, pero la API, la
+            // importación y MCP no pasan por él. Los hooks ven lo ya limpio.
+            if ($fieldItem->getType() === 'htmltextarea' && is_string($fieldValue) && $fieldValue !== '') {
+                $clean = \Ragnos\Models\Fields\HtmlCleaner::clean($fieldValue);
+                if ($clean !== $fieldValue) {
+                    $fieldValue = $clean;
+                    setInputOverride($fieldItem->getFieldName(), $clean);
+                }
+            }
+
             // Set NULL for empty RSearchField values
             if ($fieldItem instanceof RSearchField && $fieldValue === '') {
                 $fieldValue = null;

@@ -157,7 +157,11 @@ $this->addField('productDescription', [
 ]);
 ```
 
-- **Variante HTML:** Usa `type => 'htmltextarea'` para activar el editor de texto enriquecido nativo. Incluye estilos de párrafo, listas, alineación, sangría, tablas, enlaces, vista de código y pantalla completa. El contenido pegado o editado se sanea antes de enviarse para conservar únicamente HTML de formato seguro.
+- **Variante HTML:** Usa `type => 'htmltextarea'` para activar el editor de texto enriquecido nativo. Incluye estilos de párrafo, listas, alineación, sangría, tablas, enlaces, vista de código y pantalla completa. El contenido se limpia dos veces: en el editor y, al guardar, en el servidor. Así también queda limpio lo que llega por la API, la importación o MCP, que no pasan por el editor.
+    - **Se conserva** el formato: párrafos, títulos, listas, tablas, enlaces, imágenes y estilos de texto (color, tamaño, alineación, márgenes).
+    - **Se quita** lo que puede ejecutar código o tapar la página: `<script>`, `<iframe>`, `<svg>`, video y audio, formularios (queda su texto), atributos `on...`, enlaces `javascript:` y estilos como `position`.
+    - **Lo que ya estaba guardado no cambia** hasta que alguien edite ese campo. Para mostrar contenido antiguo en una vista propia, límpialo al imprimirlo: `<?= \Ragnos\Models\Fields\HtmlCleaner::clean($html) ?>`.
+    - Lo que un hook escribe en `$data` no se limpia: ahí decide tu código.
 
 ---
 
