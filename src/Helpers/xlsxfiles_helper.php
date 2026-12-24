@@ -330,10 +330,12 @@ if (!function_exists('arrayToXLSXFile')) {
                     } elseif (is_bool($val)) {
                         $bVal = $val ? '1' : '0';
                         $rowXml .= "      <c r=\"{$cellRef}\" t=\"b\" s=\"2\"><v>{$bVal}</v></c>\n";
-                    } elseif (is_numeric($val) && (!is_string($val) || !preg_match('/^0[0-9]+/', $val))) {
+                    } elseif (is_numeric($val) && is_finite((float) $val) && (!is_string($val) || !preg_match('/^0[0-9]+/', $val))) {
+                        // is_finite: un texto como "1.5e999" daría INF y Excel no abriría el archivo.
                         $numVal = is_float($val) || (is_string($val) && strpos($val, '.') !== false) ? (float) $val : (int) $val;
                         $rowXml .= "      <c r=\"{$cellRef}\" s=\"2\"><v>{$numVal}</v></c>\n";
                     } else {
+                        // inlineStr y nunca <f>: "=HYPERLINK(...)" se ve como texto y no se ejecuta.
                         $cleanStr = preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/u', '', $valStr);
                         $escaped = htmlspecialchars($cleanStr, ENT_QUOTES | ENT_XML1, 'UTF-8');
                         $rowXml .= "      <c r=\"{$cellRef}\" t=\"inlineStr\" s=\"2\"><is><t xml:space=\"preserve\">{$escaped}</t></is></c>\n";
