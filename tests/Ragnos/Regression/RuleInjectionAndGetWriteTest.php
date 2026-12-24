@@ -112,6 +112,29 @@ namespace Tests\Ragnos\Regression {
             $this->assertSame(1, $this->db->table('seg_cuentas')->where('codigo', 'ABC')->countAllResults());
         }
 
+        public function testLlaveDeTextoConCaracteresEspecialesNoDaFalsoDuplicado(): void
+        {
+            // La unicidad se valida ligando la llave como parámetro, así que una
+            // PK de texto con caracteres especiales identifica bien al registro:
+            // editarlo no debe reportar que su propio valor está duplicado.
+            $this->db->query('DROP TABLE IF EXISTS ' . $this->db->escapeIdentifiers('seg_cuentas'));
+            $this->db->query('CREATE TABLE seg_cuentas (id VARCHAR(40) PRIMARY KEY, codigo VARCHAR(80), nombre VARCHAR(80))');
+            $this->db->table('seg_cuentas')->insert(['id' => 'a]b|c', 'codigo' => 'UNICO', 'nombre' => 'x']);
+
+            $this->injectMethod('POST');
+            $this->setPost([
+                'Ragnos_action'       => 'update',
+                'id'                  => 'a]b|c',
+                'Ragnos_value_ant_id' => 'a]b|c',
+                'codigo'              => 'UNICO',
+                'nombre'              => 'y',
+            ]);
+            $model = $this->controller()->modelo;
+            $model->processFormInput();
+
+            $this->assertArrayNotHasKey('codigo', $model->errors, 'Editar el propio registro no es un duplicado.');
+        }
+
         public function testGuardarPorGetSeRechaza(): void
         {
             $this->injectMethod('GET');

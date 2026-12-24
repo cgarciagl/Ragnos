@@ -39,6 +39,7 @@ return [
     'is_natural_no_zero'    => 'O campo {field} deve conter apenas dígitos e ser maior que zero.',
     'is_not_unique'         => 'O campo {field} deve conter um valor já existente no banco de dados.',
     'is_unique'             => 'O campo {field} deve conter um valor único.',
+    'is_unique_Ragnos'      => 'O campo {field} deve conter um valor único.',
     'less_than'             => 'O campo {field} deve conter um número menor que {param}.',
     'less_than_equal_to'    => 'O campo {field} deve conter um número menor ou igual a {param}.',
     'matches'               => 'O campo {field} não corresponde ao campo {param}.',

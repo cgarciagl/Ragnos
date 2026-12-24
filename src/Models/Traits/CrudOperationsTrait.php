@@ -1034,18 +1034,17 @@ trait CrudOperationsTrait
     private function completeRules($field)
     {
         $validationRules = $field->getRules();
-        // El id del registro actual (para que is_unique no se compare consigo
-        // mismo) lo manda el cliente en Ragnos_value_ant_<pk>. Se interpola en
-        // la cadena de reglas de validación, así que se le quitan los
-        // caracteres con significado en esa sintaxis ( | [ ] , \ ): sin esto,
-        // un valor como "1]|passthru|max_length[9" inyectaba una regla nueva, y
-        // como CodeIgniter llama como callable cualquier regla que sea una
-        // función de PHP, se lograba ejecución de código (RCE). Un id legítimo
-        // (entero o clave simple) no usa esos caracteres.
-        $id = str_replace(['|', '[', ']', ',', '\\'], '', (string) oldValue($this->primaryKey));
 
         $replacements = [
-            'is_unique' => "is_unique[{$this->table}.{$field->getFieldName()},{$this->primaryKey},{$id}]",
+            // La unicidad se valida con una regla propia (RagnosRules::
+            // is_unique_Ragnos) que liga la llave primaria como parámetro en la
+            // consulta, en lugar de interpolar el id del registro —que manda el
+            // cliente en Ragnos_value_ant_<pk>— en la cadena de la regla. Así
+            // ningún dato de la petición se arma como regla (evita el RCE por
+            // inyección de reglas de validación) y una llave de texto con
+            // caracteres especiales tampoco rompe la comprobación. La tabla, el
+            // campo y el nombre de la llave son identificadores del programador.
+            'is_unique' => "is_unique_Ragnos[{$this->table}.{$field->getFieldName()},{$this->primaryKey}]",
             'readonly'  => 'readonly_Ragnos[' . $field->getFieldName() . ']',
             '|disabled' => '',
             'disabled'  => '',

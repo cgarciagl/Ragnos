@@ -4,6 +4,37 @@ namespace Ragnos\Controllers;
 
 class RagnosRules
 {
+    /**
+     * Unicidad de un campo sin armar la regla como cadena con datos de la
+     * petición. $params son identificadores del programador:
+     * "tabla.columna,llavePrimaria". El id del registro actual (para no
+     * compararlo consigo mismo) lo manda el cliente en Ragnos_value_ant_<pk>,
+     * pero aquí se LIGA como parámetro en la consulta (where), nunca se
+     * interpola en la cadena de la regla: así ningún dato de la petición puede
+     * inyectar una regla nueva (antes se lograba ejecución de código) y una
+     * llave de texto con caracteres especiales tampoco rompe la comprobación.
+     *
+     * Mensaje: Validation.is_unique_Ragnos (usa la etiqueta {field}).
+     */
+    public function is_unique_Ragnos($value, $params = null, $data = [], &$error = null, $field = null): bool
+    {
+        [$tableField, $pk] = array_pad(explode(',', (string) $params), 2, '');
+        [$table, $column]  = array_pad(explode('.', (string) $tableField, 2), 2, '');
+        if ($table === '' || $column === '') {
+            return true;
+        }
+
+        $builder = db_connect()->table($table)->where($column, $value);
+
+        // La llave anterior se compara ligada como parámetro, no en la cadena.
+        $ignore = oldValue($pk);
+        if ($pk !== '' && $ignore !== null && $ignore !== '') {
+            $builder->where($pk . ' !=', $ignore);
+        }
+
+        return $builder->countAllResults() === 0;
+    }
+
     public function readonly_Ragnos($value, $params, $data, &$error = null)
     {
         $isChanged = fieldHasChanged($params);
