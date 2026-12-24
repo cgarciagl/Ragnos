@@ -84,6 +84,17 @@ class RFileUploadField extends RField
     protected array $downloadExtensions = [];
 
     /**
+     * Si es true, el archivo se guarda FUERA de la carpeta pública (en
+     * WRITEPATH/uploads, que el servidor web no expone) y solo se entrega por
+     * la ruta `<dataset>/file/<id>?f=<campo>`, que verifica sesión y permisos
+     * por registro. Es la forma de proteger facturas, identificaciones o
+     * contratos: con la URL ya no basta, hace falta ver el registro.
+     * Se activa por campo: addField('cfdi', ['type'=>'fileupload', 'private'=>true]).
+     * Por defecto es false (compatibilidad: se comporta como siempre).
+     */
+    protected bool $isPrivate = false;
+
+    /**
      * Contenido del .htaccess que se deja en la carpeta de subida cuando el
      * campo permite extensiones "de descarga": fuerza la descarga y el
      * nosniff de los tipos que el navegador interpretaría como página, sin
@@ -123,6 +134,55 @@ HT;
         if (isset($array['downloadExtensions'])) {
             $this->setDownloadExtensions($array['downloadExtensions']);
         }
+        if (isset($array['private'])) {
+            $this->setPrivate((bool) $array['private']);
+        }
+    }
+
+    public function setPrivate(bool $private): void
+    {
+        $this->isPrivate = $private;
+    }
+
+    public function isPrivate(): bool
+    {
+        return $this->isPrivate;
+    }
+
+    /**
+     * Carpeta raíz física donde vive este campo: la pública (FCPATH) para los
+     * campos normales, o WRITEPATH/uploads/ (fuera de la raíz web) para los
+     * privados. La ruta guardada en la base (uploadPath/nombre) es relativa a
+     * esta raíz, así que basta con anteponerla para llegar al archivo.
+     */
+    public function storageRoot(): string
+    {
+        return $this->isPrivate
+            ? rtrim(WRITEPATH, '/\\') . '/uploads/'
+            : FCPATH;
+    }
+
+    /**
+     * Ruta física absoluta del archivo a partir del valor guardado,
+     * verificando que quede DENTRO de la raíz del campo: un valor manipulado
+     * como "../../.env" (p. ej. escrito por la API en la columna) se rechaza.
+     * Devuelve null si el valor es inválido, se sale de la raíz o no existe.
+     */
+    public function resolveStoredPath(string $storedValue): ?string
+    {
+        $storedValue = trim($storedValue);
+        if ($storedValue === '' || str_contains($storedValue, "\0")) {
+            return null;
+        }
+        $base = realpath($this->storageRoot());
+        $full = realpath($this->storageRoot() . $storedValue);
+        if ($base === false || $full === false) {
+            return null;
+        }
+        if ($full !== $base && ! str_starts_with($full, $base . DIRECTORY_SEPARATOR)) {
+            return null;
+        }
+        return is_file($full) ? $full : null;
     }
 
     /**
@@ -235,16 +295,19 @@ HT;
                 throw new \RuntimeException(lang('Ragnos.Ragnos_file_type_not_allowed'));
             }
 
-            // Ruta física en public
-            $targetDir = FCPATH . $this->uploadPath;
+            // Ruta física: en public/ para los campos normales, o fuera de la
+            // raíz web (WRITEPATH/uploads) para los privados.
+            $targetDir = $this->storageRoot() . $this->uploadPath;
 
             if (!is_dir($targetDir)) {
                 mkdir($targetDir, 0777, true);
             }
 
             // Si el campo permite tipos que el navegador interpretaría, se deja
-            // en la carpeta un .htaccess que obliga a descargarlos.
-            if ($permitted !== []) {
+            // en la carpeta un .htaccess que obliga a descargarlos. Los campos
+            // privados no lo necesitan: no los sirve el servidor web, solo la
+            // ruta de descarga de Ragnos (que ya entrega con attachment+nosniff).
+            if ($permitted !== [] && ! $this->isPrivate) {
                 $this->guardUploadDir($targetDir);
             }
 

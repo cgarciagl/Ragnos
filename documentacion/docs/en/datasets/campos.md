@@ -431,6 +431,7 @@ $this->addField('attached_document', [
 | `rules`      | Standard CodeIgniter 4 file validation rules (`uploaded`, `max_size`, `ext_in`, `mime_in`, etc). |
 | `accept`     | (Optional) HTML `accept` attribute of the file picker, e.g. `'.pdf,.docx'`. It only filters the browser dialog; real validation comes from `ext_in` or `mime_in`. For `imageupload` it defaults to `image/*`. |
 | `downloadExtensions` | (Optional) List of extensions that are normally blocked but that **this** field accepts, always serving them as a **download** (never opened in the browser). Useful for formats that are data, such as the XML of a CFDI invoice. See [Upload security](#upload-security). |
+| `private` | (Optional) `true` stores the file **outside** `public/` and serves it only through a Ragnos route that checks login and record-level permissions. For sensitive data (invoices, IDs, contracts). Default `false`. See [Private files](#private-files). |
 
 !!! warning "Important on `uploaded`"
 
@@ -476,6 +477,39 @@ When enabled:
     ```
 
     Adjust the path (`/assets/...`) to match your `uploadPath`. Images and PDFs are not affected.
+
+### Private files
+
+The blocking above stops an uploaded file from *executing* code. But there is another risk: a file stored in `public/` is served by the web server **to anyone who has the URL**, without logging in, even if the record it belongs to is protected. For sensitive data (invoices, IDs, contracts) that is not enough.
+
+Mark the field as `private` to store it **outside** `public/` (in `writable/uploads/`) and serve it only through a Ragnos route that checks login and permissions:
+
+```php
+$this->addField('id_document', [
+    'label'   => 'Official ID',
+    'type'    => 'fileupload',
+    'private' => true,
+]);
+```
+
+With a private field:
+
+- The file is stored in `writable/uploads/<uploadPath>`, which the web server does not expose. **There is no direct URL.**
+- The only way in is the route `<dataset>/file/<id>?f=<field>`, which before serving anything checks that the user is **logged in** (`checkLogin()`) and that the **record is visible** to them (`_isRecordVisible()`, which applies `_filters()`). If not, it returns 404 without revealing whether the file exists.
+- The stored path is resolved with `realpath()` inside the field's folder, so a tampered value like `../../.env` cannot escape it.
+- Documents are served as a **download** (`attachment` + `nosniff`); images inline with their real type so they can be previewed in the form.
+- No Nginx rule is needed: since the file is never served raw, the web-server concern disappears for private fields.
+
+!!! tip "Making an existing field private"
+
+    Switching a field to `private` does not move files already in `public/`. To move them to the private folder use:
+
+    ```bash
+    php spark ragnos:uploads-migrate Tienda/Facturas id_document --dry-run
+    php spark ragnos:uploads-migrate Tienda/Facturas id_document
+    ```
+
+    `ragnos:doctor` warns if the private folder ends up inside the public root due to misconfiguration.
 
 ---
 

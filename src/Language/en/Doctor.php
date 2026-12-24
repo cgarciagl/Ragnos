@@ -33,6 +33,8 @@ return [
     'writableHint'           => 'Give the web server user write permission. On Linux: sudo chown -R www-data writable && chmod -R u+rwX writable.',
     'uploadsBad'             => 'The uploads folder is not writable: {0}',
     'uploadsHint'            => 'fileupload and imageupload fields save there by default. Make it writable or use another uploadPath.',
+    'privateUploadsExposed'     => 'The private uploads folder is inside the public root: {0}',
+    'privateUploadsExposedHint' => 'The web server would serve it directly and private fields would stop being private. writable/ must live outside public/.',
     'sqliteMemory'           => 'In-memory SQLite',
     'sqliteOk'               => 'SQLite database: {0}',
     'sqliteMissing'          => 'The SQLite database {0} does not exist.',

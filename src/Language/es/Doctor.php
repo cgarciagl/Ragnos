@@ -33,6 +33,8 @@ return [
     'writableHint'           => 'Da permiso de escritura al usuario del servidor web. En Linux: sudo chown -R www-data writable && chmod -R u+rwX writable.',
     'uploadsBad'             => 'La carpeta de archivos subidos no tiene permiso de escritura: {0}',
     'uploadsHint'            => 'Los campos fileupload e imageupload guardan ahí por defecto. Dale permiso de escritura o usa otro uploadPath.',
+    'privateUploadsExposed'     => 'La carpeta de archivos privados está dentro de la raíz pública: {0}',
+    'privateUploadsExposedHint' => 'El servidor web la serviría directamente y los campos privados dejarían de serlo. writable/ debe estar fuera de public/.',
     'sqliteMemory'           => 'SQLite en memoria',
     'sqliteOk'               => 'Base SQLite: {0}',
     'sqliteMissing'          => 'No existe la base SQLite {0}.',

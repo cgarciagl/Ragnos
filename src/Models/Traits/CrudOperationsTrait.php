@@ -806,6 +806,31 @@ trait CrudOperationsTrait
                     $fieldItem->setIdValue($b[$fieldItem->getFieldName()]);
                 }
             }
+            $this->rewritePrivateFileFieldValues($id);
+        }
+    }
+
+    /**
+     * Un campo de archivo privado no tiene URL pública: en el formulario su
+     * valor se cambia por la URL de la ruta de descarga (que exige sesión y
+     * permisos), para que la vista muestre la imagen o el enlace correctos.
+     */
+    private function rewritePrivateFileFieldValues($id): void
+    {
+        if ($id === null || $id === '' || $id === 'new') {
+            return;
+        }
+        helper(['url', 'Ragnos\Helpers\ragnos_helper']);
+        $base = mapClassToURL(get_class($this->controller));
+        foreach ($this->ofieldlist as $fieldItem) {
+            if ($fieldItem instanceof \Ragnos\Models\Fields\RFileUploadField
+                && $fieldItem->isPrivate()
+                && ! empty($fieldItem->getValue())) {
+                $fieldItem->setValue(site_url(
+                    $base . '/file/' . rawurlencode((string) $id)
+                    . '?f=' . rawurlencode((string) $fieldItem->getFieldName())
+                ));
+            }
         }
     }
 

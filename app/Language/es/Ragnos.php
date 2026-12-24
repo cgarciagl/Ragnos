@@ -256,6 +256,7 @@ $lang['Ragnos_select_placeholder']      = 'Seleccione:';
 
 // Campos de archivo e imagen
 $lang['Ragnos_remove_current_file']     = 'Eliminar archivo actual';
+$lang['Ragnos_download_file']           = 'Descargar archivo';
 $lang['Ragnos_remove_current_image']    = 'Eliminar imagen actual';
 $lang['Ragnos_upload_replace']          = 'Click o arrastra para reemplazar';
 $lang['Ragnos_upload_drop_file']        = 'Arrastra tu archivo aquí';

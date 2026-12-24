@@ -345,6 +345,20 @@ final class Doctor
             $results[] = DoctorResult::warn('uploads', lang('Doctor.uploadsBad', [$this->relative($parent)]), lang('Doctor.uploadsHint'));
         }
 
+        // La carpeta privada de subidas (WRITEPATH/uploads) nunca debe quedar
+        // dentro de la raíz pública: si lo estuviera, el servidor web la
+        // serviría directamente y los campos 'private' dejarían de ser privados.
+        $privateUploads = realpath($this->writablePath . 'uploads');
+        $public         = realpath($this->publicPath);
+        if ($privateUploads !== false && $public !== false
+            && ($privateUploads === $public || str_starts_with($privateUploads, $public . DIRECTORY_SEPARATOR))) {
+            $results[] = DoctorResult::fail(
+                'private_uploads',
+                lang('Doctor.privateUploadsExposed', [$this->relative($privateUploads)]),
+                lang('Doctor.privateUploadsExposedHint'),
+            );
+        }
+
         return $results;
     }
 

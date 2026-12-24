@@ -431,6 +431,7 @@ $this->addField('documento_adjunto', [
 | `rules`      | Reglas de validación estándar de CodeIgniter 4 para archivos (`uploaded`, `max_size`, `ext_in`, `mime_in`, etc). |
 | `accept`     | (Opcional) Atributo HTML `accept` del selector de archivos, p. ej. `'.pdf,.docx'`. Solo filtra el diálogo del navegador; la validación real la hacen `ext_in` o `mime_in`. En `imageupload` vale `image/*` por defecto. |
 | `downloadExtensions` | (Opcional) Lista de extensiones que normalmente se bloquean pero que **este** campo acepta, entregándolas siempre como **descarga** (nunca se abren en el navegador). Útil para formatos que son datos, como el XML de una factura CFDI. Ver [Seguridad de las subidas](#seguridad-de-las-subidas). |
+| `private` | (Opcional) `true` guarda el archivo **fuera** de `public/` y solo lo entrega por una ruta de Ragnos que verifica sesión y permisos por registro. Para datos sensibles (facturas, identificaciones, contratos). Por defecto `false`. Ver [Archivos privados](#archivos-privados). |
 
 !!! warning "Importante sobre `uploaded`"
 
@@ -476,6 +477,39 @@ Al activarlo:
     ```
 
     Ajusta la ruta (`/assets/...`) a tu `uploadPath`. Las imágenes y los PDF no se ven afectados.
+
+### Archivos privados
+
+El bloqueo anterior evita que un archivo subido *ejecute* código. Pero hay otro riesgo: un archivo guardado en `public/` lo sirve el servidor web **a cualquiera que tenga la URL**, sin iniciar sesión, aunque el registro al que pertenece esté protegido. Para datos sensibles (facturas, identificaciones, contratos) eso no basta.
+
+Marca el campo como `private` para guardarlo **fuera** de `public/` (en `writable/uploads/`) y entregarlo solo por una ruta de Ragnos que verifica sesión y permisos:
+
+```php
+$this->addField('identificacion', [
+    'label'   => 'Identificación oficial',
+    'type'    => 'fileupload',
+    'private' => true,
+]);
+```
+
+Con un campo privado:
+
+- El archivo se guarda en `writable/uploads/<uploadPath>`, que el servidor web no expone. **No existe URL directa.**
+- La única vía es la ruta `<dataset>/file/<id>?f=<campo>`, que antes de entregar nada comprueba que haya **sesión iniciada** (`checkLogin()`) y que el **registro sea visible** para ese usuario (`_isRecordVisible()`, que aplica `_filters()`). Si no lo es, responde 404 sin revelar si el archivo existe.
+- La ruta guardada se resuelve con `realpath()` dentro de la carpeta del campo, así que un valor manipulado como `../../.env` no puede salir de ella.
+- Los documentos se entregan como **descarga** (`attachment` + `nosniff`); las imágenes, en línea con su tipo real para poder previsualizarlas en el formulario.
+- No hace falta ninguna regla de Nginx: como el archivo no se sirve en crudo, el tema del servidor web desaparece para los campos privados.
+
+!!! tip "Volver privado un campo que ya tenía archivos"
+
+    Cambiar un campo a `private` no mueve los archivos que ya estaban en `public/`. Para trasladarlos a la carpeta privada usa:
+
+    ```bash
+    php spark ragnos:uploads-migrate Tienda/Facturas identificacion --dry-run
+    php spark ragnos:uploads-migrate Tienda/Facturas identificacion
+    ```
+
+    `ragnos:doctor` avisa si la carpeta privada quedara dentro de la raíz pública por una mala configuración.
 
 ---
 

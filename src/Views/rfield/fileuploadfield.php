@@ -16,7 +16,19 @@
             <div id="placeholder_<?= $name ?>">
                 <?php if (!empty($value)): ?>
                     <div class="mb-2 fs-2">📄</div>
-                    <div class="text-break fw-bold"><?= esc($value) ?></div>
+                    <?php
+                        // El valor puede ser la ruta pública del archivo o la URL
+                        // de descarga de un campo privado. Se muestra como enlace
+                        // solo si su esquema es seguro (http/https o una ruta
+                        // relativa), nunca javascript: u otros.
+                        $fileScheme = parse_url((string) $value, PHP_URL_SCHEME);
+                        $fileSafe   = $fileScheme === null || in_array(strtolower((string) $fileScheme), ['http', 'https'], true);
+                    ?>
+                    <?php if ($fileSafe): ?>
+                        <a class="text-break fw-bold" href="<?= esc($value, 'attr') ?>" target="_blank" rel="noopener" download><?= lang('Ragnos.Ragnos_download_file') ?></a>
+                    <?php else: ?>
+                        <div class="text-break fw-bold"><?= esc($value) ?></div>
+                    <?php endif; ?>
                     <div class="small text-muted mt-1"><?= lang('Ragnos.Ragnos_upload_replace') ?></div>
                 <?php else: ?>
                     <div class="mb-2 fs-2">📂</div>

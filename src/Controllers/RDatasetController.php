@@ -916,9 +916,68 @@ abstract class RDatasetController extends RDataset
     }
 
     /**
+     * Entrega el archivo de un campo de subida comprobando sesión y permisos
+     * por registro. Es la única vía a los campos privados (guardados fuera de
+     * public/). URL: <dataset>/file/<id>?f=<campo> (también <dataset>/file/<id>/<campo>).
+     * Los documentos se entregan como descarga (attachment + nosniff); las
+     * imágenes, en línea con su tipo real para poder previsualizarlas.
+     *
+     * Devuelve 404 (sin distinguir "no existe" de "no visible") cuando el
+     * registro no es visible para el usuario, el campo no es de archivo o la
+     * ruta guardada se sale de la carpeta del campo.
+     */
+    public function file($id = null, $field = null)
+    {
+        $this->checkLogin();
+
+        $field = (string) ($field ?? $this->request->getGet('f') ?? '');
+        if ($id === null || $id === '' || $field === '') {
+            return $this->response->setStatusCode(404);
+        }
+
+        $fieldObj = $this->modelo->ofieldlist[$field] ?? null;
+        if (! $fieldObj instanceof \Ragnos\Models\Fields\RFileUploadField) {
+            return $this->response->setStatusCode(404);
+        }
+
+        if (! $this->_isRecordVisible($id)) {
+            return $this->response->setStatusCode(404);
+        }
+
+        $this->modelo->completeFieldList();
+        $record = $this->modelo->find($id);
+        $stored = is_array($record) ? (string) ($record[$field] ?? '') : '';
+        $full   = $fieldObj->resolveStoredPath($stored);
+        if ($full === null) {
+            return $this->response->setStatusCode(404);
+        }
+
+        $mime        = (new \finfo(FILEINFO_MIME_TYPE))->file($full) ?: 'application/octet-stream';
+        $serveInline = $fieldObj->getType() === 'imageupload'
+            && str_starts_with($mime, 'image/')
+            && $mime !== 'image/svg+xml';
+
+        $response = $this->response
+            ->setHeader('X-Content-Type-Options', 'nosniff')
+            ->setHeader('Content-Length', (string) filesize($full));
+
+        if ($serveInline) {
+            $response->setHeader('Content-Type', $mime)
+                ->setHeader('Content-Disposition', 'inline');
+        } else {
+            $response->setHeader('Content-Type', 'application/octet-stream')
+                ->setHeader('Content-Disposition', 'attachment; filename="' . basename($full) . '"');
+        }
+
+        return $response->setBody((string) file_get_contents($full));
+    }
+
+    /**
      * Deja en un registro sólo lo que puede ver el navegador: los campos
      * declarados y la llave primaria. Las columnas internas de la tabla
-     * (tokens, etc.) y los hashes de los campos password no salen.
+     * (tokens, etc.) y los hashes de los campos password no salen. Un campo de
+     * archivo privado sale como la URL de su ruta de descarga (que exige
+     * sesión y permisos), no como la ruta física, que no es accesible.
      * Requiere completeFieldList().
      */
     protected function recordForClient(array $record): array
@@ -928,7 +987,23 @@ abstract class RDatasetController extends RDataset
             static fn ($field) => $field->getType() !== 'password'
         );
 
-        return array_intersect_key($record, $visibles);
+        $result = array_intersect_key($record, $visibles);
+
+        $pk = $record[$this->modelo->primaryKey] ?? null;
+        if ($pk !== null && $pk !== '') {
+            foreach ($this->modelo->ofieldlist as $name => $field) {
+                if ($field instanceof \Ragnos\Models\Fields\RFileUploadField
+                    && $field->isPrivate()
+                    && ! empty($result[$name] ?? null)) {
+                    $result[$name] = site_url(
+                        mapClassToURL(static::class) . '/file/' . rawurlencode((string) $pk)
+                        . '?f=' . rawurlencode((string) $name)
+                    );
+                }
+            }
+        }
+
+        return $result;
     }
 
     public function is_unique_Ragnos($inputString, $field)

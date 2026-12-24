@@ -93,7 +93,7 @@ final class AiGuideTest extends CIUnitTestCase
 
     public function testSparkCommandsTheGuideMentionsExist(): void
     {
-        preg_match_all('/php spark (ragnos:[\w:]+)/', self::guide(), $m);
+        preg_match_all('/php spark (ragnos:[\w:-]+)/', self::guide(), $m);
         $commands = service('commands')->getCommands();
 
         foreach (array_unique($m[1]) as $command) {

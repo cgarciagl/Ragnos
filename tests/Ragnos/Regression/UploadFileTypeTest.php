@@ -39,6 +39,12 @@ final class UploadFileTypeTest extends CIUnitTestCase
             @unlink(FCPATH . 'assets/_uplpoc/.htaccess');
             @rmdir(FCPATH . 'assets/_uplpoc');
         }
+        $privDir = rtrim(WRITEPATH, '/\\') . '/uploads/_privpoc';
+        if (is_dir($privDir)) {
+            array_map('unlink', glob($privDir . '/{,.}[!.,!..]*', GLOB_BRACE) ?: []);
+            @unlink($privDir . '/.htaccess');
+            @rmdir($privDir);
+        }
         // La petición de prueba no debe filtrar servicios compartidos a otras pruebas.
         \CodeIgniter\Config\Services::reset(true);
         parent::tearDown();
@@ -155,6 +161,76 @@ final class UploadFileTypeTest extends CIUnitTestCase
             $this->upload('shell.phtml', "<?php phpinfo(); ?>", 'application/octet-stream', ['phtml']),
             'phtml debe rechazarse aunque se liste en downloadExtensions',
         );
+    }
+
+    /** Sube un PDF a un campo con la configuración dada y devuelve la ruta guardada ('' si se rechazó). */
+    private function uploadWith(array $config, string $clientName = 'doc.pdf', ?string $content = null, string $mime = 'application/pdf'): string
+    {
+        $content ??= "%PDF-1.4\n%demo\n";
+        $tmp = tempnam(sys_get_temp_dir(), 'upl');
+        file_put_contents($tmp, $content);
+        $this->tmp[] = $tmp;
+
+        $file    = new TestUploadedFile($tmp, $clientName, $mime, strlen($content), UPLOAD_ERR_OK);
+        $request = new TestUploadRequest($file);
+        $field   = new RFileUploadField('archivo');
+        $field->loadFromArray($config);
+
+        try {
+            return (string) $field->getDataFromInput($request);
+        } catch (\RuntimeException) {
+            return '';
+        }
+    }
+
+    /**
+     * Un campo privado guarda el archivo FUERA de public/, en WRITEPATH/uploads,
+     * donde el servidor web no lo expone.
+     */
+    public function testPrivateFieldStoresOutsidePublic(): void
+    {
+        $stored = $this->uploadWith(['uploadPath' => '_privpoc', 'private' => true]);
+        $this->assertNotSame('', $stored, 'El PDF debe aceptarse en un campo privado');
+
+        $privatePath = rtrim(WRITEPATH, '/\\') . '/uploads/' . $stored;
+        $publicPath  = FCPATH . $stored;
+        $this->assertFileExists($privatePath, 'Debe guardarse en WRITEPATH/uploads');
+        $this->assertFileDoesNotExist($publicPath, 'No debe quedar nada en la carpeta pública');
+    }
+
+    /** Un campo privado no necesita el .htaccess de descarga (no lo sirve el servidor web). */
+    public function testPrivateFieldWritesNoDownloadGuard(): void
+    {
+        $xml = '<?xml version="1.0"?><cfdi:Comprobante xmlns:cfdi="http://x"></cfdi:Comprobante>';
+        $stored = $this->uploadWith(
+            ['uploadPath' => '_privpoc', 'private' => true, 'downloadExtensions' => ['xml']],
+            'factura.xml',
+            $xml,
+            'application/xml',
+        );
+        $this->assertNotSame('', $stored, 'El XML debe aceptarse en un campo privado que lo permite');
+        $this->assertFileDoesNotExist(
+            rtrim(WRITEPATH, '/\\') . '/uploads/_privpoc/.htaccess',
+            'Un campo privado no debe escribir el .htaccess de descarga',
+        );
+    }
+
+    /**
+     * resolveStoredPath rechaza una ruta manipulada que se salga de la carpeta
+     * del campo (p. ej. escrita por la API en la columna) y acepta una válida.
+     */
+    public function testResolveStoredPathGuardsTraversal(): void
+    {
+        $stored = $this->uploadWith(['uploadPath' => '_privpoc', 'private' => true]);
+        $this->assertNotSame('', $stored);
+
+        $field = new RFileUploadField('archivo');
+        $field->loadFromArray(['uploadPath' => '_privpoc', 'private' => true]);
+
+        $this->assertNotNull($field->resolveStoredPath($stored), 'La ruta válida debe resolverse');
+        $this->assertNull($field->resolveStoredPath('../../../../etc/passwd'), 'Una ruta con ../ debe rechazarse');
+        $this->assertNull($field->resolveStoredPath('_privpoc/no-existe.pdf'), 'Un archivo inexistente debe dar null');
+        $this->assertNull($field->resolveStoredPath(''), 'Un valor vacío debe dar null');
     }
 }
 
