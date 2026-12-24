@@ -10,6 +10,7 @@ $lang['Ragnos_delete']     = 'Delete';
 $lang['Ragnos_searching']  = 'Searching';
 $lang['Ragnos_report_of']  = 'Report of';
 $lang['Ragnos_processing'] = 'Processing...';
+$lang['Ragnos_loading']    = 'Loading...';
 $lang['Ragnos_operations'] = 'Operations';
 $lang['Ragnos_subadmin']   = 'Subadmining';
 
