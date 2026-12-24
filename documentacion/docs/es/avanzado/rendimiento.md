@@ -123,10 +123,12 @@ Medido con 100, y luego 200, personas simuladas que abren listados, buscan, camb
 
 Con 200 personas a ese ritmo la máquina ya está en su límite: responde, pero a veces hay que esperar turno.
 
+En Firebird el límite llega antes, por el costo de buscar texto: mira [sus medidas y ajustes](firebird.md#13-muchas-personas-al-mismo-tiempo).
+
 ### Qué hace Ragnos por ti
 
 - **Números consecutivos.** Si `_beforeInsert()` calcula "el siguiente número" con `MAX + 1` y otra persona lo tomó un instante antes, la llave única rechaza el alta. Ragnos deshace el intento, vuelve a llamar al hook y guarda con el número nuevo. La columna debe ser llave primaria o tener índice único: sin él, nadie detecta el repetido. Dentro de una importación no se reintenta.
-- **Renglones de un mismo maestro, de uno en uno.** Dos personas que agregan renglones a la misma orden no reciben el mismo número de renglón, y un hook que actualiza el total de la orden no provoca un interbloqueo (*deadlock*). Las órdenes distintas no se esperan entre sí. En MySQL, MariaDB y PostgreSQL se bloquea la fila del maestro; en SQLite las escrituras ya van de una en una. En Oracle, Firebird y SQL Server no hay este bloqueo.
+- **Renglones de un mismo maestro, de uno en uno.** Dos personas que agregan renglones a la misma orden no reciben el mismo número de renglón, y un hook que actualiza el total de la orden no provoca un interbloqueo (*deadlock*). Las órdenes distintas no se esperan entre sí. En MySQL, MariaDB, PostgreSQL y Firebird se bloquea la fila del maestro; en SQLite las escrituras ya van de una en una. En Oracle y SQL Server no hay este bloqueo.
 - **Un reporte lento no detiene al usuario.** PHP atiende de una en una las peticiones de una misma sesión. La grilla, el reporte avanzado, los tableros y la exportación a Excel sueltan la sesión antes de consultar, así que se puede seguir trabajando en otra pestaña.
 - **La caché se calcula una vez.** Cuando vence un resultado de `getCachedData()` o de un widget con `cache`, una petición lo calcula y las demás lo esperan, en lugar de repetir todas la misma consulta.
 - **Un choque se explica.** Si el motor cancela un guardado porque otra persona escribía lo mismo, el usuario lee que no se guardó nada y que lo intente de nuevo.

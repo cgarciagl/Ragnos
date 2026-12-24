@@ -123,10 +123,12 @@ Measured with 100, then 200, simulated people opening lists, searching, changing
 
 With 200 people at that pace the machine is at its limit: it answers, but sometimes you wait your turn.
 
+On Firebird the limit comes sooner, because of the cost of text search: see [its measurements and settings](firebird.md#13-many-people-at-the-same-time).
+
 ### What Ragnos does for you
 
 - **Consecutive numbers.** If `_beforeInsert()` works out "the next number" with `MAX + 1` and someone else took it a moment earlier, the unique key rejects the insert. Ragnos undoes the attempt, calls the hook again and saves with the new number. The column must be the primary key or have a unique index: without one, nobody notices the duplicate. It does not retry inside an import.
-- **Lines of the same master, one at a time.** Two people adding lines to the same order don't get the same line number, and a hook that updates the order's total doesn't cause a deadlock. Different orders don't wait for each other. MySQL, MariaDB and PostgreSQL lock the master's row; in SQLite writes already go one at a time. Oracle, Firebird and SQL Server don't have this lock.
+- **Lines of the same master, one at a time.** Two people adding lines to the same order don't get the same line number, and a hook that updates the order's total doesn't cause a deadlock. Different orders don't wait for each other. MySQL, MariaDB, PostgreSQL and Firebird lock the master's row; in SQLite writes already go one at a time. Oracle and SQL Server don't have this lock.
 - **A slow report doesn't stop the user.** PHP serves the requests of one session one by one. The grid, the advanced report, dashboards and the Excel export release the session before querying, so the user can keep working in another tab.
 - **The cache is computed once.** When a `getCachedData()` result or a widget with `cache` expires, one request computes it and the rest wait for it, instead of all repeating the same query.
 - **A clash is explained.** If the engine cancels a save because someone else was writing the same data, the user reads that nothing was saved and to try again.

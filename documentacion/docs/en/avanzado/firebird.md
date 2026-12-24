@@ -249,7 +249,38 @@ vendor/bin/phpunit --no-coverage
 
 ---
 
-## 13. Honest limits
+## 13. Many people at the same time
+
+Measured with Firebird 5, Nginx and PHP-FPM on a 4-core machine, with 100,000 customers, 100,000 orders and 200,000 order lines. Each simulated person does something every 3 seconds. This is the usual time: half of the requests take less.
+
+| Operation | 25 people | 50 people, with more memory | 100 people, with more memory |
+|---|---|---|---|
+| First page of a list | 0.12 s | 0.7 s | 2.7 s |
+| Open a record | 0.07 s | 0.5 s | 2.7 s |
+| Save | 0.09 s | 0.6 s | 2.7 s |
+| Search text in every column | 4.3 s | 14 s | 17 s |
+
+Text search is what fills the server: comparing without case or accents makes Firebird read and convert the whole table. A single search over 100,000 customers keeps one core busy for about a second and a half.
+
+Thirty people saving at the same instant don't get in each other's way: inserts with a consecutive number, lines of the same order and the total a hook writes on the order are all saved, with no repeated numbers.
+
+What is worth adjusting:
+
+- **Give the database more memory.** Firebird reserves 2,048 pages (16 MB with 8 KB pages), and with several people everyone waits for the same ones. With 256 MB and 100 people, opening a list went from 6.9 s to 2.7 s:
+
+    ```bash
+    gfix -buffers 32768 -user SYSDBA -password ... localhost:/path/ragnos.fdb
+    ```
+
+- **Create a descending index if a hook uses `MAX + 1`.** Firebird doesn't walk an index backwards, so `MAX()` reads the whole table even when the column is the primary key. With this index it went from 50 ms to under 2 ms:
+
+    ```sql
+    CREATE DESCENDING INDEX customers_max ON customers (id);
+    ```
+
+- **For document numbers, use a generator** (`NEXT VALUE FOR`), not a counter table. Each transaction sees the database as it was when it started: if two hooks update the same counter at once, Firebird rejects the second one and the user has to save again.
+
+## 14. Honest limits
 
 - **Firebird 2.5 and 3.0:** not supported (minimum Firebird 4.0). Firebird 3.0 limits names to 31 bytes, and Ragnos builds longer aliases (for example `nombreCompleto_salesRepEmployeeNumber` for the text of a related search field), so the grid of those screens fails. A Firebird 3.0 database can be moved to 4.0 or 5.0 with a `gbak` backup and restore.
 - **Dialect 1 and embedded Firebird:** out of scope.

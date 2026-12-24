@@ -249,7 +249,38 @@ vendor/bin/phpunit --no-coverage
 
 ---
 
-## 13. Límites honestos
+## 13. Muchas personas al mismo tiempo
+
+Medido con Firebird 5, Nginx y PHP-FPM en una máquina de 4 núcleos, con 100 000 clientes, 100 000 órdenes y 200 000 renglones. Cada persona simulada hace algo cada 3 segundos. Es el tiempo normal: la mitad de las peticiones tarda menos.
+
+| Operación | 25 personas | 50 personas, con más memoria | 100 personas, con más memoria |
+|---|---|---|---|
+| Primera página de un listado | 0.12 s | 0.7 s | 2.7 s |
+| Abrir una ficha | 0.07 s | 0.5 s | 2.7 s |
+| Guardar | 0.09 s | 0.6 s | 2.7 s |
+| Buscar texto en todas las columnas | 4.3 s | 14 s | 17 s |
+
+La búsqueda de texto es lo que llena el servidor: comparar sin mayúsculas ni acentos obliga a Firebird a leer y convertir la tabla completa. Una sola búsqueda en 100 000 clientes ocupa un núcleo alrededor de segundo y medio.
+
+Treinta personas que guardan en el mismo instante no se estorban: las altas con número consecutivo, los renglones de una misma orden y el total que un hook escribe en la orden se guardan todos, sin números repetidos.
+
+Lo que te conviene ajustar:
+
+- **Da más memoria a la base.** Firebird reserva 2 048 páginas (16 MB con páginas de 8 KB), y con varias personas todas esperan por las mismas. Con 256 MB, y 100 personas, abrir un listado bajó de 6.9 s a 2.7 s:
+
+    ```bash
+    gfix -buffers 32768 -user SYSDBA -password ... localhost:/ruta/ragnos.fdb
+    ```
+
+- **Crea un índice descendente si un hook usa `MAX + 1`.** Firebird no recorre un índice al revés, así que `MAX()` lee la tabla entera aunque la columna sea la llave primaria. Con este índice bajó de 50 ms a menos de 2 ms:
+
+    ```sql
+    CREATE DESCENDING INDEX clientes_max ON clientes (id);
+    ```
+
+- **Para folios, usa un generador** (`NEXT VALUE FOR`) y no una tabla de contadores. Cada transacción ve la base como estaba al empezar: si dos hooks actualizan el mismo contador a la vez, Firebird rechaza al segundo y el usuario tiene que volver a guardar.
+
+## 14. Límites honestos
 
 - **Firebird 2.5 y 3.0:** no están soportados (mínimo Firebird 4.0). En Firebird 3.0 los nombres miden 31 bytes como máximo, y Ragnos arma alias más largos (por ejemplo, `nombreCompleto_salesRepEmployeeNumber` para el texto de una búsqueda relacionada): la grilla de esas pantallas falla. Una base de Firebird 3.0 se pasa a 4.0 o 5.0 con un respaldo y restauración con `gbak`.
 - **Dialecto 1 y Firebird embebido:** fuera de alcance.
