@@ -310,7 +310,11 @@
               <ul class="nav flex-column">
               </ul>
             </li>
-            <li class="nav-item" data-bs-level="2"><a href="#13-honest-limits" class="nav-link">13. Honest limits</a>
+            <li class="nav-item" data-bs-level="2"><a href="#13-many-people-at-the-same-time" class="nav-link">13. Many people at the same time</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#14-honest-limits" class="nav-link">14. Honest limits</a>
               <ul class="nav flex-column">
               </ul>
             </li>
@@ -562,7 +566,63 @@
 <a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a>vendor/bin/phpunit<span class="w"> </span>--no-coverage
 </code></pre></div>
 <hr />
-<h2 id="13-honest-limits">13. Honest limits</h2>
+<h2 id="13-many-people-at-the-same-time">13. Many people at the same time</h2>
+<p>Measured with Firebird 5, Nginx and PHP-FPM on a 4-core machine, with 100,000 customers, 100,000 orders and 200,000 order lines. Each simulated person does something every 3 seconds. This is the usual time: half of the requests take less.</p>
+<table>
+<thead>
+<tr>
+<th>Operation</th>
+<th>25 people</th>
+<th>50 people, with more memory</th>
+<th>100 people, with more memory</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>First page of a list</td>
+<td>0.12 s</td>
+<td>0.7 s</td>
+<td>2.7 s</td>
+</tr>
+<tr>
+<td>Open a record</td>
+<td>0.07 s</td>
+<td>0.5 s</td>
+<td>2.7 s</td>
+</tr>
+<tr>
+<td>Save</td>
+<td>0.09 s</td>
+<td>0.6 s</td>
+<td>2.7 s</td>
+</tr>
+<tr>
+<td>Search text in every column</td>
+<td>4.3 s</td>
+<td>14 s</td>
+<td>17 s</td>
+</tr>
+</tbody>
+</table>
+<p>Text search is what fills the server: comparing without case or accents makes Firebird read and convert the whole table. A single search over 100,000 customers keeps one core busy for about a second and a half.</p>
+<p>Thirty people saving at the same instant don't get in each other's way: inserts with a consecutive number, lines of the same order and the total a hook writes on the order are all saved, with no repeated numbers.</p>
+<p>What is worth adjusting:</p>
+<ul>
+<li>
+<p><strong>Give the database more memory.</strong> Firebird reserves 2,048 pages (16 MB with 8 KB pages), and with several people everyone waits for the same ones. With 256 MB and 100 people, opening a list went from 6.9 s to 2.7 s:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>gfix<span class="w"> </span>-buffers<span class="w"> </span><span class="m">32768</span><span class="w"> </span>-user<span class="w"> </span>SYSDBA<span class="w"> </span>-password<span class="w"> </span>...<span class="w"> </span>localhost:/path/ragnos.fdb
+</code></pre></div>
+</li>
+<li>
+<p><strong>Create a descending index if a hook uses <code>MAX + 1</code>.</strong> Firebird doesn't walk an index backwards, so <code>MAX()</code> reads the whole table even when the column is the primary key. With this index it went from 50 ms to under 2 ms:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="k">CREATE</span><span class="w"> </span><span class="n">DESCENDING</span><span class="w"> </span><span class="k">INDEX</span><span class="w"> </span><span class="n">customers_max</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">customers</span><span class="w"> </span><span class="p">(</span><span class="n">id</span><span class="p">);</span>
+</code></pre></div>
+</li>
+<li>
+<p><strong>For document numbers, use a generator</strong> (<code>NEXT VALUE FOR</code>), not a counter table. Each transaction sees the database as it was when it started: if two hooks update the same counter at once, Firebird rejects the second one and the user has to save again.</p>
+</li>
+</ul>
+<h2 id="14-honest-limits">14. Honest limits</h2>
 <ul>
 <li><strong>Firebird 2.5 and 3.0:</strong> not supported (minimum Firebird 4.0). Firebird 3.0 limits names to 31 bytes, and Ragnos builds longer aliases (for example <code>nombreCompleto_salesRepEmployeeNumber</code> for the text of a related search field), so the grid of those screens fails. A Firebird 3.0 database can be moved to 4.0 or 5.0 with a <code>gbak</code> backup and restore.</li>
 <li><strong>Dialect 1 and embedded Firebird:</strong> out of scope.</li>

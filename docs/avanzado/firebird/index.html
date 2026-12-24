@@ -310,7 +310,11 @@
               <ul class="nav flex-column">
               </ul>
             </li>
-            <li class="nav-item" data-bs-level="2"><a href="#13-limites-honestos" class="nav-link">13. Límites honestos</a>
+            <li class="nav-item" data-bs-level="2"><a href="#13-muchas-personas-al-mismo-tiempo" class="nav-link">13. Muchas personas al mismo tiempo</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#14-limites-honestos" class="nav-link">14. Límites honestos</a>
               <ul class="nav flex-column">
               </ul>
             </li>
@@ -562,7 +566,63 @@
 <a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a>vendor/bin/phpunit<span class="w"> </span>--no-coverage
 </code></pre></div>
 <hr />
-<h2 id="13-limites-honestos">13. Límites honestos</h2>
+<h2 id="13-muchas-personas-al-mismo-tiempo">13. Muchas personas al mismo tiempo</h2>
+<p>Medido con Firebird 5, Nginx y PHP-FPM en una máquina de 4 núcleos, con 100 000 clientes, 100 000 órdenes y 200 000 renglones. Cada persona simulada hace algo cada 3 segundos. Es el tiempo normal: la mitad de las peticiones tarda menos.</p>
+<table>
+<thead>
+<tr>
+<th>Operación</th>
+<th>25 personas</th>
+<th>50 personas, con más memoria</th>
+<th>100 personas, con más memoria</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Primera página de un listado</td>
+<td>0.12 s</td>
+<td>0.7 s</td>
+<td>2.7 s</td>
+</tr>
+<tr>
+<td>Abrir una ficha</td>
+<td>0.07 s</td>
+<td>0.5 s</td>
+<td>2.7 s</td>
+</tr>
+<tr>
+<td>Guardar</td>
+<td>0.09 s</td>
+<td>0.6 s</td>
+<td>2.7 s</td>
+</tr>
+<tr>
+<td>Buscar texto en todas las columnas</td>
+<td>4.3 s</td>
+<td>14 s</td>
+<td>17 s</td>
+</tr>
+</tbody>
+</table>
+<p>La búsqueda de texto es lo que llena el servidor: comparar sin mayúsculas ni acentos obliga a Firebird a leer y convertir la tabla completa. Una sola búsqueda en 100 000 clientes ocupa un núcleo alrededor de segundo y medio.</p>
+<p>Treinta personas que guardan en el mismo instante no se estorban: las altas con número consecutivo, los renglones de una misma orden y el total que un hook escribe en la orden se guardan todos, sin números repetidos.</p>
+<p>Lo que te conviene ajustar:</p>
+<ul>
+<li>
+<p><strong>Da más memoria a la base.</strong> Firebird reserva 2 048 páginas (16 MB con páginas de 8 KB), y con varias personas todas esperan por las mismas. Con 256 MB, y 100 personas, abrir un listado bajó de 6.9 s a 2.7 s:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>gfix<span class="w"> </span>-buffers<span class="w"> </span><span class="m">32768</span><span class="w"> </span>-user<span class="w"> </span>SYSDBA<span class="w"> </span>-password<span class="w"> </span>...<span class="w"> </span>localhost:/ruta/ragnos.fdb
+</code></pre></div>
+</li>
+<li>
+<p><strong>Crea un índice descendente si un hook usa <code>MAX + 1</code>.</strong> Firebird no recorre un índice al revés, así que <code>MAX()</code> lee la tabla entera aunque la columna sea la llave primaria. Con este índice bajó de 50 ms a menos de 2 ms:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="k">CREATE</span><span class="w"> </span><span class="n">DESCENDING</span><span class="w"> </span><span class="k">INDEX</span><span class="w"> </span><span class="n">clientes_max</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">clientes</span><span class="w"> </span><span class="p">(</span><span class="n">id</span><span class="p">);</span>
+</code></pre></div>
+</li>
+<li>
+<p><strong>Para folios, usa un generador</strong> (<code>NEXT VALUE FOR</code>) y no una tabla de contadores. Cada transacción ve la base como estaba al empezar: si dos hooks actualizan el mismo contador a la vez, Firebird rechaza al segundo y el usuario tiene que volver a guardar.</p>
+</li>
+</ul>
+<h2 id="14-limites-honestos">14. Límites honestos</h2>
 <ul>
 <li><strong>Firebird 2.5 y 3.0:</strong> no están soportados (mínimo Firebird 4.0). En Firebird 3.0 los nombres miden 31 bytes como máximo, y Ragnos arma alias más largos (por ejemplo, <code>nombreCompleto_salesRepEmployeeNumber</code> para el texto de una búsqueda relacionada): la grilla de esas pantallas falla. Una base de Firebird 3.0 se pasa a 4.0 o 5.0 con un respaldo y restauración con <code>gbak</code>.</li>
 <li><strong>Dialecto 1 y Firebird embebido:</strong> fuera de alcance.</li>

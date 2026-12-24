@@ -462,10 +462,11 @@
 </tbody>
 </table>
 <p>With 200 people at that pace the machine is at its limit: it answers, but sometimes you wait your turn.</p>
+<p>On Firebird the limit comes sooner, because of the cost of text search: see <a href="../firebird/#13-many-people-at-the-same-time">its measurements and settings</a>.</p>
 <h3 id="what-ragnos-does-for-you_1">What Ragnos does for you</h3>
 <ul>
 <li><strong>Consecutive numbers.</strong> If <code>_beforeInsert()</code> works out "the next number" with <code>MAX + 1</code> and someone else took it a moment earlier, the unique key rejects the insert. Ragnos undoes the attempt, calls the hook again and saves with the new number. The column must be the primary key or have a unique index: without one, nobody notices the duplicate. It does not retry inside an import.</li>
-<li><strong>Lines of the same master, one at a time.</strong> Two people adding lines to the same order don't get the same line number, and a hook that updates the order's total doesn't cause a deadlock. Different orders don't wait for each other. MySQL, MariaDB and PostgreSQL lock the master's row; in SQLite writes already go one at a time. Oracle, Firebird and SQL Server don't have this lock.</li>
+<li><strong>Lines of the same master, one at a time.</strong> Two people adding lines to the same order don't get the same line number, and a hook that updates the order's total doesn't cause a deadlock. Different orders don't wait for each other. MySQL, MariaDB, PostgreSQL and Firebird lock the master's row; in SQLite writes already go one at a time. Oracle and SQL Server don't have this lock.</li>
 <li><strong>A slow report doesn't stop the user.</strong> PHP serves the requests of one session one by one. The grid, the advanced report, dashboards and the Excel export release the session before querying, so the user can keep working in another tab.</li>
 <li><strong>The cache is computed once.</strong> When a <code>getCachedData()</code> result or a widget with <code>cache</code> expires, one request computes it and the rest wait for it, instead of all repeating the same query.</li>
 <li><strong>A clash is explained.</strong> If the engine cancels a save because someone else was writing the same data, the user reads that nothing was saved and to try again.</li>
