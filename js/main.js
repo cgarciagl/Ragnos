@@ -25,6 +25,7 @@ document.addEventListener("DOMContentLoaded", () => {
           "*"
         );
       }
+      if (!isVisible && el.tagName === "VIDEO") el.pause();
     };
 
     document.querySelectorAll('[data-lang="es"]').forEach((el) => toggleElement(el, showEs));

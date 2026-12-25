@@ -2742,3 +2742,126 @@ button:focus-visible {
     grid-template-columns: repeat(2, 1fr);
   }
 }
+
+/* =================================================================
+   AI CHAT FOR END USERS
+   ================================================================= */
+.chat-section {
+  padding: 6.5rem 0;
+  position: relative;
+  z-index: 10;
+}
+.chat-soon {
+  display: inline-block;
+  margin-top: 1.4rem;
+  font: 500 0.78rem var(--font-mono);
+  color: var(--primary-light);
+  border: 1px solid rgba(234, 88, 12, 0.35);
+  border-radius: 999px;
+  padding: 5px 14px;
+}
+.hero-chat {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-bottom: 2.4rem;
+  color: #fff;
+  font-weight: 500;
+  text-decoration: none;
+}
+.hero-chat .ai-tag {
+  align-self: center;
+}
+.hero-chat:hover {
+  color: var(--primary-light);
+}
+.chat-video {
+  max-width: 1000px;
+  margin: 0 auto;
+}
+.chat-video video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  background: #f4f6f9;
+  border: 1px solid var(--border-glass);
+  border-radius: 18px;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
+}
+.chat-video figcaption {
+  margin-top: 0.9rem;
+  text-align: center;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+}
+.chat-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+  max-width: 1000px;
+  margin: 3.5rem auto 0;
+}
+.chat-pair figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.6rem;
+  margin-bottom: 0.8rem;
+  color: var(--text-secondary);
+}
+.chat-pair figcaption strong {
+  color: #fff;
+  font-size: 1.15rem;
+}
+.chat-pair img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 14px;
+}
+.chat-points {
+  list-style: none;
+  padding: 0;
+  margin: 3.5rem 0 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2rem;
+}
+.chat-points h3 {
+  font-size: 1.15rem;
+  margin-bottom: 0.5rem;
+}
+.chat-points p {
+  color: var(--text-secondary);
+}
+.chat-points code {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  color: var(--primary-light);
+}
+.chat-note {
+  max-width: 1000px;
+  margin: 1rem auto 0;
+  text-align: center;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+}
+.chat-note code {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  color: var(--primary-light);
+}
+.chat-more {
+  margin-top: 2.2rem;
+}
+@media (max-width: 880px) {
+  .chat-section {
+    padding: 4.5rem 0;
+  }
+  .chat-pair,
+  .chat-points {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
