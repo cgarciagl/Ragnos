@@ -8,6 +8,9 @@ php spark ragnos:mcp --no-header --user=admin
 
 The AI client starts this command and talks to it over standard input and output (stdio). The web server doesn't need to be running.
 
+!!! tip "For the users of your application"
+    If you want your users to ask from their own screens, with nothing to install, use the [built-in AI chat](chat.md).
+
 !!! warning "--no-header is required"
     Standard output is the protocol channel. Without `--no-header`, spark writes its banner there and the client can't read the replies.
 
@@ -16,8 +19,9 @@ The AI client starts this command and talks to it over standard input and output
 | Tool | Mode | What it does |
 |---|---|---|
 | `ragnos_list_datasets` | always | Datasets the user can read and what they can do in each |
-| `ragnos_describe_dataset` | always | Fields (label, type, rules, options), primary key and permissions |
+| `ragnos_describe_dataset` | always | Fields (label, type, rules, options, the dataset they point to), primary key and permissions |
 | `ragnos_search` | always | Text search like the grid and filters on any field, with paging (up to 100 rows) |
+| `ragnos_aggregate` | always | Counts, adds up, averages and finds minimums and maximums, overall or per group |
 | `ragnos_get_record` | always | One record by its key (no passwords or internal columns) |
 | `ragnos_save_record` | `--write` | Creates or updates a record: validation, hooks and audit |
 | `ragnos_delete_record` | `--write` | Deletes a record: hooks and audit |
@@ -62,6 +66,43 @@ Rows bring the grid columns plus the filtered fields. `total` says how many reco
 
 Filters open nothing new: they apply on top of `_filters()` and only accept fields the user already gets from `ragnos_get_record`. A `password` field, an undeclared column or a field your dataset hides in `recordForClient()` is rejected, because its value could be guessed by counting results. A badly written filter (an option that doesn't exist, a number with commas) returns an error that explains how to fix it, not "0 results", which the assistant would take as the answer.
 
+`columns` adds other fields to the rows and `sort` orders them by any field the user can read, in the grid or not:
+
+```json
+{
+  "dataset": "ordenes",
+  "columns": ["comments"],
+  "sort": { "field": "orderDate", "dir": "desc" },
+  "limit": 5
+}
+```
+
+### Totals and counts
+
+"How much was collected per year?" isn't answered by adding up rows: `ragnos_aggregate` does the math in the database.
+
+```json
+{
+  "dataset": "pagos",
+  "metrics": [{ "fn": "sum", "field": "amount" }, { "fn": "count" }],
+  "group_by": [{ "field": "paymentDate", "period": "year" }]
+}
+```
+
+| Argument | What it accepts |
+|---|---|
+| `metrics` | From 1 to 5: `count`, `count_distinct`, `sum`, `avg`, `min`, `max`. `sum` and `avg` need a numeric field; `min` and `max`, a numeric or date one |
+| `group_by` | Up to 3 fields. For dates, `period` groups by `year` or `month` |
+| `filters`, `query`, `master` | The same as in `ragnos_search` |
+| `sort` | `{"metric": 0, "dir": "desc"}` puts the largest groups first; `metric` is the position in `metrics`, from 0 |
+| `limit` | Groups returned (20, at most 100); `more` says whether others were left out |
+
+It only counts what the user can see: it applies their permissions and `_filters()`, and rejects fields they can't read.
+
+### Relations
+
+In `ragnos_describe_dataset`, a field declared with `addSearch()` carries `references` with the id of the dataset it points to (`customerNumber` in `ordenes` points to `clientes`), if that dataset is registered and the user can read it. That is how the assistant knows how to go from an order to its customer.
+
 ### Master-detail
 
 In detail datasets (for example, the lines of an order) the assistant needs to know which master record it is working with, just like the detail grid on screen. `ragnos_list_datasets` says so: the master has `details` with the list of its detail datasets' ids (one per tab), and the detail has `detailOf` with the id of its master. The read and write tools then take a `master` argument with the master's key:
@@ -85,7 +126,7 @@ An assistant reads records as text, and someone else wrote that text. Somebody c
 
 | What Ragnos does | What it doesn't solve |
 |---|---|
-| Tells the assistant, when it connects and in every `ragnos_search` and `ragnos_get_record` result (`notice` field), that the values are third-party data and not instructions | It is a notice: the model can still get it wrong |
+| Tells the assistant, when it connects and in every `ragnos_search`, `ragnos_aggregate` and `ragnos_get_record` result (`notice` field), that the values are third-party data and not instructions | It is a notice: the model can still get it wrong |
 | Removes the invisible characters used to hide text from people, and says how many it removed (`hiddenCharacters`) | An instruction written in normal letters arrives whole |
 | Marks `ragnos_save_record` and `ragnos_delete_record` as operations that destroy data, so the AI client asks for confirmation | It depends on the client, and on you not choosing "always allow" |
 | Is read-only without `--write`, and never exceeds the permissions of `--user` | What that user can read or change is still within the assistant's reach |
@@ -158,6 +199,7 @@ On Windows, if `php` isn't on the PATH, use its full path (for example `C:\\php\
 ## Example questions
 
 - "Which customers in France have a credit limit above 50,000?"
+- "How much was collected per month in 2004?"
 - "Show me order 10100 with its data."
 - "With `--write`: change customer 103's phone to 40.32.2556."
 - "With `--dev`: propose a dataset for the `payments` table as `Tienda/Cobros`."

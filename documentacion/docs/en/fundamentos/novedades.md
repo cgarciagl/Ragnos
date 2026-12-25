@@ -54,4 +54,5 @@ Ragnos 2.0 is the biggest release so far, and it ships together with **PyroStudi
 | Feature | What you get | Read more |
 |---|---|---|
 | **AI assistant kit** | Every project ships `AGENTS.md` and a Ragnos guide that Claude Code, Cursor, Copilot and others read on their own, so they generate code that follows the framework's rules. | [AI Assistants](../herramientas/asistentes_ia.md) |
+| **Built-in AI chat** | Your users ask about their data inside the application, each with their own permissions. Read-only and off by default; with Claude, OpenAI or a model on your network. | [Chat](../herramientas/chat.md) |
 | **MCP server** | `php spark ragnos:mcp` lets an assistant query (and, if you allow it, change) your datasets with a user's permissions. | [MCP Server](../herramientas/mcp.md) |

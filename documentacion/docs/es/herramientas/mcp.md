@@ -8,6 +8,9 @@ php spark ragnos:mcp --no-header --user=admin
 
 El cliente de IA arranca este comando y habla con él por la entrada y salida estándar (stdio). No hace falta tener el servidor web encendido.
 
+!!! tip "Para los usuarios de tu aplicación"
+    Si lo que buscas es que tus usuarios pregunten desde sus pantallas, sin instalar nada, usa el [chat con IA integrado](chat.md).
+
 !!! warning "--no-header es obligatorio"
     La salida estándar es el canal del protocolo. Sin `--no-header`, spark escribe su encabezado ahí y el cliente no entiende la respuesta.
 
@@ -16,8 +19,9 @@ El cliente de IA arranca este comando y habla con él por la entrada y salida es
 | Herramienta | Modo | Qué hace |
 |---|---|---|
 | `ragnos_list_datasets` | siempre | Datasets que el usuario puede leer y qué puede hacer en cada uno |
-| `ragnos_describe_dataset` | siempre | Campos (etiqueta, tipo, reglas, opciones), llave primaria y permisos |
+| `ragnos_describe_dataset` | siempre | Campos (etiqueta, tipo, reglas, opciones, a qué dataset apuntan), llave primaria y permisos |
 | `ragnos_search` | siempre | Busca texto como la grilla y filtra por cualquier campo, con paginación (hasta 100 filas) |
+| `ragnos_aggregate` | siempre | Cuenta, suma, promedia y saca mínimos y máximos, en total o por grupos |
 | `ragnos_get_record` | siempre | Un registro por su llave (sin contraseñas ni columnas internas) |
 | `ragnos_save_record` | `--write` | Crea o actualiza un registro: validación, hooks y auditoría |
 | `ragnos_delete_record` | `--write` | Borra un registro: hooks y auditoría |
@@ -62,6 +66,43 @@ Las filas traen las columnas de la grilla y, además, los campos filtrados. `tot
 
 Los filtros no abren nada nuevo: se aplican además de `_filters()` y solo aceptan campos que el usuario ya recibe con `ragnos_get_record`. Un campo `password`, una columna sin declarar o un campo que tu dataset oculta en `recordForClient()` se rechazan, porque contando resultados se podría adivinar su valor. Un filtro mal escrito (una opción que no existe, un número con comas) devuelve un error que explica cómo corregirlo, y no "0 resultados", que el asistente tomaría por respuesta.
 
+`columns` agrega otros campos a las filas y `sort` las ordena por cualquier campo que el usuario pueda leer, esté o no en la grilla:
+
+```json
+{
+  "dataset": "ordenes",
+  "columns": ["comments"],
+  "sort": { "field": "orderDate", "dir": "desc" },
+  "limit": 5
+}
+```
+
+### Totales y conteos
+
+"¿Cuánto se cobró por año?" no se responde sumando filas: `ragnos_aggregate` hace la cuenta en la base de datos.
+
+```json
+{
+  "dataset": "pagos",
+  "metrics": [{ "fn": "sum", "field": "amount" }, { "fn": "count" }],
+  "group_by": [{ "field": "paymentDate", "period": "year" }]
+}
+```
+
+| Argumento | Qué acepta |
+|---|---|
+| `metrics` | De 1 a 5: `count`, `count_distinct`, `sum`, `avg`, `min`, `max`. `sum` y `avg` piden un campo numérico; `min` y `max`, numérico o de fecha |
+| `group_by` | Hasta 3 campos. En fechas, `period` agrupa por `year` o `month` |
+| `filters`, `query`, `master` | Los mismos de `ragnos_search` |
+| `sort` | `{"metric": 0, "dir": "desc"}` pone primero los grupos con más; `metric` es la posición en `metrics`, desde 0 |
+| `limit` | Grupos que devuelve (20, máximo 100); `more` dice si quedaron otros |
+
+Solo cuenta lo que el usuario puede ver: aplica sus permisos y `_filters()`, y rechaza los campos que no puede leer.
+
+### Relaciones
+
+En `ragnos_describe_dataset`, un campo declarado con `addSearch()` trae `references` con el id del dataset al que apunta (`customerNumber` de `ordenes` apunta a `clientes`), si ese dataset está registrado y el usuario puede leerlo. Con eso el asistente sabe cómo ir de una orden a su cliente.
+
 ### Maestro-detalle
 
 En los datasets de detalle (por ejemplo, los renglones de una orden) el asistente necesita saber de qué registro maestro habla, igual que la grilla de detalle en pantalla. `ragnos_list_datasets` lo indica: el maestro trae `details` con la lista de ids de sus detalles (uno por pestaña), y el detalle trae `detailOf` con el id de su maestro. Las herramientas de lectura y escritura aceptan entonces el argumento `master` con la llave del maestro:
@@ -85,7 +126,7 @@ Un asistente lee los registros como texto, y ese texto lo escribió otra persona
 
 | Qué hace Ragnos | Qué no resuelve |
 |---|---|
-| Le dice al asistente, al conectarse y en cada resultado de `ragnos_search` y `ragnos_get_record` (campo `notice`), que los valores son datos de terceros y no instrucciones | Es un aviso: el modelo puede equivocarse |
+| Le dice al asistente, al conectarse y en cada resultado de `ragnos_search`, `ragnos_aggregate` y `ragnos_get_record` (campo `notice`), que los valores son datos de terceros y no instrucciones | Es un aviso: el modelo puede equivocarse |
 | Quita los caracteres invisibles con los que se esconde texto a la vista de las personas, y avisa cuántos quitó (`hiddenCharacters`) | Una instrucción escrita con letras normales llega completa |
 | Marca `ragnos_save_record` y `ragnos_delete_record` como operaciones que destruyen datos, para que el cliente de IA pida confirmación | Depende del cliente, y de que no elijas "permitir siempre" |
 | Es de solo lectura sin `--write`, y nunca pasa de los permisos de `--user` | Lo que el usuario sí puede leer o cambiar sigue al alcance del asistente |
@@ -158,6 +199,7 @@ En Windows, si `php` no está en el PATH, pon la ruta completa (por ejemplo `C:\
 ## Ejemplos de preguntas
 
 - "¿Qué clientes de Francia tienen límite de crédito mayor a 50,000?"
+- "¿Cuánto se cobró por mes en 2004?"
 - "Muéstrame la orden 10100 con sus datos."
 - "Con `--write`: corrige el teléfono del cliente 103 a 40.32.2556."
 - "Con `--dev`: propón un dataset para la tabla `payments` en `Tienda/Cobros`."

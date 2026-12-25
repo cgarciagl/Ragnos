@@ -70,6 +70,7 @@ plugins:
             - Herramientas:
                 - PyroStudio: herramientas/pyrostudio.md
                 - Asistentes de IA: herramientas/asistentes_ia.md
+                - Chat con IA integrado: herramientas/chat.md
                 - Servidor MCP: herramientas/mcp.md
             - "🏠 Sitio web": "https://ragnos.build"
         - locale: en
@@ -115,6 +116,7 @@ plugins:
             - Tools:
                 - PyroStudio: herramientas/pyrostudio.md
                 - AI assistants: herramientas/asistentes_ia.md
+                - Built-in AI chat: herramientas/chat.md
                 - MCP server: herramientas/mcp.md
             - "🏠 Website": "https://ragnos.build"
 

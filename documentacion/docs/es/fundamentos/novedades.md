@@ -54,4 +54,5 @@ Ragnos 2.0 es la versión más grande hasta ahora y se publica junto con **PyroS
 | Novedad | Qué te da | Dónde leer más |
 |---|---|---|
 | **Kit para asistentes de IA** | Cada proyecto trae `AGENTS.md` y una guía de Ragnos que Claude Code, Cursor, Copilot y otros leen solos, para que generen código que sigue las reglas del framework. | [Asistentes de IA](../herramientas/asistentes_ia.md) |
+| **Chat con IA integrado** | Tus usuarios preguntan por sus datos dentro de la aplicación, cada quien con sus permisos. Solo consulta y apagado de fábrica; con Claude, OpenAI o un modelo en tu red. | [Chat](../herramientas/chat.md) |
 | **Servidor MCP** | `php spark ragnos:mcp` deja que un asistente consulte (y, si lo permites, modifique) tus datasets con los permisos de un usuario. | [Servidor MCP](../herramientas/mcp.md) |

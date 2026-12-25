@@ -512,6 +512,7 @@ namespace Tests\Ragnos\Mcp {
             $this->assertSame(['F1', 'F3'], $folios(['estado', '=', 'S']));
             $this->assertSame(['F1', 'F3'], $folios(['estado', '=', 'enviado']), 'La etiqueta vale como la clave');
             $this->assertSame(['F2'], $folios(['estado', 'contains', 'P']), 'Una clave exacta también vale en contains');
+            $this->assertSame(['F1', 'F3'], $folios(['estado', 'contains', 'envi']));
             $this->assertSame(['F2'], $folios(['fecha', '>=', '2024-02-01']));
             $this->assertSame(['F3'], $folios(['fecha', 'empty']));
             $this->assertSame(['F1', 'F2'], $folios(['fecha', '!=', '']));
@@ -631,7 +632,8 @@ namespace Tests\Ragnos\Mcp {
             $error(['metrics' => 'count']);
             $error(['group_by' => [['field' => 'pais', 'period' => 'month']]]);
             $error(['group_by' => [['field' => 'fecha', 'period' => 'week']]]);
-            $error(['sort' => ['metric' => 3]]);
+            $error(['group_by' => [['field' => 'pais']], 'sort' => ['metric' => 3]]);
+            $this->assertStringContainsString('group_by', $error(['sort' => ['metric' => 0]]), 'Los 5 que más, sin decir de qué');
 
             [$isError] = $this->tool($server, 'ragnos_aggregate', ['dataset' => 'secreto', 'metrics' => [['fn' => 'count']]]);
             $this->assertTrue($isError);
@@ -684,6 +686,7 @@ namespace Tests\Ragnos\Mcp {
             }
             $this->assertStringContainsString('Operador', $error([['field' => 'pais', 'op' => 'LIKE', 'value' => 'F%']]));
             $this->assertStringContainsString('Pendiente', $error([['field' => 'estado', 'op' => '=', 'value' => 'Perdido']]), 'Dice las opciones, no "0 resultados"');
+            $this->assertStringContainsString('Pendiente', $error([['field' => 'estado', 'op' => 'contains', 'value' => 'xyz']]));
             $this->assertStringContainsString('Crédito', $error([['field' => 'credito', 'op' => '>', 'value' => '50,000']]));
             $error([['field' => 'fecha', 'op' => '>', 'value' => 'ayer']]);
             $error([['field' => 'fecha', 'op' => 'contains', 'value' => '2024']]);

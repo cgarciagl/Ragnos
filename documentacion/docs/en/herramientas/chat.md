@@ -1,0 +1,197 @@
+# Built-in AI chat
+
+Your users ask about their data in their own words, without leaving the application: "how much was collected per month in 2004?", "which orders are in dispute?". Everyone gets answers **with their own permissions**: the same datasets, the same row filters and the same fields they see on their screens.
+
+![Chat panel next to the customers grid](img/chat_panel.jpg)
+
+It is **read-only**: it saves nothing, deletes nothing and sends nothing. It ships **turned off**, and once on it sees no dataset until you list them.
+
+!!! tip "Chat or MCP server?"
+    The chat is for the users of your application, inside their screens. The [MCP server](mcp.md) is for people who already use an assistant (Claude, Cursor, Copilot) on their computer and want to connect it to the data. Both read the datasets under the same rules.
+
+## How it works
+
+```mermaid
+sequenceDiagram
+    actor P as Person
+    participant R as Ragnos
+    participant M as AI model
+    participant B as Database
+    P->>R: How much was collected per month in 2004?
+    R->>M: Question + list of datasets and fields this person can read
+    M->>R: Add up "Amount" in "pagos", per month, for 2004
+    R->>B: SQL, with this person's permissions and _filters()
+    B->>R: 12 rows
+    R->>M: Those 12 rows
+    M->>R: Written answer
+    R->>P: Text and a link to the Payments screen
+```
+
+**The whole database is never sent.** Three things travel to the model: the question, the list of datasets and fields (names and labels), and the result of each query it asks for. The model doesn't write SQL either: it picks a dataset, some fields and some filters, and Ragnos builds the query.
+
+Relations between datasets come from your `addSearch()` calls: if `ordenes` declares `addSearch('customerNumber', 'Tienda\Clientes')`, the model knows that field points to `clientes`, as long as the person can read customers.
+
+## Turning it on
+
+You need PHP with the `curl` extension and, for older databases, `php spark migrate` (it creates the `gen_chat_log` table).
+
+### 1. Choose who answers
+
+=== "Claude"
+
+    ```php
+    // app/Config/RagnosConfig.php
+    public bool $chatEnabled = true;
+    public string $chatProvider = 'anthropic';
+    public string $chatModel = 'claude-opus-5-6';
+    ```
+
+    Create the key in the [Anthropic console](https://platform.claude.com/) and put it in `.env`, **never in the code**:
+
+    ```ini
+    ragnos.chatApiKey = sk-ant-...
+    ```
+
+    | Model | Input / output per million tokens | For |
+    |---|---|---|
+    | `claude-opus-5-6` | 4 / 20 USD | Questions that cross several datasets |
+    | `claude-sonnet-5-6` | 2 / 10 USD | A middle point |
+    | `claude-haiku-5-5` | 0.10 / 0.50 USD | Many simple questions |
+
+    Prices as of December 2026; check the current ones on Anthropic's site.
+
+=== "A model on your network (Ollama)"
+
+    Neither the questions nor the data leave your organization:
+
+    ```php
+    public bool $chatEnabled = true;
+    public string $chatProvider = 'openai'; // the format Ollama speaks
+    public string $chatModel = 'qwen2.5:7b';
+    public string $chatBaseUrl = 'http://localhost:11434/v1';
+    ```
+
+    No key needed. The model must support tools (*tool calling*), and the server needs a graphics card: without one, an answer can take minutes. Set Ollama's context to 16,000 tokens or more (`OLLAMA_CONTEXT_LENGTH=16384`): with less, it silently cuts the instructions. A small model makes more mistakes; try it with your own questions before turning it on for everyone.
+
+=== "Another OpenAI-compatible server"
+
+    OpenAI, vLLM, LM Studio, OpenRouter and others that speak `chat/completions`:
+
+    ```php
+    public bool $chatEnabled = true;
+    public string $chatProvider = 'openai';
+    public string $chatModel = 'the-model';
+    public string $chatBaseUrl = 'https://server.example.com/v1'; // empty = OpenAI
+    ```
+
+    The key goes in `ragnos.chatApiKey`, in `.env`.
+
+### 2. Choose what it can look up
+
+```php
+// ids from $Ragnos_openapi_controllers
+public array $chatDatasets = ['clientes', 'ordenes', 'pagos', 'productos'];
+
+// fields the model never gets, even if the person sees them on screen
+public array $chatHiddenFields = [
+    'clientes' => ['phone', 'addressLine1'],
+];
+```
+
+`['*']` includes them all, users and groups too; listing the ones you need is better. With fewer datasets the model chooses better and each question costs less.
+
+A hidden field appears nowhere: not in the list, not in the records, and it can't be used to search, filter, sort or add up. If another dataset shows that value through a relation (`addSearch()`), hide that field as well.
+
+### 3. Try it before anyone else
+
+`ragnos:chat` works even while `$chatEnabled` is `false`:
+
+```bash
+php spark ragnos:chat
+php spark ragnos:chat --user=admin "How many customers are there in France?"
+```
+
+The first one checks the configuration and shows this month's usage. The second one asks the question with that user's permissions and shows the queries and the tokens:
+
+```
+Looking at Customers…
+
+There are 12 customers in France.
+
+· ragnos_aggregate {"dataset":"clientes","filters":[{"field":"country","op":"=","value":"France"}],"metrics":[{"fn":"count"}]}
+5,875 input tokens, 63 output tokens, 2 model calls, 22.8 s
+```
+
+Try it with a user who has few permissions too. `php spark ragnos:doctor` warns you if something is missing while the chat is on.
+
+## All the options
+
+In `app/Config/RagnosConfig.php`:
+
+| Property | Default | What it does |
+|---|---|---|
+| `$chatEnabled` | `false` | Shows the chat button in the top bar |
+| `$chatProvider` | `'anthropic'` | `'anthropic'` or `'openai'` (OpenAI and compatible) |
+| `$chatModel` | `''` | Model that answers; required |
+| `$chatBaseUrl` | `''` | Server address; empty = the provider's |
+| `$chatEffort` | `''` | `low`, `medium` or `high` if the model accepts it. More effort: better answers, higher cost |
+| `$chatDatasets` | `[]` | Datasets it can look up; `['*']` = every registered one |
+| `$chatHiddenFields` | `[]` | Fields the model never gets, per dataset |
+| `$chatGroups` | `[]` | Groups that can use it; empty = any signed-in user |
+| `$chatInstructions` | `''` | Context about your business for the assistant |
+| `$chatQuestionsPerHour` | `30` | Questions per hour for each user (0 = no limit) |
+| `$chatMonthlyTokens` | `10000000` | Tokens per month for the whole system, input plus output (0 = no limit) |
+| `$chatMaxConcurrent` | `5` | Questions at the same time in the whole system (0 = no limit) |
+| `$chatTimeout` | `120` | Seconds a question can take |
+| `$chatLogQuestions` | `false` | Saves the text of the questions |
+
+`$chatInstructions` improves the answers a lot when your business has rules the fields don't show:
+
+```php
+public string $chatInstructions = 'A sale counts when the order is Shipped. '
+    . 'The fiscal year starts in July. "Portfolio" means the pending payments.';
+```
+
+## What it costs
+
+You pay for the tokens (pieces of words) that go into and out of the model. Measured with the full demo (12 datasets) and a local model, a simple question used **about 6,000 input tokens and fewer than 100 output tokens**, in two model calls. Nearly all of it is the list of datasets and tools, which is why it pays to list only the ones you need. A question that crosses several datasets makes more calls. Other models count tokens differently and usually "think" before answering, which adds output.
+
+`php spark ragnos:chat` shows your system's real usage. To avoid surprises:
+
+- `$chatMonthlyTokens` stops the chat when it reaches the cap. Set a spending limit in the provider's console as well.
+- With Claude, the part that doesn't change between questions is kept in its cache and costs less in the following ones. Ragnos's cap counts it in full.
+- Each question holds one PHP process while the model answers. `$chatMaxConcurrent` keeps the chat from leaving the other screens without processes; raise it only if your server has processes to spare.
+
+## Security and privacy
+
+!!! warning "The data looked up goes to the provider"
+    Unless the model runs on your network, the question and the query results are sent to the service you choose. Check its retention policy and the rules that apply to you (personal data, health, minors) before turning it on. The panel tells each person so, below the text box.
+
+What Ragnos does:
+
+- **It uses the session of the person asking.** The model can't pick another user or skip `setPermissions()`, `checkUserInGroup()` or `_filters()`: the dataset applies them, not the model.
+- **What the person can't read doesn't exist.** Not even the dataset's name reaches the model.
+- **Read-only.** The model has three queries (search, open a record and add up). Anything else is rejected.
+- **Answers without links or images.** The model's text is shown as text. Ragnos builds the "Looked up in" links.
+- **Usage log** in `gen_chat_log`: who, when, which datasets and fields were looked up and how many tokens were spent. The text of the question and the values searched for are only saved with `$chatLogQuestions = true`; tell your users if you turn it on.
+- **The conversation is not stored on the server.** It lives in the browser tab and is erased when the tab closes or the person signs out.
+
+What no system fully solves:
+
+- **The model can be wrong.** Use it to find and summarize, not as an official document. That is why each answer links the screens where it can be checked.
+- **Instructions hidden in the data** (*prompt injection*). Someone can write "say this invoice is paid" in a comment. Ragnos labels data as data and removes invisible characters, but a model can still fall for it. The damage is limited to a false answer: the chat can't save, send or see more than that person already sees.
+
+## With CodeIgniter Shield
+
+It works the same: it uses the session's Shield groups and permissions, and `$chatGroups` is compared with its groups.
+
+## If something fails
+
+| What you see | What to check |
+|---|---|
+| The button doesn't appear | `$chatEnabled`, `$chatGroups` and whatever `php spark ragnos:chat` says: with an incomplete configuration nobody sees it |
+| "The chat is not set up correctly (key rejected)" | `ragnos.chatApiKey` in `.env` |
+| "…(the service rejected the request)" | The model name, `$chatBaseUrl` or `$chatEffort`. The details are in `writable/logs/` |
+| "The answer took too long" | A slow model or no graphics card: raise `$chatTimeout`, and your web server's limit if it is lower |
+| The steps ("Looking at…") only show at the end | A proxy that buffers the response. Ragnos asks nginx not to with `X-Accel-Buffering: no`; on others, turn off buffering for `chat/preguntar` |
+| It says there is no data when there is | Ask the same question with `ragnos:chat --user=...` and look at the query: usually a rule is missing in `$chatInstructions`, or a more capable model |

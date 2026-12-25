@@ -164,6 +164,19 @@ final class ChatSession
             return ['text' => 'No existe ese dataset o esta persona no tiene permiso de verlo. Disponibles: ' . implode(', ', array_keys($this->catalog())), 'error' => true];
         }
 
+        // Un detalle con un maestro equivocado da «0 resultados», que el modelo
+        // tomaría por respuesta: mejor un error que lo corrija.
+        $parent = $this->catalog()[$dataset]['detailOf'] ?? null;
+        if ($parent !== null && in_array($tool, self::TOOLS, true)) {
+            $master = $args['master'] ?? null;
+            $known  = (is_string($master) || is_int($master)) && $master !== ''
+                && $this->isolated(fn (): array => $this->server->call('ragnos_get_record', ['dataset' => $parent, 'id' => $master]))['error'] === null;
+            if (!$known) {
+                return ['text' => "{$dataset} es el detalle de un registro de {$parent}: master debe ser la llave de uno que exista (búscala primero en {$parent}). "
+                    . 'Para consultar todos a la vez usa otro dataset que no sea detalle.', 'error' => true];
+            }
+        }
+
         $result = $this->isolated(fn (): array => $this->server->call($tool, $args));
 
         return $result['error'] !== null
@@ -229,6 +242,7 @@ final class ChatSession
             . 'Hoy es ' . date('Y-m-d') . ".\n\n"
             . "Reglas:\n"
             . "- Todo dato de la respuesta sale de una consulta hecha en esta conversación. No inventes ni supongas valores; si no lo encuentras, dilo.\n"
+            . "- Si preguntan por un nombre, un año o una fecha, consúltalo antes de decir que no hay: puede haber datos de cualquier fecha.\n"
             . "- Para cuántos, cuánto, por mes o los que más, usa ragnos_aggregate: no sumes ni cuentes filas tú.\n"
             . "- Pide solo las columnas y filas que hacen falta. Si puedes hacer varias consultas independientes, pídelas juntas.\n"
             . "- Si una consulta falla, lee el error y corrígela. Si buscas un nombre y no aparece, prueba con una parte.\n"
@@ -254,7 +268,7 @@ final class ChatSession
                 )));
             }
             if (isset($info['detailOf'])) {
-                $line .= ". Es el detalle de {$info['detailOf']}: necesita master = la llave de {$info['detailOf']}";
+                $line .= ". Es el detalle de un registro de {$info['detailOf']}: solo con master = su llave";
             }
             $lines[] = $line;
         }

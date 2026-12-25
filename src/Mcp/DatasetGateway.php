@@ -131,9 +131,15 @@ final class DatasetGateway
                     unset($catalog[$id]['fields'][$i]['references']);
                 }
             }
-            foreach ($info['details'] ?? [] as $detail) {
-                if (isset($catalog[$detail])) {
-                    $catalog[$detail]['detailOf'] ??= $id;
+        }
+        // Un detalle puede colgar de varios maestros: se prefiere uno que no sea a su vez detalle.
+        $details = array_merge([], ...array_map(static fn (array $info): array => $info['details'] ?? [], array_values($catalog)));
+        foreach ([false, true] as $nested) {
+            foreach ($catalog as $id => $info) {
+                foreach (in_array($id, $details, true) === $nested ? ($info['details'] ?? []) : [] as $detail) {
+                    if (isset($catalog[$detail])) {
+                        $catalog[$detail]['detailOf'] ??= $id;
+                    }
                 }
             }
         }
@@ -274,6 +280,9 @@ final class DatasetGateway
             $model->completeFieldList();
             $metrics = $this->metrics($c, $metrics, $id);
             $groups  = $this->groups($c, $groupBy, $id);
+            if ($sort !== [] && $groups === []) {
+                throw new McpToolError("'sort' ordena grupos: falta group_by (p. ej. [{\"field\":\"cliente\"}]). Sin group_by solo hay un total.");
+            }
             if ($filters !== []) {
                 $model->setCodeConditions($this->conditions($c, $filters, $id));
             }
@@ -510,10 +519,21 @@ final class DatasetGateway
             return [$op, $key ?? $value];
         }
         if ($op === 'contains') {
-            // "contiene" busca en las etiquetas; una clave exacta también vale.
-            return $isKey ? ['=', $value] : [$op, $value];
+            // "contiene" busca en las etiquetas; una clave también vale, completa
+            // o una parte que solo tenga ella («Dispute» por «Disputed»).
+            if ($isKey) {
+                return ['=', $value];
+            }
+            $has = static fn (mixed $text): bool => is_scalar($text) && str_contains(PortableSql::fold((string) $text), PortableSql::fold($value));
+            if (array_filter($options, $has) !== []) {
+                return [$op, $value];
+            }
+            $keys = array_values(array_filter(array_map('strval', array_keys($options)), $has));
+            if (count($keys) === 1) {
+                return ['=', $keys[0]];
+            }
         }
-        if ($key === null && in_array($op, ['=', '!='], true)) {
+        if ($key === null && in_array($op, ['=', '!=', 'contains'], true)) {
             $list = array_map(static fn ($k, $label): string => $k . (is_scalar($label) ? " ({$label})" : ''), array_keys($options), $options);
             throw new McpToolError("'{$value}' no es una opción de '{$name}'. Opciones: " . implode(', ', array_slice($list, 0, 50)));
         }

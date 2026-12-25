@@ -30,6 +30,43 @@ namespace App\Controllers\RagnosTestFixtures {
         }
     }
 
+    final class ClientesChat extends RDatasetController
+    {
+        public function __construct()
+        {
+            parent::__construct();
+            $this->checkLogin();
+            $this->setEnableAudit(false);
+            $this->setTitle('Clientes');
+            $this->setTableName('ventasChat');
+            $this->setIdField('id');
+            $this->addField('cliente', ['label' => 'Cliente']);
+            $this->setTableFields(['cliente']);
+            $this->setDetailsController('RagnosTestFixtures\\RenglonesChat');
+        }
+    }
+
+    final class RenglonesChat extends RDatasetController
+    {
+        public function __construct()
+        {
+            parent::__construct();
+            $this->checkLogin();
+            $this->setEnableAudit(false);
+            $this->setTitle('Renglones');
+            $this->setTableName('renglonesChat');
+            $this->setIdField('id');
+            $this->addField('venta', ['label' => 'Venta', 'default' => $this->master, 'type' => 'hidden']);
+            $this->addField('producto', ['label' => 'Producto']);
+            $this->setTableFields(['producto']);
+        }
+
+        public function _filters()
+        {
+            $this->modelo->builder()->where('venta', $this->master);
+        }
+    }
+
     final class NominaChat extends RDatasetController
     {
         public function __construct()
@@ -48,7 +85,9 @@ namespace App\Controllers\RagnosTestFixtures {
 
 namespace Tests\Ragnos\Chat {
 
+    use App\Controllers\RagnosTestFixtures\ClientesChat;
     use App\Controllers\RagnosTestFixtures\NominaChat;
+    use App\Controllers\RagnosTestFixtures\RenglonesChat;
     use App\Controllers\RagnosTestFixtures\VentasChat;
     use CodeIgniter\Config\Services;
     use Ragnos\Chat\AnthropicProvider;
@@ -183,7 +222,7 @@ namespace Tests\Ragnos\Chat {
 
         private function dropTables(): void
         {
-            foreach (['gen_chat_log', 'ventasChat', 'gen_usuarios', 'gen_gruposdeusuarios'] as $table) {
+            foreach (['gen_chat_log', 'renglonesChat', 'ventasChat', 'gen_usuarios', 'gen_gruposdeusuarios'] as $table) {
                 $this->db->query('DROP TABLE IF EXISTS ' . $this->db->escapeIdentifiers($table));
             }
         }
@@ -322,6 +361,26 @@ namespace Tests\Ragnos\Chat {
             $this->assertFalse($record['error']);
             $this->assertTrue($sum['error']);
             $this->assertTrue($payroll['error']);
+        }
+
+        public function testADetailWithoutAValidMasterIsAnErrorAndNotZeroResults(): void
+        {
+            $this->createTestTable('renglonesChat', ['venta' => ['type' => 'INTEGER'], 'producto' => ['type' => 'VARCHAR(50)']]);
+            $this->insertMultiple('renglonesChat', [['venta' => 1, 'producto' => 'Lápiz']]);
+            $config   = $this->config();
+            $provider = new ScriptedProvider([
+                self::calls(...array_map(static fn (array $master): array => ['ragnos_search', ['dataset' => 'renglones'] + $master], [[], ['master' => 'cliente'], ['master' => 999], ['master' => 1]])),
+                self::says('ok'),
+            ]);
+            $entries = [
+                ['id' => 'clientes', 'class' => ClientesChat::class, 'path' => '/clientes'],
+                ['id' => 'renglones', 'class' => RenglonesChat::class, 'path' => '/renglones'],
+            ];
+            $answer = (new ChatRunner($config, $entries, $this->user('admin'), $provider, new ChatLog($config, $this->db)))->run('renglones');
+
+            $this->assertSame([true, true, true, false], array_column($provider->results(), 'error'));
+            $this->assertStringContainsString('Lápiz', $provider->results()[3]['text']);
+            $this->assertSame('/clientes', $answer->sources[0]['path'], 'El enlace va a la pantalla del maestro');
         }
 
         public function testInternalErrorsAreNotShownToTheModel(): void
