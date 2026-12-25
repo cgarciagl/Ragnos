@@ -277,52 +277,58 @@
 <h2 id="encenderlo">Encenderlo</h2>
 <p>Necesitas PHP con la extensión <code>curl</code> y, si la base es anterior, <code>php spark migrate</code> (crea la tabla <code>gen_chat_log</code>).</p>
 <h3 id="1-elige-quien-responde">1. Elige quién responde</h3>
-<p>=== "Claude"</p>
-<div class="highlight"><pre><span></span><code>```php
-// app/Config/RagnosConfig.php
-public bool $chatEnabled = true;
-public string $chatProvider = 'anthropic';
-public string $chatModel = 'claude-opus-5-6';
-```
-
-La clave se crea en la [consola de Anthropic](https://platform.claude.com/) y va en `.env`, **nunca en el código**:
-
-```ini
-ragnos.chatApiKey = sk-ant-...
-```
-
-| Modelo | Entrada / salida por millón de tokens | Para qué |
-|---|---|---|
-| `claude-opus-5-6` | 4 / 20 USD | Preguntas que cruzan varios datasets |
-| `claude-sonnet-5-6` | 2 / 10 USD | Un punto medio |
-| `claude-haiku-5-5` | 0.10 / 0.50 USD | Muchas preguntas sencillas |
-
-Precios de diciembre de 2026; revisa los vigentes en la página de Anthropic.
+<h4 id="claude">Claude</h4>
+<div class="highlight"><pre><span></span><code><a href="#__codelineno-0-1" id="__codelineno-0-1" name="__codelineno-0-1"></a><span class="x">// app/Config/RagnosConfig.php</span>
+<a href="#__codelineno-0-2" id="__codelineno-0-2" name="__codelineno-0-2"></a><span class="x">public bool $chatEnabled = true;</span>
+<a href="#__codelineno-0-3" id="__codelineno-0-3" name="__codelineno-0-3"></a><span class="x">public string $chatProvider = 'anthropic';</span>
+<a href="#__codelineno-0-4" id="__codelineno-0-4" name="__codelineno-0-4"></a><span class="x">public string $chatModel = 'claude-opus-5-6';</span>
 </code></pre></div>
-<p>=== "Modelo en tu red (Ollama)"</p>
-<div class="highlight"><pre><span></span><code>Ni las preguntas ni los datos salen de tu organización:
-
-```php
-public bool $chatEnabled = true;
-public string $chatProvider = 'openai'; // el formato que habla Ollama
-public string $chatModel = 'qwen2.5:7b';
-public string $chatBaseUrl = 'http://localhost:11434/v1';
-```
-
-No necesita clave. El modelo debe aceptar herramientas (*tool calling*), y el servidor, tarjeta gráfica: sin ella, una respuesta puede tardar minutos. Pon el contexto de Ollama en 16,000 tokens o más (`OLLAMA_CONTEXT_LENGTH=16384`): con menos, recorta las instrucciones sin avisar. Un modelo pequeño se equivoca más; pruébalo con tus preguntas antes de encenderlo para todos.
+<p>La clave se crea en la <a href="https://platform.claude.com/">consola de Anthropic</a> y va en <code>.env</code>, <strong>nunca en el código</strong>:</p>
+<div class="highlight"><pre><span></span><code><a href="#__codelineno-1-1" id="__codelineno-1-1" name="__codelineno-1-1"></a><span class="na">ragnos.chatApiKey</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">sk-ant-...</span>
 </code></pre></div>
-<p>=== "Otro compatible con OpenAI"</p>
-<div class="highlight"><pre><span></span><code>OpenAI, vLLM, LM Studio, OpenRouter y otros que hablan `chat/completions`:
-
-```php
-public bool $chatEnabled = true;
-public string $chatProvider = 'openai';
-public string $chatModel = 'el-modelo';
-public string $chatBaseUrl = 'https://servidor.ejemplo.com/v1'; // vacío = OpenAI
-```
-
-La clave va en `ragnos.chatApiKey`, en `.env`.
+<table>
+<thead>
+<tr>
+<th>Modelo</th>
+<th>Entrada / salida por millón de tokens</th>
+<th>Para qué</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>claude-opus-5-6</code></td>
+<td>4 / 20 USD</td>
+<td>Preguntas que cruzan varios datasets</td>
+</tr>
+<tr>
+<td><code>claude-sonnet-5-6</code></td>
+<td>2 / 10 USD</td>
+<td>Un punto medio</td>
+</tr>
+<tr>
+<td><code>claude-haiku-5-5</code></td>
+<td>0.10 / 0.50 USD</td>
+<td>Muchas preguntas sencillas</td>
+</tr>
+</tbody>
+</table>
+<p>Precios de diciembre de 2026; revisa los vigentes en la página de Anthropic.</p>
+<h4 id="modelo-en-tu-red-ollama">Modelo en tu red (Ollama)</h4>
+<p>Ni las preguntas ni los datos salen de tu organización:</p>
+<div class="highlight"><pre><span></span><code><a href="#__codelineno-2-1" id="__codelineno-2-1" name="__codelineno-2-1"></a><span class="x">public bool $chatEnabled = true;</span>
+<a href="#__codelineno-2-2" id="__codelineno-2-2" name="__codelineno-2-2"></a><span class="x">public string $chatProvider = 'openai'; // el formato que habla Ollama</span>
+<a href="#__codelineno-2-3" id="__codelineno-2-3" name="__codelineno-2-3"></a><span class="x">public string $chatModel = 'qwen2.5:7b';</span>
+<a href="#__codelineno-2-4" id="__codelineno-2-4" name="__codelineno-2-4"></a><span class="x">public string $chatBaseUrl = 'http://localhost:11434/v1';</span>
 </code></pre></div>
+<p>No necesita clave. El modelo debe aceptar herramientas (<em>tool calling</em>), y el servidor, tarjeta gráfica: sin ella, una respuesta puede tardar minutos. Pon el contexto de Ollama en 16,000 tokens o más (<code>OLLAMA_CONTEXT_LENGTH=16384</code>): con menos, recorta las instrucciones sin avisar. Un modelo pequeño se equivoca más; pruébalo con tus preguntas antes de encenderlo para todos.</p>
+<h4 id="otro-compatible-con-openai">Otro compatible con OpenAI</h4>
+<p>OpenAI, vLLM, LM Studio, OpenRouter y otros que hablan <code>chat/completions</code>:</p>
+<div class="highlight"><pre><span></span><code><a href="#__codelineno-3-1" id="__codelineno-3-1" name="__codelineno-3-1"></a><span class="x">public bool $chatEnabled = true;</span>
+<a href="#__codelineno-3-2" id="__codelineno-3-2" name="__codelineno-3-2"></a><span class="x">public string $chatProvider = 'openai';</span>
+<a href="#__codelineno-3-3" id="__codelineno-3-3" name="__codelineno-3-3"></a><span class="x">public string $chatModel = 'el-modelo';</span>
+<a href="#__codelineno-3-4" id="__codelineno-3-4" name="__codelineno-3-4"></a><span class="x">public string $chatBaseUrl = 'https://servidor.ejemplo.com/v1'; // vacío = OpenAI</span>
+</code></pre></div>
+<p>La clave va en <code>ragnos.chatApiKey</code>, en <code>.env</code>.</p>
 <h3 id="2-elige-que-puede-consultar">2. Elige qué puede consultar</h3>
 <div class="highlight"><pre><span></span><code><a href="#__codelineno-4-1" id="__codelineno-4-1" name="__codelineno-4-1"></a><span class="x">// ids de $Ragnos_openapi_controllers</span>
 <a href="#__codelineno-4-2" id="__codelineno-4-2" name="__codelineno-4-2"></a><span class="x">public array $chatDatasets = ['clientes', 'ordenes', 'pagos', 'productos'];</span>
