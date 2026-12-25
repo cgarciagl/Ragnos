@@ -55,7 +55,7 @@ The documentation is bilingual: Spanish at `/docs/`, English at `/docs/en/`.
 ## Tools
 
 - [PyroStudio](https://ragnos.build/docs/en/herramientas/pyrostudio/): native MariaDB/MySQL/PostgreSQL/Oracle/Firebird/SQL Server/SQLite desktop client by the author of Ragnos, with SSH and HTTP tunnel for shared hosting and a "Generate Ragnos dataset" command (`ragnos:make --from-spec`); part of the Ragnos + PyroStudio ecosystem.
-- [Built-in AI chat](https://ragnos.build/docs/en/herramientas/chat/): a read-only panel where the application's users ask about their data with their own permissions; off by default, `$chatEnabled` in RagnosConfig, Claude or any OpenAI-compatible server (Ollama).
+- [Built-in AI chat](https://ragnos.build/docs/en/herramientas/chat/): a read-only panel where the application's users ask about their data with their own permissions; off by default, `$chatEnabled` in RagnosConfig, Claude, Gemini or any OpenAI-compatible server (Ollama).
 - [MCP server](https://ragnos.build/docs/en/herramientas/mcp/): `php spark ragnos:mcp --no-header --user=<login>` lets AI assistants read (and with `--write`, change) datasets with that user's permissions.
 - [AI assistants](https://ragnos.build/docs/en/herramientas/asistentes_ia/): the AGENTS.md kit every project ships.
 

@@ -1,6 +1,17 @@
 # Ragnos v2.0.0
 
-The biggest Ragnos release so far, published together with **PyroStudio 2.0**. It adds five new database engines (PostgreSQL, SQLite, Oracle, Firebird and SQL Server), AI integration, bulk work on records, finer permissions, two-step verification and declarative dashboards. It also includes everything planned for 1.2, which was never released on its own.
+The biggest Ragnos release so far, published together with **PyroStudio 2.0**. Its star feature is an **AI chat your users can ask about their data**, each with their own permissions. It also adds five new database engines (PostgreSQL, SQLite, Oracle, Firebird and SQL Server), AI integration, bulk work on records, finer permissions, two-step verification and declarative dashboards, plus everything planned for 1.2, which was never released on its own.
+
+### 💬 Ask your system
+
+**Your users ask about their data in their own words, inside the application, and everyone sees only what they should.** "Which 5 customers have paid the most?" gets a table for the administrator with every customer, and for a salesperson only with theirs: the chat reads your datasets with the permissions, row filters and fields of whoever is asking.
+
+- **Read-only.** It can't save or delete, and the model never writes SQL: it picks a dataset, fields and filters, and Ragnos builds the query. Every answer links to the screens it looked up, and says so when it answered without looking anything up.
+- **Your data goes where you decide.** Claude, Gemini, OpenAI or any compatible server, including a model on your own network (Ollama). The database is never sent: only the conversation, the names of the datasets and fields that person can read, and the result of each query.
+- **Off by default.** You turn it on (`RagnosConfig::$chatEnabled`), list the datasets it can look up and name the fields it never gets.
+- **Under control.** Limits per user and per month, a usage log in `gen_chat_log`, and `php spark ragnos:chat` to test it with any user's permissions before anyone else sees it. No new dependencies.
+
+Like any AI model, it can be wrong: try it with your own questions first. Guide: [Built-in AI chat](https://ragnos.build/docs/en/herramientas/chat/).
 
 ### 🗄️ Five new database engines
 
@@ -11,7 +22,6 @@ The biggest Ragnos release so far, published together with **PyroStudio 2.0**. I
 ### 🤖 AI
 
 - **AI assistant kit:** every project ships `ai/ragnos-guide.md`, `AGENTS.md`, `CLAUDE.md`, a Cursor rule and Copilot instructions, so Claude Code, Cursor, Copilot and others write idiomatic Ragnos code. The site also publishes `llms.txt` and `llms-full.txt`.
-- **Built-in AI chat:** your users ask about their data in their own words from a panel in the application ("how much was collected per month?"), each with their own permissions, row filters and fields. Read-only and off by default (`RagnosConfig::$chatEnabled`); you list the datasets it can look up and the fields it never gets. Works with Claude, Google Gemini, OpenAI and compatible servers, including a model on your own network (Ollama). Limits per user and per month, usage log in `gen_chat_log`, `php spark ragnos:chat` to test it. No new dependencies.
 - **MCP server:** `php spark ragnos:mcp --no-header --user=<login>` lets AI clients query your app's data over stdio, with that user's permissions and row filters. Read-only by default; `--write` saves and deletes through validation, hooks and audit; `--dev` adds table inspection and dataset proposals. Searches take per-field `filters` (`=`, `>`, `contains`, `empty`...) on any field the user can read, in the grid or not, plus extra `columns` and `sort`; `ragnos_aggregate` counts, adds up and averages per group or month; relations declared with `addSearch()` are named. Detail datasets take a `master` argument. Works with native authentication and with CodeIgniter Shield (`--user` is then the Shield username or email). It speaks MCP 2026-07-28 and the earlier `initialize` handshake.
 
 ### ⚡ Productivity

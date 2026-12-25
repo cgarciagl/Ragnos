@@ -36,6 +36,8 @@
         </a>
         <nav class="nav-links">
           <a href="#modernize" data-lang="es">Modernizar con IA</a>
+          <a href="#chat" data-lang="es">Chat con IA</a>
+          <a href="#chat" data-lang="en" class="hidden">AI chat</a>
           <a href="#features-grid" data-lang="es">Características</a>
           <a href="#modernize" data-lang="en" class="hidden">Modernize with AI</a>
           <a href="#features-grid" data-lang="en" class="hidden">Features</a>
@@ -137,6 +139,9 @@
               <span class="play-icon">▶</span> Watch live demo
             </a>
           </div>
+
+          <a class="hero-chat" href="#chat" data-lang="es"><span class="ai-tag">2.0</span> Tus usuarios también podrán preguntarle a su sistema <span class="arrow">↓</span></a>
+          <a class="hero-chat hidden" href="#chat" data-lang="en"><span class="ai-tag">2.0</span> Your users will be able to ask their system, too <span class="arrow">↓</span></a>
 
           <div class="hero-stats">
             <div class="stat">
@@ -326,12 +331,99 @@
       </div>
     </section>
 
+    <!-- AI chat for end users -->
+    <section class="chat-section" id="chat">
+      <div class="section-container">
+        <div class="section-header">
+          <span class="eyebrow" data-lang="es">02 / Chat con IA</span>
+          <span class="eyebrow hidden" data-lang="en">02 / AI chat</span>
+          <h2 data-lang="es">
+            Pregúntale a tu sistema. <em class="serif-accent">Cada persona ve solo lo que le toca.</em>
+          </h2>
+          <h2 data-lang="en" class="hidden">
+            Ask your system. <em class="serif-accent">Everyone sees only what they should.</em>
+          </h2>
+          <p data-lang="es">
+            Tus usuarios preguntan con sus palabras, dentro de la aplicación, y
+            reciben la respuesta con sus propios permisos. Sin pedir un reporte
+            y sin exportar a Excel.
+          </p>
+          <p data-lang="en" class="hidden">
+            Your users ask in their own words, inside the application, and get
+            the answer with their own permissions. No report to request, no
+            export to Excel.
+          </p>
+          <span class="chat-soon" data-lang="es">Llega con Ragnos 2.0</span>
+          <span class="chat-soon hidden" data-lang="en">Coming with Ragnos 2.0</span>
+        </div>
+
+        <figure class="chat-video">
+          <video data-lang="es" controls muted playsinline preload="none" width="1200" height="750" poster="./assets/img/chat/video-es.jpg" aria-label="Video sin sonido: dos personas hacen la misma pregunta al chat y cada una recibe su propia respuesta">
+            <source src="./assets/video/chat-es.mp4" type="video/mp4" />
+          </video>
+          <video data-lang="en" class="hidden" controls muted playsinline preload="none" width="1200" height="750" poster="./assets/img/chat/video-en.jpg" aria-label="Silent video: two people ask the chat the same question and each gets their own answer">
+            <source src="./assets/video/chat-en.mp4" type="video/mp4" />
+          </video>
+          <figcaption data-lang="es">Respuestas reales de un modelo abierto (Qwen 3.5, 9B) instalado en el mismo servidor, con los datos de la demo. Recortamos la espera: ese equipo no tiene tarjeta gráfica.</figcaption>
+          <figcaption data-lang="en" class="hidden">Real answers from an open model (Qwen 3.5, 9B) running on the same server, with the demo data. The waiting time is cut: that machine has no graphics card.</figcaption>
+        </figure>
+
+        <div class="chat-pair">
+          <figure>
+            <figcaption>
+              <strong data-lang="es">Administrador</strong><strong data-lang="en" class="hidden">Administrator</strong>
+              <span data-lang="es">ve a todos los clientes</span><span data-lang="en" class="hidden">sees every customer</span>
+            </figcaption>
+            <img data-lang="es" src="./assets/img/chat/admin-es.jpg" alt="El chat responde al administrador con cinco clientes; el primero es Euro+ Shopping Channel, con $715,738.98" loading="lazy" width="718" height="835" />
+            <img data-lang="en" class="hidden" src="./assets/img/chat/admin-en.jpg" alt="The chat answers the administrator with five customers; the first is Euro+ Shopping Channel, with $715,738.98" loading="lazy" width="718" height="835" />
+          </figure>
+          <figure>
+            <figcaption>
+              <strong data-lang="es">Pamela, vendedora</strong><strong data-lang="en" class="hidden">Pamela, salesperson</strong>
+              <span data-lang="es">ve solo a los suyos</span><span data-lang="en" class="hidden">sees only her own</span>
+            </figcaption>
+            <img data-lang="es" src="./assets/img/chat/pamela-es.jpg" alt="A la misma pregunta, el chat responde a Pamela con cinco clientes suyos; el primero es Rovelli Gifts, con $127,529.69" loading="lazy" width="718" height="835" />
+            <img data-lang="en" class="hidden" src="./assets/img/chat/pamela-en.jpg" alt="To the same question, the chat answers Pamela with five of her own customers; the first is Rovelli Gifts, with $127,529.69" loading="lazy" width="718" height="835" />
+          </figure>
+        </div>
+
+        <p class="chat-note" data-lang="es">La diferencia es un <code>_filters()</code> en los datasets de clientes y pagos, el mismo que limita sus pantallas.</p>
+        <p class="chat-note hidden" data-lang="en">The difference is a <code>_filters()</code> in the customers and payments datasets, the same one that limits her screens.</p>
+
+        <ul class="chat-points">
+          <li>
+            <h3 data-lang="es">Los permisos que ya declaraste</h3>
+            <h3 data-lang="en" class="hidden">The permissions you already declared</h3>
+            <p data-lang="es">El chat lee tus datasets con <code>setPermissions()</code> y <code>_filters()</code>, igual que las pantallas. Lo que una persona no puede ver, el modelo no lo recibe.</p>
+            <p data-lang="en" class="hidden">The chat reads your datasets through <code>setPermissions()</code> and <code>_filters()</code>, just like the screens. What a person can't see never reaches the model.</p>
+          </li>
+          <li>
+            <h3 data-lang="es">Solo consulta</h3>
+            <h3 data-lang="en" class="hidden">Read-only</h3>
+            <p data-lang="es">No guarda, no borra y no escribe SQL: Ragnos arma cada consulta y enlaza la pantalla de donde salió el dato. Como toda IA, puede equivocarse: ahí lo compruebas.</p>
+            <p data-lang="en" class="hidden">It can't save or delete, and it doesn't write SQL: Ragnos builds each query and links the screen the data came from. Like any AI, it can be wrong: that is where you check.</p>
+          </li>
+          <li>
+            <h3 data-lang="es">Tú decides a dónde van los datos</h3>
+            <h3 data-lang="en" class="hidden">You decide where the data goes</h3>
+            <p data-lang="es">Conéctalo a Claude, a Gemini, a OpenAI o a un modelo en tu propia red. Viene apagado, y tú eliges qué datasets y campos participan.</p>
+            <p data-lang="en" class="hidden">Connect it to Claude, Gemini, OpenAI or a model on your own network. It ships turned off, and you choose which datasets and fields take part.</p>
+          </li>
+        </ul>
+
+        <p class="chat-more">
+          <a class="feature-link" href="./docs/herramientas/chat/" data-lang="es">Cómo funciona y cómo encenderlo <span class="arrow">→</span></a>
+          <a class="feature-link hidden" href="./docs/en/herramientas/chat/" data-lang="en">How it works and how to turn it on <span class="arrow">→</span></a>
+        </p>
+      </div>
+    </section>
+
     <!-- Code Example Section -->
     <section class="code-section" id="code">
       <div class="section-container">
         <div class="section-header section-header-left">
-          <span class="eyebrow" data-lang="es">02 / Lo que revisas</span>
-          <span class="eyebrow hidden" data-lang="en">02 / What you review</span>
+          <span class="eyebrow" data-lang="es">03 / Lo que revisas</span>
+          <span class="eyebrow hidden" data-lang="en">03 / What you review</span>
           <h2 data-lang="es">
             Una clase. <em class="serif-accent">Todo lo que revisas.</em>
           </h2>
@@ -475,8 +567,8 @@
     <section class="ai-section" id="ai">
       <div class="section-container">
         <div class="section-header section-header-left">
-          <span class="eyebrow" data-lang="es">03 / Inteligencia artificial</span>
-          <span class="eyebrow hidden" data-lang="en">03 / Artificial intelligence</span>
+          <span class="eyebrow" data-lang="es">04 / Inteligencia artificial</span>
+          <span class="eyebrow hidden" data-lang="en">04 / Artificial intelligence</span>
           <h2 data-lang="es">
             Integra tus sistemas <em class="serif-accent">con la IA, con control.</em>
           </h2>
@@ -510,26 +602,6 @@
             <a class="feature-link hidden" href="./docs/en/herramientas/mcp/" data-lang="en">Connect an assistant <span class="arrow">→</span></a>
           </article>
           <article class="ai-card">
-            <span class="ai-tag">Chat</span>
-            <h3 data-lang="es">Chat con IA para tus usuarios</h3>
-            <h3 data-lang="en" class="hidden">AI chat for your users</h3>
-            <p data-lang="es">
-              Tus usuarios preguntan «¿cuánto se cobró por mes?» sin salir de la
-              aplicación, y cada quien recibe respuestas
-              <strong>con sus propios permisos</strong>. Solo consulta. Con Claude,
-              OpenAI o un modelo en tu propia red.
-            </p>
-            <p data-lang="en" class="hidden">
-              Your users ask “how much was collected per month?” without leaving
-              the application, and everyone gets answers
-              <strong>with their own permissions</strong>. Read-only. With Claude,
-              OpenAI or a model on your own network.
-            </p>
-            <pre class="ai-cmd">public bool $chatEnabled = true;</pre>
-            <a class="feature-link" href="./docs/herramientas/chat/" data-lang="es">Encender el chat <span class="arrow">→</span></a>
-            <a class="feature-link hidden" href="./docs/en/herramientas/chat/" data-lang="en">Turn on the chat <span class="arrow">→</span></a>
-          </article>
-          <article class="ai-card">
             <span class="ai-tag">AGENTS.md</span>
             <h3 data-lang="es">Kit para asistentes de código</h3>
             <h3 data-lang="en" class="hidden">Kit for coding assistants</h3>
@@ -556,8 +628,8 @@
     <section class="tour-section" id="tour">
       <div class="section-container">
         <div class="section-header">
-          <span class="eyebrow" data-lang="es">04 / Recorrido</span>
-          <span class="eyebrow hidden" data-lang="en">04 / Tour</span>
+          <span class="eyebrow" data-lang="es">05 / Recorrido</span>
+          <span class="eyebrow hidden" data-lang="en">05 / Tour</span>
           <h2 data-lang="es">
             Lo que obtienes <em class="serif-accent">sin escribir vistas.</em>
           </h2>
@@ -673,8 +745,8 @@
     <section class="capabilities-section" id="features-grid">
       <div class="section-container">
         <div class="section-header section-header-left">
-          <span class="eyebrow" data-lang="es">05 / Más allá del CRUD</span>
-          <span class="eyebrow hidden" data-lang="en">05 / Beyond CRUD</span>
+          <span class="eyebrow" data-lang="es">06 / Más allá del CRUD</span>
+          <span class="eyebrow hidden" data-lang="en">06 / Beyond CRUD</span>
           <h2 data-lang="es">
             Lo que un sistema de gestión <em class="serif-accent">de verdad necesita.</em>
           </h2>
@@ -807,8 +879,8 @@
     <section class="install-section" id="install">
       <div class="section-container">
         <div class="section-header section-header-left">
-          <span class="eyebrow" data-lang="es">06 / Instalación</span>
-          <span class="eyebrow hidden" data-lang="en">06 / Installation</span>
+          <span class="eyebrow" data-lang="es">07 / Instalación</span>
+          <span class="eyebrow hidden" data-lang="en">07 / Installation</span>
           <h2 data-lang="es">
             Tu motor, tu forma de instalar, <em class="serif-accent">el mismo código.</em>
           </h2>
@@ -911,8 +983,8 @@ php spark serve</pre>
       <div class="section-container">
         <div class="eco-card">
           <div class="eco-head">
-            <span class="eyebrow" data-lang="es">07 / Ecosistema</span>
-            <span class="eyebrow hidden" data-lang="en">07 / Ecosystem</span>
+            <span class="eyebrow" data-lang="es">08 / Ecosistema</span>
+            <span class="eyebrow hidden" data-lang="en">08 / Ecosystem</span>
             <div class="eco-brands">
               <span class="eco-brand">Ragnos</span>
               <span class="eco-plus">+</span>
@@ -996,8 +1068,8 @@ php spark serve</pre>
     <section class="video-section">
       <div class="section-container">
         <div class="section-header">
-          <span class="eyebrow" data-lang="es">08 / Demo</span>
-          <span class="eyebrow hidden" data-lang="en">08 / Demo</span>
+          <span class="eyebrow" data-lang="es">09 / Demo</span>
+          <span class="eyebrow hidden" data-lang="en">09 / Demo</span>
           <h2 data-lang="es">
             Ragnos <em class="serif-accent">en acción.</em>
           </h2>
@@ -1062,8 +1134,8 @@ php spark serve</pre>
     <section class="about-section" id="about">
       <div class="section-container">
         <div class="section-header section-header-left">
-          <span class="eyebrow" data-lang="es">09 / Qué es Ragnos</span>
-          <span class="eyebrow hidden" data-lang="en">09 / What is Ragnos</span>
+          <span class="eyebrow" data-lang="es">10 / Qué es Ragnos</span>
+          <span class="eyebrow hidden" data-lang="en">10 / What is Ragnos</span>
           <h2 data-lang="es">
             Programación declarativa
             <em class="serif-accent">sin renunciar a PHP.</em>
@@ -1143,8 +1215,8 @@ php spark serve</pre>
     <section class="features-section" id="features">
       <div class="section-container">
         <div class="section-header">
-          <span class="eyebrow" data-lang="es">10 / Arquitectura</span>
-          <span class="eyebrow hidden" data-lang="en">10 / Architecture</span>
+          <span class="eyebrow" data-lang="es">11 / Arquitectura</span>
+          <span class="eyebrow hidden" data-lang="en">11 / Architecture</span>
           <h2 data-lang="es">
             Pensado para <em class="serif-accent">escalar.</em>
           </h2>
@@ -1415,9 +1487,9 @@ php spark serve</pre>
             </a>
           </div>
           <div class="book-content">
-            <span class="eyebrow" data-lang="es">11 / Manual oficial</span>
+            <span class="eyebrow" data-lang="es">12 / Manual oficial</span>
             <span class="eyebrow hidden" data-lang="en"
-              >11 / Official manual</span
+              >12 / Official manual</span
             >
             <h2 data-lang="es">
               Domina <em class="serif-accent">el framework.</em>
@@ -1485,8 +1557,8 @@ php spark serve</pre>
       <div class="section-container">
         <div class="community-card">
           <div class="community-grid-bg" aria-hidden="true"></div>
-          <span class="eyebrow" data-lang="es">12 / Comunidad</span>
-          <span class="eyebrow hidden" data-lang="en">12 / Community</span>
+          <span class="eyebrow" data-lang="es">13 / Comunidad</span>
+          <span class="eyebrow hidden" data-lang="en">13 / Community</span>
           <h2 data-lang="es">
             Construyamos <em class="serif-accent">algo enorme.</em>
           </h2>
