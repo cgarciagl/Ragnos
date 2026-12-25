@@ -6,7 +6,8 @@ namespace Ragnos\Chat;
 
 /**
  * Servidores compatibles con la API de OpenAI (chat/completions con
- * herramientas): OpenAI, Ollama, vLLM, LM Studio, OpenRouter y otros.
+ * herramientas): OpenAI, Google (Gemini), Ollama, vLLM, LM Studio, OpenRouter y
+ * otros.
  */
 final class OpenAiProvider implements ChatProvider
 {
@@ -38,9 +39,10 @@ final class OpenAiProvider implements ChatProvider
             $official ? 'max_completion_tokens' : 'max_tokens' => self::MAX_TOKENS,
         ];
         if ($tools !== []) {
+            $google           = $this->config->provider() === 'google';
             $payload['tools'] = array_map(static fn (array $tool): array => [
                 'type'     => 'function',
-                'function' => ['name' => $tool['name'], 'description' => $tool['description'], 'parameters' => $tool['inputSchema']],
+                'function' => ['name' => $tool['name'], 'description' => $tool['description'], 'parameters' => $google ? self::plainSchema($tool['inputSchema']) : $tool['inputSchema']],
             ], $tools);
         }
         if ($this->config->effort() !== '') {
@@ -76,14 +78,42 @@ final class OpenAiProvider implements ChatProvider
             }
         }
 
+        // Google no cuenta en completion_tokens lo que el modelo pensó, y lo cobra.
+        $in  = (int) ($data['usage']['prompt_tokens'] ?? 0);
+        $out = max((int) ($data['usage']['completion_tokens'] ?? 0), (int) ($data['usage']['total_tokens'] ?? 0) - $in);
+
         return new ChatReply(
             // Hay servidores que dejan el razonamiento dentro del texto.
             trim((string) preg_replace('#<think>.*?(</think>|$)#s', '', (string) ($message['content'] ?? ''))),
             $calls,
             $raw,
-            (int) ($data['usage']['prompt_tokens'] ?? 0),
-            (int) ($data['usage']['completion_tokens'] ?? 0),
+            $in,
+            $out,
             $finish === 'length',
         );
+    }
+
+    /**
+     * Google acepta solo una parte de JSON Schema: un tipo por campo y sin
+     * additionalProperties ni default. Ragnos revisa los argumentos de todos modos.
+     *
+     * @param array<string, mixed> $schema
+     *
+     * @return array<string, mixed>
+     */
+    private static function plainSchema(array $schema): array
+    {
+        unset($schema['additionalProperties'], $schema['default']);
+        if (is_array($schema['type'] ?? null)) {
+            $schema['type'] = $schema['type'][0];
+        }
+        if (is_array($schema['items'] ?? null)) {
+            $schema['items'] = self::plainSchema($schema['items']);
+        }
+        if (is_array($schema['properties'] ?? null)) {
+            $schema['properties'] = array_map(self::plainSchema(...), $schema['properties']);
+        }
+
+        return $schema;
     }
 }

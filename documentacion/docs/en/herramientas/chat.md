@@ -60,6 +60,29 @@ ragnos.chatApiKey = sk-ant-...
 
 Prices as of December 2026; check the current ones on Anthropic's site.
 
+#### Google (Gemini)
+
+```php
+public bool $chatEnabled = true;
+public string $chatProvider = 'google';
+public string $chatModel = 'gemini-3.8-flash';
+```
+
+Create the key in [Google AI Studio](https://aistudio.google.com/apikey) and put it in `ragnos.chatApiKey`, in `.env`.
+
+| Model | Input / output per million tokens | Free tier |
+|---|---|---|
+| `gemini-4-argon` | 4 / 20 USD | No |
+| `gemini-3.8-flash` | 1.50 / 7.50 USD | Yes, few requests per day |
+| `gemini-3.5-flash-lite` | 0.30 / 2.50 USD | Yes, more requests per day |
+
+Prices from January 2027; check the current ones on [Google's page](https://ai.google.dev/gemini-api/docs/pricing). A question takes two or more requests. Your project's free limit is shown in AI Studio and resets at midnight, Pacific time.
+
+!!! danger "The free tier is only for tests with made-up data"
+    Under [Google's terms](https://ai.google.dev/gemini-api/terms), on the free tier what you send and what it answers is used to improve their products, and a person may read it. Google asks you not to send personal, sensitive or confidential data there. Use it with the demo database; for real data, turn on billing for the project.
+
+    The same terms forbid using the service in applications aimed at people under 18 or likely to be used by them, and require the paid tier if your users are in the European Economic Area, Switzerland or the United Kingdom.
+
 #### A model on your network (Ollama)
 
 Neither the questions nor the data leave your organization:
@@ -131,7 +154,7 @@ In `app/Config/RagnosConfig.php`:
 | Property | Default | What it does |
 |---|---|---|
 | `$chatEnabled` | `false` | Shows the chat button in the top bar |
-| `$chatProvider` | `'anthropic'` | `'anthropic'` or `'openai'` (OpenAI and compatible) |
+| `$chatProvider` | `'anthropic'` | `'anthropic'`, `'google'` (Gemini) or `'openai'` (OpenAI and compatible) |
 | `$chatModel` | `''` | Model that answers; required |
 | `$chatBaseUrl` | `''` | Server address; empty = the provider's |
 | `$chatEffort` | `''` | `low`, `medium` or `high` if the model accepts it. More effort: better answers, higher cost |
@@ -192,6 +215,7 @@ It works the same: it uses the session's Shield groups and permissions, and `$ch
 |---|---|
 | The button doesn't appear | `$chatEnabled`, `$chatGroups` and whatever `php spark ragnos:chat` says: with an incomplete configuration nobody sees it |
 | "The chat is not set up correctly (key rejected)" | `ragnos.chatApiKey` in `.env` |
+| "The chat has used up its quota…" | The daily limit of the free tier, or your account's balance with the provider |
 | "…(the service rejected the request)" | The model name, `$chatBaseUrl` or `$chatEffort`. The details are in `writable/logs/` |
 | "The answer took too long" | A slow model or no graphics card: raise `$chatTimeout`, and your web server's limit if it is lower |
 | The steps ("Looking at…") only show at the end | A proxy that buffers the response. Ragnos asks nginx not to with `X-Accel-Buffering: no`; on others, turn off buffering for `chat/preguntar` |

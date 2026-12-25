@@ -60,6 +60,29 @@ ragnos.chatApiKey = sk-ant-...
 
 Precios de diciembre de 2026; revisa los vigentes en la página de Anthropic.
 
+#### Google (Gemini)
+
+```php
+public bool $chatEnabled = true;
+public string $chatProvider = 'google';
+public string $chatModel = 'gemini-3.8-flash';
+```
+
+La clave se crea en [Google AI Studio](https://aistudio.google.com/apikey) y va en `ragnos.chatApiKey`, en `.env`.
+
+| Modelo | Entrada / salida por millón de tokens | Nivel gratuito |
+|---|---|---|
+| `gemini-4-argon` | 4 / 20 USD | No |
+| `gemini-3.8-flash` | 1.50 / 7.50 USD | Sí, pocas peticiones al día |
+| `gemini-3.5-flash-lite` | 0.30 / 2.50 USD | Sí, más peticiones al día |
+
+Precios desde enero de 2027; revisa los vigentes en la [página de Google](https://ai.google.dev/gemini-api/docs/pricing). Una pregunta usa dos peticiones o más. El límite gratuito de tu proyecto se ve en AI Studio y se reinicia a medianoche, hora del Pacífico.
+
+!!! danger "El nivel gratuito es solo para pruebas con datos ficticios"
+    Según las [condiciones de Google](https://ai.google.dev/gemini-api/terms), en el nivel gratuito lo que envías y lo que responde sirve para mejorar sus productos, y puede leerlo una persona. Google pide no enviar ahí datos personales, sensibles ni confidenciales. Úsalo con la base de demostración; para datos reales, activa la facturación del proyecto.
+
+    Las mismas condiciones prohíben usar el servicio en aplicaciones dirigidas a menores de 18 años o que ellos probablemente usen, y exigen el nivel de pago si tus usuarios están en el Espacio Económico Europeo, Suiza o el Reino Unido.
+
 #### Modelo en tu red (Ollama)
 
 Ni las preguntas ni los datos salen de tu organización:
@@ -131,7 +154,7 @@ En `app/Config/RagnosConfig.php`:
 | Propiedad | De fábrica | Qué hace |
 |---|---|---|
 | `$chatEnabled` | `false` | Muestra el botón del chat en la barra superior |
-| `$chatProvider` | `'anthropic'` | `'anthropic'` u `'openai'` (OpenAI y compatibles) |
+| `$chatProvider` | `'anthropic'` | `'anthropic'`, `'google'` (Gemini) u `'openai'` (OpenAI y compatibles) |
 | `$chatModel` | `''` | Modelo que responde; obligatorio |
 | `$chatBaseUrl` | `''` | Dirección del servidor; vacío = la del proveedor |
 | `$chatEffort` | `''` | `low`, `medium` o `high` si el modelo lo acepta. Más esfuerzo: mejor respuesta, más costo |
@@ -192,6 +215,7 @@ Funciona igual: usa los grupos y permisos de Shield de la sesión, y `$chatGroup
 |---|---|
 | No aparece el botón | `$chatEnabled`, `$chatGroups` y lo que diga `php spark ragnos:chat`: con la configuración incompleta no se muestra a nadie |
 | "El chat no está bien configurado (clave rechazada)" | `ragnos.chatApiKey` en `.env` |
+| "El chat agotó su cuota…" | El límite diario del nivel gratuito o el saldo de tu cuenta con el proveedor |
 | "…(el servicio rechazó la petición)" | El nombre del modelo, `$chatBaseUrl` o `$chatEffort`. El detalle queda en `writable/logs/` |
 | "La respuesta tardó demasiado" | Un modelo lento o sin tarjeta gráfica: sube `$chatTimeout`, y el límite de tu servidor web si es menor |
 | Los pasos ("Consultando…") no se ven hasta el final | Un proxy que junta la respuesta. Ragnos se lo pide a nginx con `X-Accel-Buffering: no`; en otros, desactiva el *buffering* para `chat/preguntar` |

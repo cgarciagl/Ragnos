@@ -15,7 +15,12 @@ use Ragnos\Auth\RagnosAuthInterface;
  */
 final class ChatConfig
 {
-    public const PROVIDERS = ['anthropic', 'openai'];
+    public const PROVIDERS = ['anthropic', 'openai', 'google'];
+
+    private const URLS = [
+        'openai' => 'https://api.openai.com/v1',
+        'google' => 'https://generativelanguage.googleapis.com/v1beta/openai',
+    ];
 
     private const DEFAULTS = [
         'chatEnabled'          => false,
@@ -74,7 +79,7 @@ final class ChatConfig
     {
         $url = rtrim(trim($this->values['chatBaseUrl']), '/');
 
-        return $url !== '' ? $url : ($this->provider() === 'openai' ? 'https://api.openai.com/v1' : 'https://api.anthropic.com');
+        return $url !== '' ? $url : (self::URLS[$this->provider()] ?? 'https://api.anthropic.com');
     }
 
     public function effort(): string

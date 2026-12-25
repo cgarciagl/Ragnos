@@ -13,6 +13,7 @@ class ChatHttp
     private const MAX_BYTES   = 4_000_000;
     private const RETRY       = [408, 429, 500, 502, 503, 504, 529];
     private const MAX_RETRIES = 2;
+    private const MAX_WAIT    = 60.0;
 
     /**
      * @param array<string, string> $headers
@@ -47,15 +48,24 @@ class ChatHttp
             }
 
             // Saturado o caído un momento: se intenta de nuevo si todavía hay tiempo.
-            $wait = min(20.0, max(1.0 + 2 * $attempt, $wait));
-            if ($attempt < self::MAX_RETRIES && ($status === 0 || in_array($status, self::RETRY, true)) && microtime(true) + $wait + 5 < $deadline) {
+            // Google dice cuánto esperar en el cuerpo, no en Retry-After.
+            if ($wait === 0.0 && preg_match('/"retryDelay":\s*"(\d+(?:\.\d+)?)s"/', $text, $m) === 1) {
+                $wait = ceil((float) $m[1]);
+            }
+            $wait = max(1.0 + 2 * $attempt, $wait);
+            // Cuota del día o saldo agotados: insistir no sirve.
+            $spent = $status === 429 && preg_match('/PerDay|insufficient_quota/i', $text) === 1;
+            if (!$spent && $wait <= self::MAX_WAIT && $attempt < self::MAX_RETRIES && ($status === 0 || in_array($status, self::RETRY, true)) && microtime(true) + $wait + 5 < $deadline) {
                 $this->pause($wait, $keepGoing);
                 continue;
             }
 
             $detail = "HTTP {$status} de {$url}: " . ($error !== '' ? $error : mb_substr($text, 0, 500));
             throw new ChatException(match (true) {
+                $spent => 'quota',
                 $status === 401, $status === 403 => 'credentials',
+                // Google contesta 400, y no 401, a una clave equivocada o vencida.
+                $status === 400 && preg_match('/API_KEY_INVALID|valid (?:api|auth) key|api key (?:not valid|expired)/i', $text) === 1 => 'credentials',
                 $status === 429, $status === 529 => 'busy',
                 $status === 400, $status === 404, $status === 413, $status === 422 => 'rejected',
                 default => 'unavailable',

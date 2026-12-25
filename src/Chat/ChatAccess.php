@@ -23,7 +23,7 @@ final class ChatAccess
 
     public static function provider(ChatConfig $config): ChatProvider
     {
-        return $config->provider() === 'openai' ? new OpenAiProvider($config) : new AnthropicProvider($config);
+        return $config->provider() === 'anthropic' ? new AnthropicProvider($config) : new OpenAiProvider($config);
     }
 
     /**

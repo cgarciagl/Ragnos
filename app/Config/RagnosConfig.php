@@ -71,13 +71,15 @@ class RagnosConfig extends BaseConfig
      * permisos y sus filtros de fila. Guía: documentación, Herramientas > Chat.
      *
      * OJO: las preguntas y el resultado de las consultas se envían al proveedor
-     * del modelo, salvo que uses uno en tu red (Ollama, vLLM...).
+     * del modelo, salvo que uses uno en tu red (Ollama, vLLM...). En el nivel
+     * gratuito de Google, además, los usa para mejorar sus productos y puede
+     * leerlos una persona: solo para pruebas con datos ficticios.
      *
      * La clave va en .env, nunca aquí: ragnos.chatApiKey
      */
     public bool $chatEnabled = false;
-    public string $chatProvider = 'anthropic'; // 'anthropic' u 'openai' (OpenAI y compatibles: Ollama, vLLM...)
-    public string $chatModel = '';             // p. ej. 'claude-opus-5-6'
+    public string $chatProvider = 'anthropic'; // 'anthropic', 'google' (Gemini) u 'openai' (OpenAI y compatibles: Ollama, vLLM...)
+    public string $chatModel = '';             // p. ej. 'claude-opus-5-6' o 'gemini-3.8-flash'
     public string $chatBaseUrl = '';           // vacío = la del proveedor; Ollama: 'http://localhost:11434/v1'
     public string $chatEffort = '';            // 'low', 'medium' o 'high' si el modelo lo acepta; vacío = el del modelo
 

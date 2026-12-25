@@ -106,6 +106,7 @@ namespace Tests\Ragnos\Chat {
     use App\Controllers\RagnosTestFixtures\VentasChat;
     use CodeIgniter\Config\Services;
     use Ragnos\Chat\AnthropicProvider;
+    use Ragnos\Chat\ChatAccess;
     use Ragnos\Chat\ChatConfig;
     use Ragnos\Chat\ChatException;
     use Ragnos\Chat\ChatHttp;
@@ -160,6 +161,8 @@ namespace Tests\Ragnos\Chat {
         /** @var list<array{url: string, headers: array, body: array}> */
         public array $sent = [];
         public int $pauses = 0;
+        /** @var list<float> */
+        public array $waits = [];
 
         /** @param list<array{0: int, 1: string}> $replies */
         public function __construct(private array $replies)
@@ -177,6 +180,7 @@ namespace Tests\Ragnos\Chat {
         protected function pause(float $seconds, ?callable $keepGoing): void
         {
             $this->pauses++;
+            $this->waits[] = $seconds;
         }
     }
 
@@ -567,7 +571,7 @@ namespace Tests\Ragnos\Chat {
             // Cada motivo tiene su mensaje en los tres idiomas.
             foreach (['es', 'en', 'pt'] as $locale) {
                 $texts = require ROOTPATH . "src/Language/{$locale}/Chat.php";
-                foreach (['timeout', 'unavailable', 'busy', 'credentials', 'rejected', 'refused', 'empty', 'too_long', 'too_many_steps', 'no_datasets', 'cancelled', 'internal', 'limit_own', 'limit_busy', 'limit_hour', 'limit_month'] as $reason) {
+                foreach (['timeout', 'unavailable', 'busy', 'quota', 'credentials', 'rejected', 'refused', 'empty', 'too_long', 'too_many_steps', 'no_datasets', 'cancelled', 'internal', 'limit_own', 'limit_busy', 'limit_hour', 'limit_month'] as $reason) {
                     $this->assertArrayHasKey("error_{$reason}", $texts, $locale);
                 }
                 foreach (['curl', 'provider', 'model', 'url', 'key', 'insecure', 'datasets', 'table'] as $problem) {
@@ -590,6 +594,11 @@ namespace Tests\Ragnos\Chat {
             $this->assertSame(['key', 'insecure'], $url('http://modelos.example.com/v1'));
             $this->assertSame(['insecure'], $url('http://8.8.8.8/v1', 'k'));
             $this->assertSame(['url'], $url('file:///etc/passwd', 'k'));
+
+            $google = $this->config(['chatProvider' => 'google', 'chatBaseUrl' => '']);
+            $this->assertSame([], $google->problems(self::ENTRIES));
+            $this->assertSame('https://generativelanguage.googleapis.com/v1beta/openai', $google->baseUrl());
+            $this->assertInstanceOf(OpenAiProvider::class, ChatAccess::provider($google));
 
             $admin = McpAuth::forLogin('admin');
             $vera  = McpAuth::forLogin('vera');
@@ -666,6 +675,48 @@ namespace Tests\Ragnos\Chat {
             $this->assertCount(2, $http->sent[1]['body']['messages'][1]['tool_calls']);
 
             $this->assertSame('unavailable', $this->reason(fn () => $provider->send('s', [], [], $deadline)));
+            $this->assertSame('rejected', $this->reason(fn () => $provider->send('s', [], [], $deadline)));
+        }
+
+        public function testGoogleFormat(): void
+        {
+            $slow = '[{"error":{"code":429,"status":"RESOURCE_EXHAUSTED","details":[{"quotaId":"GenerateRequestsPerMinutePerProjectPerModel-FreeTier"},{"retryDelay":"%s"}]}}]';
+            $http = new FakeHttp([
+                [429, sprintf($slow, '12.4s')],
+                [200, '{"choices":[{"message":{"role":"assistant","tool_calls":[{"id":"g1","type":"function","extra_content":{"google":{"thought_signature":"firma=="}},"function":{"name":"ragnos_search","arguments":"{}"}}]},"finish_reason":"tool_calls"}],"usage":{"prompt_tokens":100,"completion_tokens":10,"total_tokens":150}}'],
+                [200, '{"choices":[{"message":{"role":"assistant","content":"Hola"},"finish_reason":"stop"}]}'],
+                [429, '[{"error":{"code":429,"details":[{"quotaId":"GenerateRequestsPerDayPerProjectPerModel-FreeTier"},{"retryDelay":"5s"}]}}]'],
+                [429, sprintf($slow, '900s')],
+                [400, '[{"error":{"code":400,"message":"Please pass a valid API key","status":"INVALID_ARGUMENT"}}]'],
+                [400, '[{"error":{"code":400,"message":"Unknown name \"x\"","status":"INVALID_ARGUMENT"}}]'],
+            ]);
+            $provider = new OpenAiProvider($this->config(['chatProvider' => 'google']), $http);
+            $schema   = ['type' => 'object', 'additionalProperties' => false, 'properties' => [
+                'default' => ['type' => 'string'],
+                'filters' => ['type' => 'array', 'items' => ['type' => 'object', 'additionalProperties' => false, 'properties' => ['value' => ['type' => ['string', 'number']]]]],
+                'limit'   => ['type' => 'integer', 'default' => 20],
+            ]];
+            $tools    = [['name' => 'ragnos_search', 'description' => 'd', 'inputSchema' => $schema]];
+            $deadline = microtime(true) + 90;
+
+            $reply = $provider->send('s', $tools, [['role' => 'user', 'text' => 'hola']], $deadline);
+            $this->assertSame([13.0], $http->waits, 'Espera lo que Google pide');
+            $this->assertSame([100, 50], [$reply->tokensIn, $reply->tokensOut], 'Lo que pensó también se cobra');
+            $this->assertSame('https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', $http->sent[1]['url']);
+            $this->assertSame('Bearer clave', $http->sent[1]['headers']['Authorization']);
+            $this->assertSame(['type' => 'object', 'properties' => [
+                'default' => ['type' => 'string'],
+                'filters' => ['type' => 'array', 'items' => ['type' => 'object', 'properties' => ['value' => ['type' => 'string']]]],
+                'limit'   => ['type' => 'integer'],
+            ]], $http->sent[1]['body']['tools'][0]['function']['parameters']);
+
+            $provider->send('s', $tools, [['role' => 'assistant', 'raw' => $reply->raw], ['role' => 'tool', 'results' => [['id' => 'g1', 'text' => 'r', 'error' => false]]]], $deadline);
+            $this->assertSame('firma==', $http->sent[2]['body']['messages'][1]['tool_calls'][0]['extra_content']['google']['thought_signature'], 'Sin su firma, Google rechaza la consulta');
+
+            $this->assertSame('quota', $this->reason(fn () => $provider->send('s', [], [], $deadline)));
+            $this->assertSame('busy', $this->reason(fn () => $provider->send('s', [], [], $deadline)));
+            $this->assertSame(1, $http->pauses, 'Ni la cuota del día ni una espera larga se reintentan');
+            $this->assertSame('credentials', $this->reason(fn () => $provider->send('s', [], [], $deadline)));
             $this->assertSame('rejected', $this->reason(fn () => $provider->send('s', [], [], $deadline)));
         }
     }

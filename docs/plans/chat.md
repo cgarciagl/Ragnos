@@ -70,6 +70,7 @@ La base de datos no se envía. Viajan la lista de campos y el resultado de cada 
 ## 5. Pendiente
 
 - [ ] Medir costo y calidad con Claude (requiere una clave).
+- [ ] Probar Gemini con una clave real, solo con la demo: calidad, tokens y límites.
 - [ ] Guardar con confirmación en pantalla.
 - [x] Incluirlo en la auditoría externa (paquete actualizado).
 
@@ -90,3 +91,7 @@ La base de datos no se envía. Viajan la lista de campos y el resultado de cada 
 - 2026-12-25: probado con Shield (sesión, grupos y registro). Suite completa en los seis motores (CI).
 - 2026-12-25: ocho preguntas de la demo con `qwen2.5:7b` ya con estos arreglos: siete bien. Falla «¿cuánto se cobró por
   mes en 2004?»: dice que no hay datos sin consultar, con el aviso a la vista.
+- 2026-12-25: proveedor `google` (Gemini, por su API compatible con OpenAI). Comprobado sin clave: los esquemas de las
+  herramientas contra el descriptor publicado de la API (`$discovery/rest`), el ciclo completo con un servidor simulado
+  estricto (firmas de razonamiento, dos consultas a la vez, espera por minuto, cuota del día) y el rechazo de una clave
+  falsa por el servicio real. Falta una pregunta contestada por Gemini.
