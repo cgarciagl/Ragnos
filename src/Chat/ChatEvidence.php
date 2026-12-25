@@ -80,7 +80,7 @@ final class ChatEvidence
                 self::filters($args, $fields, $label, $names),
                 $tool === 'ragnos_aggregate' ? self::calculation($args, $label) : '',
                 self::order($args, $label),
-                ($count = $total ?? $records) !== null && !$empty ? lang('Chat.ev_records', [number_format($count)]) : '',
+                ($count = $total ?? $records) !== null && !$empty ? lang($count === 1 ? 'Chat.ev_records_one' : 'Chat.ev_records', [number_format($count)]) : '',
             ])),
             array_map(static fn (string $name): string => self::column($name, $label, isset($fields[$name])), $columns),
             array_map(static fn (array $row): array => array_map(static fn (string $name): string => self::text($row[$name] ?? null), $columns), $shown),

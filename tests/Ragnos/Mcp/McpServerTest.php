@@ -509,6 +509,12 @@ namespace Tests\Ragnos\Mcp {
             $this->assertSame('France', $found['rows'][0]['pais']);
 
             $this->assertSame(['F3'], $folios(['pais', 'contains', 'mexico']));
+            foreach (['MEXICO', 'méxico', 'México  '] as $written) {
+                $this->assertSame(['F3'], $folios(['pais', '=', $written]), "Igual, en los seis motores: {$written}");
+                $this->assertSame(['F1', 'F2'], $folios(['pais', '!=', $written]));
+            }
+            $this->assertSame([], $folios(['pais', '=', 'Mexic']));
+            $this->assertSame(['F2'], $folios(['pedido', '=', 'BETO']));
             $this->assertSame(['F1', 'F3'], $folios(['estado', '=', 'S']));
             $this->assertSame(['F1', 'F3'], $folios(['estado', '=', 'enviado']), 'La etiqueta vale como la clave');
             $this->assertSame(['F2'], $folios(['estado', 'contains', 'P']), 'Una clave exacta también vale en contains');

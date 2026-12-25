@@ -129,6 +129,7 @@ namespace Tests\Ragnos\Chat {
     use Ragnos\Chat\ChatException;
     use Ragnos\Chat\ChatFacts;
     use Ragnos\Chat\ChatHttp;
+    use Ragnos\Chat\ChatLanguage;
     use Ragnos\Chat\ChatLog;
     use Ragnos\Chat\ChatProvider;
     use Ragnos\Chat\ChatReply;
@@ -579,6 +580,54 @@ namespace Tests\Ragnos\Chat {
                 $this->assertSame([], $facts->problems($true), $true);
             }
             $this->assertSame(['404.75'], $facts->problems('Ana pagó $404.75 en enero de 2004.'));
+        }
+
+        public function testTheAnswerFollowsTheLanguageOfTheQuestion(): void
+        {
+            foreach ([
+                '¿Cuántas ventas hay por mes?' => 'es', 'How many orders are disputed?' => 'en', 'Quantos pedidos foram cancelados em 2004?' => 'pt',
+                'Combien de clients y a-t-il en Allemagne ?' => 'fr', 'Wie viele Kunden gibt es in Frankreich?' => 'de', 'ventas 2004' => null,
+            ] as $question => $language) {
+                $this->assertSame($language, ChatLanguage::of($question), $question);
+            }
+            $provider = new ScriptedProvider([self::says('Hello.')]);
+            $this->runner($provider)->run('What can you do for me?');
+            $this->assertStringContainsString('Answer in English.', end($provider->seen[0]['messages'])['text']);
+        }
+
+        public function testFiguresAreCheckedAsEachLanguageWritesThem(): void
+        {
+            foreach ([
+                '¿Cuánto pagó Ana?'            => ['Ana pagó $189,840.15.', 'Ana pagó 189.840,15 pesos.', 'Ana pagó 189.8 mil.'],
+                'How much did Ana pay?'        => ['Ana paid $189,840.15.', 'Ana paid about 190 thousand.'],
+                'Quanto a Ana pagou?'          => ['Ana pagou R$ 189.840,15.', 'Ana pagou 189,8 mil.'],
+                'Combien Ana a-t-elle payé ?'  => ["Ana a payé 189\u{202F}840,15 €.", 'Ana a payé 189 840,15 €.', 'Ana a payé 190 mille.'],
+                'Wie viel hat Ana bezahlt?'    => ['Ana hat insgesamt 189.840,15 Euro in Rechnungen bezahlt.'],
+            ] as $question => $answers) {
+                $facts = new ChatFacts($question);
+                $facts->addResult(['rows' => [['cliente' => 'Ana', 'sum_total' => '$189,840.15'], ['cliente' => 'Beto', 'sum_total' => '$50.00']]]);
+                foreach ($answers as $true) {
+                    $this->assertSame([], $facts->problems($true), $true);
+                    $this->assertNotSame([], $facts->problems(strtr($true, ['89' => '98', '90' => '91'])), $true);
+                    $this->assertNotSame([], $facts->problems(str_replace('Ana', 'Beto', $true)), $true);
+                }
+            }
+            $this->assertNotSame([], (new ChatFacts('Wer hat am meisten bezahlt?'))->problems('Das war Hans Müller.'));
+        }
+
+        public function testAConditionIsRecognizedInOtherLanguages(): void
+        {
+            $count = static fn (array $filters = [], array $more = []): array => ['ragnos_aggregate', ['dataset' => 'ventas', 'metrics' => [['fn' => 'count']], 'filters' => $filters] + $more];
+            $notes = fn (string $question, array $call): array => $this->runner(new ScriptedProvider([self::calls($call), self::says('Ok.')]), 'admin')->run($question)->notes;
+
+            foreach (['Combien de ventes par mois ?', 'Quantas vendas ao mês?', 'What are the monthly sales?', 'Combien de ventes en février ?', 'How many sales in May?'] as $question) {
+                $this->assertNotSame([], $notes($question, $count()), $question);
+            }
+            $this->assertSame([], $notes('Wie viele Kunden gibt es?', $count()));
+
+            // «Carmen» en vez del nombre de la pregunta: puede ser una traducción, y se dice.
+            $carmen = $count([['field' => 'cliente', 'op' => '=', 'value' => 'Carmen']]);
+            $this->assertSame([lang('Chat.note_rewritten', ['Alemania', 'Carmen'])], $notes('¿Cuántas ventas hay en Alemania?', $carmen));
         }
 
         public function testAListThatDoesNotAnswerIsNotShownWhenTheSearchFoundNothing(): void

@@ -156,7 +156,7 @@ INSERT INTO customers VALUES
 (157, N'Diecast Classics Inc.', N'Leong', N'Kelvin', N'2155551555', N'7586 Pompton St.', NULL, N'Allentown', N'PA', N'70267', N'USA', 1216, 100600.00),
 (161, N'Technics Stores Inc.', N'Hashimoto', N'Juri', N'6505556809', N'9408 Furth Circle', NULL, N'Burlingame', N'CA', N'94217', N'USA', 1165, 84600.00),
 (166, N'Handji Gifts& Co', N'Victorino', N'Wendy', N'+65 224 1555', N'106 Linden Road Sandown', N'2nd Floor', N'Singapore', NULL, N'069045', N'Singapore', 1612, 97900.00),
-(167, N'Herkku Gifts', N'Oeztan', N'Veysel', N'+47 2267 3215', N'Brehmen St. 121', N'PR 334 Sentrum', N'Bergen', NULL, N'N 5804', N'Norway  ', 1504, 96800.00),
+(167, N'Herkku Gifts', N'Oeztan', N'Veysel', N'+47 2267 3215', N'Brehmen St. 121', N'PR 334 Sentrum', N'Bergen', NULL, N'N 5804', N'Norway', 1504, 96800.00),
 (168, N'American Souvenirs Inc', N'Franco', N'Keith', N'2035557845', N'149 Spinnaker Dr.', N'Suite 101', N'New Haven', N'CT', N'97823', N'USA', 1286, 0.00),
 (169, N'Porto Imports Co.', N'de Castro', N'Isabel ', N'(1) 356-5555', N'Estrada da saúde n. 58', NULL, N'Lisboa', NULL, N'1756', N'Portugal', NULL, 0.00),
 (171, N'Daedalus Designs Imports', N'Rancé', N'Martine ', N'20.16.1555', N'184, chaussée de Tournai', NULL, N'Lille', NULL, N'59000', N'France', 1370, 82900.00),
@@ -198,7 +198,7 @@ INSERT INTO customers VALUES
 (286, N'Marta''s Replicas Co.', N'Hernandez', N'Marta', N'6175558555', N'39323 Spinnaker Dr.', NULL, N'Cambridge', N'MA', N'51247', N'USA', 1216, 123700.00),
 (293, N'BG&E Collectables', N'Harrison', N'Ed', N'+41 26 425 50 01', N'Rte des Arsenaux 41 ', NULL, N'Fribourg', NULL, N'1700', N'Switzerland', NULL, 0.00),
 (298, N'Vida Sport, Ltd', N'Holz', N'Mihael', N'0897-034555', N'Grenzacherweg 237', NULL, N'Genève', NULL, N'1203', N'Switzerland', 1702, 141300.00),
-(299, N'Norway Gifts By Mail, Co.', N'Klaeboe', N'Jan', N'+47 2212 1555', N'Drammensveien 126A', N'PB 211 Sentrum', N'Oslo', NULL, N'N 0106', N'Norway  ', 1504, 95100.00),
+(299, N'Norway Gifts By Mail, Co.', N'Klaeboe', N'Jan', N'+47 2212 1555', N'Drammensveien 126A', N'PB 211 Sentrum', N'Oslo', NULL, N'N 0106', N'Norway', 1504, 95100.00),
 (303, N'Schuyler Imports', N'Schuyler', N'Bradley', N'+31 20 491 9555', N'Kingsfordweg 151', NULL, N'Amsterdam', NULL, N'1043 GR', N'Netherlands', NULL, 0.00),
 (307, N'Der Hund Imports', N'Andersen', N'Mel', N'030-0074555', N'Obere Str. 57', NULL, N'Berlin', NULL, N'12209', N'Germany', NULL, 0.00),
 (311, N'Oulu Toy Supplies, Inc.', N'Koskitalo', N'Pirkko', N'981-443655', N'Torikatu 38', NULL, N'Oulu', NULL, N'90110', N'Finland', 1501, 90500.00),
@@ -206,7 +206,7 @@ INSERT INTO customers VALUES
 (319, N'Mini Classics', N'Frick', N'Steve', N'9145554562', N'3758 North Pendale Street', NULL, N'White Plains', N'NY', N'24067', N'USA', 1323, 102700.00),
 (320, N'Mini Creations Ltd.', N'Huang', N'Wing', N'5085559555', N'4575 Hillside Dr.', NULL, N'New Bedford', N'MA', N'50553', N'USA', 1188, 94500.00),
 (321, N'Corporate Gift Ideas Co.', N'Brown', N'Julie', N'6505551386', N'7734 Strong St.', NULL, N'San Francisco', N'CA', N'94217', N'USA', 1165, 105000.00),
-(323, N'Down Under Souveniers, Inc', N'Graham', N'Mike', N'+64 9 312 5555', N'162-164 Grafton Road', N'Level 2', N'Auckland  ', NULL, NULL, N'New Zealand', 1612, 88000.00),
+(323, N'Down Under Souveniers, Inc', N'Graham', N'Mike', N'+64 9 312 5555', N'162-164 Grafton Road', N'Level 2', N'Auckland', NULL, NULL, N'New Zealand', 1612, 88000.00),
 (324, N'Stylish Desk Decors, Co.', N'Brown', N'Ann ', N'(171) 555-0297', N'35 King George', NULL, N'London', NULL, N'WX3 6FW', N'UK', 1501, 77000.00),
 (328, N'Tekni Collectables Inc.', N'Brown', N'William', N'2015559350', N'7476 Moss Rd.', NULL, N'Newark', N'NJ', N'94019', N'USA', 1323, 43000.00),
 (333, N'Australian Gift Network, Co', N'Calaghan', N'Ben', N'61-7-3844-6555', N'31 Duncan St. West End', NULL, N'South Brisbane', N'Queensland', N'4101', N'Australia', 1611, 51600.00),
@@ -258,7 +258,7 @@ INSERT INTO customers VALUES
 (487, N'Signal Collectibles Ltd.', N'Taylor', N'Sue', N'4155554312', N'2793 Furth Circle', NULL, N'Brisbane', N'CA', N'94217', N'USA', 1165, 60300.00),
 (489, N'Double Decker Gift Stores, Ltd', N'Smith', N'Thomas ', N'(171) 555-7555', N'120 Hanover Sq.', NULL, N'London', NULL, N'WA1 1DP', N'UK', 1501, 43300.00),
 (495, N'Diecast Collectables', N'Franco', N'Valarie', N'6175552555', N'6251 Ingle Ln.', NULL, N'Boston', N'MA', N'51003', N'USA', 1188, 85100.00),
-(496, N'Kelly''s Gift Shop', N'Snowden', N'Tony', N'+64 9 5555500', N'Arenales 1938 3''A''', NULL, N'Auckland  ', NULL, NULL, N'New Zealand', 1612, 110000.00);
+(496, N'Kelly''s Gift Shop', N'Snowden', N'Tony', N'+64 9 5555500', N'Arenales 1938 3''A''', NULL, N'Auckland', NULL, NULL, N'New Zealand', 1612, 110000.00);
 GO
 
 INSERT INTO employees VALUES

@@ -202,6 +202,27 @@ final class PortableSql
     }
 
     /**
+     * Condición "la expresión es igual al texto", como la resuelve MySQL: sin
+     * distinguir mayúsculas ni acentos ni contar los espacios del final. En
+     * SQLite hay que llamar antes a prepareSqlite().
+     */
+    public static function foldEquals(string $expression, string $text, BaseConnection $db): string
+    {
+        $text   = rtrim($text);
+        $folded = $db->escape((string) self::fold($text));
+
+        return match ($db->getPlatform()) {
+            // RAGNOS_FOLD solo donde hay letras que NOCASE no conoce (ver foldContains()).
+            'SQLite3'  => "(RTRIM({$expression}) = {$folded} COLLATE NOCASE OR (({$expression}) GLOB '*[^ -~]*' AND RAGNOS_FOLD(RTRIM({$expression})) = {$folded}))",
+            'Postgre'  => self::foldExpression("RTRIM(CAST(({$expression}) AS TEXT))", $db) . " = {$folded}",
+            'OCI8'     => self::foldExpression("RTRIM({$expression})", $db) . " = {$folded}",
+            'Firebird' => self::foldExpression("TRIM(TRAILING FROM {$expression})", $db) . " = {$folded}",
+            'SQLSRV'   => "({$expression}) COLLATE Latin1_General_CI_AI = " . $db->escape($text),
+            default    => "{$expression} = " . $db->escape($text),
+        };
+    }
+
+    /**
      * Condición "la expresión contiene el texto", sin distinguir mayúsculas ni
      * acentos, en los motores cuyo LIKE sí los distingue. En SQLite hay que
      * llamar antes a prepareSqlite().

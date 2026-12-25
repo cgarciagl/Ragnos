@@ -396,6 +396,15 @@ trait SearchFilterTrait
                 continue;
             }
             $sql     = "{$expression} {$op} {$literal}";
+            if (($condition['orKey'] ?? false) && in_array($op, ['=', '!='], true) && preg_match('/\p{L}/u', $value) === 1
+                && in_array($field->getType(), ['text', 'hidden'], true) && !$this->isNumericField($field->getFieldName())) {
+                // Lo escribió un asistente: «france» es «France» en los seis motores, no solo en MySQL.
+                if ($this->isSqlite()) {
+                    \Ragnos\Database\PortableSql::prepareSqlite($db);
+                }
+                $sql = \Ragnos\Database\PortableSql::foldEquals($expression, $value, $db);
+                $sql = $op === '=' ? $sql : "NOT ({$sql})";
+            }
             $key     = ($condition['orKey'] ?? false) && !$isColumn ? $this->relationKeyCondition($field, $op, $value) : null;
             if ($key !== null) {
                 // Sin registro relacionado el texto es nulo: ahí decide la llave.

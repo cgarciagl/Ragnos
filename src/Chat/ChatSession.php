@@ -109,7 +109,7 @@ final class ChatSession
             $messages[] = ['role' => 'assistant', 'text' => mb_substr($turn['a'], 0, self::MAX_HISTORY_TEXT)];
         }
         // Junto a la pregunta: un modelo pequeño olvida el idioma si solo va en las instrucciones.
-        $messages[] = ['role' => 'user', 'text' => mb_substr($question, 0, self::MAX_QUESTION) . "\n\n(" . lang('Chat.answer_language') . ')'];
+        $messages[] = ['role' => 'user', 'text' => mb_substr($question, 0, self::MAX_QUESTION) . "\n\n(" . ChatLanguage::instruction($question) . ')'];
 
         $in = $out = 0;
         $this->queries = [];
@@ -236,6 +236,12 @@ final class ChatSession
         $complain = null;
 
         $ignored = $this->ignored($question, $useful, $common);
+        $other   = count($ignored) === 1 && preg_match('/^\p{Lu}/u', $ignored[0]) === 1 && !ChatFacts::isMonth($ignored[0]) ? ChatFacts::rewritten($question, $this->described($useful)) : [];
+        if (count($other) === 1) {
+            // Preguntó por Alemania y se buscó «Germany»: se le dice, y el texto se coteja como siempre.
+            $notes[] = lang('Chat.note_rewritten', [$ignored[0], $other[0]]);
+            $ignored = [];
+        }
         if ($ignored !== []) {
             $notes[]  = lang('Chat.note_ignored', [implode(', ', array_map(static fn (string $word): string => "«{$word}»", $ignored))]);
             $complain = ['ignored', sprintf(self::RETRY_IGNORED, implode(', ', $ignored))];
@@ -295,7 +301,17 @@ final class ChatSession
      */
     private function ignored(string $question, array $results, string $common): array
     {
-        return ChatFacts::ignored($question, array_map(fn (array $result): array => ['args' => $result['args'], 'names' => $this->relations($result), 'fields' => $this->catalog()[$result['dataset']]['fields']], array_values($results)), $common);
+        return ChatFacts::ignored($question, $this->described($results), $common);
+    }
+
+    /**
+     * @param array<int, array{tool: string, args: array<mixed>, data: array<string, mixed>, dataset: string}> $results
+     *
+     * @return list<array{args: array<mixed>, names: array<string, string>, fields: list<array<string, mixed>>}>
+     */
+    private function described(array $results): array
+    {
+        return array_map(fn (array $result): array => ['args' => $result['args'], 'names' => $this->relations($result), 'fields' => $this->catalog()[$result['dataset']]['fields']], array_values($results));
     }
 
     /** @param array{tool: string, args: array<mixed>, data: array<string, mixed>, dataset: string} $result */
@@ -380,9 +396,11 @@ final class ChatSession
             $words[] = $info['title'];
             foreach ($info['fields'] as $field) {
                 $words[] = $field['label'];
+                // Un modelo que contesta en otro idioma cita el nombre del campo: «Payment Date».
+                $words[] = preg_replace('/(?<=\p{Ll})(?=\p{Lu})|_/u', ' ', (string) $field['name']);
                 $options = (array) ($field['options'] ?? []);
-                foreach (count($options) > self::MAX_OPTIONS ? [] : $options as $label) {
-                    $words[] = is_scalar($label) ? (string) $label : '';
+                foreach (count($options) > self::MAX_OPTIONS ? [] : $options as $key => $label) {
+                    $words[] = $key . '. ' . (is_scalar($label) ? $label : '');
                 }
             }
         }

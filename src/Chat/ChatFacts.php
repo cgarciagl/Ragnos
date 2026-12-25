@@ -16,18 +16,19 @@ final class ChatFacts
     private const NUMBER = '/(?<![\p{L}\d_])\d+(?:[.,]\d+)*/u';
 
     /** Palabras que multiplican la cifra que las precede. «mil millones» va antes que «mil». */
-    private const SCALES = '/^\s*(?:(mil millones|billions?|bilh(?:ão|ões))|(mill[oó]n(?:es)?|millions?|milh(?:ão|ões)|M\b)|(mil\b|thousand|k\b))/iu';
+    private const SCALES = '/^\s*(?:(mil millones|billions?|bilh(?:ão|ões)|milliards?)|(mill[oó]n(?:es)?|millions?|milh(?:ão|ões)|M\b)|(mil\b|mille\b|milliers\b|thousand|k\b))/iu';
 
     private const WORDS = [
         'dos' => 2, 'tres' => 3, 'cuatro' => 4, 'cinco' => 5, 'seis' => 6, 'siete' => 7, 'ocho' => 8, 'nueve' => 9, 'diez' => 10, 'doce' => 12, 'trece' => 13, 'catorce' => 14, 'quince' => 15, 'veinte' => 20, 'treinta' => 30, 'cien' => 100,
         'two' => 2, 'three' => 3, 'four' => 4, 'five' => 5, 'six' => 6, 'seven' => 7, 'eight' => 8, 'nine' => 9, 'ten' => 10, 'eleven' => 11, 'twelve' => 12, 'thirteen' => 13, 'fourteen' => 14, 'fifteen' => 15, 'twenty' => 20, 'thirty' => 30,
+        'deux' => 2, 'trois' => 3, 'quatre' => 4, 'cinq' => 5, 'sept' => 7, 'huit' => 8, 'dix' => 10, 'douze' => 12, 'treize' => 13, 'quatorze' => 14, 'quinze' => 15, 'vingt' => 20, 'trente' => 30,
         'dois' => 2, 'duas' => 2, 'quatro' => 4, 'sete' => 7, 'oito' => 8, 'nove' => 9, 'dez' => 10, 'onze' => 11, 'doze' => 12, 'treze' => 13, 'vinte' => 20, 'trinta' => 30, 'cem' => 100,
     ];
 
     private const MONTHS = [
-        ['enero', 'january', 'janeiro'], ['febrero', 'february', 'fevereiro'], ['marzo', 'march', 'marco'], ['abril', 'april'],
-        ['mayo', 'may', 'maio'], ['junio', 'june', 'junho'], ['julio', 'july', 'julho'], ['agosto', 'august'],
-        ['septiembre', 'setiembre', 'september', 'setembro'], ['octubre', 'october', 'outubro'], ['noviembre', 'november', 'novembro'], ['diciembre', 'december', 'dezembro'],
+        ['enero', 'january', 'janeiro', 'janvier'], ['febrero', 'february', 'fevereiro', 'fevrier'], ['marzo', 'march', 'marco', 'mars'], ['abril', 'april', 'avril'],
+        ['mayo', 'may', 'maio', 'mai'], ['junio', 'june', 'junho', 'juin'], ['julio', 'july', 'julho', 'juillet'], ['agosto', 'august', 'aout'],
+        ['septiembre', 'setiembre', 'september', 'setembro', 'septembre'], ['octubre', 'october', 'outubro', 'octobre'], ['noviembre', 'november', 'novembro', 'novembre'], ['diciembre', 'december', 'dezembro', 'decembre'],
     ];
 
     /** @var array<string, float> cifras respaldadas, por su valor */
@@ -47,8 +48,12 @@ final class ChatFacts
     /** @var array<string, float> cifras que no pertenecen a una fila en particular */
     private array $loose = [];
 
+    /** En alemán todos los sustantivos llevan mayúscula: solo dos seguidas se toman por un nombre. */
+    private bool $capitalNouns;
+
     public function __construct(string $known)
     {
+        $this->capitalNouns = ChatLanguage::of($known) === 'de';
         $this->know($known . ' 0 ' . date('Y-m-d'));
         foreach (self::MONTHS as $names) {
             foreach ($names as $name) {
@@ -139,7 +144,7 @@ final class ChatFacts
             // La primera palabra lleva mayúscula por serlo, no por ser un nombre.
             preg_match_all('/(?<=[\p{L}\d,)+&.\'’] )(?:\p{Lu}\p{Ll}{2,}|\p{Lu}{5,})(?![\p{L}])/u', $sentence, $found);
             foreach ($found[0] as $word) {
-                if (!$this->knows($word)) {
+                if (!$this->knows($word) && (!$this->capitalNouns || preg_match('/\p{Lu}[\p{L}.&]+ ' . $word . '|' . $word . ' \p{Lu}/u', $sentence) === 1)) {
                     $wrong[] = $word;
                 }
             }
@@ -181,8 +186,8 @@ final class ChatFacts
         $byMonth = array_filter($grouped, static fn (string $name): bool => preg_match('/^month\b/i', $name) === 1) !== [];
         $ignored = [];
 
-        foreach (['mes|m[eê]s|month' => $byMonth, 'a[ñn]o|ano|year' => $byDate] as $period => $done) {
-            if (!$done && preg_match("/(?<!\\p{L})(?:por|cada|al|by|per|each|every) (?:{$period})(?!\\p{L})/iu", $question, $m) === 1) {
+        foreach (['m[eê]s|month|mois' => [$byMonth, 'mensual(?:es)?|mensal|mensais|mensuel(?:le)?s?|monthly'], 'a[ñn]o|year|ann[eé]e|an' => [$byDate, 'anual(?:es)?|anuais|annuel(?:le)?s?|yearly|annual']] as $period => [$done, $word]) {
+            if (!$done && preg_match("/(?<!\\p{L})(?:(?:por|cada|al|ao|by|per|each|every|par|chaque) (?:{$period})|{$word})(?!\\p{L})/iu", $question, $m) === 1) {
                 $ignored[] = $m[0];
             }
         }
@@ -215,7 +220,7 @@ final class ChatFacts
                         continue;
                     }
                     foreach ($field['options'] as $key => $label) {
-                        if (is_scalar($label) && self::mentions($folded, PortableSql::fold((string) $label)) && !self::contains($used, (string) $key) && !self::contains($used, (string) $label)
+                        if (is_scalar($label) && (self::mentions($folded, PortableSql::fold((string) $label)) || self::mentions($folded, PortableSql::fold((string) $key))) && !self::contains($used, (string) $key) && !self::contains($used, (string) $label)
                             && !self::sharesStem($folded, $used)) {
                             $ignored[] = $word;
                         }
@@ -235,8 +240,44 @@ final class ChatFacts
             }
         }
         self::closeRun($run, $used, $ignored);
+        if (ChatLanguage::of($question) === 'de') {
+            // Un sustantivo suelto no es un nombre: «Kunden».
+            $ignored = array_filter($ignored, static fn (string $word): bool => str_contains($word, ' ') || self::isMonth($word) || preg_match('/^\p{Lu}/u', $word) !== 1);
+        }
 
         return array_values(array_unique($ignored));
+    }
+
+    /**
+     * Valores por los que se filtró y que la pregunta no dice: «Germany» cuando
+     * preguntaron por Alemania. Ragnos no sabe si es una traducción o un error,
+     * así que se le dice a la persona.
+     *
+     * @param list<array{args: array<mixed>, names: array<string, string>, fields: list<array<string, mixed>>}> $queries
+     *
+     * @return list<string>
+     */
+    public static function rewritten(string $question, array $queries): array
+    {
+        $question = PortableSql::fold($question);
+        $values   = [];
+        foreach ($queries as $query) {
+            $lists = array_column(array_filter($query['fields'], static fn (array $field): bool => !empty($field['options'])), 'name');
+            $texts = [is_scalar($query['args']['query'] ?? null) ? (string) $query['args']['query'] : ''];
+            foreach ((array) ($query['args']['filters'] ?? []) as $filter) {
+                if (is_scalar($filter['value'] ?? null) && in_array($filter['op'] ?? '', ['=', 'contains'], true) && !in_array($filter['field'] ?? '', $lists, true)) {
+                    $texts[] = $query['names'][$filter['field'] ?? ''] ?? (string) $filter['value'];
+                }
+            }
+            foreach ($texts as $text) {
+                $words = preg_split('/[^\p{L}]+/u', PortableSql::fold($text), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+                if ($words !== [] && array_filter($words, static fn (string $word): bool => self::sharesStem($word, $question)) === []) {
+                    $values[] = trim($text);
+                }
+            }
+        }
+
+        return array_values(array_unique($values));
     }
 
     /**
@@ -253,6 +294,11 @@ final class ChatFacts
         if ($run !== []) {
             $ignored[] = implode(' ', $run);
         }
+    }
+
+    public static function isMonth(string $word): bool
+    {
+        return in_array(PortableSql::fold($word), array_merge(...self::MONTHS), true);
     }
 
     private static function contains(string $used, string $value): bool
@@ -328,6 +374,8 @@ final class ChatFacts
      */
     private function figures(string $text, bool $spelled = true): array
     {
+        // «189 840,15», como se escribe en francés, es una sola cifra.
+        $text   = (string) preg_replace_callback('/(?<![\d.,])\d{1,3}(?:[ \x{00A0}\x{202F}]\d{3})+(?!\d)/u', static fn (array $m): string => (string) preg_replace('/\D+/', '', $m[0]), $text);
         $result = [];
         preg_match_all(self::NUMBER, $text, $found, PREG_OFFSET_CAPTURE);
         foreach ($found[0] as [$written, $at]) {
