@@ -39,8 +39,10 @@ final class ChatFacts
     /** @var array<string, true> palabras respaldadas, sin acentos ni mayúsculas */
     private array $words = [];
 
-    /** @var list<array{names: list<string>, numbers: array<string, float>}> */
+    /** @var list<array{names: list<string>, about: list<string>, result: int, numbers: array<string, float>}> */
     private array $rows = [];
+
+    private int $count = 0;
 
     /** @var array<string, float> cifras que no pertenecen a una fila en particular */
     private array $loose = [];
@@ -61,9 +63,14 @@ final class ChatFacts
         $this->loose += $this->learn($text);
     }
 
-    /** @param array<string, mixed> $data resultado de una consulta */
-    public function addResult(array $data): void
+    /**
+     * @param array<string, mixed> $data  resultado de una consulta
+     * @param list<string>         $about nombres por los que se filtró: todas sus filas son de ellos
+     */
+    public function addResult(array $data, array $about = []): void
     {
+        $this->know(implode('. ', $about));
+        $about = array_map(static fn (string $name): string => PortableSql::fold($name), $about);
         $rows = is_array($data['record'] ?? null) ? [$data['record']] : (is_array($data['rows'] ?? null) ? $data['rows'] : []);
         $this->know(count($rows) . ' ' . (is_scalar($data['total'] ?? null) ? $data['total'] : ''));
         foreach ($rows as $row) {
@@ -81,10 +88,17 @@ final class ChatFacts
                 }
                 if (!$period) {
                     $numbers += $values;
+                    continue;
+                }
+                $this->loose += $values;
+                if (preg_match('/^\d{4}-(\d{2})$/', trim($value), $m) === 1) {
+                    // «may» también es un verbo: en inglés, ese mes solo no se reconoce.
+                    array_push($names, ...array_diff(self::MONTHS[(int) $m[1] - 1] ?? [], ['may']));
                 }
             }
-            $this->rows[] = ['names' => $names, 'numbers' => $numbers];
+            $this->rows[] = ['names' => $names, 'about' => $about, 'result' => $this->count, 'numbers' => $numbers];
         }
+        $this->count++;
     }
 
     /**
@@ -97,7 +111,8 @@ final class ChatFacts
         $lines = [];
         foreach (preg_split('/\R/', $text) ?: [] as $line) {
             $item = preg_replace('/^\s*(?:[-*•]|\d+[.)])\s+/u', '', $line, 1, $isItem);
-            if (preg_match('/^\s*\|.*\|/', $line) === 1 || ($isItem > 0 && ($this->figures((string) $item) !== [] || $this->namesIn((string) $item) !== []))) {
+            // «Pagos: Año es 2004 · Suma de Monto» y «Año | Suma»: imita lo que escribe Ragnos.
+            if (preg_match('/^\s*\|.*\||\s[|·]\s/u', $line) === 1 || ($isItem > 0 && ($this->figures((string) $item) !== [] || $this->namesIn((string) $item) !== []))) {
                 continue;
             }
             $lines[] = $line;
@@ -138,7 +153,7 @@ final class ChatFacts
      * un nombre o una opción de una lista («en disputa»). Es la forma más común
      * de dar un dato cierto que contesta otra cosa.
      *
-     * @param list<array{args: array<mixed>, fields: list<array<string, mixed>>}> $queries las que encontraron algo
+     * @param list<array{args: array<mixed>, names: array<string, string>, fields: list<array<string, mixed>>}> $queries las que encontraron algo
      * @param string                                                               $common títulos y etiquetas: no son condiciones
      *
      * @return list<string>
@@ -148,7 +163,8 @@ final class ChatFacts
         $values  = '';
         $grouped = [];
         foreach ($queries as $query) {
-            $args = $query['args'];
+            $args    = $query['args'];
+            $values .= ' ' . implode(' ', $query['names']); // el nombre de lo que se filtró por su llave
             foreach ((array) ($args['filters'] ?? []) as $filter) {
                 $values .= ' ' . (is_scalar($filter['value'] ?? null) ? $filter['value'] : '');
             }
@@ -381,7 +397,7 @@ final class ChatFacts
         $names = [];
         $parts = [];
         foreach ($this->rows as $row) {
-            foreach ($row['names'] as $name) {
+            foreach ([...$row['names'], ...$row['about']] as $name) {
                 if (self::contains($text, $name)) {
                     $names[$name] = $name;
                 }
@@ -410,8 +426,14 @@ final class ChatFacts
      */
     private function belongs(array $names, array $values, int $decimals, float $scale): bool
     {
+        // Si la frase nombra una fila («en 2003»), la cifra es de esa; el nombre por
+        // el que se filtró vale para todas y solo cuenta cuando no nombra ninguna.
+        $named = [];
         foreach ($this->rows as $row) {
-            if (array_intersect($names, $row['names']) !== [] && self::has($row['numbers'], $values, $decimals, $scale)) {
+            $named[$row['result']] = ($named[$row['result']] ?? false) || array_intersect($names, $row['names']) !== [];
+        }
+        foreach ($this->rows as $row) {
+            if (array_intersect($names, $named[$row['result']] ? $row['names'] : $row['about']) !== [] && self::has($row['numbers'], $values, $decimals, $scale)) {
                 return true;
             }
         }

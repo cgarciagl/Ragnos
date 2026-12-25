@@ -46,7 +46,7 @@ El modelo elige qué consultar. **Los datos los pinta Ragnos**, directo de la ba
 La revisión de la frase es esta:
 
 - **Cada cifra debe estar en los resultados**, en la pregunta o en lo ya conversado. Se acepta redondear ($78,103 por $78,102.78), no calcular: un porcentaje que hizo el modelo no pasa.
-- **Una cifra junto a un nombre debe ser de ese renglón.** El monto de un cliente no puede aparecer con el nombre de otro.
+- **Una cifra junto a un nombre, un año o un mes debe ser de ese renglón.** El monto de un cliente no puede aparecer con el nombre de otro.
 - **Los nombres propios deben salir de los datos.**
 - **Las tablas y listas del modelo se descartan:** ya está la de Ragnos.
 

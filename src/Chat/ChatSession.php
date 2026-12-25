@@ -72,6 +72,9 @@ final class ChatSession
     /** @var list<array{tool: string, args: array<mixed>, data: array<string, mixed>, dataset: string}> consultas que funcionaron */
     private array $results = [];
 
+    /** @var array<string, string> ver relations() */
+    private array $relationNames = [];
+
     /** @param list<array<string, mixed>> $entries entradas de $Ragnos_openapi_controllers que el chat puede usar */
     public function __construct(private ChatConfig $config, private ChatProvider $provider, array $entries, McpIdentity $user)
     {
@@ -207,6 +210,13 @@ final class ChatSession
             return [['text' => $text, 'evidence' => [], 'notes' => [lang('Chat.unsourced')]], preg_match('/\d/', $question) === 1 ? ['unsourced', self::RETRY] : null];
         }
 
+        // Buscó lo que pide la pregunta, no lo encontró y pidió la lista completa: esa lista no contesta nada.
+        if ($useful !== [] && !array_filter($useful, static fn (array $result): bool => self::hasConditions($result))
+            && $this->ignored($question, $useful, $common) !== [] && $this->ignored($question, $this->results, $common) === []) {
+            $useful        = [];
+            $this->results = array_filter($this->results, static fn (array $result): bool => self::hasConditions($result));
+        }
+
         if ($useful === []) {
             // «No existe» sería mucho decir: solo se sabe que esa búsqueda no encontró nada.
             $wrong = $facts->problems($text);
@@ -218,14 +228,14 @@ final class ChatSession
         }
 
         foreach ($useful as $result) {
-            $facts->addResult($result['data']);
+            $facts->addResult($result['data'], array_values($this->relations($result)));
             $facts->know((string) json_encode(array_intersect_key($result['args'], ['filters' => 1, 'query' => 1, 'id' => 1]), JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE));
         }
         $evidence = $this->evidence($useful);
         $notes    = [];
         $complain = null;
 
-        $ignored = ChatFacts::ignored($question, array_map(fn (array $result): array => ['args' => $result['args'], 'fields' => $this->catalog()[$result['dataset']]['fields']], array_values($useful)), $common);
+        $ignored = $this->ignored($question, $useful, $common);
         if ($ignored !== []) {
             $notes[]  = lang('Chat.note_ignored', [implode(', ', array_map(static fn (string $word): string => "«{$word}»", $ignored))]);
             $complain = ['ignored', sprintf(self::RETRY_IGNORED, implode(', ', $ignored))];
@@ -261,12 +271,73 @@ final class ChatSession
             $list[$key] = $result;
         }
 
-        return array_map(function (array $result): ChatEvidence {
+        $cards = [];
+        foreach (array_reverse($list) as $result) {
             $info = $this->catalog()[$result['dataset']];
             $path = (string) ($this->catalog()[$info['detailOf'] ?? $result['dataset']]['path'] ?? $info['path']);
 
-            return ChatEvidence::from($result['tool'], $result['args'], $result['data'], $info, $path, $this->countRecords($result));
-        }, array_slice(array_values($list), -self::MAX_EVIDENCE));
+            $card = ChatEvidence::from($result['tool'], $result['args'], $result['data'], $info, $path, $this->countRecords($result), $this->relations($result));
+
+            // La misma consulta escrita de otra forma da la misma tarjeta.
+            $cards[$card->asText()] ??= $card;
+            if (count($cards) === self::MAX_EVIDENCE) {
+                break;
+            }
+        }
+
+        return array_reverse(array_values($cards));
+    }
+
+    /**
+     * @param array<int, array{tool: string, args: array<mixed>, data: array<string, mixed>, dataset: string}> $results
+     *
+     * @return list<string> ver ChatFacts::ignored()
+     */
+    private function ignored(string $question, array $results, string $common): array
+    {
+        return ChatFacts::ignored($question, array_map(fn (array $result): array => ['args' => $result['args'], 'names' => $this->relations($result), 'fields' => $this->catalog()[$result['dataset']]['fields']], array_values($results)), $common);
+    }
+
+    /** @param array{tool: string, args: array<mixed>, data: array<string, mixed>, dataset: string} $result */
+    private static function hasConditions(array $result): bool
+    {
+        $args = $result['args'];
+
+        return $result['tool'] === 'ragnos_get_record' || !empty($args['filters']) || !empty($args['group_by']) || !in_array($args['query'] ?? '', ['', null], true) || !empty($args['master']);
+    }
+
+    /**
+     * El nombre detrás de cada llave que se usó como filtro: «Cliente es 124»
+     * no le dice nada a la persona, y sin el nombre no se puede cotejar de quién
+     * es la cifra.
+     *
+     * @param array{tool: string, args: array<mixed>, data: array<string, mixed>, dataset: string} $result
+     *
+     * @return array<string, string> campo => nombre
+     */
+    private function relations(array $result): array
+    {
+        $related = array_column(array_filter($this->catalog()[$result['dataset']]['fields'], static fn (array $field): bool => isset($field['references'])), 'name');
+        $names   = [];
+        foreach (is_array($result['args']['filters'] ?? null) ? $result['args']['filters'] : [] as $filter) {
+            $field = $filter['field'] ?? null;
+            $value = $filter['value'] ?? null;
+            if (($filter['op'] ?? '') !== '=' || !in_array($field, $related, true) || !is_scalar($value) || (string) $value === '') {
+                continue;
+            }
+            $key  = "{$result['dataset']}|{$field}|{$value}";
+            $name = $this->relationNames[$key] ??= (function () use ($result, $field, $filter): string {
+                $found = $this->isolated(fn (): array => $this->server->call('ragnos_search', ['filters' => [$filter], 'columns' => [$field], 'limit' => 1] + array_intersect_key($result['args'], ['dataset' => 1, 'master' => 1])));
+                $text  = $found['data']['rows'][0][$field] ?? '';
+
+                return is_scalar($text) ? trim(html_entity_decode(strip_tags((string) $text), ENT_QUOTES | ENT_HTML5, 'UTF-8')) : '';
+            })();
+            if ($name !== '') {
+                $names[$field] = $name;
+            }
+        }
+
+        return $names;
     }
 
     /**

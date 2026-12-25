@@ -13,6 +13,9 @@ final class ChatEvidence
 {
     public const MAX_ROWS = 10;
 
+    /** Grupos de un total: caben los doce meses de dos años. */
+    private const MAX_GROUPS = 24;
+
     private const MAX_FIELDS = 15;
 
     /**
@@ -36,8 +39,9 @@ final class ChatEvidence
      * @param array<string, mixed> $data    lo que devolvió la herramienta
      * @param array<string, mixed> $info    el dataset (ver DatasetGateway::catalog())
      * @param int|null             $records registros que entraron en un total
+     * @param array<string, string> $names  nombre del registro que se filtró por su llave, por campo
      */
-    public static function from(string $tool, array $args, array $data, array $info, string $path, ?int $records = null): self
+    public static function from(string $tool, array $args, array $data, array $info, string $path, ?int $records = null, array $names = []): self
     {
         $fields = array_column($info['fields'], null, 'name');
         $label  = static fn (string $name): string => trim((string) ($fields[$name]['label'] ?? '')) ?: $name;
@@ -64,21 +68,22 @@ final class ChatEvidence
         }
 
         $all   = is_array($data['rows'] ?? null) ? array_values($data['rows']) : [];
-        $names = $all === [] ? [] : array_values(array_filter(array_map('strval', array_keys($all[0])), static fn (string $name): bool => !str_ends_with($name, '_key') || isset($fields[$name])));
+        $columns = $all === [] ? [] : array_values(array_filter(array_map('strval', array_keys($all[0])), static fn (string $name): bool => !str_ends_with($name, '_key') || isset($fields[$name])));
         $total = $tool === 'ragnos_search' ? (int) ($data['total'] ?? 0) : null;
-        $shown = array_slice($all, 0, self::MAX_ROWS);
+        $shown = array_slice($all, 0, $tool === 'ragnos_aggregate' ? self::MAX_GROUPS : self::MAX_ROWS);
 
         return new self(
             $info['dataset'],
             (string) $info['title'],
             $path,
             implode(' · ', array_filter([
-                self::filters($args, $fields, $label),
+                self::filters($args, $fields, $label, $names),
                 $tool === 'ragnos_aggregate' ? self::calculation($args, $label) : '',
+                self::order($args, $label),
                 ($count = $total ?? $records) !== null && !$empty ? lang('Chat.ev_records', [number_format($count)]) : '',
             ])),
-            array_map(static fn (string $name): string => self::column($name, $label, isset($fields[$name])), $names),
-            array_map(static fn (array $row): array => array_map(static fn (string $name): string => self::text($row[$name] ?? null), $names), $shown),
+            array_map(static fn (string $name): string => self::column($name, $label, isset($fields[$name])), $columns),
+            array_map(static fn (array $row): array => array_map(static fn (string $name): string => self::text($row[$name] ?? null), $columns), $shown),
             max(0, ($total !== null ? $total - (int) ($data['offset'] ?? 0) : count($all)) - count($shown)),
             $empty,
         );
@@ -122,8 +127,9 @@ final class ChatEvidence
     /**
      * @param array<string, mixed>                $args
      * @param array<string, array<string, mixed>> $fields
+     * @param array<string, string>               $names
      */
-    private static function filters(array $args, array $fields, callable $label): string
+    private static function filters(array $args, array $fields, callable $label, array $names): string
     {
         $parts = [];
         foreach (is_array($args['filters'] ?? null) ? $args['filters'] : [] as $filter) {
@@ -136,7 +142,7 @@ final class ChatEvidence
             }
             $date    = in_array($fields[$name]['type'] ?? '', ['date', 'datetime'], true) ? '_date' : '';
             $key     = ['=' => 'eq', '!=' => 'ne', '<' => "lt{$date}", '<=' => "le{$date}", '>' => "gt{$date}", '>=' => "ge{$date}"][$op] ?? $op;
-            $parts[] = lang("Chat.ev_{$key}", [$label($name), self::option($fields[$name] ?? [], $value)]);
+            $parts[] = lang("Chat.ev_{$key}", [$label($name), $op === '=' && isset($names[$name]) ? $names[$name] : self::option($fields[$name] ?? [], $value)]);
         }
         if (is_scalar($args['query'] ?? null) && trim((string) $args['query']) !== '') {
             $parts[] = lang('Chat.ev_query', [trim((string) $args['query'])]);
@@ -166,6 +172,18 @@ final class ChatEvidence
         }
 
         return implode(', ', $metrics) . ($groups !== [] ? ' ' . lang('Chat.ev_by', [implode(', ', $groups)]) : '');
+    }
+
+    /** @param array<string, mixed> $args */
+    private static function order(array $args, callable $label): string
+    {
+        $sort = is_array($args['sort'] ?? null) ? $args['sort'] : [];
+        $name = is_string($sort['field'] ?? null) && $sort['field'] !== '' ? $label($sort['field']) : '';
+        if ($name === '' && is_array($metric = $args['metrics'][(int) ($sort['metric'] ?? 0)] ?? null) && $sort !== []) {
+            $name = lang('Chat.ev_fn_' . ($metric['fn'] ?? 'count'), [$label((string) ($metric['field'] ?? ''))]);
+        }
+
+        return $name === '' ? '' : lang(($sort['dir'] ?? 'asc') === 'desc' ? 'Chat.ev_desc' : 'Chat.ev_asc', [$name]);
     }
 
     private static function column(string $name, callable $label, bool $field): string

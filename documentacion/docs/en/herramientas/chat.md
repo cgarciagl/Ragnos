@@ -46,7 +46,7 @@ The model chooses what to look up. **Ragnos paints the data**, straight from the
 This is how the sentence is checked:
 
 - **Every figure must be in the results**, in the question or in the earlier conversation. Rounding is accepted ($78,103 for $78,102.78), calculating is not: a percentage worked out by the model does not pass.
-- **A figure next to a name must come from that row.** One customer's amount cannot appear with another customer's name.
+- **A figure next to a name, a year or a month must come from that row.** One customer's amount cannot appear with another customer's name.
 - **Proper names must come from the data.**
 - **Tables and lists written by the model are dropped:** the one from Ragnos is already there.
 

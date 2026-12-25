@@ -70,7 +70,7 @@ La base de datos no se envía. Viajan la lista de campos y el resultado de cada 
 ## 5. Pendiente
 
 - [ ] Medir costo y calidad con Claude (requiere una clave).
-- [ ] Probar Gemini con una clave real, solo con la demo: calidad, tokens y límites.
+- [x] Probar Gemini con una clave real, solo con la demo: calidad, tokens y límites.
 - [ ] Guardar con confirmación en pantalla.
 - [x] Incluirlo en la auditoría externa (paquete actualizado).
 
@@ -100,3 +100,8 @@ La base de datos no se envía. Viajan la lista de campos y el resultado de cada 
   consulta no usó; `$chatOnlyData` quita el texto del modelo; `ragnos:chat --exam` lo califica. De 15,637 frases alteradas
   a propósito (un dígito, un monto o un nombre inventado, el monto de otro cliente) se detectaron 15,635; de 4,000 ciertas,
   ninguna se rechazó. No detecta una frase sin cifras ni nombres, ni un dato cierto de otro campo.
+- 2026-12-25: primera prueba con Gemini real (`gemini-3.5-flash-lite`, demo, 16 preguntas del examen). Corregido lo que
+  mostró: la llave usada como filtro se muestra y se coteja por su nombre («Cliente es Mini Gifts», no «124»); un año o un
+  mes junto al monto de otro renglón se rechaza, y el correcto ya no; una lista sin filtro no se muestra si la búsqueda de
+  lo que se preguntó no encontró nada; se descarta el texto que imita el renglón «qué se consultó»; las consultas
+  repetidas salen una vez; se dice el orden; caben 24 grupos. `gemini-3.8-flash` no contestó (503, saturado).

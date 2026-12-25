@@ -81,6 +81,22 @@ namespace App\Controllers\RagnosTestFixtures {
         }
     }
 
+    final class PreciosChat extends RDatasetController
+    {
+        public function __construct()
+        {
+            parent::__construct();
+            $this->checkLogin();
+            $this->setTitle('Precios');
+            $this->setTableName('renglonesChat');
+            $this->setIdField('id');
+            $this->addField('venta', ['label' => 'Comprador']);
+            $this->addField('precio', ['label' => 'Precio', 'rules' => 'numeric']);
+            $this->addSearch('venta', 'RagnosTestFixtures\\ClientesChat');
+            $this->setTableFields(['venta', 'precio']);
+        }
+    }
+
     final class NominaChat extends RDatasetController
     {
         public function __construct()
@@ -101,6 +117,7 @@ namespace Tests\Ragnos\Chat {
 
     use App\Controllers\RagnosTestFixtures\ClientesChat;
     use App\Controllers\RagnosTestFixtures\NominaChat;
+    use App\Controllers\RagnosTestFixtures\PreciosChat;
     use App\Controllers\RagnosTestFixtures\RenglonesChat;
     use App\Controllers\RagnosTestFixtures\TodosLosRenglonesChat;
     use App\Controllers\RagnosTestFixtures\VentasChat;
@@ -110,6 +127,7 @@ namespace Tests\Ragnos\Chat {
     use Ragnos\Chat\ChatConfig;
     use Ragnos\Chat\ChatExam;
     use Ragnos\Chat\ChatException;
+    use Ragnos\Chat\ChatFacts;
     use Ragnos\Chat\ChatHttp;
     use Ragnos\Chat\ChatLog;
     use Ragnos\Chat\ChatProvider;
@@ -474,7 +492,7 @@ namespace Tests\Ragnos\Chat {
             $rows = ['ragnos_aggregate', ['dataset' => 'ventas', 'metrics' => [['fn' => 'sum', 'field' => 'total']], 'group_by' => [['field' => 'cliente']]]];
             $run  = fn (string $text, string $question = '¿Cuánto vendimos por cliente?', array $config = []): \Ragnos\Chat\ChatAnswer => $this->runner(new ScriptedProvider([self::calls($rows), self::says($text)]), 'vera', $config)->run($question);
 
-            $answer = $run("Beto compró \$50.00.\n\n| Cliente | Total |\n|---|---|\n| Ana | \$999.00 |\n\n- Ana: \$50.00");
+            $answer = $run("Beto compró \$50.00.\n\n| Cliente | Total |\n|---|---|\n| Ana | \$999.00 |\n\n- Ana: \$50.00\n\nVentas: Estado es «Pagada» · Suma de Total · 2 registros\nCliente | Total\nAna | \$100.00");
             $this->assertSame('Beto compró $50.00.', $answer->text, 'La tabla del modelo se descarta: la pinta Ragnos');
             $this->assertSame([], $answer->notes);
             $this->assertSame('todos los que puedes ver, sin filtro · Suma de Total por Cliente · 2 registros', $answer->evidence[0]->summary);
@@ -528,6 +546,54 @@ namespace Tests\Ragnos\Chat {
             $this->assertSame([], $ignored('¿Cuántas ventas Pagadas y no pagadas hay?', $count([], ['group_by' => [['field' => 'estado']]])));
             $this->assertSame([], $ignored('¿Cuántas ventas hay?', $count($debt)));
             $this->assertStringContainsString('por mes', $ignored('¿Cuánto vendimos por mes?', $count())[0]);
+        }
+
+        public function testAKeyUsedAsAFilterIsShownAndCheckedByItsName(): void
+        {
+            $this->createTestTable('renglonesChat', ['venta' => ['type' => 'INTEGER'], 'precio' => ['type' => 'DECIMAL(10,2)']]);
+            $this->insertMultiple('renglonesChat', [['venta' => 1, 'precio' => 70], ['venta' => 1, 'precio' => 5], ['venta' => 2, 'precio' => 8]]);
+            $config  = $this->config();
+            $entries = [
+                ['id' => 'clientes', 'class' => ClientesChat::class, 'path' => '/clientes'],
+                ['id' => 'precios', 'class' => PreciosChat::class, 'path' => '/precios'],
+            ];
+            $sum = static fn (array $order): array => ['ragnos_aggregate', ['dataset' => 'precios', 'metrics' => [['fn' => 'sum', 'field' => 'precio']], 'filters' => [array_combine($order, array_map(static fn (string $key): string => ['field' => 'venta', 'op' => '=', 'value' => '1'][$key], $order))]]];
+            $run = fn (string $text): \Ragnos\Chat\ChatAnswer => (new ChatRunner($config, $entries, $this->user('admin'), new ScriptedProvider([
+                self::calls(['ragnos_search', ['dataset' => 'clientes']], $sum(['field', 'op', 'value']), $sum(['value', 'op', 'field'])),
+                self::says($text),
+            ]), new ChatLog($config, $this->db)))->run('¿Cuánto compró Ana?');
+
+            $answer = $run('Ana compró 75.');
+            $this->assertSame('Ana compró 75.', $answer->text);
+            $this->assertCount(2, $answer->evidence, 'La misma consulta con otro orden no se repite');
+            $this->assertStringStartsWith('Comprador es «Ana» · Suma de Precio', $answer->evidence[1]->summary);
+            $this->assertSame('', $run('Beto compró 75.')->text);
+        }
+
+        public function testAnAmountMustBelongToThePeriodItIsSaidOf(): void
+        {
+            $facts = new ChatFacts('¿Cuánto pagó Ana cada mes?');
+            $facts->addResult(['rows' => [['fecha_month' => '2004-01', 'sum_total' => '$234.50'], ['fecha_month' => '2004-03', 'sum_total' => '$404.75']]], ['Ana']);
+
+            foreach (['Ana pagó $404.75 en marzo de 2004 y $234.50 en enero.', 'Ana pagó más en 2004-03: $404.75.', 'El mes más alto de Ana fue de $404.75.'] as $true) {
+                $this->assertSame([], $facts->problems($true), $true);
+            }
+            $this->assertSame(['404.75'], $facts->problems('Ana pagó $404.75 en enero de 2004.'));
+        }
+
+        public function testAListThatDoesNotAnswerIsNotShownWhenTheSearchFoundNothing(): void
+        {
+            $answer = $this->runner(new ScriptedProvider([
+                self::calls(['ragnos_search', ['dataset' => 'ventas', 'query' => 'Zutano']], ['ragnos_search', ['dataset' => 'ventas', 'sort' => ['field' => 'total', 'dir' => 'desc']]]),
+                self::says('Zutano no existe, pero hay otros.'),
+            ]), 'admin')->run('¿Cuánto le vendimos a Zutano?');
+
+            $this->assertSame(lang('Chat.not_found'), $answer->text);
+            $this->assertCount(1, $answer->evidence);
+            $this->assertTrue($answer->evidence[0]->empty);
+
+            $answer = $this->runner(new ScriptedProvider([self::calls(['ragnos_search', ['dataset' => 'ventas', 'limit' => 1, 'sort' => ['field' => 'total', 'dir' => 'desc']]]), self::says('Es Carmen.')]), 'admin')->run('¿Cuál es la venta más alta?');
+            $this->assertStringContainsString('ordenado por Total, de mayor a menor', $answer->evidence[0]->summary);
         }
 
         public function testTheExamGradesWhatThePersonSees(): void
