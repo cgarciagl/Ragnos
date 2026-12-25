@@ -12,11 +12,11 @@ Mediciones con la demo Classicmodels ampliada a un millón de clientes, un mill�
 | Última página (registro 1 000 000) | 0.5 a 0.8 s | 0.2 a 1.3 s |
 | Filtrar por estado o por fecha | 0.5 a 0.7 s | 0.2 s |
 | Ordenar por el texto de una relación (`addSearch`) | 1 a 4 s | 0.3 a 1 s |
-| Buscar un texto en clientes, en todas las columnas | 2 s | 4 a 5 s |
-| Buscar un número en órdenes, con un total calculado | 2 a 4 s | 7 s |
+| Buscar un texto en clientes, en todas las columnas | 2 s | 0.3 a 0.5 s |
+| Buscar un número en órdenes, con un total calculado | 2 a 4 s | 2 s |
 | El mismo número, solo en su columna | 0.5 s | 0.7 s |
 
-SQLite se midió después, en otra máquina: sus tiempos están en [¿Cuántos datos aguanta?](sqlite.md#cuantos-datos-aguanta).
+Las dos búsquedas generales de PostgreSQL se midieron después, en PostgreSQL 18 y con los mismos datos; en tablas muy grandes, los [índices de trigramas](postgresql.md#10-rendimiento-e-indices) las aceleran todavía más. SQLite también se midió después, en otra máquina: sus tiempos están en [¿Cuántos datos aguanta?](sqlite.md#cuantos-datos-aguanta).
 
 El reporte avanzado y las importaciones se midieron en MariaDB:
 
@@ -59,7 +59,7 @@ select sum(od.`quantityOrdered` * od.`priceEach`) from orderdetails od where od.
 
 - Es un solo `SUM`, `AVG`, `MIN` o `MAX` sobre una tabla, sin más condiciones que la que une el renglón con el registro.
 - La condición usa el campo ID del dataset, y es un número entero en las dos tablas.
-- El motor es MySQL, MariaDB, PostgreSQL o SQLite.
+- El motor es MySQL, MariaDB, PostgreSQL, SQLite, Oracle o SQL Server.
 - La búsqueda es de tres caracteres o más y no hay otra condición: ni otro filtro, ni `_filters()`, ni un maestro. Con otra condición quedan menos filas y conviene ir una por una.
 
 Con cualquier otra consulta (`COUNT`, `COALESCE(SUM(...), 0)`, varias tablas) el resultado es igual de correcto, pero se calcula registro por registro: en la prueba, de dos a cinco veces más lento.

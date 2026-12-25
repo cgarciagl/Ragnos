@@ -224,11 +224,74 @@ final class PortableSql
 
             return "({$expression}) LIKE '%" . $db->escapeLikeString($folded) . "%'" . sprintf($db->likeEscapeStr, $db->likeEscapeChar);
         }
+        $fast = self::fastContains($expression, $folded, $db);
+        if ($fast !== null) {
+            return $fast;
+        }
         // En SQL Server el patrón va como literal Unicode (N'...').
         $prefix = $db->getPlatform() === 'SQLSRV' ? 'N' : '';
 
         return self::foldExpression($expression, $db) . " LIKE {$prefix}'%" . $db->escapeLikeString($folded) . "%'"
             . sprintf($db->likeEscapeStr, $db->likeEscapeChar);
+    }
+
+    /**
+     * La misma condición de foldContains() en PostgreSQL, Oracle y SQL Server,
+     * sin quitar los acentos de cada valor de la tabla, que es casi todo el
+     * tiempo de una búsqueda:
+     *
+     * - Cifras y signos no tienen mayúsculas ni acentos: basta un LIKE directo.
+     * - PostgreSQL y Oracle: primero LIKE sobre LOWER(), con "_" en el lugar de
+     *   las letras que pueden llevar acento ("garcía" → "g_r___"). Solo los
+     *   valores que pasan ese filtro usan TRANSLATE(). En PostgreSQL la
+     *   comparación con TRANSLATE() siempre queda, unida con AND, para que un
+     *   índice pg_trgm sobre esa expresión sirva (ver avanzado/postgresql.md).
+     * - SQL Server: comparar con una collation binaria ([gG][aA]...) cuesta
+     *   mucho menos que con una _CI_AI, que solo hace falta en los valores con
+     *   algún carácter fuera de ASCII.
+     *
+     * Null si no hay atajo: con una subconsulta, repetirla costaría más.
+     */
+    private static function fastContains(string $expression, string $folded, BaseConnection $db): ?string
+    {
+        $platform = $db->getPlatform();
+        if (!in_array($platform, ['Postgre', 'OCI8', 'SQLSRV'], true) || $folded === '') {
+            return null;
+        }
+        $escape  = sprintf($db->likeEscapeStr, $db->likeEscapeChar);
+        $pattern = (string) $db->escapeLikeString($folded);
+        $binary  = "CAST(({$expression}) AS NVARCHAR(MAX)) COLLATE Latin1_General_100_BIN2";
+        $value   = $platform === 'Postgre' ? "CAST(({$expression}) AS TEXT)" : "({$expression})";
+
+        if (preg_match('/[^ -@\[-`{-~]/', $folded) !== 1) {
+            return match ($platform) {
+                'SQLSRV'  => "{$binary} LIKE N'%{$pattern}%'{$escape}",
+                'Postgre' => "({$value} LIKE '%{$pattern}%'{$escape} AND " . self::foldExpression($expression, $db) . " LIKE '%{$pattern}%'{$escape})",
+                default   => "{$value} LIKE '%{$pattern}%'{$escape}",
+            };
+        }
+        if (preg_match('/\bselect\b/i', $expression) === 1) {
+            return null;
+        }
+
+        if ($platform === 'SQLSRV') {
+            if (preg_match('/[^ -~]/', $folded) === 1) {
+                return null;
+            }
+            $letters = preg_replace_callback('/[a-z]/', static fn (array $m): string => '[' . $m[0] . strtoupper($m[0]) . ']', $pattern);
+
+            return "({$binary} LIKE N'%{$letters}%'{$escape} OR ({$binary} LIKE N'%[^ -~]%' AND "
+                . self::foldExpression($expression, $db) . " LIKE N'%{$pattern}%'{$escape}))";
+        }
+
+        $mask = strtr($pattern, array_fill_keys(array_unique(str_split(self::FOLD_TO)), '_'));
+        if (trim($mask, '_') === '') {
+            return null; // "año" → "___": el filtro no descartaría casi nada
+        }
+
+        $exact = "(LOWER({$value}) LIKE '%{$mask}%'{$escape} AND " . self::foldExpression($expression, $db) . " LIKE '%{$pattern}%'{$escape})";
+
+        return $platform === 'Postgre' ? $exact : "(LOWER({$value}) LIKE '%{$pattern}%'{$escape} OR {$exact})";
     }
 
     /** @internal */

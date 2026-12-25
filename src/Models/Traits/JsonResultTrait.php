@@ -78,7 +78,7 @@ trait JsonResultTrait
         if ($rows === null) {
             $page  = clone $this->builder();
             $query = $baseSql === ''
-                ? $page->get(null, 0, false)
+                ? $this->pageQuery($page)
                 : $this->db->query(" WITH {$this->cteName()} AS ({$baseSql})  " . $page->getCompiledSelect(false));
             $rows  = $query ? $query->getResultArray() : [];
         }
@@ -182,7 +182,7 @@ trait JsonResultTrait
             $query = true;
             $found = array_map(static fn ($key): array => [$pk => $key], $list);
         } else {
-            $query = $keys->get(null, 0, false);
+            $query = $this->pageQuery($keys);
             $found = $query ? $query->getResultArray() : [];
         }
         if ($found === []) {

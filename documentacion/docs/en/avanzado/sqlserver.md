@@ -166,7 +166,7 @@ Unlike Oracle and Firebird, names in SQL Server **are written as-is**, with no s
 - Ragnos scripts use **`NVARCHAR` / `NVARCHAR(MAX)`** and open the connection with `CharacterSet = UTF-8`, storing any Unicode text regardless of server collation.
 - The Query Builder sends strings as Unicode literals (`N'...'`), and so do search patterns. Without that prefix, SQL Server converts the text to the database code page and stores `?` for any character that does not fit (for example Greek, Cyrillic, or emoji in a `SQL_Latin1_General_CP1_CI_AS` database).
 - In `LIKE`, the bracket `[` is a wildcard in SQL Server; Ragnos escapes it so searching `[A]` finds the literal text.
-- In SQL Server, `LIKE` follows the column collation, which is usually accent-sensitive (`*_AS`). Ragnos applies `CAST((expression) AS NVARCHAR(MAX)) COLLATE Latin1_General_CI_AI` in grid search and "contains" filters, so searching `jose nunez` finds `José Núñez` even on `*_CS_AS` columns.
+- In SQL Server, `LIKE` follows the column collation, which is usually accent-sensitive (`*_AS`). Ragnos compares values that have accents or other special characters with `CAST((expression) AS NVARCHAR(MAX)) COLLATE Latin1_General_CI_AI`, and the rest with a lighter comparison, in grid search and "contains" filters, so searching `jose nunez` finds `José Núñez` even on `*_CS_AS` columns.
 
 ### `IDENTITY` columns
 
@@ -200,6 +200,25 @@ Give the schema in the controller with `$this->setTableName('sales.invoices')`; 
 | `DECIMAL`, `NUMERIC`, `MONEY`, `SMALLMONEY` | Currency / decimal number |
 
 Decimals are read with a leading zero (`0.50`, not `.50`), and `DATETIME2` values with no fractional seconds reach the form as `2025-03-15 10:00:00`, as on the other engines.
+
+### Many people at once: `READ_COMMITTED_SNAPSHOT`
+
+On a regular SQL Server installation, whoever reads a row waits for whoever is writing it, and the other way around. With many people in the system, some people's lists and searches delay other people's saves. With this setting, readers see the last saved version and nobody waits for a read, as in Oracle or PostgreSQL:
+
+```sql
+ALTER DATABASE ragnos SET READ_COMMITTED_SNAPSHOT ON;
+```
+
+- Do it once per database, **with nobody connected**: the statement waits for the other connections to finish.
+- Check that it is on (it must return `1`):
+
+```sql
+SELECT is_read_committed_snapshot_on FROM sys.databases WHERE name = 'ragnos';
+```
+
+- SQL Server keeps the previous row versions in `tempdb`: watch its space on a server with heavy writing.
+- On Azure SQL Database it is already on.
+- Two people saving the same row still go one at a time, and Ragnos's conflict warning works the same.
 
 ### `portableSql()` and hand-written SQL
 

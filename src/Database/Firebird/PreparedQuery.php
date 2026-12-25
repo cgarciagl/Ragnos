@@ -17,9 +17,12 @@ class PreparedQuery extends BasePreparedQuery
 {
     private ?ResultSet $set = null;
 
+    private string $sql = '';
+
     public function _prepare(string $sql, array $options = []): PreparedQuery
     {
         $sql = rtrim($sql, " ;\t\n\r");
+        $this->sql = $sql;
         if (!$this->statement = $this->db->connID->prepare($sql)) {
             $this->errorCode   = 0;
             $this->errorString = 'Firebird: no se pudo preparar la consulta.';
@@ -54,7 +57,7 @@ class PreparedQuery extends BasePreparedQuery
                 $this->statement->bindValue($i + 1, $value, $type);
             }
             $this->statement->execute();
-            $this->set = ResultSet::fromStatement($this->statement);
+            $this->set = ResultSet::fromStatement($this->statement, $this->sql, $this->db->fullColumnName(...));
             if ($own) {
                 $pdo->commit();
             }

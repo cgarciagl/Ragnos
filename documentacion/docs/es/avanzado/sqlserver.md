@@ -166,7 +166,7 @@ A diferencia de Oracle y Firebird, en SQL Server los nombres **se escriben tal c
 - Los scripts de Ragnos usan **`NVARCHAR` / `NVARCHAR(MAX)`** y la conexión se abre con `CharacterSet = UTF-8`, para almacenar cualquier carácter Unicode sin depender de la collation del servidor.
 - El Query Builder envía las cadenas como literales Unicode (`N'...'`), igual que los patrones de búsqueda. Sin ese prefijo, SQL Server convierte el texto a la página de códigos de la base y guarda `?` en lugar de los caracteres que no caben (por ejemplo, griego, cirílico o emoji en una base `SQL_Latin1_General_CP1_CI_AS`).
 - En `LIKE`, el corchete `[` es comodín en SQL Server; Ragnos lo escapa para que buscar `[A]` encuentre el texto literal.
-- En SQL Server, `LIKE` sigue la collation de la columna, que suele distinguir acentos (`*_AS`). Ragnos aplica `CAST((expresión) AS NVARCHAR(MAX)) COLLATE Latin1_General_CI_AI` en el buscador de la grilla y en los filtros «contiene», para que buscar `jose nunez` encuentre `José Núñez` incluso si la columna tiene collation `*_CS_AS`.
+- En SQL Server, `LIKE` sigue la collation de la columna, que suele distinguir acentos (`*_AS`). Ragnos compara con `CAST((expresión) AS NVARCHAR(MAX)) COLLATE Latin1_General_CI_AI` los valores que tienen acentos u otros caracteres especiales, y con una comparación más ligera los demás, en el buscador de la grilla y en los filtros «contiene», para que buscar `jose nunez` encuentre `José Núñez` incluso si la columna tiene collation `*_CS_AS`.
 
 ### Columnas `IDENTITY`
 
@@ -200,6 +200,25 @@ Indica el esquema en el controlador con `$this->setTableName('ventas.facturas')`
 | `DECIMAL`, `NUMERIC`, `MONEY`, `SMALLMONEY` | Moneda / número decimal |
 
 Los decimales se leen con el cero inicial (`0.50`, no `.50`) y las fechas `DATETIME2` sin fracción de segundo llegan al formulario como `2025-03-15 10:00:00`, igual que en los demás motores.
+
+### Muchas personas a la vez: `READ_COMMITTED_SNAPSHOT`
+
+En una instalación normal de SQL Server, quien lee una fila espera a quien la está escribiendo, y al revés. Con muchas personas en el sistema, los listados y las búsquedas de unas retrasan los guardados de otras. Con este ajuste, quien lee ve la última versión guardada y nadie espera por una lectura, como en Oracle o PostgreSQL:
+
+```sql
+ALTER DATABASE ragnos SET READ_COMMITTED_SNAPSHOT ON;
+```
+
+- Hazlo una sola vez por base de datos, **sin nadie conectado**: la instrucción espera a que terminen las demás conexiones.
+- Comprueba que quedó activo (debe dar `1`):
+
+```sql
+SELECT is_read_committed_snapshot_on FROM sys.databases WHERE name = 'ragnos';
+```
+
+- SQL Server guarda las versiones anteriores de las filas en `tempdb`: vigila su espacio en un servidor con mucha escritura.
+- En Azure SQL Database ya viene activado.
+- Dos personas que guardan la misma fila siguen pasando de una en una, y el aviso de conflicto de Ragnos funciona igual.
 
 ### `portableSql()` y consultas escritas a mano
 

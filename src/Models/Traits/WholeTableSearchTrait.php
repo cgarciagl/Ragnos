@@ -14,21 +14,42 @@ use Ragnos\Models\Fields\RSearchField;
  * recorrido. El resultado es el mismo.
  *
  * Solo se usa cuando de todos modos hay que recorrer la tabla (no hay otra
- * condición que la reduzca) y la tabla es grande. En MySQL/MariaDB,
- * PostgreSQL, SQLite y Firebird (ahí solo las relaciones), que es donde se midió.
+ * condición que la reduzca) y la tabla es grande. Medido en los seis motores;
+ * en Firebird, solo las relaciones.
  */
 trait WholeTableSearchTrait
 {
     /** Con menos filas, ir una por una es igual de rápido y no se cambia nada. */
     public int $wholeTableFrom = 20000;
 
-    /** Relaciones que caben en la lista de llaves de Firebird; la versión 4 acepta 1 500 valores. */
+    /** Relaciones que caben en la lista de llaves de relatedKeyList(); Firebird 4 acepta 1 500 valores. */
     private const RELATED_KEYS = 1000;
+
+    /** La búsqueda de esta petición recorre una tabla grande (ver pageQuery()). */
+    private bool $largeSearch = false;
+
+    /**
+     * Ejecuta la consulta de una página. SQL Server, al ver que solo se piden
+     * diez filas, supone que las encontrará pronto y lee la tabla en desorden,
+     * fila por fila, siguiendo el índice del orden. Si la búsqueda tiene pocas
+     * coincidencias la recorre toda así: en la prueba, seis veces más lento
+     * que leerla de corrido y ordenar lo encontrado.
+     *
+     * @param \CodeIgniter\Database\BaseBuilder $builder
+     */
+    private function pageQuery($builder)
+    {
+        if ($this->largeSearch && $this->isSqlsrv()) {
+            return $this->db->query($builder->getCompiledSelect(false) . " OPTION (USE HINT('DISABLE_OPTIMIZER_ROWGOAL'))");
+        }
+
+        return $builder->get(null, 0, false);
+    }
 
     /** ¿La búsqueda va a recorrer toda la tabla, y la tabla es grande? */
     private function scansLargeTable(): bool
     {
-        if (!in_array($this->db->getPlatform(), ['MySQLi', 'Postgre', 'SQLite3', 'Firebird'], true) || !empty($this->baseQuerySQL)) {
+        if (!in_array($this->db->getPlatform(), ['MySQLi', 'Postgre', 'SQLite3', 'Firebird', 'OCI8', 'SQLSRV'], true) || !empty($this->baseQuerySQL)) {
             return false;
         }
         // Con filtros del dataset o de un maestro quedan pocas filas, y ahí
@@ -88,7 +109,11 @@ trait WholeTableSearchTrait
      */
     private function totalOfRows(string $sql): ?array
     {
-        $q       = $this->isPostgres() ? '"' : '`';
+        $q = $this->isPostgres() || $this->isOracle() || $this->isSqlsrv() ? '"' : '`';
+        if ($this->isSqlsrv()) {
+            // [nombre] y "nombre" son lo mismo en SQL Server.
+            $sql = (string) preg_replace('/\[(\w+)\]/u', '"$1"', $sql);
+        }
         $name    = "(?:{$q}\\w+{$q}|\\w+)";
         $column  = "(?:{$name}\\s*\\.\\s*)?{$name}";
         $pattern = "/^\\s*select\\s+((?:sum|avg|min|max)\\s*(\\((?:[^()'\"`]|{$q}\\w+{$q}|(?2))+\\)))(?:\\s+(?:as\\s+)?{$name})?"
@@ -99,7 +124,11 @@ trait WholeTableSearchTrait
         }
         [, $total, $argument, $table, $alias, $left, $right] = $m;
 
-        $clean = fn (string $id): string => str_starts_with($id, $q) || !$this->isPostgres() ? trim($id, $q) : strtolower($id);
+        $clean = fn (string $id): string => match (true) {
+            $this->isOracle()                                   => \Ragnos\Database\OracleNames::ragnos(str_starts_with($id, $q) ? trim($id, $q) : strtoupper($id)),
+            str_starts_with($id, $q) || !$this->isPostgres() => trim($id, $q),
+            default                                             => strtolower($id),
+        };
         $split = static function (string $ref) use ($clean): array {
             $ids = array_map(static fn (string $id): string => $clean(trim($id)), explode('.', $ref));
 
@@ -121,8 +150,8 @@ trait WholeTableSearchTrait
         try {
             // Llave entera en las dos tablas: comparar textos o tipos distintos
             // no siempre junta los mismos valores que agrupar por ellos.
-            $rowTypes = array_column($this->db->getFieldData($clean($table)), 'type', 'name');
-            $types    = array_column($this->db->getFieldData($this->table), 'type', 'name');
+            $rowTypes = $this->columnTypes($clean($table));
+            $types    = $this->columnTypes($this->table);
         } catch (\Throwable) {
             return null;
         }
@@ -154,21 +183,35 @@ trait WholeTableSearchTrait
         return ['total' => $total, 'from' => trim($table . ' ' . $alias), 'key' => trim($left)];
     }
 
+    /** @return array<string, string> tipo de cada columna; en Oracle, un NUMBER(n) sin decimales es "integer" */
+    private function columnTypes(string $table): array
+    {
+        $types = [];
+        foreach ($this->db->getFieldData($table) as $field) {
+            $types[$field->name] = $this->isOracle() && $field->type === 'NUMBER' && (string) ($field->scale ?? '') === '0'
+                ? 'integer' : (string) $field->type;
+        }
+
+        return $types;
+    }
+
     /**
      * "contiene" sobre el texto de una relación: los registros cuya relación
-     * está entre las que lo contienen. Solo en MySQL/MariaDB y SQLite, que buscaban
-     * la relación de cada registro, y en Firebird, que además repite la subconsulta
-     * por cada fila; PostgreSQL ya lee la otra tabla de corrido.
+     * está entre las que lo contienen. En MySQL/MariaDB, SQLite, Oracle y SQL
+     * Server, que buscaban la relación de cada registro, y en Firebird, que
+     * además repite la subconsulta por cada fila. PostgreSQL ya lee la otra
+     * tabla de corrido, pero una condición sobre ella le impide usar los
+     * índices de esta: con las llaves escritas sí puede.
      *
      * @param \Closure(string): string $condition
      */
     private function relatedKeys($field, \Closure $condition): ?string
     {
-        if (!$field instanceof RSearchField || $field->joined === null || $field->getQuery() != '' || $this->isPostgres()) {
+        if (!$field instanceof RSearchField || $field->joined === null || $field->getQuery() != '') {
             return null;
         }
         [$table, $key] = $field->joined;
-        if ($this->isFirebird()) {
+        if ($this->isFirebird() || $this->isPostgres()) {
             return $this->relatedKeyList($field, $table, $key, $condition);
         }
 
@@ -178,7 +221,7 @@ trait WholeTableSearchTrait
     }
 
     /**
-     * Para Firebird: busca primero qué relaciones contienen el texto y deja sus
+     * Para Firebird y PostgreSQL: busca primero qué relaciones contienen el texto y deja sus
      * llaves escritas en la consulta. Null si son demasiadas.
      *
      * @param \Closure(string): string $condition
@@ -206,8 +249,11 @@ trait WholeTableSearchTrait
      *
      * PostgreSQL, con un `OR llave IN (SELECT ...)` de muchas coincidencias,
      * deja de usar una tabla hash y compara todas contra todas; una sola lista
-     * de llaves con UNION evita ese caso. MySQL y MariaDB, en cambio, no saben
-     * calcular ese UNION una sola vez.
+     * de llaves con UNION evita ese caso. Y va como arreglo porque, con un índice
+     * que da el orden de la grilla, recorría esa lista completa por cada fila
+     * hasta juntar la página: ocho segundos en lugar de uno. SQL Server también
+     * prefiere una sola lista. MySQL y MariaDB, en cambio, no saben calcular ese
+     * UNION una sola vez.
      *
      * @param list<string> $conditions
      * @param list<string> $keyQueries
@@ -218,7 +264,7 @@ trait WholeTableSearchTrait
         if ($keyQueries === []) {
             return implode(' OR ', $conditions);
         }
-        if (!$this->isPostgres()) {
+        if (!$this->isPostgres() && !$this->isSqlsrv()) {
             return implode(' OR ', [...$conditions, ...array_map(static fn (string $sql): string => "{$pk} IN ({$sql})", $keyQueries)]);
         }
         if ($conditions !== []) {
@@ -230,6 +276,8 @@ trait WholeTableSearchTrait
             $keyQueries[] = $plain->select($pk, false)->where('(' . implode(' OR ', $conditions) . ')', null, false)->getCompiledSelect(false);
         }
 
-        return "{$pk} IN (" . implode(' UNION ALL ', $keyQueries) . ')';
+        $keys = implode(' UNION ALL ', $keyQueries);
+
+        return $this->isPostgres() ? "{$pk} = ANY (ARRAY({$keys}))" : "{$pk} IN ({$keys})";
     }
 }

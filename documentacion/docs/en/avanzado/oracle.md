@@ -471,12 +471,16 @@ If the trigger only assigns the ID when it is empty (`IF :NEW.id IS NULL THEN ..
 
 **The data dictionary.** Ragnos reads each table's columns and keys from the `USER_*` views (or `ALL_*` for another schema) with bind variables, so Oracle reuses the execution plan, and caches the result for the request. If a screen is slow to open **only the first time**, that is Oracle parsing those queries; later requests are fast.
 
-**Search.** To ignore case and accents, Ragnos searches like this:
+**Search.** To ignore case and accents, Ragnos searches like this (here, `pérez`):
 
 ```sql
-TRANSLATE(LOWER((SPRIDEN_LAST_NAME)), 'áéíóúüñàèìòùâêîôûäëïöçÁÉÍÓÚÜÑÀÈÌÒÙÂÊÎÔÛÄËÏÖÇ',
-          'aeiouunaeiouaeiouaeiocaeiouunaeiouaeiouaeioc') LIKE '%perez%'
+LOWER((SPRIDEN_LAST_NAME)) LIKE '%perez%'
+OR (LOWER((SPRIDEN_LAST_NAME)) LIKE '%p_r_z%'
+    AND TRANSLATE(LOWER((SPRIDEN_LAST_NAME)), 'áéíóúüñàèìòùâêîôûäëïöçÁÉÍÓÚÜÑÀÈÌÒÙÂÊÎÔÛÄËÏÖÇ',
+                  'aeiouunaeiouaeiouaeiocaeiouunaeiouaeiouaeioc') LIKE '%perez%')
 ```
+
+The text is compared as is first, which is the fastest. Removing the accents is the expensive part, and it is only done for the values that look alike: the `_` stands for each letter that could carry an accent.
 
 A regular index does not help a `LIKE '%text%'` (on any engine). On small and medium tables you won't notice. On tables with millions of rows, like those of a university system, you have three options:
 

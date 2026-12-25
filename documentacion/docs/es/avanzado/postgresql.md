@@ -445,13 +445,18 @@ El modelo `app/Models/Dashboard.php` de la demo es un ejemplo completo: todas la
 
 ## 10. Rendimiento e índices
 
-Para que la búsqueda de la grilla no distinga mayúsculas ni acentos, en PostgreSQL Ragnos busca así:
+Para que la búsqueda de la grilla no distinga mayúsculas ni acentos, en PostgreSQL Ragnos busca así (aquí, `garcía`):
 
 ```sql
-TRANSLATE(LOWER(CAST(("customers"."customerName") AS TEXT)), 'áéíóúüñàèìòùâêîôûäëïöçÁÉÍÓÚÜÑÀÈÌÒÙÂÊÎÔÛÄËÏÖÇ', 'aeiouunaeiouaeiouaeiocaeiouunaeiouaeiouaeioc') LIKE '%texto%'
+LOWER(CAST(("customers"."customerName") AS TEXT)) LIKE '%g_r___%'
+AND TRANSLATE(LOWER(CAST(("customers"."customerName") AS TEXT)), 'áéíóúüñàèìòùâêîôûäëïöçÁÉÍÓÚÜÑÀÈÌÒÙÂÊÎÔÛÄËÏÖÇ', 'aeiouunaeiouaeiouaeiocaeiouunaeiouaeiouaeioc') LIKE '%garcia%'
 ```
 
-Un índice normal no ayuda a un `LIKE '%texto%'` (en MySQL tampoco). En tablas pequeñas y medianas no se nota. Si tienes una tabla con cientos de miles de filas y la búsqueda se vuelve lenta, PostgreSQL ofrece índices de trigramas, que sí aceleran ese tipo de búsqueda:
+La primera línea descarta casi todas las filas con poco trabajo: el `_` ocupa el lugar de cada letra que podría llevar acento. Quitar los acentos es lo más caro, y solo se hace con las filas que pasan ese filtro.
+
+### Índices de trigramas (`pg_trgm`), opcionales
+
+Un índice normal no ayuda a un `LIKE '%texto%'` (en MySQL tampoco). PostgreSQL ofrece índices de trigramas, que sí aceleran ese tipo de búsqueda, y Ragnos los aprovecha si existen:
 
 ```sql
 CREATE EXTENSION IF NOT EXISTS pg_trgm;
@@ -461,7 +466,33 @@ CREATE INDEX customers_name_trgm
         'áéíóúüñàèìòùâêîôûäëïöçÁÉÍÓÚÜÑÀÈÌÒÙÂÊÎÔÛÄËÏÖÇ', 'aeiouunaeiouaeiouaeiocaeiouunaeiouaeiouaeioc') gin_trgm_ops);
 ```
 
-Crea uno por cada columna en la que busques a menudo, y comprueba con `EXPLAIN ANALYZE` que la consulta lo usa.
+Esto cambió en la prueba, en la pantalla de clientes de la demo y buscando en todas las columnas:
+
+| Con un millón de clientes | Sin índices | Con índices |
+|---|---|---|
+| Buscar un cliente concreto | 0.3 s | 0.05 s |
+| Buscar un texto que casi nadie tiene | 0.3 s | 0.02 s |
+| Buscar un texto que tienen 142 857 clientes | 0.5 s | 0.4 a 0.5 s |
+| Espacio en disco (la tabla ocupa 137 MB) | 0 | 63 MB más, dos índices |
+| Guardar un registro, dentro del motor | 0.3 ms | 0.4 ms |
+| Insertar 5 000 filas de una vez | 0.06 a 0.08 s | 0.13 s |
+
+**Cuándo crearlos.** Con menos de unos cientos de miles de filas no hacen falta: con 100 000 clientes, una búsqueda tarda menos de 0.2 s sin ellos. Valen la pena en tablas más grandes donde la gente busca todo el día un registro concreto. No ayudan con textos que aparecen en muchas filas, ni con búsquedas de una o dos letras.
+
+**Qué deben cubrir.** Si el usuario busca en todas las columnas, PostgreSQL solo usa los índices cuando **cada** columna de texto de la grilla tiene el suyo; con una sola sin índice, recorre la tabla. Si elige una columna en el buscador, basta el de esa columna. Además:
+
+- El texto de una relación (`addSearch`) no necesita un índice de trigramas, solo el índice normal de la llave foránea.
+- En un campo calculado, usa `||` en lugar de `concat()`: PostgreSQL no permite `concat()` en un índice. En la demo, `Contacto` quedaría como `` `contactLastName` || ', ' || `contactFirstName` ``. Con `||`, si una de las partes es nula, el resultado es nulo. Hazlo solo si tu aplicación usa siempre PostgreSQL: en MySQL y MariaDB, `||` significa "o".
+
+```sql
+CREATE INDEX customers_contact_trgm
+    ON customers USING gin (TRANSLATE(LOWER(CAST(("contactLastName" || ', ' || "contactFirstName") AS TEXT)),
+        'áéíóúüñàèìòùâêîôûäëïöçÁÉÍÓÚÜÑÀÈÌÒÙÂÊÎÔÛÄËÏÖÇ', 'aeiouunaeiouaeiouaeiocaeiouunaeiouaeiouaeioc') gin_trgm_ops);
+```
+
+- Una fecha tampoco se puede indexar así. Si la grilla muestra una, el índice solo sirve al buscar en una columna concreta.
+
+La expresión del índice debe ser igual a la que genera Ragnos. Comprueba con `EXPLAIN ANALYZE` que la consulta lo usa: debe aparecer `Bitmap Index Scan` con el nombre de tu índice.
 
 ## 11. Herramientas para administrar la base
 

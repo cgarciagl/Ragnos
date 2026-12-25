@@ -282,13 +282,15 @@ namespace Tests\Ragnos\Regression {
 
             $condition = static fn (string $f, string $op, string $v): array
                 => ['sConditions' => json_encode([['field' => $f, 'op' => $op, 'value' => $v]])];
-            $grouped = in_array($this->db->getPlatform(), ['MySQLi', 'Postgre', 'SQLite3'], true);
-            $related = in_array($this->db->getPlatform(), ['MySQLi', 'SQLite3'], true);
+            $grouped = $this->db->getPlatform() !== 'Firebird';
+            $related = in_array($this->db->getPlatform(), ['MySQLi', 'SQLite3', 'OCI8', 'SQLSRV'], true);
+            // SQL Server: con un total agrupado, la relación queda en el JOIN.
+            $both    = $related && $this->db->getPlatform() !== 'SQLSRV';
 
             $cases = [
                 // [petición, usa GROUP BY, busca la relación en su propia tabla]
-                [['search' => ['value' => '123']], $grouped, $related],
-                [['search' => ['value' => '100']], $grouped, $related],
+                [['search' => ['value' => '123']], $grouped, $both],
+                [['search' => ['value' => '100']], $grouped, $both],
                 [['search' => ['value' => 'garcia']], false, $related],
                 [['search' => ['value' => 'nadie']], false, $related],
                 [['search' => ['value' => '1']], false, false],
@@ -316,6 +318,58 @@ namespace Tests\Ragnos\Regression {
             }
         }
 
+        /** Un índice pg_trgm sobre la expresión de la guía solo sirve si esa comparación va siempre, unida con AND. */
+        public function testLaBusquedaDePostgresAdmiteUnIndiceDeTrigramas(): void
+        {
+            if ($this->db->getPlatform() !== 'Postgre') {
+                $this->markTestSkipped('pg_trgm es de PostgreSQL.');
+            }
+            $columna = $this->db->escapeIdentifiers('nombre');
+            foreach (['García' => 'garcia', '5512' => '5512', 'año' => 'ano'] as $texto => $plegado) {
+                $condicion = \Ragnos\Database\PortableSql::foldContains($columna, (string) $texto, $this->db);
+                $this->assertStringContainsString(\Ragnos\Database\PortableSql::foldExpression($columna, $this->db) . " LIKE '%{$plegado}%'", $condicion);
+                $this->assertStringNotContainsString(' OR ', $condicion);
+            }
+        }
+
+        public function testBuscarDistingueSoloLoQueDebe(): void
+        {
+            if ($this->db->getPlatform() === 'MySQLi') {
+                $this->markTestSkipped('En MySQL lo resuelve la collation.');
+            }
+            foreach (['García 1', 'GARCIA 2', 'garcía', 'Garza', 'g_rcia', '100% real', '50_1', '[raro]', 'Ñandú', 'nandu', 'Müller', 'corazón-3', "O'Hara", '5512'] as $nombre) {
+                $this->insertTestData('clientesGrandes', ['nombre' => $nombre]);
+            }
+            \Ragnos\Database\PortableSql::translate('', $this->db); // SQLite: registra RAGNOS_FOLD
+            $columna = $this->db->escapeIdentifiers('nombre');
+            $fold    = static fn (string $texto): string => (string) \Ragnos\Database\PortableSql::fold($texto);
+            $nombres = array_column($this->db->table('clientesGrandes')->select('nombre')->get()->getResultArray(), 'nombre');
+            $this->assertCount(17, $nombres);
+
+            foreach (['garcia', 'GARCÍA', 'g_r', '100%', '_1', '[r', 'ñandu', 'NANDU', 'muller', 'corazon-', "o'h", '5512', '1', 'aeo', 'año'] as $texto) {
+                $esperado = array_values(array_filter($nombres, static fn (string $nombre): bool => str_contains($fold($nombre), $fold($texto))));
+                $hallado  = array_column($this->db->table('clientesGrandes')->select('nombre')
+                    ->where(\Ragnos\Database\PortableSql::foldContains($columna, $texto, $this->db), null, false)->get()->getResultArray(), 'nombre');
+                sort($esperado);
+                sort($hallado);
+                $this->assertSame($esperado, $hallado, $texto);
+            }
+        }
+
+        public function testUnNombreDeColumnaLargoLlegaCompleto(): void
+        {
+            // PDO los recorta a 31 bytes en Firebird.
+            $alias = 'nombreConUnTextoMuyLargo_clientePrincipal';
+            $otro  = 'nombreConUnTextoMuyLargo_clientePrincipio';
+            $row   = $this->db->table('clientesGrandes')
+                ->select($this->db->escapeIdentifiers('nombre') . ' AS ' . $this->db->escapeIdentifiers($alias), false)
+                ->select($this->db->escapeIdentifiers('id') . ' AS ' . $this->db->escapeIdentifiers($otro), false)
+                ->orderBy('id')->limit(1)->get()->getRowArray();
+
+            $this->assertSame('García', $row[$alias] ?? null);
+            $this->assertSame('1', (string) ($row[$otro] ?? ''));
+        }
+
         public function testConFiltroDelDatasetSeBuscaUnoPorUno(): void
         {
             $this->setGet(['search' => ['value' => '123']]);
@@ -333,8 +387,8 @@ namespace Tests\Ragnos\Regression {
             $model = (new OrdenesGrandes())->modelo;
             $parts = fn (string $sql): ?array => (new \ReflectionMethod(\Ragnos\Models\RDatasetModel::class, 'totalOfRows'))
                 ->invoke($model, \Ragnos\Database\PortableSql::translate($sql));
-            if (!in_array($this->db->getPlatform(), ['MySQLi', 'Postgre', 'SQLite3'], true)) {
-                $this->markTestSkipped('Solo MySQL/MariaDB, PostgreSQL y SQLite buscan por conjuntos.');
+            if ($this->db->getPlatform() === 'Firebird') {
+                $this->markTestSkipped('Firebird no agrupa los totales.');
             }
 
             $from  = 'from `renglonesGrandes` r where r.`orden` = `ordenesGrandes`.`id`';

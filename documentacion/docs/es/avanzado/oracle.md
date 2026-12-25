@@ -471,12 +471,16 @@ Si el trigger solo asigna el ID cuando viene vacío (`IF :NEW.id IS NULL THEN ..
 
 **El diccionario de datos.** Ragnos lee las columnas y llaves de cada tabla de las vistas `USER_*` (o `ALL_*` para otro esquema) con variables enlazadas, para que Oracle reutilice el plan de ejecución, y guarda el resultado durante la petición. Si una pantalla tarda en abrir **solo la primera vez**, es el análisis de esas consultas; las siguientes van rápido.
 
-**La búsqueda.** Para no distinguir mayúsculas ni acentos, Ragnos busca así:
+**La búsqueda.** Para no distinguir mayúsculas ni acentos, Ragnos busca así (aquí, `pérez`):
 
 ```sql
-TRANSLATE(LOWER((SPRIDEN_LAST_NAME)), 'áéíóúüñàèìòùâêîôûäëïöçÁÉÍÓÚÜÑÀÈÌÒÙÂÊÎÔÛÄËÏÖÇ',
-          'aeiouunaeiouaeiouaeiocaeiouunaeiouaeiouaeioc') LIKE '%perez%'
+LOWER((SPRIDEN_LAST_NAME)) LIKE '%perez%'
+OR (LOWER((SPRIDEN_LAST_NAME)) LIKE '%p_r_z%'
+    AND TRANSLATE(LOWER((SPRIDEN_LAST_NAME)), 'áéíóúüñàèìòùâêîôûäëïöçÁÉÍÓÚÜÑÀÈÌÒÙÂÊÎÔÛÄËÏÖÇ',
+                  'aeiouunaeiouaeiouaeiocaeiouunaeiouaeiouaeioc') LIKE '%perez%')
 ```
+
+Primero se compara el texto tal cual, que es lo más rápido. Quitar los acentos es lo más caro, y solo se hace con los valores que se parecen: el `_` ocupa el lugar de cada letra que podría llevar acento.
 
 Un índice normal no ayuda a un `LIKE '%texto%'` (en ningún motor). En tablas pequeñas y medianas no se nota. En tablas de millones de filas, como las de un sistema universitario, tienes tres opciones:
 

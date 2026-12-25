@@ -20,8 +20,11 @@ trait SearchFilterTrait
         $large      = $alone && $this->isSelective((string) $textForSearch) && $this->scansLargeTable();
         $keyQueries = [];
         $conditions = [];
+        $oneByOne   = []; // las mismas, sin relatedKeys()
+
+        $this->largeSearch = $large;
         foreach ($campos as $k) {
-            $condition = $this->buildConditionForField($k, $textForSearch);
+            $condition = $plain = $this->buildConditionForField($k, $textForSearch);
             if ($condition !== '' && $large) {
                 $field    = $this->ofieldlist[$k];
                 $contains = fn (string $expression): string => $this->containsCondition($expression, $textForSearch);
@@ -36,7 +39,13 @@ trait SearchFilterTrait
             }
             if ($condition !== '') {
                 $conditions[] = $condition;
+                $oneByOne[]   = $plain;
             }
+        }
+        if ($keyQueries !== [] && $this->isSqlsrv()) {
+            // Con un total agrupado, SQL Server cuenta en la mitad del tiempo si
+            // la relación queda en el JOIN y no en otra lista de llaves.
+            $conditions = $oneByOne;
         }
         // Si ningún campo produce condición (p. ej. se busca en un dropdown y el
         // texto no coincide con ninguna opción) no hay resultados; sin esto se
@@ -298,6 +307,7 @@ trait SearchFilterTrait
     {
         $db    = $this->db ?? db_connect();
         $large = $alone && count($conditions) === 1 && $this->scansLargeTable();
+        $this->largeSearch = $this->largeSearch || $large;
         foreach ($conditions as $condition) {
             $field = $this->ofieldlist[$condition['field']];
             $op    = $condition['op'];

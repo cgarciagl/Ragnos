@@ -445,13 +445,18 @@ The demo's `app/Models/Dashboard.php` model is a complete example: every dashboa
 
 ## 10. Performance and indexes
 
-So that the grid search ignores case and accents, on PostgreSQL Ragnos searches like this:
+So that the grid search ignores case and accents, on PostgreSQL Ragnos searches like this (here, `garcía`):
 
 ```sql
-TRANSLATE(LOWER(CAST(("customers"."customerName") AS TEXT)), 'áéíóúüñàèìòùâêîôûäëïöçÁÉÍÓÚÜÑÀÈÌÒÙÂÊÎÔÛÄËÏÖÇ', 'aeiouunaeiouaeiouaeiocaeiouunaeiouaeiouaeioc') LIKE '%text%'
+LOWER(CAST(("customers"."customerName") AS TEXT)) LIKE '%g_r___%'
+AND TRANSLATE(LOWER(CAST(("customers"."customerName") AS TEXT)), 'áéíóúüñàèìòùâêîôûäëïöçÁÉÍÓÚÜÑÀÈÌÒÙÂÊÎÔÛÄËÏÖÇ', 'aeiouunaeiouaeiouaeiocaeiouunaeiouaeiouaeioc') LIKE '%garcia%'
 ```
 
-A regular index does not help a `LIKE '%text%'` (in MySQL it does not either). On small and medium tables you will not notice. If you have a table with hundreds of thousands of rows and searching gets slow, PostgreSQL offers trigram indexes, which do speed up that kind of search:
+The first line discards almost every row with little work: the `_` stands for each letter that could carry an accent. Removing the accents is the expensive part, and it is only done for the rows that pass that filter.
+
+### Trigram indexes (`pg_trgm`), optional
+
+A regular index does not help a `LIKE '%text%'` (in MySQL it does not either). PostgreSQL offers trigram indexes, which do speed up that kind of search, and Ragnos takes advantage of them if they exist:
 
 ```sql
 CREATE EXTENSION IF NOT EXISTS pg_trgm;
@@ -461,7 +466,33 @@ CREATE INDEX customers_name_trgm
         'áéíóúüñàèìòùâêîôûäëïöçÁÉÍÓÚÜÑÀÈÌÒÙÂÊÎÔÛÄËÏÖÇ', 'aeiouunaeiouaeiouaeiocaeiouunaeiouaeiouaeioc') gin_trgm_ops);
 ```
 
-Create one for each column you search often, and check with `EXPLAIN ANALYZE` that the query uses it.
+This is what changed in the test, on the demo's customers screen and searching in every column:
+
+| With one million customers | Without indexes | With indexes |
+|---|---|---|
+| Search for one specific customer | 0.3 s | 0.05 s |
+| Search a text almost nobody has | 0.3 s | 0.02 s |
+| Search a text that 142,857 customers have | 0.5 s | 0.4 to 0.5 s |
+| Disk space (the table takes 137 MB) | 0 | 63 MB more, two indexes |
+| Save one record, inside the engine | 0.3 ms | 0.4 ms |
+| Insert 5,000 rows at once | 0.06 to 0.08 s | 0.13 s |
+
+**When to create them.** Below a few hundred thousand rows you don't need them: with 100,000 customers, a search takes less than 0.2 s without them. They are worth it on larger tables where people look for a specific record all day. They don't help with texts that appear in many rows, or with searches of one or two letters.
+
+**What they must cover.** When the user searches in every column, PostgreSQL only uses the indexes if **each** text column in the grid has one; with a single column missing, it reads the whole table. If they pick one column in the search box, the index on that column is enough. Also:
+
+- The text of a relation (`addSearch`) doesn't need a trigram index, only the regular index on the foreign key.
+- In a computed field, use `||` instead of `concat()`: PostgreSQL doesn't allow `concat()` in an index. In the demo, `Contacto` would become `` `contactLastName` || ', ' || `contactFirstName` ``. With `||`, if one of the parts is null, the result is null. Do it only if your application always runs on PostgreSQL: on MySQL and MariaDB, `||` means "or".
+
+```sql
+CREATE INDEX customers_contact_trgm
+    ON customers USING gin (TRANSLATE(LOWER(CAST(("contactLastName" || ', ' || "contactFirstName") AS TEXT)),
+        'áéíóúüñàèìòùâêîôûäëïöçÁÉÍÓÚÜÑÀÈÌÒÙÂÊÎÔÛÄËÏÖÇ', 'aeiouunaeiouaeiouaeiocaeiouunaeiouaeiouaeioc') gin_trgm_ops);
+```
+
+- A date can't be indexed this way either. If the grid shows one, the index only helps when searching in a specific column.
+
+The index expression must be the same one Ragnos generates. Check with `EXPLAIN ANALYZE` that the query uses it: `Bitmap Index Scan` should appear with your index's name.
 
 ## 11. Database administration tools
 

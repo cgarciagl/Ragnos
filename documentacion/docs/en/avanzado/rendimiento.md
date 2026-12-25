@@ -12,11 +12,11 @@ Measured on the Classicmodels demo grown to one million customers, one million o
 | Last page (record 1,000,000) | 0.5 to 0.8 s | 0.2 to 1.3 s |
 | Filter by status or date | 0.5 to 0.7 s | 0.2 s |
 | Sort by the text of a relation (`addSearch`) | 1 to 4 s | 0.3 to 1 s |
-| Search a text in customers, all columns | 2 s | 4 to 5 s |
-| Search a number in orders, with a computed total | 2 to 4 s | 7 s |
+| Search a text in customers, all columns | 2 s | 0.3 to 0.5 s |
+| Search a number in orders, with a computed total | 2 to 4 s | 2 s |
 | The same number, only in its column | 0.5 s | 0.7 s |
 
-SQLite was measured later, on another machine: its times are in [How much data can it take?](sqlite.md#how-much-data-can-it-take).
+The two general searches on PostgreSQL were measured later, on PostgreSQL 18 with the same data; on very large tables, [trigram indexes](postgresql.md#10-performance-and-indexes) speed them up even more. SQLite was also measured later, on another machine: its times are in [How much data can it take?](sqlite.md#how-much-data-can-it-take).
 
 The advanced report and imports were measured on MariaDB:
 
@@ -59,7 +59,7 @@ select sum(od.`quantityOrdered` * od.`priceEach`) from orderdetails od where od.
 
 - It is a single `SUM`, `AVG`, `MIN` or `MAX` over one table, with no condition other than the one linking the line to the record.
 - The condition uses the dataset's ID field, and it is an integer in both tables.
-- The engine is MySQL, MariaDB, PostgreSQL or SQLite.
+- The engine is MySQL, MariaDB, PostgreSQL, SQLite, Oracle or SQL Server.
 - The search has three characters or more and there is no other condition: no other filter, no `_filters()`, no master. Another condition leaves fewer rows, and then going one by one is better.
 
 With any other query (`COUNT`, `COALESCE(SUM(...), 0)`, several tables) the result is just as correct, but it is computed record by record: two to five times slower in the test.

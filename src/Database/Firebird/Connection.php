@@ -284,7 +284,7 @@ class Connection extends BaseConnection
             $stmt->execute($binds);
         }
 
-        $set = ResultSet::fromStatement($stmt);
+        $set = ResultSet::fromStatement($stmt, $sql, $this->fullColumnName(...));
         $this->lastAffectedRows = $set->affectedRows;
 
         if ($set->columns !== [] && preg_match('/^\s*(INSERT|UPDATE\s+OR\s+INSERT)\b/i', $sql) === 1 && isset($set->rows[0][0])) {
@@ -520,6 +520,33 @@ class Connection extends BaseConnection
         }
 
         return $rows;
+    }
+
+    /**
+     * Nombre completo de la columna que empieza así, o null si no hay una sola
+     * (ver ResultSet::fullNames()).
+     *
+     * @internal
+     */
+    public function fullColumnName(string $start): ?string
+    {
+        if (!mb_check_encoding($start, 'UTF-8')) {
+            return null;
+        }
+        $key = 'fb_long_' . $start;
+        if (!array_key_exists($key, $this->dataCache)) {
+            try {
+                $rows = $this->dictionary(
+                    'SELECT DISTINCT RDB$FIELD_NAME AS N FROM RDB$RELATION_FIELDS WHERE RDB$FIELD_NAME STARTING WITH CAST(? AS VARCHAR(63))',
+                    [$start]
+                );
+            } catch (DatabaseException) {
+                return null;
+            }
+            $this->dataCache[$key] = count($rows) === 1 ? (string) $rows[0]['N'] : null;
+        }
+
+        return $this->dataCache[$key];
     }
 
     /** Nombre de tabla en la forma de Firebird ("GEN_USUARIOS", "Clientes"). */
