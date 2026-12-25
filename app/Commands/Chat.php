@@ -129,7 +129,8 @@ class Chat extends BaseCommand
     private function exam(ChatConfig $config, array $entries, ChatLog $log, string $login, string $file): int
     {
         try {
-            $exam = ChatExam::fromFile($file);
+            // spark cambia el directorio a public/: la ruta relativa es la del proyecto.
+            $exam = ChatExam::fromFile(is_file(ROOTPATH . $file) ? ROOTPATH . $file : $file);
         } catch (\InvalidArgumentException $e) {
             CLI::error(lang('Chat.cli_exam_bad', [$e->getMessage()]));
 

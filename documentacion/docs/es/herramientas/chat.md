@@ -43,6 +43,8 @@ El modelo elige qué consultar. **Los datos los pinta Ragnos**, directo de la ba
 | La frase que resume | El modelo, y solo se muestra si pasa la revisión |
 | Los avisos en amarillo | Ragnos |
 
+![La revisión de cada respuesta antes de llegar a la pantalla](img/chat_revision.jpg)
+
 La revisión de la frase es esta:
 
 - **Cada cifra debe estar en los resultados**, en la pregunta o en lo ya conversado. Se acepta redondear ($78,103 por $78,102.78), no calcular: un porcentaje que hizo el modelo no pasa.
@@ -53,6 +55,11 @@ La revisión de la frase es esta:
 Si algo no coincide, Ragnos se lo devuelve al modelo una vez para que corrija. Si insiste, la frase no se muestra y quedan los datos.
 
 También revisa la consulta. Si preguntas por las órdenes "en disputa" y el modelo las cuenta todas, le pide repetirla con ese filtro. Si no lo hace, verás los datos con un aviso: *La consulta no tomó en cuenta «disputa»*.
+
+Otros dos avisos que puedes ver:
+
+- *Preguntaste por «Alemania» y se buscó «Germany»*: el modelo cambió el nombre. Suele ser una traducción correcta; comprueba que sea lo mismo.
+- *No encontré registros con esa búsqueda*: ninguna consulta encontró nada. Ragnos no deja que el modelo diga "ese cliente no existe", porque quizá está escrito de otra forma.
 
 Con `$chatOnlyData = true` no se muestra ningún texto del modelo, solo los resultados y los avisos.
 
@@ -90,7 +97,7 @@ Precios de diciembre de 2026; revisa los vigentes en la página de Anthropic.
 ```php
 public bool $chatEnabled = true;
 public string $chatProvider = 'google';
-public string $chatModel = 'gemini-3.8-flash';
+public string $chatModel = 'gemini-3.5-flash-lite';
 ```
 
 La clave se crea en [Google AI Studio](https://aistudio.google.com/apikey) y va en `ragnos.chatApiKey`, en `.env`.
@@ -101,7 +108,7 @@ La clave se crea en [Google AI Studio](https://aistudio.google.com/apikey) y va 
 | `gemini-3.8-flash` | 1.50 / 7.50 USD | Sí, pocas peticiones al día |
 | `gemini-3.5-flash-lite` | 0.30 / 2.50 USD | Sí, más peticiones al día |
 
-Precios desde enero de 2027; revisa los vigentes en la [página de Google](https://ai.google.dev/gemini-api/docs/pricing). Una pregunta usa dos peticiones o más. El límite gratuito de tu proyecto se ve en AI Studio y se reinicia a medianoche, hora del Pacífico.
+Precios desde enero de 2027; revisa los vigentes en la [página de Google](https://ai.google.dev/gemini-api/docs/pricing). Una pregunta usa dos peticiones o más. El límite gratuito de tu proyecto se ve en AI Studio y se reinicia a medianoche, hora del Pacífico. Los modelos mayores del nivel gratuito a veces están saturados y no contestan; `gemini-3.5-flash-lite` es con el que probamos el chat.
 
 !!! danger "El nivel gratuito es solo para pruebas con datos ficticios"
     Según las [condiciones de Google](https://ai.google.dev/gemini-api/terms), en el nivel gratuito lo que envías y lo que responde sirve para mejorar sus productos, y puede leerlo una persona. Google pide no enviar ahí datos personales, sensibles ni confidenciales. Úsalo con la base de demostración; para datos reales, activa la facturación del proyecto.
@@ -188,7 +195,14 @@ Después, ponle un examen: preguntas de tu gente con la respuesta que ya conoces
 php spark ragnos:chat --user=admin --exam=examen.json
 ```
 
-`expect` lleva las cifras o textos que deben salir en los resultados; vacío quiere decir que lo correcto es no encontrar nada. Cada pregunta queda como *bien*, *sin respuesta* u *otro dato*. La última es la que importa: ahí el modelo consultó algo distinto de lo que preguntaste. Para la base de demostración hay uno listo en `sampledatabase/chat_examen.json`.
+`expect` lleva las cifras o textos que deben salir en los resultados; vacío quiere decir que lo correcto es no encontrar nada. Cada pregunta queda como *bien*, *sin respuesta* u *otro dato*. La última es la que importa: ahí el modelo consultó algo distinto de lo que preguntaste. Para la base de demostración hay uno listo en `sampledatabase/chat_examen.json`. Nuestros resultados con sus 16 preguntas:
+
+| Modelo | Bien | Sin respuesta | Otro dato |
+|---|:-:|:-:|:-:|
+| `gemini-3.5-flash-lite` | 16 | 0 | 0 |
+| `qwen2.5:7b`, local y sin tarjeta gráfica | 10 | 5 | 1, con aviso |
+
+Es una base pequeña y son pocas preguntas: haz el examen con las tuyas.
 
 Prueba también con un usuario de pocos permisos. `php spark ragnos:doctor` avisa si falta algo cuando el chat está encendido.
 
@@ -220,6 +234,24 @@ En `app/Config/RagnosConfig.php`:
 public string $chatInstructions = 'Una venta cuenta cuando la orden está Enviada. '
     . 'El año fiscal empieza en julio. "Cartera" son los pagos pendientes.';
 ```
+
+## Idiomas
+
+Los textos de la pantalla y el renglón que dice qué se consultó salen en el idioma de la aplicación (español, inglés o portugués, según `$defaultLocale` en `app/Config/App.php`). La frase del modelo sale en el idioma de la pregunta: probamos con español, inglés, portugués, francés y alemán.
+
+La revisión entiende las cifras como se escriben en cada lugar (`189,840.15`, `189.840,15`, `189 840,15`) y los redondeos con palabras. Los meses y las expresiones como "por mes" se reconocen en español, inglés, portugués y francés; en otros idiomas el chat contesta y coteja las cifras, pero puede no avisar que faltó un mes. En alemán, que escribe con mayúscula todos los sustantivos, solo se revisan los nombres de dos palabras o más.
+
+Si tus datos están en otro idioma que tus usuarios, dilo en `$chatInstructions`: `'Los países están en inglés: Germany, France, Spain.'`
+
+## Motores de base de datos
+
+Funciona igual en MySQL/MariaDB, PostgreSQL, SQLite, Oracle, Firebird y SQL Server. El modelo no escribe SQL, así que no necesita saber cuál usas. En los seis:
+
+- una comparación con `=` entre textos no distingue mayúsculas ni acentos: `france` encuentra *France* y `Montreal` encuentra *Montréal*;
+- una fecha acepta el año (`2004`), el mes (`2004-11`) o el día;
+- un campo con `addSearch()` acepta la llave o el nombre.
+
+La única diferencia visible es el lugar de los renglones sin valor al ordenar de menor a mayor: al final en PostgreSQL y Oracle, al principio en los demás.
 
 ## Cuánto cuesta
 
@@ -263,7 +295,8 @@ Funciona igual: usa los grupos y permisos de Shield de la sesión, y `$chatGroup
 | "El chat no está bien configurado (clave rechazada)" | `ragnos.chatApiKey` en `.env` |
 | "El chat agotó su cuota…" | El límite diario del nivel gratuito o el saldo de tu cuenta con el proveedor |
 | "…(el servicio rechazó la petición)" | El nombre del modelo, `$chatBaseUrl` o `$chatEffort`. El detalle queda en `writable/logs/` |
-| "La respuesta tardó demasiado" | Un modelo lento o sin tarjeta gráfica: sube `$chatTimeout`, y el límite de tu servidor web si es menor |
+| "…está saturado" | El proveedor tiene demasiada demanda: intenta más tarde o cambia de modelo |
+| "La respuesta tardó demasiado" | Un proveedor saturado, un modelo lento o sin tarjeta gráfica: sube `$chatTimeout`, y el límite de tu servidor web si es menor |
 | Los pasos ("Consultando…") no se ven hasta el final | Un proxy que junta la respuesta. Ragnos se lo pide a nginx con `X-Accel-Buffering: no`; en otros, desactiva el *buffering* para `chat/preguntar` |
 | "El asistente no logró consultar tus datos" | Pregunta con el nombre o la fecha completos. Si pasa seguido, usa un modelo más capaz |
 | "El texto del asistente no coincidía con los datos" | Nada: los resultados sí son correctos. Si pasa seguido, usa un modelo más capaz o `$chatOnlyData = true` |

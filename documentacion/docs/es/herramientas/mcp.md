@@ -59,7 +59,7 @@ Las filas traen las columnas de la grilla y, además, los campos filtrados. `tot
 
 | Operador | Qué compara |
 |---|---|
-| `=` `!=` | El valor exacto. En una lista (`dropdown`), la clave o la etiqueta; en un `addSearch()`, el texto que se ve o la llave guardada |
+| `=` `!=` | El valor completo, sin distinguir mayúsculas ni acentos en los textos. En una lista (`dropdown`), la clave o la etiqueta; en un `addSearch()`, el texto que se ve o la llave guardada |
 | `<` `<=` `>` `>=` | Números (sin símbolo ni separador de miles) y fechas (`aaaa-mm-dd`) |
 | `contains` | Parte del texto, sin distinguir mayúsculas ni acentos. No se usa con fechas |
 | `empty` `notempty` | Si el campo está vacío o tiene valor; no llevan `value` |

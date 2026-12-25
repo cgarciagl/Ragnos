@@ -105,3 +105,7 @@ La base de datos no se envía. Viajan la lista de campos y el resultado de cada 
   mes junto al monto de otro renglón se rechaza, y el correcto ya no; una lista sin filtro no se muestra si la búsqueda de
   lo que se preguntó no encontró nada; se descarta el texto que imita el renglón «qué se consultó»; las consultas
   repetidas salen una vez; se dice el orden; caben 24 grupos. `gemini-3.8-flash` no contestó (503, saturado).
+- 2026-12-25: idiomas y motores, con Gemini. `ChatLanguage` reconoce el idioma de la pregunta (es, en, pt, fr, de, it) y
+  se lo dice al modelo, que antes contestaba en español a todo si la pantalla estaba en español. 119 consultas pedidas por
+  modelos dieron lo mismo en los seis motores; `=` distinguía mayúsculas fuera de MySQL y SQL Server y ya no
+  (`PortableSql::foldEquals()`). Límite: en alemán solo se cotejan nombres de dos palabras.

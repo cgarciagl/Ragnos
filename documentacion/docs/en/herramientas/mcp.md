@@ -59,7 +59,7 @@ Rows bring the grid columns plus the filtered fields. `total` says how many reco
 
 | Operator | What it compares |
 |---|---|
-| `=` `!=` | The exact value. In a list (`dropdown`), the key or the label; in an `addSearch()`, the text shown or the stored key |
+| `=` `!=` | The whole value, ignoring case and accents in texts. In a list (`dropdown`), the key or the label; in an `addSearch()`, the text shown or the stored key |
 | `<` `<=` `>` `>=` | Numbers (no symbol or thousands separator) and dates (`yyyy-mm-dd`) |
 | `contains` | Part of the text, ignoring case and accents. Not for dates |
 | `empty` `notempty` | Whether the field is empty or has a value; they take no `value` |

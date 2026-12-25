@@ -43,6 +43,8 @@ The model chooses what to look up. **Ragnos paints the data**, straight from the
 | The sentence that sums it up | The model, and it is only shown if it passes the check |
 | The yellow notices | Ragnos |
 
+![How every answer is checked before it reaches the screen](img/chat_revision.jpg)
+
 This is how the sentence is checked:
 
 - **Every figure must be in the results**, in the question or in the earlier conversation. Rounding is accepted ($78,103 for $78,102.78), calculating is not: a percentage worked out by the model does not pass.
@@ -53,6 +55,11 @@ This is how the sentence is checked:
 If something does not match, Ragnos hands it back to the model once so it can correct it. If the model insists, the sentence is not shown and the data stays.
 
 It checks the query too. If you ask about "disputed" orders and the model counts them all, it is told to repeat the query with that filter. If it doesn't, you see the data with a notice: *The query did not take “disputed” into account*.
+
+Two other notices you may see:
+
+- *You asked about “Alemania” and the search used “Germany”*: the model changed the name. It's usually a correct translation; check that they are the same thing.
+- *I found no records with that search*: no query found anything. Ragnos doesn't let the model say "that customer doesn't exist", because it may be spelled differently.
 
 With `$chatOnlyData = true` no text from the model is shown at all, only the results and the notices.
 
@@ -90,7 +97,7 @@ Prices as of December 2026; check the current ones on Anthropic's site.
 ```php
 public bool $chatEnabled = true;
 public string $chatProvider = 'google';
-public string $chatModel = 'gemini-3.8-flash';
+public string $chatModel = 'gemini-3.5-flash-lite';
 ```
 
 Create the key in [Google AI Studio](https://aistudio.google.com/apikey) and put it in `ragnos.chatApiKey`, in `.env`.
@@ -101,7 +108,7 @@ Create the key in [Google AI Studio](https://aistudio.google.com/apikey) and put
 | `gemini-3.8-flash` | 1.50 / 7.50 USD | Yes, few requests per day |
 | `gemini-3.5-flash-lite` | 0.30 / 2.50 USD | Yes, more requests per day |
 
-Prices from January 2027; check the current ones on [Google's page](https://ai.google.dev/gemini-api/docs/pricing). A question takes two or more requests. Your project's free limit is shown in AI Studio and resets at midnight, Pacific time.
+Prices from January 2027; check the current ones on [Google's page](https://ai.google.dev/gemini-api/docs/pricing). A question takes two or more requests. Your project's free limit is shown in AI Studio and resets at midnight, Pacific time. The larger models on the free tier are sometimes overloaded and don't answer; `gemini-3.5-flash-lite` is the one we tested the chat with.
 
 !!! danger "The free tier is only for tests with made-up data"
     Under [Google's terms](https://ai.google.dev/gemini-api/terms), on the free tier what you send and what it answers is used to improve their products, and a person may read it. Google asks you not to send personal, sensitive or confidential data there. Use it with the demo database; for real data, turn on billing for the project.
@@ -188,7 +195,14 @@ Then give it an exam: questions from your people whose answer you already know. 
 php spark ragnos:chat --user=admin --exam=exam.json
 ```
 
-`expect` holds the figures or texts that must appear in the results; empty means the right thing is to find nothing. Each question ends up as *right*, *no answer* or *other data*. The last one is what matters: there the model looked up something other than what you asked. There is one ready for the demo database, in Spanish, in `sampledatabase/chat_examen.json`.
+`expect` holds the figures or texts that must appear in the results; empty means the right thing is to find nothing. Each question ends up as *right*, *no answer* or *other data*. The last one is what matters: there the model looked up something other than what you asked. There is one ready for the demo database, in Spanish, in `sampledatabase/chat_examen.json`. Our results with its 16 questions:
+
+| Model | Right | No answer | Other data |
+|---|:-:|:-:|:-:|
+| `gemini-3.5-flash-lite` | 16 | 0 | 0 |
+| `qwen2.5:7b`, local, no graphics card | 10 | 5 | 1, with a notice |
+
+It's a small database and few questions: run the exam with yours.
 
 Try it with a user who has few permissions too. `php spark ragnos:doctor` warns you if something is missing while the chat is on.
 
@@ -220,6 +234,24 @@ In `app/Config/RagnosConfig.php`:
 public string $chatInstructions = 'A sale counts when the order is Shipped. '
     . 'The fiscal year starts in July. "Portfolio" means the pending payments.';
 ```
+
+## Languages
+
+The text on the screen and the line saying what was looked up come in the application's language (Spanish, English or Portuguese, per `$defaultLocale` in `app/Config/App.php`). The model's sentence comes in the language of the question: we tested Spanish, English, Portuguese, French and German.
+
+The check understands figures the way each place writes them (`189,840.15`, `189.840,15`, `189 840,15`) and rounding with words. Months and expressions such as "per month" are recognized in Spanish, English, Portuguese and French; in other languages the chat answers and checks the figures, but it may not warn you that a month was left out. In German, which capitalizes every noun, only names of two words or more are checked.
+
+If your data is in a different language from your users, say so in `$chatInstructions`: `'Order comments are written in Spanish.'`
+
+## Database engines
+
+It works the same on MySQL/MariaDB, PostgreSQL, SQLite, Oracle, Firebird and SQL Server. The model writes no SQL, so it doesn't need to know which one you use. On all six:
+
+- an `=` comparison between texts ignores case and accents: `france` finds *France* and `Montreal` finds *Montréal*;
+- a date accepts the year (`2004`), the month (`2004-11`) or the day;
+- a field with `addSearch()` accepts the key or the name.
+
+The only visible difference is where rows without a value go when sorting from lowest to highest: last on PostgreSQL and Oracle, first on the others.
 
 ## What it costs
 
@@ -263,7 +295,8 @@ It works the same: it uses the session's Shield groups and permissions, and `$ch
 | "The chat is not set up correctly (key rejected)" | `ragnos.chatApiKey` in `.env` |
 | "The chat has used up its quota…" | The daily limit of the free tier, or your account's balance with the provider |
 | "…(the service rejected the request)" | The model name, `$chatBaseUrl` or `$chatEffort`. The details are in `writable/logs/` |
-| "The answer took too long" | A slow model or no graphics card: raise `$chatTimeout`, and your web server's limit if it is lower |
+| "…is overloaded" | The provider has too much demand: try later or switch models |
+| "The answer took too long" | An overloaded provider, a slow model or no graphics card: raise `$chatTimeout`, and your web server's limit if it is lower |
 | The steps ("Looking at…") only show at the end | A proxy that buffers the response. Ragnos asks nginx not to with `X-Accel-Buffering: no`; on others, turn off buffering for `chat/preguntar` |
 | "The assistant could not look up your data" | Ask with the full name or date. If it happens often, use a more capable model |
 | "The assistant's text did not match the data" | Nothing: the results are correct. If it happens often, use a more capable model or `$chatOnlyData = true` |
