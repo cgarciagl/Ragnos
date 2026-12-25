@@ -231,6 +231,14 @@
 <ul class="nav flex-column">
 </ul>
 </li>
+<li class="nav-item" data-bs-level="2"><a class="nav-link" href="#idiomas">Idiomas</a>
+<ul class="nav flex-column">
+</ul>
+</li>
+<li class="nav-item" data-bs-level="2"><a class="nav-link" href="#motores-de-base-de-datos">Motores de base de datos</a>
+<ul class="nav flex-column">
+</ul>
+</li>
 <li class="nav-item" data-bs-level="2"><a class="nav-link" href="#cuanto-cuesta">Cuánto cuesta</a>
 <ul class="nav flex-column">
 </ul>
@@ -307,6 +315,7 @@
 </tr>
 </tbody>
 </table>
+<p><img alt="La revisión de cada respuesta antes de llegar a la pantalla" src="../img/chat_revision.jpg"/></p>
 <p>La revisión de la frase es esta:</p>
 <ul>
 <li><strong>Cada cifra debe estar en los resultados</strong>, en la pregunta o en lo ya conversado. Se acepta redondear ($78,103 por $78,102.78), no calcular: un porcentaje que hizo el modelo no pasa.</li>
@@ -316,6 +325,11 @@
 </ul>
 <p>Si algo no coincide, Ragnos se lo devuelve al modelo una vez para que corrija. Si insiste, la frase no se muestra y quedan los datos.</p>
 <p>También revisa la consulta. Si preguntas por las órdenes "en disputa" y el modelo las cuenta todas, le pide repetirla con ese filtro. Si no lo hace, verás los datos con un aviso: <em>La consulta no tomó en cuenta «disputa»</em>.</p>
+<p>Otros dos avisos que puedes ver:</p>
+<ul>
+<li><em>Preguntaste por «Alemania» y se buscó «Germany»</em>: el modelo cambió el nombre. Suele ser una traducción correcta; comprueba que sea lo mismo.</li>
+<li><em>No encontré registros con esa búsqueda</em>: ninguna consulta encontró nada. Ragnos no deja que el modelo diga "ese cliente no existe", porque quizá está escrito de otra forma.</li>
+</ul>
 <p>Con <code>$chatOnlyData = true</code> no se muestra ningún texto del modelo, solo los resultados y los avisos.</p>
 <h2 id="encenderlo">Encenderlo</h2>
 <p>Necesitas PHP con la extensión <code>curl</code> y, si la base es anterior, <code>php spark migrate</code> (crea la tabla <code>gen_chat_log</code>).</p>
@@ -359,7 +373,7 @@
 <h4 id="google-gemini">Google (Gemini)</h4>
 <div class="highlight"><pre><span></span><code><a href="#__codelineno-2-1" id="__codelineno-2-1" name="__codelineno-2-1"></a><span class="x">public bool $chatEnabled = true;</span>
 <a href="#__codelineno-2-2" id="__codelineno-2-2" name="__codelineno-2-2"></a><span class="x">public string $chatProvider = 'google';</span>
-<a href="#__codelineno-2-3" id="__codelineno-2-3" name="__codelineno-2-3"></a><span class="x">public string $chatModel = 'gemini-3.8-flash';</span>
+<a href="#__codelineno-2-3" id="__codelineno-2-3" name="__codelineno-2-3"></a><span class="x">public string $chatModel = 'gemini-3.5-flash-lite';</span>
 </code></pre></div>
 <p>La clave se crea en <a href="https://aistudio.google.com/apikey">Google AI Studio</a> y va en <code>ragnos.chatApiKey</code>, en <code>.env</code>.</p>
 <table>
@@ -388,7 +402,7 @@
 </tr>
 </tbody>
 </table>
-<p>Precios desde enero de 2027; revisa los vigentes en la <a href="https://ai.google.dev/gemini-api/docs/pricing">página de Google</a>. Una pregunta usa dos peticiones o más. El límite gratuito de tu proyecto se ve en AI Studio y se reinicia a medianoche, hora del Pacífico.</p>
+<p>Precios desde enero de 2027; revisa los vigentes en la <a href="https://ai.google.dev/gemini-api/docs/pricing">página de Google</a>. Una pregunta usa dos peticiones o más. El límite gratuito de tu proyecto se ve en AI Studio y se reinicia a medianoche, hora del Pacífico. Los modelos mayores del nivel gratuito a veces están saturados y no contestan; <code>gemini-3.5-flash-lite</code> es con el que probamos el chat.</p>
 <div class="admonition danger">
 <p class="admonition-title">El nivel gratuito es solo para pruebas con datos ficticios</p>
 <p>Según las <a href="https://ai.google.dev/gemini-api/terms">condiciones de Google</a>, en el nivel gratuito lo que envías y lo que responde sirve para mejorar sus productos, y puede leerlo una persona. Google pide no enviar ahí datos personales, sensibles ni confidenciales. Úsalo con la base de demostración; para datos reales, activa la facturación del proyecto.</p>
@@ -447,7 +461,32 @@
 </code></pre></div>
 <div class="highlight"><pre><span></span><code><a href="#__codelineno-9-1" id="__codelineno-9-1" name="__codelineno-9-1"></a>php<span class="w"> </span>spark<span class="w"> </span>ragnos:chat<span class="w"> </span>--user<span class="o">=</span>admin<span class="w"> </span>--exam<span class="o">=</span>examen.json
 </code></pre></div>
-<p><code>expect</code> lleva las cifras o textos que deben salir en los resultados; vacío quiere decir que lo correcto es no encontrar nada. Cada pregunta queda como <em>bien</em>, <em>sin respuesta</em> u <em>otro dato</em>. La última es la que importa: ahí el modelo consultó algo distinto de lo que preguntaste. Para la base de demostración hay uno listo en <code>sampledatabase/chat_examen.json</code>.</p>
+<p><code>expect</code> lleva las cifras o textos que deben salir en los resultados; vacío quiere decir que lo correcto es no encontrar nada. Cada pregunta queda como <em>bien</em>, <em>sin respuesta</em> u <em>otro dato</em>. La última es la que importa: ahí el modelo consultó algo distinto de lo que preguntaste. Para la base de demostración hay uno listo en <code>sampledatabase/chat_examen.json</code>. Nuestros resultados con sus 16 preguntas:</p>
+<table>
+<thead>
+<tr>
+<th>Modelo</th>
+<th style="text-align: center;">Bien</th>
+<th style="text-align: center;">Sin respuesta</th>
+<th style="text-align: center;">Otro dato</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gemini-3.5-flash-lite</code></td>
+<td style="text-align: center;">16</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+</tr>
+<tr>
+<td><code>qwen2.5:7b</code>, local y sin tarjeta gráfica</td>
+<td style="text-align: center;">10</td>
+<td style="text-align: center;">5</td>
+<td style="text-align: center;">1, con aviso</td>
+</tr>
+</tbody>
+</table>
+<p>Es una base pequeña y son pocas preguntas: haz el examen con las tuyas.</p>
 <p>Prueba también con un usuario de pocos permisos. <code>php spark ragnos:doctor</code> avisa si falta algo cuando el chat está encendido.</p>
 <h2 id="todas-las-opciones">Todas las opciones</h2>
 <p>En <code>app/Config/RagnosConfig.php</code>:</p>
@@ -541,6 +580,18 @@
 <div class="highlight"><pre><span></span><code><a href="#__codelineno-10-1" id="__codelineno-10-1" name="__codelineno-10-1"></a><span class="x">public string $chatInstructions = 'Una venta cuenta cuando la orden está Enviada. '</span>
 <a href="#__codelineno-10-2" id="__codelineno-10-2" name="__codelineno-10-2"></a><span class="x">    . 'El año fiscal empieza en julio. "Cartera" son los pagos pendientes.';</span>
 </code></pre></div>
+<h2 id="idiomas">Idiomas</h2>
+<p>Los textos de la pantalla y el renglón que dice qué se consultó salen en el idioma de la aplicación (español, inglés o portugués, según <code>$defaultLocale</code> en <code>app/Config/App.php</code>). La frase del modelo sale en el idioma de la pregunta: probamos con español, inglés, portugués, francés y alemán.</p>
+<p>La revisión entiende las cifras como se escriben en cada lugar (<code>189,840.15</code>, <code>189.840,15</code>, <code>189 840,15</code>) y los redondeos con palabras. Los meses y las expresiones como "por mes" se reconocen en español, inglés, portugués y francés; en otros idiomas el chat contesta y coteja las cifras, pero puede no avisar que faltó un mes. En alemán, que escribe con mayúscula todos los sustantivos, solo se revisan los nombres de dos palabras o más.</p>
+<p>Si tus datos están en otro idioma que tus usuarios, dilo en <code>$chatInstructions</code>: <code>'Los países están en inglés: Germany, France, Spain.'</code></p>
+<h2 id="motores-de-base-de-datos">Motores de base de datos</h2>
+<p>Funciona igual en MySQL/MariaDB, PostgreSQL, SQLite, Oracle, Firebird y SQL Server. El modelo no escribe SQL, así que no necesita saber cuál usas. En los seis:</p>
+<ul>
+<li>una comparación con <code>=</code> entre textos no distingue mayúsculas ni acentos: <code>france</code> encuentra <em>France</em> y <code>Montreal</code> encuentra <em>Montréal</em>;</li>
+<li>una fecha acepta el año (<code>2004</code>), el mes (<code>2004-11</code>) o el día;</li>
+<li>un campo con <code>addSearch()</code> acepta la llave o el nombre.</li>
+</ul>
+<p>La única diferencia visible es el lugar de los renglones sin valor al ordenar de menor a mayor: al final en PostgreSQL y Oracle, al principio en los demás.</p>
 <h2 id="cuanto-cuesta">Cuánto cuesta</h2>
 <p>Se paga por tokens (trozos de palabra) que entran y salen del modelo. Medido con la demo completa (12 datasets) y un modelo local, una pregunta sencilla usó <strong>unos 6,000 tokens de entrada y menos de 100 de salida</strong>, en dos llamadas al modelo. Casi todo es la lista de datasets y herramientas: por eso conviene listar solo los necesarios. Una pregunta que cruza varios datasets hace más llamadas. Otro modelo cuenta los tokens de forma distinta y suele "pensar" antes de responder, lo que suma salida.</p>
 <p>El uso real de tu sistema se ve con <code>php spark ragnos:chat</code>. Para no llevarte sorpresas:</p>
@@ -597,8 +648,12 @@
 <td>El nombre del modelo, <code>$chatBaseUrl</code> o <code>$chatEffort</code>. El detalle queda en <code>writable/logs/</code></td>
 </tr>
 <tr>
+<td>"…está saturado"</td>
+<td>El proveedor tiene demasiada demanda: intenta más tarde o cambia de modelo</td>
+</tr>
+<tr>
 <td>"La respuesta tardó demasiado"</td>
-<td>Un modelo lento o sin tarjeta gráfica: sube <code>$chatTimeout</code>, y el límite de tu servidor web si es menor</td>
+<td>Un proveedor saturado, un modelo lento o sin tarjeta gráfica: sube <code>$chatTimeout</code>, y el límite de tu servidor web si es menor</td>
 </tr>
 <tr>
 <td>Los pasos ("Consultando…") no se ven hasta el final</td>
