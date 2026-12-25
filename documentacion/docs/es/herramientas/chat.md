@@ -37,54 +37,54 @@ Necesitas PHP con la extensión `curl` y, si la base es anterior, `php spark mig
 
 ### 1. Elige quién responde
 
-=== "Claude"
+#### Claude
 
-    ```php
-    // app/Config/RagnosConfig.php
-    public bool $chatEnabled = true;
-    public string $chatProvider = 'anthropic';
-    public string $chatModel = 'claude-opus-5-6';
-    ```
+```php
+// app/Config/RagnosConfig.php
+public bool $chatEnabled = true;
+public string $chatProvider = 'anthropic';
+public string $chatModel = 'claude-opus-5-6';
+```
 
-    La clave se crea en la [consola de Anthropic](https://platform.claude.com/) y va en `.env`, **nunca en el código**:
+La clave se crea en la [consola de Anthropic](https://platform.claude.com/) y va en `.env`, **nunca en el código**:
 
-    ```ini
-    ragnos.chatApiKey = sk-ant-...
-    ```
+```ini
+ragnos.chatApiKey = sk-ant-...
+```
 
-    | Modelo | Entrada / salida por millón de tokens | Para qué |
-    |---|---|---|
-    | `claude-opus-5-6` | 4 / 20 USD | Preguntas que cruzan varios datasets |
-    | `claude-sonnet-5-6` | 2 / 10 USD | Un punto medio |
-    | `claude-haiku-5-5` | 0.10 / 0.50 USD | Muchas preguntas sencillas |
+| Modelo | Entrada / salida por millón de tokens | Para qué |
+|---|---|---|
+| `claude-opus-5-6` | 4 / 20 USD | Preguntas que cruzan varios datasets |
+| `claude-sonnet-5-6` | 2 / 10 USD | Un punto medio |
+| `claude-haiku-5-5` | 0.10 / 0.50 USD | Muchas preguntas sencillas |
 
-    Precios de diciembre de 2026; revisa los vigentes en la página de Anthropic.
+Precios de diciembre de 2026; revisa los vigentes en la página de Anthropic.
 
-=== "Modelo en tu red (Ollama)"
+#### Modelo en tu red (Ollama)
 
-    Ni las preguntas ni los datos salen de tu organización:
+Ni las preguntas ni los datos salen de tu organización:
 
-    ```php
-    public bool $chatEnabled = true;
-    public string $chatProvider = 'openai'; // el formato que habla Ollama
-    public string $chatModel = 'qwen2.5:7b';
-    public string $chatBaseUrl = 'http://localhost:11434/v1';
-    ```
+```php
+public bool $chatEnabled = true;
+public string $chatProvider = 'openai'; // el formato que habla Ollama
+public string $chatModel = 'qwen2.5:7b';
+public string $chatBaseUrl = 'http://localhost:11434/v1';
+```
 
-    No necesita clave. El modelo debe aceptar herramientas (*tool calling*), y el servidor, tarjeta gráfica: sin ella, una respuesta puede tardar minutos. Pon el contexto de Ollama en 16,000 tokens o más (`OLLAMA_CONTEXT_LENGTH=16384`): con menos, recorta las instrucciones sin avisar. Un modelo pequeño se equivoca más; pruébalo con tus preguntas antes de encenderlo para todos.
+No necesita clave. El modelo debe aceptar herramientas (*tool calling*), y el servidor, tarjeta gráfica: sin ella, una respuesta puede tardar minutos. Pon el contexto de Ollama en 16,000 tokens o más (`OLLAMA_CONTEXT_LENGTH=16384`): con menos, recorta las instrucciones sin avisar. Un modelo pequeño se equivoca más; pruébalo con tus preguntas antes de encenderlo para todos.
 
-=== "Otro compatible con OpenAI"
+#### Otro compatible con OpenAI
 
-    OpenAI, vLLM, LM Studio, OpenRouter y otros que hablan `chat/completions`:
+OpenAI, vLLM, LM Studio, OpenRouter y otros que hablan `chat/completions`:
 
-    ```php
-    public bool $chatEnabled = true;
-    public string $chatProvider = 'openai';
-    public string $chatModel = 'el-modelo';
-    public string $chatBaseUrl = 'https://servidor.ejemplo.com/v1'; // vacío = OpenAI
-    ```
+```php
+public bool $chatEnabled = true;
+public string $chatProvider = 'openai';
+public string $chatModel = 'el-modelo';
+public string $chatBaseUrl = 'https://servidor.ejemplo.com/v1'; // vacío = OpenAI
+```
 
-    La clave va en `ragnos.chatApiKey`, en `.env`.
+La clave va en `ragnos.chatApiKey`, en `.env`.
 
 ### 2. Elige qué puede consultar
 
