@@ -317,12 +317,12 @@
 <tr>
 <td>Search a text in customers, all columns</td>
 <td>2 s</td>
-<td>4 to 5 s</td>
+<td>0.3 to 0.5 s</td>
 </tr>
 <tr>
 <td>Search a number in orders, with a computed total</td>
 <td>2 to 4 s</td>
-<td>7 s</td>
+<td>2 s</td>
 </tr>
 <tr>
 <td>The same number, only in its column</td>
@@ -331,7 +331,7 @@
 </tr>
 </tbody>
 </table>
-<p>SQLite was measured later, on another machine: its times are in <a href="../sqlite/#how-much-data-can-it-take">How much data can it take?</a>.</p>
+<p>The two general searches on PostgreSQL were measured later, on PostgreSQL 18 with the same data; on very large tables, <a href="../postgresql/#10-performance-and-indexes">trigram indexes</a> speed them up even more. SQLite was also measured later, on another machine: its times are in <a href="../sqlite/#how-much-data-can-it-take">How much data can it take?</a>.</p>
 <p>The advanced report and imports were measured on MariaDB:</p>
 <table>
 <thead>
@@ -381,7 +381,7 @@
 <ul>
 <li>It is a single <code>SUM</code>, <code>AVG</code>, <code>MIN</code> or <code>MAX</code> over one table, with no condition other than the one linking the line to the record.</li>
 <li>The condition uses the dataset's ID field, and it is an integer in both tables.</li>
-<li>The engine is MySQL, MariaDB, PostgreSQL or SQLite.</li>
+<li>The engine is MySQL, MariaDB, PostgreSQL, SQLite, Oracle or SQL Server.</li>
 <li>The search has three characters or more and there is no other condition: no other filter, no <code>_filters()</code>, no master. Another condition leaves fewer rows, and then going one by one is better.</li>
 </ul>
 <p>With any other query (<code>COUNT</code>, <code>COALESCE(SUM(...), 0)</code>, several tables) the result is just as correct, but it is computed record by record: two to five times slower in the test.</p>

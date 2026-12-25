@@ -912,17 +912,75 @@
 </code></pre></div>
 <p>The demo's <code>app/Models/Dashboard.php</code> model is a complete example: every dashboard chart uses these branches.</p>
 <h2 id="10-performance-and-indexes">10. Performance and indexes</h2>
-<p>So that the grid search ignores case and accents, on PostgreSQL Ragnos searches like this:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a><span class="k">TRANSLATE</span><span class="p">(</span><span class="k">LOWER</span><span class="p">(</span><span class="k">CAST</span><span class="p">((</span><span class="ss">"customers"</span><span class="p">.</span><span class="ss">"customerName"</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="nb">TEXT</span><span class="p">)),</span><span class="w"> </span><span class="s1">'áéíóúüñàèìòùâêîôûäëïöçÁÉÍÓÚÜÑÀÈÌÒÙÂÊÎÔÛÄËÏÖÇ'</span><span class="p">,</span><span class="w"> </span><span class="s1">'aeiouunaeiouaeiouaeiocaeiouunaeiouaeiouaeioc'</span><span class="p">)</span><span class="w"> </span><span class="k">LIKE</span><span class="w"> </span><span class="s1">'%text%'</span>
+<p>So that the grid search ignores case and accents, on PostgreSQL Ragnos searches like this (here, <code>garcía</code>):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a><span class="k">LOWER</span><span class="p">(</span><span class="k">CAST</span><span class="p">((</span><span class="ss">"customers"</span><span class="p">.</span><span class="ss">"customerName"</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="nb">TEXT</span><span class="p">))</span><span class="w"> </span><span class="k">LIKE</span><span class="w"> </span><span class="s1">'%g_r___%'</span>
+<a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a><span class="k">AND</span><span class="w"> </span><span class="k">TRANSLATE</span><span class="p">(</span><span class="k">LOWER</span><span class="p">(</span><span class="k">CAST</span><span class="p">((</span><span class="ss">"customers"</span><span class="p">.</span><span class="ss">"customerName"</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="nb">TEXT</span><span class="p">)),</span><span class="w"> </span><span class="s1">'áéíóúüñàèìòùâêîôûäëïöçÁÉÍÓÚÜÑÀÈÌÒÙÂÊÎÔÛÄËÏÖÇ'</span><span class="p">,</span><span class="w"> </span><span class="s1">'aeiouunaeiouaeiouaeiocaeiouunaeiouaeiouaeioc'</span><span class="p">)</span><span class="w"> </span><span class="k">LIKE</span><span class="w"> </span><span class="s1">'%garcia%'</span>
 </code></pre></div>
-<p>A regular index does not help a <code>LIKE '%text%'</code> (in MySQL it does not either). On small and medium tables you will not notice. If you have a table with hundreds of thousands of rows and searching gets slow, PostgreSQL offers trigram indexes, which do speed up that kind of search:</p>
+<p>The first line discards almost every row with little work: the <code>_</code> stands for each letter that could carry an accent. Removing the accents is the expensive part, and it is only done for the rows that pass that filter.</p>
+<h3 id="trigram-indexes-pg_trgm-optional">Trigram indexes (<code>pg_trgm</code>), optional</h3>
+<p>A regular index does not help a <code>LIKE '%text%'</code> (in MySQL it does not either). PostgreSQL offers trigram indexes, which do speed up that kind of search, and Ragnos takes advantage of them if they exist:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a><span class="k">CREATE</span><span class="w"> </span><span class="n">EXTENSION</span><span class="w"> </span><span class="k">IF</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">EXISTS</span><span class="w"> </span><span class="n">pg_trgm</span><span class="p">;</span>
 <a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a>
 <a id="__codelineno-24-3" name="__codelineno-24-3" href="#__codelineno-24-3"></a><span class="k">CREATE</span><span class="w"> </span><span class="k">INDEX</span><span class="w"> </span><span class="n">customers_name_trgm</span>
 <a id="__codelineno-24-4" name="__codelineno-24-4" href="#__codelineno-24-4"></a><span class="w">    </span><span class="k">ON</span><span class="w"> </span><span class="n">customers</span><span class="w"> </span><span class="k">USING</span><span class="w"> </span><span class="n">gin</span><span class="w"> </span><span class="p">(</span><span class="k">TRANSLATE</span><span class="p">(</span><span class="k">LOWER</span><span class="p">(</span><span class="k">CAST</span><span class="p">((</span><span class="ss">"customerName"</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="nb">TEXT</span><span class="p">)),</span>
 <a id="__codelineno-24-5" name="__codelineno-24-5" href="#__codelineno-24-5"></a><span class="w">        </span><span class="s1">'áéíóúüñàèìòùâêîôûäëïöçÁÉÍÓÚÜÑÀÈÌÒÙÂÊÎÔÛÄËÏÖÇ'</span><span class="p">,</span><span class="w"> </span><span class="s1">'aeiouunaeiouaeiouaeiocaeiouunaeiouaeiouaeioc'</span><span class="p">)</span><span class="w"> </span><span class="n">gin_trgm_ops</span><span class="p">);</span>
 </code></pre></div>
-<p>Create one for each column you search often, and check with <code>EXPLAIN ANALYZE</code> that the query uses it.</p>
+<p>This is what changed in the test, on the demo's customers screen and searching in every column:</p>
+<table>
+<thead>
+<tr>
+<th>With one million customers</th>
+<th>Without indexes</th>
+<th>With indexes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Search for one specific customer</td>
+<td>0.3 s</td>
+<td>0.05 s</td>
+</tr>
+<tr>
+<td>Search a text almost nobody has</td>
+<td>0.3 s</td>
+<td>0.02 s</td>
+</tr>
+<tr>
+<td>Search a text that 142,857 customers have</td>
+<td>0.5 s</td>
+<td>0.4 to 0.5 s</td>
+</tr>
+<tr>
+<td>Disk space (the table takes 137 MB)</td>
+<td>0</td>
+<td>63 MB more, two indexes</td>
+</tr>
+<tr>
+<td>Save one record, inside the engine</td>
+<td>0.3 ms</td>
+<td>0.4 ms</td>
+</tr>
+<tr>
+<td>Insert 5,000 rows at once</td>
+<td>0.06 to 0.08 s</td>
+<td>0.13 s</td>
+</tr>
+</tbody>
+</table>
+<p><strong>When to create them.</strong> Below a few hundred thousand rows you don't need them: with 100,000 customers, a search takes less than 0.2 s without them. They are worth it on larger tables where people look for a specific record all day. They don't help with texts that appear in many rows, or with searches of one or two letters.</p>
+<p><strong>What they must cover.</strong> When the user searches in every column, PostgreSQL only uses the indexes if <strong>each</strong> text column in the grid has one; with a single column missing, it reads the whole table. If they pick one column in the search box, the index on that column is enough. Also:</p>
+<ul>
+<li>The text of a relation (<code>addSearch</code>) doesn't need a trigram index, only the regular index on the foreign key.</li>
+<li>In a computed field, use <code>||</code> instead of <code>concat()</code>: PostgreSQL doesn't allow <code>concat()</code> in an index. In the demo, <code>Contacto</code> would become <code>`contactLastName` || ', ' || `contactFirstName`</code>. With <code>||</code>, if one of the parts is null, the result is null. Do it only if your application always runs on PostgreSQL: on MySQL and MariaDB, <code>||</code> means "or".</li>
+</ul>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a><span class="k">CREATE</span><span class="w"> </span><span class="k">INDEX</span><span class="w"> </span><span class="n">customers_contact_trgm</span>
+<a id="__codelineno-25-2" name="__codelineno-25-2" href="#__codelineno-25-2"></a><span class="w">    </span><span class="k">ON</span><span class="w"> </span><span class="n">customers</span><span class="w"> </span><span class="k">USING</span><span class="w"> </span><span class="n">gin</span><span class="w"> </span><span class="p">(</span><span class="k">TRANSLATE</span><span class="p">(</span><span class="k">LOWER</span><span class="p">(</span><span class="k">CAST</span><span class="p">((</span><span class="ss">"contactLastName"</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="s1">', '</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="ss">"contactFirstName"</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="nb">TEXT</span><span class="p">)),</span>
+<a id="__codelineno-25-3" name="__codelineno-25-3" href="#__codelineno-25-3"></a><span class="w">        </span><span class="s1">'áéíóúüñàèìòùâêîôûäëïöçÁÉÍÓÚÜÑÀÈÌÒÙÂÊÎÔÛÄËÏÖÇ'</span><span class="p">,</span><span class="w"> </span><span class="s1">'aeiouunaeiouaeiouaeiocaeiouunaeiouaeiouaeioc'</span><span class="p">)</span><span class="w"> </span><span class="n">gin_trgm_ops</span><span class="p">);</span>
+</code></pre></div>
+<ul>
+<li>A date can't be indexed this way either. If the grid shows one, the index only helps when searching in a specific column.</li>
+</ul>
+<p>The index expression must be the same one Ragnos generates. Check with <code>EXPLAIN ANALYZE</code> that the query uses it: <code>Bitmap Index Scan</code> should appear with your index's name.</p>
 <h2 id="11-database-administration-tools">11. Database administration tools</h2>
 <div class="admonition success">
 <p class="admonition-title">Recommended: PyroStudio, by the author of Ragnos</p>
@@ -937,8 +995,8 @@
 <p>In production, if port 5432 is not open (the usual case on shared hosting), PyroStudio connects through an <strong>HTTP tunnel</strong>: you upload <code>tunnel/pyro_tunnel_pgsql.php</code> next to your application and manage the database over HTTPS. That tunnel uses PHP's native <code>pgsql</code> extension, the same one Ragnos uses, so nothing else needs to be enabled. Details are in the <a href="../despliegue/">deployment guide</a>. If you have SSH access, you can also open an SSH tunnel (<code>ssh -L 5432:localhost:5432 user@server</code>).</p>
 <h2 id="12-moving-an-existing-mysql-database-to-postgresql">12. Moving an existing MySQL database to PostgreSQL</h2>
 <p>Ragnos does not migrate data between engines. The usual tool is <a href="https://pgloader.io/">pgloader</a>, which copies tables, data and indexes:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a>pgloader<span class="w"> </span>mysql://user:password@localhost/my_db<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-25-2" name="__codelineno-25-2" href="#__codelineno-25-2"></a><span class="w">         </span>postgresql://ragnos:password@localhost/ragnos
+<div class="highlight"><pre><span></span><code><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a>pgloader<span class="w"> </span>mysql://user:password@localhost/my_db<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-26-2" name="__codelineno-26-2" href="#__codelineno-26-2"></a><span class="w">         </span>postgresql://ragnos:password@localhost/ragnos
 </code></pre></div>
 <p>Keep three things in mind:</p>
 <ol>
@@ -1037,10 +1095,10 @@
 <p>If the error is not in the table, check <code>writable/logs/</code>: CodeIgniter stores the full failing query there.</p>
 <h2 id="14-running-the-tests-against-postgresql">14. Running the tests against PostgreSQL</h2>
 <p>The Ragnos suite runs on in-memory SQLite by default. To run it against PostgreSQL:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a><span class="nv">RAGNOS_TEST_DB</span><span class="o">=</span>postgre<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-26-2" name="__codelineno-26-2" href="#__codelineno-26-2"></a><span class="nv">RAGNOS_PG_HOST</span><span class="o">=</span><span class="m">127</span>.0.0.1<span class="w"> </span><span class="nv">RAGNOS_PG_PORT</span><span class="o">=</span><span class="m">5432</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-26-3" name="__codelineno-26-3" href="#__codelineno-26-3"></a><span class="nv">RAGNOS_PG_DATABASE</span><span class="o">=</span>ragnos_tests<span class="w"> </span><span class="nv">RAGNOS_PG_USER</span><span class="o">=</span>ragnos<span class="w"> </span><span class="nv">RAGNOS_PG_PASSWORD</span><span class="o">=</span>ragnos<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-26-4" name="__codelineno-26-4" href="#__codelineno-26-4"></a>vendor/bin/phpunit<span class="w"> </span>--no-coverage
+<div class="highlight"><pre><span></span><code><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a><span class="nv">RAGNOS_TEST_DB</span><span class="o">=</span>postgre<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-27-2" name="__codelineno-27-2" href="#__codelineno-27-2"></a><span class="nv">RAGNOS_PG_HOST</span><span class="o">=</span><span class="m">127</span>.0.0.1<span class="w"> </span><span class="nv">RAGNOS_PG_PORT</span><span class="o">=</span><span class="m">5432</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-27-3" name="__codelineno-27-3" href="#__codelineno-27-3"></a><span class="nv">RAGNOS_PG_DATABASE</span><span class="o">=</span>ragnos_tests<span class="w"> </span><span class="nv">RAGNOS_PG_USER</span><span class="o">=</span>ragnos<span class="w"> </span><span class="nv">RAGNOS_PG_PASSWORD</span><span class="o">=</span>ragnos<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-27-4" name="__codelineno-27-4" href="#__codelineno-27-4"></a>vendor/bin/phpunit<span class="w"> </span>--no-coverage
 </code></pre></div>
 <p>Use a database <strong>for tests only</strong>: each test empties it. More details in <code>tests/README.md</code>.</p>
 <p>In Ragnos CI, every change runs the full suite on PostgreSQL 15 and 18 and walks through the demo in the browser on PostgreSQL 18 (dashboard, catalogs, searches, forms and reports).</p>

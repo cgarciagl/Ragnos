@@ -416,7 +416,7 @@
 <li>Ragnos scripts use <strong><code>NVARCHAR</code> / <code>NVARCHAR(MAX)</code></strong> and open the connection with <code>CharacterSet = UTF-8</code>, storing any Unicode text regardless of server collation.</li>
 <li>The Query Builder sends strings as Unicode literals (<code>N'...'</code>), and so do search patterns. Without that prefix, SQL Server converts the text to the database code page and stores <code>?</code> for any character that does not fit (for example Greek, Cyrillic, or emoji in a <code>SQL_Latin1_General_CP1_CI_AS</code> database).</li>
 <li>In <code>LIKE</code>, the bracket <code>[</code> is a wildcard in SQL Server; Ragnos escapes it so searching <code>[A]</code> finds the literal text.</li>
-<li>In SQL Server, <code>LIKE</code> follows the column collation, which is usually accent-sensitive (<code>*_AS</code>). Ragnos applies <code>CAST((expression) AS NVARCHAR(MAX)) COLLATE Latin1_General_CI_AI</code> in grid search and "contains" filters, so searching <code>jose nunez</code> finds <code>José Núñez</code> even on <code>*_CS_AS</code> columns.</li>
+<li>In SQL Server, <code>LIKE</code> follows the column collation, which is usually accent-sensitive (<code>*_AS</code>). Ragnos compares values that have accents or other special characters with <code>CAST((expression) AS NVARCHAR(MAX)) COLLATE Latin1_General_CI_AI</code>, and the rest with a lighter comparison, in grid search and "contains" filters, so searching <code>jose nunez</code> finds <code>José Núñez</code> even on <code>*_CS_AS</code> columns.</li>
 </ul>
 <h3 id="identity-columns"><code>IDENTITY</code> columns</h3>
 <p>SQL Server enforces two well-known rules on <code>IDENTITY</code> columns:</p>
@@ -473,6 +473,21 @@
 </tbody>
 </table>
 <p>Decimals are read with a leading zero (<code>0.50</code>, not <code>.50</code>), and <code>DATETIME2</code> values with no fractional seconds reach the form as <code>2025-03-15 10:00:00</code>, as on the other engines.</p>
+<h3 id="many-people-at-once-read_committed_snapshot">Many people at once: <code>READ_COMMITTED_SNAPSHOT</code></h3>
+<p>On a regular SQL Server installation, whoever reads a row waits for whoever is writing it, and the other way around. With many people in the system, some people's lists and searches delay other people's saves. With this setting, readers see the last saved version and nobody waits for a read, as in Oracle or PostgreSQL:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="k">ALTER</span><span class="w"> </span><span class="k">DATABASE</span><span class="w"> </span><span class="n">ragnos</span><span class="w"> </span><span class="k">SET</span><span class="w"> </span><span class="n">READ_COMMITTED_SNAPSHOT</span><span class="w"> </span><span class="k">ON</span><span class="p">;</span>
+</code></pre></div>
+<ul>
+<li>Do it once per database, <strong>with nobody connected</strong>: the statement waits for the other connections to finish.</li>
+<li>Check that it is on (it must return <code>1</code>):</li>
+</ul>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">is_read_committed_snapshot_on</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">databases</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'ragnos'</span><span class="p">;</span>
+</code></pre></div>
+<ul>
+<li>SQL Server keeps the previous row versions in <code>tempdb</code>: watch its space on a server with heavy writing.</li>
+<li>On Azure SQL Database it is already on.</li>
+<li>Two people saving the same row still go one at a time, and Ragnos's conflict warning works the same.</li>
+</ul>
 <h3 id="portablesql-and-hand-written-sql"><code>portableSql()</code> and hand-written SQL</h3>
 <p>When you write hand-written SQL (in <code>RQueryController</code>, <code>'query'</code> fields, or reports) and pass it through <code>portableSql()</code>:</p>
 <ul>
