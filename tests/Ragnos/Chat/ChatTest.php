@@ -432,6 +432,19 @@ namespace Tests\Ragnos\Chat {
             $this->assertSame('unsourced', $this->reason(fn () => $this->runner($provider)->run('¿Y cuánto pagó cada año?', $past)));
             $this->assertCount(2, $provider->seen, 'Se le pide una sola vez');
 
+            // Consultar sin encontrar nada tampoco respalda una cifra, pero sí un cero.
+            foreach ([
+                ['ragnos_search', ['dataset' => 'ventas', 'query' => 'no existe']],
+                ['ragnos_aggregate', ['dataset' => 'ventas', 'metrics' => [['fn' => 'count']], 'query' => 'no existe']],
+            ] as $nothing) {
+                $provider = new ScriptedProvider([self::calls($nothing), $made]);
+                $this->assertSame('unsourced', $this->reason(fn () => $this->runner($provider)->run('¿Cuánto pagó?')));
+                $this->assertStringContainsString('ninguna encontró', end($provider->seen[2]['messages'])['text']);
+
+                $provider = new ScriptedProvider([self::calls($nothing), self::says('Hay 0 ventas con ese nombre.')]);
+                $this->assertSame('Hay 0 ventas con ese nombre.', $this->runner($provider)->run('¿Cuántas?')->text);
+            }
+
             // Lo ya conversado se puede repetir, y un saludo no gasta otra llamada.
             foreach (['Ana pagó $500.00', "Puedo ayudarte con:\n1. Ventas\n2. Clientes"] as $text) {
                 $provider = new ScriptedProvider([self::says($text)]);
@@ -499,7 +512,7 @@ namespace Tests\Ragnos\Chat {
             $this->assertCount(2 * ChatSession::MAX_HISTORY + 1, $messages);
             $this->assertSame('pregunta 4', $messages[0]['text']);
             $this->assertSame(ChatSession::MAX_HISTORY_TEXT, strlen($messages[1]['text']));
-            $this->assertSame('¿y ahora?', end($messages)['text']);
+            $this->assertSame("¿y ahora?\n\n(Responde en español, salvo que la pregunta esté en otro idioma.)", end($messages)['text']);
         }
 
         public function testAModelThatNeverAnswersIsStopped(): void

@@ -237,7 +237,8 @@ final class DatasetGateway
             $get['search'] = ['value' => $query];
         }
 
-        $body = $this->run($id, function (RDatasetController $c) use ($filters, $columns, $sort, $id) {
+        $hint = null;
+        $body = $this->run($id, function (RDatasetController $c) use ($filters, $columns, $sort, $id, $query, &$hint) {
             if ($filters !== []) {
                 $c->modelo->setCodeConditions($this->conditions($c, $filters, $id));
             }
@@ -248,7 +249,10 @@ final class DatasetGateway
                 $c->modelo->setCodeSort($this->readable($c, $sort['field'] ?? null, $id), is_string($sort['dir'] ?? null) ? $sort['dir'] : 'asc');
             }
 
-            return $this->decode($c->index());
+            $body = $this->decode($c->index());
+            $hint = (int) ($body['total'] ?? 0) === 0 ? $this->noMatchHint($c, $filters, $query) : null;
+
+            return $body;
         }, 'GET', $get, null, $master);
 
         return [
@@ -257,7 +261,35 @@ final class DatasetGateway
             'offset'  => $offset,
             'count'   => count($body['data'] ?? []),
             'rows'    => $body['data'] ?? [],
-        ];
+        ] + ($hint !== null ? ['hint' => $hint] : []);
+    }
+
+    /**
+     * «0 resultados» puede ser un valor mal escrito y el modelo lo da por
+     * respuesta. Este aviso le dice cómo comprobarlo.
+     *
+     * @param array<mixed> $filters ya validados
+     */
+    private function noMatchHint(RDatasetController $c, array $filters, string $query): ?string
+    {
+        foreach ($filters as $filter) {
+            $name  = (string) $filter['field'];
+            $value = is_scalar($filter['value'] ?? null) ? trim((string) $filter['value']) : '';
+            $field = $c->modelo->ofieldlist[$name] ?? null;
+            $text  = $field instanceof RSearchField || ($field !== null && $field->getType() === 'text' && !$c->modelo->isNumericField($name));
+            if (!$text || ($filter['op'] ?? '') !== '=' || $value === '' || is_numeric($value)) {
+                continue;
+            }
+            // La palabra más larga del valor suele bastar para encontrarlo.
+            $words = preg_split('/[^\p{L}\d]+/u', $value, -1, PREG_SPLIT_NO_EMPTY) ?: [$value];
+            usort($words, static fn (string $a, string $b): int => mb_strlen($b) <=> mb_strlen($a));
+            $retry = json_encode(['field' => $name, 'op' => 'contains', 'value' => $words[0]], JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
+
+            return "Sin resultados con {$name} = «{$value}»; puede estar escrito de otra forma. Antes de responder, haz otra consulta sin query, con el filtro {$retry}.";
+        }
+
+        return $query === '' ? null
+            : "Sin resultados con query = «{$query}», que busca ese texto dentro de los registros. Si no es un dato que deban contener, repite la consulta sin query antes de responder.";
     }
 
     /**
@@ -275,7 +307,7 @@ final class DatasetGateway
         $limit = max(1, min(self::MAX_ROWS, $limit));
         $get   = $query !== '' ? ['search' => ['value' => $query]] : [];
 
-        return $this->run($id, function (RDatasetController $c) use ($id, $metrics, $groupBy, $filters, $limit, $sort): array {
+        return $this->run($id, function (RDatasetController $c) use ($id, $metrics, $groupBy, $filters, $limit, $sort, $query): array {
             $model = $c->modelo;
             $model->completeFieldList();
             $metrics = $this->metrics($c, $metrics, $id);
@@ -327,7 +359,10 @@ final class DatasetGateway
             }
 
             // Sin un «count» de filas: junto a un conteo, el modelo lo toma por la respuesta.
-            return ['dataset' => $id, 'rows' => $result, 'more' => count($rows) > $limit];
+            $empty = $rows === [] || ($groups === [] && array_filter((array) $rows[0], static fn ($value): bool => $value !== null && (string) $value !== '0') === []);
+            $hint  = $empty ? $this->noMatchHint($c, $filters, $query) : null;
+
+            return ['dataset' => $id, 'rows' => $result, 'more' => count($rows) > $limit] + ($hint !== null ? ['hint' => $hint] : []);
         }, 'GET', $get, null, $master);
     }
 
@@ -375,8 +410,13 @@ final class DatasetGateway
         }
         $result = [];
         foreach ($groupBy as $group) {
-            $name   = $this->readable($c, is_array($group) ? ($group['field'] ?? null) : $group, $id);
+            $name   = is_array($group) ? ($group['field'] ?? null) : $group;
             $period = is_array($group) ? ($group['period'] ?? null) : null;
+            // Los modelos lo escriben a veces como en SQL: year(fecha).
+            if ($period === null && is_string($name) && preg_match('/^(year|month)\(\s*(\w+)\s*\)$/i', $name, $m) === 1) {
+                [$period, $name] = [strtolower($m[1]), $m[2]];
+            }
+            $name  = $this->readable($c, $name, $id);
             $field  = $c->modelo->ofieldlist[$name];
             if ($field instanceof RFileUploadField) {
                 throw new McpToolError("'{$name}' es un archivo: no se puede agrupar.");
@@ -486,6 +526,14 @@ final class DatasetGateway
 
             if ($field instanceof RFileUploadField && $field->isPrivate()) {
                 throw new McpToolError("'{$name}' es un archivo privado: solo admite empty y notempty.");
+            }
+            if (in_array($op, ['=', 'contains'], true) && in_array($field->getType(), ['date', 'datetime'], true)
+                && preg_match('/^(\d{4})(?:-(0[1-9]|1[0-2]))?-?$/', $value, $m) === 1) {
+                // «2004» o «2004-03»: el año o el mes completo.
+                $from     = "{$m[1]}-" . ($m[2] ?? '01') . '-01';
+                $result[] = ['field' => $name, 'op' => '>=', 'value' => $from];
+                $result[] = ['field' => $name, 'op' => '<', 'value' => date('Y-m-d', strtotime($from . (isset($m[2]) ? ' +1 month' : ' +1 year')))];
+                continue;
             }
             if ($op === 'contains' && in_array($field->getType(), ['date', 'datetime'], true)) {
                 throw new McpToolError("'{$name}' es una fecha: usa >= y < con aaaa-mm-dd.");

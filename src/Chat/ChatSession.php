@@ -58,6 +58,10 @@ final class ChatSession
     private const RETRY = 'Esa respuesta no salió de ninguna consulta. Consulta los datos con las herramientas y responde de nuevo a mi pregunta. '
         . 'Si de verdad no hace falta consultar, repite la respuesta sin cifras. Usa el idioma de mi pregunta.';
 
+    /** Lo mismo, cuando sí consultó pero ninguna consulta encontró algo. */
+    private const RETRY_NOT_FOUND = 'Esas cifras no salieron de tus consultas: ninguna encontró registros. Consulta de otra forma con las herramientas '
+        . 'o di que no lo encontraste, sin cifras. Usa el idioma de mi pregunta.';
+
     /** @param list<array<string, mixed>> $entries entradas de $Ragnos_openapi_controllers que el chat puede usar */
     public function __construct(private ChatConfig $config, private ChatProvider $provider, array $entries, McpIdentity $user)
     {
@@ -91,12 +95,13 @@ final class ChatSession
             $messages[] = ['role' => 'user', 'text' => mb_substr($turn['q'], 0, self::MAX_QUESTION)];
             $messages[] = ['role' => 'assistant', 'text' => mb_substr($turn['a'], 0, self::MAX_HISTORY_TEXT)];
         }
-        $messages[] = ['role' => 'user', 'text' => mb_substr($question, 0, self::MAX_QUESTION)];
+        // Junto a la pregunta: un modelo pequeño olvida el idioma si solo va en las instrucciones.
+        $messages[] = ['role' => 'user', 'text' => mb_substr($question, 0, self::MAX_QUESTION) . "\n\n(" . lang('Chat.answer_language') . ')'];
 
         $in      = $out = 0;
         $sources = [];
         $this->queries = [];
-        $retried = false;
+        $retried = $found = false;
         for ($call = 1; $call <= self::MAX_CALLS; $call++) {
             $reply = $this->provider->send($system, $tools, $messages, $deadline, $keepGoing);
             $in  += $reply->tokensIn;
@@ -116,13 +121,13 @@ final class ChatSession
                 if ($text === '') {
                     throw new ChatException($reply->truncated ? 'too_long' : 'empty', 'Respuesta vacía del modelo');
                 }
-                if ($sources === []) {
-                    // Sin una consulta detrás, una cifra es inventada aunque parezca real.
+                if (!$found) {
+                    // Sin un resultado detrás, una cifra es inventada aunque parezca real.
                     $invented = self::newFigures($text, $question, $history);
-                    if (!$retried && $call < self::MAX_CALLS && ($invented || preg_match('/\d/', $question) === 1)) {
+                    if (!$retried && $call < self::MAX_CALLS && ($invented || ($sources === [] && preg_match('/\d/', $question) === 1))) {
                         $retried    = true;
                         $messages[] = ['role' => 'assistant', 'raw' => $reply->raw];
-                        $messages[] = ['role' => 'user', 'text' => self::RETRY];
+                        $messages[] = ['role' => 'user', 'text' => $sources === [] ? self::RETRY : self::RETRY_NOT_FOUND];
                         continue;
                     }
                     if ($invented) {
@@ -146,6 +151,8 @@ final class ChatSession
                 $result = $i < self::MAX_TOOLS_PER_CALL
                     ? $this->query($request['name'], $request['args'], $inline)
                     : ['text' => 'Demasiadas consultas a la vez: pide esta en el siguiente paso.', 'error' => true];
+                $found = $found || !empty($result['found']);
+                unset($result['found']);
                 $this->queries[] = ['tool' => $request['name'], 'args' => $request['args'], 'error' => $result['error']];
                 if (!$result['error'] && $known !== null) {
                     $sources[$id] = ['dataset' => $id, 'title' => (string) $known['title'], 'path' => (string) ($catalog[$known['detailOf'] ?? $id]['path'] ?? $known['path'])];
@@ -164,7 +171,7 @@ final class ChatSession
 
     /**
      * ¿La respuesta trae números que no están en la pregunta ni en lo ya conversado?
-     * No cuentan los de una lista numerada ni la fecha de hoy.
+     * No cuentan el cero, los de una lista numerada ni la fecha de hoy.
      *
      * @param list<array{q: string, a: string}> $history
      */
@@ -175,7 +182,7 @@ final class ChatSession
 
             return array_map(static fn (string $figure): string => (string) preg_replace('/\D/', '', $figure), $found[0]);
         };
-        $known = $question . ' ' . date('Y-m-d');
+        $known = $question . ' 0 ' . date('Y-m-d');
         foreach ($history as $turn) {
             $known .= " {$turn['q']} {$turn['a']}";
         }
@@ -218,7 +225,23 @@ final class ChatSession
         return $kept;
     }
 
-    /** @return array{text: string, error: bool} */
+    /** @param array<string, mixed> $data @return bool false = la consulta no encontró registros */
+    private static function hasData(array $data): bool
+    {
+        if (!is_array($data['rows'] ?? null)) {
+            return isset($data['record']);
+        }
+        foreach ($data['rows'] as $row) {
+            // Un total sobre nada trae su fila, con ceros o vacía.
+            if (array_filter((array) $row, static fn ($value): bool => $value !== null && $value !== '' && $value !== 0) !== []) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /** @return array{text: string, error: bool, found?: bool} */
     private function query(string $tool, ?array $args, bool $inline): array
     {
         if ($args === null) {
@@ -251,7 +274,7 @@ final class ChatSession
 
         return $result['error'] !== null
             ? ['text' => $result['error'], 'error' => true]
-            : ['text' => $this->compact($result['data'] ?? []), 'error' => false];
+            : ['text' => $this->compact($result['data'] ?? []), 'error' => false, 'found' => self::hasData($result['data'] ?? [])];
     }
 
     /**

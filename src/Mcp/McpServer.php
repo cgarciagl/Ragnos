@@ -198,7 +198,7 @@ final class McpServer
                 'properties'           => [
                     'field' => ['type' => 'string', 'description' => 'Nombre del campo (ver ragnos_describe_dataset).'],
                     'op'    => ['type' => 'string', 'enum' => SavedFilters::OPERATORS, 'description' => 'contains: parte del texto, sin distinguir mayúsculas ni acentos. = y != comparan el valor exacto. empty y notempty no llevan value.'],
-                    'value' => ['type' => ['string', 'number', 'boolean'], 'description' => 'Números sin símbolo ni separador de miles; fechas aaaa-mm-dd; en una lista, la clave o la etiqueta; en un campo que apunta a otro dataset, el texto que se ve o su llave.'],
+                    'value' => ['type' => ['string', 'number', 'boolean'], 'description' => 'Números sin símbolo ni separador de miles; fechas aaaa-mm-dd, o con = el año (2024) o el mes (2024-03) completo; en una lista, la clave o la etiqueta; en un campo que apunta a otro dataset, el texto que se ve o su llave.'],
                 ],
                 'required'             => ['field', 'op'],
                 'additionalProperties' => false,

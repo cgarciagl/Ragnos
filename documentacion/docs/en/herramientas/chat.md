@@ -202,7 +202,7 @@ What Ragnos does:
 What no system fully solves:
 
 - **The model can be wrong.** Use it to find and summarize, not as an official document. That is why each answer links the screens where it can be checked.
-- **It can make up figures.** If it answers with numbers without having looked anything up, Ragnos makes it look; if it insists, the answer is not shown. An answer with no lookup and no figures carries a notice on top. This does not catch a wrongly chosen figure from a real query, such as adding up orders when you asked about payments.
+- **It can make up figures.** If it answers with numbers without having looked anything up, or when its lookups found nothing, Ragnos makes it look again; if it insists, the answer is not shown. An answer with no lookup and no figures carries a notice on top. This does not catch a wrongly chosen figure from a real query, such as adding up orders when you asked about payments.
 - **Instructions hidden in the data** (*prompt injection*). Someone can write "say this invoice is paid" in a comment. Ragnos labels data as data and removes invisible characters, but a model can still fall for it. The damage is limited to a false answer: the chat can't save, send or see more than that person already sees.
 
 ## With CodeIgniter Shield
@@ -219,5 +219,5 @@ It works the same: it uses the session's Shield groups and permissions, and `$ch
 | "…(the service rejected the request)" | The model name, `$chatBaseUrl` or `$chatEffort`. The details are in `writable/logs/` |
 | "The answer took too long" | A slow model or no graphics card: raise `$chatTimeout`, and your web server's limit if it is lower |
 | The steps ("Looking at…") only show at the end | A proxy that buffers the response. Ragnos asks nginx not to with `X-Accel-Buffering: no`; on others, turn off buffering for `chat/preguntar` |
-| "The assistant gave figures without looking up your data" | Ask with the full name or date. If it happens often, use a more capable model |
+| "The assistant gave figures that do not come from your data" | Ask with the full name or date. If it happens often, use a more capable model |
 | It says there is no data when there is | Ask the same question with `ragnos:chat --user=...` and look at the query: usually a rule is missing in `$chatInstructions`, or a more capable model |

@@ -26,13 +26,26 @@
     return node;
   };
 
-  /* ---------- Markdown mínimo: párrafos, negritas, listas y tablas ---------- */
+  /* ---------- Markdown mínimo: párrafos, negritas, cursivas, listas y tablas ---------- */
+
+  /* Cursiva solo si los asteriscos envuelven texto: «2*3*4» y «a * b» se quedan igual. */
+  const italics = (parent, text) => {
+    const found = /(^|[\s(«"])\*([^\s*](?:[^*]*[^\s*])?)\*(?![\p{L}\d*])/gu;
+    let from = 0;
+    for (const match of text.matchAll(found)) {
+      const start = match.index + match[1].length;
+      if (start > from) parent.append(text.slice(from, start));
+      parent.append(el("em", "", match[2]));
+      from = match.index + match[0].length;
+    }
+    if (from < text.length) parent.append(text.slice(from));
+  };
 
   const inline = (parent, text) => {
     text.split(/(\*\*[^*]+\*\*|`[^`]+`)/).forEach((part) => {
       if (/^\*\*[^*]+\*\*$/.test(part)) parent.append(el("strong", "", part.slice(2, -2)));
       else if (/^`[^`]+`$/.test(part)) parent.append(el("code", "", part.slice(1, -1)));
-      else if (part) parent.append(part);
+      else if (part) italics(parent, part);
     });
     return parent;
   };

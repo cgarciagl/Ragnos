@@ -515,6 +515,8 @@ namespace Tests\Ragnos\Mcp {
             $this->assertSame(['F1', 'F3'], $folios(['estado', 'contains', 'envi']));
             $this->assertSame(['F2'], $folios(['fecha', '>=', '2024-02-01']));
             $this->assertSame(['F3'], $folios(['fecha', 'empty']));
+            $this->assertSame(['F1', 'F2'], $folios(['fecha', 'contains', '2024-']), 'El año completo');
+            $this->assertSame(['F2'], $folios(['fecha', '=', '2024-02']), 'El mes completo');
             $this->assertSame(['F1', 'F2'], $folios(['fecha', '!=', '']));
 
             // addSearch: el texto que se ve o la llave que trae ragnos_get_record.
@@ -523,6 +525,17 @@ namespace Tests\Ragnos\Mcp {
             $this->assertSame(['F1'], $folios(['pedido', '!=', 2]));
             $this->assertSame(['F1'], $folios(['pedido', '!=', 'Beto']));
             $this->assertSame(['F1'], $folios(['pedido', 'contains', 'an']));
+
+            // Sin resultados por un valor mal escrito: se dice cómo comprobarlo.
+            $none = $this->tool($server, 'ragnos_search', ['dataset' => 'facturas', 'filters' => [['field' => 'pedido', 'op' => '=', 'value' => 'An']]])[1];
+            $this->assertSame(0, $none['total']);
+            $this->assertStringContainsString('{"field":"pedido","op":"contains","value":"An"}', $none['hint']);
+            foreach ([[], [['field' => 'pais']]] as $groups) {
+                $none = $this->tool($server, 'ragnos_aggregate', ['dataset' => 'facturas', 'metrics' => [['fn' => 'count']], 'group_by' => $groups, 'filters' => [['field' => 'pedido', 'op' => '=', 'value' => 'An']]])[1];
+                $this->assertArrayHasKey('hint', $none);
+            }
+            $this->assertStringContainsString('sin query', $this->tool($server, 'ragnos_search', ['dataset' => 'facturas', 'query' => 'nada de esto'])[1]['hint']);
+            $this->assertArrayNotHasKey('hint', $this->tool($server, 'ragnos_search', ['dataset' => 'facturas'])[1]);
 
             [, $both] = $search([['field' => 'pais', 'op' => '=', 'value' => 'France']], ['query' => 'F2']);
             $this->assertSame(['F2'], array_column($both['rows'], 'folio'), 'Texto y filtros se combinan');
@@ -591,6 +604,7 @@ namespace Tests\Ragnos\Mcp {
             $byMonth = $total(['metrics' => [['fn' => 'count']], 'group_by' => [['field' => 'fecha', 'period' => 'month']], 'filters' => [['field' => 'fecha', 'op' => 'notempty']]]);
             $this->assertSame([['fecha_month' => '2024-01', 'count' => 1], ['fecha_month' => '2024-02', 'count' => 1]], $byMonth);
             $byYear = $total(['metrics' => [['fn' => 'count']], 'group_by' => [['field' => 'fecha', 'period' => 'year']], 'filters' => [['field' => 'fecha', 'op' => 'notempty']]]);
+            $this->assertSame($byYear, $total(['metrics' => [['fn' => 'count']], 'group_by' => [['field' => 'year(fecha)']], 'filters' => [['field' => 'fecha', 'op' => 'notempty']]]), 'Como en SQL también vale');
             $this->assertSame(['2024', 2], [(string) $byYear[0]['fecha_year'], $byYear[0]['count']]);
 
             $byState = $total(['metrics' => [['fn' => 'count']], 'group_by' => [['field' => 'estado']], 'sort' => ['metric' => 0]]);
@@ -689,7 +703,7 @@ namespace Tests\Ragnos\Mcp {
             $this->assertStringContainsString('Pendiente', $error([['field' => 'estado', 'op' => 'contains', 'value' => 'xyz']]));
             $this->assertStringContainsString('Crédito', $error([['field' => 'credito', 'op' => '>', 'value' => '50,000']]));
             $error([['field' => 'fecha', 'op' => '>', 'value' => 'ayer']]);
-            $error([['field' => 'fecha', 'op' => 'contains', 'value' => '2024']]);
+            $error([['field' => 'fecha', 'op' => 'contains', 'value' => 'enero']]);
             $error([['field' => 'credito', 'op' => '>']]);
             $error([['field' => 'pais', 'op' => '=', 'value' => ['x']]]);
             $error(['field' => 'pais', 'op' => '=', 'value' => 'France']);
