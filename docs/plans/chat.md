@@ -71,7 +71,7 @@ La base de datos no se envía. Viajan la lista de campos y el resultado de cada 
 
 - [ ] Medir costo y calidad con Claude (requiere una clave).
 - [ ] Guardar con confirmación en pantalla.
-- [ ] Incluirlo en la auditoría externa (paquete actualizado).
+- [x] Incluirlo en la auditoría externa (paquete actualizado).
 
 ## Bitácora de avances
 
@@ -80,3 +80,8 @@ La base de datos no se envía. Viajan la lista de campos y el resultado de cada 
   Navegador: permisos de dos usuarios, detener, otra pestaña mientras responde, HTML e imágenes en la respuesta.
   Una prueba con un modelo pequeño mostró que `count` (filas de la página) se confundía con el conteo pedido:
   se quitó de `ragnos_aggregate` y del chat.
+- 2026-12-25: medido con un modelo local (`qwen2.5:7b`, demo con 12 datasets): unos 6,000 tokens de entrada y
+  menos de 100 de salida por pregunta sencilla, en dos llamadas. Con sus errores se ajustó: `sort` sin `group_by`,
+  `contains` sin coincidencias en una lista y un detalle sin maestro válido devuelven un error que explica, y el
+  panel avisa cuando se respondió sin consultar. Ese modelo aún falla en preguntas por año.
+- 2026-12-25: probado con Shield (sesión, grupos y registro). Suite completa en los seis motores (CI).
