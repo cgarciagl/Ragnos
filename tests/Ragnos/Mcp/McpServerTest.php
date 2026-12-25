@@ -29,6 +29,39 @@ namespace App\Controllers\RagnosTestFixtures {
         }
     }
 
+    /** Solo muestra el folio en la grilla; lo demás se filtra por campo. */
+    final class FacturasMcp extends RDatasetController
+    {
+        public function __construct()
+        {
+            parent::__construct();
+            $this->checkLogin();
+            $this->setEnableAudit(false);
+            $this->setTableName('facturasMcp');
+            $this->setIdField('id');
+            $this->addField('folio', ['label' => 'Folio']);
+            $this->addField('pais', ['label' => 'País']);
+            $this->addField('credito', ['label' => 'Crédito', 'rules' => 'money']);
+            $this->addField('estado', ['label' => 'Estado', 'type' => 'dropdown', 'options' => ['S' => 'Enviado', 'P' => 'Pendiente']]);
+            $this->addField('fecha', ['label' => 'Fecha', 'type' => 'date']);
+            $this->addField('clave', ['label' => 'Clave', 'type' => 'password']);
+            $this->addField('margen', ['label' => 'Margen']);
+            $this->addField('pedido', ['label' => 'Pedido']);
+            $this->addSearch('pedido', 'RagnosTestFixtures\\PedidosMcp');
+            $this->setTableFields(['folio']);
+        }
+
+        public function _filters()
+        {
+            $this->modelo->builder()->where($this->modelo->qi('facturasMcp.folio') . ' <>', 'OCULTA');
+        }
+
+        protected function recordForClient(array $record): array
+        {
+            return array_diff_key(parent::recordForClient($record), ['margen' => true]);
+        }
+    }
+
     final class RenglonesMcp extends RDatasetController
     {
         public function __construct()
@@ -128,6 +161,7 @@ namespace Tests\Ragnos\Mcp\FakeShield {
 
 namespace Tests\Ragnos\Mcp {
 
+    use App\Controllers\RagnosTestFixtures\FacturasMcp;
     use App\Controllers\RagnosTestFixtures\PedidosMcp;
     use App\Controllers\RagnosTestFixtures\RenglonesMcp;
     use App\Controllers\RagnosTestFixtures\SecretoMcp;
@@ -200,7 +234,7 @@ namespace Tests\Ragnos\Mcp {
 
         private function dropTables(): void
         {
-            foreach (['renglonesMcp', 'pedidosMcp', 'gen_usuarios', 'gen_gruposdeusuarios'] as $table) {
+            foreach (['facturasMcp', 'renglonesMcp', 'pedidosMcp', 'gen_usuarios', 'gen_gruposdeusuarios'] as $table) {
                 $this->db->query('DROP TABLE IF EXISTS ' . $this->db->escapeIdentifiers($table));
             }
         }
@@ -430,6 +464,98 @@ namespace Tests\Ragnos\Mcp {
             [$error, $saved] = $this->tool($server, 'ragnos_save_record', ['dataset' => 'renglones', 'master' => 2, 'record' => ['producto' => 'Compás']]);
             $this->assertFalse($error, is_string($saved) ? $saved : '');
             $this->assertSame(2, (int) $this->db->table('renglonesMcp')->where('producto', 'Compás')->get()->getRow()->pedido);
+        }
+
+        private function invoices(): McpServer
+        {
+            $this->createTestTable('facturasMcp', [
+                'folio'   => ['type' => 'VARCHAR(20)'],
+                'pais'    => ['type' => 'VARCHAR(30)', 'null' => true],
+                'credito' => ['type' => 'DECIMAL(10,2)', 'null' => true],
+                'estado'  => ['type' => 'VARCHAR(5)', 'null' => true],
+                'fecha'   => ['type' => 'DATE', 'null' => true],
+                'clave'   => ['type' => 'VARCHAR(50)', 'null' => true],
+                'margen'  => ['type' => 'INTEGER', 'null' => true],
+                'pedido'  => ['type' => 'INTEGER', 'null' => true],
+            ]);
+            $this->insertMultiple('facturasMcp', [
+                ['folio' => 'F1', 'pais' => 'France', 'credito' => 60000, 'estado' => 'S', 'fecha' => '2024-01-10', 'clave' => 'abc', 'margen' => 5, 'pedido' => 1],
+                ['folio' => 'F2', 'pais' => 'France', 'credito' => 9000, 'estado' => 'P', 'fecha' => '2024-02-10', 'clave' => 'xyz', 'margen' => 6, 'pedido' => 2],
+                ['folio' => 'F3', 'pais' => 'México', 'credito' => 90000, 'estado' => 'S', 'fecha' => null, 'clave' => null, 'margen' => 7, 'pedido' => null],
+                ['folio' => 'OCULTA', 'pais' => 'France', 'credito' => 70000, 'estado' => 'S', 'fecha' => '2024-01-10', 'clave' => null, 'margen' => 8, 'pedido' => 1],
+            ]);
+
+            return $this->server('lector', false, false, [['id' => 'facturas', 'class' => FacturasMcp::class, 'path' => '/facturas']]);
+        }
+
+        public function testFiltersByFieldsOutsideTheGrid(): void
+        {
+            $server = $this->invoices();
+            $search = fn (array $filters, array $more = []) => $this->tool($server, 'ragnos_search', ['dataset' => 'facturas', 'filters' => $filters] + $more);
+            $folios = function (array ...$conditions) use ($search): array {
+                [$error, $found] = $search(array_map(static fn (array $c): array => ['field' => $c[0], 'op' => $c[1]] + (isset($c[2]) ? ['value' => $c[2]] : []), $conditions));
+                $this->assertFalse($error, is_string($found) ? $found : '');
+                $this->assertSame(count($found['rows']), $found['total']);
+
+                return array_column($found['rows'], 'folio');
+            };
+
+            $this->assertSame(0, $this->tool($server, 'ragnos_search', ['dataset' => 'facturas', 'query' => 'France'])[1]['total'], 'El texto solo busca en la grilla');
+
+            // OCULTA también es de Francia y pasa de 50,000, pero _filters() no la deja ver.
+            [, $found] = $search([['field' => 'pais', 'op' => '=', 'value' => 'France'], ['field' => 'credito', 'op' => '>', 'value' => 50000]]);
+            $this->assertSame(1, $found['total']);
+            $this->assertSame(['folio', 'pais', 'credito', 'id'], array_keys($found['rows'][0]), 'La fila trae los campos filtrados');
+            $this->assertSame('France', $found['rows'][0]['pais']);
+
+            $this->assertSame(['F3'], $folios(['pais', 'contains', 'mexico']));
+            $this->assertSame(['F1', 'F3'], $folios(['estado', '=', 'S']));
+            $this->assertSame(['F1', 'F3'], $folios(['estado', '=', 'enviado']), 'La etiqueta vale como la clave');
+            $this->assertSame(['F2'], $folios(['estado', 'contains', 'P']), 'Una clave exacta también vale en contains');
+            $this->assertSame(['F2'], $folios(['fecha', '>=', '2024-02-01']));
+            $this->assertSame(['F3'], $folios(['fecha', 'empty']));
+            $this->assertSame(['F1', 'F2'], $folios(['fecha', '!=', '']));
+
+            // addSearch: el texto que se ve o la llave que trae ragnos_get_record.
+            $this->assertSame(['F2'], $folios(['pedido', '=', 'Beto']));
+            $this->assertSame(['F2'], $folios(['pedido', '=', 2]));
+            $this->assertSame(['F1'], $folios(['pedido', '!=', 2]));
+            $this->assertSame(['F1'], $folios(['pedido', '!=', 'Beto']));
+            $this->assertSame(['F1'], $folios(['pedido', 'contains', 'an']));
+
+            [, $both] = $search([['field' => 'pais', 'op' => '=', 'value' => 'France']], ['query' => 'F2']);
+            $this->assertSame(['F2'], array_column($both['rows'], 'folio'), 'Texto y filtros se combinan');
+            [, $page] = $search([['field' => 'pais', 'op' => '=', 'value' => 'France']], ['limit' => 1]);
+            $this->assertSame([2, 1], [$page['total'], $page['count']]);
+            [, $all] = $search([]);
+            $this->assertSame(3, $all['total'], 'El filtro no se queda para la búsqueda siguiente');
+        }
+
+        public function testFiltersOnlyReachWhatTheUserCanRead(): void
+        {
+            $server = $this->invoices();
+            $error  = function (mixed $filters) use ($server): string {
+                [$isError, $text] = $this->tool($server, 'ragnos_search', ['dataset' => 'facturas', 'filters' => $filters]);
+                $this->assertTrue($isError, json_encode($filters));
+
+                return $text;
+            };
+
+            foreach (['clave', 'margen', 'columna_interna', "pais' OR 1=1 --"] as $field) {
+                $text = $error([['field' => $field, 'op' => 'contains', 'value' => 'a']]);
+                $this->assertStringContainsString('No se puede filtrar', $text, "{$field}: contando resultados se adivinaría su valor");
+                $this->assertStringNotContainsString('margen,', $text);
+            }
+            $this->assertStringContainsString('Operador', $error([['field' => 'pais', 'op' => 'LIKE', 'value' => 'F%']]));
+            $this->assertStringContainsString('Pendiente', $error([['field' => 'estado', 'op' => '=', 'value' => 'Perdido']]), 'Dice las opciones, no "0 resultados"');
+            $this->assertStringContainsString('Crédito', $error([['field' => 'credito', 'op' => '>', 'value' => '50,000']]));
+            $error([['field' => 'fecha', 'op' => '>', 'value' => 'ayer']]);
+            $error([['field' => 'fecha', 'op' => 'contains', 'value' => '2024']]);
+            $error([['field' => 'credito', 'op' => '>']]);
+            $error([['field' => 'pais', 'op' => '=', 'value' => ['x']]]);
+            $error(['field' => 'pais', 'op' => '=', 'value' => 'France']);
+            $error('pais=France');
+            $error(array_fill(0, 11, ['field' => 'pais', 'op' => '=', 'value' => 'France']));
         }
 
         public function testWritesGoThroughValidationHooksAndPermissions(): void

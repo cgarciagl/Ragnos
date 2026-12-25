@@ -17,7 +17,7 @@ The AI client starts this command and talks to it over standard input and output
 |---|---|---|
 | `ragnos_list_datasets` | always | Datasets the user can read and what they can do in each |
 | `ragnos_describe_dataset` | always | Fields (label, type, rules, options), primary key and permissions |
-| `ragnos_search` | always | Text search like the grid, with paging (up to 100 rows) |
+| `ragnos_search` | always | Text search like the grid and filters on any field, with paging (up to 100 rows) |
 | `ragnos_get_record` | always | One record by its key (no passwords or internal columns) |
 | `ragnos_save_record` | `--write` | Creates or updates a record: validation, hooks and audit |
 | `ragnos_delete_record` | `--write` | Deletes a record: hooks and audit |
@@ -31,6 +31,36 @@ By default the server is **read-only**. Add `--write` only if you want the assis
     The `--dev` tools see the whole database schema (every table and column), regardless of the `--user` account's permissions: they read no data, but they do reveal the structure. Use them with your development database, never against production.
 
 The datasets exposed are the ones registered for OpenAPI in `app/Config/RagnosConfig.php` (`$Ragnos_openapi_controllers`), the same as the [API documentation](../avanzado/guia_modo_api.md).
+
+### Searching and filtering
+
+`ragnos_search` has two ways to find records, and they can be combined:
+
+- **`query`** looks for a text in the grid columns (`setTableFields()`), like the search box.
+- **`filters`** compares specific fields, **whether or not they are in the grid**. All conditions must be met (up to 10).
+
+"Which customers in France have a credit limit above 50,000?" takes a single call, even though the customers grid shows neither the country nor the credit limit:
+
+```json
+{
+  "dataset": "clientes",
+  "filters": [
+    { "field": "country", "op": "=", "value": "France" },
+    { "field": "creditLimit", "op": ">", "value": 50000 }
+  ]
+}
+```
+
+Rows bring the grid columns plus the filtered fields. `total` says how many records match, even if the page has fewer.
+
+| Operator | What it compares |
+|---|---|
+| `=` `!=` | The exact value. In a list (`dropdown`), the key or the label; in an `addSearch()`, the text shown or the stored key |
+| `<` `<=` `>` `>=` | Numbers (no symbol or thousands separator) and dates (`yyyy-mm-dd`) |
+| `contains` | Part of the text, ignoring case and accents. Not for dates |
+| `empty` `notempty` | Whether the field is empty or has a value; they take no `value` |
+
+Filters open nothing new: they apply on top of `_filters()` and only accept fields the user already gets from `ragnos_get_record`. A `password` field, an undeclared column or a field your dataset hides in `recordForClient()` is rejected, because its value could be guessed by counting results. A badly written filter (an option that doesn't exist, a number with commas) returns an error that explains how to fix it, not "0 results", which the assistant would take as the answer.
 
 ### Master-detail
 

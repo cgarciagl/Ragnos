@@ -17,7 +17,7 @@ El cliente de IA arranca este comando y habla con él por la entrada y salida es
 |---|---|---|
 | `ragnos_list_datasets` | siempre | Datasets que el usuario puede leer y qué puede hacer en cada uno |
 | `ragnos_describe_dataset` | siempre | Campos (etiqueta, tipo, reglas, opciones), llave primaria y permisos |
-| `ragnos_search` | siempre | Busca texto como la grilla, con paginación (hasta 100 filas) |
+| `ragnos_search` | siempre | Busca texto como la grilla y filtra por cualquier campo, con paginación (hasta 100 filas) |
 | `ragnos_get_record` | siempre | Un registro por su llave (sin contraseñas ni columnas internas) |
 | `ragnos_save_record` | `--write` | Crea o actualiza un registro: validación, hooks y auditoría |
 | `ragnos_delete_record` | `--write` | Borra un registro: hooks y auditoría |
@@ -31,6 +31,36 @@ Por omisión el servidor es **de solo lectura**. Agrega `--write` solo si quiere
     Las herramientas de `--dev` ven el esquema completo de la base (todas las tablas y columnas), sin importar los permisos del usuario de `--user`: no leen datos, pero sí revelan la estructura. Úsalas con tu base de desarrollo, nunca contra la de producción.
 
 Los datasets que se exponen son los registrados para OpenAPI en `app/Config/RagnosConfig.php` (`$Ragnos_openapi_controllers`), igual que la [documentación de la API](../avanzado/guia_modo_api.md).
+
+### Buscar y filtrar
+
+`ragnos_search` tiene dos formas de encontrar registros, y se pueden combinar:
+
+- **`query`** busca un texto en las columnas de la grilla (`setTableFields()`), como el cuadro de búsqueda.
+- **`filters`** compara campos concretos, **estén o no en la grilla**. Se deben cumplir todas las condiciones (hasta 10).
+
+"¿Qué clientes de Francia tienen límite de crédito mayor a 50,000?" se resuelve con una sola llamada, aunque la grilla de clientes no muestre el país ni el crédito:
+
+```json
+{
+  "dataset": "clientes",
+  "filters": [
+    { "field": "country", "op": "=", "value": "France" },
+    { "field": "creditLimit", "op": ">", "value": 50000 }
+  ]
+}
+```
+
+Las filas traen las columnas de la grilla y, además, los campos filtrados. `total` dice cuántos registros cumplen, aunque la página traiga menos.
+
+| Operador | Qué compara |
+|---|---|
+| `=` `!=` | El valor exacto. En una lista (`dropdown`), la clave o la etiqueta; en un `addSearch()`, el texto que se ve o la llave guardada |
+| `<` `<=` `>` `>=` | Números (sin símbolo ni separador de miles) y fechas (`aaaa-mm-dd`) |
+| `contains` | Parte del texto, sin distinguir mayúsculas ni acentos. No se usa con fechas |
+| `empty` `notempty` | Si el campo está vacío o tiene valor; no llevan `value` |
+
+Los filtros no abren nada nuevo: se aplican además de `_filters()` y solo aceptan campos que el usuario ya recibe con `ragnos_get_record`. Un campo `password`, una columna sin declarar o un campo que tu dataset oculta en `recordForClient()` se rechazan, porque contando resultados se podría adivinar su valor. Un filtro mal escrito (una opción que no existe, un número con comas) devuelve un error que explica cómo corregirlo, y no "0 resultados", que el asistente tomaría por respuesta.
 
 ### Maestro-detalle
 

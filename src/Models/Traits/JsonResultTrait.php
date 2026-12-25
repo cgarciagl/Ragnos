@@ -35,7 +35,7 @@ trait JsonResultTrait
             foreach ($datos as $aRow) {
                 $aRow         = $this->portableRow($aRow);
                 $processedRow = [];
-                foreach ($this->tablefields as $f) {
+                foreach ([...$this->tablefields, ...$this->extraColumns] as $f) {
                     $processedRow[$f] = $this->textForTable($aRow, $f, false);
                 }
                 // Asegurar que el ID esté presente

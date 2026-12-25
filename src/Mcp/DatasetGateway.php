@@ -9,7 +9,11 @@ use CodeIgniter\HTTP\SiteURI;
 use CodeIgniter\HTTP\UserAgent;
 use Config\App;
 use Ragnos\Controllers\RDatasetController;
+use Ragnos\Database\PortableSql;
 use Ragnos\Generators\ControllerGenerator;
+use Ragnos\Grid\SavedFilters;
+use Ragnos\Models\Fields\RFileUploadField;
+use Ragnos\Models\Fields\RSwitchField;
 
 /**
  * Lo que el servidor MCP puede hacer con los datasets de la aplicación.
@@ -124,9 +128,13 @@ final class DatasetGateway
 
     /**
      * Búsqueda como la de la grilla (texto en las columnas de búsqueda), con
-     * los valores ya formateados como los muestra la grilla.
+     * los valores ya formateados como los muestra la grilla. $filters agrega
+     * condiciones por campo (todas deben cumplirse), y las filas traen también
+     * los campos filtrados que no están en la grilla.
+     *
+     * @param array<mixed> $filters lista de {field, op, value}
      */
-    public function search(string $id, string $query = '', int $offset = 0, int $limit = 20, ?string $master = null): array
+    public function search(string $id, string $query = '', int $offset = 0, int $limit = 20, ?string $master = null, array $filters = []): array
     {
         $limit  = max(1, min(self::MAX_ROWS, $limit));
         $offset = max(0, $offset);
@@ -135,7 +143,13 @@ final class DatasetGateway
             $get['search'] = ['value' => $query];
         }
 
-        $body = $this->run($id, fn (RDatasetController $c) => $this->decode($c->index()), 'GET', $get, null, $master);
+        $body = $this->run($id, function (RDatasetController $c) use ($filters, $id) {
+            if ($filters !== []) {
+                $c->modelo->setCodeConditions($this->conditions($c, $filters, $id));
+            }
+
+            return $this->decode($c->index());
+        }, 'GET', $get, null, $master);
 
         return [
             'dataset' => $id,
@@ -144,6 +158,113 @@ final class DatasetGateway
             'count'   => count($body['data'] ?? []),
             'rows'    => $body['data'] ?? [],
         ];
+    }
+
+    /**
+     * Valida los filtros y los traduce a condiciones de la grilla. Solo por
+     * campos que el usuario puede leer: si no, contando resultados se
+     * adivinaría el valor de los demás (una contraseña, una columna oculta).
+     *
+     * Lo que se escribe mal da error y no "0 resultados": el asistente lo
+     * tomaría por respuesta.
+     *
+     * @param array<mixed> $filters
+     *
+     * @return list<array{field: string, op: string, value: string, orKey?: bool}>
+     */
+    private function conditions(RDatasetController $c, array $filters, string $id): array
+    {
+        $readable = $c->readableFields();
+        if (!array_is_list($filters)) {
+            throw new McpToolError("'filters' es una lista de {field, op, value}.");
+        }
+        if (count($filters) > SavedFilters::MAX_CONDITIONS) {
+            throw new McpToolError('Máximo ' . SavedFilters::MAX_CONDITIONS . ' filtros por búsqueda.');
+        }
+
+        $result = [];
+        foreach ($filters as $filter) {
+            $name  = is_array($filter) ? ($filter['field'] ?? null) : null;
+            $op    = is_array($filter) ? ($filter['op'] ?? null) : null;
+            $value = is_array($filter) ? ($filter['value'] ?? '') : null;
+            if (!is_string($name) || !in_array($name, $readable, true)) {
+                throw new McpToolError('No se puede filtrar por ' . (is_string($name) ? "'{$name}'" : 'un campo sin nombre') . " en {$id}. Campos: " . implode(', ', $readable));
+            }
+            if (!in_array($op, SavedFilters::OPERATORS, true)) {
+                throw new McpToolError("Operador no válido en '{$name}'. Usa uno de: " . implode(', ', SavedFilters::OPERATORS));
+            }
+            if (!is_scalar($value)) {
+                throw new McpToolError("El valor de '{$name}' debe ser un texto o un número.");
+            }
+
+            $field = $c->modelo->ofieldlist[$name];
+            if ($field instanceof RSwitchField && is_bool($value)) {
+                $value = $value ? $field->getOnValue() : $field->getOffValue();
+            }
+            $value = (string) $value;
+            if (mb_strlen($value) > 200) {
+                throw new McpToolError("El valor de '{$name}' es demasiado largo (máximo 200 caracteres).");
+            }
+            if ($value === '' && !in_array($op, ['empty', 'notempty'], true)) {
+                $op = match ($op) {
+                    '='     => 'empty',
+                    '!='    => 'notempty',
+                    default => throw new McpToolError("Falta el valor de '{$name}' para '{$op}'."),
+                };
+            }
+            if (in_array($op, ['empty', 'notempty'], true)) {
+                $result[] = ['field' => $name, 'op' => $op, 'value' => ''];
+                continue;
+            }
+
+            if ($field instanceof RFileUploadField && $field->isPrivate()) {
+                throw new McpToolError("'{$name}' es un archivo privado: solo admite empty y notempty.");
+            }
+            if ($op === 'contains' && in_array($field->getType(), ['date', 'datetime'], true)) {
+                throw new McpToolError("'{$name}' es una fecha: usa >= y < con aaaa-mm-dd.");
+            }
+            if (($options = $field->getOptions()) !== []) {
+                [$op, $value] = $this->optionCondition($name, $field->getType(), $options, $op, $value);
+            }
+            $result[] = ['field' => $name, 'op' => $op, 'value' => $value, 'orKey' => true];
+        }
+
+        return $result;
+    }
+
+    /**
+     * En una lista, la fila de la búsqueda trae la etiqueta ("Enviado") y el
+     * registro, la clave ("Shipped"): se acepta cualquiera de las dos.
+     *
+     * @param array<int|string, mixed> $options
+     *
+     * @return array{0: string, 1: string}
+     */
+    private function optionCondition(string $name, string $type, array $options, string $op, string $value): array
+    {
+        $isKey = array_key_exists($value, $options);
+        $key   = $isKey ? $value : null;
+        foreach ($isKey ? [] : $options as $k => $label) {
+            if (is_scalar($label) && PortableSql::fold((string) $label) === PortableSql::fold($value)) {
+                $key = (string) $k;
+                break;
+            }
+        }
+
+        if ($type === 'multiselect') {
+            // Se guardan las claves separadas por coma: se busca la clave.
+            return [$op, $key ?? $value];
+        }
+        if ($op === 'contains') {
+            // "contiene" busca en las etiquetas; una clave exacta también vale.
+            return $isKey ? ['=', $value] : [$op, $value];
+        }
+        if ($key === null && in_array($op, ['=', '!='], true)) {
+            $list = array_map(static fn ($k, $label): string => $k . (is_scalar($label) ? " ({$label})" : ''), array_keys($options), $options);
+            throw new McpToolError("'{$value}' no es una opción de '{$name}'. Opciones: " . implode(', ', array_slice($list, 0, 50)));
+        }
+
+        return [$op, $key ?? $value];
     }
 
     /** Un registro por su llave primaria (sin columnas internas ni contraseñas). */

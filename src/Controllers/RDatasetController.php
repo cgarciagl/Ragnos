@@ -998,6 +998,20 @@ abstract class RDatasetController extends RDataset
     }
 
     /**
+     * Campos que el usuario recibe al leer un registro (ver recordForClient()):
+     * los únicos por los que puede filtrar fuera de la grilla. Se pregunta a
+     * recordForClient() para respetar al dataset que la redefine y oculta algo.
+     *
+     * @return list<string>
+     */
+    public function readableFields(): array
+    {
+        $this->modelo->completeFieldList();
+
+        return array_map('strval', array_keys($this->recordForClient(array_fill_keys(array_keys($this->modelo->ofieldlist), null))));
+    }
+
+    /**
      * Entrega el archivo de un campo de subida comprobando sesión y permisos
      * por registro. Es la única vía a los campos privados (guardados fuera de
      * public/). URL: <dataset>/file/<id>?f=<campo> (también <dataset>/file/<id>/<campo>).

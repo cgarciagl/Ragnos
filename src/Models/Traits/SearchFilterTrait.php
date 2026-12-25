@@ -9,6 +9,29 @@ trait SearchFilterTrait
 {
     use WholeTableSearchTrait;
 
+    /** @var list<array{field: string, op: string, value: string, orKey?: bool}> ver setCodeConditions() */
+    private array $codeConditions = [];
+
+    /** @var list<string> campos fuera de la grilla que se agregan a las filas (ver setCodeConditions()) */
+    private array $extraColumns = [];
+
+    /**
+     * Condiciones que pone el código, no la petición (hoy, el servidor MCP):
+     * se suman a la búsqueda y aceptan campos que no están en la grilla. Quien
+     * llama responde de que el usuario pueda leer esos campos; por eso no
+     * pasan por sConditions, que solo admite los de setTableFields().
+     *
+     * Con 'orKey' => true, = y != sobre un addSearch() comparan el texto que
+     * se ve o la llave guardada.
+     *
+     * @param list<array{field: string, op: string, value: string, orKey?: bool}> $conditions
+     */
+    public function setCodeConditions(array $conditions): void
+    {
+        $this->codeConditions = $conditions;
+        $this->extraColumns   = array_values(array_unique(array_diff(array_column($conditions, 'field'), $this->tablefields)));
+    }
+
     /** @param bool $alone la búsqueda es la única condición que pidió el usuario */
     private function setWhereForSearchInMultipleFields($textForSearch, $onlyfield = '', bool $alone = false)
     {
@@ -243,7 +266,7 @@ trait SearchFilterTrait
         $searchValue = htmlspecialchars_decode((string) getInputValue('search[value]'));
 
         // ¿Hay una sola condición? Si hay varias, cada una reduce las filas de las demás.
-        $alone = count(array_filter([$searchValue, getInputValue('sConditions'), getInputValue('sFilter')])) === 1;
+        $alone = count(array_filter([$searchValue, getInputValue('sConditions'), getInputValue('sFilter'), $this->codeConditions])) === 1;
 
         if ($searchValue) {
             $field = getInputValue('sOnlyField');
@@ -261,6 +284,10 @@ trait SearchFilterTrait
                 throw new \InvalidArgumentException(lang('Ragnos.filters_bad_condition'));
             }
             $this->applyGridConditions(\Ragnos\Grid\SavedFilters::normalizeConditions($conditions, $this->tablefields), $alone);
+        }
+
+        if ($this->codeConditions !== []) {
+            $this->applyGridConditions($this->codeConditions, $alone);
         }
 
         $filterJson = getInputValue('sFilter');
@@ -300,7 +327,7 @@ trait SearchFilterTrait
      * - "vacío" / "con valor": nulo o cadena vacía (en PostgreSQL, solo nulo en
      *   columnas que no son de texto).
      *
-     * @param list<array{field: string, op: string, value: string}> $conditions ya validadas
+     * @param list<array{field: string, op: string, value: string, orKey?: bool}> $conditions ya validadas
      * @param bool $alone no hay además un texto de búsqueda ni otro filtro
      */
     public function applyGridConditions(array $conditions, bool $alone = false): void
@@ -348,8 +375,37 @@ trait SearchFilterTrait
                 $this->builder()->where($this->anyOf([], [$keys]), null, false);
                 continue;
             }
-            $this->builder()->where("{$expression} {$op} {$literal}", null, false);
+            $sql     = "{$expression} {$op} {$literal}";
+            $key     = ($condition['orKey'] ?? false) && !$isColumn ? $this->relationKeyCondition($field, $op, $value) : null;
+            if ($key !== null) {
+                // Sin registro relacionado el texto es nulo: ahí decide la llave.
+                $sql = $op === '=' ? "({$sql} OR {$key})" : "(({$expression} IS NULL OR {$sql}) AND {$key})";
+            }
+            $this->builder()->where($sql, null, false);
         }
+    }
+
+    /**
+     * Compara la llave guardada de un addSearch(), o null si el valor no puede
+     * serlo: PostgreSQL falla al comparar una columna numérica con texto, y
+     * MySQL convierte ese texto en 0.
+     */
+    private function relationKeyCondition($field, string $op, string $value): ?string
+    {
+        if (!$field instanceof RSearchField || $field->getQuery()) {
+            return null;
+        }
+        $column = $field->getFieldName(); // realField() sería el alias del texto
+        try {
+            $textual = $this->textColumnsOfTable()[$column] ?? true;
+        } catch (\Throwable) {
+            $textual = true;
+        }
+        if (!$textual && preg_match('/^-?\d{1,18}$/', $value) !== 1) {
+            return null;
+        }
+
+        return $this->qi($this->table . '.' . $column) . " {$op} " . ($textual ? ($this->db ?? db_connect())->escape($value) : (string) (int) $value);
     }
 
     /** @return array{0: string, 1: bool} expresión SQL y si es una columna de la tabla */
