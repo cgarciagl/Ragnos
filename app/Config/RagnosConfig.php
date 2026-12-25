@@ -95,6 +95,13 @@ class RagnosConfig extends BaseConfig
     /** Contexto de tu negocio para el asistente. Ej.: 'Una venta cuenta cuando la orden está Shipped.' */
     public string $chatInstructions = '';
 
+    /**
+     * true = la respuesta son solo los resultados de las consultas, sin texto del
+     * modelo. Con false, el texto se muestra si sus cifras y nombres coinciden
+     * con los resultados.
+     */
+    public bool $chatOnlyData = false;
+
     // Límites (0 = sin límite)
     public int $chatQuestionsPerHour = 30;       // por usuario
     public int $chatMonthlyTokens = 10_000_000;  // de todo el sistema, entrada más salida

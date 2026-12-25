@@ -1,0 +1,421 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Ragnos\Chat;
+
+use Ragnos\Database\PortableSql;
+
+/**
+ * Coteja el texto del modelo con lo que devolvieron las consultas. Una cifra o
+ * un nombre que no esté en los resultados, en la pregunta o en lo ya
+ * conversado no se muestra: puede ser inventado.
+ */
+final class ChatFacts
+{
+    private const NUMBER = '/(?<![\p{L}\d_])\d+(?:[.,]\d+)*/u';
+
+    /** Palabras que multiplican la cifra que las precede. «mil millones» va antes que «mil». */
+    private const SCALES = '/^\s*(?:(mil millones|billions?|bilh(?:ão|ões))|(mill[oó]n(?:es)?|millions?|milh(?:ão|ões)|M\b)|(mil\b|thousand|k\b))/iu';
+
+    private const WORDS = [
+        'dos' => 2, 'tres' => 3, 'cuatro' => 4, 'cinco' => 5, 'seis' => 6, 'siete' => 7, 'ocho' => 8, 'nueve' => 9, 'diez' => 10, 'doce' => 12, 'trece' => 13, 'catorce' => 14, 'quince' => 15, 'veinte' => 20, 'treinta' => 30, 'cien' => 100,
+        'two' => 2, 'three' => 3, 'four' => 4, 'five' => 5, 'six' => 6, 'seven' => 7, 'eight' => 8, 'nine' => 9, 'ten' => 10, 'eleven' => 11, 'twelve' => 12, 'thirteen' => 13, 'fourteen' => 14, 'fifteen' => 15, 'twenty' => 20, 'thirty' => 30,
+        'dois' => 2, 'duas' => 2, 'quatro' => 4, 'sete' => 7, 'oito' => 8, 'nove' => 9, 'dez' => 10, 'onze' => 11, 'doze' => 12, 'treze' => 13, 'vinte' => 20, 'trinta' => 30, 'cem' => 100,
+    ];
+
+    private const MONTHS = [
+        ['enero', 'january', 'janeiro'], ['febrero', 'february', 'fevereiro'], ['marzo', 'march', 'marco'], ['abril', 'april'],
+        ['mayo', 'may', 'maio'], ['junio', 'june', 'junho'], ['julio', 'july', 'julho'], ['agosto', 'august'],
+        ['septiembre', 'setiembre', 'september', 'setembro'], ['octubre', 'october', 'outubro'], ['noviembre', 'november', 'novembro'], ['diciembre', 'december', 'dezembro'],
+    ];
+
+    /** @var array<string, float> cifras respaldadas, por su valor */
+    private array $numbers = [];
+
+    /** @var array<string, true> las mismas como se escriben: teléfonos, folios */
+    private array $written = [];
+
+    /** @var array<string, true> palabras respaldadas, sin acentos ni mayúsculas */
+    private array $words = [];
+
+    /** @var list<array{names: list<string>, numbers: array<string, float>}> */
+    private array $rows = [];
+
+    /** @var array<string, float> cifras que no pertenecen a una fila en particular */
+    private array $loose = [];
+
+    public function __construct(string $known)
+    {
+        $this->know($known . ' 0 ' . date('Y-m-d'));
+        foreach (self::MONTHS as $names) {
+            foreach ($names as $name) {
+                $this->words[$name] = true;
+            }
+        }
+    }
+
+    /** Texto que se da por cierto: la pregunta, los títulos y etiquetas, lo ya conversado. */
+    public function know(string $text): void
+    {
+        $this->loose += $this->learn($text);
+    }
+
+    /** @param array<string, mixed> $data resultado de una consulta */
+    public function addResult(array $data): void
+    {
+        $rows = is_array($data['record'] ?? null) ? [$data['record']] : (is_array($data['rows'] ?? null) ? $data['rows'] : []);
+        $this->know(count($rows) . ' ' . (is_scalar($data['total'] ?? null) ? $data['total'] : ''));
+        foreach ($rows as $row) {
+            $names   = [];
+            $numbers = [];
+            foreach ((array) $row as $column => $value) {
+                if (!is_scalar($value) || (string) $value === '') {
+                    continue;
+                }
+                $value  = html_entity_decode(strip_tags((string) $value), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+                $values = $this->learn($value);
+                $period = preg_match('/_(year|month)$/', (string) $column) === 1;
+                if ($period || preg_match('/\p{L}{3}/u', $value) === 1) {
+                    $names[] = PortableSql::fold(trim($value));
+                }
+                if (!$period) {
+                    $numbers += $values;
+                }
+            }
+            $this->rows[] = ['names' => $names, 'numbers' => $numbers];
+        }
+    }
+
+    /**
+     * El texto sin las tablas ni las listas que repiten los resultados: esas las
+     * pinta Ragnos, y así ninguna cifra queda junto al nombre equivocado.
+     */
+    public function prose(string $text): string
+    {
+        $text  = (string) preg_replace('/```.*?(```|$)/s', '', $text);
+        $lines = [];
+        foreach (preg_split('/\R/', $text) ?: [] as $line) {
+            $item = preg_replace('/^\s*(?:[-*•]|\d+[.)])\s+/u', '', $line, 1, $isItem);
+            if (preg_match('/^\s*\|.*\|/', $line) === 1 || ($isItem > 0 && ($this->figures((string) $item) !== [] || $this->namesIn((string) $item) !== []))) {
+                continue;
+            }
+            $lines[] = $line;
+        }
+
+        return trim((string) preg_replace('/\n{3,}/', "\n\n", implode("\n", $lines)));
+    }
+
+    /** @return list<string> cifras y nombres del texto sin respaldo, tal como están escritos */
+    public function problems(string $text): array
+    {
+        $text  = (string) preg_replace('/^\s*\d+[.)]\s/m', '', str_replace(['**', '`'], '', $text));
+        $wrong = [];
+        // «Motor Mint Inc. fue…» sigue siendo la misma frase.
+        foreach (preg_split('/(?<=[.!?;])\s+(?=[\p{Lu}¿¡])|\R/u', $text) ?: [] as $sentence) {
+            $names = $this->namesIn($sentence);
+            foreach ($this->figures($sentence) as [$written, $value, $decimals, $scale]) {
+                if (!isset($this->written[$written]) && !self::has($this->numbers, $value, $decimals, $scale)) {
+                    $wrong[] = $written;
+                } elseif ($names !== [] && !self::has($this->loose, $value, $decimals, $scale) && !$this->belongs($names, $value, $decimals, $scale)) {
+                    $wrong[] = $written; // es de otra fila: el monto de un cliente junto al nombre de otro
+                }
+            }
+            // La primera palabra lleva mayúscula por serlo, no por ser un nombre.
+            preg_match_all('/(?<=[\p{L}\d,)+&.\'’] )(?:\p{Lu}\p{Ll}{2,}|\p{Lu}{5,})(?![\p{L}])/u', $sentence, $found);
+            foreach ($found[0] as $word) {
+                if (!$this->knows($word)) {
+                    $wrong[] = $word;
+                }
+            }
+        }
+
+        return array_values(array_unique($wrong));
+    }
+
+    /**
+     * Lo que la pregunta pide y ninguna consulta tomó en cuenta: un año, un mes,
+     * un nombre o una opción de una lista («en disputa»). Es la forma más común
+     * de dar un dato cierto que contesta otra cosa.
+     *
+     * @param list<array{args: array<mixed>, fields: list<array<string, mixed>>}> $queries las que encontraron algo
+     * @param string                                                               $common títulos y etiquetas: no son condiciones
+     *
+     * @return list<string>
+     */
+    public static function ignored(string $question, array $queries, string $common): array
+    {
+        $values  = '';
+        $grouped = [];
+        foreach ($queries as $query) {
+            $args = $query['args'];
+            foreach ((array) ($args['filters'] ?? []) as $filter) {
+                $values .= ' ' . (is_scalar($filter['value'] ?? null) ? $filter['value'] : '');
+            }
+            foreach (['query', 'id', 'master', 'limit'] as $name) {
+                $values .= ' ' . (is_scalar($args[$name] ?? null) ? $args[$name] : '');
+            }
+            foreach ((array) ($args['group_by'] ?? []) as $group) {
+                $grouped[] = is_array($group) ? (string) ($group['field'] ?? '') : (string) $group;
+                $grouped[] = is_array($group) ? (string) ($group['period'] ?? '') : '';
+            }
+        }
+        $used    = PortableSql::fold($values);
+        $byDate  = array_filter($grouped, static fn (string $name): bool => preg_match('/^(year|month)\b/i', $name) === 1) !== [];
+        $byMonth = array_filter($grouped, static fn (string $name): bool => preg_match('/^month\b/i', $name) === 1) !== [];
+        $ignored = [];
+
+        foreach (['mes|m[eê]s|month' => $byMonth, 'a[ñn]o|ano|year' => $byDate] as $period => $done) {
+            if (!$done && preg_match("/(?<!\\p{L})(?:por|cada|al|by|per|each|every) (?:{$period})(?!\\p{L})/iu", $question, $m) === 1) {
+                $ignored[] = $m[0];
+            }
+        }
+
+        preg_match_all('/(?<![\p{L}\d.,])\d{3,}(?:[.,]\d+)*(?![\p{L}\d])/u', $question, $found);
+        foreach ($found[0] as $number) {
+            $plain = (string) preg_replace('/[.,](?=\d{3}(\D|$))/', '', $number);
+            if (!str_contains($values, $plain) && !($byDate && preg_match('/^(19|20)\d\d$/', $plain) === 1)) {
+                $ignored[] = $number;
+            }
+        }
+
+        preg_match_all('/\p{L}+/u', $question, $found, PREG_OFFSET_CAPTURE);
+        $run = [];
+        $end = -1;
+        foreach ($found[0] as $i => [$word, $at]) {
+            $folded = PortableSql::fold($word);
+            $upper  = preg_match('/^\p{Lu}/u', $word) === 1;
+            foreach (self::MONTHS as $month => $names) {
+                // «may» y «march» también son verbos: en inglés, solo con mayúscula.
+                if (in_array($folded, $names, true) && ($upper || !in_array($folded, ['may', 'march'], true))
+                    && !$byMonth && preg_match('/-0?' . ($month + 1) . '(\D|$)/', $values) !== 1) {
+                    $ignored[] = $word;
+                }
+            }
+
+            foreach ($queries as $query) {
+                foreach ($query['fields'] as $field) {
+                    if (!is_array($field['options'] ?? null) || count($field['options']) > 40 || in_array($field['name'], $grouped, true)) {
+                        continue;
+                    }
+                    foreach ($field['options'] as $key => $label) {
+                        if (is_scalar($label) && self::mentions($folded, PortableSql::fold((string) $label)) && !self::contains($used, (string) $key) && !self::contains($used, (string) $label)
+                            && !self::sharesStem($folded, $used)) {
+                            $ignored[] = $word;
+                        }
+                    }
+                }
+            }
+
+            // Un nombre propio de varias palabras cuenta como uno: basta con usar una de ellas.
+            $starts = $i === 0 || preg_match('/[.!?¿¡:]\s*$/u', substr($question, 0, $at)) === 1;
+            if ($upper && !$starts && mb_strlen($word) > 2 && !self::sharesStem($folded, PortableSql::fold($common)) && !in_array($folded, array_merge(...self::MONTHS), true)) {
+                if ($run !== [] && trim(substr($question, $end, $at - $end), " +&.-'") !== '') {
+                    self::closeRun($run, $used, $ignored);
+                    $run = [];
+                }
+                $run[] = $word;
+                $end   = $at + strlen($word);
+            }
+        }
+        self::closeRun($run, $used, $ignored);
+
+        return array_values(array_unique($ignored));
+    }
+
+    /**
+     * @param list<string> $run
+     * @param list<string> $ignored
+     */
+    private static function closeRun(array $run, string $used, array &$ignored): void
+    {
+        foreach ($run as $word) {
+            if (self::sharesStem(PortableSql::fold($word), $used)) {
+                return;
+            }
+        }
+        if ($run !== []) {
+            $ignored[] = implode(' ', $run);
+        }
+    }
+
+    private static function contains(string $used, string $value): bool
+    {
+        $value = PortableSql::fold($value);
+
+        return $value !== '' && preg_match('/(^|[^\p{L}\d])' . preg_quote($value, '/') . '($|[^\p{L}\d])/u', $used) === 1;
+    }
+
+    /** «canceladas» o «cancelaron» mencionan la opción «Cancelado». */
+    private static function mentions(string $word, string $label): bool
+    {
+        foreach (preg_split('/[^\p{L}]+/u', $label, -1, PREG_SPLIT_NO_EMPTY) ?: [] as $part) {
+            if (mb_strlen($part) >= 5 && self::commonPrefix($word, $part) >= max(5, mb_strlen($part) - 3)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /** ¿Alguna palabra del texto empieza igual? Francia y France, Alemania no. */
+    private static function sharesStem(string $word, string $text): bool
+    {
+        foreach (preg_split('/[^\p{L}\d]+/u', $text, -1, PREG_SPLIT_NO_EMPTY) ?: [] as $other) {
+            if ($word === $other || self::commonPrefix($word, $other) >= 4) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static function commonPrefix(string $a, string $b): int
+    {
+        $max = min(mb_strlen($a), mb_strlen($b));
+        for ($i = 0; $i < $max && mb_substr($a, $i, 1) === mb_substr($b, $i, 1); $i++);
+
+        return $i;
+    }
+
+    private function knows(string $word): bool
+    {
+        $word = PortableSql::fold($word);
+
+        return isset($this->words[$word]) || (mb_strlen($word) > 4 && isset($this->words['~' . mb_substr($word, 0, 4)]));
+    }
+
+    /** @return array<string, float> las cifras del texto, ya aprendidas */
+    private function learn(string $text): array
+    {
+        $numbers = [];
+        foreach ($this->figures($text, false) as [$written, $value]) {
+            $this->written[$written] = true;
+            foreach ($value as $number) {
+                $numbers[(string) $number] = $number;
+            }
+        }
+        foreach (preg_split('/[^\p{L}]+/u', PortableSql::fold($text), -1, PREG_SPLIT_NO_EMPTY) ?: [] as $word) {
+            $this->words[$word] = true;
+            if (mb_strlen($word) > 4) {
+                $this->words['~' . mb_substr($word, 0, 4)] = true;
+            }
+        }
+        $this->numbers += $numbers;
+
+        return $numbers;
+    }
+
+    /**
+     * @return list<array{0: string, 1: list<float>, 2: int, 3: float}> como está escrita, valores
+     *                                                                  posibles, decimales y escala
+     */
+    private function figures(string $text, bool $spelled = true): array
+    {
+        $result = [];
+        preg_match_all(self::NUMBER, $text, $found, PREG_OFFSET_CAPTURE);
+        foreach ($found[0] as [$written, $at]) {
+            $scale = 1.0;
+            if (preg_match(self::SCALES, substr($text, $at + strlen($written), 40), $m) === 1) {
+                $scale = ($m[1] ?? '') !== '' ? 1e9 : (($m[2] ?? '') !== '' ? 1e6 : 1e3);
+            }
+            [$values, $decimals] = self::values($written);
+            $result[] = [$written, $values, $decimals, $scale];
+        }
+        if ($spelled) {
+            preg_match_all('/\p{L}+/u', $text, $found);
+            foreach ($found[0] as $word) {
+                $value = self::WORDS[mb_strtolower($word)] ?? null;
+                if ($value !== null) {
+                    $result[] = [$word, [(float) $value], 0, 1.0];
+                }
+            }
+        }
+
+        return $result;
+    }
+
+    /**
+     * «1.234» puede ser mil doscientos o uno con decimales, según el país: valen las dos lecturas.
+     *
+     * @return array{0: list<float>, 1: int}
+     */
+    private static function values(string $written): array
+    {
+        $plain = (float) preg_replace('/\D/', '', $written);
+        if (preg_match('/^\d+$/', $written) === 1) {
+            return [[$plain], 0];
+        }
+        $last     = max((int) strrpos($written, '.'), (int) strrpos($written, ','));
+        $decimals = strlen($written) - $last - 1;
+        $values   = [(float) (preg_replace('/\D/', '', substr($written, 0, $last)) . '.' . substr($written, $last + 1))];
+        if (preg_match('/^\d{1,3}(?:([.,])\d{3})(?:\1\d{3})*$/', $written) === 1) {
+            return [[$plain, ...$values], 0];
+        }
+
+        return [$values, $decimals];
+    }
+
+    /**
+     * @param array<string, float> $numbers
+     * @param list<float>          $values
+     */
+    private static function has(array $numbers, array $values, int $decimals, float $scale): bool
+    {
+        foreach ($values as $value) {
+            foreach ($numbers as $number) {
+                // Se vale redondear ($78,103 por 78,102.78), no aproximar a ojo.
+                if (abs($number / $scale - $value) < 1e-9 || (($scale > 1 || floor($number) !== $number) && abs(round($number / $scale, $decimals) - $value) < 1e-9)) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /** @return list<string> nombres de los resultados que aparecen en el texto */
+    private function namesIn(string $text): array
+    {
+        $text  = PortableSql::fold($text);
+        $names = [];
+        $parts = [];
+        foreach ($this->rows as $row) {
+            foreach ($row['names'] as $name) {
+                if (self::contains($text, $name)) {
+                    $names[$name] = $name;
+                }
+                foreach (array_unique(preg_split('/[^\p{L}]+/u', $name, -1, PREG_SPLIT_NO_EMPTY) ?: []) as $part) {
+                    if (mb_strlen($part) > 3) {
+                        $parts[$part][$name] = true;
+                    }
+                }
+            }
+        }
+        if ($names === []) {
+            // «Mini Gifts» por «Mini Gifts Distributors Ltd.»: vale la palabra que solo tiene ese nombre.
+            foreach ($parts as $part => $owners) {
+                if (count($owners) === 1 && self::contains($text, (string) $part)) {
+                    $names[] = (string) array_key_first($owners);
+                }
+            }
+        }
+
+        return array_values($names);
+    }
+
+    /**
+     * @param list<string> $names
+     * @param list<float>  $values
+     */
+    private function belongs(array $names, array $values, int $decimals, float $scale): bool
+    {
+        foreach ($this->rows as $row) {
+            if (array_intersect($names, $row['names']) !== [] && self::has($row['numbers'], $values, $decimals, $scale)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+}

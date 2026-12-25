@@ -32,6 +32,7 @@ final class ChatConfig
         'chatHiddenFields'     => [],
         'chatGroups'           => [],
         'chatInstructions'     => '',
+        'chatOnlyData'         => false,
         'chatQuestionsPerHour' => 30,
         'chatMonthlyTokens'    => 10_000_000,
         'chatMaxConcurrent'    => 5,
@@ -91,6 +92,12 @@ final class ChatConfig
     public function instructions(): string
     {
         return trim($this->values['chatInstructions']);
+    }
+
+    /** true = del modelo no se muestra ningún texto, solo los resultados de sus consultas. */
+    public function onlyData(): bool
+    {
+        return $this->values['chatOnlyData'];
     }
 
     public function questionsPerHour(): int

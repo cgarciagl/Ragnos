@@ -294,6 +294,7 @@ The built-in AI chat (`RagnosConfig::$chatEnabled`, off by default, read-only) a
 session user's permissions: `setPermissions()` and `_filters()` are what protect the data there too.
 List its datasets in `$chatDatasets` and keep private fields out with `$chatHiddenFields`; the key
 goes in `.env` (`ragnos.chatApiKey`); `$chatProvider` is `'anthropic'`, `'google'` or `'openai'` (and compatible). An `addSearch()` is what tells the AI how two datasets relate.
+Ragnos paints the results and checks the model's figures and names against them (`$chatOnlyData = true` hides its text); grade a model with `ragnos:chat --exam=file.json`.
 Two-step verification (TOTP) is built in: users turn it on in their profile;
 `RagnosConfig::$twoFactorRequiredGroups` makes it mandatory per group; with it on,
 API login (`POST admin/login`) also needs `codigo`. Needs `php spark migrate` on

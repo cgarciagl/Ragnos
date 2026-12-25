@@ -73,6 +73,17 @@ abstract class ChatController extends BaseController
                 'type'    => 'answer',
                 'text'    => $answer->text,
                 'sources' => array_map(static fn (array $source): array => ['title' => $source['title'], 'url' => site_url(ltrim($source['path'], '/'))], $answer->sources),
+                'data'    => array_map(static fn (ChatEvidence $item): array => [
+                    'title'   => $item->title,
+                    'url'     => site_url(ltrim($item->path, '/')),
+                    'summary' => $item->summary,
+                    'columns' => $item->columns,
+                    'rows'    => $item->rows,
+                    'more'    => $item->empty ? lang('Chat.ev_none') : ($item->hidden > 0 ? lang('Chat.ev_more', [number_format($item->hidden)]) : ''),
+                    'empty'   => $item->empty,
+                ], $answer->evidence),
+                'notes'   => $answer->notes,
+                'context' => $answer->asText(),
             ]);
         } catch (ChatException $e) {
             $this->emit(['type' => 'error', 'text' => lang("Chat.error_{$e->reason}")]);

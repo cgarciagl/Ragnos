@@ -159,15 +159,49 @@
       bubble(texts.you, "text-end").append(body);
     };
 
-    const showAnswer = (node, turn) => {
-      if (!turn.sources?.length) {
-        // Arriba, antes de leer: nada de lo que sigue sale de los datos.
-        node.append(el("div", "small rounded px-2 py-1 mb-2 text-warning-emphasis bg-warning-subtle", texts.unsourced));
+    /* El resultado de una consulta. Los datos vienen de Ragnos, no del modelo. */
+    const results = (item) => {
+      const card = el("div", "border rounded mb-2");
+      const head = el("div", "small px-2 py-1 bg-body-tertiary border-bottom text-break");
+      const link = el("a", "fw-semibold", item.title);
+      link.href = item.url;
+      head.append(link, `: ${item.summary}`);
+      card.append(head);
+      if (!item.empty) {
+        const wrap = el("div", "table-responsive");
+        const table = el("table", "table table-sm table-striped mb-0");
+        const thead = el("thead");
+        const titles = el("tr");
+        item.columns.forEach((column) => {
+          const th = el("th", "", column);
+          th.scope = "col";
+          titles.append(th);
+        });
+        thead.append(titles);
+        const body = el("tbody");
+        item.rows.forEach((row) => {
+          const line = el("tr");
+          row.forEach((value) => line.append(el("td", "", value)));
+          body.append(line);
+        });
+        table.append(thead, body);
+        wrap.append(table);
+        card.append(wrap);
       }
+      if (item.more) card.append(el("div", "small px-2 py-1 text-body-secondary", item.more));
+      return card;
+    };
+
+    const showAnswer = (node, turn) => {
+      // Arriba, antes de leer: lo que Ragnos advierte sobre esta respuesta.
+      (turn.notes || []).forEach((note) => {
+        node.append(el("div", "small rounded px-2 py-1 mb-2 text-warning-emphasis bg-warning-subtle", note));
+      });
       const body = el("div", "text-break");
       body.append(render(turn.a));
       node.append(body);
-      if (turn.sources?.length) {
+      (turn.data || []).forEach((item) => node.append(results(item)));
+      if (!turn.data && turn.sources?.length) {
         const list = el("div", "small text-body-secondary", `${texts.sources} `);
         turn.sources.forEach((source, i) => {
           if (i) list.append(", ");
@@ -193,7 +227,7 @@
     refresh();
 
     const ask = async (question) => {
-      const history = turns.map((turn) => ({ q: turn.q, a: turn.a })).slice(-6);
+      const history = turns.map((turn) => ({ q: turn.q, a: turn.context || turn.a })).slice(-6);
       showQuestion(question);
       const node = bubble(texts.assistant, "");
       const status = el("div", "text-body-secondary");
@@ -219,7 +253,7 @@
         } else if (event.type === "answer") {
           done = true;
           status.remove();
-          const turn = { q: question, a: event.text, sources: event.sources };
+          const turn = { q: question, a: event.text, sources: event.sources, data: event.data, notes: event.notes, context: event.context };
           showAnswer(node, turn);
           turns.push(turn);
           store();

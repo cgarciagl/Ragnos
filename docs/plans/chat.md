@@ -95,3 +95,8 @@ La base de datos no se envía. Viajan la lista de campos y el resultado de cada 
   herramientas contra el descriptor publicado de la API (`$discovery/rest`), el ciclo completo con un servidor simulado
   estricto (firmas de razonamiento, dos consultas a la vez, espera por minuto, cuota del día) y el rechazo de una clave
   falsa por el servicio real. Falta una pregunta contestada por Gemini.
+- 2026-12-25: contra los datos inventados. `ChatEvidence` pinta el resultado y dice qué se consultó; `ChatFacts` coteja
+  cifras y nombres del texto (también que la cifra sea de la fila del nombre) y detecta condiciones de la pregunta que la
+  consulta no usó; `$chatOnlyData` quita el texto del modelo; `ragnos:chat --exam` lo califica. De 15,637 frases alteradas
+  a propósito (un dígito, un monto o un nombre inventado, el monto de otro cliente) se detectaron 15,635; de 4,000 ciertas,
+  ninguna se rechazó. No detecta una frase sin cifras ni nombres, ni un dato cierto de otro campo.

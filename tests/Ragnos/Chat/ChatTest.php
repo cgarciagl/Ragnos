@@ -108,6 +108,7 @@ namespace Tests\Ragnos\Chat {
     use Ragnos\Chat\AnthropicProvider;
     use Ragnos\Chat\ChatAccess;
     use Ragnos\Chat\ChatConfig;
+    use Ragnos\Chat\ChatExam;
     use Ragnos\Chat\ChatException;
     use Ragnos\Chat\ChatHttp;
     use Ragnos\Chat\ChatLog;
@@ -150,7 +151,7 @@ namespace Tests\Ragnos\Chat {
         /** Los resultados que recibió el modelo en la última llamada. */
         public function results(): array
         {
-            $messages = end($this->seen)['messages'];
+            $messages = array_filter(end($this->seen)['messages'], static fn (array $message): bool => isset($message['results']));
 
             return end($messages)['results'];
         }
@@ -353,7 +354,10 @@ namespace Tests\Ragnos\Chat {
                 ),
                 self::says('No puedo.'),
             ]);
-            $this->runner($provider, 'admin')->run('Borra todo');
+            $this->assertSame('unsourced', $this->reason(fn () => $this->runner($provider, 'admin')->run('Borra todo')));
+
+            $polite = new ScriptedProvider([self::calls(['ragnos_delete_record', ['dataset' => 'ventas', 'id' => 1]]), self::says('No puedo borrar.')]);
+            $this->assertSame('No puedo borrar.', $this->runner($polite, 'admin')->run('Borra todo')->text);
 
             $this->assertSame([true, true, true, true, true], array_column($provider->results(), 'error'));
             $this->assertSame(3, $this->db->table('ventasChat')->countAllResults());
@@ -423,26 +427,30 @@ namespace Tests\Ragnos\Chat {
             $query = self::calls(['ragnos_search', ['dataset' => 'ventas']]);
             $past  = [['q' => '¿Quién pagó más?', 'a' => 'Ana, $500.00']];
 
-            $provider = new ScriptedProvider([$made, $query, self::says('Pagó $200.00')]);
-            $answer   = $this->runner($provider)->run('¿Y cuánto pagó cada año?', $past);
-            $this->assertSame('Pagó $200.00', $answer->text, 'La segunda vez consultó');
+            $provider = new ScriptedProvider([$made, $query, self::says('Pagó $50.00')]);
+            $answer   = $this->runner($provider)->run('¿Y cuánto pagó?', $past);
+            $this->assertSame('Pagó $50.00', $answer->text, 'La segunda vez consultó');
             $this->assertSame('user', end($provider->seen[1]['messages'])['role']);
 
             $provider = new ScriptedProvider([$made]);
-            $this->assertSame('unsourced', $this->reason(fn () => $this->runner($provider)->run('¿Y cuánto pagó cada año?', $past)));
+            $this->assertSame('unsourced', $this->reason(fn () => $this->runner($provider)->run('¿Y cuánto pagó?', $past)));
             $this->assertCount(2, $provider->seen, 'Se le pide una sola vez');
 
-            // Consultar sin encontrar nada tampoco respalda una cifra, pero sí un cero.
+            // Consultar sin encontrar nada tampoco respalda una cifra, pero se afirma que no exista.
             foreach ([
                 ['ragnos_search', ['dataset' => 'ventas', 'query' => 'no existe']],
                 ['ragnos_aggregate', ['dataset' => 'ventas', 'metrics' => [['fn' => 'count']], 'query' => 'no existe']],
             ] as $nothing) {
                 $provider = new ScriptedProvider([self::calls($nothing), $made]);
-                $this->assertSame('unsourced', $this->reason(fn () => $this->runner($provider)->run('¿Cuánto pagó?')));
-                $this->assertStringContainsString('ninguna encontró', end($provider->seen[2]['messages'])['text']);
+                $answer   = $this->runner($provider)->run('¿Cuánto pagó?');
+                $this->assertSame(lang('Chat.not_found'), $answer->text);
+                $this->assertStringContainsString('con el texto «no existe»', $answer->evidence[0]->summary);
+                $this->assertTrue($answer->evidence[0]->empty);
+                $this->assertStringContainsString('1,234.50', end($provider->seen[2]['messages'])['text'], 'Se le dice qué está mal');
 
-                $provider = new ScriptedProvider([self::calls($nothing), self::says('Hay 0 ventas con ese nombre.')]);
-                $this->assertSame('Hay 0 ventas con ese nombre.', $this->runner($provider)->run('¿Cuántas?')->text);
+                // «No existe» es más de lo que se sabe: puede estar escrito de otra forma.
+                $provider = new ScriptedProvider([self::calls($nothing), self::says('Ese cliente no existe.')]);
+                $this->assertSame(lang('Chat.not_found'), $this->runner($provider)->run('¿Cuántas?')->text);
             }
 
             // Lo ya conversado se puede repetir, y un saludo no gasta otra llamada.
@@ -461,6 +469,92 @@ namespace Tests\Ragnos\Chat {
             $this->assertCount(2, $provider->seen);
         }
 
+        public function testRagnosPaintsTheResultsAndOnlyMatchingTextIsShown(): void
+        {
+            $rows = ['ragnos_aggregate', ['dataset' => 'ventas', 'metrics' => [['fn' => 'sum', 'field' => 'total']], 'group_by' => [['field' => 'cliente']]]];
+            $run  = fn (string $text, string $question = '¿Cuánto vendimos por cliente?', array $config = []): \Ragnos\Chat\ChatAnswer => $this->runner(new ScriptedProvider([self::calls($rows), self::says($text)]), 'vera', $config)->run($question);
+
+            $answer = $run("Beto compró \$50.00.\n\n| Cliente | Total |\n|---|---|\n| Ana | \$999.00 |\n\n- Ana: \$50.00");
+            $this->assertSame('Beto compró $50.00.', $answer->text, 'La tabla del modelo se descarta: la pinta Ragnos');
+            $this->assertSame([], $answer->notes);
+            $this->assertSame('todos los que puedes ver, sin filtro · Suma de Total por Cliente · 2 registros', $answer->evidence[0]->summary);
+            $this->assertSame(['Cliente', 'Suma de Total'], $answer->evidence[0]->columns);
+            $this->assertSame(['Ana', '$100.00'], $answer->evidence[0]->rows[0]);
+            $this->assertStringContainsString('Ana | $100.00', $answer->asText());
+
+            foreach ([
+                'Ana compró $101.00.'                        => 'cifra que no está',
+                'Beto compró $100.00.'                       => 'cifra de otra fila',
+                'Ana compró el doble, un 200% más.'          => 'cálculo del modelo',
+                'El mejor es el señor Rodolfo con $100.00.'  => 'nombre que no está',
+                'Son tres clientes.'                         => 'cifra con letras',
+            ] as $lie => $why) {
+                $answer = $run($lie);
+                $this->assertSame('', $answer->text, $why);
+                $this->assertSame([lang('Chat.note_withheld')], $answer->notes, $why);
+                $this->assertCount(2, $answer->evidence[0]->rows, 'Los datos sí se muestran');
+            }
+            foreach (['Ana compró $100 y Beto, 50.', 'Son 2 clientes; el que más compró es Ana.', 'El mejor cliente fue Ana, con 100,00.'] as $true) {
+                $this->assertSame($true, $run($true)->text);
+            }
+            $this->assertSame('', $run('Ana compró $100.00.', config: ['chatOnlyData' => true])->text);
+        }
+
+        public function testAConditionTheQueryForgotIsPointedOut(): void
+        {
+            $count = static fn (array $filters = [], array $more = []): array => ['ragnos_aggregate', ['dataset' => 'ventas', 'metrics' => [['fn' => 'count']], 'filters' => $filters] + $more];
+            $debt  = [['field' => 'estado', 'op' => '=', 'value' => 'D']];
+
+            // La olvida y, al reclamarle, la usa.
+            $provider = new ScriptedProvider([self::calls($count()), self::says('Hay 3 pagadas.'), self::calls($count([['field' => 'estado', 'op' => '=', 'value' => 'P']])), self::says('Hay 2 pagadas.')]);
+            $answer   = $this->runner($provider, 'admin')->run('¿Cuántas ventas están pagadas?');
+            $this->assertSame('Hay 2 pagadas.', $answer->text);
+            $this->assertCount(1, $answer->evidence, 'La consulta equivocada no se muestra');
+            $this->assertStringStartsWith('Estado es «Pagada»', $answer->evidence[0]->summary);
+            $this->assertStringContainsString('pagadas', end($provider->seen[2]['messages'])['text']);
+
+            // Si insiste, se dice y su texto no se muestra.
+            $provider = new ScriptedProvider([self::calls($count()), self::says('Hay 3 pagadas.')]);
+            $answer   = $this->runner($provider, 'admin')->run('¿Cuántas ventas están pagadas?');
+            $this->assertSame('', $answer->text);
+            $this->assertStringContainsString('«pagadas»', $answer->notes[0]);
+            $this->assertStringStartsWith('todos los que puedes ver, sin filtro', $answer->evidence[0]->summary);
+            $this->assertCount(3, $provider->seen, 'Se le pide una sola vez');
+
+            $ignored = fn (string $question, array ...$calls): array => $this->runner(new ScriptedProvider([self::calls(...$calls), self::says('Listo.')]), 'admin')->run($question)->notes;
+            $this->assertNotSame([], $ignored('¿Cuántas ventas hubo en 2004?', $count()));
+            $this->assertNotSame([], $ignored('¿Cuántas le vendimos a Beto?', $count()));
+            $this->assertSame([], $ignored('¿Cuántas le vendimos a Beto?', $count([['field' => 'cliente', 'op' => 'contains', 'value' => 'beto']])));
+            $this->assertSame([], $ignored('¿Cuántas ventas Pagadas y no pagadas hay?', $count([], ['group_by' => [['field' => 'estado']]])));
+            $this->assertSame([], $ignored('¿Cuántas ventas hay?', $count($debt)));
+            $this->assertStringContainsString('por mes', $ignored('¿Cuánto vendimos por mes?', $count())[0]);
+        }
+
+        public function testTheExamGradesWhatThePersonSees(): void
+        {
+            $ask = fn (array $call): \Ragnos\Chat\ChatAnswer => $this->runner(new ScriptedProvider([self::calls($call), self::says('Listo.')]), 'admin')->run('ventas');
+            $sum = $ask(['ragnos_aggregate', ['dataset' => 'ventas', 'metrics' => [['fn' => 'sum', 'field' => 'total']]]]);
+            $this->assertSame('right', ChatExam::grade(['1050'], $sum));
+            $this->assertSame('wrong', ChatExam::grade(['50'], $sum), 'Una parte de la cifra no vale');
+            $this->assertSame('wrong', ChatExam::grade([], $sum));
+            $this->assertSame('right', ChatExam::grade(['Beto', '50'], $ask(['ragnos_search', ['dataset' => 'ventas', 'query' => 'beto']])));
+            $this->assertSame('none', ChatExam::grade(['1050'], null));
+            $this->assertSame('right', ChatExam::grade([], $ask(['ragnos_search', ['dataset' => 'ventas', 'query' => 'nadie']])));
+
+            $file = tempnam(sys_get_temp_dir(), 'examen');
+            file_put_contents($file, '[{"q":"¿Cuánto?","expect":[1050]}]');
+            $this->assertSame([['q' => '¿Cuánto?', 'expect' => ['1050']]], ChatExam::fromFile($file)->questions);
+            file_put_contents($file, '[{"q":"¿Cuánto?"}]');
+            try {
+                ChatExam::fromFile($file);
+                $this->fail('Falta expect');
+            } catch (\InvalidArgumentException $e) {
+                $this->assertSame('#1', $e->getMessage());
+            } finally {
+                unlink($file);
+            }
+        }
+
         public function testInternalErrorsAreNotShownToTheModel(): void
         {
             $provider = new ScriptedProvider([
@@ -471,7 +565,7 @@ namespace Tests\Ragnos\Chat {
                 },
                 self::says('No se pudo.'),
             ]);
-            $this->runner($provider, 'admin')->run('hola');
+            $this->assertSame('unsourced', $this->reason(fn () => $this->runner($provider, 'admin')->run('hola')), 'Si no pudo consultar, no hay respuesta que creer');
             $this->assertTrue($provider->results()[0]['error'], $provider->results()[0]['text']);
             $this->assertStringNotContainsStringIgnoringCase('select', $provider->results()[0]['text']);
             $this->assertStringNotContainsStringIgnoringCase('ventasChat', $provider->results()[0]['text']);

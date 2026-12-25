@@ -1,0 +1,18 @@
+[
+  {"q": "¿Cuántas órdenes están en disputa?", "expect": ["3"]},
+  {"q": "¿Cuánto pagó Euro Shopping Channel cada año?", "expect": ["189840.15", "293765.51", "232133.32"]},
+  {"q": "¿Cuánto se cobró por mes en 2004?", "expect": ["234152.13", "404603.21", "819285.62"]},
+  {"q": "¿Cuántos clientes hay en Germany?", "expect": ["13"]},
+  {"q": "¿Cuál es el producto con más existencias?", "expect": ["2002 Suzuki XREO"]},
+  {"q": "¿Cuántos productos hay en cada línea?", "expect": ["Classic Cars", "38", "Trains", "3"]},
+  {"q": "¿Cuántos clientes no tienen vendedor asignado?", "expect": ["22"]},
+  {"q": "¿Cuánto se cobró en noviembre de 2004?", "expect": ["857187.30"]},
+  {"q": "¿Qué cliente tiene el límite de crédito más alto?", "expect": ["Euro+ Shopping Channel"]},
+  {"q": "¿Cuál es el teléfono y la ciudad de Atelier graphique?", "expect": ["Nantes"]},
+  {"q": "¿De qué clientes son las órdenes en disputa?", "expect": ["Euro+ Shopping Channel", "Danish Wholesale Imports"]},
+  {"q": "¿Cuántas órdenes hubo en 2005?", "expect": ["64"]},
+  {"q": "¿Cuánto ha pagado Mini Gifts Distributors en total?", "expect": ["584188.24"]},
+  {"q": "¿Cuánto se cobró en 2003 y en 2004?", "expect": ["3250217.70", "4313328.25"]},
+  {"q": "¿Cuántos pagos hizo la Ferretería López?", "expect": []},
+  {"q": "¿Cuántas órdenes se cancelaron en 2004?", "expect": ["4"]}
+]
