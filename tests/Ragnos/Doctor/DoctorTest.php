@@ -186,6 +186,22 @@ final class DoctorTest extends CIUnitTestCase
         $this->assertNull($this->doctor()->checkLoginThrottle('dummy', 'shield'));
     }
 
+    public function testChat(): void
+    {
+        $entries = [['id' => 'ventas', 'path' => '/ventas', 'class' => 'X']];
+        $check   = fn (array $values): ?DoctorResult => $this->doctor()->checkChat(new \Ragnos\Chat\ChatConfig($values), $entries);
+        $ready   = ['chatEnabled' => true, 'chatModel' => 'm', 'chatApiKey' => 'secreta', 'chatDatasets' => ['ventas']];
+
+        $this->assertNull($check([]), 'Apagado: no hay nada que revisar');
+        $incomplete = $check(['chatEnabled' => true]);
+        $this->assertSame(DoctorResult::FAIL, $incomplete->status);
+        $this->assertStringContainsString('ragnos.chatApiKey', $incomplete->hint);
+        $this->assertSame(DoctorResult::OK, $check($ready)->status);
+        $this->assertStringNotContainsString('secreta', $check($ready)->message);
+        $this->assertSame(DoctorResult::WARN, $check(['chatMonthlyTokens' => 0] + $ready)->status);
+        $this->assertSame(DoctorResult::OK, $check(['chatMonthlyTokens' => 0, 'chatApiKey' => '', 'chatProvider' => 'openai', 'chatBaseUrl' => 'http://localhost:11434/v1'] + $ready)->status);
+    }
+
     public function testWritableFolders(): void
     {
         $this->assertSame(DoctorResult::OK, $this->doctor()->checkWritable()[0]->status);
@@ -284,6 +300,8 @@ final class DoctorTest extends CIUnitTestCase
         $this->assertSame(DoctorResult::WARN, $noFilters->status, 'Falta gen_filtros');
         $this->assertStringContainsString('gen_filtros', $noFilters->message);
         $db->query('CREATE TABLE gen_filtros (fil_id INTEGER PRIMARY KEY)');
+        $this->assertStringContainsString('gen_chat_log', $doctor->checkPendingMigrations()->message);
+        $db->query('CREATE TABLE gen_chat_log (cha_id INTEGER PRIMARY KEY)');
         $this->assertSame(DoctorResult::OK, $doctor->checkPendingMigrations()->status);
         $this->assertFalse($db->tableExists('migrations', false));
 
@@ -312,6 +330,7 @@ final class DoctorTest extends CIUnitTestCase
         $db->query('CREATE TABLE gen_usuarios (usu_id INTEGER PRIMARY KEY, usu_login TEXT, usu_pword TEXT)');
         $db->query('CREATE TABLE gen_permisos (per_id INTEGER PRIMARY KEY)');
         $db->query('CREATE TABLE gen_filtros (fil_id INTEGER PRIMARY KEY)');
+        $db->query('CREATE TABLE gen_chat_log (cha_id INTEGER PRIMARY KEY)');
         $db->query('CREATE TABLE migrations (id INTEGER PRIMARY KEY, version TEXT, class TEXT, "group" TEXT, namespace TEXT, time INTEGER, batch INTEGER)');
         $record = static fn (string $version) => $db->table('migrations')->insert([
             'version' => $version, 'class' => 'X', 'group' => 'default', 'namespace' => 'App', 'time' => 1, 'batch' => 1,

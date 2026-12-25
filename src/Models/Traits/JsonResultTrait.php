@@ -219,6 +219,137 @@ trait JsonResultTrait
         return array_values($rows);
     }
 
+    /**
+     * Totales de los registros que cumplen los filtros (los mismos que vería
+     * la grilla: _filters(), maestro-detalle, borrado lógico, búsqueda y
+     * condiciones), agrupados o no.
+     *
+     * Quien llama responde de que el usuario pueda leer los campos, igual que
+     * en setCodeConditions(), y de que las sumas sean de campos numéricos.
+     *
+     * La consulta va en dos niveles (los valores por registro adentro, los
+     * totales afuera): SQL Server y Oracle no agrupan ni suman una subconsulta,
+     * y así un campo calculado o el texto de un addSearch() valen igual.
+     *
+     * @param list<array{field: string, period?: ?string}> $groups  period: 'year' o 'month' (fechas)
+     * @param list<array{fn: string, field?: ?string}>     $metrics fn: count, count_distinct, sum, avg, min o max
+     * @param array{0: int, 1: string}|null                $sort    métrica por la que se ordena y 'asc' o 'desc'; null = por grupo
+     *
+     * @return list<array<string, mixed>> g0, g1... (k0, k1... con la llave de un addSearch()) y m0, m1...
+     */
+    public function aggregateRows(array $groups, array $metrics, int $limit, ?array $sort = null): array
+    {
+        $this->completeFieldList();
+        $this->checkRelations();
+        $this->performSearchForJson();
+
+        $inner = [];
+        $outer = [];
+        $by    = [];
+        foreach ($groups as $i => $group) {
+            $field        = $this->ofieldlist[$group['field']];
+            [$expression] = $this->conditionExpression($field);
+            $expression   = match ($group['period'] ?? null) {
+                'year'  => \Ragnos\Database\PortableSql::year($expression, $this->db),
+                'month' => \Ragnos\Database\PortableSql::yearMonth($expression, $this->db),
+                default => $expression,
+            };
+            $inner["g{$i}"] = $expression;
+            if ($field instanceof \Ragnos\Models\Fields\RSearchField && $field->getQuery() == '') {
+                // Dos clientes con el mismo nombre son dos grupos.
+                $inner["k{$i}"] = $this->qi($this->table . '.' . $field->getFieldName());
+            }
+        }
+        foreach (array_keys($inner) as $alias) {
+            $by[]    = $this->qi($alias);
+            $outer[] = $this->qi($alias);
+        }
+        foreach ($metrics as $i => $metric) {
+            $value = '*';
+            if ($metric['fn'] !== 'count') {
+                $field         = $this->ofieldlist[(string) $metric['field']];
+                $inner["v{$i}"] = $metric['fn'] === 'count_distinct' && $field instanceof \Ragnos\Models\Fields\RSearchField && $field->getQuery() == ''
+                    ? $this->qi($this->table . '.' . $field->getFieldName())
+                    : $this->conditionExpression($field)[0];
+                $value = $this->qi("v{$i}");
+            }
+            $call = match ($metric['fn']) {
+                'count'          => 'COUNT(*)',
+                'count_distinct' => "COUNT(DISTINCT {$value})",
+                'sum'            => "SUM({$value})",
+                // SQL Server promedia enteros sin decimales.
+                'avg'            => "AVG({$value} * 1.0)",
+                'min'            => "MIN({$value})",
+                'max'            => "MAX({$value})",
+                default          => throw new \InvalidArgumentException("Total no válido: {$metric['fn']}"),
+            };
+            $outer[] = "{$call} AS " . $this->qi("m{$i}");
+        }
+
+        $rows = clone $this->builder();
+        (function (): void {
+            $this->QBSelect = $this->QBNoEscape = $this->QBOrderBy = [];
+            $this->QBLimit  = $this->QBOffset = false;
+        })->call($rows);
+        foreach ($inner === [] ? ['n0' => '1'] : $inner as $alias => $expression) {
+            $rows->select("{$expression} AS " . $this->qi($alias), false);
+        }
+        $from = '(' . $rows->getCompiledSelect(false) . ') ' . $this->qi('ragnos_q');
+        $this->discardBuilder();
+
+        $totals = $this->db->table($this->table);
+        (function () use ($from): void {
+            $this->QBFrom = [$from];
+        })->call($totals);
+        $totals->select(implode(', ', $outer), false);
+        foreach ($by as $column) {
+            $totals->groupBy($column, false);
+        }
+        if ($by !== []) {
+            if ($sort !== null) {
+                $totals->orderBy($this->qi("m{$sort[0]}") . ($sort[1] === 'asc' ? ' ASC' : ' DESC'), '', false);
+            }
+            foreach ($by as $column) {
+                $totals->orderBy("{$column} ASC", '', false);
+            }
+            $totals->limit(max(1, $limit));
+        }
+        $sql = $totals->getCompiledSelect();
+        if (!empty($this->baseQuerySQL)) {
+            $sql = " WITH {$this->cteName()} AS ({$this->baseQuerySQL}) {$sql}";
+        }
+        $query = $this->db->query($sql);
+
+        return $query ? $query->getResultArray() : [];
+    }
+
+    /** ¿Se puede sumar? Una columna numérica, o un campo calculado con regla numérica. */
+    public function isNumericField(string $name): bool
+    {
+        $field = $this->ofieldlist[$name];
+        if ($field instanceof \Ragnos\Models\Fields\RSearchField || $field->getOptions() !== []
+            || in_array($field->getType(), ['date', 'datetime', 'time', 'switch'], true) || $name === $this->primaryKey) {
+            return false;
+        }
+        if (preg_match('/(^|\|)(money|decimal|numeric|integer|is_natural)/', (string) $field->getRules()) === 1) {
+            return $field->getQuery() != '' || !$this->isTextColumn($name);
+        }
+        if ($field->getQuery() != '' || !empty($this->baseQuerySQL)) {
+            return false;
+        }
+        try {
+            foreach ($this->db->getFieldData($this->table) as $column) {
+                if ($column->name === $name) {
+                    return preg_match('/int|dec|num|float|double|real|money/i', (string) $column->type) === 1;
+                }
+            }
+        } catch (\Throwable) {
+            // Una vista que el motor no describe: no se suma.
+        }
+
+        return false;
+    }
+
     /** COUNT(*) de la consulta; en SQLite, en una sola pasada (ver SqliteOnce). */
     private function countRows($builder): int
     {
@@ -438,7 +569,10 @@ trait JsonResultTrait
             : 'asc';
 
         $column = null;
-        if ($orderName !== null && in_array($orderName, $this->tablefields, true)) {
+        if ($this->codeSort !== null) {
+            $column   = $this->realField($this->codeSort[0]);
+            $orderDir = $this->codeSort[1];
+        } elseif ($orderName !== null && in_array($orderName, $this->tablefields, true)) {
             $column = $this->realField($orderName);
         } elseif ($orderColumn !== null) {
             $orderColumn = (int) $orderColumn;

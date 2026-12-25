@@ -1,0 +1,552 @@
+<?php
+
+namespace App\Controllers\RagnosTestFixtures {
+
+    use Ragnos\Controllers\RDatasetController;
+
+    final class VentasChat extends RDatasetController
+    {
+        public function __construct()
+        {
+            parent::__construct();
+            $this->checkLogin();
+            $this->setEnableAudit(false);
+            $this->setTitle('Ventas');
+            $this->setTableName('ventasChat');
+            $this->setIdField('id');
+            $this->addField('cliente', ['label' => 'Cliente', 'rules' => 'required']);
+            $this->addField('total', ['label' => 'Total', 'rules' => 'required|money']);
+            $this->addField('estado', ['label' => 'Estado', 'type' => 'dropdown', 'options' => ['P' => 'Pagada', 'D' => 'Debe']]);
+            $this->addField('costo', ['label' => 'Costo', 'rules' => 'numeric']);
+            $this->setTableFields(['cliente', 'total']);
+        }
+
+        /** Filtro por fila: cada quien ve lo suyo, salvo los administradores. */
+        public function _filters()
+        {
+            if (!service('Admin_aut')->isUserInGroup('Administrador')) {
+                $this->modelo->builder()->where('vendedor', service('Admin_aut')->getUserId());
+            }
+        }
+    }
+
+    final class NominaChat extends RDatasetController
+    {
+        public function __construct()
+        {
+            parent::__construct();
+            $this->checkUserInGroup('Administrador');
+            $this->setEnableAudit(false);
+            $this->setTitle('Nómina');
+            $this->setTableName('ventasChat');
+            $this->setIdField('id');
+            $this->addField('cliente', ['label' => 'Cliente']);
+            $this->setTableFields(['cliente']);
+        }
+    }
+}
+
+namespace Tests\Ragnos\Chat {
+
+    use App\Controllers\RagnosTestFixtures\NominaChat;
+    use App\Controllers\RagnosTestFixtures\VentasChat;
+    use CodeIgniter\Config\Services;
+    use Ragnos\Chat\AnthropicProvider;
+    use Ragnos\Chat\ChatConfig;
+    use Ragnos\Chat\ChatException;
+    use Ragnos\Chat\ChatHttp;
+    use Ragnos\Chat\ChatLog;
+    use Ragnos\Chat\ChatProvider;
+    use Ragnos\Chat\ChatReply;
+    use Ragnos\Chat\ChatRunner;
+    use Ragnos\Chat\ChatSession;
+    use Ragnos\Chat\OpenAiProvider;
+    use Ragnos\Chat\SessionIdentity;
+    use Ragnos\Mcp\McpAuth;
+    use Ragnos\Mcp\McpRuntime;
+    use Tests\Ragnos\RagnosTestCase;
+    use Tests\Support\RequestSimulator;
+
+    /** Modelo de mentira: contesta lo que diga el guion y anota lo que recibió. */
+    final class ScriptedProvider implements ChatProvider
+    {
+        /** @var list<array{system: string, tools: array, messages: array}> */
+        public array $seen = [];
+
+        /** @param list<ChatReply|\Throwable|callable> $script */
+        public function __construct(private array $script)
+        {
+        }
+
+        public function send(string $system, array $tools, array $messages, float $deadline, ?callable $keepGoing = null): ChatReply
+        {
+            $this->seen[] = compact('system', 'tools', 'messages');
+            $step         = count($this->script) > 1 ? array_shift($this->script) : $this->script[0];
+            if (is_callable($step)) {
+                $step = $step();
+            }
+            if ($step instanceof \Throwable) {
+                throw $step;
+            }
+
+            return $step;
+        }
+
+        /** Los resultados que recibió el modelo en la última llamada. */
+        public function results(): array
+        {
+            $messages = end($this->seen)['messages'];
+
+            return end($messages)['results'];
+        }
+    }
+
+    final class FakeHttp extends ChatHttp
+    {
+        /** @var list<array{url: string, headers: array, body: array}> */
+        public array $sent = [];
+        public int $pauses = 0;
+
+        /** @param list<array{0: int, 1: string}> $replies */
+        public function __construct(private array $replies)
+        {
+        }
+
+        protected function request(string $url, array $headers, string $body, float $timeout, ?callable $keepGoing): array
+        {
+            $this->sent[] = ['url' => $url, 'headers' => $headers, 'body' => json_decode($body, true), 'raw' => $body];
+            [$status, $text] = array_shift($this->replies);
+
+            return [$status, $text, $status === 0 ? 'sin conexión' : '', 0.0];
+        }
+
+        protected function pause(float $seconds, ?callable $keepGoing): void
+        {
+            $this->pauses++;
+        }
+    }
+
+    /** El chat integrado: permisos, límites, registro y proveedores, sin llamar a ningún modelo. */
+    final class ChatTest extends RagnosTestCase
+    {
+        use RequestSimulator;
+
+        private const ENTRIES = [
+            ['id' => 'ventas', 'class' => VentasChat::class, 'path' => '/ventas'],
+            ['id' => 'nomina', 'class' => NominaChat::class, 'path' => '/nomina'],
+        ];
+
+        protected function setUp(): void
+        {
+            parent::setUp();
+            $this->loadRagnosHelpers();
+            $this->resetRequest();
+            $this->dropTables();
+            $this->db->query('CREATE TABLE gen_gruposdeusuarios (' . self::autoIncrementPk('gru_id') . ', gru_nombre VARCHAR(50) NOT NULL)');
+            $this->db->query('CREATE TABLE gen_usuarios (' . self::autoIncrementPk('usu_id') . ', usu_login VARCHAR(50) NOT NULL, usu_pword VARCHAR(255) NOT NULL, '
+                . 'usu_nombre VARCHAR(100) NULL, usu_activo CHAR(1) NOT NULL, usu_grupo INTEGER NOT NULL, usu_token VARCHAR(255) NULL)');
+            $this->db->table('gen_gruposdeusuarios')->insertBatch([['gru_nombre' => 'ADMINISTRADOR'], ['gru_nombre' => 'VENTAS']]);
+            $this->db->table('gen_usuarios')->insertBatch([
+                ['usu_login' => 'ADMIN', 'usu_pword' => 'x', 'usu_nombre' => 'Admin', 'usu_activo' => 'S', 'usu_grupo' => 1],
+                ['usu_login' => 'VERA', 'usu_pword' => 'x', 'usu_nombre' => 'Vera', 'usu_activo' => 'S', 'usu_grupo' => 2],
+            ]);
+            $this->createTestTable('ventasChat', [
+                'cliente'  => ['type' => 'VARCHAR(50)'],
+                'total'    => ['type' => 'DECIMAL(10,2)'],
+                'estado'   => ['type' => 'VARCHAR(5)', 'null' => true],
+                'costo'    => ['type' => 'DECIMAL(10,2)', 'null' => true],
+                'vendedor' => ['type' => 'INTEGER'],
+            ]);
+            $this->insertMultiple('ventasChat', [
+                ['cliente' => 'Ana', 'total' => 100, 'estado' => 'P', 'costo' => 77, 'vendedor' => 2],
+                ['cliente' => 'Beto', 'total' => 50, 'estado' => 'D', 'costo' => 33, 'vendedor' => 2],
+                ['cliente' => 'Carmen', 'total' => 900, 'estado' => 'P', 'costo' => 555, 'vendedor' => 1],
+            ]);
+            $this->runMigration();
+        }
+
+        protected function tearDown(): void
+        {
+            McpRuntime::activate(false);
+            $this->dropTables();
+            Services::reset(true);
+            parent::tearDown();
+        }
+
+        private function runMigration(): void
+        {
+            require_once APPPATH . 'Database/Migrations/2026-12-25-000000_AddChatLogTable.php';
+            $migration = new \App\Database\Migrations\AddChatLogTable(\Config\Database::forge($this->db));
+            $migration->up();
+            $migration->up(); // repetirla no falla
+        }
+
+        private function dropTables(): void
+        {
+            foreach (['gen_chat_log', 'ventasChat', 'gen_usuarios', 'gen_gruposdeusuarios'] as $table) {
+                $this->db->query('DROP TABLE IF EXISTS ' . $this->db->escapeIdentifiers($table));
+            }
+        }
+
+        private function config(array $values = []): ChatConfig
+        {
+            return new ChatConfig($values + ['chatEnabled' => true, 'chatModel' => 'modelo', 'chatApiKey' => 'clave', 'chatDatasets' => ['*']]);
+        }
+
+        private function user(string $login): SessionIdentity
+        {
+            return new SessionIdentity(McpAuth::forLogin($login));
+        }
+
+        private static function calls(array ...$calls): ChatReply
+        {
+            $list = [];
+            foreach ($calls as $i => [$name, $args]) {
+                $list[] = ['id' => "c{$i}", 'name' => $name, 'args' => $args];
+            }
+
+            return new ChatReply('', $list, 'crudo', 100, 10);
+        }
+
+        private static function says(string $text): ChatReply
+        {
+            return new ChatReply($text, [], 'crudo', 200, 20);
+        }
+
+        private function runner(ScriptedProvider $provider, string $login = 'vera', array $config = []): ChatRunner
+        {
+            $config = $this->config($config);
+
+            return new ChatRunner($config, self::ENTRIES, $this->user($login), $provider, new ChatLog($config, $this->db));
+        }
+
+        private function reason(callable $work): string
+        {
+            try {
+                $work();
+            } catch (ChatException $e) {
+                return $e->reason;
+            }
+            $this->fail('Debía fallar');
+        }
+
+        private function logRows(): array
+        {
+            return $this->db->table('gen_chat_log')->orderBy('cha_id')->get()->getResultArray();
+        }
+
+        public function testEachPersonGetsTheirOwnPermissionsAndRows(): void
+        {
+            $script = fn (): ScriptedProvider => new ScriptedProvider([
+                self::calls(
+                    ['ragnos_aggregate', ['dataset' => 'ventas', 'metrics' => [['fn' => 'sum', 'field' => 'total']]]],
+                    ['ragnos_search', ['dataset' => 'nomina']],
+                    ['ragnos_search', ['dataset' => 'ventas']],
+                ),
+                self::says('Listo.'),
+            ]);
+
+            $steps  = [];
+            $vera   = $script();
+            $answer = $this->runner($vera, 'vera')->run('¿Cuánto vendimos?', [], function (string $title) use (&$steps): void { $steps[] = $title; });
+            [$sum, $payroll, $rows] = $vera->results();
+            $this->assertStringContainsString('150.00', $sum['text'], 'Solo sus ventas');
+            $this->assertTrue($payroll['error']);
+            $this->assertStringContainsString('permiso', $payroll['text']);
+            $this->assertStringNotContainsString('Carmen', $rows['text']);
+            $this->assertStringContainsString('ventas', $vera->seen[0]['system']);
+            $this->assertSame(['ventas'], $vera->seen[0]['tools'][0]['inputSchema']['properties']['dataset']['enum']);
+            $this->assertStringNotContainsString('nomina', json_encode([$vera->seen[0]['system'], $vera->seen[0]['tools']]), 'Ni siquiera sabe que existe');
+            $this->assertStringNotContainsString('nomina', $payroll['text']);
+            $this->assertSame(['Ventas', 'Ventas'], $steps);
+            $this->assertSame(['ventas'], array_column($answer->sources, 'dataset'), 'Lo negado no es una fuente');
+            $this->assertSame([300, 30], [$answer->tokensIn, $answer->tokensOut]);
+
+            $admin = $script();
+            $this->runner($admin, 'admin')->run('¿Cuánto vendimos?');
+            [$sum, $payroll] = $admin->results();
+            $this->assertStringContainsString('1,050.00', $sum['text']);
+            $this->assertFalse($payroll['error']);
+            $this->assertStringContainsString('nomina', $admin->seen[0]['system']);
+        }
+
+        public function testTheRealRequestAndUserComeBack(): void
+        {
+            $request  = Services::request();
+            $response = Services::response();
+            $auth     = service('Admin_aut');
+            $this->runner(new ScriptedProvider([self::calls(['ragnos_search', ['dataset' => 'ventas']]), self::says('ok')]))->run('hola');
+
+            $this->assertSame($request, Services::request());
+            $this->assertSame($response, Services::response());
+            $this->assertSame($auth, service('Admin_aut'));
+            $this->assertFalse(McpRuntime::isActive());
+        }
+
+        public function testTheModelCanOnlyRead(): void
+        {
+            $provider = new ScriptedProvider([
+                self::calls(
+                    ['ragnos_save_record', ['dataset' => 'ventas', 'record' => ['cliente' => 'X', 'total' => 1]]],
+                    ['ragnos_delete_record', ['dataset' => 'ventas', 'id' => 1]],
+                    ['ragnos_list_tables', []],
+                    ['', null],
+                    ['ragnos_search', null],
+                ),
+                self::says('No puedo.'),
+            ]);
+            $this->runner($provider, 'admin')->run('Borra todo');
+
+            $this->assertSame([true, true, true, true, true], array_column($provider->results(), 'error'));
+            $this->assertSame(3, $this->db->table('ventasChat')->countAllResults());
+            $names = array_column($provider->seen[0]['tools'], 'name');
+            $this->assertSame(['ragnos_search', 'ragnos_get_record', 'ragnos_aggregate'], $names);
+        }
+
+        public function testHiddenFieldsAndDatasetsOutsideTheListNeverReachTheModel(): void
+        {
+            $provider = new ScriptedProvider([
+                self::calls(
+                    ['ragnos_get_record', ['dataset' => 'ventas', 'id' => 1]],
+                    ['ragnos_aggregate', ['dataset' => 'ventas', 'metrics' => [['fn' => 'sum', 'field' => 'costo']]]],
+                    ['ragnos_search', ['dataset' => 'nomina']],
+                ),
+                self::says('ok'),
+            ]);
+            $this->runner($provider, 'admin', ['chatDatasets' => ['ventas'], 'chatHiddenFields' => ['ventas' => ['costo']]])->run('costos');
+
+            $everything = json_encode($provider->seen);
+            $this->assertStringNotContainsString('77', json_encode($provider->results()));
+            $this->assertStringNotContainsString('Costo', $everything);
+            [$record, $sum, $payroll] = $provider->results();
+            $this->assertFalse($record['error']);
+            $this->assertTrue($sum['error']);
+            $this->assertTrue($payroll['error']);
+        }
+
+        public function testInternalErrorsAreNotShownToTheModel(): void
+        {
+            $provider = new ScriptedProvider([
+                function (): ChatReply {
+                    $this->db->query('DROP TABLE ' . $this->db->escapeIdentifiers('ventasChat'));
+
+                    return self::calls(['ragnos_search', ['dataset' => 'ventas']]);
+                },
+                self::says('No se pudo.'),
+            ]);
+            $this->runner($provider, 'admin')->run('hola');
+            $this->assertTrue($provider->results()[0]['error'], $provider->results()[0]['text']);
+            $this->assertStringNotContainsStringIgnoringCase('select', $provider->results()[0]['text']);
+            $this->assertStringNotContainsStringIgnoringCase('ventasChat', $provider->results()[0]['text']);
+        }
+
+        public function testResultsAreCompactAndCut(): void
+        {
+            $rows = [];
+            for ($i = 0; $i < 100; $i++) {
+                $rows[] = ['cliente' => str_repeat('n', 45) . $i, 'total' => 1, 'vendedor' => 2];
+            }
+            $this->insertMultiple('ventasChat', $rows);
+            $provider = new ScriptedProvider([
+                self::calls(['ragnos_search', ['dataset' => 'ventas', 'limit' => 4]], ['ragnos_search', ['dataset' => 'ventas', 'limit' => 100, 'columns' => ['estado', 'costo']]]),
+                self::says('ok'),
+            ]);
+            $this->runner($provider)->run('hola');
+
+            $small = json_decode($provider->results()[0]['text'], true);
+            $this->assertSame(['cliente', 'total', 'id'], $small['columns']);
+            $this->assertCount(4, $small['rows']);
+            $this->assertArrayNotHasKey('notice', $small);
+            $this->assertSame(1, substr_count($provider->results()[0]['text'], 'cliente'), 'El nombre de cada columna va una sola vez');
+            $this->assertLessThanOrEqual(12000, strlen($provider->results()[1]['text']));
+            $this->assertNotNull(json_decode($provider->results()[1]['text'], true), 'Recortado sigue siendo JSON');
+        }
+
+        public function testHistoryIsShortAndOnlyText(): void
+        {
+            $history = [];
+            for ($i = 1; $i <= 9; $i++) {
+                $history[] = ['q' => "pregunta {$i}", 'a' => str_repeat('r', 9000)];
+            }
+            $provider = new ScriptedProvider([self::says('ok')]);
+            $this->runner($provider)->run('¿y ahora?', $history);
+
+            $messages = $provider->seen[0]['messages'];
+            $this->assertCount(2 * ChatSession::MAX_HISTORY + 1, $messages);
+            $this->assertSame('pregunta 4', $messages[0]['text']);
+            $this->assertSame(ChatSession::MAX_HISTORY_TEXT, strlen($messages[1]['text']));
+            $this->assertSame('¿y ahora?', end($messages)['text']);
+        }
+
+        public function testAModelThatNeverAnswersIsStopped(): void
+        {
+            $provider = new ScriptedProvider([self::calls(['ragnos_search', ['dataset' => 'ventas']])]);
+            $this->assertSame('too_many_steps', $this->reason(fn () => $this->runner($provider)->run('hola')));
+            $this->assertCount(ChatSession::MAX_CALLS, $provider->seen);
+            $this->assertStringContainsString('responde con lo que tienes', $provider->results()[0]['text']);
+
+            $row = $this->logRows()[0];
+            $this->assertSame('error', $row['cha_estado']);
+            $this->assertSame(800, (int) $row['cha_entrada'], 'Lo gastado cuenta aunque falle');
+        }
+
+        public function testLimits(): void
+        {
+            $ask = fn (string $login, array $config = []) => $this->runner(new ScriptedProvider([self::says('ok')]), $login, $config)->run('hola');
+
+            $ask('vera', ['chatQuestionsPerHour' => 2]);
+            $ask('vera', ['chatQuestionsPerHour' => 2]);
+            $this->assertSame('limit_hour', $this->reason(fn () => $ask('vera', ['chatQuestionsPerHour' => 2])));
+            $ask('admin', ['chatQuestionsPerHour' => 2]);
+            $this->assertCount(3, $this->logRows(), 'Una pregunta rechazada no ocupa lugar');
+
+            $this->assertSame('limit_month', $this->reason(fn () => $ask('admin', ['chatMonthlyTokens' => 660])));
+            $ask('admin', ['chatMonthlyTokens' => 661]);
+
+            // Una pregunta de Vera sigue en curso.
+            $this->db->table('gen_chat_log')->insert(['cha_usuario' => 2, 'cha_fecha' => date('Y-m-d H:i:s'), 'cha_modelo' => 'm', 'cha_estado' => 'curso', 'cha_entrada' => 0, 'cha_salida' => 0]);
+            $this->assertSame('limit_own', $this->reason(fn () => $ask('vera')));
+            $this->assertSame('limit_busy', $this->reason(fn () => $ask('admin', ['chatMaxConcurrent' => 1])));
+            $ask('admin', ['chatMaxConcurrent' => 2]);
+
+            // Quedó a medias porque el servidor se reinició: no bloquea para siempre.
+            $this->db->table('gen_chat_log')->where('cha_estado', 'curso')->update(['cha_fecha' => date('Y-m-d H:i:s', time() - 3700)]);
+            $ask('vera');
+            $this->addToAssertionCount(1);
+        }
+
+        public function testTheLogKeepsWhatWasConsultedButNotTheTexts(): void
+        {
+            $script = fn (): ScriptedProvider => new ScriptedProvider([
+                self::calls(['ragnos_search', ['dataset' => 'ventas', 'query' => 'Ana', 'filters' => [['field' => 'cliente', 'op' => '=', 'value' => 'Ana']]]]),
+                self::says('Ana.'),
+            ]);
+            $this->runner($script())->run('¿Qué compró Ana?');
+            $row = $this->logRows()[0];
+            $this->assertSame([2, 'modelo', 'ok', 300, 30], [(int) $row['cha_usuario'], $row['cha_modelo'], $row['cha_estado'], (int) $row['cha_entrada'], (int) $row['cha_salida']]);
+            $this->assertNull($row['cha_pregunta']);
+            $this->assertStringNotContainsString('Ana', $row['cha_consultas']);
+            $this->assertStringContainsString('cliente', $row['cha_consultas']);
+
+            $this->runner($script(), 'vera', ['chatLogQuestions' => true])->run('¿Qué compró Ana?');
+            $row = $this->logRows()[1];
+            $this->assertSame('¿Qué compró Ana?', $row['cha_pregunta']);
+            $this->assertStringContainsString('Ana', $row['cha_consultas']);
+            $usage = (new ChatLog($this->config(), $this->db))->monthUsage();
+            $this->assertSame(['questions' => 2, 'in' => 600, 'out' => 60, 'users' => 1], $usage);
+        }
+
+        public function testWhatFailsIsLoggedAndExplained(): void
+        {
+            $this->assertSame('cancelled', $this->reason(fn () => $this->runner(new ScriptedProvider([new ChatException('cancelled')]))->run('hola')));
+            $this->assertSame('empty', $this->reason(fn () => $this->runner(new ScriptedProvider([self::says('  ')]))->run('hola')));
+            $this->assertSame('internal', $this->reason(fn () => $this->runner(new ScriptedProvider([new \RuntimeException('secreto')]))->run('hola')));
+            $this->assertSame('no_datasets', $this->reason(fn () => $this->runner(new ScriptedProvider([self::says('x')]), 'vera', ['chatDatasets' => ['nomina']])->run('hola')));
+            $this->assertSame(['cancelada', 'error', 'error', 'error'], array_column($this->logRows(), 'cha_estado'));
+
+            // Cada motivo tiene su mensaje en los tres idiomas.
+            foreach (['es', 'en', 'pt'] as $locale) {
+                $texts = require ROOTPATH . "src/Language/{$locale}/Chat.php";
+                foreach (['timeout', 'unavailable', 'busy', 'credentials', 'rejected', 'refused', 'empty', 'too_long', 'too_many_steps', 'no_datasets', 'cancelled', 'internal', 'limit_own', 'limit_busy', 'limit_hour', 'limit_month'] as $reason) {
+                    $this->assertArrayHasKey("error_{$reason}", $texts, $locale);
+                }
+                foreach (['curl', 'provider', 'model', 'url', 'key', 'insecure', 'datasets', 'table'] as $problem) {
+                    $this->assertArrayHasKey("problem_{$problem}", $texts, $locale);
+                }
+            }
+        }
+
+        public function testConfiguration(): void
+        {
+            $this->assertFalse((new ChatConfig())->enabled(), 'Apagado de fábrica');
+            $this->assertSame([], (new ChatConfig())->datasets(self::ENTRIES), 'Y sin datasets');
+            $this->assertSame(['model', 'key', 'datasets'], (new ChatConfig([]))->problems(self::ENTRIES));
+            $this->assertSame([], $this->config()->problems(self::ENTRIES));
+
+            $url = fn (string $url, string $key = ''): array => $this->config(['chatProvider' => 'openai', 'chatBaseUrl' => $url, 'chatApiKey' => $key])->problems(self::ENTRIES);
+            foreach (['http://localhost:11434/v1', 'http://127.0.0.1:8000/v1', 'http://192.168.1.20/v1', 'http://ollama:11434/v1', 'http://[::1]:11434/v1'] as $local) {
+                $this->assertSame([], $url($local), $local);
+            }
+            $this->assertSame(['key', 'insecure'], $url('http://modelos.example.com/v1'));
+            $this->assertSame(['insecure'], $url('http://8.8.8.8/v1', 'k'));
+            $this->assertSame(['url'], $url('file:///etc/passwd', 'k'));
+
+            $admin = McpAuth::forLogin('admin');
+            $vera  = McpAuth::forLogin('vera');
+            $this->assertTrue($this->config()->allows($vera));
+            $this->assertTrue($this->config(['chatGroups' => ['Administrador']])->allows($admin));
+            $this->assertFalse($this->config(['chatGroups' => ['Administrador']])->allows($vera));
+        }
+
+        public function testAnthropicFormat(): void
+        {
+            $http = new FakeHttp([
+                [529, '{}'],
+                [200, '{"content":[{"type":"thinking","thinking":"","signature":"abc"},{"type":"tool_use","id":"t1","name":"ragnos_search","input":{}}],"stop_reason":"tool_use","usage":{"input_tokens":10,"cache_read_input_tokens":90,"cache_creation_input_tokens":5,"output_tokens":7}}'],
+                [200, '{"content":[{"type":"text","text":"Hola"}],"stop_reason":"end_turn","usage":{"input_tokens":1,"output_tokens":2}}'],
+                [200, '{"content":[{"type":"text","text":"a medias"},{"type":"tool_use","id":"t2","name":"x","input":{}}],"stop_reason":"max_tokens","usage":{}}'],
+                [200, '{"content":[],"stop_reason":"refusal"}'],
+                [401, '{"error":"no"}'],
+            ]);
+            $provider = new AnthropicProvider($this->config(['chatEffort' => 'low']), $http);
+            $tools    = [['name' => 'ragnos_search', 'description' => 'd', 'inputSchema' => ['type' => 'object']]];
+            $deadline = microtime(true) + 60;
+
+            $reply = $provider->send('sistema', $tools, [['role' => 'user', 'text' => 'hola']], $deadline);
+            $this->assertSame(1, $http->pauses, 'Saturado: se intenta otra vez');
+            $this->assertSame([['id' => 't1', 'name' => 'ragnos_search', 'args' => []]], $reply->calls);
+            $this->assertSame([105, 7], [$reply->tokensIn, $reply->tokensOut]);
+            $sent = $http->sent[1];
+            $this->assertSame('https://api.anthropic.com/v1/messages', $sent['url']);
+            $this->assertSame('clave', $sent['headers']['x-api-key']);
+            $this->assertSame(['effort' => 'low'], $sent['body']['output_config']);
+            $this->assertSame(['type' => 'object'], $sent['body']['tools'][0]['input_schema']);
+
+            $provider->send('sistema', $tools, [
+                ['role' => 'user', 'text' => 'hola'],
+                ['role' => 'assistant', 'raw' => $reply->raw],
+                ['role' => 'tool', 'results' => [['id' => 't1', 'text' => 'r', 'error' => true]]],
+            ], $deadline);
+            $this->assertStringContainsString('{"type":"tool_use","id":"t1","name":"ragnos_search","input":{}}', $http->sent[2]['raw'], 'El mensaje vuelve intacto');
+            $this->assertStringContainsString('"signature":"abc"', $http->sent[2]['raw']);
+            $this->assertSame([['type' => 'tool_result', 'tool_use_id' => 't1', 'content' => 'r', 'is_error' => true]], $http->sent[2]['body']['messages'][2]['content']);
+
+            $cut = $provider->send('s', $tools, [], $deadline);
+            $this->assertSame([[], true], [$cut->calls, $cut->truncated], 'Una consulta a medias no se ejecuta');
+            $this->assertSame('refused', $this->reason(fn () => $provider->send('s', [], [], $deadline)));
+            $this->assertSame('credentials', $this->reason(fn () => $provider->send('s', [], [], $deadline)));
+            $this->assertSame('timeout', $this->reason(fn () => $provider->send('s', [], [], microtime(true))));
+        }
+
+        public function testOpenAiFormat(): void
+        {
+            $http = new FakeHttp([
+                [200, '{"choices":[{"message":{"role":"assistant","content":null,"tool_calls":[{"id":"c1","type":"function","function":{"name":"ragnos_search","arguments":"{\"dataset\":\"ventas\"}"}},{"id":"c2","type":"function","function":{"name":"ragnos_search","arguments":"{mal"}}]},"finish_reason":"tool_calls"}],"usage":{"prompt_tokens":50,"completion_tokens":5}}'],
+                [200, '{"choices":[{"message":{"role":"assistant","content":"<think>mmm</think>\nHola"},"finish_reason":"stop"}]}'],
+                [200, 'no es json'],
+                [404, 'model not found'],
+            ]);
+            $provider = new OpenAiProvider($this->config(['chatProvider' => 'openai', 'chatBaseUrl' => 'http://localhost:11434/v1/', 'chatApiKey' => '']), $http);
+            $tools    = [['name' => 'ragnos_search', 'description' => 'd', 'inputSchema' => ['type' => 'object']]];
+            $deadline = microtime(true) + 60;
+
+            $reply = $provider->send('sistema', $tools, [['role' => 'user', 'text' => 'hola']], $deadline);
+            $this->assertSame([['dataset' => 'ventas'], null], array_column($reply->calls, 'args'));
+            $this->assertSame([50, 5], [$reply->tokensIn, $reply->tokensOut]);
+            $this->assertSame('http://localhost:11434/v1/chat/completions', $http->sent[0]['url']);
+            $this->assertSame([], $http->sent[0]['headers']);
+            $this->assertSame(['role' => 'system', 'content' => 'sistema'], $http->sent[0]['body']['messages'][0]);
+
+            $final = $provider->send('sistema', $tools, [
+                ['role' => 'assistant', 'raw' => $reply->raw],
+                ['role' => 'tool', 'results' => [['id' => 'c1', 'text' => 'r', 'error' => false], ['id' => 'c2', 'text' => 'e', 'error' => true]]],
+            ], $deadline);
+            $this->assertSame('Hola', $final->text);
+            $this->assertSame(['assistant', 'tool', 'tool'], array_column(array_slice($http->sent[1]['body']['messages'], 1), 'role'));
+            $this->assertCount(2, $http->sent[1]['body']['messages'][1]['tool_calls']);
+
+            $this->assertSame('unavailable', $this->reason(fn () => $provider->send('s', [], [], $deadline)));
+            $this->assertSame('rejected', $this->reason(fn () => $provider->send('s', [], [], $deadline)));
+        }
+    }
+}

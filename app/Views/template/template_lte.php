@@ -88,6 +88,7 @@ $footerText   = $ragnosConfig->Ragnos_footer_text === lang('Admin.footer_text', 
             </div>
         </footer>
     </div>
+    <?= view('Ragnos\Views\chat/panel') ?>
 </body>
 
 </html>

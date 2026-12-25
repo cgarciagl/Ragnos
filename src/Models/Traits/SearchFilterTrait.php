@@ -15,6 +15,9 @@ trait SearchFilterTrait
     /** @var list<string> campos fuera de la grilla que se agregan a las filas (ver setCodeConditions()) */
     private array $extraColumns = [];
 
+    /** @var array{0: string, 1: string}|null campo y 'asc' o 'desc' (ver setCodeSort()) */
+    private ?array $codeSort = null;
+
     /**
      * Condiciones que pone el código, no la petición (hoy, el servidor MCP):
      * se suman a la búsqueda y aceptan campos que no están en la grilla. Quien
@@ -29,7 +32,24 @@ trait SearchFilterTrait
     public function setCodeConditions(array $conditions): void
     {
         $this->codeConditions = $conditions;
-        $this->extraColumns   = array_values(array_unique(array_diff(array_column($conditions, 'field'), $this->tablefields)));
+        $this->addCodeColumns(array_column($conditions, 'field'));
+    }
+
+    /**
+     * Agrega a las filas campos que no están en la grilla. Igual que en
+     * setCodeConditions(), quien llama responde de que el usuario los pueda leer.
+     *
+     * @param list<string> $fields
+     */
+    public function addCodeColumns(array $fields): void
+    {
+        $this->extraColumns = array_values(array_unique(array_diff([...$this->extraColumns, ...$fields], $this->tablefields)));
+    }
+
+    /** Orden que pide el código, por cualquier campo que el usuario pueda leer. */
+    public function setCodeSort(string $field, string $dir): void
+    {
+        $this->codeSort = [$field, strtolower($dir) === 'desc' ? 'desc' : 'asc'];
     }
 
     /** @param bool $alone la búsqueda es la única condición que pidió el usuario */

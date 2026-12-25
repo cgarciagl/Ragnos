@@ -88,6 +88,20 @@ CREATE TABLE `gen_filtros` (
   PRIMARY KEY (`fil_id`),
   UNIQUE KEY `fil_usuario_dataset_nombre` (`fil_usuario`,`fil_dataset`,`fil_nombre`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+DROP TABLE IF EXISTS `gen_chat_log`;
+CREATE TABLE `gen_chat_log` (
+  `cha_id` int(11) NOT NULL AUTO_INCREMENT,
+  `cha_usuario` int(11) NOT NULL,
+  `cha_fecha` datetime NOT NULL,
+  `cha_modelo` varchar(100) NOT NULL,
+  `cha_pregunta` text DEFAULT NULL,
+  `cha_consultas` text DEFAULT NULL,
+  `cha_entrada` int(11) NOT NULL DEFAULT 0,
+  `cha_salida` int(11) NOT NULL DEFAULT 0,
+  `cha_estado` varchar(20) NOT NULL,
+  PRIMARY KEY (`cha_id`),
+  KEY `cha_fecha` (`cha_fecha`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 DROP TABLE IF EXISTS `gen_audit_logs`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;

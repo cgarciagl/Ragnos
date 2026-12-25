@@ -55,6 +55,8 @@ $appTitle     = $ragnosConfig->Ragnos_all_to_uppercase ? strtoupper($ragnosConfi
 
         <!-- Right Tools & User Profile -->
         <ul class="navbar-nav ms-auto align-items-center flex-row gap-2">
+            <?= view('Ragnos\Views\chat/button') ?>
+
             <!-- Dark / Light Theme Toggle -->
             <li class="nav-item">
                 <button class="nav-link btn btn-link border-0 p-2 text-body" id="ragnos-theme-toggle" type="button" title="<?= esc(lang('Admin.topbar_toggle_theme'), 'attr') ?>" aria-label="<?= esc(lang('Admin.topbar_toggle_theme_aria'), 'attr') ?>">

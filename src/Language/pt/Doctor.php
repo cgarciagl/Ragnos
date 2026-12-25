@@ -89,6 +89,7 @@ return [
     'migrationsUnknown'       => 'Não foi possível verificar as migrações: {0}',
     'migrationsFresh'         => 'Banco instalado a partir dos scripts: não há migrações pendentes',
     'migrationsNarrow'        => 'A coluna de senhas é estreita (banco anterior à 1.1): os hashes modernos não cabem.',
+    'migrationsNoChat' => 'O banco não tem a tabela gen_chat_log (registro de uso do chat com IA).',
     'migrationsNoFilters'     => 'O banco não possui a tabela gen_filtros (filtros salvos da grade).',
     'migrationsNoPermissions' => 'O banco não possui a tabela gen_permisos (permissões editáveis por grupo).',
     'migrationsNoTwoFactor'   => 'O banco não possui as colunas de verificação em duas etapas (anterior à 2.0).',
@@ -111,4 +112,11 @@ return [
     'shieldRegistrationHint' => 'Se um administrador cria as contas, em app/Config/Auth.php use: public bool $allowRegistration = false; se você o abriu de propósito, em app/Config/RagnosConfig.php use: public bool $shieldPublicRegistration = true;',
     'shieldRegistrationIntended'     => 'O registro público do Shield está aberto de propósito ($shieldPublicRegistration = true): qualquer pessoa pode criar uma conta.',
     'shieldRegistrationIntendedHint' => 'Proteja cada módulo com setPermissions(): os que só pedem checkLogin() abrem para qualquer conta nova.',
+
+    // Chat con IA
+    'chatIncomplete' => 'O chat com IA está ligado, mas falta configuração: ninguém o vê.',
+    'chatNoCap'      => 'O chat com IA não tem limite de gasto mensal.',
+    'chatNoCapHint'  => 'Defina um teto em $chatMonthlyTokens (app/Config/RagnosConfig.php) e outro no console do provedor.',
+    'chatLocal'      => 'Chat com IA ligado: {0} em {1}, dentro da sua rede ({2} datasets)',
+    'chatExternal'   => 'Chat com IA ligado: {0} em {1}. As perguntas e os dados consultados são enviados a esse serviço ({2} datasets)',
 ];

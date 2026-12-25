@@ -1,0 +1,82 @@
+# Plan: chat con IA integrado en Ragnos
+
+| | |
+|---|---|
+| **Estado** | Construido, solo consulta; pendiente de revisión de Carlos y de medir con un modelo de Claude |
+| **Alcance** | Dentro de la 2.0, apagado de fábrica. Aprobado por Carlos el 2026-12-25 |
+| **Creado** | 2026-12-25 |
+| **Responsable** | Carlos García |
+
+---
+
+## 1. Objetivo
+
+Que cualquier usuario de una aplicación Ragnos pregunte por sus datos con sus
+palabras, dentro de la misma aplicación y **con sus propios permisos**: los mismos
+datasets, los mismos `_filters()`, los mismos campos.
+
+```
+ Navegador            Ragnos (PHP)                          Modelo
+ ─────────            ────────────                          ──────
+ pregunta ──────────► límites + registro
+                      lista de datasets y campos ─────────► decide qué consultar
+                      (solo los que esta persona ve)              │
+                      dataset + permisos + _filters() ◄── «suma pagos por mes»
+                              │ SQL
+                              ▼
+                      base de datos
+                              │ solo el resultado ────────► redacta la respuesta
+ respuesta ◄───────── texto + enlaces a las pantallas ◄───────────┘
+```
+
+La base de datos no se envía. Viajan la lista de campos y el resultado de cada consulta.
+
+## 2. Decisiones
+
+| Decisión | Por qué |
+|---|---|
+| Dentro de Ragnos y no como MCP por HTTP | El usuario final no tiene ni debe configurar un asistente propio |
+| Reusa `DatasetGateway` y `McpServer` | Un solo lugar decide qué se puede leer; las mejoras llegan también a `ragnos:mcp` |
+| Solo consulta | Guardar desde el chat necesita una confirmación en pantalla; queda para después |
+| Apagado, y sin datasets hasta que se listen | Encenderlo manda datos a un tercero: es una decisión, no un valor de fábrica |
+| `$chatModel` sin valor por omisión | Precio y privacidad los decide el dueño del sistema |
+| HTTP directo con curl, sin el SDK oficial | Sin dependencias nuevas (criterio de `v2.md`), sirve en el ZIP sin Composer y cubre varios proveedores |
+| Texto sin enlaces ni imágenes | Una imagen o un enlace armado por el modelo podría sacar datos a otro sitio |
+| Historial en `sessionStorage`, por usuario | No se guardan conversaciones en el servidor |
+| Sin respuesta letra por letra | Se muestran los pasos; el texto llega completo. Se puede agregar después |
+
+## 3. Piezas
+
+- `src/Chat/`: `ChatConfig`, `ChatAccess`, `ChatController`, `ChatRunner` (límites + registro),
+  `ChatSession` (el ciclo con el modelo), `AnthropicProvider`, `OpenAiProvider`, `ChatHttp`,
+  `ChatLog` (`gen_chat_log`), `SessionIdentity`.
+- Pantalla: `src/Views/chat/`, `public/assets/js/ragnos-chat.js`, `app/Controllers/Chat.php`.
+- `php spark ragnos:chat` prueba la configuración y una pregunta; `ragnos:doctor` la revisa.
+- Para el chat **y** para `ragnos:mcp`: `ragnos_aggregate` (totales), `columns` y `sort` en
+  `ragnos_search`, y `references` en `ragnos_describe_dataset` (a qué dataset apunta un campo).
+
+## 4. Seguridad
+
+- Identidad: la de la sesión (`SessionIdentity`), nunca un dato del navegador o del modelo.
+- El modelo solo puede pedir tres herramientas de lectura; otra se rechaza sin ejecutarse.
+- Lo que la persona no puede leer no aparece ni por nombre (instrucciones, herramientas, errores).
+- `$chatHiddenFields` quita un campo de la lista, los registros, la búsqueda, los filtros, el orden y los totales.
+- Errores de SQL: a la bitácora, no al modelo ni a la persona.
+- Límites: preguntas por hora, tokens por mes, preguntas a la vez, tiempo, llamadas por pregunta y tamaño de cada resultado.
+- POST con CSRF; un token Bearer de la API no sirve en esta dirección.
+- Riesgo que queda: un texto guardado en un registro puede engañar al modelo (*prompt injection*).
+  El daño posible es una respuesta falsa a quien pregunta, con datos que ya podía ver.
+
+## 5. Pendiente
+
+- [ ] Medir costo y calidad con Claude (requiere una clave).
+- [ ] Guardar con confirmación en pantalla.
+- [ ] Incluirlo en la auditoría externa (paquete actualizado).
+
+## Bitácora de avances
+
+- 2026-12-25: evaluación, prototipo y aprobación de Carlos.
+- 2026-12-25: construido. Suite completa en SQLite; datasets, MCP y chat también en PostgreSQL y MariaDB.
+  Navegador: permisos de dos usuarios, detener, otra pestaña mientras responde, HTML e imágenes en la respuesta.
+  Una prueba con un modelo pequeño mostró que `count` (filas de la página) se confundía con el conteo pedido:
+  se quitó de `ragnos_aggregate` y del chat.

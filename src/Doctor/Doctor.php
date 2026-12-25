@@ -93,6 +93,7 @@ final class Doctor
             $this->checkLoginThrottle(),
             ...$this->checkWritable(),
             ...$this->checkShield(),
+            $this->checkChat(),
         ];
 
         if ($this->driver() === 'SQLite3') {
@@ -317,6 +318,28 @@ final class Doctor
         $hint    = lang('Doctor.exposedHint', [basename($this->publicPath)]);
 
         return $live ? DoctorResult::fail('exposed', $message, $hint) : DoctorResult::warn('exposed', $message, $hint);
+    }
+
+    /**
+     * Chat con IA integrado: solo se revisa si está encendido. Además de lo que
+     * falte para funcionar, avisa de lo que conviene decidir a propósito.
+     */
+    public function checkChat(?\Ragnos\Chat\ChatConfig $config = null, ?array $entries = null): ?DoctorResult
+    {
+        $config ??= new \Ragnos\Chat\ChatConfig();
+        if (!$config->enabled()) {
+            return null;
+        }
+        $entries ??= \Ragnos\Chat\ChatAccess::registered();
+        $problems = $config->problems($entries);
+        if ($problems !== []) {
+            return DoctorResult::fail('chat', lang('Doctor.chatIncomplete'), implode(' ', array_map(static fn (string $p): string => lang("Chat.problem_{$p}"), $problems)));
+        }
+        if ($config->monthlyTokens() === 0 && !$config->isLocal()) {
+            return DoctorResult::warn('chat', lang('Doctor.chatNoCap'), lang('Doctor.chatNoCapHint'));
+        }
+
+        return DoctorResult::ok('chat', lang($config->isLocal() ? 'Doctor.chatLocal' : 'Doctor.chatExternal', [$config->model(), (string) parse_url($config->baseUrl(), PHP_URL_HOST), count($config->datasets($entries))]));
     }
 
     /** El freno a los intentos de contraseña cuenta en la caché: sin caché no hay freno. */
@@ -678,6 +701,7 @@ final class Doctor
             '2026-12-05-000000' => $this->hasTwoFactorColumns($db) ? null : 'migrationsNoTwoFactor',
             '2026-12-06-000000' => $db->tableExists('gen_permisos', false) ? null : 'migrationsNoPermissions',
             '2026-12-06-100000' => $db->tableExists('gen_filtros', false) ? null : 'migrationsNoFilters',
+            '2026-12-25-000000' => $db->tableExists('gen_chat_log', false) ? null : 'migrationsNoChat',
         ]);
     }
 

@@ -18,6 +18,7 @@
 --  ⚠ Fresh-install script: it drops and recreates these tables.
 -- =============================================================================
 
+DROP TABLE IF EXISTS gen_chat_log;
 DROP TABLE IF EXISTS gen_filtros;
 DROP TABLE IF EXISTS gen_permisos;
 DROP TABLE IF EXISTS gen_audit_logs;
@@ -81,6 +82,20 @@ CREATE TABLE gen_filtros (
     fil_fecha DATETIME2 NULL,
     CONSTRAINT uq_fil_usuario_dataset_nombre UNIQUE (fil_usuario, fil_dataset, fil_nombre)
 );
+GO
+
+CREATE TABLE gen_chat_log (
+  cha_id        INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
+  cha_usuario   INT NOT NULL,
+  cha_fecha     DATETIME2 NOT NULL,
+  cha_modelo    NVARCHAR(100) NOT NULL,
+  cha_pregunta  NVARCHAR(MAX),
+  cha_consultas NVARCHAR(MAX),
+  cha_entrada   INT DEFAULT 0 NOT NULL,
+  cha_salida    INT DEFAULT 0 NOT NULL,
+  cha_estado    NVARCHAR(20) NOT NULL
+);
+CREATE INDEX gen_chat_log_fecha ON gen_chat_log (cha_fecha);
 GO
 
 CREATE TABLE gen_audit_logs (

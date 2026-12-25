@@ -348,7 +348,7 @@ namespace Tests\Ragnos\Mcp {
         public function testReadOnlyByDefault(): void
         {
             $names = array_column($this->rpc($this->server(), 'tools/list')['result']['tools'], 'name');
-            $this->assertSame(['ragnos_list_datasets', 'ragnos_describe_dataset', 'ragnos_search', 'ragnos_get_record'], $names);
+            $this->assertSame(['ragnos_list_datasets', 'ragnos_describe_dataset', 'ragnos_search', 'ragnos_get_record', 'ragnos_aggregate'], $names);
 
             $call = $this->rpc($this->server(), 'tools/call', ['name' => 'ragnos_save_record', 'arguments' => ['dataset' => 'pedidos', 'record' => []]]);
             $this->assertSame(-32602, $call['error']['code'], 'Sin --write la herramienta no existe');
@@ -529,6 +529,142 @@ namespace Tests\Ragnos\Mcp {
             $this->assertSame([2, 1], [$page['total'], $page['count']]);
             [, $all] = $search([]);
             $this->assertSame(3, $all['total'], 'El filtro no se queda para la búsqueda siguiente');
+        }
+
+        public function testDescribeNamesTheRelatedDatasetOnlyIfTheUserCanReadIt(): void
+        {
+            $relation = function (McpServer $server): ?string {
+                [, $info] = $this->tool($server, 'ragnos_describe_dataset', ['dataset' => 'facturas']);
+
+                return array_column($info['fields'], null, 'name')['pedido']['references'] ?? null;
+            };
+            $this->assertSame('pedidos', $relation($this->invoices()));
+
+            $entries = [
+                ['id' => 'facturas', 'class' => FacturasMcp::class, 'path' => '/facturas'],
+                ['id' => 'pedidos', 'class' => PedidosMcp::class, 'path' => '/pedidos'],
+            ];
+            $identity = McpAuth::forLogin('lector');
+            $this->db->table('gen_gruposdeusuarios')->where('gru_id', 2)->update(['gru_nombre' => 'VENTAS']);
+            $this->assertNull($relation(new McpServer(new DatasetGateway($entries, McpAuth::forLogin('lector')))), 'VENTAS no puede leer pedidos');
+            $this->assertNull($relation(new McpServer(new DatasetGateway([$entries[0]], $identity))), 'Pedidos no está registrado');
+        }
+
+        public function testSearchAddsColumnsAndSortsByAnyReadableField(): void
+        {
+            $server = $this->invoices();
+            [$error, $found] = $this->tool($server, 'ragnos_search', ['dataset' => 'facturas', 'columns' => ['credito', 'folio', 'pedido'], 'sort' => ['field' => 'credito', 'dir' => 'desc']]);
+            $this->assertFalse($error, is_string($found) ? $found : '');
+            $this->assertSame(['F3', 'F1', 'F2'], array_column($found['rows'], 'folio'));
+            $this->assertSame('Ana', $found['rows'][1]['pedido']);
+            $this->assertArrayHasKey('credito', $found['rows'][0]);
+
+            foreach ([['columns' => ['margen']], ['columns' => ['clave']], ['columns' => 'pais'], ['columns' => [['x']]], ['sort' => ['field' => 'margen']], ['sort' => ['dir' => 'asc']], ['sort' => 'pais']] as $bad) {
+                [$error, $text] = $this->tool($server, 'ragnos_search', ['dataset' => 'facturas'] + $bad);
+                $this->assertSame($bad !== ['columns' => 'pais'], $error, json_encode($bad));
+                if ($error) {
+                    $this->assertStringNotContainsString('margen,', $text);
+                }
+            }
+        }
+
+        public function testTotalsCountOnlyWhatTheUserCanSee(): void
+        {
+            $server = $this->invoices();
+            $total  = function (array $args) use ($server): array {
+                [$error, $result] = $this->tool($server, 'ragnos_aggregate', ['dataset' => 'facturas'] + $args);
+                $this->assertFalse($error, is_string($result) ? $result : '');
+
+                return $result['rows'];
+            };
+
+            // OCULTA (70,000) no entra en ninguna cuenta: _filters() no la deja ver.
+            $all = $total(['metrics' => [['fn' => 'count'], ['fn' => 'sum', 'field' => 'credito'], ['fn' => 'max', 'field' => 'credito'], ['fn' => 'avg', 'field' => 'credito'], ['fn' => 'count_distinct', 'field' => 'pais']]]);
+            $this->assertCount(1, $all);
+            $this->assertSame([3, 2], [$all[0]['count'], $all[0]['count_distinct_pais']]);
+            $this->assertSame([moneyFormat(159000), moneyFormat(90000), moneyFormat(53000)], [$all[0]['sum_credito'], $all[0]['max_credito'], $all[0]['avg_credito']]);
+
+            $byCountry = $total(['metrics' => [['fn' => 'sum', 'field' => 'credito']], 'group_by' => [['field' => 'pais']], 'sort' => ['metric' => 0, 'dir' => 'desc']]);
+            $this->assertSame([['México', moneyFormat(90000)], ['France', moneyFormat(69000)]], array_map('array_values', $byCountry));
+
+            $byMonth = $total(['metrics' => [['fn' => 'count']], 'group_by' => [['field' => 'fecha', 'period' => 'month']], 'filters' => [['field' => 'fecha', 'op' => 'notempty']]]);
+            $this->assertSame([['fecha_month' => '2024-01', 'count' => 1], ['fecha_month' => '2024-02', 'count' => 1]], $byMonth);
+            $byYear = $total(['metrics' => [['fn' => 'count']], 'group_by' => [['field' => 'fecha', 'period' => 'year']], 'filters' => [['field' => 'fecha', 'op' => 'notempty']]]);
+            $this->assertSame(['2024', 2], [(string) $byYear[0]['fecha_year'], $byYear[0]['count']]);
+
+            $byState = $total(['metrics' => [['fn' => 'count']], 'group_by' => [['field' => 'estado']], 'sort' => ['metric' => 0]]);
+            $this->assertSame(['estado' => 'Enviado', 'count' => 2], $byState[0], 'La etiqueta, no la clave');
+
+            $byOrder = $total(['metrics' => [['fn' => 'count']], 'group_by' => [['field' => 'pedido']], 'filters' => [['field' => 'pedido', 'op' => 'notempty']]]);
+            $this->assertSame([['Ana', 1], ['Beto', 1]], array_map(static fn (array $r): array => [$r['pedido'], $r['count']], $byOrder));
+            $this->assertSame([1, 2], array_map(static fn (array $r): int => (int) $r['pedido_key'], $byOrder));
+
+            $this->assertSame([['count' => 1]], $total(['metrics' => [['fn' => 'count']], 'query' => 'F2']));
+            $this->assertSame([['count' => 0]], $total(['metrics' => [['fn' => 'count']], 'query' => 'nada así']));
+            $this->assertSame(0, $total(['metrics' => [['fn' => 'count'], ['fn' => 'sum', 'field' => 'credito']], 'query' => 'nada así'])[0]['count']);
+
+            [, $page] = $this->tool($server, 'ragnos_aggregate', ['dataset' => 'facturas', 'metrics' => [['fn' => 'count']], 'group_by' => [['field' => 'folio']], 'limit' => 2]);
+            $this->assertSame([2, true], [count($page['rows']), $page['more']]);
+            $this->assertArrayNotHasKey('count', $page, 'Se confundiría con el conteo pedido');
+        }
+
+        public function testTotalsRejectWhatCannotBeReadOrAdded(): void
+        {
+            $server = $this->invoices();
+            $error  = function (array $args) use ($server): string {
+                [$isError, $text] = $this->tool($server, 'ragnos_aggregate', ['dataset' => 'facturas'] + $args + ['metrics' => [['fn' => 'count']]]);
+                $this->assertTrue($isError, json_encode($args));
+
+                return $text;
+            };
+
+            foreach (['margen', 'clave', 'columna_interna', 'credito) FROM x --'] as $field) {
+                $this->assertStringContainsString('no existe', $error(['metrics' => [['fn' => 'max', 'field' => $field]]]));
+                $error(['group_by' => [['field' => $field]]]);
+                $error(['filters' => [['field' => $field, 'op' => '=', 'value' => '1']]]);
+            }
+            $this->assertStringContainsString('numérico', $error(['metrics' => [['fn' => 'sum', 'field' => 'pais']]]));
+            $error(['metrics' => [['fn' => 'sum', 'field' => 'estado']]]);
+            $error(['metrics' => [['fn' => 'sum', 'field' => 'pedido']]]);
+            $error(['metrics' => [['fn' => 'sleep', 'field' => 'credito']]]);
+            $error(['metrics' => []]);
+            $error(['metrics' => 'count']);
+            $error(['group_by' => [['field' => 'pais', 'period' => 'month']]]);
+            $error(['group_by' => [['field' => 'fecha', 'period' => 'week']]]);
+            $error(['sort' => ['metric' => 3]]);
+
+            [$isError] = $this->tool($server, 'ragnos_aggregate', ['dataset' => 'secreto', 'metrics' => [['fn' => 'count']]]);
+            $this->assertTrue($isError);
+        }
+
+        public function testHiddenFieldsLeaveNoTrace(): void
+        {
+            $this->invoices();
+            $server = new McpServer(new DatasetGateway([
+                ['id' => 'pedidos', 'class' => PedidosMcp::class, 'path' => '/pedidos'],
+                ['id' => 'facturas', 'class' => FacturasMcp::class, 'path' => '/facturas'],
+            ], McpAuth::forLogin('admin'), ['pedidos' => ['cliente'], 'facturas' => ['pais']]));
+
+            [, $info] = $this->tool($server, 'ragnos_describe_dataset', ['dataset' => 'pedidos']);
+            $this->assertStringNotContainsString('cliente', json_encode($info));
+            [, $found] = $this->tool($server, 'ragnos_search', ['dataset' => 'pedidos']);
+            $this->assertSame(3, $found['total']);
+            $this->assertStringNotContainsString('Beto', json_encode($found));
+            [, $found] = $this->tool($server, 'ragnos_search', ['dataset' => 'pedidos', 'query' => 'Beto']);
+            $this->assertSame(0, $found['total'], 'El texto de búsqueda no lo delata');
+            [, $record] = $this->tool($server, 'ragnos_get_record', ['dataset' => 'pedidos', 'id' => 2]);
+            $this->assertStringNotContainsString('Beto', json_encode($record));
+
+            foreach ([
+                ['ragnos_search', ['columns' => ['pais']]],
+                ['ragnos_search', ['sort' => ['field' => 'pais']]],
+                ['ragnos_search', ['filters' => [['field' => 'pais', 'op' => '=', 'value' => 'France']]]],
+                ['ragnos_aggregate', ['metrics' => [['fn' => 'count']], 'group_by' => [['field' => 'pais']]]],
+                ['ragnos_aggregate', ['metrics' => [['fn' => 'max', 'field' => 'pais']]]],
+            ] as [$tool, $args]) {
+                [$error] = $this->tool($server, $tool, ['dataset' => 'facturas'] + $args);
+                $this->assertTrue($error, $tool . json_encode($args));
+            }
         }
 
         public function testFiltersOnlyReachWhatTheUserCanRead(): void

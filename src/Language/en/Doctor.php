@@ -89,6 +89,7 @@ return [
     'migrationsUnknown'      => 'Could not check migrations: {0}',
     'migrationsFresh'        => 'Database installed from the scripts: no pending migrations',
     'migrationsNarrow'       => 'The password column is narrow (database older than 1.1): modern hashes don\'t fit.',
+    'migrationsNoChat' => 'The database has no gen_chat_log table (usage log of the AI chat).',
     'migrationsNoFilters' => 'The database lacks the gen_filtros table (saved grid filters).',
     'migrationsNoPermissions' => 'The database lacks the gen_permisos table (editable group permissions).',
     'migrationsNoTwoFactor'  => 'The database lacks the two-step verification columns (older than 2.0).',
@@ -111,4 +112,11 @@ return [
     'shieldRegistrationHint' => 'If an administrator creates the accounts, in app/Config/Auth.php use: public bool $allowRegistration = false; if you opened it on purpose, in app/Config/RagnosConfig.php use: public bool $shieldPublicRegistration = true;',
     'shieldRegistrationIntended'     => 'Shield public registration is open on purpose ($shieldPublicRegistration = true): anyone can create an account.',
     'shieldRegistrationIntendedHint' => 'Protect every module with setPermissions(): the ones that only call checkLogin() open to any new account.',
+
+    // Chat con IA
+    'chatIncomplete' => 'The AI chat is on, but its configuration is incomplete: nobody can see it.',
+    'chatNoCap'      => 'The AI chat has no monthly spending limit.',
+    'chatNoCapHint'  => 'Set a cap in $chatMonthlyTokens (app/Config/RagnosConfig.php) and another one in the provider console.',
+    'chatLocal'      => 'AI chat on: {0} at {1}, inside your network ({2} datasets)',
+    'chatExternal'   => 'AI chat on: {0} at {1}. The questions and the data looked up are sent to that service ({2} datasets)',
 ];

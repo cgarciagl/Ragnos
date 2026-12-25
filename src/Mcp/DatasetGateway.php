@@ -13,6 +13,7 @@ use Ragnos\Database\PortableSql;
 use Ragnos\Generators\ControllerGenerator;
 use Ragnos\Grid\SavedFilters;
 use Ragnos\Models\Fields\RFileUploadField;
+use Ragnos\Models\Fields\RSearchField;
 use Ragnos\Models\Fields\RSwitchField;
 
 /**
@@ -26,14 +27,18 @@ use Ragnos\Models\Fields\RSwitchField;
 final class DatasetGateway
 {
     public const MAX_ROWS = 100;
+    public const METRICS  = ['count', 'count_distinct', 'sum', 'avg', 'min', 'max'];
 
     /** @var array<string, array{id: string, class: string, path: string, tag?: string}> */
     private array $entries = [];
 
     /**
-     * @param list<array<string, mixed>> $entries Entradas de Ragnos_openapi_controllers.
+     * @param list<array<string, mixed>>  $entries      Entradas de Ragnos_openapi_controllers.
+     * @param array<string, list<string>> $hiddenFields Campos que no se muestran, ni sirven para buscar, filtrar,
+     *                                                  ordenar o sumar, aunque el usuario los pueda ver: id del dataset => campos.
+     * @param bool                        $hideErrors   No contar los errores internos (SQL, rutas) a quien pregunta: van a la bitácora.
      */
-    public function __construct(array $entries, private McpIdentity $auth)
+    public function __construct(array $entries, private McpIdentity $auth, private array $hiddenFields = [], private bool $hideErrors = false)
     {
         foreach ($entries as $entry) {
             if (!isset($entry['class'], $entry['path']) || !is_subclass_of($entry['class'], RDatasetController::class)) {
@@ -91,17 +96,72 @@ final class DatasetGateway
     /** Campos, llave primaria, columnas de la grilla y permisos de un dataset. */
     public function describe(string $id, ?string $master = null): array
     {
-        return $this->run($id, function (RDatasetController $c) use ($id) {
+        $result = $this->rawDescribe($id, $master);
+
+        // addSearch(): a qué dataset apunta el campo, si el usuario lo puede leer.
+        foreach ($result['fields'] as &$info) {
+            if (isset($info['references']) && !$this->canRead($info['references'])) {
+                unset($info['references']);
+            }
+        }
+
+        return $result;
+    }
+
+    /**
+     * Los datasets que el usuario puede leer con los campos que puede usar para
+     * buscar, filtrar, ordenar y sumar, y cómo se relacionan entre sí. Es lo que
+     * recibe el chat de una vez, en lugar de preguntar dataset por dataset.
+     *
+     * @return array<string, array<string, mixed>> id => title, path, primaryKey, fields, details, detailOf
+     */
+    public function catalog(): array
+    {
+        $catalog = [];
+        foreach (array_keys($this->entries) as $id) {
+            try {
+                $catalog[$id] = $this->rawDescribe((string) $id, null, true) + ['path' => $this->entries[$id]['path']];
+            } catch (McpToolError) {
+                // Sin permiso de lectura o sin tabla en esta base: no existe para el usuario.
+            }
+        }
+        foreach ($catalog as $id => $info) {
+            foreach ($info['fields'] as $i => $field) {
+                if (isset($field['references']) && !isset($catalog[$field['references']])) {
+                    unset($catalog[$id]['fields'][$i]['references']);
+                }
+            }
+            foreach ($info['details'] ?? [] as $detail) {
+                if (isset($catalog[$detail])) {
+                    $catalog[$detail]['detailOf'] ??= $id;
+                }
+            }
+        }
+
+        return $catalog;
+    }
+
+    /** describe() sin revisar todavía si el usuario puede leer los datasets relacionados. */
+    private function rawDescribe(string $id, ?string $master = null, bool $onlyReadable = false): array
+    {
+        return $this->run($id, function (RDatasetController $c) use ($id, $onlyReadable) {
             $model = $c->modelo;
             $model->completeFieldList();
-            $fields = [];
+            $readable = $onlyReadable ? $this->readableNames($c, $id) : null;
+            $fields   = [];
             foreach ($model->ofieldlist as $name => $field) {
+                if (in_array((string) $name, $this->hiddenFields[$id] ?? [], true) || ($readable !== null && !in_array((string) $name, $readable, true))) {
+                    continue;
+                }
                 $info = [
                     'name'     => (string) $name,
                     'label'    => $field->getLabel(),
                     'type'     => $field->getType(),
                     'required' => $field->isRequired(),
                 ];
+                if ($field instanceof RSearchField && ($related = $this->idOf((string) $field->getController())) !== null) {
+                    $info['references'] = $related;
+                }
                 if (($rules = $field->getRules()) !== null && $rules !== '') {
                     $info['rules'] = $rules;
                 }
@@ -126,6 +186,32 @@ final class DatasetGateway
         }, 'GET', [], null, $master);
     }
 
+    /** ¿Puede el usuario leer este dataset? */
+    private function canRead(string $id): bool
+    {
+        try {
+            return $this->run($id, static fn (): bool => true);
+        } catch (McpToolError) {
+            return false;
+        }
+    }
+
+    /** Id del dataset registrado con ese controlador ('Tienda\\Clientes'), o null. */
+    private function idOf(string $controller): ?string
+    {
+        $controller = trim(str_replace('/', '\\', $controller), '\\');
+        if (!str_starts_with($controller, 'App\\Controllers\\')) {
+            $controller = 'App\\Controllers\\' . $controller;
+        }
+        foreach ($this->entries as $id => $entry) {
+            if (strcasecmp(ltrim((string) $entry['class'], '\\'), $controller) === 0) {
+                return (string) $id;
+            }
+        }
+
+        return null;
+    }
+
     /**
      * Búsqueda como la de la grilla (texto en las columnas de búsqueda), con
      * los valores ya formateados como los muestra la grilla. $filters agrega
@@ -133,8 +219,10 @@ final class DatasetGateway
      * los campos filtrados que no están en la grilla.
      *
      * @param array<mixed> $filters lista de {field, op, value}
+     * @param array<mixed> $columns campos que se agregan a las filas
+     * @param array<mixed> $sort    {field, dir}
      */
-    public function search(string $id, string $query = '', int $offset = 0, int $limit = 20, ?string $master = null, array $filters = []): array
+    public function search(string $id, string $query = '', int $offset = 0, int $limit = 20, ?string $master = null, array $filters = [], array $columns = [], array $sort = []): array
     {
         $limit  = max(1, min(self::MAX_ROWS, $limit));
         $offset = max(0, $offset);
@@ -143,9 +231,15 @@ final class DatasetGateway
             $get['search'] = ['value' => $query];
         }
 
-        $body = $this->run($id, function (RDatasetController $c) use ($filters, $id) {
+        $body = $this->run($id, function (RDatasetController $c) use ($filters, $columns, $sort, $id) {
             if ($filters !== []) {
                 $c->modelo->setCodeConditions($this->conditions($c, $filters, $id));
+            }
+            if ($columns !== []) {
+                $c->modelo->addCodeColumns(array_map(fn ($name): string => $this->readable($c, $name, $id), array_values($columns)));
+            }
+            if ($sort !== []) {
+                $c->modelo->setCodeSort($this->readable($c, $sort['field'] ?? null, $id), is_string($sort['dir'] ?? null) ? $sort['dir'] : 'asc');
             }
 
             return $this->decode($c->index());
@@ -158,6 +252,166 @@ final class DatasetGateway
             'count'   => count($body['data'] ?? []),
             'rows'    => $body['data'] ?? [],
         ];
+    }
+
+    /**
+     * Conteos, sumas, promedios, mínimos y máximos de los registros que el
+     * usuario puede ver, agrupados o no. Sin esto el asistente tendría que leer
+     * todas las filas y sumarlas él, que es caro y se equivoca.
+     *
+     * @param array<mixed> $metrics lista de {fn, field}
+     * @param array<mixed> $groupBy lista de {field, period}
+     * @param array<mixed> $filters lista de {field, op, value}
+     * @param array<mixed> $sort    {metric, dir}: posición de la métrica (desde 0)
+     */
+    public function aggregate(string $id, array $metrics, array $groupBy = [], array $filters = [], string $query = '', int $limit = 20, array $sort = [], ?string $master = null): array
+    {
+        $limit = max(1, min(self::MAX_ROWS, $limit));
+        $get   = $query !== '' ? ['search' => ['value' => $query]] : [];
+
+        return $this->run($id, function (RDatasetController $c) use ($id, $metrics, $groupBy, $filters, $limit, $sort): array {
+            $model = $c->modelo;
+            $model->completeFieldList();
+            $metrics = $this->metrics($c, $metrics, $id);
+            $groups  = $this->groups($c, $groupBy, $id);
+            if ($filters !== []) {
+                $model->setCodeConditions($this->conditions($c, $filters, $id));
+            }
+            $order = null;
+            if ($sort !== []) {
+                $position = $sort['metric'] ?? 0;
+                if (!is_int($position) || !isset($metrics[$position])) {
+                    throw new McpToolError("'sort.metric' es la posición de una métrica, desde 0.");
+                }
+                $order = [$position, ($sort['dir'] ?? 'desc') === 'asc' ? 'asc' : 'desc'];
+            }
+
+            $c->_applyDatasetFilters();
+            try {
+                $rows = $model->aggregateRows($groups, $metrics, $limit + 1, $order);
+            } catch (\InvalidArgumentException $e) {
+                throw new McpToolError($e->getMessage());
+            }
+
+            $result = [];
+            foreach (array_slice($rows, 0, $limit) as $row) {
+                $row  = array_change_key_case($row, CASE_LOWER);
+                $line = [];
+                foreach ($groups as $i => $group) {
+                    $value = $row["g{$i}"] ?? null;
+                    $name  = $group['field'] . ($group['period'] !== null ? '_' . $group['period'] : '');
+                    $line[$name] = $group['period'] !== null || $value === null
+                        ? $value
+                        : $model->textForTable([$model->realField($group['field']) => $value], $group['field'], false);
+                    if (array_key_exists("k{$i}", $row)) {
+                        $line[$name . '_key'] = $row["k{$i}"];
+                    }
+                }
+                foreach ($metrics as $i => $metric) {
+                    $line[$metric['fn'] . ($metric['field'] !== null ? '_' . $metric['field'] : '')] = $this->metricValue($c, $metric, $row["m{$i}"] ?? null);
+                }
+                $result[] = $line;
+            }
+
+            // Sin un «count» de filas: junto a un conteo, el modelo lo toma por la respuesta.
+            return ['dataset' => $id, 'rows' => $result, 'more' => count($rows) > $limit];
+        }, 'GET', $get, null, $master);
+    }
+
+    /**
+     * @param array<mixed> $metrics
+     *
+     * @return list<array{fn: string, field: ?string}>
+     */
+    private function metrics(RDatasetController $c, array $metrics, string $id): array
+    {
+        if ($metrics === [] || !array_is_list($metrics) || count($metrics) > 5) {
+            throw new McpToolError("'metrics' es una lista de 1 a 5 elementos {fn, field}.");
+        }
+        $result = [];
+        foreach ($metrics as $metric) {
+            $fn = is_array($metric) ? ($metric['fn'] ?? null) : null;
+            if (!in_array($fn, self::METRICS, true)) {
+                throw new McpToolError('Métrica no válida. Usa una de: ' . implode(', ', self::METRICS));
+            }
+            if ($fn === 'count') {
+                $result[] = ['fn' => 'count', 'field' => null];
+                continue;
+            }
+            $name = $this->readable($c, $metric['field'] ?? null, $id);
+            $type = $c->modelo->ofieldlist[$name]->getType();
+            if ($fn !== 'count_distinct' && !$c->modelo->isNumericField($name)
+                && !(in_array($fn, ['min', 'max'], true) && in_array($type, ['date', 'datetime'], true))) {
+                throw new McpToolError("'{$name}' no es numérico: no se puede usar {$fn}.");
+            }
+            $result[] = ['fn' => $fn, 'field' => $name];
+        }
+
+        return $result;
+    }
+
+    /**
+     * @param array<mixed> $groupBy
+     *
+     * @return list<array{field: string, period: ?string}>
+     */
+    private function groups(RDatasetController $c, array $groupBy, string $id): array
+    {
+        if (!array_is_list($groupBy) || count($groupBy) > 3) {
+            throw new McpToolError("'group_by' es una lista de hasta 3 elementos {field, period}.");
+        }
+        $result = [];
+        foreach ($groupBy as $group) {
+            $name   = $this->readable($c, is_array($group) ? ($group['field'] ?? null) : $group, $id);
+            $period = is_array($group) ? ($group['period'] ?? null) : null;
+            $field  = $c->modelo->ofieldlist[$name];
+            if ($field instanceof RFileUploadField) {
+                throw new McpToolError("'{$name}' es un archivo: no se puede agrupar.");
+            }
+            if ($period !== null && (!in_array($period, ['year', 'month'], true) || !in_array($field->getType(), ['date', 'datetime'], true))) {
+                throw new McpToolError("period es year o month, y solo en campos de fecha ('{$name}' es {$field->getType()}).");
+            }
+            $result[] = ['field' => $name, 'period' => $period];
+        }
+
+        return $result;
+    }
+
+    /** @param array{fn: string, field: ?string} $metric */
+    private function metricValue(RDatasetController $c, array $metric, mixed $value): mixed
+    {
+        if ($value === null) {
+            return null;
+        }
+        if (in_array($metric['fn'], ['count', 'count_distinct'], true)) {
+            return (int) $value;
+        }
+        $name = (string) $metric['field'];
+        if (!is_numeric($value)) {
+            return $c->modelo->textForTable([$c->modelo->realField($name) => $value], $name, false);
+        }
+        if (str_contains((string) $c->modelo->ofieldlist[$name]->getRules(), 'money')) {
+            return moneyFormat((float) $value);
+        }
+
+        return round((float) $value, 4);
+    }
+
+    /** @return list<string> */
+    private function readableNames(RDatasetController $c, string $id): array
+    {
+        return array_values(array_diff($c->readableFields(), $this->hiddenFields[$id] ?? []));
+    }
+
+    /** El nombre del campo, si el usuario lo puede leer. */
+    private function readable(RDatasetController $c, mixed $name, string $id): string
+    {
+        $readable = $this->readableNames($c, $id);
+        if (!is_string($name) || !in_array($name, $readable, true)) {
+            throw new McpToolError((is_string($name) ? "El campo '{$name}' no existe" : 'Falta el nombre del campo') . " en {$id}. Campos: " . implode(', ', $readable));
+        }
+
+        return $name;
     }
 
     /**
@@ -174,7 +428,7 @@ final class DatasetGateway
      */
     private function conditions(RDatasetController $c, array $filters, string $id): array
     {
-        $readable = $c->readableFields();
+        $readable = $this->readableNames($c, $id);
         if (!array_is_list($filters)) {
             throw new McpToolError("'filters' es una lista de {field, op, value}.");
         }
@@ -275,7 +529,7 @@ final class DatasetGateway
             throw new McpToolError("No existe el registro {$recordId} en {$id}, o no lo puedes ver.");
         }
 
-        return ['dataset' => $id, 'record' => $record];
+        return ['dataset' => $id, 'record' => array_diff_key($record, array_flip($this->hiddenFields[$id] ?? []))];
     }
 
     /**
@@ -461,9 +715,13 @@ final class DatasetGateway
 
         $level = ob_get_level();
         ob_start();
+        // En producción (DBDebug = false) una consulta que falla devuelve false y
+        // aquí parecería «0 resultados»: una respuesta falsa y no un error.
+        $strict = $method === 'GET' ? $this->strictQueries(true) : null;
         try {
             $controller = new $entry['class']();
             $controller->initController(Services::request(), Services::response(), Services::logger());
+            $this->hideFields($controller, $id);
 
             return $fn($controller);
         } catch (McpHalt $halt) {
@@ -471,12 +729,54 @@ final class DatasetGateway
                 ? "No tienes permiso para esta acción en {$id}."
                 : $this->errorText(is_array($halt->payload) ? $halt->payload : ['error' => $halt->payload], "Error {$halt->status}"));
         } catch (\CodeIgniter\Database\Exceptions\DatabaseException $e) {
+            if ($this->hideErrors) {
+                log_message('error', "[DatasetGateway] {$id}: " . $e->getMessage());
+                throw new McpToolError("No se pudo consultar {$id}. Prueba con otros campos o filtros.");
+            }
             throw new McpToolError("Error de base de datos en {$id}: " . $e->getMessage());
         } finally {
+            if ($strict !== null) {
+                $this->strictQueries($strict);
+            }
             while (ob_get_level() > $level) {
                 ob_end_clean();
             }
         }
+    }
+
+    /** Hace que una consulta que falla lance una excepción; devuelve cómo estaba. */
+    private function strictQueries(bool $strict): bool
+    {
+        return (function () use ($strict): bool {
+            $before        = (bool) $this->DBDebug;
+            $this->DBDebug = $strict;
+
+            return $before;
+        })->call(db_connect());
+    }
+
+    /**
+     * Quita los campos ocultos de la grilla: si se quedaran, el texto de
+     * búsqueda y el orden por omisión dejarían adivinar su valor.
+     */
+    private function hideFields(RDatasetController $c, string $id): void
+    {
+        $hidden = $this->hiddenFields[$id] ?? [];
+        if ($hidden === []) {
+            return;
+        }
+        $model = $c->modelo;
+        $model->completeFieldList();
+        $model->tablefields = array_values(array_diff($model->tablefields, $hidden)) ?: [$model->primaryKey];
+        if (in_array((string) $model->defaultSortingField, $hidden, true)) {
+            $model->defaultSortingField = '';
+        }
+    }
+
+    /** ¿Se ocultan los errores internos? (ver el constructor) */
+    public function hidesErrors(): bool
+    {
+        return $this->hideErrors;
     }
 
     private function prepareRequest(string $path, string $method, array $get, ?array $json): void

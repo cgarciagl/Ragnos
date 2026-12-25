@@ -18,7 +18,7 @@
 SET client_encoding = 'UTF8';
 SET client_min_messages = warning;
 
-DROP TABLE IF EXISTS gen_audit_logs, gen_filtros, gen_permisos, gen_usuarios, gen_gruposdeusuarios, ci_sessions CASCADE;
+DROP TABLE IF EXISTS gen_audit_logs, gen_chat_log, gen_filtros, gen_permisos, gen_usuarios, gen_gruposdeusuarios, ci_sessions CASCADE;
 
 CREATE TABLE gen_gruposdeusuarios (
   gru_id     SERIAL PRIMARY KEY,
@@ -59,6 +59,19 @@ CREATE TABLE gen_filtros (
   fil_fecha   TIMESTAMP    NULL,
   UNIQUE (fil_usuario, fil_dataset, fil_nombre)
 );
+
+CREATE TABLE gen_chat_log (
+  cha_id        SERIAL PRIMARY KEY,
+  cha_usuario   INTEGER NOT NULL,
+  cha_fecha     TIMESTAMP NOT NULL,
+  cha_modelo    VARCHAR(100) NOT NULL,
+  cha_pregunta  TEXT,
+  cha_consultas TEXT,
+  cha_entrada   INTEGER DEFAULT 0 NOT NULL,
+  cha_salida    INTEGER DEFAULT 0 NOT NULL,
+  cha_estado    VARCHAR(20) NOT NULL
+);
+CREATE INDEX gen_chat_log_fecha ON gen_chat_log (cha_fecha);
 
 CREATE TABLE gen_audit_logs (
   id         BIGSERIAL PRIMARY KEY,

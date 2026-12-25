@@ -65,6 +65,43 @@ class RagnosConfig extends BaseConfig
      */
     public bool $shieldPublicRegistration = false;
 
+    /**
+     * Chat con IA integrado (solo consulta). Apagado mientras $chatEnabled no
+     * sea true. Cada persona ve en él lo mismo que en sus pantallas: se usan sus
+     * permisos y sus filtros de fila. Guía: documentación, Herramientas > Chat.
+     *
+     * OJO: las preguntas y el resultado de las consultas se envían al proveedor
+     * del modelo, salvo que uses uno en tu red (Ollama, vLLM...).
+     *
+     * La clave va en .env, nunca aquí: ragnos.chatApiKey
+     */
+    public bool $chatEnabled = false;
+    public string $chatProvider = 'anthropic'; // 'anthropic' u 'openai' (OpenAI y compatibles: Ollama, vLLM...)
+    public string $chatModel = '';             // p. ej. 'claude-opus-5-6'
+    public string $chatBaseUrl = '';           // vacío = la del proveedor; Ollama: 'http://localhost:11434/v1'
+    public string $chatEffort = '';            // 'low', 'medium' o 'high' si el modelo lo acepta; vacío = el del modelo
+
+    /** Ids de $Ragnos_openapi_controllers que el chat puede consultar; ['*'] = todos. */
+    public array $chatDatasets = [];
+
+    /** Campos que nunca se le dan al modelo. Ej.: ['empleados' => ['salario']]. */
+    public array $chatHiddenFields = [];
+
+    /** Grupos que pueden usar el chat; vacío = cualquier usuario con sesión. */
+    public array $chatGroups = [];
+
+    /** Contexto de tu negocio para el asistente. Ej.: 'Una venta cuenta cuando la orden está Shipped.' */
+    public string $chatInstructions = '';
+
+    // Límites (0 = sin límite)
+    public int $chatQuestionsPerHour = 30;       // por usuario
+    public int $chatMonthlyTokens = 10_000_000;  // de todo el sistema, entrada más salida
+    public int $chatMaxConcurrent = 5;           // preguntas a la vez; cada una ocupa un proceso de PHP
+    public int $chatTimeout = 120;               // segundos por pregunta
+
+    /** Guardar el texto de las preguntas en gen_chat_log (siempre se guarda quién, cuándo, qué datasets y cuántos tokens). */
+    public bool $chatLogQuestions = false;
+
     public function __construct()
     {
         parent::__construct();

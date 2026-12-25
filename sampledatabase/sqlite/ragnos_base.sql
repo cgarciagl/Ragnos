@@ -21,6 +21,7 @@
 PRAGMA journal_mode = WAL;
 
 DROP TABLE IF EXISTS gen_audit_logs;
+DROP TABLE IF EXISTS gen_chat_log;
 DROP TABLE IF EXISTS gen_filtros;
 DROP TABLE IF EXISTS gen_permisos;
 DROP TABLE IF EXISTS gen_usuarios;
@@ -65,6 +66,19 @@ CREATE TABLE gen_filtros (
   fil_fecha   DATETIME     NULL,
   UNIQUE (fil_usuario, fil_dataset, fil_nombre)
 );
+
+CREATE TABLE gen_chat_log (
+  cha_id        INTEGER PRIMARY KEY AUTOINCREMENT,
+  cha_usuario   INTEGER NOT NULL,
+  cha_fecha     DATETIME NOT NULL,
+  cha_modelo    VARCHAR(100) NOT NULL,
+  cha_pregunta  TEXT,
+  cha_consultas TEXT,
+  cha_entrada   INTEGER DEFAULT 0 NOT NULL,
+  cha_salida    INTEGER DEFAULT 0 NOT NULL,
+  cha_estado    VARCHAR(20) NOT NULL
+);
+CREATE INDEX gen_chat_log_fecha ON gen_chat_log (cha_fecha);
 
 CREATE TABLE gen_audit_logs (
   id         INTEGER      PRIMARY KEY AUTOINCREMENT,
