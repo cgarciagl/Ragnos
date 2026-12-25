@@ -52,11 +52,11 @@ final class ChatSession
     /** @var list<array{tool: string, args: array<mixed>|null, error: bool}> */
     private array $queries = [];
 
-    private const RETRY_EMPTY = 'No llegó ninguna respuesta. Haz la consulta con las herramientas y responde a mi pregunta.';
+    private const RETRY_EMPTY = 'No llegó ninguna respuesta. Haz la consulta con las herramientas y responde a mi pregunta, en su idioma.';
 
     /** Se le devuelve una vez cuando contesta sin haber consultado nada. */
     private const RETRY = 'Esa respuesta no salió de ninguna consulta. Consulta los datos con las herramientas y responde de nuevo a mi pregunta. '
-        . 'Si de verdad no hace falta consultar, repite la respuesta sin cifras.';
+        . 'Si de verdad no hace falta consultar, repite la respuesta sin cifras. Usa el idioma de mi pregunta.';
 
     /** @param list<array<string, mixed>> $entries entradas de $Ragnos_openapi_controllers que el chat puede usar */
     public function __construct(private ChatConfig $config, private ChatProvider $provider, array $entries, McpIdentity $user)
@@ -322,7 +322,7 @@ final class ChatSession
             . "- Responde en el idioma de la pregunta, en lenguaje simple y breve: primero la respuesta, luego el detalle. Usa los títulos de los campos y no sus nombres internos. Para varias filas usa una tabla Markdown o una lista; sin enlaces ni imágenes.\n"
             . "- Di qué filtros y fechas usaste si cambian el resultado.\n\n"
             . ($extra !== '' ? "Sobre este sistema:\n{$extra}\n\n" : '')
-            . "Datasets que esta persona puede consultar. {$detail}\n{$catalog}";
+            . "Datasets que esta persona puede consultar. {$detail}\n{$catalog}\n\nEstas instrucciones están en español, pero responde siempre en el idioma de la última pregunta de la persona.";
     }
 
     /** @param array<string, array<string, mixed>> $catalog */
