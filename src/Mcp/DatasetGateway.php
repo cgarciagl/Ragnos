@@ -281,7 +281,11 @@ final class DatasetGateway
             $metrics = $this->metrics($c, $metrics, $id);
             $groups  = $this->groups($c, $groupBy, $id);
             if ($sort !== [] && $groups === []) {
-                throw new McpToolError("'sort' ordena grupos: falta group_by (p. ej. [{\"field\":\"cliente\"}]). Sin group_by solo hay un total.");
+                // El ejemplo usa un campo de este dataset, de preferencia el que apunta a otro.
+                $names   = $this->readableNames($c, $id);
+                $related = array_filter($names, static fn (string $name): bool => ($model->ofieldlist[$name] ?? null) instanceof RSearchField);
+                $example = json_encode([['field' => array_values($related ?: $names)[0] ?? '']], JSON_UNESCAPED_UNICODE);
+                throw new McpToolError("'sort' ordena grupos: falta group_by (p. ej. {$example}). Sin group_by solo hay un total.");
             }
             if ($filters !== []) {
                 $model->setCodeConditions($this->conditions($c, $filters, $id));

@@ -52,6 +52,8 @@ final class ChatSession
     /** @var list<array{tool: string, args: array<mixed>|null, error: bool}> */
     private array $queries = [];
 
+    private const RETRY_EMPTY = 'No llegó ninguna respuesta. Haz la consulta con las herramientas y responde a mi pregunta.';
+
     /** Se le devuelve una vez cuando contesta sin haber consultado nada. */
     private const RETRY = 'Esa respuesta no salió de ninguna consulta. Consulta los datos con las herramientas y responde de nuevo a mi pregunta. '
         . 'Si de verdad no hace falta consultar, repite la respuesta sin cifras.';
@@ -105,6 +107,12 @@ final class ChatSession
 
             if ($reply->calls === []) {
                 $text = trim($reply->text);
+                if ($text === '' && !$reply->truncated && !$retried && $call < self::MAX_CALLS) {
+                    // Un modelo pequeño a veces escribe mal la consulta y no queda nada: otra oportunidad.
+                    $retried    = true;
+                    $messages[] = ['role' => 'user', 'text' => self::RETRY_EMPTY];
+                    continue;
+                }
                 if ($text === '') {
                     throw new ChatException($reply->truncated ? 'too_long' : 'empty', 'Respuesta vacía del modelo');
                 }

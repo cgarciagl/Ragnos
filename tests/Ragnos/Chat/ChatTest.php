@@ -435,6 +435,9 @@ namespace Tests\Ragnos\Chat {
                 $this->assertCount(1, $provider->seen);
             }
 
+            // Una respuesta vacía tiene otra oportunidad.
+            $this->assertSame('ok', $this->runner(new ScriptedProvider([self::says(''), self::says('ok')]))->run('hola')->text);
+
             // Una pregunta con una fecha merece una consulta antes de decir que no hay.
             $provider = new ScriptedProvider([self::says('No hay datos de 2004.')]);
             $this->assertSame('No hay datos de 2004.', $this->runner($provider)->run('¿Cuánto se vendió en 2004?')->text);

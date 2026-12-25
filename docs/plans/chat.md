@@ -88,3 +88,5 @@ La base de datos no se envía. Viajan la lista de campos y el resultado de cada 
   con cifras nuevas y sin consulta se le devuelve una vez y, si insiste, no se muestra (`ChatSession::newFigures`).
   Los detalles cuya tabla ya está completa en otro dataset salen de la lista: el modelo los elegía por error.
 - 2026-12-25: probado con Shield (sesión, grupos y registro). Suite completa en los seis motores (CI).
+- 2026-12-25: ocho preguntas de la demo con `qwen2.5:7b` ya con estos arreglos: siete bien. Falla «¿cuánto se cobró por
+  mes en 2004?»: dice que no hay datos sin consultar, con el aviso a la vista.
