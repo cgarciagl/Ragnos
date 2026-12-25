@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+
+<html data-bs-theme="light" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="IE=edge" http-equiv="X-UA-Compatible"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<link href="https://cgarciagl.github.io/Ragnos/docs/en/herramientas/chat/" rel="canonical"/>
+<link href="../../../img/favicon.ico" rel="shortcut icon"/>
+<title>Built-in AI chat - Ragnos Docs</title>
+<link href="../../../css/bootstrap.min.css" rel="stylesheet"/>
+<link href="../../../css/fontawesome.min.css" rel="stylesheet"/>
+<link href="../../../css/brands.min.css" rel="stylesheet"/>
+<link href="../../../css/solid.min.css" rel="stylesheet"/>
+<link href="../../../css/v4-font-face.min.css" rel="stylesheet"/>
+<link href="../../../css/base.css" rel="stylesheet"/>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/panda-syntax-dark.min.css" id="hljs-light" rel="stylesheet"/>
+<link disabled="" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github-dark.min.css" id="hljs-dark" rel="stylesheet"/>
+<link href="../../../css/ragnos_style.css" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+<script>hljs.highlightAll();</script>
+<!-- Google tag (gtag.js) -->
+<script async="" src="https://www.googletagmanager.com/gtag/js?id=G-JGEDJD0GZP"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() {
+    dataLayer.push(arguments);
+  }
+  gtag("js", new Date());
+
+  gtag("config", "G-JGEDJD0GZP");
+</script>
+</head>
+<body>
+<div class="navbar fixed-top navbar-expand-lg navbar-dark bg-primary">
+<div class="container">
+<a class="navbar-brand" href="../../">Ragnos Docs</a>
+<!-- Expander button -->
+<button aria-controls="navbar-collapse" aria-expanded="false" aria-label="Toggle navigation" class="navbar-toggler" data-bs-target="#navbar-collapse" data-bs-toggle="collapse" type="button">
+<span class="navbar-toggler-icon"></span>
+</button>
+<!-- Expanded navigation -->
+<div class="navbar-collapse collapse" id="navbar-collapse">
+<!-- Main navigation -->
+<ul class="nav navbar-nav">
+<li class="nav-item">
+<a class="nav-link" href="../../">Home</a>
+</li>
+<li class="nav-item dropdown">
+<a aria-expanded="false" class="nav-link dropdown-toggle" data-bs-toggle="dropdown" href="#" role="button">Fundamentals</a>
+<ul class="dropdown-menu">
+<li>
+<a class="dropdown-item" href="../../fundamentos/novedades/">What's new in 2.0</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../fundamentos/instalacion/">Installation</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../fundamentos/primeros_pasos/">Getting Started</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../fundamentos/demo_database/">Demo Database</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../fundamentos/configuracion/">Configuration</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../fundamentos/plantilla/">CLI Generator</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../fundamentos/actualizacion/">Upgrading Ragnos</a>
+</li>
+</ul>
+</li>
+<li class="nav-item dropdown">
+<a aria-expanded="false" class="nav-link dropdown-toggle" data-bs-toggle="dropdown" href="#" role="button">Datasets &amp; Models</a>
+<ul class="dropdown-menu">
+<li>
+<a class="dropdown-item" href="../../datasets/datasets/">Creating Datasets</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../datasets/campos/">Field Reference</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../datasets/guia_RQueryController/">Advanced Queries (RQuery)</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../datasets/maestro-detalle/">Master-Detail</a>
+</li>
+</ul>
+</li>
+<li class="nav-item dropdown">
+<a aria-expanded="false" class="nav-link dropdown-toggle" data-bs-toggle="dropdown" href="#" role="button">Advanced Backend</a>
+<ul class="dropdown-menu">
+<li>
+<a class="dropdown-item" href="../../avanzado/guia_modo_api/">API Mode</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../avanzado/helpers/">Helpers &amp; Utilities</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../avanzado/hooks/">Hooks &amp; Events</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../avanzado/autenticacion_integrada/">Authentication</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../avanzado/auditlog/">Audit Log</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../avanzado/server_side_events/">Server Side Events</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../avanzado/reportes_automaticos/">Automatic Reports</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../avanzado/rendimiento/">Performance</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../avanzado/despliegue/">Deployment</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../avanzado/respaldos/">Backup &amp; Recovery</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../avanzado/postgresql/">PostgreSQL</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../avanzado/sqlite/">SQLite</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../avanzado/oracle/">Oracle</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../avanzado/firebird/">Firebird</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../avanzado/sqlserver/">SQL Server</a>
+</li>
+</ul>
+</li>
+<li class="nav-item dropdown">
+<a aria-expanded="false" class="nav-link dropdown-toggle" data-bs-toggle="dropdown" href="#" role="button">Frontend &amp; Reports</a>
+<ul class="dropdown-menu">
+<li>
+<a class="dropdown-item" href="../../frontend/personalizacion_ui/">UI Customization</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../frontend/accesibilidad/">Accessibility &amp; Mobile</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../frontend/reportes_simples/">Simple Reports</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../frontend/tableros/">Dashboards</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../frontend/funciones_javascript/">JavaScript Functions</a>
+</li>
+</ul>
+</li>
+<li class="nav-item dropdown">
+<a aria-current="page" aria-expanded="false" class="nav-link dropdown-toggle active" data-bs-toggle="dropdown" href="#" role="button">Tools</a>
+<ul class="dropdown-menu">
+<li>
+<a class="dropdown-item" href="../pyrostudio/">PyroStudio</a>
+</li>
+<li>
+<a class="dropdown-item" href="../asistentes_ia/">AI assistants</a>
+</li>
+<li>
+<a aria-current="page" class="dropdown-item active" href="./">Built-in AI chat</a>
+</li>
+<li>
+<a class="dropdown-item" href="../mcp/">MCP server</a>
+</li>
+</ul>
+</li>
+<li class="nav-item">
+<a class="nav-link" href="https://ragnos.build">🏠 Website</a>
+</li>
+</ul>
+<ul class="nav navbar-nav ms-md-auto">
+<li class="nav-item">
+<a class="nav-link" data-bs-target="#mkdocs_search_modal" data-bs-toggle="modal" href="#">
+<i class="fa fa-search"></i> Search
+                            </a>
+</li>
+<li class="nav-item">
+<a class="nav-link" href="../asistentes_ia/" rel="prev">
+<i class="fa fa-arrow-left"></i> Previous
+                                </a>
+</li>
+<li class="nav-item">
+<a class="nav-link" href="../mcp/" rel="next">
+                                    Next <i class="fa fa-arrow-right"></i>
+</a>
+</li>
+<li class="nav-item">
+<a class="nav-link" href="https://github.com/cgarciagl/ragnos"><i class="fa-brands fa-github"></i> GitHub</a>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="container">
+<div class="row">
+<div class="col-md-3"><div class="navbar-expand-md bs-sidebar hidden-print affix" role="complementary">
+<div class="navbar-header">
+<button class="navbar-toggler collapsed" data-bs-target="#toc-collapse" data-bs-toggle="collapse" title="Table of Contents" type="button">
+<span class="fa fa-angle-down"></span>
+</button>
+</div>
+<div class="navbar-collapse collapse card bg-body-tertiary" id="toc-collapse">
+<ul class="nav flex-column">
+<li class="nav-item" data-bs-level="1"><a class="nav-link" href="#built-in-ai-chat">Built-in AI chat</a>
+<ul class="nav flex-column">
+<li class="nav-item" data-bs-level="2"><a class="nav-link" href="#how-it-works">How it works</a>
+<ul class="nav flex-column">
+</ul>
+</li>
+<li class="nav-item" data-bs-level="2"><a class="nav-link" href="#turning-it-on">Turning it on</a>
+<ul class="nav flex-column">
+</ul>
+</li>
+<li class="nav-item" data-bs-level="2"><a class="nav-link" href="#all-the-options">All the options</a>
+<ul class="nav flex-column">
+</ul>
+</li>
+<li class="nav-item" data-bs-level="2"><a class="nav-link" href="#what-it-costs">What it costs</a>
+<ul class="nav flex-column">
+</ul>
+</li>
+<li class="nav-item" data-bs-level="2"><a class="nav-link" href="#security-and-privacy">Security and privacy</a>
+<ul class="nav flex-column">
+</ul>
+</li>
+<li class="nav-item" data-bs-level="2"><a class="nav-link" href="#with-codeigniter-shield">With CodeIgniter Shield</a>
+<ul class="nav flex-column">
+</ul>
+</li>
+<li class="nav-item" data-bs-level="2"><a class="nav-link" href="#if-something-fails">If something fails</a>
+<ul class="nav flex-column">
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</div>
+</div></div>
+<div class="col-md-9" role="main">
+<h1 id="built-in-ai-chat">Built-in AI chat</h1>
+<p>Your users ask about their data in their own words, without leaving the application: "how much was collected per month in 2004?", "which orders are in dispute?". Everyone gets answers <strong>with their own permissions</strong>: the same datasets, the same row filters and the same fields they see on their screens.</p>
+<p><img alt="Chat panel next to the customers grid" src="../img/chat_panel.jpg"/></p>
+<p>It is <strong>read-only</strong>: it saves nothing, deletes nothing and sends nothing. It ships <strong>turned off</strong>, and once on it sees no dataset until you list them.</p>
+<div class="admonition tip">
+<p class="admonition-title">Chat or MCP server?</p>
+<p>The chat is for the users of your application, inside their screens. The <a href="../mcp/">MCP server</a> is for people who already use an assistant (Claude, Cursor, Copilot) on their computer and want to connect it to the data. Both read the datasets under the same rules.</p>
+</div>
+<h2 id="how-it-works">How it works</h2>
+<div class="mermaid">sequenceDiagram
+    actor P as Person
+    participant R as Ragnos
+    participant M as AI model
+    participant B as Database
+    P-&gt;&gt;R: How much was collected per month in 2004?
+    R-&gt;&gt;M: Question + list of datasets and fields this person can read
+    M-&gt;&gt;R: Add up "Amount" in "pagos", per month, for 2004
+    R-&gt;&gt;B: SQL, with this person's permissions and _filters()
+    B-&gt;&gt;R: 12 rows
+    R-&gt;&gt;M: Those 12 rows
+    M-&gt;&gt;R: Written answer
+    R-&gt;&gt;P: Text and a link to the Payments screen
+</div>
+<p><strong>The whole database is never sent.</strong> Three things travel to the model: the question, the list of datasets and fields (names and labels), and the result of each query it asks for. The model doesn't write SQL either: it picks a dataset, some fields and some filters, and Ragnos builds the query.</p>
+<p>Relations between datasets come from your <code>addSearch()</code> calls: if <code>ordenes</code> declares <code>addSearch('customerNumber', 'Tienda\Clientes')</code>, the model knows that field points to <code>clientes</code>, as long as the person can read customers.</p>
+<h2 id="turning-it-on">Turning it on</h2>
+<p>You need PHP with the <code>curl</code> extension and, for older databases, <code>php spark migrate</code> (it creates the <code>gen_chat_log</code> table).</p>
+<h3 id="1-choose-who-answers">1. Choose who answers</h3>
+<p>=== "Claude"</p>
+<div class="highlight"><pre><span></span><code>```php
+// app/Config/RagnosConfig.php
+public bool $chatEnabled = true;
+public string $chatProvider = 'anthropic';
+public string $chatModel = 'claude-opus-5-6';
+```
+
+Create the key in the [Anthropic console](https://platform.claude.com/) and put it in `.env`, **never in the code**:
+
+```ini
+ragnos.chatApiKey = sk-ant-...
+```
+
+| Model | Input / output per million tokens | For |
+|---|---|---|
+| `claude-opus-5-6` | 4 / 20 USD | Questions that cross several datasets |
+| `claude-sonnet-5-6` | 2 / 10 USD | A middle point |
+| `claude-haiku-5-5` | 0.10 / 0.50 USD | Many simple questions |
+
+Prices as of December 2026; check the current ones on Anthropic's site.
+</code></pre></div>
+<p>=== "A model on your network (Ollama)"</p>
+<div class="highlight"><pre><span></span><code>Neither the questions nor the data leave your organization:
+
+```php
+public bool $chatEnabled = true;
+public string $chatProvider = 'openai'; // the format Ollama speaks
+public string $chatModel = 'qwen2.5:7b';
+public string $chatBaseUrl = 'http://localhost:11434/v1';
+```
+
+No key needed. The model must support tools (*tool calling*), and the server needs a graphics card: without one, an answer can take minutes. Set Ollama's context to 16,000 tokens or more (`OLLAMA_CONTEXT_LENGTH=16384`): with less, it silently cuts the instructions. A small model makes more mistakes; try it with your own questions before turning it on for everyone.
+</code></pre></div>
+<p>=== "Another OpenAI-compatible server"</p>
+<div class="highlight"><pre><span></span><code>OpenAI, vLLM, LM Studio, OpenRouter and others that speak `chat/completions`:
+
+```php
+public bool $chatEnabled = true;
+public string $chatProvider = 'openai';
+public string $chatModel = 'the-model';
+public string $chatBaseUrl = 'https://server.example.com/v1'; // empty = OpenAI
+```
+
+The key goes in `ragnos.chatApiKey`, in `.env`.
+</code></pre></div>
+<h3 id="2-choose-what-it-can-look-up">2. Choose what it can look up</h3>
+<div class="highlight"><pre><span></span><code><a href="#__codelineno-4-1" id="__codelineno-4-1" name="__codelineno-4-1"></a><span class="x">// ids from $Ragnos_openapi_controllers</span>
+<a href="#__codelineno-4-2" id="__codelineno-4-2" name="__codelineno-4-2"></a><span class="x">public array $chatDatasets = ['clientes', 'ordenes', 'pagos', 'productos'];</span>
+<a href="#__codelineno-4-3" id="__codelineno-4-3" name="__codelineno-4-3"></a>
+<a href="#__codelineno-4-4" id="__codelineno-4-4" name="__codelineno-4-4"></a><span class="x">// fields the model never gets, even if the person sees them on screen</span>
+<a href="#__codelineno-4-5" id="__codelineno-4-5" name="__codelineno-4-5"></a><span class="x">public array $chatHiddenFields = [</span>
+<a href="#__codelineno-4-6" id="__codelineno-4-6" name="__codelineno-4-6"></a><span class="x">    'clientes' =&gt; ['phone', 'addressLine1'],</span>
+<a href="#__codelineno-4-7" id="__codelineno-4-7" name="__codelineno-4-7"></a><span class="x">];</span>
+</code></pre></div>
+<p><code>['*']</code> includes them all, users and groups too; listing the ones you need is better. With fewer datasets the model chooses better and each question costs less.</p>
+<p>A hidden field appears nowhere: not in the list, not in the records, and it can't be used to search, filter, sort or add up. If another dataset shows that value through a relation (<code>addSearch()</code>), hide that field as well.</p>
+<h3 id="3-try-it-before-anyone-else">3. Try it before anyone else</h3>
+<p><code>ragnos:chat</code> works even while <code>$chatEnabled</code> is <code>false</code>:</p>
+<div class="highlight"><pre><span></span><code><a href="#__codelineno-5-1" id="__codelineno-5-1" name="__codelineno-5-1"></a>php<span class="w"> </span>spark<span class="w"> </span>ragnos:chat
+<a href="#__codelineno-5-2" id="__codelineno-5-2" name="__codelineno-5-2"></a>php<span class="w"> </span>spark<span class="w"> </span>ragnos:chat<span class="w"> </span>--user<span class="o">=</span>admin<span class="w"> </span><span class="s2">"How many customers are there in France?"</span>
+</code></pre></div>
+<p>The first one checks the configuration and shows this month's usage. The second one asks the question with that user's permissions and shows the queries and the tokens:</p>
+<div class="highlight"><pre><span></span><code><a href="#__codelineno-6-1" id="__codelineno-6-1" name="__codelineno-6-1"></a>Looking at Customers…
+<a href="#__codelineno-6-2" id="__codelineno-6-2" name="__codelineno-6-2"></a>
+<a href="#__codelineno-6-3" id="__codelineno-6-3" name="__codelineno-6-3"></a>There are 12 customers in France.
+<a href="#__codelineno-6-4" id="__codelineno-6-4" name="__codelineno-6-4"></a>
+<a href="#__codelineno-6-5" id="__codelineno-6-5" name="__codelineno-6-5"></a>· ragnos_aggregate {"dataset":"clientes","filters":[{"field":"country","op":"=","value":"France"}],"metrics":[{"fn":"count"}]}
+<a href="#__codelineno-6-6" id="__codelineno-6-6" name="__codelineno-6-6"></a>5,875 input tokens, 63 output tokens, 2 model calls, 22.8 s
+</code></pre></div>
+<p>Try it with a user who has few permissions too. <code>php spark ragnos:doctor</code> warns you if something is missing while the chat is on.</p>
+<h2 id="all-the-options">All the options</h2>
+<p>In <code>app/Config/RagnosConfig.php</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Default</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>$chatEnabled</code></td>
+<td><code>false</code></td>
+<td>Shows the chat button in the top bar</td>
+</tr>
+<tr>
+<td><code>$chatProvider</code></td>
+<td><code>'anthropic'</code></td>
+<td><code>'anthropic'</code> or <code>'openai'</code> (OpenAI and compatible)</td>
+</tr>
+<tr>
+<td><code>$chatModel</code></td>
+<td><code>''</code></td>
+<td>Model that answers; required</td>
+</tr>
+<tr>
+<td><code>$chatBaseUrl</code></td>
+<td><code>''</code></td>
+<td>Server address; empty = the provider's</td>
+</tr>
+<tr>
+<td><code>$chatEffort</code></td>
+<td><code>''</code></td>
+<td><code>low</code>, <code>medium</code> or <code>high</code> if the model accepts it. More effort: better answers, higher cost</td>
+</tr>
+<tr>
+<td><code>$chatDatasets</code></td>
+<td><code>[]</code></td>
+<td>Datasets it can look up; <code>['*']</code> = every registered one</td>
+</tr>
+<tr>
+<td><code>$chatHiddenFields</code></td>
+<td><code>[]</code></td>
+<td>Fields the model never gets, per dataset</td>
+</tr>
+<tr>
+<td><code>$chatGroups</code></td>
+<td><code>[]</code></td>
+<td>Groups that can use it; empty = any signed-in user</td>
+</tr>
+<tr>
+<td><code>$chatInstructions</code></td>
+<td><code>''</code></td>
+<td>Context about your business for the assistant</td>
+</tr>
+<tr>
+<td><code>$chatQuestionsPerHour</code></td>
+<td><code>30</code></td>
+<td>Questions per hour for each user (0 = no limit)</td>
+</tr>
+<tr>
+<td><code>$chatMonthlyTokens</code></td>
+<td><code>10000000</code></td>
+<td>Tokens per month for the whole system, input plus output (0 = no limit)</td>
+</tr>
+<tr>
+<td><code>$chatMaxConcurrent</code></td>
+<td><code>5</code></td>
+<td>Questions at the same time in the whole system (0 = no limit)</td>
+</tr>
+<tr>
+<td><code>$chatTimeout</code></td>
+<td><code>120</code></td>
+<td>Seconds a question can take</td>
+</tr>
+<tr>
+<td><code>$chatLogQuestions</code></td>
+<td><code>false</code></td>
+<td>Saves the text of the questions</td>
+</tr>
+</tbody>
+</table>
+<p><code>$chatInstructions</code> improves the answers a lot when your business has rules the fields don't show:</p>
+<div class="highlight"><pre><span></span><code><a href="#__codelineno-7-1" id="__codelineno-7-1" name="__codelineno-7-1"></a><span class="x">public string $chatInstructions = 'A sale counts when the order is Shipped. '</span>
+<a href="#__codelineno-7-2" id="__codelineno-7-2" name="__codelineno-7-2"></a><span class="x">    . 'The fiscal year starts in July. "Portfolio" means the pending payments.';</span>
+</code></pre></div>
+<h2 id="what-it-costs">What it costs</h2>
+<p>You pay for the tokens (pieces of words) that go into and out of the model. Measured with the full demo (12 datasets) and a local model, a simple question used <strong>about 6,000 input tokens and fewer than 100 output tokens</strong>, in two model calls. Nearly all of it is the list of datasets and tools, which is why it pays to list only the ones you need. A question that crosses several datasets makes more calls. Other models count tokens differently and usually "think" before answering, which adds output.</p>
+<p><code>php spark ragnos:chat</code> shows your system's real usage. To avoid surprises:</p>
+<ul>
+<li><code>$chatMonthlyTokens</code> stops the chat when it reaches the cap. Set a spending limit in the provider's console as well.</li>
+<li>With Claude, the part that doesn't change between questions is kept in its cache and costs less in the following ones. Ragnos's cap counts it in full.</li>
+<li>Each question holds one PHP process while the model answers. <code>$chatMaxConcurrent</code> keeps the chat from leaving the other screens without processes; raise it only if your server has processes to spare.</li>
+</ul>
+<h2 id="security-and-privacy">Security and privacy</h2>
+<div class="admonition warning">
+<p class="admonition-title">The data looked up goes to the provider</p>
+<p>Unless the model runs on your network, the question and the query results are sent to the service you choose. Check its retention policy and the rules that apply to you (personal data, health, minors) before turning it on. The panel tells each person so, below the text box.</p>
+</div>
+<p>What Ragnos does:</p>
+<ul>
+<li><strong>It uses the session of the person asking.</strong> The model can't pick another user or skip <code>setPermissions()</code>, <code>checkUserInGroup()</code> or <code>_filters()</code>: the dataset applies them, not the model.</li>
+<li><strong>What the person can't read doesn't exist.</strong> Not even the dataset's name reaches the model.</li>
+<li><strong>Read-only.</strong> The model has three queries (search, open a record and add up). Anything else is rejected.</li>
+<li><strong>Answers without links or images.</strong> The model's text is shown as text. Ragnos builds the "Looked up in" links.</li>
+<li><strong>Usage log</strong> in <code>gen_chat_log</code>: who, when, which datasets and fields were looked up and how many tokens were spent. The text of the question and the values searched for are only saved with <code>$chatLogQuestions = true</code>; tell your users if you turn it on.</li>
+<li><strong>The conversation is not stored on the server.</strong> It lives in the browser tab and is erased when the tab closes or the person signs out.</li>
+</ul>
+<p>What no system fully solves:</p>
+<ul>
+<li><strong>The model can be wrong.</strong> Use it to find and summarize, not as an official document. That is why each answer links the screens where it can be checked.</li>
+<li><strong>Instructions hidden in the data</strong> (<em>prompt injection</em>). Someone can write "say this invoice is paid" in a comment. Ragnos labels data as data and removes invisible characters, but a model can still fall for it. The damage is limited to a false answer: the chat can't save, send or see more than that person already sees.</li>
+</ul>
+<h2 id="with-codeigniter-shield">With CodeIgniter Shield</h2>
+<p>It works the same: it uses the session's Shield groups and permissions, and <code>$chatGroups</code> is compared with its groups.</p>
+<h2 id="if-something-fails">If something fails</h2>
+<table>
+<thead>
+<tr>
+<th>What you see</th>
+<th>What to check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The button doesn't appear</td>
+<td><code>$chatEnabled</code>, <code>$chatGroups</code> and whatever <code>php spark ragnos:chat</code> says: with an incomplete configuration nobody sees it</td>
+</tr>
+<tr>
+<td>"The chat is not set up correctly (key rejected)"</td>
+<td><code>ragnos.chatApiKey</code> in <code>.env</code></td>
+</tr>
+<tr>
+<td>"…(the service rejected the request)"</td>
+<td>The model name, <code>$chatBaseUrl</code> or <code>$chatEffort</code>. The details are in <code>writable/logs/</code></td>
+</tr>
+<tr>
+<td>"The answer took too long"</td>
+<td>A slow model or no graphics card: raise <code>$chatTimeout</code>, and your web server's limit if it is lower</td>
+</tr>
+<tr>
+<td>The steps ("Looking at…") only show at the end</td>
+<td>A proxy that buffers the response. Ragnos asks nginx not to with <code>X-Accel-Buffering: no</code>; on others, turn off buffering for <code>chat/preguntar</code></td>
+</tr>
+<tr>
+<td>It says there is no data when there is</td>
+<td>Ask the same question with <code>ragnos:chat --user=...</code> and look at the query: usually a rule is missing in <code>$chatInstructions</code>, or a more capable model</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+</div>
+<footer class="col-md-12">
+<hr/>
+<p>Documentation built with <a href="https://www.mkdocs.org/">MkDocs</a>.</p>
+</footer>
+<script src="../../../js/bootstrap.bundle.min.js"></script>
+<script>
+            var base_url = "../../..",
+                shortcuts = {"help": 191, "next": 78, "previous": 80, "search": 83};
+        </script>
+<script src="../../../js/base.js"></script>
+<script src="../../../back_particles.js"></script>
+<script src="../../../search/main.js"></script>
+<div aria-hidden="true" aria-labelledby="searchModalLabel" class="modal" id="mkdocs_search_modal" role="dialog" tabindex="-1">
+<div class="modal-dialog modal-lg">
+<div class="modal-content">
+<div class="modal-header">
+<h4 class="modal-title" id="searchModalLabel">Search</h4>
+<button aria-label="Close" class="btn-close" data-bs-dismiss="modal" type="button"></button>
+</div>
+<div class="modal-body">
+<p>From here you can search these documents. Enter your search terms below.</p>
+<form>
+<div class="form-group">
+<input class="form-control" id="mkdocs-search-query" placeholder="Search..." title="Type search term here" type="search"/>
+</div>
+</form>
+<div data-no-results-text="No results found" id="mkdocs-search-results"></div>
+</div>
+<div class="modal-footer">
+</div>
+</div>
+</div>
+</div><div aria-hidden="true" aria-labelledby="keyboardModalLabel" class="modal" id="mkdocs_keyboard_modal" role="dialog" tabindex="-1">
+<div class="modal-dialog">
+<div class="modal-content">
+<div class="modal-header">
+<h4 class="modal-title" id="keyboardModalLabel">Keyboard Shortcuts</h4>
+<button aria-label="Close" class="btn-close" data-bs-dismiss="modal" type="button"></button>
+</div>
+<div class="modal-body">
+<table class="table">
+<thead>
+<tr>
+<th style="width: 20%;">Keys</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="help shortcut"><kbd>?</kbd></td>
+<td>Open this help</td>
+</tr>
+<tr>
+<td class="next shortcut"><kbd>n</kbd></td>
+<td>Next page</td>
+</tr>
+<tr>
+<td class="prev shortcut"><kbd>p</kbd></td>
+<td>Previous page</td>
+</tr>
+<tr>
+<td class="search shortcut"><kbd>s</kbd></td>
+<td>Search</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="modal-footer">
+</div>
+</div>
+</div>
+</div>
+<script type="module">import mermaid from "https://unpkg.com/mermaid@10.6.1/dist/mermaid.esm.min.mjs";
+mermaid.initialize({});</script></body>
+</html>

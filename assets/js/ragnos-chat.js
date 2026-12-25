@@ -244,7 +244,8 @@
       } finally {
         controller = null;
         refresh();
-        toBottom();
+        // Una respuesta larga se lee desde su pregunta, no desde el final.
+        box.scrollTop = node.previousElementSibling.offsetTop - box.offsetTop - 8;
       }
     };
 

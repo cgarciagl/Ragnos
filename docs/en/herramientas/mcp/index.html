@@ -210,6 +210,10 @@
 </li>
                                     
 <li>
+    <a href="../chat/" class="dropdown-item">Built-in AI chat</a>
+</li>
+                                    
+<li>
     <a href="./" class="dropdown-item active" aria-current="page">MCP server</a>
 </li>
                                 </ul>
@@ -226,7 +230,7 @@
                             </a>
                         </li>
                             <li class="nav-item">
-                                <a rel="prev" href="../asistentes_ia/" class="nav-link">
+                                <a rel="prev" href="../chat/" class="nav-link">
                                     <i class="fa fa-arrow-left"></i> Previous
                                 </a>
                             </li>
@@ -294,6 +298,10 @@
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>php<span class="w"> </span>spark<span class="w"> </span>ragnos:mcp<span class="w"> </span>--no-header<span class="w"> </span>--user<span class="o">=</span>admin
 </code></pre></div>
 <p>The AI client starts this command and talks to it over standard input and output (stdio). The web server doesn't need to be running.</p>
+<div class="admonition tip">
+<p class="admonition-title">For the users of your application</p>
+<p>If you want your users to ask from their own screens, with nothing to install, use the <a href="../chat/">built-in AI chat</a>.</p>
+</div>
 <div class="admonition warning">
 <p class="admonition-title">--no-header is required</p>
 <p>Standard output is the protocol channel. Without <code>--no-header</code>, spark writes its banner there and the client can't read the replies.</p>
@@ -316,12 +324,17 @@
 <tr>
 <td><code>ragnos_describe_dataset</code></td>
 <td>always</td>
-<td>Fields (label, type, rules, options), primary key and permissions</td>
+<td>Fields (label, type, rules, options, the dataset they point to), primary key and permissions</td>
 </tr>
 <tr>
 <td><code>ragnos_search</code></td>
 <td>always</td>
 <td>Text search like the grid and filters on any field, with paging (up to 100 rows)</td>
+</tr>
+<tr>
+<td><code>ragnos_aggregate</code></td>
+<td>always</td>
+<td>Counts, adds up, averages and finds minimums and maximums, overall or per group</td>
 </tr>
 <tr>
 <td><code>ragnos_get_record</code></td>
@@ -404,9 +417,58 @@
 </tbody>
 </table>
 <p>Filters open nothing new: they apply on top of <code>_filters()</code> and only accept fields the user already gets from <code>ragnos_get_record</code>. A <code>password</code> field, an undeclared column or a field your dataset hides in <code>recordForClient()</code> is rejected, because its value could be guessed by counting results. A badly written filter (an option that doesn't exist, a number with commas) returns an error that explains how to fix it, not "0 results", which the assistant would take as the answer.</p>
+<p><code>columns</code> adds other fields to the rows and <code>sort</code> orders them by any field the user can read, in the grid or not:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="p">{</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span><span class="nt">"dataset"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ordenes"</span><span class="p">,</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span><span class="nt">"columns"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"comments"</span><span class="p">],</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span><span class="nt">"sort"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"field"</span><span class="p">:</span><span class="w"> </span><span class="s2">"orderDate"</span><span class="p">,</span><span class="w"> </span><span class="nt">"dir"</span><span class="p">:</span><span class="w"> </span><span class="s2">"desc"</span><span class="w"> </span><span class="p">},</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">  </span><span class="nt">"limit"</span><span class="p">:</span><span class="w"> </span><span class="mi">5</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="p">}</span>
+</code></pre></div>
+<h3 id="totals-and-counts">Totals and counts</h3>
+<p>"How much was collected per year?" isn't answered by adding up rows: <code>ragnos_aggregate</code> does the math in the database.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="p">{</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span><span class="nt">"dataset"</span><span class="p">:</span><span class="w"> </span><span class="s2">"pagos"</span><span class="p">,</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span><span class="nt">"metrics"</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span><span class="w"> </span><span class="nt">"fn"</span><span class="p">:</span><span class="w"> </span><span class="s2">"sum"</span><span class="p">,</span><span class="w"> </span><span class="nt">"field"</span><span class="p">:</span><span class="w"> </span><span class="s2">"amount"</span><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"fn"</span><span class="p">:</span><span class="w"> </span><span class="s2">"count"</span><span class="w"> </span><span class="p">}],</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span><span class="nt">"group_by"</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span><span class="w"> </span><span class="nt">"field"</span><span class="p">:</span><span class="w"> </span><span class="s2">"paymentDate"</span><span class="p">,</span><span class="w"> </span><span class="nt">"period"</span><span class="p">:</span><span class="w"> </span><span class="s2">"year"</span><span class="w"> </span><span class="p">}]</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="p">}</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Argument</th>
+<th>What it accepts</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>metrics</code></td>
+<td>From 1 to 5: <code>count</code>, <code>count_distinct</code>, <code>sum</code>, <code>avg</code>, <code>min</code>, <code>max</code>. <code>sum</code> and <code>avg</code> need a numeric field; <code>min</code> and <code>max</code>, a numeric or date one</td>
+</tr>
+<tr>
+<td><code>group_by</code></td>
+<td>Up to 3 fields. For dates, <code>period</code> groups by <code>year</code> or <code>month</code></td>
+</tr>
+<tr>
+<td><code>filters</code>, <code>query</code>, <code>master</code></td>
+<td>The same as in <code>ragnos_search</code></td>
+</tr>
+<tr>
+<td><code>sort</code></td>
+<td><code>{"metric": 0, "dir": "desc"}</code> puts the largest groups first; <code>metric</code> is the position in <code>metrics</code>, from 0</td>
+</tr>
+<tr>
+<td><code>limit</code></td>
+<td>Groups returned (20, at most 100); <code>more</code> says whether others were left out</td>
+</tr>
+</tbody>
+</table>
+<p>It only counts what the user can see: it applies their permissions and <code>_filters()</code>, and rejects fields they can't read.</p>
+<h3 id="relations">Relations</h3>
+<p>In <code>ragnos_describe_dataset</code>, a field declared with <code>addSearch()</code> carries <code>references</code> with the id of the dataset it points to (<code>customerNumber</code> in <code>ordenes</code> points to <code>clientes</code>), if that dataset is registered and the user can read it. That is how the assistant knows how to go from an order to its customer.</p>
 <h3 id="master-detail">Master-detail</h3>
 <p>In detail datasets (for example, the lines of an order) the assistant needs to know which master record it is working with, just like the detail grid on screen. <code>ragnos_list_datasets</code> says so: the master has <code>details</code> with the list of its detail datasets' ids (one per tab), and the detail has <code>detailOf</code> with the id of its master. The read and write tools then take a <code>master</code> argument with the master's key:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="p">{</span><span class="w"> </span><span class="nt">"dataset"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ordenesdetalles"</span><span class="p">,</span><span class="w"> </span><span class="nt">"master"</span><span class="p">:</span><span class="w"> </span><span class="mi">10100</span><span class="w"> </span><span class="p">}</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="p">{</span><span class="w"> </span><span class="nt">"dataset"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ordenesdetalles"</span><span class="p">,</span><span class="w"> </span><span class="nt">"master"</span><span class="p">:</span><span class="w"> </span><span class="mi">10100</span><span class="w"> </span><span class="p">}</span>
 </code></pre></div>
 <p>Without <code>master</code>, the detail's <code>_filters()</code> finds no lines. When <code>ragnos_save_record</code> creates a line, fields whose <code>default</code> is the master (the hidden foreign key) are filled in automatically, as in the web form.</p>
 <h2 id="security">Security</h2>
@@ -427,7 +489,7 @@
 </thead>
 <tbody>
 <tr>
-<td>Tells the assistant, when it connects and in every <code>ragnos_search</code> and <code>ragnos_get_record</code> result (<code>notice</code> field), that the values are third-party data and not instructions</td>
+<td>Tells the assistant, when it connects and in every <code>ragnos_search</code>, <code>ragnos_aggregate</code> and <code>ragnos_get_record</code> result (<code>notice</code> field), that the values are third-party data and not instructions</td>
 <td>It is a notice: the model can still get it wrong</td>
 </tr>
 <tr>
@@ -463,37 +525,38 @@
 <h2 id="connecting-it">Connecting it</h2>
 <p>Use the full path to your project's <code>spark</code>. The examples use <code>/path/to/my-app/spark</code> and the user <code>admin</code>.</p>
 <h3 id="claude-code">Claude Code</h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>claude<span class="w"> </span>mcp<span class="w"> </span>add<span class="w"> </span>ragnos<span class="w"> </span>--<span class="w"> </span>php<span class="w"> </span>/path/to/my-app/spark<span class="w"> </span>ragnos:mcp<span class="w"> </span>--no-header<span class="w"> </span>--user<span class="o">=</span>admin
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>claude<span class="w"> </span>mcp<span class="w"> </span>add<span class="w"> </span>ragnos<span class="w"> </span>--<span class="w"> </span>php<span class="w"> </span>/path/to/my-app/spark<span class="w"> </span>ragnos:mcp<span class="w"> </span>--no-header<span class="w"> </span>--user<span class="o">=</span>admin
 </code></pre></div>
 <h3 id="claude-desktop">Claude Desktop</h3>
 <p>In <em>Settings &gt; Developer &gt; Edit config</em> (<code>claude_desktop_config.json</code>):</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="p">{</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">  </span><span class="nt">"mcpServers"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">    </span><span class="nt">"ragnos"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">      </span><span class="nt">"command"</span><span class="p">:</span><span class="w"> </span><span class="s2">"php"</span><span class="p">,</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">      </span><span class="nt">"args"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"/path/to/my-app/spark"</span><span class="p">,</span><span class="w"> </span><span class="s2">"ragnos:mcp"</span><span class="p">,</span><span class="w"> </span><span class="s2">"--no-header"</span><span class="p">,</span><span class="w"> </span><span class="s2">"--user=admin"</span><span class="p">]</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">    </span><span class="p">}</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="w">  </span><span class="p">}</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="p">}</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="p">{</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="w">  </span><span class="nt">"mcpServers"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">    </span><span class="nt">"ragnos"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="w">      </span><span class="nt">"command"</span><span class="p">:</span><span class="w"> </span><span class="s2">"php"</span><span class="p">,</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="w">      </span><span class="nt">"args"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"/path/to/my-app/spark"</span><span class="p">,</span><span class="w"> </span><span class="s2">"ragnos:mcp"</span><span class="p">,</span><span class="w"> </span><span class="s2">"--no-header"</span><span class="p">,</span><span class="w"> </span><span class="s2">"--user=admin"</span><span class="p">]</span>
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="w">    </span><span class="p">}</span>
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="w">  </span><span class="p">}</span>
+<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="p">}</span>
 </code></pre></div>
 <h3 id="cursor">Cursor</h3>
 <p>In your project's <code>.cursor/mcp.json</code>, the same <code>mcpServers</code> block as Claude Desktop.</p>
 <h3 id="vs-code-github-copilot">VS Code (GitHub Copilot)</h3>
 <p>In <code>.vscode/mcp.json</code>:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="p">{</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">  </span><span class="nt">"servers"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">    </span><span class="nt">"ragnos"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">      </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"stdio"</span><span class="p">,</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="w">      </span><span class="nt">"command"</span><span class="p">:</span><span class="w"> </span><span class="s2">"php"</span><span class="p">,</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="w">      </span><span class="nt">"args"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"${workspaceFolder}/spark"</span><span class="p">,</span><span class="w"> </span><span class="s2">"ragnos:mcp"</span><span class="p">,</span><span class="w"> </span><span class="s2">"--no-header"</span><span class="p">,</span><span class="w"> </span><span class="s2">"--user=admin"</span><span class="p">]</span>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="w">    </span><span class="p">}</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="w">  </span><span class="p">}</span>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="p">}</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="p">{</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="w">  </span><span class="nt">"servers"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="w">    </span><span class="nt">"ragnos"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="w">      </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"stdio"</span><span class="p">,</span>
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="w">      </span><span class="nt">"command"</span><span class="p">:</span><span class="w"> </span><span class="s2">"php"</span><span class="p">,</span>
+<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="w">      </span><span class="nt">"args"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"${workspaceFolder}/spark"</span><span class="p">,</span><span class="w"> </span><span class="s2">"ragnos:mcp"</span><span class="p">,</span><span class="w"> </span><span class="s2">"--no-header"</span><span class="p">,</span><span class="w"> </span><span class="s2">"--user=admin"</span><span class="p">]</span>
+<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="w">    </span><span class="p">}</span>
+<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="w">  </span><span class="p">}</span>
+<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a><span class="p">}</span>
 </code></pre></div>
 <p>On Windows, if <code>php</code> isn't on the PATH, use its full path (for example <code>C:\\php\\php.exe</code>).</p>
 <h2 id="example-questions">Example questions</h2>
 <ul>
 <li>"Which customers in France have a credit limit above 50,000?"</li>
+<li>"How much was collected per month in 2004?"</li>
 <li>"Show me order 10100 with its data."</li>
 <li>"With <code>--write</code>: change customer 103's phone to 40.32.2556."</li>
 <li>"With <code>--dev</code>: propose a dataset for the <code>payments</code> table as <code>Tienda/Cobros</code>."</li>
