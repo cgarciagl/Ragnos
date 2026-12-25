@@ -52,6 +52,10 @@ final class ChatSession
     /** @var list<array{tool: string, args: array<mixed>|null, error: bool}> */
     private array $queries = [];
 
+    /** Se le devuelve una vez cuando contesta sin haber consultado nada. */
+    private const RETRY = 'Esa respuesta no salió de ninguna consulta. Consulta los datos con las herramientas y responde de nuevo a mi pregunta. '
+        . 'Si de verdad no hace falta consultar, repite la respuesta sin cifras.';
+
     /** @param list<array<string, mixed>> $entries entradas de $Ragnos_openapi_controllers que el chat puede usar */
     public function __construct(private ChatConfig $config, private ChatProvider $provider, array $entries, McpIdentity $user)
     {
@@ -90,6 +94,7 @@ final class ChatSession
         $in      = $out = 0;
         $sources = [];
         $this->queries = [];
+        $retried = false;
         for ($call = 1; $call <= self::MAX_CALLS; $call++) {
             $reply = $this->provider->send($system, $tools, $messages, $deadline, $keepGoing);
             $in  += $reply->tokensIn;
@@ -102,6 +107,19 @@ final class ChatSession
                 $text = trim($reply->text);
                 if ($text === '') {
                     throw new ChatException($reply->truncated ? 'too_long' : 'empty', 'Respuesta vacía del modelo');
+                }
+                if ($sources === []) {
+                    // Sin una consulta detrás, una cifra es inventada aunque parezca real.
+                    $invented = self::newFigures($text, $question, $history);
+                    if (!$retried && $call < self::MAX_CALLS && ($invented || preg_match('/\d/', $question) === 1)) {
+                        $retried    = true;
+                        $messages[] = ['role' => 'assistant', 'raw' => $reply->raw];
+                        $messages[] = ['role' => 'user', 'text' => self::RETRY];
+                        continue;
+                    }
+                    if ($invented) {
+                        throw new ChatException('unsourced', 'El modelo dio cifras sin consultar');
+                    }
                 }
 
                 return new ChatAnswer($text . ($reply->truncated ? ' …' : ''), array_values($sources), $this->queries, $in, $out, $call);
@@ -136,6 +154,27 @@ final class ChatSession
         throw new ChatException('too_many_steps');
     }
 
+    /**
+     * ¿La respuesta trae números que no están en la pregunta ni en lo ya conversado?
+     * No cuentan los de una lista numerada ni la fecha de hoy.
+     *
+     * @param list<array{q: string, a: string}> $history
+     */
+    private static function newFigures(string $text, string $question, array $history): bool
+    {
+        $figures = static function (string $text): array {
+            preg_match_all('/(?<![\p{L}\d_])\d+(?:[.,]\d+)*/u', $text, $found);
+
+            return array_map(static fn (string $figure): string => (string) preg_replace('/\D/', '', $figure), $found[0]);
+        };
+        $known = $question . ' ' . date('Y-m-d');
+        foreach ($history as $turn) {
+            $known .= " {$turn['q']} {$turn['a']}";
+        }
+
+        return array_diff($figures((string) preg_replace('/^\s*\d+[.)]\s/m', '', $text)), $figures($known)) !== [];
+    }
+
     /** @return list<array{tool: string, args: array<mixed>|null, error: bool}> lo consultado hasta ahora, aunque la pregunta falle */
     public function queries(): array
     {
@@ -145,7 +184,30 @@ final class ChatSession
     /** @return array<string, array<string, mixed>> datasets que esta persona puede leer (ver DatasetGateway::catalog()) */
     public function catalog(): array
     {
-        return $this->catalog ??= $this->isolated(fn (): array => $this->gateway->catalog());
+        return $this->catalog ??= self::withoutRepeatedDetails($this->isolated(fn (): array => $this->gateway->catalog()));
+    }
+
+    /**
+     * Quita el detalle cuya tabla ya se consulta completa en otro dataset (los
+     * pagos de un cliente, si también está Pagos): dice lo mismo, pide un
+     * maestro y el modelo suele elegirlo por error.
+     *
+     * @param array<string, array<string, mixed>> $catalog
+     * @return array<string, array<string, mixed>>
+     */
+    private static function withoutRepeatedDetails(array $catalog): array
+    {
+        $whole = array_column(array_filter($catalog, static fn (array $info): bool => !isset($info['detailOf'])), 'table');
+        $kept  = array_filter($catalog, static fn (array $info): bool => !isset($info['detailOf']) || !in_array($info['table'], $whole, true));
+        foreach ($kept as $id => $info) {
+            foreach ($info['fields'] as $i => $field) {
+                if (isset($field['references']) && !isset($kept[$field['references']])) {
+                    unset($kept[$id]['fields'][$i]['references']);
+                }
+            }
+        }
+
+        return $kept;
     }
 
     /** @return array{text: string, error: bool} */
@@ -241,7 +303,7 @@ final class ChatSession
         return "Eres el asistente de consulta de «{$title}», un sistema de gestión. Respondes preguntas sobre sus datos a la persona que tiene la sesión abierta.\n\n"
             . 'Hoy es ' . date('Y-m-d') . ". Los datos pueden ser de cualquier año, también muy anteriores.\n\n"
             . "Reglas:\n"
-            . "- Todo dato de la respuesta sale de una consulta hecha en esta conversación. No inventes ni supongas valores; si no lo encuentras, dilo.\n"
+            . "- Todo dato de la respuesta sale de una consulta que haces ahora, también cuando la pregunta sigue a una anterior. No inventes ni supongas valores; si no lo encuentras, dilo.\n"
             . "- Si preguntan por un nombre, un año o una fecha, consúltalo antes de decir que no hay.\n"
             . "- Para cuántos, cuánto, por mes o los que más, usa ragnos_aggregate: no sumes ni cuentes filas tú.\n"
             . "- Pide solo las columnas y filas que hacen falta. Si puedes hacer varias consultas independientes, pídelas juntas.\n"

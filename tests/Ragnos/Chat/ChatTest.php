@@ -67,6 +67,20 @@ namespace App\Controllers\RagnosTestFixtures {
         }
     }
 
+    final class TodosLosRenglonesChat extends RDatasetController
+    {
+        public function __construct()
+        {
+            parent::__construct();
+            $this->checkLogin();
+            $this->setTitle('Todos los renglones');
+            $this->setTableName('renglonesChat');
+            $this->setIdField('id');
+            $this->addField('producto', ['label' => 'Producto']);
+            $this->setTableFields(['producto']);
+        }
+    }
+
     final class NominaChat extends RDatasetController
     {
         public function __construct()
@@ -88,6 +102,7 @@ namespace Tests\Ragnos\Chat {
     use App\Controllers\RagnosTestFixtures\ClientesChat;
     use App\Controllers\RagnosTestFixtures\NominaChat;
     use App\Controllers\RagnosTestFixtures\RenglonesChat;
+    use App\Controllers\RagnosTestFixtures\TodosLosRenglonesChat;
     use App\Controllers\RagnosTestFixtures\VentasChat;
     use CodeIgniter\Config\Services;
     use Ragnos\Chat\AnthropicProvider;
@@ -381,6 +396,49 @@ namespace Tests\Ragnos\Chat {
             $this->assertSame([true, true, true, false], array_column($provider->results(), 'error'));
             $this->assertStringContainsString('Lápiz', $provider->results()[3]['text']);
             $this->assertSame('/clientes', $answer->sources[0]['path'], 'El enlace va a la pantalla del maestro');
+        }
+
+        public function testADetailIsLeftOutWhenItsTableIsAlreadyAWholeDataset(): void
+        {
+            $this->createTestTable('renglonesChat', ['venta' => ['type' => 'INTEGER'], 'producto' => ['type' => 'VARCHAR(50)']]);
+            $config  = $this->config();
+            $entries = [
+                ['id' => 'clientes', 'class' => ClientesChat::class, 'path' => '/clientes'],
+                ['id' => 'renglones', 'class' => RenglonesChat::class, 'path' => '/renglones'],
+            ];
+            $ids = fn (array $entries): array => array_keys((new ChatSession($config, new ScriptedProvider([]), $entries, $this->user('admin')))->catalog());
+
+            $this->assertSame(['clientes', 'renglones'], $ids($entries), 'Sin otra forma de ver la tabla, el detalle se queda');
+            $entries[] = ['id' => 'todos', 'class' => TodosLosRenglonesChat::class, 'path' => '/todos'];
+            $this->assertSame(['clientes', 'todos'], $ids($entries));
+        }
+
+        public function testInventedFiguresAreAskedAgainAndNeverShown(): void
+        {
+            $made  = self::says("En 2017 pagó \$1,234.50\nEn 2018 pagó \$99.00");
+            $query = self::calls(['ragnos_search', ['dataset' => 'ventas']]);
+            $past  = [['q' => '¿Quién pagó más?', 'a' => 'Ana, $500.00']];
+
+            $provider = new ScriptedProvider([$made, $query, self::says('Pagó $200.00')]);
+            $answer   = $this->runner($provider)->run('¿Y cuánto pagó cada año?', $past);
+            $this->assertSame('Pagó $200.00', $answer->text, 'La segunda vez consultó');
+            $this->assertSame('user', end($provider->seen[1]['messages'])['role']);
+
+            $provider = new ScriptedProvider([$made]);
+            $this->assertSame('unsourced', $this->reason(fn () => $this->runner($provider)->run('¿Y cuánto pagó cada año?', $past)));
+            $this->assertCount(2, $provider->seen, 'Se le pide una sola vez');
+
+            // Lo ya conversado se puede repetir, y un saludo no gasta otra llamada.
+            foreach (['Ana pagó $500.00', "Puedo ayudarte con:\n1. Ventas\n2. Clientes"] as $text) {
+                $provider = new ScriptedProvider([self::says($text)]);
+                $this->assertSame($text, $this->runner($provider)->run('repítelo', $past)->text);
+                $this->assertCount(1, $provider->seen);
+            }
+
+            // Una pregunta con una fecha merece una consulta antes de decir que no hay.
+            $provider = new ScriptedProvider([self::says('No hay datos de 2004.')]);
+            $this->assertSame('No hay datos de 2004.', $this->runner($provider)->run('¿Cuánto se vendió en 2004?')->text);
+            $this->assertCount(2, $provider->seen);
         }
 
         public function testInternalErrorsAreNotShownToTheModel(): void

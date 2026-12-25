@@ -28,6 +28,7 @@ return [
     'error_rejected'       => 'El chat no está bien configurado (el servicio rechazó la petición). Avisa al administrador del sistema.',
     'error_refused'        => 'El asistente no puede responder esa pregunta.',
     'error_empty'          => 'El asistente no dio una respuesta. Intenta decirlo de otra forma.',
+    'error_unsourced'      => 'El asistente dio cifras sin consultar tus datos, así que no se muestran. Pregunta de nuevo, con el nombre o la fecha completos.',
     'error_too_long'       => 'La respuesta salió demasiado larga. Pide menos datos a la vez.',
     'error_too_many_steps' => 'La pregunta necesitó demasiadas consultas. Divídela en partes.',
     'error_no_datasets'    => 'No tienes acceso a ninguno de los datos que el chat puede consultar.',

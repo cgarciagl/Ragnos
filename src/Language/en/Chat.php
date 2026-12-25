@@ -28,6 +28,7 @@ return [
     'error_rejected'       => 'The chat is not set up correctly (the service rejected the request). Tell the system administrator.',
     'error_refused'        => 'The assistant cannot answer that question.',
     'error_empty'          => 'The assistant gave no answer. Try asking in another way.',
+    'error_unsourced'      => 'The assistant gave figures without looking up your data, so they are not shown. Ask again, with the full name or date.',
     'error_too_long'       => 'The answer was too long. Ask for less data at a time.',
     'error_too_many_steps' => 'The question needed too many queries. Split it into parts.',
     'error_no_datasets'    => 'You do not have access to any of the data the chat can look up.',

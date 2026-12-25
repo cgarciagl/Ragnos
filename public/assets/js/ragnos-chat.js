@@ -147,6 +147,10 @@
     };
 
     const showAnswer = (node, turn) => {
+      if (!turn.sources?.length) {
+        // Arriba, antes de leer: nada de lo que sigue sale de los datos.
+        node.append(el("div", "small rounded px-2 py-1 mb-2 text-warning-emphasis bg-warning-subtle", texts.unsourced));
+      }
       const body = el("div", "text-break");
       body.append(render(turn.a));
       node.append(body);
@@ -159,9 +163,6 @@
           list.append(link);
         });
         node.append(list);
-      } else {
-        // Una cifra sin consulta detrás no sale de los datos: que se note.
-        node.append(el("div", "small text-body-secondary", texts.unsourced));
       }
     };
 

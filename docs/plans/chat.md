@@ -84,4 +84,7 @@ La base de datos no se envía. Viajan la lista de campos y el resultado de cada 
   menos de 100 de salida por pregunta sencilla, en dos llamadas. Con sus errores se ajustó: `sort` sin `group_by`,
   `contains` sin coincidencias en una lista y un detalle sin maestro válido devuelven un error que explica, y el
   panel avisa cuando se respondió sin consultar. Ese modelo aún falla en preguntas por año.
+- 2026-12-25: `qwen3.5:9b` inventó una tabla de montos sin consultar en una pregunta de seguimiento. Ahora una respuesta
+  con cifras nuevas y sin consulta se le devuelve una vez y, si insiste, no se muestra (`ChatSession::newFigures`).
+  Los detalles cuya tabla ya está completa en otro dataset salen de la lista: el modelo los elegía por error.
 - 2026-12-25: probado con Shield (sesión, grupos y registro). Suite completa en los seis motores (CI).
