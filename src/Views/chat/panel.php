@@ -5,7 +5,7 @@ if (! \Ragnos\Chat\ChatAccess::available()) {
 }
 $chatConfig = new \Ragnos\Chat\ChatConfig();
 $chatTexts  = [];
-foreach (['thinking', 'sources', 'you', 'assistant', 'stopped', 'session', 'network'] as $chatKey) {
+foreach (['thinking', 'sources', 'unsourced', 'you', 'assistant', 'stopped', 'session', 'network'] as $chatKey) {
     $chatTexts[$chatKey] = lang("Chat.{$chatKey}");
 }
 ?>

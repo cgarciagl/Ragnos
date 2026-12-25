@@ -15,6 +15,7 @@ return [
     'thinking'             => 'Thinking…',
     'step'                 => 'Looking at {0}…',
     'sources'              => 'Looked up in:',
+    'unsourced'            => 'Answered without looking up your data.',
     'you'                  => 'You',
     'assistant'            => 'Assistant',
     'stopped'              => 'Stopped.',

@@ -15,6 +15,7 @@ return [
     'thinking'             => 'Pensando…',
     'step'                 => 'Consultando {0}…',
     'sources'              => 'Consultado em:',
+    'unsourced'            => 'Respondeu sem consultar seus dados.',
     'you'                  => 'Você',
     'assistant'            => 'Assistente',
     'stopped'              => 'Interrompida.',

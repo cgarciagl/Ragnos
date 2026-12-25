@@ -159,6 +159,9 @@
           list.append(link);
         });
         node.append(list);
+      } else {
+        // Una cifra sin consulta detrás no sale de los datos: que se note.
+        node.append(el("div", "small text-body-secondary", texts.unsourced));
       }
     };
 

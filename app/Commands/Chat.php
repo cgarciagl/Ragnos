@@ -97,6 +97,9 @@ class Chat extends BaseCommand
         CLI::newLine();
         CLI::write($answer->text);
         CLI::newLine();
+        if ($answer->sources === []) {
+            CLI::write(lang('Chat.unsourced'), 'yellow');
+        }
         foreach ($answer->queries as $query) {
             CLI::write(($query['error'] ? '✗ ' : '· ') . $query['tool'] . ' ' . json_encode($query['args'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), 'dark_gray');
         }

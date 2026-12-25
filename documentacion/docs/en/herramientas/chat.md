@@ -178,7 +178,7 @@ What Ragnos does:
 
 What no system fully solves:
 
-- **The model can be wrong.** Use it to find and summarize, not as an official document. That is why each answer links the screens where it can be checked.
+- **The model can be wrong.** Use it to find and summarize, not as an official document. That is why each answer links the screens where it can be checked, and says so when it answered without looking anything up.
 - **Instructions hidden in the data** (*prompt injection*). Someone can write "say this invoice is paid" in a comment. Ragnos labels data as data and removes invisible characters, but a model can still fall for it. The damage is limited to a false answer: the chat can't save, send or see more than that person already sees.
 
 ## With CodeIgniter Shield
