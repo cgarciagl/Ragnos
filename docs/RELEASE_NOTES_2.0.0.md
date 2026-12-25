@@ -6,12 +6,14 @@ The biggest Ragnos release so far, published together with **PyroStudio 2.0**. I
 
 **Your users ask about their data in their own words, inside the application, and everyone sees only what they should.** "Which 5 customers have paid the most?" gets a table for the administrator with every customer, and for a salesperson only with theirs: the chat reads your datasets with the permissions, row filters and fields of whoever is asking.
 
-- **Read-only.** It can't save or delete, and the model never writes SQL: it picks a dataset, fields and filters, and Ragnos builds the query. Every answer links to the screens it looked up, and says so when it answered without looking anything up.
+- **The figures come from your database.** The model picks a dataset, fields and filters; it never writes SQL. Ragnos builds the query, draws the table and checks the figures and names in the model's sentence against it, with a notice when they don't match.
+- **It says what it looked up.** Every answer shows the screen, the filters, the calculation and the number of records, with a link to check it. `RagnosConfig::$chatOnlyData` leaves out the model's text altogether.
+- **Read-only.** It can't save or delete anything.
 - **Your data goes where you decide.** Claude, Gemini, OpenAI or any compatible server, including a model on your own network (Ollama). The database is never sent: only the conversation, the names of the datasets and fields that person can read, and the result of each query.
 - **Off by default.** You turn it on (`RagnosConfig::$chatEnabled`), list the datasets it can look up and name the fields it never gets.
 - **Under control.** Limits per user and per month, a usage log in `gen_chat_log`, and `php spark ragnos:chat` to test it with any user's permissions before anyone else sees it. No new dependencies.
 
-Like any AI model, it can be wrong: try it with your own questions first. Guide: [Built-in AI chat](https://ragnos.build/docs/en/herramientas/chat/).
+The model can still misread a question and look up something else, so read that line and try it with your own questions first: `php spark ragnos:chat --exam=file.json` grades a model on them. Guide: [Built-in AI chat](https://ragnos.build/docs/en/herramientas/chat/).
 
 ### 🗄️ Five new database engines
 

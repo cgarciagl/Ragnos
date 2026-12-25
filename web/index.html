@@ -364,8 +364,8 @@
           <video data-lang="en" class="hidden" controls muted playsinline preload="none" width="1200" height="750" poster="./assets/img/chat/video-en.jpg" aria-label="Silent video: two people ask the chat the same question and each gets their own answer">
             <source src="./assets/video/chat-en.mp4" type="video/mp4" />
           </video>
-          <figcaption data-lang="es">Respuestas reales de un modelo abierto (Qwen 3.5, 9B) instalado en el mismo servidor, con los datos de la demo. Recortamos la espera: ese equipo no tiene tarjeta gráfica.</figcaption>
-          <figcaption data-lang="en" class="hidden">Real answers from an open model (Qwen 3.5, 9B) running on the same server, with the demo data. The waiting time is cut: that machine has no graphics card.</figcaption>
+          <figcaption data-lang="es">Respuestas reales de Gemini 3.5 Flash-Lite con los datos de la demo. Recortamos parte de la espera.</figcaption>
+          <figcaption data-lang="en" class="hidden">Real answers from Gemini 3.5 Flash-Lite with the demo data. Part of the waiting time is cut.</figcaption>
         </figure>
 
         <div class="chat-pair">
@@ -398,16 +398,16 @@
             <p data-lang="en" class="hidden">The chat reads your datasets through <code>setPermissions()</code> and <code>_filters()</code>, just like the screens. What a person can't see never reaches the model.</p>
           </li>
           <li>
-            <h3 data-lang="es">Solo consulta</h3>
-            <h3 data-lang="en" class="hidden">Read-only</h3>
-            <p data-lang="es">No guarda, no borra y no escribe SQL: Ragnos arma cada consulta y enlaza la pantalla de donde salió el dato. Como toda IA, puede equivocarse: ahí lo compruebas.</p>
-            <p data-lang="en" class="hidden">It can't save or delete, and it doesn't write SQL: Ragnos builds each query and links the screen the data came from. Like any AI, it can be wrong: that is where you check.</p>
+            <h3 data-lang="es">Las cifras salen de tu base</h3>
+            <h3 data-lang="en" class="hidden">The figures come from your database</h3>
+            <p data-lang="es">Ragnos arma la consulta, pinta la tabla y coteja con ella las cifras y los nombres que escribe el modelo. La IA puede entender otra pregunta: por eso cada respuesta dice qué se consultó y enlaza su pantalla.</p>
+            <p data-lang="en" class="hidden">Ragnos builds the query, draws the table and checks the figures and names the model writes against it. The AI can misread a question: that is why every answer says what was looked up and links its screen.</p>
           </li>
           <li>
             <h3 data-lang="es">Tú decides a dónde van los datos</h3>
             <h3 data-lang="en" class="hidden">You decide where the data goes</h3>
-            <p data-lang="es">Conéctalo a Claude, a Gemini, a OpenAI o a un modelo en tu propia red. Viene apagado, y tú eliges qué datasets y campos participan.</p>
-            <p data-lang="en" class="hidden">Connect it to Claude, Gemini, OpenAI or a model on your own network. It ships turned off, and you choose which datasets and fields take part.</p>
+            <p data-lang="es">Conéctalo a Claude, a Gemini, a OpenAI o a un modelo en tu propia red. Viene apagado, solo consulta, y tú eliges qué datasets y campos participan.</p>
+            <p data-lang="en" class="hidden">Connect it to Claude, Gemini, OpenAI or a model on your own network. It ships turned off, it is read-only, and you choose which datasets and fields take part.</p>
           </li>
         </ul>
 
