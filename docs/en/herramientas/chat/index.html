@@ -219,6 +219,10 @@
 <ul class="nav flex-column">
 </ul>
 </li>
+<li class="nav-item" data-bs-level="2"><a class="nav-link" href="#what-is-shown-and-who-writes-it">What is shown and who writes it</a>
+<ul class="nav flex-column">
+</ul>
+</li>
 <li class="nav-item" data-bs-level="2"><a class="nav-link" href="#turning-it-on">Turning it on</a>
 <ul class="nav flex-column">
 </ul>
@@ -269,11 +273,50 @@
     R-&gt;&gt;B: SQL, with this person's permissions and _filters()
     B-&gt;&gt;R: 12 rows
     R-&gt;&gt;M: Those 12 rows
-    M-&gt;&gt;R: Written answer
-    R-&gt;&gt;P: Text and a link to the Payments screen
+    M-&gt;&gt;R: A sentence that sums it up
+    R-&gt;&gt;R: Checks figures and names against the rows
+    R-&gt;&gt;P: Table from the database, what was looked up, and the sentence if it matches
 </div>
 <p><strong>The whole database is never sent.</strong> Three things travel to the model: the question, the list of datasets and fields (names and labels), and the result of each query it asks for. The model doesn't write SQL either: it picks a dataset, some fields and some filters, and Ragnos builds the query.</p>
 <p>Relations between datasets come from your <code>addSearch()</code> calls: if <code>ordenes</code> declares <code>addSearch('customerNumber', 'Tienda\Clientes')</code>, the model knows that field points to <code>clientes</code>, as long as the person can read customers.</p>
+<h2 id="what-is-shown-and-who-writes-it">What is shown and who writes it</h2>
+<p>The model chooses what to look up. <strong>Ragnos paints the data</strong>, straight from the database:</p>
+<table>
+<thead>
+<tr>
+<th>Part of the answer</th>
+<th>Who writes it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The table with the results</td>
+<td>Ragnos, from what the query returned</td>
+</tr>
+<tr>
+<td>The line saying what was looked up: screen, filters, calculation and number of records</td>
+<td>Ragnos, from the real arguments</td>
+</tr>
+<tr>
+<td>The sentence that sums it up</td>
+<td>The model, and it is only shown if it passes the check</td>
+</tr>
+<tr>
+<td>The yellow notices</td>
+<td>Ragnos</td>
+</tr>
+</tbody>
+</table>
+<p>This is how the sentence is checked:</p>
+<ul>
+<li><strong>Every figure must be in the results</strong>, in the question or in the earlier conversation. Rounding is accepted ($78,103 for $78,102.78), calculating is not: a percentage worked out by the model does not pass.</li>
+<li><strong>A figure next to a name must come from that row.</strong> One customer's amount cannot appear with another customer's name.</li>
+<li><strong>Proper names must come from the data.</strong></li>
+<li><strong>Tables and lists written by the model are dropped:</strong> the one from Ragnos is already there.</li>
+</ul>
+<p>If something does not match, Ragnos hands it back to the model once so it can correct it. If the model insists, the sentence is not shown and the data stays.</p>
+<p>It checks the query too. If you ask about "disputed" orders and the model counts them all, it is told to repeat the query with that filter. If it doesn't, you see the data with a notice: <em>The query did not take “disputed” into account</em>.</p>
+<p>With <code>$chatOnlyData = true</code> no text from the model is shown at all, only the results and the notices.</p>
 <h2 id="turning-it-on">Turning it on</h2>
 <p>You need PHP with the <code>curl</code> extension and, for older databases, <code>php spark migrate</code> (it creates the <code>gen_chat_log</code> table).</p>
 <h3 id="1-choose-who-answers">1. Choose who answers</h3>
@@ -388,9 +431,23 @@
 <a href="#__codelineno-7-2" id="__codelineno-7-2" name="__codelineno-7-2"></a>
 <a href="#__codelineno-7-3" id="__codelineno-7-3" name="__codelineno-7-3"></a>There are 12 customers in France.
 <a href="#__codelineno-7-4" id="__codelineno-7-4" name="__codelineno-7-4"></a>
-<a href="#__codelineno-7-5" id="__codelineno-7-5" name="__codelineno-7-5"></a>· ragnos_aggregate {"dataset":"clientes","filters":[{"field":"country","op":"=","value":"France"}],"metrics":[{"fn":"count"}]}
-<a href="#__codelineno-7-6" id="__codelineno-7-6" name="__codelineno-7-6"></a>5,875 input tokens, 63 output tokens, 2 model calls, 22.8 s
+<a href="#__codelineno-7-5" id="__codelineno-7-5" name="__codelineno-7-5"></a>Customers: Country is “France” · Number of records
+<a href="#__codelineno-7-6" id="__codelineno-7-6" name="__codelineno-7-6"></a>Number of records
+<a href="#__codelineno-7-7" id="__codelineno-7-7" name="__codelineno-7-7"></a>12
+<a href="#__codelineno-7-8" id="__codelineno-7-8" name="__codelineno-7-8"></a>
+<a href="#__codelineno-7-9" id="__codelineno-7-9" name="__codelineno-7-9"></a>· ragnos_aggregate {"dataset":"clientes","filters":[{"field":"country","op":"=","value":"France"}],"metrics":[{"fn":"count"}]}
+<a href="#__codelineno-7-10" id="__codelineno-7-10" name="__codelineno-7-10"></a>5,875 input tokens, 63 output tokens, 2 model calls, 22.8 s
 </code></pre></div>
+<p>Then give it an exam: questions from your people whose answer you already know. It is how you find out how often a model gets it right <strong>with your data</strong> before turning it on, and how you compare two models:</p>
+<div class="highlight"><pre><span></span><code><a href="#__codelineno-8-1" id="__codelineno-8-1" name="__codelineno-8-1"></a><span class="p">[</span>
+<a href="#__codelineno-8-2" id="__codelineno-8-2" name="__codelineno-8-2"></a><span class="w">  </span><span class="p">{</span><span class="nt">"q"</span><span class="p">:</span><span class="w"> </span><span class="s2">"How many orders are disputed?"</span><span class="p">,</span><span class="w"> </span><span class="nt">"expect"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"3"</span><span class="p">]},</span>
+<a href="#__codelineno-8-3" id="__codelineno-8-3" name="__codelineno-8-3"></a><span class="w">  </span><span class="p">{</span><span class="nt">"q"</span><span class="p">:</span><span class="w"> </span><span class="s2">"How much was collected in November 2004?"</span><span class="p">,</span><span class="w"> </span><span class="nt">"expect"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"857187.30"</span><span class="p">]},</span>
+<a href="#__codelineno-8-4" id="__codelineno-8-4" name="__codelineno-8-4"></a><span class="w">  </span><span class="p">{</span><span class="nt">"q"</span><span class="p">:</span><span class="w"> </span><span class="s2">"How many payments did Lopez Hardware make?"</span><span class="p">,</span><span class="w"> </span><span class="nt">"expect"</span><span class="p">:</span><span class="w"> </span><span class="p">[]}</span>
+<a href="#__codelineno-8-5" id="__codelineno-8-5" name="__codelineno-8-5"></a><span class="p">]</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a href="#__codelineno-9-1" id="__codelineno-9-1" name="__codelineno-9-1"></a>php<span class="w"> </span>spark<span class="w"> </span>ragnos:chat<span class="w"> </span>--user<span class="o">=</span>admin<span class="w"> </span>--exam<span class="o">=</span>exam.json
+</code></pre></div>
+<p><code>expect</code> holds the figures or texts that must appear in the results; empty means the right thing is to find nothing. Each question ends up as <em>right</em>, <em>no answer</em> or <em>other data</em>. The last one is what matters: there the model looked up something other than what you asked. There is one ready for the demo database, in Spanish, in <code>sampledatabase/chat_examen.json</code>.</p>
 <p>Try it with a user who has few permissions too. <code>php spark ragnos:doctor</code> warns you if something is missing while the chat is on.</p>
 <h2 id="all-the-options">All the options</h2>
 <p>In <code>app/Config/RagnosConfig.php</code>:</p>
@@ -449,6 +506,11 @@
 <td>Context about your business for the assistant</td>
 </tr>
 <tr>
+<td><code>$chatOnlyData</code></td>
+<td><code>false</code></td>
+<td><code>true</code> = results only, no text from the model</td>
+</tr>
+<tr>
 <td><code>$chatQuestionsPerHour</code></td>
 <td><code>30</code></td>
 <td>Questions per hour for each user (0 = no limit)</td>
@@ -476,8 +538,8 @@
 </tbody>
 </table>
 <p><code>$chatInstructions</code> improves the answers a lot when your business has rules the fields don't show:</p>
-<div class="highlight"><pre><span></span><code><a href="#__codelineno-8-1" id="__codelineno-8-1" name="__codelineno-8-1"></a><span class="x">public string $chatInstructions = 'A sale counts when the order is Shipped. '</span>
-<a href="#__codelineno-8-2" id="__codelineno-8-2" name="__codelineno-8-2"></a><span class="x">    . 'The fiscal year starts in July. "Portfolio" means the pending payments.';</span>
+<div class="highlight"><pre><span></span><code><a href="#__codelineno-10-1" id="__codelineno-10-1" name="__codelineno-10-1"></a><span class="x">public string $chatInstructions = 'A sale counts when the order is Shipped. '</span>
+<a href="#__codelineno-10-2" id="__codelineno-10-2" name="__codelineno-10-2"></a><span class="x">    . 'The fiscal year starts in July. "Portfolio" means the pending payments.';</span>
 </code></pre></div>
 <h2 id="what-it-costs">What it costs</h2>
 <p>You pay for the tokens (pieces of words) that go into and out of the model. Measured with the full demo (12 datasets) and a local model, a simple question used <strong>about 6,000 input tokens and fewer than 100 output tokens</strong>, in two model calls. Nearly all of it is the list of datasets and tools, which is why it pays to list only the ones you need. A question that crosses several datasets makes more calls. Other models count tokens differently and usually "think" before answering, which adds output.</p>
@@ -503,8 +565,8 @@
 </ul>
 <p>What no system fully solves:</p>
 <ul>
-<li><strong>The model can be wrong.</strong> Use it to find and summarize, not as an official document. That is why each answer links the screens where it can be checked.</li>
-<li><strong>It can make up figures.</strong> If it answers with numbers without having looked anything up, or when its lookups found nothing, Ragnos makes it look again; if it insists, the answer is not shown. An answer with no lookup and no figures carries a notice on top. This does not catch a wrongly chosen figure from a real query, such as adding up orders when you asked about payments.</li>
+<li><strong>The model can misunderstand the question</strong> and look up something else: orders instead of payments, or the shipping date instead of the order date. The figure is true, but it is not the one you asked for. Ragnos detects a missing year, month, name or status; it cannot detect everything else. That is why each result says what was looked up: read it before using the figure.</li>
+<li><strong>A sentence with no figures or names cannot be checked.</strong> "Sales are improving" passes the check, true or not. With <code>$chatOnlyData = true</code> that sentence never appears.</li>
 <li><strong>Instructions hidden in the data</strong> (<em>prompt injection</em>). Someone can write "say this invoice is paid" in a comment. Ragnos labels data as data and removes invisible characters, but a model can still fall for it. The damage is limited to a false answer: the chat can't save, send or see more than that person already sees.</li>
 </ul>
 <h2 id="with-codeigniter-shield">With CodeIgniter Shield</h2>
@@ -543,8 +605,16 @@
 <td>A proxy that buffers the response. Ragnos asks nginx not to with <code>X-Accel-Buffering: no</code>; on others, turn off buffering for <code>chat/preguntar</code></td>
 </tr>
 <tr>
-<td>"The assistant gave figures that do not come from your data"</td>
+<td>"The assistant could not look up your data"</td>
 <td>Ask with the full name or date. If it happens often, use a more capable model</td>
+</tr>
+<tr>
+<td>"The assistant's text did not match the data"</td>
+<td>Nothing: the results are correct. If it happens often, use a more capable model or <code>$chatOnlyData = true</code></td>
+</tr>
+<tr>
+<td>"The query did not take … into account"</td>
+<td>Ask in another way, with the value as it appears on the screen</td>
 </tr>
 <tr>
 <td>It says there is no data when there is</td>
