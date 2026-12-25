@@ -313,45 +313,83 @@
 </tbody>
 </table>
 <p>Prices as of December 2026; check the current ones on Anthropic's site.</p>
+<h4 id="google-gemini">Google (Gemini)</h4>
+<div class="highlight"><pre><span></span><code><a href="#__codelineno-2-1" id="__codelineno-2-1" name="__codelineno-2-1"></a><span class="x">public bool $chatEnabled = true;</span>
+<a href="#__codelineno-2-2" id="__codelineno-2-2" name="__codelineno-2-2"></a><span class="x">public string $chatProvider = 'google';</span>
+<a href="#__codelineno-2-3" id="__codelineno-2-3" name="__codelineno-2-3"></a><span class="x">public string $chatModel = 'gemini-3.8-flash';</span>
+</code></pre></div>
+<p>Create the key in <a href="https://aistudio.google.com/apikey">Google AI Studio</a> and put it in <code>ragnos.chatApiKey</code>, in <code>.env</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Input / output per million tokens</th>
+<th>Free tier</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gemini-4-argon</code></td>
+<td>4 / 20 USD</td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>gemini-3.8-flash</code></td>
+<td>1.50 / 7.50 USD</td>
+<td>Yes, few requests per day</td>
+</tr>
+<tr>
+<td><code>gemini-3.5-flash-lite</code></td>
+<td>0.30 / 2.50 USD</td>
+<td>Yes, more requests per day</td>
+</tr>
+</tbody>
+</table>
+<p>Prices from January 2027; check the current ones on <a href="https://ai.google.dev/gemini-api/docs/pricing">Google's page</a>. A question takes two or more requests. Your project's free limit is shown in AI Studio and resets at midnight, Pacific time.</p>
+<div class="admonition danger">
+<p class="admonition-title">The free tier is only for tests with made-up data</p>
+<p>Under <a href="https://ai.google.dev/gemini-api/terms">Google's terms</a>, on the free tier what you send and what it answers is used to improve their products, and a person may read it. Google asks you not to send personal, sensitive or confidential data there. Use it with the demo database; for real data, turn on billing for the project.</p>
+<p>The same terms forbid using the service in applications aimed at people under 18 or likely to be used by them, and require the paid tier if your users are in the European Economic Area, Switzerland or the United Kingdom.</p>
+</div>
 <h4 id="a-model-on-your-network-ollama">A model on your network (Ollama)</h4>
 <p>Neither the questions nor the data leave your organization:</p>
-<div class="highlight"><pre><span></span><code><a href="#__codelineno-2-1" id="__codelineno-2-1" name="__codelineno-2-1"></a><span class="x">public bool $chatEnabled = true;</span>
-<a href="#__codelineno-2-2" id="__codelineno-2-2" name="__codelineno-2-2"></a><span class="x">public string $chatProvider = 'openai'; // the format Ollama speaks</span>
-<a href="#__codelineno-2-3" id="__codelineno-2-3" name="__codelineno-2-3"></a><span class="x">public string $chatModel = 'qwen2.5:7b';</span>
-<a href="#__codelineno-2-4" id="__codelineno-2-4" name="__codelineno-2-4"></a><span class="x">public string $chatBaseUrl = 'http://localhost:11434/v1';</span>
+<div class="highlight"><pre><span></span><code><a href="#__codelineno-3-1" id="__codelineno-3-1" name="__codelineno-3-1"></a><span class="x">public bool $chatEnabled = true;</span>
+<a href="#__codelineno-3-2" id="__codelineno-3-2" name="__codelineno-3-2"></a><span class="x">public string $chatProvider = 'openai'; // the format Ollama speaks</span>
+<a href="#__codelineno-3-3" id="__codelineno-3-3" name="__codelineno-3-3"></a><span class="x">public string $chatModel = 'qwen2.5:7b';</span>
+<a href="#__codelineno-3-4" id="__codelineno-3-4" name="__codelineno-3-4"></a><span class="x">public string $chatBaseUrl = 'http://localhost:11434/v1';</span>
 </code></pre></div>
 <p>No key needed. The model must support tools (<em>tool calling</em>), and the server needs a graphics card: without one, an answer can take minutes. Set Ollama's context to 16,000 tokens or more (<code>OLLAMA_CONTEXT_LENGTH=16384</code>): with less, it silently cuts the instructions. A small model makes more mistakes; try it with your own questions before turning it on for everyone.</p>
 <h4 id="another-openai-compatible-server">Another OpenAI-compatible server</h4>
 <p>OpenAI, vLLM, LM Studio, OpenRouter and others that speak <code>chat/completions</code>:</p>
-<div class="highlight"><pre><span></span><code><a href="#__codelineno-3-1" id="__codelineno-3-1" name="__codelineno-3-1"></a><span class="x">public bool $chatEnabled = true;</span>
-<a href="#__codelineno-3-2" id="__codelineno-3-2" name="__codelineno-3-2"></a><span class="x">public string $chatProvider = 'openai';</span>
-<a href="#__codelineno-3-3" id="__codelineno-3-3" name="__codelineno-3-3"></a><span class="x">public string $chatModel = 'the-model';</span>
-<a href="#__codelineno-3-4" id="__codelineno-3-4" name="__codelineno-3-4"></a><span class="x">public string $chatBaseUrl = 'https://server.example.com/v1'; // empty = OpenAI</span>
+<div class="highlight"><pre><span></span><code><a href="#__codelineno-4-1" id="__codelineno-4-1" name="__codelineno-4-1"></a><span class="x">public bool $chatEnabled = true;</span>
+<a href="#__codelineno-4-2" id="__codelineno-4-2" name="__codelineno-4-2"></a><span class="x">public string $chatProvider = 'openai';</span>
+<a href="#__codelineno-4-3" id="__codelineno-4-3" name="__codelineno-4-3"></a><span class="x">public string $chatModel = 'the-model';</span>
+<a href="#__codelineno-4-4" id="__codelineno-4-4" name="__codelineno-4-4"></a><span class="x">public string $chatBaseUrl = 'https://server.example.com/v1'; // empty = OpenAI</span>
 </code></pre></div>
 <p>The key goes in <code>ragnos.chatApiKey</code>, in <code>.env</code>.</p>
 <h3 id="2-choose-what-it-can-look-up">2. Choose what it can look up</h3>
-<div class="highlight"><pre><span></span><code><a href="#__codelineno-4-1" id="__codelineno-4-1" name="__codelineno-4-1"></a><span class="x">// ids from $Ragnos_openapi_controllers</span>
-<a href="#__codelineno-4-2" id="__codelineno-4-2" name="__codelineno-4-2"></a><span class="x">public array $chatDatasets = ['clientes', 'ordenes', 'pagos', 'productos'];</span>
-<a href="#__codelineno-4-3" id="__codelineno-4-3" name="__codelineno-4-3"></a>
-<a href="#__codelineno-4-4" id="__codelineno-4-4" name="__codelineno-4-4"></a><span class="x">// fields the model never gets, even if the person sees them on screen</span>
-<a href="#__codelineno-4-5" id="__codelineno-4-5" name="__codelineno-4-5"></a><span class="x">public array $chatHiddenFields = [</span>
-<a href="#__codelineno-4-6" id="__codelineno-4-6" name="__codelineno-4-6"></a><span class="x">    'clientes' =&gt; ['phone', 'addressLine1'],</span>
-<a href="#__codelineno-4-7" id="__codelineno-4-7" name="__codelineno-4-7"></a><span class="x">];</span>
+<div class="highlight"><pre><span></span><code><a href="#__codelineno-5-1" id="__codelineno-5-1" name="__codelineno-5-1"></a><span class="x">// ids from $Ragnos_openapi_controllers</span>
+<a href="#__codelineno-5-2" id="__codelineno-5-2" name="__codelineno-5-2"></a><span class="x">public array $chatDatasets = ['clientes', 'ordenes', 'pagos', 'productos'];</span>
+<a href="#__codelineno-5-3" id="__codelineno-5-3" name="__codelineno-5-3"></a>
+<a href="#__codelineno-5-4" id="__codelineno-5-4" name="__codelineno-5-4"></a><span class="x">// fields the model never gets, even if the person sees them on screen</span>
+<a href="#__codelineno-5-5" id="__codelineno-5-5" name="__codelineno-5-5"></a><span class="x">public array $chatHiddenFields = [</span>
+<a href="#__codelineno-5-6" id="__codelineno-5-6" name="__codelineno-5-6"></a><span class="x">    'clientes' =&gt; ['phone', 'addressLine1'],</span>
+<a href="#__codelineno-5-7" id="__codelineno-5-7" name="__codelineno-5-7"></a><span class="x">];</span>
 </code></pre></div>
 <p><code>['*']</code> includes them all, users and groups too; listing the ones you need is better. With fewer datasets the model chooses better and each question costs less.</p>
 <p>A hidden field appears nowhere: not in the list, not in the records, and it can't be used to search, filter, sort or add up. If another dataset shows that value through a relation (<code>addSearch()</code>), hide that field as well.</p>
 <h3 id="3-try-it-before-anyone-else">3. Try it before anyone else</h3>
 <p><code>ragnos:chat</code> works even while <code>$chatEnabled</code> is <code>false</code>:</p>
-<div class="highlight"><pre><span></span><code><a href="#__codelineno-5-1" id="__codelineno-5-1" name="__codelineno-5-1"></a>php<span class="w"> </span>spark<span class="w"> </span>ragnos:chat
-<a href="#__codelineno-5-2" id="__codelineno-5-2" name="__codelineno-5-2"></a>php<span class="w"> </span>spark<span class="w"> </span>ragnos:chat<span class="w"> </span>--user<span class="o">=</span>admin<span class="w"> </span><span class="s2">"How many customers are there in France?"</span>
+<div class="highlight"><pre><span></span><code><a href="#__codelineno-6-1" id="__codelineno-6-1" name="__codelineno-6-1"></a>php<span class="w"> </span>spark<span class="w"> </span>ragnos:chat
+<a href="#__codelineno-6-2" id="__codelineno-6-2" name="__codelineno-6-2"></a>php<span class="w"> </span>spark<span class="w"> </span>ragnos:chat<span class="w"> </span>--user<span class="o">=</span>admin<span class="w"> </span><span class="s2">"How many customers are there in France?"</span>
 </code></pre></div>
 <p>The first one checks the configuration and shows this month's usage. The second one asks the question with that user's permissions and shows the queries and the tokens:</p>
-<div class="highlight"><pre><span></span><code><a href="#__codelineno-6-1" id="__codelineno-6-1" name="__codelineno-6-1"></a>Looking at Customers…
-<a href="#__codelineno-6-2" id="__codelineno-6-2" name="__codelineno-6-2"></a>
-<a href="#__codelineno-6-3" id="__codelineno-6-3" name="__codelineno-6-3"></a>There are 12 customers in France.
-<a href="#__codelineno-6-4" id="__codelineno-6-4" name="__codelineno-6-4"></a>
-<a href="#__codelineno-6-5" id="__codelineno-6-5" name="__codelineno-6-5"></a>· ragnos_aggregate {"dataset":"clientes","filters":[{"field":"country","op":"=","value":"France"}],"metrics":[{"fn":"count"}]}
-<a href="#__codelineno-6-6" id="__codelineno-6-6" name="__codelineno-6-6"></a>5,875 input tokens, 63 output tokens, 2 model calls, 22.8 s
+<div class="highlight"><pre><span></span><code><a href="#__codelineno-7-1" id="__codelineno-7-1" name="__codelineno-7-1"></a>Looking at Customers…
+<a href="#__codelineno-7-2" id="__codelineno-7-2" name="__codelineno-7-2"></a>
+<a href="#__codelineno-7-3" id="__codelineno-7-3" name="__codelineno-7-3"></a>There are 12 customers in France.
+<a href="#__codelineno-7-4" id="__codelineno-7-4" name="__codelineno-7-4"></a>
+<a href="#__codelineno-7-5" id="__codelineno-7-5" name="__codelineno-7-5"></a>· ragnos_aggregate {"dataset":"clientes","filters":[{"field":"country","op":"=","value":"France"}],"metrics":[{"fn":"count"}]}
+<a href="#__codelineno-7-6" id="__codelineno-7-6" name="__codelineno-7-6"></a>5,875 input tokens, 63 output tokens, 2 model calls, 22.8 s
 </code></pre></div>
 <p>Try it with a user who has few permissions too. <code>php spark ragnos:doctor</code> warns you if something is missing while the chat is on.</p>
 <h2 id="all-the-options">All the options</h2>
@@ -373,7 +411,7 @@
 <tr>
 <td><code>$chatProvider</code></td>
 <td><code>'anthropic'</code></td>
-<td><code>'anthropic'</code> or <code>'openai'</code> (OpenAI and compatible)</td>
+<td><code>'anthropic'</code>, <code>'google'</code> (Gemini) or <code>'openai'</code> (OpenAI and compatible)</td>
 </tr>
 <tr>
 <td><code>$chatModel</code></td>
@@ -438,8 +476,8 @@
 </tbody>
 </table>
 <p><code>$chatInstructions</code> improves the answers a lot when your business has rules the fields don't show:</p>
-<div class="highlight"><pre><span></span><code><a href="#__codelineno-7-1" id="__codelineno-7-1" name="__codelineno-7-1"></a><span class="x">public string $chatInstructions = 'A sale counts when the order is Shipped. '</span>
-<a href="#__codelineno-7-2" id="__codelineno-7-2" name="__codelineno-7-2"></a><span class="x">    . 'The fiscal year starts in July. "Portfolio" means the pending payments.';</span>
+<div class="highlight"><pre><span></span><code><a href="#__codelineno-8-1" id="__codelineno-8-1" name="__codelineno-8-1"></a><span class="x">public string $chatInstructions = 'A sale counts when the order is Shipped. '</span>
+<a href="#__codelineno-8-2" id="__codelineno-8-2" name="__codelineno-8-2"></a><span class="x">    . 'The fiscal year starts in July. "Portfolio" means the pending payments.';</span>
 </code></pre></div>
 <h2 id="what-it-costs">What it costs</h2>
 <p>You pay for the tokens (pieces of words) that go into and out of the model. Measured with the full demo (12 datasets) and a local model, a simple question used <strong>about 6,000 input tokens and fewer than 100 output tokens</strong>, in two model calls. Nearly all of it is the list of datasets and tools, which is why it pays to list only the ones you need. A question that crosses several datasets makes more calls. Other models count tokens differently and usually "think" before answering, which adds output.</p>
@@ -487,6 +525,10 @@
 <tr>
 <td>"The chat is not set up correctly (key rejected)"</td>
 <td><code>ragnos.chatApiKey</code> in <code>.env</code></td>
+</tr>
+<tr>
+<td>"The chat has used up its quota…"</td>
+<td>The daily limit of the free tier, or your account's balance with the provider</td>
 </tr>
 <tr>
 <td>"…(the service rejected the request)"</td>
