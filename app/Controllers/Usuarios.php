@@ -120,6 +120,12 @@ class Usuarios extends RDatasetController
         }
     }
 
+    /** Mientras la cuenta estuvo borrada, otra pudo tomar su login. */
+    public function _afterRestore(array $record)
+    {
+        $this->assertLoginLibre($record, $record['usu_id']);
+    }
+
     public function _beforeInsert(&$userData)
     {
         $this->assertLoginLibre($userData);

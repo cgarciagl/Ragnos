@@ -39,6 +39,7 @@ $lang['Ragnos_accept'] = 'Accept';
 $lang['Ragnos_cancel'] = 'Cancel';
 $lang['Ragnos_restore_not_found'] = 'That entry holds no copy that can be restored.';
 $lang['Ragnos_restore_exists'] = 'A record with key {0} already exists. Nothing was changed.';
+$lang['Ragnos_restore_newer'] = 'There is a more recent deletion of record {0}: restore that one.';
 $lang['Ragnos_restore_failed'] = 'The record could not be restored.';
 $lang['Ragnos_restore_done'] = 'Record {0} was restored.';
 $lang['Ragnos_restore_masked'] = 'The audit log does not keep these values; enter them again: {0}.';

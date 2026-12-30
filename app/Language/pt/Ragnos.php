@@ -39,6 +39,7 @@ $lang['Ragnos_accept'] = 'Aceitar';
 $lang['Ragnos_cancel'] = 'Cancelar';
 $lang['Ragnos_restore_not_found'] = 'Esse movimento não guarda uma cópia que possa ser restaurada.';
 $lang['Ragnos_restore_exists'] = 'Já existe um registro com a chave {0}. Nada foi alterado.';
+$lang['Ragnos_restore_newer'] = 'Há uma exclusão mais recente do registro {0}: restaure essa.';
 $lang['Ragnos_restore_failed'] = 'Não foi possível restaurar o registro.';
 $lang['Ragnos_restore_done'] = 'O registro {0} foi restaurado.';
 $lang['Ragnos_restore_masked'] = 'O log de auditoria não guarda estes valores; digite-os novamente: {0}.';

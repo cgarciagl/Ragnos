@@ -81,9 +81,13 @@ class Gruposdeusuarios extends RDatasetController
 
     public function _afterDelete()
     {
-        if ((new PermissionStore($this->db, false))->isAvailable()) {
-            $this->db->table(PermissionStore::TABLE)->where('per_grupo', oldValue('gru_id'))->delete();
-        }
+        (new PermissionStore($this->db, false))->setGroupAside((int) oldValue('gru_id'));
+    }
+
+    /** El grupo vuelve con los permisos que tenía, no con los del código. */
+    public function _afterRestore(array $record)
+    {
+        (new PermissionStore($this->db, false))->restoreGroup((int) $record['gru_id']);
     }
 
     private function checkAssociatedUsers($groupId)

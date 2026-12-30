@@ -678,6 +678,12 @@ trait CrudOperationsTrait
                 }
             }
             $record[$this->primaryKey] ??= $id;
+            foreach ($this->ofieldlist as $name => $field) {
+                // Una copia anterior a la limpieza al guardar puede traer HTML peligroso.
+                if ($field->getType() === 'htmltextarea' && is_string($record[$name] ?? null)) {
+                    $record[$name] = \Ragnos\Models\Fields\HtmlCleaner::clean($record[$name]);
+                }
+            }
 
             $this->beginWriteTransaction();
             $table   = fn () => $this->db->table($this->table);
@@ -696,6 +702,7 @@ trait CrudOperationsTrait
             if (!$ok) {
                 throw $this->dbFailure(DbErrorMessage::SAVE, lang('Ragnos.Ragnos_restore_failed'));
             }
+            $this->assertStillUnique($record, $masked);
 
             $isDetail = method_exists($this->controller, 'isDetailDataset') && $this->controller::isDetailDataset();
             if (!$isDetail) {
@@ -718,6 +725,29 @@ trait CrudOperationsTrait
             return null;
         } finally {
             $this->endWriteTransaction();
+        }
+    }
+
+    /**
+     * Mientras estuvo borrado, otro registro pudo tomar un valor is_unique. La
+     * base no siempre tiene una llave única que lo impida.
+     *
+     * @param array<string, mixed> $record
+     * @param list<string>         $masked columnas cuyo valor no guardó la bitácora
+     */
+    private function assertStillUnique(array $record, array $masked): void
+    {
+        foreach ($this->ofieldlist as $name => $field) {
+            $value = $record[$name] ?? null;
+            if ($value === null || $value === '' || in_array($name, $masked, true)
+                || !in_array('is_unique', explode('|', (string) $field->getRules()), true)) {
+                continue;
+            }
+            $others = $this->db->table($this->table)->where($name, $value)
+                ->where($this->primaryKey . ' !=', $record[$this->primaryKey])->countAllResults();
+            if ($others > 0) {
+                throw new \RuntimeException($field->getLabel() . ': ' . lang('Ragnos.Ragnos_db_unique'));
+            }
         }
     }
 

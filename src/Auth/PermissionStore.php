@@ -225,6 +225,34 @@ final class PermissionStore
     }
 
     /**
+     * Al borrar un grupo aparta sus permisos (con la llave en negativo, que
+     * ningún grupo usa): no los hereda un grupo nuevo con el mismo número y
+     * restoreGroup() los devuelve si el grupo se restaura.
+     */
+    public function setGroupAside(int $groupId): void
+    {
+        $this->moveGroup($groupId, -$groupId);
+    }
+
+    /**
+     * Devuelve los permisos de un grupo restaurado desde la bitácora. Sin esto
+     * volvería con los del código, que pueden ser más amplios.
+     */
+    public function restoreGroup(int $groupId): void
+    {
+        $this->moveGroup(-$groupId, $groupId);
+    }
+
+    private function moveGroup(int $from, int $to): void
+    {
+        if ($from === 0 || $this->shield !== null || ! $this->isAvailable()) {
+            return;
+        }
+        $this->db->table(self::TABLE)->where('per_grupo', $to)->delete();
+        $this->db->table(self::TABLE)->where('per_grupo', $from)->update(['per_grupo' => $to]);
+    }
+
+    /**
      * Datasets de app/Controllers que llaman a setPermissions(): los que se
      * pueden editar desde la administración de grupos.
      *

@@ -132,6 +132,9 @@ Cada baja tiene un botón **Restaurar**. El registro vuelve a su tabla con su mi
 
 - **Quién puede:** los administradores que abren el explorador, si el dataset les permite crear o borrar y el registro es visible con sus `_filters()`: igual que al editar o borrar, nadie restaura lo que la grilla le oculta. En un detalle los filtros no se revisan, porque dependen del maestro abierto.
 - **No pisa nada:** si ya existe un registro con esa llave, no se cambia nada y la pantalla lo dice. El botón desaparece cuando el registro ya volvió.
+- **Solo la baja más reciente:** si un registro se borró, volvió y se borró otra vez, vale la última copia; las anteriores tienen datos viejos.
+- **Valores únicos:** si otro registro tomó mientras tanto un valor `is_unique`, no vuelve y la pantalla dice qué campo se repite. Un usuario tampoco vuelve si otra cuenta ya usa su login, aunque cambien las mayúsculas.
+- **Grupos de usuarios:** un grupo vuelve con los permisos que le habías ajustado, no con los del código.
 - **Contraseñas y tokens:** la bitácora no los guarda, así que quedan vacíos, o con un valor que no sirve para entrar si la columna es obligatoria. La pantalla dice cuáles hay que escribir de nuevo. Lo mismo pasa con los valores binarios (una imagen guardada en la tabla).
 - **Solo ese registro:** los renglones que la base borró en cascada no pasaron por el dataset y no están en la bitácora. Si borraste el maestro y sus detalles, restaura primero el maestro.
 - **Registros relacionados que ya no existen:** si la base tiene llaves foráneas, no lo deja volver y la pantalla avisa que falta el valor relacionado; restaura antes el otro registro. Sin llaves foráneas, el registro vuelve y la pantalla dice qué campos `addSearch` hay que revisar.

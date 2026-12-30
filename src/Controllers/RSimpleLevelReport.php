@@ -553,6 +553,8 @@ class RSimpleLevelReport extends BaseController
                 throw new ResponseException(service('response')
                     ->setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
                     ->setHeader('Content-Disposition', self::contentDisposition(basename($fileName)))
+                    // Una excepción no pasa por los filtros "after" (secureheaders).
+                    ->setHeader('X-Content-Type-Options', 'nosniff')
                     ->setBody($content));
             }
         }

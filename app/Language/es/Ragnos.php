@@ -39,6 +39,7 @@ $lang['Ragnos_accept'] = 'Aceptar';
 $lang['Ragnos_cancel'] = 'Cancelar';
 $lang['Ragnos_restore_not_found'] = 'Ese movimiento no guarda una copia que se pueda restaurar.';
 $lang['Ragnos_restore_exists'] = 'Ya existe un registro con la llave {0}. No se cambió nada.';
+$lang['Ragnos_restore_newer'] = 'Hay una baja más reciente del registro {0}: restaura esa.';
 $lang['Ragnos_restore_failed'] = 'No se pudo restaurar el registro.';
 $lang['Ragnos_restore_done'] = 'Se restauró el registro {0}.';
 $lang['Ragnos_restore_masked'] = 'La bitácora no guarda estos valores; escríbelos de nuevo: {0}.';

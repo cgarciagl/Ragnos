@@ -45,6 +45,13 @@ final class RecordRestorer
         }
 
         $table  = (string) $row['table_name'];
+        // Una baja más reciente guardó datos más nuevos: esta copia ya no vale.
+        $newer = $this->db->table(AuditExplorer::TABLE)->where('id >', $auditId)->where('action', 'DELETE')
+            ->where('table_name', $table)->where('record_id', (string) $row['record_id'])->countAllResults();
+        if ($newer > 0) {
+            return $answer(false, lang('Ragnos.Ragnos_restore_newer', [(string) $row['record_id']]));
+        }
+
         $denied = false;
         foreach ($this->datasets($table, $data['dataset'] ?? null) as $class) {
             $result = RDatasetController::probeDataset($class, static function (RDatasetController $c) use ($table, $row, $data, $auditId): ?array {

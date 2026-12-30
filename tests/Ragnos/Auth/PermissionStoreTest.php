@@ -165,4 +165,25 @@ final class PermissionStoreTest extends RagnosTestCase
         $this->as('Ventas');
         $this->assertTrue((new PedidosPermisos())->canInsert());
     }
+
+    public function testARestoredGroupKeepsItsPermissions(): void
+    {
+        $store = new PermissionStore($this->db);
+        $store->save(2, self::DATASET, ['read']);
+        $store->save(3, self::DATASET, []);
+
+        $store->setGroupAside(2);
+        $this->assertSame([], $store->forGroup(2), 'Un grupo nuevo con ese número no los hereda');
+        $this->assertArrayNotHasKey('VENTAS', $store->rowsFor(self::DATASET));
+
+        $store->restoreGroup(2);
+        $this->assertSame([self::DATASET => ['read']], $store->forGroup(2));
+        $this->assertSame([self::DATASET => []], $store->forGroup(3), 'Los demás no cambian');
+
+        $store->setGroupAside(2);
+        $store->save(2, self::DATASET, ['read', 'delete']);
+        $store->setGroupAside(2);
+        $store->restoreGroup(2);
+        $this->assertSame([self::DATASET => ['read', 'delete']], $store->forGroup(2), 'Vale la última baja');
+    }
 }

@@ -596,5 +596,31 @@ class XlsxHelperTest extends CIUnitTestCase
         $this->assertSame('Hello World Zip', $zip->getFromName('test.txt'));
         $zip->close();
     }
-}
 
+    /** Un texto capturado por cualquiera no debe dejar dañado el archivo de todos. */
+    public function testOddAmountsDoNotExceedTheLimitsOfExcel(): void
+    {
+        $this->assertNull(\xlsxParseFormatted('$1.' . str_repeat('0', 300) . '1'));
+        $this->assertNull(\xlsxParseFormatted('1.' . str_repeat('0', 300) . '1%'));
+
+        $rows = [];
+        foreach (range('A', 'Z') as $a) {
+            foreach (range('A', 'Z') as $b) {
+                $rows[] = ['total' => $a . $b . '$1.50'];
+            }
+        }
+        $file = $this->getTempFilePath('.xlsx');
+        $this->assertTrue(\arrayToXLSXFile($rows, $file, false, 'x', ['typed' => true]));
+        $html = '<table><tr><th>Total</th></tr><tr><td>' . implode('</td></tr><tr><td>', array_column($rows, 'total')) . '</td></tr></table>';
+        $fromHtml = $this->getTempFilePath('.xlsx');
+        $this->assertTrue(\htmlToXLSXFile($html, $fromHtml, false, 'x'));
+
+        foreach ([$file, $fromHtml] as $path) {
+            $zip = new \ZipArchive();
+            $zip->open($path);
+            $this->assertLessThanOrEqual(150, preg_match_all('/<numFmt /', (string) $zip->getFromName('xl/styles.xml')));
+            $this->assertStringContainsString('ZZ$1.50', (string) $zip->getFromName('xl/worksheets/sheet1.xml'), 'Los demás salen como texto');
+            $zip->close();
+        }
+    }
+}

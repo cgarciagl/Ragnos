@@ -171,9 +171,27 @@ if (!function_exists('xlsxParseFormatted')) {
      */
     function xlsxParseFormatted(string $text, string $decimal = '.', string $symbol = '', bool $slashDates = true): ?array
     {
-        return xlsxParseMoney($text, $decimal, $symbol)
+        $cell = xlsxParseMoney($text, $decimal, $symbol)
             ?? xlsxParsePercent($text, $decimal)
             ?? ($slashDates || !str_contains($text, '/') ? xlsxParseDate($text) : null);
+
+        // Excel admite 30 decimales y 255 caracteres por formato; con uno más
+        // largo da el archivo por dañado. Un texto así no es un importe.
+        return $cell !== null && strlen($cell['format']) <= 60 ? $cell : null;
+    }
+}
+
+if (!function_exists('xlsxHasRoomForFormat')) {
+    /**
+     * Excel admite unos 200 formatos propios por libro y con más da el archivo
+     * por dañado. Pasado el tope, los importes con otro símbolo salen como texto:
+     * así, lo que alguien capture en un campo no inutiliza la exportación de todos.
+     *
+     * @param array<string, int> $styles formatos ya usados
+     */
+    function xlsxHasRoomForFormat(array $styles, string $key): bool
+    {
+        return isset($styles[$key]) || count($styles) < 150;
     }
 }
 
@@ -524,7 +542,8 @@ if (!function_exists('arrayToXLSXFile')) {
                         $number = xlsxParseLocaleNumber($val, $decimalSep);
                         if ($number !== null) {
                             $val = $number;
-                        } elseif (($cell = xlsxParseFormatted($val, $decimalSep, $moneySymbol, !isset($notDayFirst[$cIdx]))) !== null) {
+                        } elseif (($cell = xlsxParseFormatted($val, $decimalSep, $moneySymbol, !isset($notDayFirst[$cIdx]))) !== null
+                            && xlsxHasRoomForFormat($formatStyles, $cell['format'])) {
                             $val   = $cell['value'];
                             $style = $formatStyles[$cell['format']] ??= 3 + count($formatStyles);
                         }
@@ -1033,7 +1052,7 @@ if (!function_exists('htmlToXLSXFile')) {
                         } elseif (!$isHeader) {
                             // Importes, porcentajes y fechas: valor real con el mismo aspecto
                             $typed = xlsxParseFormatted($cleanText, $decimalSeparator, $moneySymbol, !isset($notDayFirst[$cIdx]));
-                            if ($typed !== null) {
+                            if ($typed !== null && xlsxHasRoomForFormat($formatStyles, $style . '|' . $typed['format'])) {
                                 $isNum  = true;
                                 $numVal = $typed['value'];
                                 $style  = $formatStyles[$style . '|' . $typed['format']] ??= 15 + count($formatStyles);

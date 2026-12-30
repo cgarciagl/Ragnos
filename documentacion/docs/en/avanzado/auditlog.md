@@ -132,6 +132,9 @@ Every deletion has a **Restore** button. The record goes back to its table with 
 
 - **Who can:** the administrators who open the explorer, if the dataset lets them insert or delete and the record is visible through its `_filters()`: as with editing and deleting, nobody restores what the grid hides from them. In a detail dataset the filters are not checked, because they depend on the open master.
 - **It overwrites nothing:** if a record with that key already exists, nothing changes and the screen says so. The button disappears once the record is back.
+- **Only the latest deletion:** if a record was deleted, came back and was deleted again, the last copy counts; the earlier ones hold old data.
+- **Unique values:** if another record took an `is_unique` value in the meantime, the record does not come back and the screen says which field is repeated. A user does not come back either if another account already uses that login, even with different capitals.
+- **User groups:** a group comes back with the permissions you had set for it, not with the ones in the code.
 - **Passwords and tokens:** the log doesn't store them, so they come back empty, or with a value nobody can sign in with if the column is required. The screen says which ones must be entered again. The same goes for binary values (an image stored in the table).
 - **Only that record:** rows the database deleted in cascade didn't go through the dataset and aren't in the log. If you deleted a master and its details, restore the master first.
 - **Related records that no longer exist:** if the database has foreign keys, it won't let the record back in and the screen says the related value is missing; restore the other record first. Without foreign keys, the record comes back and the screen says which `addSearch` fields to check.

@@ -10,6 +10,7 @@ namespace App\Controllers\RagnosTestFixtures {
         public static bool $writable = true;
         public static bool $fail = false;
         public static ?string $only = null;
+        public static bool $strict = false;
         /** @var list<array> */
         public static array $restored = [];
 
@@ -24,6 +25,10 @@ namespace App\Controllers\RagnosTestFixtures {
             $this->addField('clave', ['label' => 'Clave', 'type' => 'password']);
             $this->addField('padre', ['label' => 'Padre']);
             $this->addSearch('padre', 'RagnosTestFixtures\\RestorableDataset');
+            if (self::$strict) {
+                $this->addField('nombre', ['label' => 'Nombre', 'rules' => 'required|is_unique']);
+                $this->addField('nota', ['label' => 'Nota', 'type' => 'htmltextarea']);
+            }
             $this->setTableFields(['nombre', 'precio']);
             $this->setUseSoftDeletes(self::$soft);
             $this->setDeletedField('borrado');
@@ -84,6 +89,7 @@ namespace Tests\Ragnos\Audit {
             RestorableDataset::$writable = true;
             RestorableDataset::$fail     = false;
             RestorableDataset::$only     = null;
+            RestorableDataset::$strict   = false;
             RestorableDataset::$restored = [];
         }
 
@@ -148,6 +154,49 @@ namespace Tests\Ragnos\Audit {
             $result = (new RecordRestorer($this->db))->restore($audit);
             $this->assertFalse($result['ok']);
             $this->assertSame('otro', $this->row(3)['nombre']);
+        }
+
+        public function testOnlyTheLatestDeletionCanBeRestored(): void
+        {
+            $old = $this->delete(3);
+            $this->assertTrue((new RecordRestorer($this->db))->restore($old)['ok']);
+            $this->db->table('restaurables')->where('id', 3)->update(['nombre' => 'corregido']);
+            $new = $this->delete(3);
+
+            $this->assertFalse((new RecordRestorer($this->db))->restore($old)['ok'], 'Volvería con datos viejos');
+            $this->assertNull($this->row(3));
+            $this->assertTrue((new RecordRestorer($this->db))->restore($new)['ok']);
+            $this->assertSame('corregido', $this->row(3)['nombre']);
+        }
+
+        public function testAUniqueValueTakenMeanwhileIsNotRepeated(): void
+        {
+            foreach ([false, true] as $soft) {
+                RestorableDataset::$strict = true;
+                RestorableDataset::$soft   = $soft;
+                $id                        = $soft ? 2 : 1;
+                $name                      = $this->row($id)['nombre'];
+                $audit                     = $this->delete($id);
+                $this->db->table('restaurables')->insert(['nombre' => $name, 'clave' => 'x']);
+                $other = (int) $this->db->table('restaurables')->selectMax('id', 'n')->get()->getRow()->n;
+
+                $result = (new RecordRestorer($this->db))->restore($audit);
+                $this->assertFalse($result['ok']);
+                $this->assertStringContainsString('Nombre', $result['message']);
+                $this->assertSame($soft, ($this->row($id)['borrado'] ?? null) !== null, 'Sigue borrado');
+
+                $this->db->table('restaurables')->where('id', $other)->delete();
+                $this->assertTrue((new RecordRestorer($this->db))->restore($audit)['ok']);
+            }
+        }
+
+        public function testRichTextComesBackClean(): void
+        {
+            $this->db->table('restaurables')->where('id', 2)->update(['nota' => '<b>a</b><img src=x onerror=y>']);
+            RestorableDataset::$strict = true;
+            $this->assertTrue((new RecordRestorer($this->db))->restore($this->delete(2))['ok']);
+            $this->assertStringContainsString('<b>a</b>', $this->row(2)['nota']);
+            $this->assertStringNotContainsString('onerror', $this->row(2)['nota']);
         }
 
         public function testSoftDeleteOnlyRemovesTheMark(): void
