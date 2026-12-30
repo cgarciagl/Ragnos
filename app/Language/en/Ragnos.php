@@ -255,6 +255,7 @@ $lang['Ragnos_group_by_year']           = 'By year';
 $lang['Ragnos_group_exact_value']       = 'Exact value';
 $lang['Ragnos_report_active_filters']   = 'Active filters';
 $lang['Ragnos_report_summary']          = 'Summary';
+$lang['Ragnos_report_generated']        = 'Generated';
 $lang['Ragnos_report_subtotal']         = 'Subtotal';
 $lang['Ragnos_report_records_short']    = 'recs';
 $lang['Ragnos_report_grand_total']      = 'Grand total: {0} records';

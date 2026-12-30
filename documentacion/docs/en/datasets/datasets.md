@@ -406,6 +406,10 @@ With bulk actions, the grid shows a checkbox on each row (plus one in the header
 $this->setBulkActions();   // Delete selected (while setCanDelete stays true) and Export selected (Excel)
 ```
 
+*Export selected* writes amounts, percentages and dates as Excel values, not as text:
+
+![The exported files, opened in a spreadsheet; we added the sum in cell E9 ourselves](img/excel_valores_reales.jpg)
+
 You can also declare your own actions. Each one runs **once per selected row**, inside its own transaction:
 
 ```php

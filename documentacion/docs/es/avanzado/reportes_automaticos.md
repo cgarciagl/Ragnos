@@ -388,6 +388,8 @@ $this->addField('salary', ['label' => 'Sueldo', 'rules' => 'money', 'report' => 
 $this->addField('region', ['label' => 'Región', 'type' => 'hidden', 'report' => true]);
 ```
 
+![La lista de filtros de Clientes, antes y después de excluir Límite de crédito](img/reporte_campo_excluido.jpg)
+
 El servidor también la respeta: una petición alterada que pida filtrar o agrupar por un campo excluido se ignora. La opción solo vale para el reporte; la grilla, el formulario y la API siguen mostrando el campo. Un campo `hidden` que esté en `setTableFields()` sigue saliendo como columna, salvo con `'report' => false`.
 
 ### Métodos Programáticos

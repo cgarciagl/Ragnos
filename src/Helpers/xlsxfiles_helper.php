@@ -867,7 +867,7 @@ if (!function_exists('htmlToXLSXFile')) {
             $filterDesc = null;
             $filterNode = $xpath->query('//*[contains(@class, "alert")]//span[contains(@class, "fs-5")]')->item(0);
             if ($filterNode) {
-                $filterDesc = 'Filtros Activos: ' . trim(preg_replace('/\s+/', ' ', $filterNode->textContent));
+                $filterDesc = lang('Ragnos.Ragnos_report_active_filters') . ': ' . trim(preg_replace('/\s+/', ' ', $filterNode->textContent));
             }
 
             $dateText = null;
@@ -879,7 +879,7 @@ if (!function_exists('htmlToXLSXFile')) {
                     if (!empty($t)) $parts[] = $t;
                 }
                 if (!empty($parts)) {
-                    $dateText = 'Generado: ' . implode(' ', $parts);
+                    $dateText = lang('Ragnos.Ragnos_report_generated') . ': ' . implode(' ', $parts);
                 }
             }
 

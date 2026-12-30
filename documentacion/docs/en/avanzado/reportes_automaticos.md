@@ -388,6 +388,8 @@ $this->addField('salary', ['label' => 'Salary', 'rules' => 'money', 'report' => 
 $this->addField('region', ['label' => 'Region', 'type' => 'hidden', 'report' => true]);
 ```
 
+![The Customers filter list, before and after leaving out Credit limit](img/reporte_campo_excluido.jpg)
+
 The server enforces it too: a tampered request that asks to filter or group by an excluded field is ignored. The option only applies to the report; the grid, the form and the API still show the field. A `hidden` field listed in `setTableFields()` still appears as a column, unless it has `'report' => false`.
 
 ### Programmatic Methods

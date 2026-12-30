@@ -35,11 +35,13 @@ class RagnosConfig extends BaseConfig
 
 ### Color de la interfaz
 
-`$Ragnos_theme_color` pinta los botones principales, los enlaces, las pestañas, la paginación, el foco de los campos, los tableros y la pantalla de entrada, en tema claro y oscuro:
+`$Ragnos_theme_color` pinta los botones principales, los enlaces, las pestañas, la paginación, el foco de los campos, los tableros, en tema claro y oscuro, y la pantalla de entrada, que siempre es clara:
 
 ```php
 public $Ragnos_theme_color = '#0f766e';   // o un nombre: 'teal', 'indigo', 'purple', 'red'...
 ```
+
+![Clientes con el color #0f766e, en tema claro y oscuro](img/tema_color.jpg)
 
 - **Valores:** un hexadecimal (`#0f766e` o `#abc`) o un nombre de Bootstrap: `blue`, `indigo`, `purple`, `pink`, `red`, `orange`, `yellow`, `green`, `teal`, `cyan`, `gray`, `dark`, `success`, `danger`, `warning`, `info` o `secondary`. Un valor que no se entiende deja el azul de fábrica.
 - **Siempre se lee:** Ragnos mide el contraste. Con un amarillo, el texto de los botones sale negro y los enlaces usan un tono más oscuro; con un azul marino, el tema oscuro usa uno más claro.

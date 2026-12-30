@@ -406,6 +406,10 @@ Con acciones masivas, la grilla muestra una casilla en cada fila (y una en el en
 $this->setBulkActions();   // Borrar seleccionados (si setCanDelete sigue en true) y Exportar seleccionados (Excel)
 ```
 
+*Exportar seleccionados* escribe los importes, porcentajes y fechas como valores de Excel, no como texto:
+
+![Los archivos exportados, abiertos en una hoja de cálculo; la suma de la celda E9 la agregamos nosotros](img/excel_valores_reales.jpg)
+
 También puedes declarar acciones propias. Cada una se ejecuta **una vez por fila seleccionada**, dentro de su propia transacción:
 
 ```php

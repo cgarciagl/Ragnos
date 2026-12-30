@@ -255,6 +255,7 @@ $lang['Ragnos_group_by_year']           = 'Por Año';
 $lang['Ragnos_group_exact_value']       = 'Valor exacto';
 $lang['Ragnos_report_active_filters']   = 'Filtros Activos';
 $lang['Ragnos_report_summary']          = 'Resumen General';
+$lang['Ragnos_report_generated']        = 'Generado';
 $lang['Ragnos_report_subtotal']         = 'Subtotal';
 $lang['Ragnos_report_records_short']    = 'regs';
 $lang['Ragnos_report']                  = 'Reporte';

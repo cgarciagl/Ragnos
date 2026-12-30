@@ -35,11 +35,13 @@ class RagnosConfig extends BaseConfig
 
 ### Interface color
 
-`$Ragnos_theme_color` paints the main buttons, links, tabs, pagination, field focus, dashboards and the sign-in screen, in the light and dark themes:
+`$Ragnos_theme_color` paints the main buttons, links, tabs, pagination, field focus, dashboards, in the light and dark themes, and the sign-in screen, which is always light:
 
 ```php
 public $Ragnos_theme_color = '#0f766e';   // or a name: 'teal', 'indigo', 'purple', 'red'...
 ```
+
+![Customers with the color #0f766e, in the light and dark themes](img/tema_color.jpg)
 
 - **Values:** a hexadecimal (`#0f766e` or `#abc`) or a Bootstrap name: `blue`, `indigo`, `purple`, `pink`, `red`, `orange`, `yellow`, `green`, `teal`, `cyan`, `gray`, `dark`, `success`, `danger`, `warning`, `info` or `secondary`. A value it can't read leaves the stock blue.
 - **Always readable:** Ragnos measures the contrast. With a yellow, button text turns black and links use a darker tone; with a navy blue, the dark theme uses a lighter one.
