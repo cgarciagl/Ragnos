@@ -72,6 +72,21 @@ class RSimpleLevelReportTest extends RagnosTestCase
         $zip->close();
     }
 
+    public function testRenderWithExportParamEndsTheRequestWithTheFile(): void
+    {
+        $result = $this->withRoutes([['GET', 'prueba-reporte', static function () {
+            $reporte = new RSimpleLevelReport();
+            $reporte->quickSetup('Ventas', [['Mes' => 'Enero', 'Total' => '$1,500.00']], ['Mes', 'Total']);
+
+            // Como en la demo: el resultado se inserta en una cadena o una vista
+            return '<div>' . $reporte->render() . '</div>';
+        }]])->call('GET', 'prueba-reporte', ['export' => 'xlsx']);
+
+        $result->assertStatus(200);
+        $result->assertHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        $this->assertStringStartsWith('PK', (string) $result->response()->getBody());
+    }
+
     public function testExportHtmlToXlsxRejectsEmptyHtml(): void
     {
         // exportHtmlToXlsx exige sesión; se simula una para probar el 400 de HTML vacío.

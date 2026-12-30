@@ -217,7 +217,7 @@ arrayToXLSXFile($clientes, 'clientes_vip.xlsx', true, 'Clientes VIP', [
 
 Convierte contenido HTML (tablas simples o reportes complejos de Ragnos con títulos, filtros activos, fecha/hora, grupos de corte de control, subtotales y resumen general) en un archivo nativo de Microsoft Excel (`.xlsx`) sin necesidad de librerías externas o dependencias como PhpSpreadsheet.
 
-Los números sin símbolo llegan a Excel como números; los importes con símbolo (`$1,234.50`) y las fechas llegan como texto, tal como se ven. Para entregar importes con los que se pueda calcular, usa `arrayToXLSXFile()` con los valores sin formato.
+Los números, los importes con símbolo (`$1,234.50`) y las fechas (`DD/MM/AAAA` o `AAAA-MM-DD`, con hora opcional) llegan a Excel como números y fechas, con el mismo aspecto. Quedan como texto los porcentajes con signo y las columnas con fechas de mes primero (`12/25/2024`).
 
 Preserva fielmente la jerarquía visual del reporte, ajusta los anchos de columna automáticamente para evitar textos truncados y aplica una paleta de estilos ejecutiva con colores diferenciados para cabeceras, grupos, subtotales y totales generales.
 
@@ -284,14 +284,11 @@ $reporte->exportToXLSX(WRITEPATH . 'reportes/margen.xlsx', false);
 ```
 
 ##### 3. Descarga Directa Vía Parámetro GET
-Cuando la URL lleva `?export=xlsx`, `$reporte->render()` devuelve la respuesta con el archivo en lugar del HTML. Devuélvela tal cual, antes de insertar el reporte en una vista; si no, la petición termina en un error 500:
-```php
-$contenido = $reporte->render();
-if (! is_string($contenido)) {
-    return $contenido;   // ?export=xlsx: es el archivo
-}
-return view('admin/reporte_view', ['contenido' => $contenido]);
+Cualquier controlador que use `$reporte->render()` descarga el `.xlsx` si la URL lleva `?export=xlsx`, también si inserta el reporte en una vista:
+```text
+http://localhost/ragnos/public/index.php/tienda/reportes/mejoresempleados?export=xlsx
 ```
+La petición termina en `render()`: el código que siga no se ejecuta en la descarga.
 
 
 ### `buildZipPackage()`

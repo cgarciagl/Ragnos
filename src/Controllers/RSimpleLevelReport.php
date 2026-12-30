@@ -3,6 +3,7 @@
 namespace Ragnos\Controllers;
 
 use Ragnos\Controllers\Ragnos;
+use Ragnos\Exceptions\ResponseException;
 use CodeIgniter\View\RendererInterface; // Para tipar el retorno de view()
 use CodeIgniter\HTTP\IncomingRequest; // Si se necesitara inyectar
 
@@ -530,7 +531,14 @@ class RSimpleLevelReport extends BaseController
         return service('response')->setStatusCode(500)->setBody(lang('Ragnos.Ragnos_excel_generation_failed'));
     }
 
-    public function render(string $rutadevuelta = 'admin/index')
+    /**
+     * HTML del reporte con su barra de botones. Si la URL lleva ?export=xlsx,
+     * la petición termina aquí con la descarga del archivo: el resultado de
+     * render() suele insertarse en una vista, donde un archivo no cabe.
+     *
+     * @throws ResponseException con ?export=xlsx; la atiende CodeIgniter
+     */
+    public function render(string $rutadevuelta = 'admin/index'): string
     {
         $request = service('request');
         $exportParam = $request ? strtolower((string) $request->getGet('export')) : '';
@@ -542,10 +550,10 @@ class RSimpleLevelReport extends BaseController
             if ($this->exportToXLSX($tempPath, false)) {
                 $content = file_get_contents($tempPath);
                 @unlink($tempPath);
-                return service('response')
+                throw new ResponseException(service('response')
                     ->setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
                     ->setHeader('Content-Disposition', self::contentDisposition(basename($fileName)))
-                    ->setBody($content);
+                    ->setBody($content));
             }
         }
 

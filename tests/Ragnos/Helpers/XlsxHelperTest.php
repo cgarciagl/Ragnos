@@ -315,7 +315,8 @@ class XlsxHelperTest extends CIUnitTestCase
         $sheetXml = $zip->getFromName('xl/worksheets/sheet1.xml');
         $this->assertStringContainsString('Servicio Web', $sheetXml);
         $this->assertStringContainsString('101', $sheetXml);
-        $this->assertStringContainsString('$ 1,500.00', $sheetXml);
+        $this->assertStringContainsString('<v>1500</v>', $sheetXml);
+        $this->assertStringContainsString('formatCode="&quot;$ &quot;#,##0.00"', $zip->getFromName('xl/styles.xml'));
 
         $zip->close();
     }
@@ -342,6 +343,84 @@ class XlsxHelperTest extends CIUnitTestCase
         $this->assertNull(\xlsxParseLocaleNumber('17/12/2026', ','));
         $this->assertNull(\xlsxParseLocaleNumber('S18_3233', ','));
         $this->assertNull(\xlsxParseLocaleNumber('', ','));
+    }
+
+    public function testParseMoneyReadsAmountsWithSymbol(): void
+    {
+        $cases = [
+            ['$1,234.50', '.', 1234.5, '"$"#,##0.00'],
+            ['$ 1,500.00', '.', 1500.0, '"$ "#,##0.00'],
+            ['-$1,234.50', '.', -1234.5, '"$"#,##0.00'],
+            ['($5.00)', '.', -5.0, '"$"#,##0.00'],
+            ['$0.75', '.', 0.75, '"$"#,##0.00'],
+            ['$0.00', '.', 0.0, '"$"#,##0.00'],
+            ["R$\u{a0}1.234,56", ',', 1234.56, '"R$ "#,##0.00'],
+            ["-1.234,50\u{a0}€", ',', -1234.5, '#,##0.00" €"'],
+            ["1\u{202f}234,50\u{a0}€", ',', 1234.5, '#,##0.00" €"'],
+            ['$1.500', ',', 1500, '"$"#,##0'],
+        ];
+        foreach ($cases as [$text, $decimal, $value, $format]) {
+            $money = \xlsxParseMoney($text, $decimal);
+            $this->assertNotNull($money, $text);
+            $this->assertEqualsWithDelta($value, $money['value'], 0.000001, $text);
+            $this->assertSame($format, $money['format'], $text);
+        }
+
+        $this->assertSame(1234.5, \xlsxParseMoney('S/ 1,234.50', '.', 'S/')['value'] ?? null);
+        foreach (['S/ 1,234.50', 'Q 12', 'ABC 123', '39.23 %', '$', '$abc', '($5.00', '$1,23.4,5', '=1+1', ''] as $text) {
+            $this->assertNull(\xlsxParseMoney($text, '.'), $text);
+        }
+        $this->assertNull(\xlsxParseMoney('Q 12', '.', 'Q'), 'Sin decimales puede ser una clave');
+    }
+
+    public function testParseDateReadsRagnosAndIsoDates(): void
+    {
+        $this->assertSame(['value' => 45366, 'format' => 'dd/mm/yyyy'], \xlsxParseDate('15/03/2024'));
+        $this->assertSame(['value' => 45366, 'format' => 'yyyy-mm-dd'], \xlsxParseDate('2024-03-15'));
+        $this->assertSame(['value' => 45366.5, 'format' => 'yyyy-mm-dd hh:mm:ss'], \xlsxParseDate('2024-03-15 12:00:00'));
+        $this->assertSame(61, \xlsxParseDate('1900-03-01')['value'] ?? null);
+        foreach (['31/02/2024', '12/25/2024', '1900-02-28', '0000-00-00', '2024-03-15 25:00', '5/3/2024', '2024-01 (Enero)', ''] as $text) {
+            $this->assertNull(\xlsxParseDate($text), $text);
+        }
+    }
+
+    public function testHtmlToXlsxWritesMoneyAndDatesAsValues(): void
+    {
+        $sheets = function (string $dates): array {
+            $rows = '';
+            foreach (explode(' ', $dates) as $d) {
+                $rows .= "<tr><td>{$d}</td><td class=\"text-end\">\$1,234.50</td></tr>";
+            }
+            $file = $this->getTempFilePath('.xlsx');
+            $this->assertTrue(\htmlToXLSXFile("<table><thead><tr><th>Fecha</th><th>Total</th></tr></thead><tbody>{$rows}</tbody>"
+                . '<tfoot><tr><td>Subtotal</td><td class="text-end">$2,469.00</td></tr></tfoot></table>', $file, false));
+            $zip = new ZipArchive();
+            $zip->open($file);
+            $out = [(string) $zip->getFromName('xl/worksheets/sheet1.xml'), (string) $zip->getFromName('xl/styles.xml')];
+            $zip->close();
+
+            return $out;
+        };
+
+        [$sheet, $styles] = $sheets('15/03/2024 16/03/2024');
+        $this->assertStringContainsString('<v>45366</v>', $sheet);
+        $this->assertStringContainsString('<v>1234.5</v>', $sheet);
+        $this->assertStringContainsString('<v>2469</v>', $sheet);
+
+        // El índice de estilo de cada celda existe y lleva su formato
+        $dom = new DOMDocument();
+        $this->assertTrue($dom->loadXML($styles));
+        $xfs = $dom->getElementsByTagName('cellXfs')->item(0);
+        $n   = $xfs->getElementsByTagName('xf')->length;
+        $this->assertSame((string) $n, $xfs->getAttribute('count'));
+        preg_match_all('/ s="(\d+)"/', $sheet, $m);
+        $this->assertLessThan($n, max(array_map('intval', $m[1])));
+        $this->assertStringContainsString('formatCode="dd/mm/yyyy"', $styles);
+
+        // Mes primero en la columna: ninguna fecha se adivina
+        [$sheet] = $sheets('01/02/2024 12/25/2024');
+        $this->assertStringContainsString('01/02/2024', $sheet);
+        $this->assertStringContainsString('12/25/2024', $sheet);
     }
 
     public function testHtmlToXlsxReadsPtBrThousandsAsNumbers(): void
@@ -424,7 +503,7 @@ class XlsxHelperTest extends CIUnitTestCase
         // 4. Filas de datos
         $this->assertStringContainsString('Julie Firrelli', $sheetXml);
         $this->assertStringContainsString('Leslie Jennings', $sheetXml);
-        $this->assertStringContainsString('$ 1,081,524.80', $sheetXml);
+        $this->assertStringContainsString('<v>1081524.8</v>', $sheetXml);
 
         // 5. Subtotales por grupo
         $this->assertStringContainsString('SUBTOTAL', $sheetXml);

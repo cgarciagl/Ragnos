@@ -217,7 +217,7 @@ arrayToXLSXFile($clients, 'vip_clients.xlsx', true, 'VIP Clients', [
 
 Converts HTML content (simple tables or complex Ragnos reports with titles, active filters, date/time, control-break grouping headers, subtotals, and grand summary tables) into a native Microsoft Excel (`.xlsx`) file without requiring external libraries or Composer packages like PhpSpreadsheet.
 
-Numbers without a symbol reach Excel as numbers; amounts with a symbol (`$1,234.50`) and dates arrive as text, just as displayed. To deliver amounts that can be calculated with, use `arrayToXLSXFile()` with unformatted values.
+Numbers, amounts with a symbol (`$1,234.50`) and dates (`DD/MM/YYYY` or `YYYY-MM-DD`, with optional time) reach Excel as numbers and dates, looking the same. Percentages with their sign and columns with month-first dates (`12/25/2024`) stay as text.
 
 It faithfully preserves the report's visual hierarchy, automatically calculates column widths to avoid truncated text, and applies an executive styling palette with distinct colors for headers, groups, subtotals, and grand totals.
 
@@ -284,14 +284,11 @@ $reporte->exportToXLSX(WRITEPATH . 'reports/margin.xlsx', false);
 ```
 
 ##### 3. Direct Download via GET Parameter
-When the URL carries `?export=xlsx`, `$reporte->render()` returns the response with the file instead of HTML. Return it as is, before inserting the report into a view; otherwise the request ends in a 500 error:
-```php
-$content = $reporte->render();
-if (! is_string($content)) {
-    return $content;   // ?export=xlsx: it is the file
-}
-return view('admin/reporte_view', ['contenido' => $content]);
+Any controller using `$reporte->render()` downloads the `.xlsx` when the URL carries `?export=xlsx`, also when it inserts the report into a view:
+```text
+http://localhost/ragnos/public/index.php/tienda/reportes/mejoresempleados?export=xlsx
 ```
+The request ends at `render()`: any code after it does not run during the download.
 
 
 ### `buildZipPackage()`
