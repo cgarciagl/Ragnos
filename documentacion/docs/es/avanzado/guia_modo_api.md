@@ -478,6 +478,8 @@ Ragnos genera una especificación OpenAPI 3.1 desde los controladores registrado
 - YAML: `GET /api/openapi.yaml`
 - Swagger UI local: `GET /api/docs`
 
+La [extensión para Chrome](../herramientas/devtools.md) muestra esa misma información, módulos y campos, dentro de las herramientas de desarrollo.
+
 En desarrollo la documentación es pública por defecto. En producción requiere una sesión del grupo administrador, salvo que `Ragnos_openapi_public` se habilite explícitamente. Los endpoints de negocio continúan requiriendo `Authorization: Bearer TU_API_TOKEN`.
 
 Para incluir un controlador, añádelo a `Ragnos_openapi_controllers` con su clase, ruta y etiqueta. Los campos, reglas, tipos, operaciones CRUD y parámetros de paginación se infieren automáticamente. Las excepciones pueden añadirse desde el controlador:

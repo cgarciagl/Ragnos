@@ -54,6 +54,8 @@ Interface customization. Learn to modify [Menus or Themes](frontend/personalizac
 **🔥 Tools**
 [PyroStudio](herramientas/pyrostudio.md), the desktop database client by the author of Ragnos: generate your datasets with a right click, load the scripts, manage the production database through an HTTP tunnel and protect your data with its Safe Mode.
 
+[Ragnos DevTools](herramientas/devtools.md), the Chrome extension that shows your application's modules and fields in the developer tools.
+
 !!! info "Live Demo"
 
     To see Ragnos in action with the **Classicmodels** sample database, visit the [Demo Database](fundamentos/demo_database.md) section where you will find access credentials and a detailed explanation of the data.

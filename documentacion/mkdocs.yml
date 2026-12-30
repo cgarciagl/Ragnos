@@ -72,6 +72,7 @@ plugins:
                 - Asistentes de IA: herramientas/asistentes_ia.md
                 - Chat con IA integrado: herramientas/chat.md
                 - Servidor MCP: herramientas/mcp.md
+                - Extensión para Chrome: herramientas/devtools.md
             - "🏠 Sitio web": "https://ragnos.build"
         - locale: en
           name: English
@@ -118,6 +119,7 @@ plugins:
                 - AI assistants: herramientas/asistentes_ia.md
                 - Built-in AI chat: herramientas/chat.md
                 - MCP server: herramientas/mcp.md
+                - Chrome extension: herramientas/devtools.md
             - "🏠 Website": "https://ragnos.build"
 
 markdown_extensions:
