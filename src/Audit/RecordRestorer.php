@@ -14,7 +14,8 @@ use Ragnos\Controllers\RDatasetController;
  *
  * El trabajo lo hace el dataset que lo borró, con su conexión, su llave y su
  * gancho _afterRestore(). Quien llama ya comprobó que el usuario puede ver la
- * bitácora; aquí se exige además que el dataset le permita crear o borrar.
+ * bitácora; aquí se exige además que el dataset le permita crear o borrar y
+ * que el registro sea visible con sus _filters().
  */
 final class RecordRestorer
 {
@@ -58,7 +59,7 @@ final class RecordRestorer
                 }
                 $masked = $model->restoreDeleted($row['record_id'], $data['deleted_data'], $auditId);
 
-                return ['error' => $masked === null ? (string) ($model->errors['general_error'] ?? '') : null, 'masked' => $masked ?? []];
+                return ['error' => $masked === null ? (string) ($model->errors['general_error'] ?? '') : null, 'masked' => $masked ?? [], 'dangling' => $model->restoreDangling];
             });
             if ($result === null) {
                 continue;
@@ -71,9 +72,11 @@ final class RecordRestorer
                 return $answer(false, $result['error'] !== '' ? $result['error'] : lang('Ragnos.Ragnos_restore_failed'));
             }
             $message = lang('Ragnos.Ragnos_restore_done', [(string) $row['record_id']]);
-            if ($result['masked'] !== []) {
-                $names = array_map(fn (string $f): string => $this->labels->field($table, $f) ?? $f, $result['masked']);
-                $message .= ' ' . lang('Ragnos.Ragnos_restore_masked', [implode(', ', $names)]);
+            foreach (['masked', 'dangling'] as $notice) {
+                if ($result[$notice] !== []) {
+                    $names = array_map(fn (string $f): string => $this->labels->field($table, $f) ?? $f, $result[$notice]);
+                    $message .= ' ' . lang('Ragnos.Ragnos_restore_' . $notice, [implode(', ', $names)]);
+                }
             }
 
             return $answer(true, $message);

@@ -42,6 +42,9 @@ trait CrudOperationsTrait
      */
     private ?array $restrictInputTo = null;
 
+    /** @var list<string> tras restoreDeleted(): campos que apuntan a un registro que ya no existe o no se ve */
+    public array $restoreDangling = [];
+
     private function performInsert(): void
     {
         if (!$this->canInsert) {
@@ -617,6 +620,11 @@ trait CrudOperationsTrait
      *
      * Con borrado lógico la fila sigue en la tabla: solo se quita la marca.
      *
+     * Como al editar o borrar, el registro debe ser visible con los _filters()
+     * del dataset. Un detalle no se revisa: sus filtros piden un maestro que
+     * aquí no hay. Los campos addSearch cuyo registro ya no existe (tablas sin
+     * llave foránea) quedan en $restoreDangling, para avisar.
+     *
      * @param array<string, mixed> $record
      *
      * @return list<string>|null columnas cuyo valor oculta la bitácora
@@ -625,7 +633,8 @@ trait CrudOperationsTrait
      */
     public function restoreDeleted($id, array $record, int $auditId): ?array
     {
-        $this->errors = [];
+        $this->errors          = [];
+        $this->restoreDangling = [];
         $this->completeFieldList();
         try {
             $masked  = [];
@@ -664,6 +673,12 @@ trait CrudOperationsTrait
                 throw $this->dbFailure(DbErrorMessage::SAVE, lang('Ragnos.Ragnos_restore_failed'));
             }
 
+            $isDetail = method_exists($this->controller, 'isDetailDataset') && $this->controller::isDetailDataset();
+            if (!$isDetail) {
+                $this->assertRecordVisible($record[$this->primaryKey]);
+            }
+            $this->restoreDangling = $this->danglingSearchFields($record);
+
             $this->logAudit('INSERT', $record[$this->primaryKey], ['new' => $record, 'restored_from' => $auditId]);
             $this->controller->_afterRestore($record);
             $this->commitWriteTransaction(DbErrorMessage::SAVE, lang('Ragnos.Ragnos_restore_failed'));
@@ -680,6 +695,30 @@ trait CrudOperationsTrait
         } finally {
             $this->endWriteTransaction();
         }
+    }
+
+    /**
+     * Campos addSearch de $record cuyo registro no existe o el usuario no ve.
+     *
+     * @param array<string, mixed> $record
+     *
+     * @return list<string>
+     */
+    private function danglingSearchFields(array $record): array
+    {
+        if (!method_exists($this->controller, '_isSearchKeyVisible')) {
+            return [];
+        }
+        $dangling = [];
+        foreach ($this->ofieldlist as $name => $field) {
+            $key = $record[$name] ?? null;
+            if ($field instanceof RSearchField && $key !== null && $key !== ''
+                && !$this->controller->_isSearchKeyVisible((string) $name, $key)) {
+                $dangling[] = (string) $name;
+            }
+        }
+
+        return $dangling;
     }
 
     /**
@@ -800,10 +839,21 @@ trait CrudOperationsTrait
      * SQLite3 lo borra de lastErrorMsg() antes de que se pueda leer con
      * error(), así que sin esto en SQLite solo quedaba el mensaje genérico.
      * Si la sentencia falla, CodeIgniter deshace la transacción.
+     *
+     * CodeIgniter solo lanza esa excepción con DBDebug activo; con
+     * DBDebug = false en el .env se activa mientras dura la sentencia.
      */
     private function runWriteStatement(callable $statement): mixed
     {
+        $setDebug = \Closure::bind(static function ($db, bool $debug): bool {
+            $before      = (bool) $db->DBDebug;
+            $db->DBDebug = $debug;
+
+            return $before;
+        }, null, \CodeIgniter\Database\BaseConnection::class);
+
         $this->lastWriteError = null;
+        $debug                = $setDebug($this->db, true);
         $previous             = (bool) $this->db->transException;
         $this->db->transException(true);
         try {
@@ -813,6 +863,7 @@ trait CrudOperationsTrait
             return false;
         } finally {
             $this->db->transException($previous);
+            $setDebug($this->db, $debug);
         }
     }
 
@@ -1593,6 +1644,13 @@ trait CrudOperationsTrait
                     }
                 }
                 $changes = \Ragnos\Audit\AuditExplorer::redact((string) $action, $changes, $secret);
+                // Un valor binario (una imagen en un BLOB) no cabe en el JSON:
+                // sin esto json_encode() fallaba y se perdían todos los campos.
+                array_walk_recursive($changes, static function (mixed &$value): void {
+                    if (is_string($value) && !mb_check_encoding($value, 'UTF-8')) {
+                        $value = \Ragnos\Audit\AuditExplorer::MASK;
+                    }
+                });
             }
 
             $row = [

@@ -121,7 +121,7 @@ class Products extends RDatasetController
 | `setUseTimeStamps(true)` + `setCreatedField/UpdatedField` | Automatic timestamps |
 | `setUseSoftDeletes(true)` + `setDeletedField('deleted_at')` | Logical delete |
 | `setConflictCheck(bool)` | On by default: if someone else changed the same field since the form was opened, nothing is saved and the user picks a value (409 with `conflicts` in the API, only when `Ragnos_value_ant_<field>` is sent). Different fields never conflict, so a hook that computes from several fields must read the unchanged ones from the DB |
-| `setEnableAudit(bool)` | Audit log on/off (on by default); admins browse it at `/auditoria` (Administración > Auditoría) and from a discreet clock icon in each record. Deleted records have a *Restore* button there (same key; never overwrites; masked secrets must be entered again) |
+| `setEnableAudit(bool)` | Audit log on/off (on by default); admins browse it at `/auditoria` (Administración > Auditoría) and from a discreet clock icon in each record. Deleted records have a *Restore* button there (same key; never overwrites; the record must be visible through `_filters()`; masked secrets must be entered again) |
 | `checkLogin()` / `checkUserInGroup('Admin' or [...])` | Access control |
 | `setPermissions(['Admin' => 'all', 'Sales' => 'read,insert,export', '*' => 'read'])` | Per-group actions (read, insert, update, delete, export, import, bulk); replaces checkLogin(); no `read` = 403; ANDed with setCan*(); `isAllowed('export')`; admins can override a group's entry per dataset in Grupos de usuarios (table gen_permisos, group 1 excluded; with Shield: permissions ragnos.<dataset>.<action> in AuthGroups matrix or the /permisos screen) |
 

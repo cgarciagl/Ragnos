@@ -42,6 +42,7 @@ $lang['Ragnos_restore_exists'] = 'A record with key {0} already exists. Nothing 
 $lang['Ragnos_restore_failed'] = 'The record could not be restored.';
 $lang['Ragnos_restore_done'] = 'Record {0} was restored.';
 $lang['Ragnos_restore_masked'] = 'The audit log does not keep these values; enter them again: {0}.';
+$lang['Ragnos_restore_dangling'] = 'These fields point to a record that no longer exists or that you cannot see; check them: {0}.';
 $lang['Ragnos_restore_no_dataset'] = 'No dataset in the application uses that table anymore, so the record cannot be restored from here.';
 
 $lang['Ragnos_delete_message'] = 'Are you sure of delete this record?';

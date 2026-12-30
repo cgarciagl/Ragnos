@@ -42,6 +42,7 @@ $lang['Ragnos_restore_exists'] = 'Já existe um registro com a chave {0}. Nada f
 $lang['Ragnos_restore_failed'] = 'Não foi possível restaurar o registro.';
 $lang['Ragnos_restore_done'] = 'O registro {0} foi restaurado.';
 $lang['Ragnos_restore_masked'] = 'O log de auditoria não guarda estes valores; digite-os novamente: {0}.';
+$lang['Ragnos_restore_dangling'] = 'Estes campos apontam para um registro que não existe mais ou que você não pode ver; verifique-os: {0}.';
 $lang['Ragnos_restore_no_dataset'] = 'Nenhum cadastro da aplicação usa mais essa tabela, então o registro não pode ser restaurado aqui.';
 
 $lang['Ragnos_delete_message'] = 'Tem certeza de que deseja excluir este registro?';

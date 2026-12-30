@@ -130,11 +130,12 @@ class Reportes extends BaseController
         });
 
         foreach ($datos as $key => $value) {
-            $datos[$key]['TotalVendidoUltimos6Meses'] = moneyFormat($value['TotalVendidoUltimos6Meses']);
+            $datos[$key]['TotalVendidoUltimos6Meses'] = integerFormat((int) $value['TotalVendidoUltimos6Meses']);
         }
 
         $reporte = new RSimpleLevelReport();
         $reporte->setShowTotals(true);
+        $reporte->setFieldFormat('TotalVendidoUltimos6Meses', 'integer'); // piezas, no dinero
         $reporte->quickSetup(lang('Demo.rep_slow_movers'), $datos, [
             'productCode'               => lang('Demo.rc_product_code'),
             'productName'               => lang('Demo.rc_product_name'),

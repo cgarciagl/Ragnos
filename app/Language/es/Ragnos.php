@@ -42,6 +42,7 @@ $lang['Ragnos_restore_exists'] = 'Ya existe un registro con la llave {0}. No se 
 $lang['Ragnos_restore_failed'] = 'No se pudo restaurar el registro.';
 $lang['Ragnos_restore_done'] = 'Se restauró el registro {0}.';
 $lang['Ragnos_restore_masked'] = 'La bitácora no guarda estos valores; escríbelos de nuevo: {0}.';
+$lang['Ragnos_restore_dangling'] = 'Estos campos apuntan a un registro que ya no existe o que no puedes ver; revísalos: {0}.';
 $lang['Ragnos_restore_no_dataset'] = 'Ningún catálogo de la aplicación usa ya esa tabla, así que el registro no se puede restaurar desde aquí.';
 
 $lang['Ragnos_delete_message'] = '¿Está seguro de borrar este registro?';

@@ -171,7 +171,7 @@ namespace Tests\Ragnos\Regression {
         {
             $dataset = $this->nuevoFolio(['folio' => '7', 'texto' => 'repetido']);
 
-            $this->assertArrayHasKey('general_error', $dataset->modelo->errors);
+            $this->assertSame(lang('Ragnos.Ragnos_db_unique'), $dataset->modelo->errors['general_error']);
             $this->assertSame(1, Folios::$llamadas);
             $this->assertSame(0, $this->db->table('mu_folios')->where('texto', 'repetido')->countAllResults());
         }

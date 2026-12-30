@@ -197,7 +197,7 @@ return [
     'stock_vs_sales' => 'Stock vs. Sales',
     'stock' => 'Stock',
     'units_abbr' => 'units',
-    'sales_usd' => 'Sales ($)',
+    'units_sold' => 'Units sold',
     'current_stock' => 'Current Stock',
     'critical_zone' => 'Critical Zone (High Stock / Low Sales)',
     'pareto_title' => 'Overdue Receivables Analysis (Pareto)',

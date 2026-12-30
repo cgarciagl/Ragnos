@@ -201,6 +201,12 @@ abstract class RDatasetController extends RDataset
         return $this->masterVisible = false;
     }
 
+    /** ¿Algún dataset de app/Controllers declara a este como su detalle? */
+    public static function isDetailDataset(): bool
+    {
+        return isset(self::mastersByDetail()[strtolower(self::normalizeDetailController(static::class))]);
+    }
+
     /**
      * Al guardar, ¿puede el usuario enlazar el campo addSearch $fieldName con
      * el registro $key? Debe poder leer el otro dataset y ver ese registro

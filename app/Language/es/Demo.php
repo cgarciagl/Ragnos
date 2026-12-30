@@ -197,7 +197,7 @@ return [
     'stock_vs_sales' => 'Relación Stock vs. Ventas',
     'stock' => 'Stock',
     'units_abbr' => 'u.',
-    'sales_usd' => 'Ventas ($)',
+    'units_sold' => 'Unidades vendidas',
     'current_stock' => 'Stock Actual',
     'critical_zone' => 'Zona Crítica (Alto Stock / Baja Venta)',
     'pareto_title' => 'Análisis de Cartera Vencida (Pareto)',

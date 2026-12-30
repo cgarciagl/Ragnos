@@ -9,6 +9,7 @@ namespace App\Controllers\RagnosTestFixtures {
         public static bool $soft = false;
         public static bool $writable = true;
         public static bool $fail = false;
+        public static ?string $only = null;
         /** @var list<array> */
         public static array $restored = [];
 
@@ -21,11 +22,20 @@ namespace App\Controllers\RagnosTestFixtures {
             $this->addField('nombre', ['label' => 'Nombre', 'rules' => 'required']);
             $this->addField('precio', ['label' => 'Precio', 'rules' => 'money']);
             $this->addField('clave', ['label' => 'Clave', 'type' => 'password']);
+            $this->addField('padre', ['label' => 'Padre']);
+            $this->addSearch('padre', 'RagnosTestFixtures\\RestorableDataset');
             $this->setTableFields(['nombre', 'precio']);
             $this->setUseSoftDeletes(self::$soft);
             $this->setDeletedField('borrado');
             $this->setCanInsert(self::$writable);
             $this->setCanDelete(self::$writable);
+        }
+
+        public function _filters()
+        {
+            if (self::$only !== null) {
+                $this->modelo->builder()->where('restaurables.nombre', self::$only);
+            }
         }
 
         public function _beforeInsert(&$data)
@@ -66,13 +76,14 @@ namespace Tests\Ragnos\Audit {
             $this->resetRequest();
             $this->dropTables();
             $this->db->query('CREATE TABLE gen_audit_logs (' . self::autoIncrementPk('id') . ', user_id INTEGER NULL, table_name VARCHAR(100) NOT NULL, record_id VARCHAR(50) NOT NULL, action VARCHAR(10) NOT NULL, changes TEXT NULL, ip_address VARCHAR(45) NULL, user_agent TEXT NULL, created_at ' . $this->columnType('DATETIME') . ' NULL)');
-            $this->db->query('CREATE TABLE restaurables (' . self::autoIncrementPk('id') . ', nombre VARCHAR(40) NOT NULL, precio DECIMAL(10,2), nota VARCHAR(40), clave VARCHAR(100) NOT NULL, borrado ' . $this->columnType('DATETIME') . ' NULL)');
+            $this->db->query('CREATE TABLE restaurables (' . self::autoIncrementPk('id') . ', nombre VARCHAR(40) NOT NULL, precio DECIMAL(10,2), nota VARCHAR(40), padre INTEGER NULL, clave VARCHAR(100) NOT NULL, borrado ' . $this->columnType('DATETIME') . ' NULL)');
             foreach (['Ñandú "1"', 'Dos', 'Tres'] as $i => $name) {
                 $this->db->table('restaurables')->insert(['nombre' => $name, 'precio' => 10.5 + $i, 'nota' => $i === 0 ? null : 'nota', 'clave' => 'hash' . $i]);
             }
             RestorableDataset::$soft     = false;
             RestorableDataset::$writable = true;
             RestorableDataset::$fail     = false;
+            RestorableDataset::$only     = null;
             RestorableDataset::$restored = [];
         }
 
@@ -160,6 +171,46 @@ namespace Tests\Ragnos\Audit {
             $this->assertStringContainsString('No se admite', $result['message']);
             $this->assertNull($this->row(1));
             $this->assertSame(1, $this->db->table('gen_audit_logs')->countAllResults());
+        }
+
+        public function testWhatTheFiltersHideIsNotRestored(): void
+        {
+            $audit                   = $this->delete(2);
+            RestorableDataset::$only = 'Tres';
+            $this->assertFalse((new RecordRestorer($this->db))->restore($audit)['ok']);
+            $this->assertNull($this->row(2), 'Se deshace');
+
+            RestorableDataset::$only = 'Dos';
+            $this->assertTrue((new RecordRestorer($this->db))->restore($audit)['ok']);
+        }
+
+        public function testAMissingRelatedRecordIsReported(): void
+        {
+            $this->db->table('restaurables')->where('id', 2)->update(['padre' => 1]);
+            $child = $this->delete(2);
+            $this->delete(1);
+
+            $result = (new RecordRestorer($this->db))->restore($child);
+            $this->assertTrue($result['ok'], $result['message']);
+            $this->assertStringContainsString(lang('Ragnos.Ragnos_restore_dangling', ['padre']), $result['message']);
+            $this->assertEquals(1, $this->row(2)['padre'], 'El valor vuelve tal como estaba');
+
+            $this->db->table('restaurables')->insert(['nombre' => 'Hija', 'clave' => 'x', 'padre' => 3]);
+            $id = (int) $this->db->table('restaurables')->selectMax('id', 'n')->get()->getRow()->n;
+            $this->assertStringNotContainsString('padre', strtolower((new RecordRestorer($this->db))->restore($this->delete($id))['message']));
+        }
+
+        public function testABinaryValueDoesNotLoseTheRestOfTheCopy(): void
+        {
+            if ($this->db->getPlatform() !== 'SQLite3') {
+                $this->markTestSkipped('Los demás motores no admiten bytes sueltos en una columna de texto');
+            }
+            $this->db->query("UPDATE restaurables SET nota = CAST(x'FFD8FF00' AS TEXT) WHERE id = 2");
+            $result = (new RecordRestorer($this->db))->restore($this->delete(2));
+            $this->assertTrue($result['ok'], $result['message']);
+            $this->assertStringContainsString('nota', $result['message'], 'Avisa qué valor falta');
+            $this->assertSame('Dos', $this->row(2)['nombre']);
+            $this->assertNull($this->row(2)['nota']);
         }
 
         public function testPermissionAndUnusableEntries(): void

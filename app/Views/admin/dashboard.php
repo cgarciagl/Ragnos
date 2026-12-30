@@ -325,7 +325,7 @@
                                 <th><?= lang('Demo.product') ?></th>
                                 <th><?= lang('Demo.line') ?></th>
                                 <th><?= lang('Demo.quantity_in_stock') ?></th>
-                                <th><?= lang('Demo.sales') ?></th>
+                                <th><?= lang('Demo.units_sold') ?></th>
                             </tr>
                         </thead>
                         <tbody>
@@ -338,7 +338,7 @@
                                     <td><?= esc($producto['productLine']) ?></td>
                                     <td><?= esc($producto['quantityInStock']) ?></td>
                                     <td class="text-danger">
-                                        <?= moneyFormat($producto['TotalVendidoUltimos6Meses']) ?>
+                                        <?= integerFormat((int) $producto['TotalVendidoUltimos6Meses']) ?>
                                     </td>
                                 </tr>
                             <?php endforeach; ?>
@@ -390,7 +390,7 @@
             'stock_vs_sales' => lang('Demo.stock_vs_sales'),
             'stock' => lang('Demo.stock'),
             'units_abbr' => lang('Demo.units_abbr'),
-            'sales_usd' => lang('Demo.sales_usd'),
+            'units_sold' => lang('Demo.units_sold'),
             'current_stock' => lang('Demo.current_stock'),
             'critical_zone' => lang('Demo.critical_zone'),
             'pareto_title' => lang('Demo.pareto_title'),
@@ -723,7 +723,7 @@
                         formatter: function (params) {
                             return `<b>${escapeHtml(params.data[2])}</b><br/>` +
                                 `${L.stock}: <b>${params.data[1]}</b> ${L.units_abbr}<br/>` +
-                                `${L.sales}: <b>${typeof moneyFormat === 'function' ? moneyFormat(params.data[0], currency) : '$' + params.data[0]}</b>`;
+                                `${L.units_sold}: <b>${params.data[0]}</b>`;
                         }
                     },
                     grid: {
@@ -734,7 +734,7 @@
                         containLabel: true
                     },
                     xAxis: {
-                        name: L.sales_usd,
+                        name: L.units_sold,
                         nameLocation: 'middle',
                         nameGap: 26,
                         type: 'value',

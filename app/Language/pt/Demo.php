@@ -197,7 +197,7 @@ return [
     'stock_vs_sales'        => 'Relação Estoque vs. Vendas',
     'stock'                 => 'Estoque',
     'units_abbr'            => 'un.',
-    'sales_usd'             => 'Vendas ($)',
+    'units_sold'            => 'Unidades vendidas',
     'current_stock'         => 'Estoque Atual',
     'critical_zone'         => 'Zona Crítica (Alto Estoque / Baixa Venda)',
     'pareto_title'          => 'Análise de Carteira Vencida (Pareto)',
