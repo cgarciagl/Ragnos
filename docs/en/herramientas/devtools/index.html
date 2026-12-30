@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        
+        
+        <link rel="canonical" href="https://ragnos.build/docs/en/herramientas/devtools/">
+        <link rel="shortcut icon" href="../../../img/favicon.ico">
+        <title>Chrome extension - Ragnos Docs</title>
+        <link href="../../../css/bootstrap.min.css" rel="stylesheet">
+        <link href="../../../css/fontawesome.min.css" rel="stylesheet">
+        <link href="../../../css/brands.min.css" rel="stylesheet">
+        <link href="../../../css/solid.min.css" rel="stylesheet">
+        <link href="../../../css/v4-font-face.min.css" rel="stylesheet">
+        <link href="../../../css/base.css" rel="stylesheet">
+        <link id="hljs-light" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/panda-syntax-dark.min.css" >
+        <link id="hljs-dark" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github-dark.min.css" disabled>
+        <link href="../../../css/ragnos_style.css" rel="stylesheet">
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+        <script>hljs.highlightAll();</script>
+<!-- Google tag (gtag.js) -->
+<script
+  async
+  src="https://www.googletagmanager.com/gtag/js?id=G-JGEDJD0GZP"
+></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() {
+    dataLayer.push(arguments);
+  }
+  gtag("js", new Date());
+
+  gtag("config", "G-JGEDJD0GZP");
+</script>
+  
+    </head>
+
+    <body>
+        <div class="navbar fixed-top navbar-expand-lg navbar-dark bg-primary">
+            <div class="container">
+                <a class="navbar-brand" href="../../">Ragnos Docs</a>
+                <!-- Expander button -->
+                <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar-collapse" aria-controls="navbar-collapse" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <!-- Expanded navigation -->
+                <div id="navbar-collapse" class="navbar-collapse collapse">
+                        <!-- Main navigation -->
+                        <ul class="nav navbar-nav">
+                            <li class="nav-item">
+                                <a href="../../" class="nav-link">Home</a>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Fundamentals</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../fundamentos/novedades/" class="dropdown-item">What's new in 2.0</a>
+</li>
+                                    
+<li>
+    <a href="../../fundamentos/instalacion/" class="dropdown-item">Installation</a>
+</li>
+                                    
+<li>
+    <a href="../../fundamentos/primeros_pasos/" class="dropdown-item">Getting Started</a>
+</li>
+                                    
+<li>
+    <a href="../../fundamentos/demo_database/" class="dropdown-item">Demo Database</a>
+</li>
+                                    
+<li>
+    <a href="../../fundamentos/configuracion/" class="dropdown-item">Configuration</a>
+</li>
+                                    
+<li>
+    <a href="../../fundamentos/plantilla/" class="dropdown-item">CLI Generator</a>
+</li>
+                                    
+<li>
+    <a href="../../fundamentos/actualizacion/" class="dropdown-item">Upgrading Ragnos</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Datasets & Models</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../datasets/datasets/" class="dropdown-item">Creating Datasets</a>
+</li>
+                                    
+<li>
+    <a href="../../datasets/campos/" class="dropdown-item">Field Reference</a>
+</li>
+                                    
+<li>
+    <a href="../../datasets/guia_RQueryController/" class="dropdown-item">Advanced Queries (RQuery)</a>
+</li>
+                                    
+<li>
+    <a href="../../datasets/maestro-detalle/" class="dropdown-item">Master-Detail</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Advanced Backend</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../avanzado/guia_modo_api/" class="dropdown-item">API Mode</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/helpers/" class="dropdown-item">Helpers & Utilities</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/hooks/" class="dropdown-item">Hooks & Events</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/autenticacion_integrada/" class="dropdown-item">Authentication</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/auditlog/" class="dropdown-item">Audit Log</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/server_side_events/" class="dropdown-item">Server Side Events</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/reportes_automaticos/" class="dropdown-item">Automatic Reports</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/rendimiento/" class="dropdown-item">Performance</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/despliegue/" class="dropdown-item">Deployment</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/respaldos/" class="dropdown-item">Backup & Recovery</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/postgresql/" class="dropdown-item">PostgreSQL</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/sqlite/" class="dropdown-item">SQLite</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/oracle/" class="dropdown-item">Oracle</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/firebird/" class="dropdown-item">Firebird</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/sqlserver/" class="dropdown-item">SQL Server</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Frontend & Reports</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../frontend/personalizacion_ui/" class="dropdown-item">UI Customization</a>
+</li>
+                                    
+<li>
+    <a href="../../frontend/accesibilidad/" class="dropdown-item">Accessibility & Mobile</a>
+</li>
+                                    
+<li>
+    <a href="../../frontend/reportes_simples/" class="dropdown-item">Simple Reports</a>
+</li>
+                                    
+<li>
+    <a href="../../frontend/tableros/" class="dropdown-item">Dashboards</a>
+</li>
+                                    
+<li>
+    <a href="../../frontend/funciones_javascript/" class="dropdown-item">JavaScript Functions</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle active" aria-current="page" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Tools</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../pyrostudio/" class="dropdown-item">PyroStudio</a>
+</li>
+                                    
+<li>
+    <a href="../asistentes_ia/" class="dropdown-item">AI assistants</a>
+</li>
+                                    
+<li>
+    <a href="../chat/" class="dropdown-item">Built-in AI chat</a>
+</li>
+                                    
+<li>
+    <a href="../mcp/" class="dropdown-item">MCP server</a>
+</li>
+                                    
+<li>
+    <a href="./" class="dropdown-item active" aria-current="page">Chrome extension</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item">
+                                <a href="https://ragnos.build" class="nav-link">🏠 Website</a>
+                            </li>
+                        </ul>
+
+                    <ul class="nav navbar-nav ms-md-auto">
+                        <li class="nav-item">
+                            <a href="#" class="nav-link" data-bs-toggle="modal" data-bs-target="#mkdocs_search_modal">
+                                <i class="fa fa-search"></i> Search
+                            </a>
+                        </li>
+                            <li class="nav-item">
+                                <a rel="prev" href="../mcp/" class="nav-link">
+                                    <i class="fa fa-arrow-left"></i> Previous
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a rel="next" class="nav-link disabled">
+                                    Next <i class="fa fa-arrow-right"></i>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="https://github.com/cgarciagl/ragnos" class="nav-link"><i class="fa-brands fa-github"></i> GitHub</a>
+                            </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="row">
+                    <div class="col-md-3"><div class="navbar-expand-md bs-sidebar hidden-print affix" role="complementary">
+    <div class="navbar-header">
+        <button type="button" class="navbar-toggler collapsed" data-bs-toggle="collapse" data-bs-target="#toc-collapse" title="Table of Contents">
+            <span class="fa fa-angle-down"></span>
+        </button>
+    </div>
+
+    
+    <div id="toc-collapse" class="navbar-collapse collapse card bg-body-tertiary">
+        <ul class="nav flex-column">
+            
+            <li class="nav-item" data-bs-level="1"><a href="#ragnos-devtools-the-chrome-extension" class="nav-link">Ragnos DevTools: the Chrome extension</a>
+              <ul class="nav flex-column">
+            <li class="nav-item" data-bs-level="2"><a href="#installation" class="nav-link">Installation</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#usage" class="nav-link">Usage</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#where-the-modules-come-from" class="nav-link">Where the modules come from</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#permissions-and-privacy" class="nav-link">Permissions and privacy</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#language" class="nav-link">Language</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#if-something-doesnt-work" class="nav-link">If something doesn't work</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+              </ul>
+            </li>
+        </ul>
+    </div>
+</div></div>
+                    <div class="col-md-9" role="main">
+
+<h1 id="ragnos-devtools-the-chrome-extension">Ragnos DevTools: the Chrome extension</h1>
+<p><a href="https://github.com/cgarciagl/ragnos-devtools"><strong>Ragnos DevTools</strong></a> adds a <strong>Ragnos</strong> panel to Chrome's developer tools (F12). With your application open, it shows its modules and the fields of each one, and checks which pages your user can open.</p>
+<p><img alt="Ragnos panel in the developer tools, with the demo's modules and the fields of the product lines" src="../img/devtools-panel.jpg" /></p>
+<h2 id="installation">Installation</h2>
+<p>The extension is loaded from its folder:</p>
+<ol>
+<li>Get the code: <code>git clone https://github.com/cgarciagl/ragnos-devtools.git</code>, or on GitHub <strong>Code → Download ZIP</strong> and unzip it.</li>
+<li>Open <code>chrome://extensions</code> and turn on <strong>Developer mode</strong>.</li>
+<li>Click <strong>Load unpacked</strong> and select the <code>ragnos-devtools</code> folder (the one that contains <code>manifest.json</code>).</li>
+<li>Open your application, press F12 and choose the <strong>Ragnos</strong> tab. If you don't see it, it is in the <strong>»</strong> menu. If the tools were already open, close and reopen them.</li>
+</ol>
+<p>Don't delete or move the folder: Chrome reads the extension from there. To update it, download the new version into the same folder and click the extension's reload button in <code>chrome://extensions</code>.</p>
+<h2 id="usage">Usage</h2>
+<table>
+<thead>
+<tr>
+<th>Control</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Base URL</strong></td>
+<td>Filled in with the address of the open tab, also when the application lives in a subfolder. If you correct it by hand, it is remembered for that application.</td>
+</tr>
+<tr>
+<td><strong>Detect</strong></td>
+<td>Takes the URL from the tab again and forgets the correction.</td>
+</tr>
+<tr>
+<td><strong>Explore</strong></td>
+<td>Reads the modules and their fields: name, label, type, whether it is required, whether it is read-only, and its options.</td>
+</tr>
+<tr>
+<td><strong>Filter</strong></td>
+<td>Searches by module, path, field or label.</td>
+</tr>
+<tr>
+<td><strong>Check pages</strong></td>
+<td>Requests each module with your session and shows the result: <code>200</code>, <em>no permission</em>, <em>asks to sign in</em> or the error code.</td>
+</tr>
+<tr>
+<td><strong>API documentation</strong></td>
+<td>Opens Swagger UI (<code>/api/docs</code>).</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Check pages</strong> is useful to review the <a href="../../datasets/datasets/">permissions per group</a>: sign in as a user of each group and see which modules they can open.</p>
+<p>The <em>read-only</em> mark next to a module means that it doesn't allow creating or changing records.</p>
+<h2 id="where-the-modules-come-from">Where the modules come from</h2>
+<p>The panel reads <code>/api/openapi.json</code>, the <a href="../../avanzado/guia_modo_api/#openapi-documentation">OpenAPI description</a> that Ragnos generates. That is why only the controllers registered in <code>$Ragnos_openapi_controllers</code>, in <code>app/Config/RagnosConfig.php</code>, appear. If a module is missing, add it there.</p>
+<p>In development that description is public. In production it requires a session of the administrator group, unless you turn on <code>$Ragnos_openapi_public</code>.</p>
+<h2 id="permissions-and-privacy">Permissions and privacy</h2>
+<ul>
+<li>The extension asks for no permission on any site. The requests are made by the open page itself, with the session you already have there, so it can only explore the site in that tab.</li>
+<li>It only sends requests when you click <strong>Explore</strong> or <strong>Check pages</strong>, and always to read: it never creates, changes or deletes records.</li>
+<li>It sends no data to third parties.</li>
+</ul>
+<h2 id="language">Language</h2>
+<p>The panel is available in Spanish, English and Portuguese, and follows Chrome's language; in any other language it appears in English. Module names and labels come from your application, in the language it uses.</p>
+<h2 id="if-something-doesnt-work">If something doesn't work</h2>
+<table>
+<thead>
+<tr>
+<th>Message</th>
+<th>What to check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>This tab cannot be read</em></td>
+<td>The tab has no web page open (for example, <code>chrome://extensions</code>). Open your application and click <strong>Detect</strong>.</td>
+</tr>
+<tr>
+<td><em>…/api/openapi.json was not found</em></td>
+<td>The base URL is not the application's, or the routes of the <code>api</code> group are missing from <code>app/Config/Routes.php</code>.</td>
+</tr>
+<tr>
+<td><em>The application does not show its API description</em></td>
+<td>In production, sign in as an administrator. It may also be turned off with <code>$Ragnos_openapi_enabled</code>.</td>
+</tr>
+<tr>
+<td><em>Only the site in the open tab can be explored</em></td>
+<td>You typed the URL of another site. Open it in the tab first.</td>
+</tr>
+</tbody>
+</table></div>
+            </div>
+        </div>
+
+        <footer class="col-md-12">
+            <hr>
+            <p>Documentation built with <a href="https://www.mkdocs.org/">MkDocs</a>.</p>
+        </footer>
+        <script src="../../../js/bootstrap.bundle.min.js"></script>
+        <script>
+            var base_url = "../../..",
+                shortcuts = {"help": 191, "next": 78, "previous": 80, "search": 83};
+        </script>
+        <script src="../../../js/base.js"></script>
+        <script src="../../../back_particles.js"></script>
+        <script src="../../../search/main.js"></script>
+
+        <div class="modal" id="mkdocs_search_modal" tabindex="-1" role="dialog" aria-labelledby="searchModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="searchModalLabel">Search</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>From here you can search these documents. Enter your search terms below.</p>
+                <form>
+                    <div class="form-group">
+                        <input type="search" class="form-control" placeholder="Search..." id="mkdocs-search-query" title="Type search term here">
+                    </div>
+                </form>
+                <div id="mkdocs-search-results" data-no-results-text="No results found"></div>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div><div class="modal" id="mkdocs_keyboard_modal" tabindex="-1" role="dialog" aria-labelledby="keyboardModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="keyboardModalLabel">Keyboard Shortcuts</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th style="width: 20%;">Keys</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="help shortcut"><kbd>?</kbd></td>
+                    <td>Open this help</td>
+                  </tr>
+                  <tr>
+                    <td class="next shortcut"><kbd>n</kbd></td>
+                    <td>Next page</td>
+                  </tr>
+                  <tr>
+                    <td class="prev shortcut"><kbd>p</kbd></td>
+                    <td>Previous page</td>
+                  </tr>
+                  <tr>
+                    <td class="search shortcut"><kbd>s</kbd></td>
+                    <td>Search</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div>
+
+    </body>
+</html>

@@ -239,6 +239,13 @@
         <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/herramientas/chat/"/>
     </url>
     <url>
+        <loc>https://ragnos.build/docs/herramientas/devtools/</loc>
+        <lastmod>2026-12-30</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/herramientas/devtools/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/herramientas/devtools/"/>
+    </url>
+    <url>
         <loc>https://ragnos.build/docs/herramientas/mcp/</loc>
         <lastmod>2026-12-30</lastmod>
         <changefreq>daily</changefreq>
@@ -488,6 +495,13 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/herramientas/chat/"/>
         <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/herramientas/chat/"/>
+    </url>
+    <url>
+        <loc>https://ragnos.build/docs/en/herramientas/devtools/</loc>
+        <lastmod>2026-12-30</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/herramientas/devtools/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/herramientas/devtools/"/>
     </url>
     <url>
         <loc>https://ragnos.build/docs/en/herramientas/mcp/</loc>
