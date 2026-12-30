@@ -270,7 +270,19 @@
               <ul class="nav flex-column">
               </ul>
             </li>
-            <li class="nav-item" data-bs-level="2"><a href="#usage" class="nav-link">Usage</a>
+            <li class="nav-item" data-bs-level="2"><a href="#peticiones" class="nav-link">Requests</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#ayudante" class="nav-link">Helper file</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#campo" class="nav-link">The selected field</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#modulos" class="nav-link">Modules</a>
               <ul class="nav flex-column">
               </ul>
             </li>
@@ -298,8 +310,35 @@
                     <div class="col-md-9" role="main">
 
 <h1 id="ragnos-devtools-the-chrome-extension">Ragnos DevTools: the Chrome extension</h1>
-<p><a href="https://github.com/cgarciagl/ragnos-devtools"><strong>Ragnos DevTools</strong></a> adds a <strong>Ragnos</strong> panel to Chrome's developer tools (F12). With your application open, it shows its modules and the fields of each one, and checks which pages your user can open.</p>
-<p><img alt="Ragnos panel in the developer tools, with the demo's modules and the fields of the product lines" src="../img/devtools-panel.jpg" /></p>
+<p><a href="https://github.com/cgarciagl/ragnos-devtools"><strong>Ragnos DevTools</strong></a> adds a <strong>Ragnos</strong> panel to Chrome's developer tools (F12). With your application open, it answers everyday questions: what the page sent, why it wasn't saved, why a user can't see a module, which SQL queries ran and where a field is declared.</p>
+<p><img alt="Requests tab: a save that failed validation, with the field, the message and what was sent" src="../img/devtools-requests.jpg" /></p>
+<p>It has three parts:</p>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>What it is for</th>
+<th>Needs the <a href="#ayudante">helper file</a></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="#peticiones"><strong>Requests</strong></a> tab</td>
+<td>Seeing what each request did and what failed</td>
+<td>Only for the SQL, the permissions and the lines of your code</td>
+</tr>
+<tr>
+<td><a href="#modulos"><strong>Modules</strong></a> tab</td>
+<td>Listing the modules and their fields, and checking which pages your user can open</td>
+<td>No</td>
+</tr>
+<tr>
+<td><strong>Ragnos</strong> sidebar of the <a href="#campo"><strong>Elements</strong></a> panel</td>
+<td>Knowing which dataset field you selected on the page</td>
+<td>For the rules and the line of your code</td>
+</tr>
+</tbody>
+</table>
 <h2 id="installation">Installation</h2>
 <p>The extension is loaded from its folder:</p>
 <ol>
@@ -308,8 +347,55 @@
 <li>Click <strong>Load unpacked</strong> and select the <code>ragnos-devtools</code> folder (the one that contains <code>manifest.json</code>).</li>
 <li>Open your application, press F12 and choose the <strong>Ragnos</strong> tab. If you don't see it, it is in the <strong>»</strong> menu. If the tools were already open, close and reopen them.</li>
 </ol>
-<p>Don't delete or move the folder: Chrome reads the extension from there. To update it, download the new version into the same folder and click the extension's reload button in <code>chrome://extensions</code>.</p>
-<h2 id="usage">Usage</h2>
+<p>Don't delete or move the folder: Chrome reads the extension from there. To update it, download the new version into the same folder and click the extension's reload button in <code>chrome://extensions</code>. If you had a version earlier than 0.4.0, remove it and load it again: its identifier changed.</p>
+<p>In Microsoft Edge the steps are the same, from <code>edge://extensions</code>.</p>
+<h2 id="peticiones">Requests</h2>
+<p>While DevTools is open, the panel records your application's requests with the name they have in Ragnos: "Clientes · Save" instead of <code>formProcess</code>. The ones that failed carry a ✗, and the tab shows how many there are. Select one to see:</p>
+<ul>
+<li><strong>What happened.</strong> The fields that failed validation with their message, or the 500 error with its file and line.</li>
+<li><strong>Why can't I see it?</strong> The user's group, which actions <code>setPermissions()</code> allows, which groups <code>checkUserInGroup()</code> demands, whether <code>_filters()</code> can hide records and whether a search or filter is active.</li>
+<li><strong>Sent.</strong> The form values. Passwords, tokens and cookies appear as •••.</li>
+<li><strong>SQL queries.</strong> The ones Ragnos ran, with their time. Those that read the table structure are kept apart, collapsed.</li>
+</ul>
+<p><img alt="A 403 explained: the user belongs to the INVITADO group and the page demands Administrador" src="../img/devtools-access.jpg" /></p>
+<h3 id="copy-for-ai">Copy for AI</h3>
+<p>The <strong>Copy for AI</strong> button prepares a summary of the request to paste into an assistant: what was asked, what failed, the field rules, the permissions and the queries. It carries <code>?</code> instead of the data, so you can ask for help without sharing your customers' information.</p>
+<p>If the problem depends on a value, check <strong>Include data when copying</strong>. Passwords, tokens and cookies stay hidden.</p>
+<div class="admonition note">
+<p class="admonition-title">Check before pasting</p>
+<p>Messages written by your own code, for example in a hook, may quote data in wording the extension does not recognize. Read the text before sharing it.</p>
+</div>
+<h3 id="send-to-pyrostudio">Send to PyroStudio</h3>
+<p>Every query has a <strong>Send to PyroStudio</strong> button, which opens it in a <a href="../pyrostudio/">PyroStudio</a> tab with its line breaks and comments. PyroStudio opens if it was closed and never runs the query on its own: you review it and decide.</p>
+<p>It requires PyroStudio 2.0 or later, with <strong>Settings &gt; SQL Editor &gt; Receive queries from the browser</strong> turned on. Queries that were cut short or have hidden values are not sent, because they are no longer the original query.</p>
+<h2 id="ayudante">Helper file</h2>
+<p>SQL queries, permissions and the lines of your code do not travel in Ragnos' responses. For the extension to show them, add a file to your project:</p>
+<ol>
+<li>Copy <code>helper/RagnosDevtools.php</code>, from the extension's folder, to <code>app/Config/</code>.</li>
+<li>
+<p>At the end of <code>app/Config/Events.php</code> add:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="x">if (ENVIRONMENT === 'development') {</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="x">    require_once __DIR__ . '/RagnosDevtools.php';</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="x">}</span>
+</code></pre></div>
+</li>
+<li>
+<p>Reload your application with DevTools open.</p>
+</li>
+</ol>
+<p>It works with MySQL, MariaDB, PostgreSQL, SQLite, Oracle, Firebird and SQL Server, and also with <a href="../../avanzado/autenticacion_integrada/">CodeIgniter Shield</a>. It adds about one millisecond to each request.</p>
+<p>It is built so that nothing leaks outside your machine:</p>
+<ul>
+<li>It does nothing in production, even if you forget to remove it, nor for visitors from the internet, even if the server was left in <code>development</code>.</li>
+<li>Each record can only be read by the session that created it. The others get a 404.</li>
+<li>It does not store what was sent in forms. In queries that mention passwords, tokens or other secrets, every value appears as <code>?</code>.</li>
+<li>It keeps at most 100 records, for one hour, in <code>writable/ragnos-devtools/</code>.</li>
+</ul>
+<h2 id="campo">The selected field</h2>
+<p>In the <strong>Elements</strong> panel of DevTools, select a form field and open the <strong>Ragnos</strong> sidebar, next to <em>Styles</em> (if you don't see it, it is in the <strong>»</strong> menu). It shows the field name, its type, its rules, the last error it had when saving and the controller line where it is declared.</p>
+<p><img alt="Ragnos sidebar with the type, the rules and the line where the Description field is declared" src="../img/devtools-field.jpg" /></p>
+<h2 id="modulos">Modules</h2>
+<p><img alt="Modules tab, with the demo's modules and the fields of the product lines" src="../img/devtools-panel.jpg" /></p>
 <table>
 <thead>
 <tr>
@@ -352,8 +438,9 @@
 <h2 id="permissions-and-privacy">Permissions and privacy</h2>
 <ul>
 <li>The extension asks for no permission on any site. The requests are made by the open page itself, with the session you already have there, so it can only explore the site in that tab.</li>
-<li>It only sends requests when you click <strong>Explore</strong> or <strong>Check pages</strong>, and always to read: it never creates, changes or deletes records.</li>
-<li>It sends no data to third parties.</li>
+<li>The only permission it declares is <em>communicate with cooperating native applications</em>, for <strong>Send to PyroStudio</strong>. It is only used when you click that button.</li>
+<li>The <strong>Requests</strong> tab reads what DevTools already recorded. The extension only sends requests of its own when you click a button or open the details of a request or field, and always to read: it never creates, changes or deletes records.</li>
+<li>What it records stays in DevTools' memory and is lost when you close it. It sends no data to third parties. Everything is in the <a href="../devtools-privacidad/">privacy policy</a>.</li>
 </ul>
 <h2 id="language">Language</h2>
 <p>The panel is available in Spanish, English and Portuguese, and follows Chrome's language; in any other language it appears in English. Module names and labels come from your application, in the language it uses.</p>
@@ -377,6 +464,22 @@
 <tr>
 <td><em>The application does not show its API description</em></td>
 <td>In production, sign in as an administrator. It may also be turned off with <code>$Ragnos_openapi_enabled</code>.</td>
+</tr>
+<tr>
+<td><em>The queries and permissions of this request are gone</em></td>
+<td>More than an hour has passed, or you closed the session that made it. Repeat the action.</td>
+</tr>
+<tr>
+<td><em>To also see the SQL queries…, add the helper file</em>, and you already added it</td>
+<td>Check that <code>CI_ENVIRONMENT</code> is <code>development</code> and that you open the application through its local address.</td>
+</tr>
+<tr>
+<td><em>Open PyroStudio and turn on…</em></td>
+<td>PyroStudio is not installed, is earlier than 2.0, or <strong>Receive queries from the browser</strong> is off.</td>
+</tr>
+<tr>
+<td><em>PyroStudio does not authorize this extension yet</em></td>
+<td>Update PyroStudio.</td>
 </tr>
 <tr>
 <td><em>Only the site in the open tab can be explored</em></td>

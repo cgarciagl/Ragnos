@@ -337,6 +337,18 @@ Se recomienda llamarlo al inicio de cualquier función que requiera autenticaci�
 <a href="#__codelineno-1-12" id="__codelineno-1-12" name="__codelineno-1-12"></a><span class="x">    // Lógica del reporte...</span>
 <a href="#__codelineno-1-13" id="__codelineno-1-13" name="__codelineno-1-13"></a><span class="x">}</span>
 </code></pre></div>
+<div class="admonition tip">
+<p class="admonition-title">Saber por qué se negó el acceso</p>
+<p>Al negar el acceso, Ragnos dispara el evento <code>ragnos_group_denied</code> con los grupos que pedía la página. La respuesta sigue siendo la misma y no dice qué grupos hacían falta: el dato solo lo recibe el código de tu servidor que lo pida, por ejemplo en <code>app/Config/Events.php</code>:</p>
+<div class="highlight"><pre><span></span><code><a href="#__codelineno-2-1" id="__codelineno-2-1" name="__codelineno-2-1"></a><span class="x">Events::on('ragnos_group_denied', static function (array $grupos): void {</span>
+<a href="#__codelineno-2-2" id="__codelineno-2-2" name="__codelineno-2-2"></a><span class="x">    log_message('notice', 'Acceso negado a {url}. Pedía: {grupos}', [</span>
+<a href="#__codelineno-2-3" id="__codelineno-2-3" name="__codelineno-2-3"></a><span class="x">        'url'    =&gt; uri_string(),</span>
+<a href="#__codelineno-2-4" id="__codelineno-2-4" name="__codelineno-2-4"></a><span class="x">        'grupos' =&gt; implode(', ', $grupos),</span>
+<a href="#__codelineno-2-5" id="__codelineno-2-5" name="__codelineno-2-5"></a><span class="x">    ]);</span>
+<a href="#__codelineno-2-6" id="__codelineno-2-6" name="__codelineno-2-6"></a><span class="x">});</span>
+</code></pre></div>
+<p>En desarrollo, <a href="../../herramientas/devtools/">Ragnos DevTools</a> lo muestra en la petición que recibió el 403.</p>
+</div>
 <hr/>
 <h2 id="servicio-admin_aut">Servicio <code>Admin_aut</code></h2>
 <p>Para lógica más granular dentro de tus vistas o controladores, puedes acceder directamente al servicio de autenticación.</p>
@@ -344,9 +356,9 @@ Se recomienda llamarlo al inicio de cualquier función que requiera autenticaci�
 <h3 id="funciones-principales">Funciones Principales</h3>
 <h4 id="isloggedin"><code>isLoggedIn()</code></h4>
 <p>Devuelve <code>true</code> si hay un usuario logueado, <code>false</code> en caso contrario.</p>
-<div class="highlight"><pre><span></span><code><a href="#__codelineno-2-1" id="__codelineno-2-1" name="__codelineno-2-1"></a><span class="x">if (service('Admin_aut')-&gt;isLoggedIn()) {</span>
-<a href="#__codelineno-2-2" id="__codelineno-2-2" name="__codelineno-2-2"></a><span class="x">    echo "Usuario conectado";</span>
-<a href="#__codelineno-2-3" id="__codelineno-2-3" name="__codelineno-2-3"></a><span class="x">}</span>
+<div class="highlight"><pre><span></span><code><a href="#__codelineno-3-1" id="__codelineno-3-1" name="__codelineno-3-1"></a><span class="x">if (service('Admin_aut')-&gt;isLoggedIn()) {</span>
+<a href="#__codelineno-3-2" id="__codelineno-3-2" name="__codelineno-3-2"></a><span class="x">    echo "Usuario conectado";</span>
+<a href="#__codelineno-3-3" id="__codelineno-3-3" name="__codelineno-3-3"></a><span class="x">}</span>
 </code></pre></div>
 <h4 id="id"><code>id()</code></h4>
 <p>Devuelve el ID (<code>usu_id</code>) del usuario actual.</p>
@@ -354,15 +366,15 @@ Se recomienda llamarlo al inicio de cualquier función que requiera autenticaci�
 <p>Devuelve el nombre completo (<code>usu_nombre</code>) del usuario actual.</p>
 <h4 id="isuseringroupgrupo"><code>isUserInGroup($grupo)</code></h4>
 <p>Evalúa si el usuario actual pertenece al grupo indicado. Es muy útil para ocultar o mostrar botones en las vistas o aplicar lógica condicional. Comparación <em>case-insensitive</em>.</p>
-<div class="highlight"><pre><span></span><code><a href="#__codelineno-3-1" id="__codelineno-3-1" name="__codelineno-3-1"></a><span class="x">// En un controlador o vista</span>
-<a href="#__codelineno-3-2" id="__codelineno-3-2" name="__codelineno-3-2"></a><span class="x">if (service('Admin_aut')-&gt;isUserInGroup('Ventas')) {</span>
-<a href="#__codelineno-3-3" id="__codelineno-3-3" name="__codelineno-3-3"></a><span class="x">    // Mostrar botón de crear pedido</span>
-<a href="#__codelineno-3-4" id="__codelineno-3-4" name="__codelineno-3-4"></a><span class="x">}</span>
+<div class="highlight"><pre><span></span><code><a href="#__codelineno-4-1" id="__codelineno-4-1" name="__codelineno-4-1"></a><span class="x">// En un controlador o vista</span>
+<a href="#__codelineno-4-2" id="__codelineno-4-2" name="__codelineno-4-2"></a><span class="x">if (service('Admin_aut')-&gt;isUserInGroup('Ventas')) {</span>
+<a href="#__codelineno-4-3" id="__codelineno-4-3" name="__codelineno-4-3"></a><span class="x">    // Mostrar botón de crear pedido</span>
+<a href="#__codelineno-4-4" id="__codelineno-4-4" name="__codelineno-4-4"></a><span class="x">}</span>
 </code></pre></div>
 <h4 id="camponombrecampo"><code>campo($nombreCampo)</code></h4>
 <p>Obtiene cualquier campo de la tabla <code>gen_usuarios</code> para el usuario actual. La información se carga bajo demanda (lazy loading) la primera vez que se solicita un campo.</p>
-<div class="highlight"><pre><span></span><code><a href="#__codelineno-4-1" id="__codelineno-4-1" name="__codelineno-4-1"></a><span class="x">// Obtener el email o cualquier campo personalizado</span>
-<a href="#__codelineno-4-2" id="__codelineno-4-2" name="__codelineno-4-2"></a><span class="x">$email = service('Admin_aut')-&gt;getField('usu_email');</span>
+<div class="highlight"><pre><span></span><code><a href="#__codelineno-5-1" id="__codelineno-5-1" name="__codelineno-5-1"></a><span class="x">// Obtener el email o cualquier campo personalizado</span>
+<a href="#__codelineno-5-2" id="__codelineno-5-2" name="__codelineno-5-2"></a><span class="x">$email = service('Admin_aut')-&gt;getField('usu_email');</span>
 </code></pre></div>
 <hr/>
 <h2 id="arquitectura-de-drivers-ragnosauthinterface">Arquitectura de Drivers (<code>RagnosAuthInterface</code>)</h2>
@@ -381,32 +393,32 @@ Se recomienda llamarlo al inicio de cualquier función que requiera autenticaci�
 </ol>
 <h3 id="configuracion-del-driver">Configuración del Driver</h3>
 <p>Puedes definir el driver activo en <code>app/Config/RagnosConfig.php</code>:</p>
-<div class="highlight"><pre><span></span><code><a href="#__codelineno-5-1" id="__codelineno-5-1" name="__codelineno-5-1"></a><span class="x">public string $authDriver = 'native'; // Opciones: 'native' | 'shield'</span>
+<div class="highlight"><pre><span></span><code><a href="#__codelineno-6-1" id="__codelineno-6-1" name="__codelineno-6-1"></a><span class="x">public string $authDriver = 'native'; // Opciones: 'native' | 'shield'</span>
 </code></pre></div>
 <p>O sobreescribirlo por entorno en tu archivo <code>.env</code>:</p>
-<div class="highlight"><pre><span></span><code><a href="#__codelineno-6-1" id="__codelineno-6-1" name="__codelineno-6-1"></a><span class="na">ragnos.authDriver</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">shield</span>
+<div class="highlight"><pre><span></span><code><a href="#__codelineno-7-1" id="__codelineno-7-1" name="__codelineno-7-1"></a><span class="na">ragnos.authDriver</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">shield</span>
 </code></pre></div>
 <h3 id="instalar-y-configurar-shield">Instalar y configurar Shield</h3>
 <ol>
 <li>
 <p>Instala el paquete y configúralo con <code>ragnos:shield</code>. El comando corre <code>shield:setup</code> (publica <code>Auth.php</code>, <code>AuthGroups.php</code> y <code>AuthToken.php</code>, agrega sus rutas, pone <code>$csrfProtection = 'session'</code> y ofrece correr las migraciones) y deja el registro público cerrado:</p>
-<div class="highlight"><pre><span></span><code><a href="#__codelineno-7-1" id="__codelineno-7-1" name="__codelineno-7-1"></a>composer<span class="w"> </span>require<span class="w"> </span>codeigniter4/shield
-<a href="#__codelineno-7-2" id="__codelineno-7-2" name="__codelineno-7-2"></a>php<span class="w"> </span>spark<span class="w"> </span>ragnos:shield
-<a href="#__codelineno-7-3" id="__codelineno-7-3" name="__codelineno-7-3"></a>php<span class="w"> </span>spark<span class="w"> </span>migrate<span class="w"> </span>--all
+<div class="highlight"><pre><span></span><code><a href="#__codelineno-8-1" id="__codelineno-8-1" name="__codelineno-8-1"></a>composer<span class="w"> </span>require<span class="w"> </span>codeigniter4/shield
+<a href="#__codelineno-8-2" id="__codelineno-8-2" name="__codelineno-8-2"></a>php<span class="w"> </span>spark<span class="w"> </span>ragnos:shield
+<a href="#__codelineno-8-3" id="__codelineno-8-3" name="__codelineno-8-3"></a>php<span class="w"> </span>spark<span class="w"> </span>migrate<span class="w"> </span>--all
 </code></pre></div>
 </li>
 <li>
 <p>En <code>app/Config/AuthGroups.php</code>, agrega a <code>$groups</code> los grupos que usan tus módulos. La clave se compara con los nombres de <code>checkUserInGroup()</code> y <code>setPermissions()</code> sin distinguir mayúsculas:</p>
-<div class="highlight"><pre><span></span><code><a href="#__codelineno-8-1" id="__codelineno-8-1" name="__codelineno-8-1"></a><span class="x">'administrador' =&gt; ['title' =&gt; 'Administrador', 'description' =&gt; 'Acceso completo'],</span>
-<a href="#__codelineno-8-2" id="__codelineno-8-2" name="__codelineno-8-2"></a><span class="x">'capturista'    =&gt; ['title' =&gt; 'Capturista', 'description' =&gt; 'Captura de datos'],</span>
+<div class="highlight"><pre><span></span><code><a href="#__codelineno-9-1" id="__codelineno-9-1" name="__codelineno-9-1"></a><span class="x">'administrador' =&gt; ['title' =&gt; 'Administrador', 'description' =&gt; 'Acceso completo'],</span>
+<a href="#__codelineno-9-2" id="__codelineno-9-2" name="__codelineno-9-2"></a><span class="x">'capturista'    =&gt; ['title' =&gt; 'Capturista', 'description' =&gt; 'Captura de datos'],</span>
 </code></pre></div>
 </li>
 <li>
 <p>Revisa el registro en <code>app/Config/Auth.php</code>. <code>ragnos:shield</code> lo deja cerrado, así que las cuentas las crea un administrador:</p>
-<div class="highlight"><pre><span></span><code><a href="#__codelineno-9-1" id="__codelineno-9-1" name="__codelineno-9-1"></a><span class="x">public bool $allowRegistration = false;</span>
+<div class="highlight"><pre><span></span><code><a href="#__codelineno-10-1" id="__codelineno-10-1" name="__codelineno-10-1"></a><span class="x">public bool $allowRegistration = false;</span>
 </code></pre></div>
 <p>Si tu sistema necesita registro público (un portal de alumnos, por ejemplo), cámbialo a <code>true</code> a propósito, protege cada módulo con <code>setPermissions()</code> en lugar de solo <code>checkLogin()</code> y márcalo como intencional en <code>app/Config/RagnosConfig.php</code>:</p>
-<div class="highlight"><pre><span></span><code><a href="#__codelineno-10-1" id="__codelineno-10-1" name="__codelineno-10-1"></a><span class="x">public bool $shieldPublicRegistration = true;</span>
+<div class="highlight"><pre><span></span><code><a href="#__codelineno-11-1" id="__codelineno-11-1" name="__codelineno-11-1"></a><span class="x">public bool $shieldPublicRegistration = true;</span>
 </code></pre></div>
 <p>Así <code>ragnos:doctor</code> lo reporta como aviso y no como error en producción.</p>
 <div class="admonition warning">
@@ -416,7 +428,7 @@ Se recomienda llamarlo al inicio de cualquier función que requiera autenticaci�
 </li>
 <li>
 <p>Activa el driver en <code>.env</code> con <code>ragnos.authDriver = shield</code> y crea el primer administrador (pide la contraseña):</p>
-<div class="highlight"><pre><span></span><code><a href="#__codelineno-11-1" id="__codelineno-11-1" name="__codelineno-11-1"></a>php<span class="w"> </span>spark<span class="w"> </span>shield:user<span class="w"> </span>create<span class="w"> </span>-n<span class="w"> </span>ana<span class="w"> </span>-e<span class="w"> </span>ana@empresa.com<span class="w"> </span>-g<span class="w"> </span>administrador
+<div class="highlight"><pre><span></span><code><a href="#__codelineno-12-1" id="__codelineno-12-1" name="__codelineno-12-1"></a>php<span class="w"> </span>spark<span class="w"> </span>shield:user<span class="w"> </span>create<span class="w"> </span>-n<span class="w"> </span>ana<span class="w"> </span>-e<span class="w"> </span>ana@empresa.com<span class="w"> </span>-g<span class="w"> </span>administrador
 </code></pre></div>
 </li>
 <li>
@@ -460,7 +472,7 @@ Se recomienda llamarlo al inicio de cualquier función que requiera autenticaci�
 </tbody>
 </table>
 <p>Para darle un token de API a un usuario de Shield:</p>
-<div class="highlight"><pre><span></span><code><a href="#__codelineno-12-1" id="__codelineno-12-1" name="__codelineno-12-1"></a><span class="x">$token = $user-&gt;generateAccessToken('app-movil')-&gt;raw_token; // solo se ve esta vez</span>
+<div class="highlight"><pre><span></span><code><a href="#__codelineno-13-1" id="__codelineno-13-1" name="__codelineno-13-1"></a><span class="x">$token = $user-&gt;generateAccessToken('app-movil')-&gt;raw_token; // solo se ve esta vez</span>
 </code></pre></div>
 <p>El cliente lo envía como siempre, en <code>Authorization: Bearer &lt;token&gt;</code>.</p>
 <h3 id="metodos-del-contrato-ragnosauthinterface">Métodos del Contrato <code>RagnosAuthInterface</code></h3>
@@ -580,45 +592,45 @@ Se recomienda llamarlo al inicio de cualquier función que requiera autenticaci�
 </ol>
 <p>Esto permite utilizar los mismos controladores para la interfaz web y para aplicaciones móviles o frontends desacoplados.</p>
 <h2 id="ejemplo-completo">Ejemplo Completo</h2>
-<div class="highlight"><pre><span></span><code><a href="#__codelineno-13-1" id="__codelineno-13-1" name="__codelineno-13-1"></a><span class="cp">&lt;?php</span>
-<a href="#__codelineno-13-2" id="__codelineno-13-2" name="__codelineno-13-2"></a>
-<a href="#__codelineno-13-3" id="__codelineno-13-3" name="__codelineno-13-3"></a><span class="k">namespace</span> <span class="nx">App\Controllers</span><span class="p">;</span>
-<a href="#__codelineno-13-4" id="__codelineno-13-4" name="__codelineno-13-4"></a>
-<a href="#__codelineno-13-5" id="__codelineno-13-5" name="__codelineno-13-5"></a><span class="k">use</span> <span class="nx">Ragnos\Controllers\BaseController</span><span class="p">;</span>
-<a href="#__codelineno-13-6" id="__codelineno-13-6" name="__codelineno-13-6"></a>
-<a href="#__codelineno-13-7" id="__codelineno-13-7" name="__codelineno-13-7"></a><span class="k">class</span> <span class="nc">Pedidos</span> <span class="k">extends</span> <span class="nx">BaseController</span>
-<a href="#__codelineno-13-8" id="__codelineno-13-8" name="__codelineno-13-8"></a><span class="p">{</span>
-<a href="#__codelineno-13-9" id="__codelineno-13-9" name="__codelineno-13-9"></a>    <span class="k">public</span> <span class="k">function</span> <span class="fm">__construct</span><span class="p">()</span>
-<a href="#__codelineno-13-10" id="__codelineno-13-10" name="__codelineno-13-10"></a>    <span class="p">{</span>
-<a href="#__codelineno-13-11" id="__codelineno-13-11" name="__codelineno-13-11"></a>        <span class="c1">// Cargar helpers necesarios</span>
-<a href="#__codelineno-13-12" id="__codelineno-13-12" name="__codelineno-13-12"></a>        <span class="nx">helper</span><span class="p">([</span><span class="s1">'form'</span><span class="p">,</span> <span class="s1">'url'</span><span class="p">]);</span>
-<a href="#__codelineno-13-13" id="__codelineno-13-13" name="__codelineno-13-13"></a>    <span class="p">}</span>
-<a href="#__codelineno-13-14" id="__codelineno-13-14" name="__codelineno-13-14"></a>
-<a href="#__codelineno-13-15" id="__codelineno-13-15" name="__codelineno-13-15"></a>    <span class="k">public</span> <span class="k">function</span> <span class="nf">index</span><span class="p">()</span>
-<a href="#__codelineno-13-16" id="__codelineno-13-16" name="__codelineno-13-16"></a>    <span class="p">{</span>
-<a href="#__codelineno-13-17" id="__codelineno-13-17" name="__codelineno-13-17"></a>        <span class="c1">// 1. Asegurar que esté logueado</span>
-<a href="#__codelineno-13-18" id="__codelineno-13-18" name="__codelineno-13-18"></a>        <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">checkLogin</span><span class="p">();</span>
-<a href="#__codelineno-13-19" id="__codelineno-13-19" name="__codelineno-13-19"></a>
-<a href="#__codelineno-13-20" id="__codelineno-13-20" name="__codelineno-13-20"></a>        <span class="nv">$auth</span> <span class="o">=</span> <span class="nx">service</span><span class="p">(</span><span class="s1">'Admin_aut'</span><span class="p">);</span>
-<a href="#__codelineno-13-21" id="__codelineno-13-21" name="__codelineno-13-21"></a>
-<a href="#__codelineno-13-22" id="__codelineno-13-22" name="__codelineno-13-22"></a>        <span class="c1">// 2. Obtener datos del usuario</span>
-<a href="#__codelineno-13-23" id="__codelineno-13-23" name="__codelineno-13-23"></a>        <span class="nv">$data</span><span class="p">[</span><span class="s1">'usuario'</span><span class="p">]</span> <span class="o">=</span> <span class="nv">$auth</span><span class="o">-&gt;</span><span class="na">name</span><span class="p">();</span>
-<a href="#__codelineno-13-24" id="__codelineno-13-24" name="__codelineno-13-24"></a>        <span class="nv">$data</span><span class="p">[</span><span class="s1">'esAdmin'</span><span class="p">]</span> <span class="o">=</span> <span class="nv">$auth</span><span class="o">-&gt;</span><span class="na">isUserInGroup</span><span class="p">(</span><span class="s1">'Administrador'</span><span class="p">);</span>
-<a href="#__codelineno-13-25" id="__codelineno-13-25" name="__codelineno-13-25"></a>
-<a href="#__codelineno-13-26" id="__codelineno-13-26" name="__codelineno-13-26"></a>        <span class="k">return</span> <span class="nx">view</span><span class="p">(</span><span class="s1">'pedidos/index'</span><span class="p">,</span> <span class="nv">$data</span><span class="p">);</span>
-<a href="#__codelineno-13-27" id="__codelineno-13-27" name="__codelineno-13-27"></a>    <span class="p">}</span>
-<a href="#__codelineno-13-28" id="__codelineno-13-28" name="__codelineno-13-28"></a>
-<a href="#__codelineno-13-29" id="__codelineno-13-29" name="__codelineno-13-29"></a>    <span class="k">public</span> <span class="k">function</span> <span class="nf">eliminar</span><span class="p">(</span><span class="nv">$id</span><span class="p">)</span>
-<a href="#__codelineno-13-30" id="__codelineno-13-30" name="__codelineno-13-30"></a>    <span class="p">{</span>
-<a href="#__codelineno-13-31" id="__codelineno-13-31" name="__codelineno-13-31"></a>        <span class="c1">// 3. Restricción estricta: Solo Admins pueden eliminar</span>
-<a href="#__codelineno-13-32" id="__codelineno-13-32" name="__codelineno-13-32"></a>        <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">checkUserInGroup</span><span class="p">(</span><span class="s1">'Administrador'</span><span class="p">);</span>
-<a href="#__codelineno-13-33" id="__codelineno-13-33" name="__codelineno-13-33"></a>
-<a href="#__codelineno-13-34" id="__codelineno-13-34" name="__codelineno-13-34"></a>        <span class="nv">$model</span> <span class="o">=</span> <span class="k">new</span> <span class="nx">\App\Models\PedidosModel</span><span class="p">();</span>
-<a href="#__codelineno-13-35" id="__codelineno-13-35" name="__codelineno-13-35"></a>        <span class="nv">$model</span><span class="o">-&gt;</span><span class="na">delete</span><span class="p">(</span><span class="nv">$id</span><span class="p">);</span>
-<a href="#__codelineno-13-36" id="__codelineno-13-36" name="__codelineno-13-36"></a>
-<a href="#__codelineno-13-37" id="__codelineno-13-37" name="__codelineno-13-37"></a>        <span class="k">return</span> <span class="nx">redirect</span><span class="p">()</span><span class="o">-&gt;</span><span class="na">to</span><span class="p">(</span><span class="s1">'/pedidos'</span><span class="p">);</span>
-<a href="#__codelineno-13-38" id="__codelineno-13-38" name="__codelineno-13-38"></a>    <span class="p">}</span>
-<a href="#__codelineno-13-39" id="__codelineno-13-39" name="__codelineno-13-39"></a><span class="p">}</span>
+<div class="highlight"><pre><span></span><code><a href="#__codelineno-14-1" id="__codelineno-14-1" name="__codelineno-14-1"></a><span class="cp">&lt;?php</span>
+<a href="#__codelineno-14-2" id="__codelineno-14-2" name="__codelineno-14-2"></a>
+<a href="#__codelineno-14-3" id="__codelineno-14-3" name="__codelineno-14-3"></a><span class="k">namespace</span> <span class="nx">App\Controllers</span><span class="p">;</span>
+<a href="#__codelineno-14-4" id="__codelineno-14-4" name="__codelineno-14-4"></a>
+<a href="#__codelineno-14-5" id="__codelineno-14-5" name="__codelineno-14-5"></a><span class="k">use</span> <span class="nx">Ragnos\Controllers\BaseController</span><span class="p">;</span>
+<a href="#__codelineno-14-6" id="__codelineno-14-6" name="__codelineno-14-6"></a>
+<a href="#__codelineno-14-7" id="__codelineno-14-7" name="__codelineno-14-7"></a><span class="k">class</span> <span class="nc">Pedidos</span> <span class="k">extends</span> <span class="nx">BaseController</span>
+<a href="#__codelineno-14-8" id="__codelineno-14-8" name="__codelineno-14-8"></a><span class="p">{</span>
+<a href="#__codelineno-14-9" id="__codelineno-14-9" name="__codelineno-14-9"></a>    <span class="k">public</span> <span class="k">function</span> <span class="fm">__construct</span><span class="p">()</span>
+<a href="#__codelineno-14-10" id="__codelineno-14-10" name="__codelineno-14-10"></a>    <span class="p">{</span>
+<a href="#__codelineno-14-11" id="__codelineno-14-11" name="__codelineno-14-11"></a>        <span class="c1">// Cargar helpers necesarios</span>
+<a href="#__codelineno-14-12" id="__codelineno-14-12" name="__codelineno-14-12"></a>        <span class="nx">helper</span><span class="p">([</span><span class="s1">'form'</span><span class="p">,</span> <span class="s1">'url'</span><span class="p">]);</span>
+<a href="#__codelineno-14-13" id="__codelineno-14-13" name="__codelineno-14-13"></a>    <span class="p">}</span>
+<a href="#__codelineno-14-14" id="__codelineno-14-14" name="__codelineno-14-14"></a>
+<a href="#__codelineno-14-15" id="__codelineno-14-15" name="__codelineno-14-15"></a>    <span class="k">public</span> <span class="k">function</span> <span class="nf">index</span><span class="p">()</span>
+<a href="#__codelineno-14-16" id="__codelineno-14-16" name="__codelineno-14-16"></a>    <span class="p">{</span>
+<a href="#__codelineno-14-17" id="__codelineno-14-17" name="__codelineno-14-17"></a>        <span class="c1">// 1. Asegurar que esté logueado</span>
+<a href="#__codelineno-14-18" id="__codelineno-14-18" name="__codelineno-14-18"></a>        <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">checkLogin</span><span class="p">();</span>
+<a href="#__codelineno-14-19" id="__codelineno-14-19" name="__codelineno-14-19"></a>
+<a href="#__codelineno-14-20" id="__codelineno-14-20" name="__codelineno-14-20"></a>        <span class="nv">$auth</span> <span class="o">=</span> <span class="nx">service</span><span class="p">(</span><span class="s1">'Admin_aut'</span><span class="p">);</span>
+<a href="#__codelineno-14-21" id="__codelineno-14-21" name="__codelineno-14-21"></a>
+<a href="#__codelineno-14-22" id="__codelineno-14-22" name="__codelineno-14-22"></a>        <span class="c1">// 2. Obtener datos del usuario</span>
+<a href="#__codelineno-14-23" id="__codelineno-14-23" name="__codelineno-14-23"></a>        <span class="nv">$data</span><span class="p">[</span><span class="s1">'usuario'</span><span class="p">]</span> <span class="o">=</span> <span class="nv">$auth</span><span class="o">-&gt;</span><span class="na">name</span><span class="p">();</span>
+<a href="#__codelineno-14-24" id="__codelineno-14-24" name="__codelineno-14-24"></a>        <span class="nv">$data</span><span class="p">[</span><span class="s1">'esAdmin'</span><span class="p">]</span> <span class="o">=</span> <span class="nv">$auth</span><span class="o">-&gt;</span><span class="na">isUserInGroup</span><span class="p">(</span><span class="s1">'Administrador'</span><span class="p">);</span>
+<a href="#__codelineno-14-25" id="__codelineno-14-25" name="__codelineno-14-25"></a>
+<a href="#__codelineno-14-26" id="__codelineno-14-26" name="__codelineno-14-26"></a>        <span class="k">return</span> <span class="nx">view</span><span class="p">(</span><span class="s1">'pedidos/index'</span><span class="p">,</span> <span class="nv">$data</span><span class="p">);</span>
+<a href="#__codelineno-14-27" id="__codelineno-14-27" name="__codelineno-14-27"></a>    <span class="p">}</span>
+<a href="#__codelineno-14-28" id="__codelineno-14-28" name="__codelineno-14-28"></a>
+<a href="#__codelineno-14-29" id="__codelineno-14-29" name="__codelineno-14-29"></a>    <span class="k">public</span> <span class="k">function</span> <span class="nf">eliminar</span><span class="p">(</span><span class="nv">$id</span><span class="p">)</span>
+<a href="#__codelineno-14-30" id="__codelineno-14-30" name="__codelineno-14-30"></a>    <span class="p">{</span>
+<a href="#__codelineno-14-31" id="__codelineno-14-31" name="__codelineno-14-31"></a>        <span class="c1">// 3. Restricción estricta: Solo Admins pueden eliminar</span>
+<a href="#__codelineno-14-32" id="__codelineno-14-32" name="__codelineno-14-32"></a>        <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">checkUserInGroup</span><span class="p">(</span><span class="s1">'Administrador'</span><span class="p">);</span>
+<a href="#__codelineno-14-33" id="__codelineno-14-33" name="__codelineno-14-33"></a>
+<a href="#__codelineno-14-34" id="__codelineno-14-34" name="__codelineno-14-34"></a>        <span class="nv">$model</span> <span class="o">=</span> <span class="k">new</span> <span class="nx">\App\Models\PedidosModel</span><span class="p">();</span>
+<a href="#__codelineno-14-35" id="__codelineno-14-35" name="__codelineno-14-35"></a>        <span class="nv">$model</span><span class="o">-&gt;</span><span class="na">delete</span><span class="p">(</span><span class="nv">$id</span><span class="p">);</span>
+<a href="#__codelineno-14-36" id="__codelineno-14-36" name="__codelineno-14-36"></a>
+<a href="#__codelineno-14-37" id="__codelineno-14-37" name="__codelineno-14-37"></a>        <span class="k">return</span> <span class="nx">redirect</span><span class="p">()</span><span class="o">-&gt;</span><span class="na">to</span><span class="p">(</span><span class="s1">'/pedidos'</span><span class="p">);</span>
+<a href="#__codelineno-14-38" id="__codelineno-14-38" name="__codelineno-14-38"></a>    <span class="p">}</span>
+<a href="#__codelineno-14-39" id="__codelineno-14-39" name="__codelineno-14-39"></a><span class="p">}</span>
 </code></pre></div></div>
 </div>
 </div>

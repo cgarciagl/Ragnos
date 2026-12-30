@@ -270,7 +270,19 @@
               <ul class="nav flex-column">
               </ul>
             </li>
-            <li class="nav-item" data-bs-level="2"><a href="#uso" class="nav-link">Uso</a>
+            <li class="nav-item" data-bs-level="2"><a href="#peticiones" class="nav-link">Peticiones</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#ayudante" class="nav-link">Archivo ayudante</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#campo" class="nav-link">El campo elegido</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#modulos" class="nav-link">Módulos</a>
               <ul class="nav flex-column">
               </ul>
             </li>
@@ -298,8 +310,35 @@
                     <div class="col-md-9" role="main">
 
 <h1 id="ragnos-devtools-la-extension-para-chrome">Ragnos DevTools: la extensión para Chrome</h1>
-<p><a href="https://github.com/cgarciagl/ragnos-devtools"><strong>Ragnos DevTools</strong></a> agrega un panel <strong>Ragnos</strong> a las herramientas de desarrollo de Chrome (F12). Con tu aplicación abierta, muestra sus módulos y los campos de cada uno, y comprueba qué páginas puede abrir tu usuario.</p>
-<p><img alt="Panel Ragnos en las herramientas de desarrollo, con los módulos de la demo y los campos de Líneas" src="../img/devtools-panel.jpg" /></p>
+<p><a href="https://github.com/cgarciagl/ragnos-devtools"><strong>Ragnos DevTools</strong></a> agrega un panel <strong>Ragnos</strong> a las herramientas de desarrollo de Chrome (F12). Con tu aplicación abierta responde las preguntas de todos los días: qué envió la página, por qué no se guardó, por qué un usuario no ve un módulo, qué consultas SQL se ejecutaron y dónde se declara un campo.</p>
+<p><img alt="Pestaña Peticiones: un guardado que no pasó la validación, con el campo, el mensaje y lo que se envió" src="../img/devtools-requests.jpg" /></p>
+<p>Tiene tres partes:</p>
+<table>
+<thead>
+<tr>
+<th>Parte</th>
+<th>Para qué sirve</th>
+<th>Necesita el <a href="#ayudante">archivo ayudante</a></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pestaña <a href="#peticiones"><strong>Peticiones</strong></a></td>
+<td>Ver qué hizo cada petición y qué falló</td>
+<td>Solo para el SQL, los permisos y las líneas de tu código</td>
+</tr>
+<tr>
+<td>Pestaña <a href="#modulos"><strong>Módulos</strong></a></td>
+<td>Listar los módulos y sus campos, y comprobar qué páginas abre tu usuario</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Ficha <strong>Ragnos</strong> del panel <a href="#campo"><strong>Elementos</strong></a></td>
+<td>Saber qué campo del dataset es el que elegiste en la página</td>
+<td>Para las reglas y la línea de tu código</td>
+</tr>
+</tbody>
+</table>
 <h2 id="instalacion">Instalación</h2>
 <p>La extensión se carga desde su carpeta:</p>
 <ol>
@@ -308,8 +347,55 @@
 <li>Pulsa <strong>Cargar descomprimida</strong> y elige la carpeta <code>ragnos-devtools</code> (la que contiene <code>manifest.json</code>).</li>
 <li>Abre tu aplicación, pulsa F12 y elige la pestaña <strong>Ragnos</strong>. Si no la ves, está en el menú <strong>»</strong>. Si las herramientas ya estaban abiertas, ciérralas y ábrelas de nuevo.</li>
 </ol>
-<p>No borres ni muevas la carpeta: Chrome lee la extensión desde ahí. Para actualizarla, descarga la versión nueva en la misma carpeta y pulsa el botón de recargar de la extensión en <code>chrome://extensions</code>.</p>
-<h2 id="uso">Uso</h2>
+<p>No borres ni muevas la carpeta: Chrome lee la extensión desde ahí. Para actualizarla, descarga la versión nueva en la misma carpeta y pulsa el botón de recargar de la extensión en <code>chrome://extensions</code>. Si tenías una versión anterior a la 0.4.0, quítala y cárgala de nuevo: su identificador cambió.</p>
+<p>En Microsoft Edge los pasos son los mismos, desde <code>edge://extensions</code>.</p>
+<h2 id="peticiones">Peticiones</h2>
+<p>Mientras DevTools está abierto, el panel anota las peticiones de tu aplicación con el nombre que tienen en Ragnos: «Clientes · Guardar» en lugar de <code>formProcess</code>. Las que fallaron llevan una ✗, y la pestaña muestra cuántas son. Elige una para ver:</p>
+<ul>
+<li><strong>Qué pasó.</strong> Los campos que no pasaron la validación con su mensaje, o el error 500 con el archivo y la línea.</li>
+<li><strong>¿Por qué no lo veo?</strong> El grupo del usuario, qué acciones le permite <code>setPermissions()</code>, qué grupos exige <code>checkUserInGroup()</code>, si <code>_filters()</code> puede ocultar registros y si hay una búsqueda o un filtro activo.</li>
+<li><strong>Enviado.</strong> Los valores del formulario. Las contraseñas, los tokens y las cookies aparecen como •••.</li>
+<li><strong>Consultas SQL.</strong> Las que hizo Ragnos, con su tiempo. Las que leen la estructura de las tablas van aparte, plegadas.</li>
+</ul>
+<p><img alt="Un 403 explicado: el usuario es del grupo INVITADO y la página exige Administrador" src="../img/devtools-access.jpg" /></p>
+<h3 id="copiar-para-la-ia">Copiar para la IA</h3>
+<p>El botón <strong>Copiar para la IA</strong> prepara un resumen de la petición para pegarlo en un asistente: qué se pidió, qué falló, las reglas de los campos, los permisos y las consultas. En lugar de los datos lleva <code>?</code>, así que sirve para pedir ayuda sin compartir información de tus clientes.</p>
+<p>Si el problema depende de un valor, marca <strong>Incluir datos al copiar</strong>. Las contraseñas, los tokens y las cookies siguen ocultos.</p>
+<div class="admonition note">
+<p class="admonition-title">Revisa antes de pegar</p>
+<p>Los mensajes que escribe tu propio código, por ejemplo en un hook, pueden citar datos con palabras que la extensión no reconoce. Dale una lectura al texto antes de compartirlo.</p>
+</div>
+<h3 id="enviar-a-pyrostudio">Enviar a PyroStudio</h3>
+<p>Cada consulta tiene un botón <strong>Enviar a PyroStudio</strong>, que la abre en una pestaña de <a href="../pyrostudio/">PyroStudio</a> con sus saltos de línea y comentarios. PyroStudio se abre si estaba cerrado y nunca ejecuta la consulta por su cuenta: la revisas y decides.</p>
+<p>Hace falta PyroStudio 2.0 o posterior, con <strong>Configuración &gt; Editor SQL &gt; Recibir consultas del navegador</strong> activado. No se envían las consultas recortadas ni las que tienen valores ocultos, porque ya no son la consulta original.</p>
+<h2 id="ayudante">Archivo ayudante</h2>
+<p>Las consultas SQL, los permisos y las líneas de tu código no viajan en las respuestas de Ragnos. Para que la extensión los muestre, agrega un archivo a tu proyecto:</p>
+<ol>
+<li>Copia <code>helper/RagnosDevtools.php</code>, de la carpeta de la extensión, a <code>app/Config/</code>.</li>
+<li>
+<p>Al final de <code>app/Config/Events.php</code> agrega:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="x">if (ENVIRONMENT === 'development') {</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="x">    require_once __DIR__ . '/RagnosDevtools.php';</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="x">}</span>
+</code></pre></div>
+</li>
+<li>
+<p>Recarga tu aplicación con DevTools abierto.</p>
+</li>
+</ol>
+<p>Funciona con MySQL, MariaDB, PostgreSQL, SQLite, Oracle, Firebird y SQL Server, y también con <a href="../../avanzado/autenticacion_integrada/">CodeIgniter Shield</a>. Agrega alrededor de un milisegundo a cada petición.</p>
+<p>Está hecho para no revelar nada fuera de tu equipo:</p>
+<ul>
+<li>No hace nada en producción, aunque olvides quitarlo, ni para visitantes de internet, aunque el servidor haya quedado en <code>development</code>.</li>
+<li>Cada anotación solo la puede leer la sesión que la creó. Las demás reciben un 404.</li>
+<li>No guarda lo que se envió en los formularios. En las consultas que mencionan contraseñas, tokens u otros secretos, todos los valores aparecen como <code>?</code>.</li>
+<li>Guarda como máximo 100 anotaciones, durante una hora, en <code>writable/ragnos-devtools/</code>.</li>
+</ul>
+<h2 id="campo">El campo elegido</h2>
+<p>En el panel <strong>Elementos</strong> de DevTools elige un campo de un formulario y abre la ficha <strong>Ragnos</strong>, junto a <em>Styles</em> (si no la ves, está en el menú <strong>»</strong>). Muestra el nombre del campo, su tipo, sus reglas, el último error que tuvo al guardar y la línea del controlador donde se declara.</p>
+<p><img alt="Ficha Ragnos con el tipo, las reglas y la línea donde se declara el campo Descripción" src="../img/devtools-field.jpg" /></p>
+<h2 id="modulos">Módulos</h2>
+<p><img alt="Pestaña Módulos, con los módulos de la demo y los campos de Líneas" src="../img/devtools-panel.jpg" /></p>
 <table>
 <thead>
 <tr>
@@ -352,8 +438,9 @@
 <h2 id="permisos-y-privacidad">Permisos y privacidad</h2>
 <ul>
 <li>La extensión no pide permiso sobre ningún sitio. Las consultas las hace la propia página abierta, con la sesión que ya tienes en ella, así que solo puede explorar el sitio de esa pestaña.</li>
-<li>Solo consulta cuando pulsas <strong>Explorar</strong> o <strong>Comprobar páginas</strong>, y siempre para leer: no crea, modifica ni borra registros.</li>
-<li>No envía datos a terceros.</li>
+<li>El único permiso que declara es <em>comunicarse con aplicaciones nativas</em>, para <strong>Enviar a PyroStudio</strong>. Solo se usa al pulsar ese botón.</li>
+<li>La pestaña <strong>Peticiones</strong> lee lo que DevTools ya registró. La extensión solo consulta por su cuenta cuando pulsas un botón o abres el detalle de una petición o de un campo, y siempre para leer: no crea, modifica ni borra registros.</li>
+<li>Lo anotado queda en la memoria de DevTools y se pierde al cerrarlo. No envía datos a terceros. Está todo en la <a href="../devtools-privacidad/">política de privacidad</a>.</li>
 </ul>
 <h2 id="idioma">Idioma</h2>
 <p>El panel está en español, inglés y portugués, y usa el idioma de Chrome; en cualquier otro idioma aparece en inglés. Los nombres de los módulos y las etiquetas salen de tu aplicación, en el idioma que ella use.</p>
@@ -377,6 +464,22 @@
 <tr>
 <td><em>La aplicación no muestra la descripción de su API</em></td>
 <td>En producción, inicia sesión como administrador. También puede estar desactivada con <code>$Ragnos_openapi_enabled</code>.</td>
+</tr>
+<tr>
+<td><em>Las consultas y los permisos de esta petición ya no están</em></td>
+<td>Pasó más de una hora, o cerraste la sesión con la que se hizo. Repite la acción.</td>
+</tr>
+<tr>
+<td><em>Para ver también las consultas SQL…, agrega el archivo ayudante</em>, y ya lo agregaste</td>
+<td>Revisa que <code>CI_ENVIRONMENT</code> sea <code>development</code> y que abras la aplicación por su dirección local.</td>
+</tr>
+<tr>
+<td><em>Abre PyroStudio y activa…</em></td>
+<td>PyroStudio no está instalado, es anterior a la 2.0 o falta activar <strong>Recibir consultas del navegador</strong>.</td>
+</tr>
+<tr>
+<td><em>PyroStudio todavía no autoriza esta extensión</em></td>
+<td>Actualiza PyroStudio.</td>
 </tr>
 <tr>
 <td><em>Solo se puede explorar el sitio de la pestaña abierta</em></td>

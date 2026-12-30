@@ -239,6 +239,13 @@
         <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/herramientas/chat/"/>
     </url>
     <url>
+        <loc>https://ragnos.build/docs/herramientas/devtools-privacidad/</loc>
+        <lastmod>2026-12-30</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/herramientas/devtools-privacidad/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/herramientas/devtools-privacidad/"/>
+    </url>
+    <url>
         <loc>https://ragnos.build/docs/herramientas/devtools/</loc>
         <lastmod>2026-12-30</lastmod>
         <changefreq>daily</changefreq>
@@ -495,6 +502,13 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/herramientas/chat/"/>
         <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/herramientas/chat/"/>
+    </url>
+    <url>
+        <loc>https://ragnos.build/docs/en/herramientas/devtools-privacidad/</loc>
+        <lastmod>2026-12-30</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/herramientas/devtools-privacidad/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/herramientas/devtools-privacidad/"/>
     </url>
     <url>
         <loc>https://ragnos.build/docs/en/herramientas/devtools/</loc>
