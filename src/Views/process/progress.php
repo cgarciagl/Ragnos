@@ -40,7 +40,7 @@
                 text: <?= json_encode($confirmationMessage) ?>,
                 icon: 'warning',
                 showCancelButton: true,
-                confirmButtonColor: '#2874b8',
+                confirmButtonColor: 'var(--bs-primary)',
                 cancelButtonColor: '#d33',
                 confirmButtonText: <?= json_encode(lang('Ragnos.Ragnos_yes'), JSON_UNESCAPED_UNICODE) ?>,
                 cancelButtonText: <?= json_encode(lang('Ragnos.Ragnos_cancel'), JSON_UNESCAPED_UNICODE) ?>,

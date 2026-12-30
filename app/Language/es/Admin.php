@@ -187,4 +187,8 @@ return [
     'groups_no_delete_admin' => 'No se puede borrar el grupo de administradores',
     'groups_no_delete_users' => 'No se puede borrar porque tiene usuarios asociados',
     'groups_no_edit_admin' => 'No se puede modificar el grupo de administradores',
+    'audit_restore' => 'Restaurar',
+    'audit_restored' => 'Restaurado',
+    'audit_restore_title' => '¿Restaurar este registro?',
+    'audit_restore_confirm' => 'El registro {0} de {1} vuelve a su tabla con los datos que tenía al borrarlo. Los registros que se borraron junto con él no vuelven solos.',
 ];

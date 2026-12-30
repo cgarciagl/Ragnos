@@ -22,7 +22,7 @@ $format = static function ($value, string $format, int $decimals = 0): string {
         default   => esc(decimalFormat((float) $value, $decimals)),
     };
 };
-$colors = ['primary' => '#0d6efd', 'success' => '#198754', 'warning' => '#ffc107', 'danger' => '#dc3545', 'info' => '#0dcaf0', 'secondary' => '#6c757d'];
+$colors = ['primary' => \Ragnos\Theme\ThemeColor::hex(), 'success' => '#198754', 'warning' => '#ffc107', 'danger' => '#dc3545', 'info' => '#0dcaf0', 'secondary' => '#6c757d'];
 $charts = array_values(array_filter($widgets, static fn ($w) => $w['kind'] === 'chart'));
 ?>
 

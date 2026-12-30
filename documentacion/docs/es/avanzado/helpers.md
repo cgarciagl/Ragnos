@@ -149,6 +149,8 @@ function arrayToXLSXFile(
 | `'auto_filter'` | `bool` | `true` | Añade los desplegables de filtro automático de Excel en la fila de encabezados. |
 | `'freeze_header'` | `bool` | `true` | Inmoviliza la primera fila para que los encabezados permanezcan visibles al hacer scroll. |
 | `'custom_widths'` | `array` | `[]` | Anchos personalizados específicos por letra o índice de columna (ej. `['A' => 25, 'B' => 40]`). |
+| `'typed'` | `bool` | `false` | Lee los textos ya formateados (`$1,234.50`, `39.06 %`, `15/03/2024`, `40,867`) y los escribe como números y fechas con el mismo aspecto. Lo usa *Exportar seleccionados*. |
+| `'locale'` | `string` | el de `RagnosConfig` | Con `'typed'`, cómo se leen los separadores de esos textos. |
 | `'font_name'` | `string` | `'Calibri'` | Nombre de la fuente tipográfica. |
 | `'font_size'` | `int` | `11` | Tamaño de la fuente tipográfica. |
 
@@ -217,7 +219,7 @@ arrayToXLSXFile($clientes, 'clientes_vip.xlsx', true, 'Clientes VIP', [
 
 Convierte contenido HTML (tablas simples o reportes complejos de Ragnos con títulos, filtros activos, fecha/hora, grupos de corte de control, subtotales y resumen general) en un archivo nativo de Microsoft Excel (`.xlsx`) sin necesidad de librerías externas o dependencias como PhpSpreadsheet.
 
-Los números, los importes con símbolo (`$1,234.50`) y las fechas (`DD/MM/AAAA` o `AAAA-MM-DD`, con hora opcional) llegan a Excel como números y fechas, con el mismo aspecto. Quedan como texto los porcentajes con signo y las columnas con fechas de mes primero (`12/25/2024`).
+Los números, los importes con símbolo (`$1,234.50`), los porcentajes (`39.06 %`) y las fechas (`DD/MM/AAAA` o `AAAA-MM-DD`, con hora opcional) llegan a Excel como números y fechas, con el mismo aspecto. Quedan como texto las columnas con fechas de mes primero (`12/25/2024`) y los números de más de 15 dígitos, que Excel no guarda completos.
 
 Preserva fielmente la jerarquía visual del reporte, ajusta los anchos de columna automáticamente para evitar textos truncados y aplica una paleta de estilos ejecutiva con colores diferenciados para cabeceras, grupos, subtotales y totales generales.
 

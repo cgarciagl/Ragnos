@@ -50,4 +50,9 @@ class Clientespagos extends RDatasetController
     {
         \Config\Services::cache()->delete('estadosdecuenta');
     }
+
+    function _afterRestore(array $record)
+    {
+        \Config\Services::cache()->delete('estadosdecuenta');
+    }
 }

@@ -9,6 +9,7 @@
  * @var list<string>                                                                                       $tables
  * @var array<int,string>                                                                                  $users
  * @var string|null                                                                                        $error
+ * @var array{ok:bool, message:string}|null                                                               $notice
  * @var \Ragnos\Audit\AuditLabels                                                                           $labels
  */
 $badges  = ['INSERT' => 'success', 'UPDATE' => 'primary', 'DELETE' => 'danger'];
@@ -30,6 +31,10 @@ $shown   = static fn (?string $v): string => $v === null ? '' : ($v === '' ? 'âˆ
         </span>
     <?php endif; ?>
 </div>
+
+<?php if (! empty($notice)): ?>
+    <div class="alert alert-<?= $notice['ok'] ? 'success' : 'danger' ?>" role="<?= $notice['ok'] ? 'status' : 'alert' ?>" data-role="audit-notice"><?= esc($notice['message']) ?></div>
+<?php endif; ?>
 
 <?php if ($error): ?>
     <div class="alert alert-warning"><?= esc($error) ?></div>
@@ -115,11 +120,19 @@ $shown   = static fn (?string $v): string => $v === null ? '' : ($v === '' ? 'âˆ
                     <tr data-role="audit-row">
                         <td class="text-nowrap small"><?= esc((string) $row['created_at']) ?></td>
                         <td class="small"><a class="text-decoration-none" href="<?= esc($link(['usuario' => (string) (int) $row['user_id']]), 'attr') ?>"><?= esc($userName) ?></a></td>
-                        <td><span class="badge text-bg-<?= $badges[$row['action']] ?? 'secondary' ?>"><?= esc(lang('Admin.audit_action_' . strtolower((string) $row['action']))) ?></span></td>
+                        <td><span class="badge text-bg-<?= $badges[$row['action']] ?? 'secondary' ?>"><?= esc(lang('Admin.audit_action_' . strtolower((string) $row['action']))) ?></span><?php if (! empty($row['restored_from'])): ?>
+                            <span class="badge text-bg-light border" data-role="audit-restored"><?= esc(lang('Admin.audit_restored')) ?></span><?php endif; ?></td>
                         <td class="small"><a class="text-decoration-none" href="<?= esc($link(['tabla' => (string) $row['table_name']]), 'attr') ?>"><?= esc($labels->title((string) $row['table_name']) ?? '') ?> <code class="small"><?= esc((string) $row['table_name']) ?></code></a></td>
                         <td class="small"><a class="text-decoration-none" href="<?= esc($link(['tabla' => (string) $row['table_name'], 'registro' => (string) $row['record_id']]), 'attr') ?>"><?= esc((string) $row['record_id']) ?></a></td>
                         <td class="small text-muted text-truncate" style="max-width: 280px;"><?= esc(implode(', ', array_slice($names, 0, 6)) . (count($names) > 6 ? 'â€¦' : '')) ?></td>
-                        <td class="text-end">
+                        <td class="text-end text-nowrap">
+                            <?php if (! empty($row['restorable'])): ?>
+                                <form method="post" action="<?= site_url('auditoria/restaurar/' . (int) $row['id']) ?>" class="d-inline" data-role="audit-restore"
+                                    data-text="<?= esc(lang('Admin.audit_restore_confirm', [(string) $row['record_id'], $labels->title((string) $row['table_name']) ?? (string) $row['table_name']]), 'attr') ?>">
+                                    <?= csrf_field() ?>
+                                    <button class="btn btn-sm btn-outline-primary" type="submit"><i class="bi bi-arrow-counterclockwise"></i> <?= esc(lang('Admin.audit_restore')) ?></button>
+                                </form>
+                            <?php endif; ?>
                             <?php if ($row['fields'] !== []): ?>
                                 <button class="btn btn-sm btn-outline-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#<?= $rowId ?>"
                                     aria-expanded="false" aria-controls="<?= $rowId ?>" data-role="audit-toggle">
@@ -179,5 +192,22 @@ $shown   = static fn (?string $v): string => $v === null ? '' : ($v === '' ? 'âˆ
         </div>
     <?php endif; ?>
 </div>
+
+<script>
+    document.querySelectorAll('form[data-role="audit-restore"]').forEach((form) => {
+        form.addEventListener('submit', (event) => {
+            event.preventDefault();
+            Swal.fire({
+                title: <?= json_encode(lang('Admin.audit_restore_title'), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?>,
+                text: form.dataset.text,
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: 'var(--bs-primary)',
+                confirmButtonText: <?= json_encode(lang('Admin.audit_restore'), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?>,
+                cancelButtonText: <?= json_encode(lang('Ragnos.Ragnos_cancel'), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?>,
+            }).then((answer) => answer.isConfirmed && form.submit());
+        });
+    });
+</script>
 
 <?= $this->endSection() ?>

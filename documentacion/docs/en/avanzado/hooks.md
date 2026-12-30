@@ -49,6 +49,7 @@ Ragnos exposes the following hooks, all of them optional:
 | `_afterUpdate()`  | After updating a record   |
 | `_beforeDelete()` | Before deleting a record  |
 | `_afterDelete()`  | After deleting a record   |
+| `_afterRestore($record)` | After restoring a deleted record |
 
 !!! warning "Hooks run inside the transaction"
 
@@ -280,6 +281,17 @@ Runs **after** the DELETE, still inside the transaction.
 public function _afterDelete()
 {
     log_message('info', 'Record deleted successfully.');
+}
+```
+
+### `_afterRestore($record)`
+
+Runs when an administrator [restores a deleted record](auditlog.md#restore-a-deleted-record) from the audit screen, inside the transaction. `$record` is the row that went back to the table. The insert hooks do **not** run, so the record doesn't get another number or get counted twice: redo here whatever your `_afterDelete()` undid. `raise()` cancels the restore.
+
+```php
+public function _afterRestore(array $record)
+{
+    $this->updateTotal($record['orderNumber']);
 }
 ```
 

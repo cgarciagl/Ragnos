@@ -31,6 +31,11 @@ if (!function_exists('xlsxParseLocaleNumber')) {
             return null;
         }
 
+        // Excel solo guarda 15 dígitos: una tarjeta o un folio más largo se queda como texto.
+        if (preg_match_all('/\d/', explode($decimal, $text)[0]) > 15) {
+            return null;
+        }
+
         $normalized = str_replace([$group, $decimal], ['', '.'], $text);
 
         return str_contains($normalized, '.') ? (float) $normalized : (int) $normalized;
@@ -123,6 +128,89 @@ if (!function_exists('xlsxParseDate')) {
             'value'  => $m[7] === null ? $days : round($days + ($h * 3600 + $i * 60 + $s) / 86400, 10),
             'format' => ($m[1] !== null ? 'dd/mm/yyyy' : 'yyyy-mm-dd') . ($m[7] === null ? '' : ' hh:mm' . ($m[9] === null ? '' : ':ss')),
         ];
+    }
+}
+
+if (!function_exists('xlsxParsePercent')) {
+    /**
+     * Lee un porcentaje escrito con su signo ("39.06 %", "-5%") como lo guarda
+     * Excel (0.3906) y el formato que lo muestra igual. Devuelve null si no lo es.
+     *
+     * @return array{value: float|int, format: string}|null
+     */
+    function xlsxParsePercent(string $text, string $decimal = '.'): ?array
+    {
+        $text = trim((string) preg_replace('/[\x{00A0}\x{202F}\s]+/u', ' ', $text));
+        if (!preg_match('/^(-?\d[\d.,]*)( ?)%$/', $text, $m)) {
+            return null;
+        }
+        $value = xlsxParseLocaleNumber($m[1], $decimal);
+        if ($value === null && preg_match('/^-?0[.,]\d+$/', $m[1])) {
+            $value = (float) str_replace(',', '.', $m[1]);
+        }
+        if ($value === null) {
+            return null;
+        }
+        $decimals = is_float($value) && preg_match('/[.,](\d+)$/', $m[1], $d) ? strlen($d[1]) : 0;
+
+        return [
+            'value'  => round($value / 100, $decimals + 2),
+            'format' => '#,##0' . ($decimals > 0 ? '.' . str_repeat('0', $decimals) : '') . $m[2] . '%',
+        ];
+    }
+}
+
+if (!function_exists('xlsxParseFormatted')) {
+    /**
+     * Importe, porcentaje o fecha escritos para leerse, con el valor real y el
+     * formato de Excel que lo muestra igual. null si es otra cosa.
+     *
+     * @param bool $slashDates false si la columna trae fechas con el mes primero
+     *
+     * @return array{value: float|int, format: string}|null
+     */
+    function xlsxParseFormatted(string $text, string $decimal = '.', string $symbol = '', bool $slashDates = true): ?array
+    {
+        return xlsxParseMoney($text, $decimal, $symbol)
+            ?? xlsxParsePercent($text, $decimal)
+            ?? ($slashDates || !str_contains($text, '/') ? xlsxParseDate($text) : null);
+    }
+}
+
+if (!function_exists('xlsxIsMonthFirstDate')) {
+    /** ¿Es una fecha que solo existe con el mes primero (12/25/2024)? */
+    function xlsxIsMonthFirstDate(string $text): bool
+    {
+        return preg_match('/^(\d{2})\/(\d{2})\/(\d{4})/', trim($text), $m) === 1
+            && !checkdate((int) $m[2], (int) $m[1], (int) $m[3])
+            && checkdate((int) $m[1], (int) $m[2], (int) $m[3]);
+    }
+}
+
+if (!function_exists('xlsxMoneySymbol')) {
+    /** Símbolo de la moneda configurada (S/, Bs...), para reconocer sus importes. */
+    function xlsxMoneySymbol(?string $locale = null): string
+    {
+        $config = function_exists('config') ? config('RagnosConfig') : null;
+        if (!class_exists(\NumberFormatter::class) || !is_object($config) || empty($config->currency)) {
+            return '';
+        }
+
+        return trim((string) (new \NumberFormatter(($locale ?? $config->locale ?? 'en_US') . '@currency=' . $config->currency, \NumberFormatter::CURRENCY))
+            ->getSymbol(\NumberFormatter::CURRENCY_SYMBOL));
+    }
+}
+
+if (!function_exists('xlsxNumFmts')) {
+    /** @param array<string, int> $formatIds formato => numFmtId */
+    function xlsxNumFmts(array $formatIds): string
+    {
+        $xml = '';
+        foreach ($formatIds as $format => $id) {
+            $xml .= "    <numFmt numFmtId=\"{$id}\" formatCode=\"" . htmlspecialchars((string) $format, ENT_QUOTES | ENT_XML1, 'UTF-8') . "\"/>\n";
+        }
+
+        return $xml === '' ? '' : '  <numFmts count="' . count($formatIds) . "\">\n{$xml}  </numFmts>\n";
     }
 }
 
@@ -288,6 +376,9 @@ if (!function_exists('arrayToXLSXFile')) {
      *                          - 'freeze_header'  (bool)   Inmovilizar la primera fila de encabezado (por defecto: true)
      *                          - 'font_name'      (string) Nombre de fuente (por defecto: 'Calibri')
      *                          - 'font_size'      (int)    Tamaño de fuente (por defecto: 11)
+     *                          - 'typed'          (bool)   Leer los textos con formato (importes, porcentajes, fechas,
+     *                                                      números con miles) como valores de Excel (por defecto: false)
+     *                          - 'locale'         (string) Con 'typed', locale de esos textos (def: RagnosConfig::$locale)
      *                          - 'custom_widths'  (array)  Anchos personalizados por índice o columna (ej. ['A' => 25, 1 => 30])
      * @return bool True si la operación fue exitosa, false en caso de error
      */
@@ -339,6 +430,20 @@ if (!function_exists('arrayToXLSXFile')) {
             $fontName     = htmlspecialchars($options['font_name'] ?? 'Calibri', ENT_QUOTES | ENT_XML1, 'UTF-8');
             $fontSize     = (int) ($options['font_size'] ?? 11);
             $customWidths = $options['custom_widths'] ?? [];
+            $typed        = (bool) ($options['typed'] ?? false);
+            $formatStyles = []; // con 'typed': formato => índice en cellXfs
+            $decimalSep   = $typed && function_exists('ragnosDecimalSeparator') ? ragnosDecimalSeparator($options['locale'] ?? null) : '.';
+            $moneySymbol  = $typed ? xlsxMoneySymbol($options['locale'] ?? null) : '';
+            $notDayFirst  = [];
+            if ($typed) {
+                foreach ($results as $row) {
+                    foreach (array_values((array) $row) as $cIdx => $val) {
+                        if (is_string($val) && xlsxIsMonthFirstDate($val)) {
+                            $notDayFirst[$cIdx] = true;
+                        }
+                    }
+                }
+            }
 
             if (strlen($headerBg) === 6) {
                 $headerBg = 'FF' . $headerBg;
@@ -414,15 +519,26 @@ if (!function_exists('arrayToXLSXFile')) {
                         }
                     }
 
+                    $style = 2;
+                    if ($typed && is_string($val) && trim($val) !== '') {
+                        $number = xlsxParseLocaleNumber($val, $decimalSep);
+                        if ($number !== null) {
+                            $val = $number;
+                        } elseif (($cell = xlsxParseFormatted($val, $decimalSep, $moneySymbol, !isset($notDayFirst[$cIdx]))) !== null) {
+                            $val   = $cell['value'];
+                            $style = $formatStyles[$cell['format']] ??= 3 + count($formatStyles);
+                        }
+                    }
+
                     if ($val === null || $val === '') {
                         $rowXml .= "      <c r=\"{$cellRef}\" s=\"2\"/>\n";
                     } elseif (is_bool($val)) {
                         $bVal = $val ? '1' : '0';
                         $rowXml .= "      <c r=\"{$cellRef}\" t=\"b\" s=\"2\"><v>{$bVal}</v></c>\n";
-                    } elseif (is_numeric($val) && is_finite((float) $val) && (!is_string($val) || !preg_match('/^0[0-9]+/', $val))) {
+                    } elseif (is_numeric($val) && is_finite((float) $val) && (!is_string($val) || !preg_match('/^(0[0-9]+|-?\d{16,}$)/', $val))) {
                         // is_finite: un texto como "1.5e999" daría INF y Excel no abriría el archivo.
                         $numVal = is_float($val) || (is_string($val) && strpos($val, '.') !== false) ? (float) $val : (int) $val;
-                        $rowXml .= "      <c r=\"{$cellRef}\" s=\"2\"><v>{$numVal}</v></c>\n";
+                        $rowXml .= "      <c r=\"{$cellRef}\" s=\"{$style}\"><v>{$numVal}</v></c>\n";
                     } else {
                         // inlineStr y nunca <f>: "=HYPERLINK(...)" se ve como texto y no se ejecuta.
                         $cleanStr = preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/u', '', $valStr);
@@ -521,9 +637,17 @@ if (!function_exists('arrayToXLSXFile')) {
                 . "  </sheets>\n"
                 . "</workbook>";
 
-            // 5. xl/styles.xml
-            $styles = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n"
+            // 5. xl/styles.xml (cada formato de 'typed' repite el estilo de datos con su numFmtId)
+            $formatIds = [];
+            $formatXfs = '';
+            foreach (array_keys($formatStyles) as $format) {
+                $formatIds[$format] = 164 + count($formatIds);
+                $formatXfs .= "    <xf numFmtId=\"{$formatIds[$format]}\" fontId=\"0\" fillId=\"0\" borderId=\"1\" xfId=\"0\" applyNumberFormat=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><alignment vertical=\"center\"/></xf>\n";
+            }
+            $xfCount = 3 + count($formatStyles);
+            $styles  = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n"
                 . "<styleSheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\">\n"
+                . xlsxNumFmts($formatIds)
                 . "  <fonts count=\"2\">\n"
                 . "    <font><sz val=\"{$fontSize}\"/><name val=\"{$fontName}\"/><family val=\"2\"/></font>\n"
                 . "    <font><b/><sz val=\"{$fontSize}\"/><color rgb=\"{$headerColor}\"/><name val=\"{$fontName}\"/><family val=\"2\"/></font>\n"
@@ -545,7 +669,7 @@ if (!function_exists('arrayToXLSXFile')) {
                 . "  <cellStyleXfs count=\"1\">\n"
                 . "    <xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\"/>\n"
                 . "  </cellStyleXfs>\n"
-                . "  <cellXfs count=\"3\">\n"
+                . "  <cellXfs count=\"{$xfCount}\">\n"
                 . "    <xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\"/>\n"
                 . "    <xf numFmtId=\"0\" fontId=\"1\" fillId=\"2\" borderId=\"1\" xfId=\"0\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" applyAlignment=\"1\">\n"
                 . "      <alignment horizontal=\"center\" vertical=\"center\" wrapText=\"1\"/>\n"
@@ -553,6 +677,7 @@ if (!function_exists('arrayToXLSXFile')) {
                 . "    <xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"1\" xfId=\"0\" applyBorder=\"1\" applyAlignment=\"1\">\n"
                 . "      <alignment vertical=\"center\"/>\n"
                 . "    </xf>\n"
+                . $formatXfs
                 . "  </cellXfs>\n"
                 . "</styleSheet>";
 
@@ -693,14 +818,7 @@ if (!function_exists('htmlToXLSXFile')) {
                 $decimalSeparator = ragnosDecimalSeparator($options['locale'] ?? null);
             }
 
-            // Símbolo de la moneda configurada (S/, Bs...), para reconocer sus importes
-            $moneySymbol = '';
-            $moneyConfig = function_exists('config') ? config('RagnosConfig') : null;
-            if (class_exists(\NumberFormatter::class) && is_object($moneyConfig) && !empty($moneyConfig->currency)) {
-                $moneyLocale = (string) ($options['locale'] ?? $moneyConfig->locale ?? 'en_US');
-                $moneySymbol = trim((string) (new \NumberFormatter($moneyLocale . '@currency=' . $moneyConfig->currency, \NumberFormatter::CURRENCY))
-                    ->getSymbol(\NumberFormatter::CURRENCY_SYMBOL));
-            }
+            $moneySymbol = xlsxMoneySymbol($options['locale'] ?? null);
 
             // Estilos de importes y fechas: "estilo base|formato" => índice en cellXfs
             $formatStyles = [];
@@ -808,9 +926,7 @@ if (!function_exists('htmlToXLSXFile')) {
             $notDayFirst = [];
             foreach ($xpath->query('//tr') as $tr) {
                 foreach ($xpath->query('./th | ./td', $tr) as $cIdx => $cell) {
-                    $t = trim($cell->textContent);
-                    if (preg_match('/^\d{2}\/\d{2}\/\d{4}/', $t) && xlsxParseDate($t) === null
-                        && checkdate((int) substr($t, 0, 2), (int) substr($t, 3, 2), (int) substr($t, 6, 4))) {
+                    if (xlsxIsMonthFirstDate($cell->textContent)) {
                         $notDayFirst[$cIdx] = true;
                     }
                 }
@@ -915,11 +1031,8 @@ if (!function_exists('htmlToXLSXFile')) {
                             $isNum  = true;
                             $numVal = $parsed;
                         } elseif (!$isHeader) {
-                            // Importes y fechas: valor real con el mismo aspecto
-                            $typed = xlsxParseMoney($cleanText, $decimalSeparator, $moneySymbol);
-                            if ($typed === null && !(isset($notDayFirst[$cIdx]) && str_contains($cleanText, '/'))) {
-                                $typed = xlsxParseDate($cleanText);
-                            }
+                            // Importes, porcentajes y fechas: valor real con el mismo aspecto
+                            $typed = xlsxParseFormatted($cleanText, $decimalSeparator, $moneySymbol, !isset($notDayFirst[$cIdx]));
                             if ($typed !== null) {
                                 $isNum  = true;
                                 $numVal = $typed['value'];
@@ -1082,18 +1195,11 @@ if (!function_exists('htmlToXLSXFile')) {
                 $id              = $formatIds[$format] ??= 164 + count($formatIds);
                 $formatXfs .= "    <xf numFmtId=\"{$id}\" {$attrs} applyNumberFormat=\"1\" applyAlignment=\"1\"><alignment horizontal=\"{$align}\" vertical=\"center\"/></xf>\n";
             }
-            $numFmts = '';
-            foreach ($formatIds as $format => $id) {
-                $numFmts .= "    <numFmt numFmtId=\"{$id}\" formatCode=\"" . htmlspecialchars($format, ENT_QUOTES | ENT_XML1, 'UTF-8') . "\"/>\n";
-            }
-            if ($numFmts !== '') {
-                $numFmts = '  <numFmts count="' . count($formatIds) . "\">\n{$numFmts}  </numFmts>\n";
-            }
             $xfCount = 15 + count($formatStyles);
 
             $styles = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n"
                 . "<styleSheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\">\n"
-                . $numFmts
+                . xlsxNumFmts($formatIds)
                 . "  <fonts count=\"6\">\n"
                 . "    <font><sz val=\"{$fontSize}\"/><name val=\"{$fontName}\"/><family val=\"2\"/></font>\n"
                 . "    <font><b/><sz val=\"{$fontSize}\"/><color rgb=\"{$headerColor}\"/><name val=\"{$fontName}\"/><family val=\"2\"/></font>\n"

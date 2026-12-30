@@ -49,6 +49,7 @@ Ragnos expone los siguientes hooks, todos opcionales:
 | `_afterUpdate()`  | Después de actualizar un registro |
 | `_beforeDelete()` | Antes de eliminar un registro     |
 | `_afterDelete()`  | Después de eliminar un registro   |
+| `_afterRestore($record)` | Después de restaurar un registro borrado |
 
 !!! warning "Los hooks corren dentro de la transacción"
 
@@ -280,6 +281,17 @@ Se ejecuta **después** del DELETE, todavía dentro de la transacción.
 public function _afterDelete()
 {
     log_message('info', 'Registro eliminado correctamente.');
+}
+```
+
+### `_afterRestore($record)`
+
+Se ejecuta cuando un administrador [restaura un registro borrado](auditlog.md#restaurar-un-registro-borrado) desde la auditoría, dentro de la transacción. `$record` es la fila que volvió a la tabla. Los hooks de alta **no** se ejecutan, para no darle otro número ni contarlo dos veces: repite aquí lo que deshizo tu `_afterDelete()`. Con `raise()` se cancela la restauración.
+
+```php
+public function _afterRestore(array $record)
+{
+    $this->actualizarTotal($record['orderNumber']);
 }
 ```
 

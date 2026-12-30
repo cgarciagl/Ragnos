@@ -199,7 +199,7 @@
             showDenyButton: true,
             showCancelButton: true,
             focusCancel: true,
-            confirmButtonColor: '#0d6efd',
+            confirmButtonColor: 'var(--bs-primary)',
             denyButtonColor: '#5c636a',
             cancelButtonColor: '#5c636a',
             confirmButtonText: '<?= esc(lang('Ragnos.Ragnos_conflict_keep_mine'), 'js') ?>',
@@ -376,7 +376,7 @@
                 text: '<?= lang('Ragnos.Ragnos_delete_message') ?>',
                 icon: 'warning',
                 showCancelButton: true,
-                confirmButtonColor: '#2874b8',
+                confirmButtonColor: 'var(--bs-primary)',
                 cancelButtonColor: '#d33',
                 confirmButtonText: '<?= lang('Ragnos.Ragnos_yes') ?>',
                 cancelButtonText: '<?= lang('Ragnos.Ragnos_no') ?>'
@@ -562,7 +562,7 @@
                 text: question,
                 icon: action === 'delete' ? 'warning' : 'question',
                 showCancelButton: true,
-                confirmButtonColor: action === 'delete' ? '#d33' : '#2874b8',
+                confirmButtonColor: action === 'delete' ? '#d33' : 'var(--bs-primary)',
                 confirmButtonText: texts.yes,
                 cancelButtonText: texts.no,
             }).then((result) => {

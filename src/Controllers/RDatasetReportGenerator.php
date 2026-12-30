@@ -72,6 +72,13 @@ class RDatasetReportGenerator
                 continue;
             }
 
+            // 'report' => false lo quita del reporte; un campo oculto en el
+            // formulario tampoco se ofrece, salvo con 'report' => true.
+            $inReport = is_object($config) && method_exists($config, 'getReport') ? $config->getReport() : null;
+            if ($inReport === false || ($inReport === null && $type === 'hidden')) {
+                continue;
+            }
+
             // 1. Detectar Filtros
             if ($type === 'date' || $type === 'datetime') {
                 $this->availableFilters[$field] = [
@@ -248,8 +255,8 @@ class RDatasetReportGenerator
             if ($groupSelection && strpos($groupSelection, '::') !== false) {
                 list($mode, $field) = explode('::', $groupSelection, 2);
 
-                // Buscar label bonito
-                $label = 'Grupo ' . $i;
+                // Solo lo que se ofrece: agrupar por otro campo mostraría sus valores.
+                $label = null;
                 foreach ($this->availableGroupings as $g) {
                     if ($g['value'] === $groupSelection) {
                         $label = $g['label'];
@@ -257,7 +264,9 @@ class RDatasetReportGenerator
                     }
                 }
 
-                $this->setGrouping($field, $mode, $label);
+                if ($label !== null) {
+                    $this->setGrouping($field, $mode, $label);
+                }
             }
         }
 
@@ -294,6 +303,10 @@ class RDatasetReportGenerator
             $this->dateFilters    = $saved['dateFilters'] ?? [];
             $this->numericFilters = $saved['numericFilters'] ?? [];
             $this->groupings      = $saved['groupings'] ?? [];
+            // Lo guardado en la sesión puede nombrar un campo que ya no se ofrece.
+            foreach (['filters', 'dateFilters', 'numericFilters'] as $kind) {
+                $this->$kind = array_intersect_key($this->$kind, $this->availableFilters);
+            }
         }
 
         $data = [
@@ -509,6 +522,12 @@ class RDatasetReportGenerator
         if (empty($selectFields)) {
             $selectFields = array_keys($this->controller->getFieldsConfig());
         }
+        // 'report' => false: tampoco sale como columna.
+        $selectFields = array_values(array_filter($selectFields, function ($name): bool {
+            $field = $this->model->ofieldlist[$name] ?? null;
+
+            return !is_object($field) || !method_exists($field, 'getReport') || $field->getReport() !== false;
+        }));
 
         // $builder->select(implode(',', $selectFields)); 
         // Reemplazado por lógica que soporta Joins y Queries personalizados (igual que RDatasetModel/SearchFilterTrait)

@@ -23,7 +23,7 @@ final class AuditLabels
     /** Un texto literal ('Clientes') o una clave de idioma (lang('Demo.customers')). */
     private const VALUE = '(?:[\'"]([^\'"]+)[\'"]|lang\(\s*[\'"]([\w.]+)[\'"]\s*\))';
 
-    /** @var array<string, array{title: string, fields: array<string, string>}>|null */
+    /** @var array<string, array{title: string, fields: array<string, string>, classes: list<string>}>|null */
     private ?array $map = null;
 
     public function __construct(private ?string $root = null)
@@ -44,6 +44,12 @@ final class AuditLabels
         return $label !== null ? self::text($label) : null;
     }
 
+    /** @return list<string> clases de app/Controllers que usan esa tabla */
+    public function datasets(string $table): array
+    {
+        return $this->map()[$table]['classes'] ?? [];
+    }
+
     /** Las claves de idioma se guardan como "lang:Archivo.clave" y se traducen aquí. */
     private static function text(string $value): string
     {
@@ -56,7 +62,7 @@ final class AuditLabels
         return ($m[2] ?? '') !== '' ? 'lang:' . $m[2] : $m[1];
     }
 
-    /** @return array<string, array{title: string, fields: array<string, string>}> */
+    /** @return array<string, array{title: string, fields: array<string, string>, classes: list<string>}> */
     private function map(): array
     {
         if ($this->map !== null) {
@@ -82,7 +88,10 @@ final class AuditLabels
                 continue;
             }
             $table = $table[1];
-            $entry = $this->map[$table] ?? ['title' => '', 'fields' => []];
+            $entry = $this->map[$table] ?? ['title' => '', 'fields' => [], 'classes' => []];
+            if (preg_match('/^namespace\s+([^;]+);/m', $code, $ns) && preg_match('/^(?:final\s+)?class\s+(\w+)/m', $code, $class)) {
+                $entry['classes'][] = trim($ns[1]) . '\\' . $class[1];
+            }
 
             if ($entry['title'] === '' && preg_match('/->setTitle\(\s*' . self::VALUE . '\s*\)/', $code, $title)) {
                 $entry['title'] = self::value($title);

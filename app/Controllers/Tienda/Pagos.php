@@ -39,6 +39,11 @@ class Pagos extends RDatasetController
         $this->invalidateDashboardCache();
     }
 
+    function _afterRestore(array $record)
+    {
+        $this->invalidateDashboardCache();
+    }
+
     private function invalidateDashboardCache(): void
     {
         \Config\Services::cache()->delete('estadosdecuenta');

@@ -218,7 +218,7 @@ class Exampledataset extends RDatasetController
 1. **Copy** the code into `app/Controllers/Folder/Name.php`. Use a single capital letter per name (`Mymodule`, not `MyModule`): with two, the lowercase URL answers 404 on Linux.
 2. **Adjust** the namespace, class, table, primary key and fields. The table must already exist: Ragnos does not create it.
 3. **Open it** at `/folder/name`. There is nowhere to register it: with CodeIgniter's automatic routes, the screen and the [API](../avanzado/guia_modo_api.md) answer at that same address. If you use explicit routes, see [Configuration](configuracion.md).
-4. **Add it to the menu** in [`app/Config/RagnosMenu.php`](../frontend/personalizacion_ui.md#menu-declarativo-ragnosmenu).
+4. **Add it to the menu** in [`app/Config/RagnosMenu.php`](../frontend/personalizacion_ui.md#declarative-menu-ragnosmenu).
 5. **Protect it**: `checkLogin()` only asks for a session. To decide who reads, edits or deletes, declare `setPermissions()` ([Authentication and permissions](../avanzado/autenticacion_integrada.md)).
 
 The types and options of each field are in [Field types](../datasets/campos.md), and relationships (`addSearch`, master-detail) in [Datasets](../datasets/datasets.md). Validations are written once, in `rules`, and checked on the server.

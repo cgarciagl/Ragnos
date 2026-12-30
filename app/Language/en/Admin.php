@@ -187,4 +187,8 @@ return [
     'groups_no_delete_admin' => 'The administrators group cannot be deleted',
     'groups_no_delete_users' => 'It cannot be deleted because it has associated users',
     'groups_no_edit_admin' => 'The administrators group cannot be modified',
+    'audit_restore' => 'Restore',
+    'audit_restored' => 'Restored',
+    'audit_restore_title' => 'Restore this record?',
+    'audit_restore_confirm' => 'Record {0} of {1} goes back to its table with the data it had when it was deleted. Records deleted along with it do not come back on their own.',
 ];

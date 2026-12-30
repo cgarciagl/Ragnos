@@ -31,4 +31,5 @@
 <link rel="stylesheet" href="<?= base_url(); ?>/assets/css/custom.css?v=<?= filemtime(FCPATH . 'assets/css/custom.css') ?>"
     type="text/css" />
 
+<?= \Ragnos\Theme\ThemeColor::styleTag() ?>
 <link rel="stylesheet" href="<?= base_url('assets/lib/animate/animate.min.css') ?>?v=4.1.1" />

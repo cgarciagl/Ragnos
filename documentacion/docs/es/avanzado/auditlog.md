@@ -75,7 +75,7 @@ El sistema funciona a través de `Ragnos\Models\Traits\CrudOperationsTrait`. Cua
 ### 3. Eliminación (DELETE)
 
 - Antes de eliminar el registro físico, el sistema realiza una consulta para obtener los datos actuales.
-- Guarda una copia completa de los datos del registro eliminado bajo la clave `deleted_data` para permitir una eventual consulta histórica o restauración manual.
+- Guarda una copia completa de los datos del registro eliminado bajo la clave `deleted_data` para consultarlo después o [restaurarlo](#restaurar-un-registro-borrado). Junto a ella anota en `dataset` la clase que lo borró.
 
 ### Contraseñas, tokens y secretos
 
@@ -123,6 +123,22 @@ Los administradores tienen una pantalla para leer la bitácora sin escribir SQL:
 - **Detalle:** el botón *Detalle* despliega cada campo con su valor **antes** y **después**, además de la IP y el navegador. Los campos con contraseñas, tokens o secretos se muestran como `••••••`.
 - **Nombres legibles:** el catálogo y los campos aparecen con el título y las etiquetas de tu dataset (*Clientes*, *Límite de crédito*), y a un lado el nombre técnico. Ragnos los obtiene leyendo `setTableName()`, `setTitle()` y las etiquetas de `addField()` en `app/Controllers`; un título o etiqueta escrito como `lang('Archivo.clave')` se muestra traducido al idioma de la interfaz, y cualquier otra cosa que no sea un texto fijo muestra el nombre de la columna.
 - **Enlaces:** el usuario, el catálogo y el registro de cada fila son enlaces que filtran por ese valor.
+
+### Restaurar un registro borrado
+
+Cada baja tiene un botón **Restaurar**. El registro vuelve a su tabla con su misma llave y los datos que tenía al borrarlo, y la bitácora anota un alta con la marca *Restaurado*.
+
+![Confirmación para restaurar un registro borrado](img/auditoria_restaurar.jpg)
+
+- **Quién puede:** los administradores que abren el explorador, si el dataset les permite crear o borrar.
+- **No pisa nada:** si ya existe un registro con esa llave, no se cambia nada y la pantalla lo dice. El botón desaparece cuando el registro ya volvió.
+- **Contraseñas y tokens:** la bitácora no los guarda, así que quedan vacíos, o con un valor que no sirve para entrar si la columna es obligatoria. La pantalla dice cuáles hay que escribir de nuevo.
+- **Solo ese registro:** los renglones que la base borró en cascada no pasaron por el dataset y no están en la bitácora. Si borraste el maestro y sus detalles, restaura primero el maestro.
+- **Borrado lógico:** la fila sigue en la tabla; restaurar solo quita la marca y conserva todos sus valores.
+- **Archivos:** vuelve la ruta guardada; si tu código borró el archivo, no regresa.
+- **Hooks:** no se ejecutan `_beforeInsert()` ni `_afterInsert()`; usa [`_afterRestore()`](hooks.md#_afterrestorerecord).
+
+No sustituye a los respaldos: solo recupera lo que se borró desde un dataset con la auditoría activa.
 
 ### El ícono de historial en cada ficha
 

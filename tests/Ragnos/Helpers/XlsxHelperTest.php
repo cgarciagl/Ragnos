@@ -384,6 +384,48 @@ class XlsxHelperTest extends CIUnitTestCase
         }
     }
 
+    public function testParsePercentStoresTheFraction(): void
+    {
+        $this->assertSame(['value' => 0.3906, 'format' => '#,##0.00 %'], \xlsxParsePercent('39.06 %'));
+        $this->assertSame(['value' => 0.05, 'format' => '#,##0%'], \xlsxParsePercent('5%'));
+        $this->assertSame(['value' => -0.0123, 'format' => '#,##0.00 %'], \xlsxParsePercent('-1,23 %', ','));
+        $this->assertSame(0.005, \xlsxParsePercent('0.5 %')['value']);
+        foreach (['%', 'abc %', '10 % desc.', '007 %', '39.06'] as $text) {
+            $this->assertNull(\xlsxParsePercent($text), $text);
+        }
+    }
+
+    public function testArrayToXlsxTypedOptionReadsFormattedTexts(): void
+    {
+        $rows = [['Cliente' => 'Ana', 'Total' => '$1,234.50', 'Margen' => '39.06 %', 'Fecha' => '15/03/2024', 'Piezas' => '40,867', 'CP' => '01020', 'Tarjeta' => '4111111111111111', 'Otra' => '12/25/2024']];
+        $read = function (array $options) use ($rows): array {
+            $file = $this->getTempFilePath('.xlsx');
+            $this->assertTrue(\arrayToXLSXFile($rows, $file, false, 'H', $options));
+            $zip = new ZipArchive();
+            $zip->open($file);
+            $out = [(string) $zip->getFromName('xl/worksheets/sheet1.xml'), (string) $zip->getFromName('xl/styles.xml')];
+            $zip->close();
+
+            return $out;
+        };
+
+        [$sheet, $styles] = $read(['typed' => true, 'locale' => 'en_US']);
+        foreach (['1234.5', '0.3906', '45366', '40867'] as $value) {
+            $this->assertStringContainsString("<v>{$value}</v>", $sheet);
+        }
+        foreach (['Ana', '01020', '4111111111111111', '12/25/2024'] as $text) {
+            $this->assertStringContainsString(">{$text}</t>", $sheet, 'Sigue como texto');
+        }
+        $dom = new DOMDocument();
+        $this->assertTrue($dom->loadXML($styles));
+        $xfs = $dom->getElementsByTagName('cellXfs')->item(0);
+        $this->assertSame(6, $xfs->getElementsByTagName('xf')->length);
+        $this->assertSame('6', $xfs->getAttribute('count'));
+
+        [$sheet] = $read([]);
+        $this->assertStringContainsString('>$1,234.50</t>', $sheet, 'Sin la opción no se interpreta nada');
+    }
+
     public function testHtmlToXlsxWritesMoneyAndDatesAsValues(): void
     {
         $sheets = function (string $dates): array {

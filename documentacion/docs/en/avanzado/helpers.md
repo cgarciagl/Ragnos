@@ -149,6 +149,8 @@ function arrayToXLSXFile(
 | `'auto_filter'` | `bool` | `true` | Adds Excel auto-filter dropdown arrows across the header row. |
 | `'freeze_header'` | `bool` | `true` | Freezes the first row so headers remain visible when scrolling down. |
 | `'custom_widths'` | `array` | `[]` | Explicit custom column widths by column letter or index (e.g. `['A' => 25, 'B' => 40]`). |
+| `'typed'` | `bool` | `false` | Reads already formatted texts (`$1,234.50`, `39.06 %`, `15/03/2024`, `40,867`) and writes them as numbers and dates that look the same. *Export selected* uses it. |
+| `'locale'` | `string` | the one in `RagnosConfig` | With `'typed'`, how the separators in those texts are read. |
 | `'font_name'` | `string` | `'Calibri'` | Typography font family name. |
 | `'font_size'` | `int` | `11` | Typography font size in points. |
 
@@ -217,7 +219,7 @@ arrayToXLSXFile($clients, 'vip_clients.xlsx', true, 'VIP Clients', [
 
 Converts HTML content (simple tables or complex Ragnos reports with titles, active filters, date/time, control-break grouping headers, subtotals, and grand summary tables) into a native Microsoft Excel (`.xlsx`) file without requiring external libraries or Composer packages like PhpSpreadsheet.
 
-Numbers, amounts with a symbol (`$1,234.50`) and dates (`DD/MM/YYYY` or `YYYY-MM-DD`, with optional time) reach Excel as numbers and dates, looking the same. Percentages with their sign and columns with month-first dates (`12/25/2024`) stay as text.
+Numbers, amounts with a symbol (`$1,234.50`), percentages (`39.06 %`) and dates (`DD/MM/YYYY` or `YYYY-MM-DD`, with optional time) reach Excel as numbers and dates, looking the same. Columns with month-first dates (`12/25/2024`) and numbers longer than 15 digits, which Excel can't store in full, stay as text.
 
 It faithfully preserves the report's visual hierarchy, automatically calculates column widths to avoid truncated text, and applies an executive styling palette with distinct colors for headers, groups, subtotals, and grand totals.
 

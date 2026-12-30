@@ -32,6 +32,7 @@ $this->addField('nombreCampo', [
 | `type`    | Tipo de campo (opcional)               |
 | `query`   | Expresión SQL para campos calculados   |
 | `tab`     | Nombre de la pestaña (opcional)        |
+| `report`  | `false` lo quita del [reporte avanzado](../avanzado/reportes_automaticos.md#que-campos-aparecen-como-filtro); `true` incluye un campo `hidden` (opcional) |
 
 !!! tip "Uso del Enum `RFieldType` (PHP 8.1+)"
 

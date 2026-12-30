@@ -187,4 +187,8 @@ return [
     'groups_no_delete_admin' => 'Não é possível excluir o grupo de administradores',
     'groups_no_delete_users' => 'Não é possível excluir porque possui usuários associados',
     'groups_no_edit_admin'   => 'Não é possível modificar o grupo de administradores',
+    'audit_restore' => 'Restaurar',
+    'audit_restored' => 'Restaurado',
+    'audit_restore_title' => 'Restaurar este registro?',
+    'audit_restore_confirm' => 'O registro {0} de {1} volta à sua tabela com os dados que tinha ao ser excluído. Os registros excluídos junto com ele não voltam sozinhos.',
 ];

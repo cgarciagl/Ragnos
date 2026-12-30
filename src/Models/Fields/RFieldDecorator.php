@@ -20,5 +20,6 @@ abstract class RFieldDecorator extends RField
         $this->default     = &$Field->default;
         $this->placeholder = &$Field->placeholder;
         $this->tab         = &$Field->tab;
+        $this->report      = &$Field->report;
     }
 }

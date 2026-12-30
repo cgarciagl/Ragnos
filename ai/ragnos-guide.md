@@ -121,7 +121,7 @@ class Products extends RDatasetController
 | `setUseTimeStamps(true)` + `setCreatedField/UpdatedField` | Automatic timestamps |
 | `setUseSoftDeletes(true)` + `setDeletedField('deleted_at')` | Logical delete |
 | `setConflictCheck(bool)` | On by default: if someone else changed the same field since the form was opened, nothing is saved and the user picks a value (409 with `conflicts` in the API, only when `Ragnos_value_ant_<field>` is sent). Different fields never conflict, so a hook that computes from several fields must read the unchanged ones from the DB |
-| `setEnableAudit(bool)` | Audit log on/off (on by default); admins browse it at `/auditoria` (Administración > Auditoría) and from a discreet clock icon in each record |
+| `setEnableAudit(bool)` | Audit log on/off (on by default); admins browse it at `/auditoria` (Administración > Auditoría) and from a discreet clock icon in each record. Deleted records have a *Restore* button there (same key; never overwrites; masked secrets must be entered again) |
 | `checkLogin()` / `checkUserInGroup('Admin' or [...])` | Access control |
 | `setPermissions(['Admin' => 'all', 'Sales' => 'read,insert,export', '*' => 'read'])` | Per-group actions (read, insert, update, delete, export, import, bulk); replaces checkLogin(); no `read` = 403; ANDed with setCan*(); `isAllowed('export')`; admins can override a group's entry per dataset in Grupos de usuarios (table gen_permisos, group 1 excluded; with Shield: permissions ragnos.<dataset>.<action> in AuthGroups matrix or the /permisos screen) |
 
@@ -136,6 +136,7 @@ class Products extends RDatasetController
 | `options` | `[key => label]` for `dropdown` / `multiselect` |
 | `query` | SQL expression for a computed, read-only field (not stored) |
 | `tab` | Groups the field in a form tab (setFieldGroups() does the same for many fields at once) |
+| `report` | `false` removes the field from the advanced report (filter, grouping and column); `true` offers a `hidden` field, which is left out by default |
 | `uploadPath`, `accept` | For `fileupload` / `imageupload` (path relative to `public/`) |
 | `downloadExtensions` | For `fileupload` / `imageupload`: extensions normally blocked that this field accepts and serves as a download (e.g. `['xml']` for CFDI). Server executables are never allowed. |
 | `private` | For `fileupload` / `imageupload`: store outside `public/` and serve only via `<dataset>/file/<id>?f=<field>`, which checks login + record visibility. Default `false`. |
@@ -177,6 +178,7 @@ unique key rejects it and Ragnos retries (the column needs a unique index).
 | `_afterUpdate()` | After update |
 | `_beforeDelete()` | Before delete; read the record with `oldValue()` |
 | `_afterDelete()` | After delete |
+| `_afterRestore(array $record)` | After an admin restores a deleted record from `/auditoria`; insert hooks do not run, so redo here what `_afterDelete()` undid |
 | `_filters()` | Row-level filter for grid, API, by-id reads/updates/deletes, history, reports |
 
 Helpers available in hooks:
@@ -343,6 +345,8 @@ vendor/bin/phpunit --no-coverage             # tests
   SQLite may recompute it for every row. Read the value in the `WHERE` instead:
   `WHERE order_date >= (SELECT MIN(since) FROM period)`.
 - On Oracle, `''` is `NULL`: never compare with `= ''`, use `IS NULL`.
+- Hard-coding the brand color: set `RagnosConfig::$Ragnos_theme_color` (Bootstrap name or `#hex`)
+  and use `var(--bs-primary)` in CSS or `RagnosConfig.themeColor` in JavaScript.
 - Validating in JavaScript only: declare `rules`, they run on the server.
 - Formatting numbers with `number_format()` in views or reports: it always writes `1,234.50`.
   Use `moneyFormat()`, `integerFormat()`, `decimalFormat()` or `percentFormat()`, which follow

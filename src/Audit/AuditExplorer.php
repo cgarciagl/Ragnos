@@ -92,10 +92,45 @@ final class AuditExplorer
         foreach ($rows as &$row) {
             $row['user_name'] = $names[(int) $row['user_id']] ?? null;
             $row['fields']    = self::describe((string) $row['action'], $row['changes'] ?? null);
+
+            $changes              = json_decode((string) ($row['changes'] ?? ''), true);
+            $row['restored_from'] = $row['action'] === 'INSERT' && isset($changes['restored_from']) ? (int) $changes['restored_from'] : null;
         }
         unset($row);
+        $rows = $this->markRestorable($rows);
 
         return ['rows' => $rows, 'total' => $total, 'page' => $page, 'pages' => $pages, 'perPage' => $perPage];
+    }
+
+    /**
+     * Anota en cada baja si se puede restaurar ('restorable'): guardó la copia
+     * del registro y no hay un alta posterior con la misma llave.
+     *
+     * @param list<array<string, mixed>> $rows
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function markRestorable(array $rows): array
+    {
+        $deleted = array_filter($rows, static fn (array $row): bool => $row['action'] === 'DELETE');
+        $later   = [];
+        if ($deleted !== []) {
+            $inserts = $this->db->table(self::TABLE)->select('id, table_name, record_id')
+                ->where('action', 'INSERT')
+                ->where('id >', min(array_map('intval', array_column($deleted, 'id'))))
+                ->whereIn('record_id', array_values(array_unique(array_map('strval', array_column($deleted, 'record_id')))))
+                ->get()->getResultArray();
+            foreach ($inserts as $insert) {
+                $key         = $insert['table_name'] . '|' . $insert['record_id'];
+                $later[$key] = max($later[$key] ?? 0, (int) $insert['id']);
+            }
+        }
+        foreach ($rows as &$row) {
+            $row['restorable'] = $row['action'] === 'DELETE' && $row['fields'] !== []
+                && ($later[$row['table_name'] . '|' . $row['record_id']] ?? 0) < (int) $row['id'];
+        }
+
+        return $rows;
     }
 
     /** @return list<string> tablas con al menos un movimiento */

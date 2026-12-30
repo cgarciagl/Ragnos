@@ -349,6 +349,7 @@ The system automatically **ignores** certain field types for filters and groupin
 - **Fields with `is_unique`**: Intended for unique identifiers
 - **Files and images** (`fileupload`, `imageupload`)
 - **Passwords** (`password`)
+- **Hidden fields** (`hidden`) and those with `'report' => false` ([details](#which-fields-appear-as-filters))
 
 ### Calculated Fields and Groupings
 
@@ -370,13 +371,24 @@ Although the generator is automatic, you can influence its behavior:
 
 ### Which fields appear as filters
 
-The generator offers every field of the dataset as a filter, including computed (`query`) and `hidden` ones. It only leaves out:
+The generator offers every field of the dataset as a filter, including computed ones (`query`). It only leaves out:
 
 - The primary key.
 - Fields with the `is_unique` rule.
 - Fields of type `fileupload`, `imageupload` and `password`.
+- Fields of type `hidden`, which the form doesn't show either.
 
-There is no option to hide a specific field. If a piece of data must not be seen in reports, do not declare it in the dataset.
+The `report` option of `addField()` changes that rule field by field:
+
+```php
+// Out of the report: no filter, no grouping, no column
+$this->addField('salary', ['label' => 'Salary', 'rules' => 'money', 'report' => false]);
+
+// Hidden in the form, but useful as a filter
+$this->addField('region', ['label' => 'Region', 'type' => 'hidden', 'report' => true]);
+```
+
+The server enforces it too: a tampered request that asks to filter or group by an excluded field is ignored. The option only applies to the report; the grid, the form and the API still show the field. A `hidden` field listed in `setTableFields()` still appears as a column, unless it has `'report' => false`.
 
 ### Programmatic Methods
 

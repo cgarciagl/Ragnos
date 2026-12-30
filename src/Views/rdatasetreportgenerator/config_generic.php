@@ -662,7 +662,7 @@
                 text: '<?= lang('Ragnos.Ragnos_clear_confirm') ?>',
                 icon: 'warning',
                 showCancelButton: true,
-                confirmButtonColor: '#2874b8',
+                confirmButtonColor: 'var(--bs-primary)',
                 cancelButtonColor: '#d33',
                 confirmButtonText: '<?= lang('Ragnos.Ragnos_yes') ?>',
                 cancelButtonText: '<?= lang('Ragnos.Ragnos_cancel') ?>'

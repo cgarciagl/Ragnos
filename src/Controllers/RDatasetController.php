@@ -796,7 +796,7 @@ abstract class RDatasetController extends RDataset
         $name = preg_replace('/[^A-Za-z0-9_-]+/', '_', (string) ($this->getTitle() ?: 'datos')) ?: 'datos';
         $base = (string) tempnam(sys_get_temp_dir(), 'ragnos-bulk');
         $file = $base . '.xlsx';
-        if (!arrayToXLSXFile($rows, $file, false, mb_substr((string) ($this->getTitle() ?: 'Datos'), 0, 31))) {
+        if (!arrayToXLSXFile($rows, $file, false, mb_substr((string) ($this->getTitle() ?: 'Datos'), 0, 31), ['typed' => true])) {
             return $this->respond(['result' => 'error', 'errors' => ['general_error' => lang('Ragnos.Ragnos_server_error')]]);
         }
         $content = (string) file_get_contents($file);
@@ -1321,6 +1321,13 @@ abstract class RDatasetController extends RDataset
 
             return $result;
         };
+
+        // Datos de la bitácora para restaurar, no campos del registro.
+        if (is_array($data['new'] ?? null) && is_int($data['restored_from'] ?? null)) {
+            unset($data['restored_from']);
+        } elseif (is_array($data['deleted_data'] ?? null) && is_string($data['dataset'] ?? null)) {
+            unset($data['dataset']);
+        }
 
         if (is_array($data['new'] ?? null) && count($data) === 1) {
             $data = ['new' => $clean($data['new'])];

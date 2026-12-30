@@ -64,6 +64,11 @@ class Ordenesdetalles extends RDatasetController
         $this->olvidarReportes();
     }
 
+    function _afterRestore(array $record)
+    {
+        $this->olvidarReportes();
+    }
+
     /**
      * Las ventas cambiaron: borra los reportes guardados por getCachedData()
      * (las claves sql_* son las automáticas). No cache()->clean(): vacía la

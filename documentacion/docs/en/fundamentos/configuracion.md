@@ -31,7 +31,19 @@ class RagnosConfig extends BaseConfig
 | :-------------------------- | :------- | :-------------------------------------------------------------------------------------------------------------------------------- |
 | `$Ragnos_application_title` | `string` | Defines the public name of the application. This text will appear in the top bar (Topbar), side menu (Sidebar), and page headers. |
 | `$Ragnos_footer_text` | `string` | Footer text of the template. |
-| `$Ragnos_theme_color` | `string` | Theme color (default `primary`). It is used in the `<meta name="theme-color">` tag and made available to the template's JavaScript. |
+| `$Ragnos_theme_color` | `string` | Interface color (default `primary`, the stock blue). See [Interface color](#interface-color). |
+
+### Interface color
+
+`$Ragnos_theme_color` paints the main buttons, links, tabs, pagination, field focus, dashboards and the sign-in screen, in the light and dark themes:
+
+```php
+public $Ragnos_theme_color = '#0f766e';   // or a name: 'teal', 'indigo', 'purple', 'red'...
+```
+
+- **Values:** a hexadecimal (`#0f766e` or `#abc`) or a Bootstrap name: `blue`, `indigo`, `purple`, `pink`, `red`, `orange`, `yellow`, `green`, `teal`, `cyan`, `gray`, `dark`, `success`, `danger`, `warning`, `info` or `secondary`. A value it can't read leaves the stock blue.
+- **Always readable:** Ragnos measures the contrast. With a yellow, button text turns black and links use a darker tone; with a navy blue, the dark theme uses a lighter one.
+- **It doesn't change** the green of *Accept*, the red of delete, the logo or the colors your views and charts write by hand. In your CSS use `var(--bs-primary)`, and in JavaScript `RagnosConfig.themeColor`, to follow the configured color.
 
 ### Data Behavior
 

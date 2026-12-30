@@ -584,7 +584,7 @@ trait CrudOperationsTrait
                 $this->beginWriteTransaction();
                 $this->controller->_beforeDelete();
                 if ($this->enableAudit) {
-                    $this->logAudit('DELETE', $id, ['deleted_data' => $currentRecord]);
+                    $this->logAudit('DELETE', $id, ['deleted_data' => $currentRecord, 'dataset' => $this->controller::class]);
                 }
 
                 $band = $this->runWriteStatement(fn () => $this->where($this->primaryKey, $id)->delete());
@@ -606,6 +606,80 @@ trait CrudOperationsTrait
             $this->errors['general_error'] = lang('Ragnos.Ragnos_no_permission_delete');
         }
         return $band;
+    }
+
+    /**
+     * Devuelve a la tabla un registro borrado, con la copia que guardó la
+     * bitácora (ver Ragnos\Audit\RecordRestorer). Escribe los valores tal como
+     * estaban, con su llave: no llama a _beforeInsert() ni _afterInsert(), que
+     * podrían darle otro número o contarlo dos veces. Lo que un hook deba
+     * rehacer va en _afterRestore(), dentro de la misma transacción.
+     *
+     * Con borrado lógico la fila sigue en la tabla: solo se quita la marca.
+     *
+     * @param array<string, mixed> $record
+     *
+     * @return list<string>|null columnas cuyo valor oculta la bitácora
+     *                           (contraseñas, tokens) y quedaron vacías; null si
+     *                           falló, con el motivo en errors['general_error'].
+     */
+    public function restoreDeleted($id, array $record, int $auditId): ?array
+    {
+        $this->errors = [];
+        $this->completeFieldList();
+        try {
+            $masked  = [];
+            $columns = $this->db->getFieldNames($this->table);
+            $record  = $columns ? array_intersect_key($record, array_flip($columns)) : $record;
+            foreach ($record as $column => $value) {
+                if ($value !== \Ragnos\Audit\AuditExplorer::MASK) {
+                    continue;
+                }
+                $masked[] = (string) $column;
+                $this->textColumnsOfTable();
+                if ($this->nullableColumns[$column] ?? true) {
+                    $record[$column] = null;
+                } else {
+                    // Obligatoria: un valor al azar que ninguna contraseña produce.
+                    $record[$column] = '!' . bin2hex(random_bytes(16));
+                }
+            }
+            $record[$this->primaryKey] ??= $id;
+
+            $this->beginWriteTransaction();
+            $table   = fn () => $this->db->table($this->table);
+            $current = $table()->where($this->primaryKey, $record[$this->primaryKey])->get()->getRowArray();
+            $deleted = $this->usesSoftDeletes() ? $this->getDeletedField() : null;
+            if ($current !== null) {
+                if ($deleted === null || ($current[$deleted] ?? null) === null) {
+                    throw new \RuntimeException(lang('Ragnos.Ragnos_restore_exists', [(string) $record[$this->primaryKey]]));
+                }
+                // La fila conserva todo, también lo que la bitácora oculta.
+                $masked = [];
+                $ok     = $this->runWriteStatement(fn () => $table()->where($this->primaryKey, $record[$this->primaryKey])->update([$deleted => null]));
+            } else {
+                $ok = $this->runWriteStatement(fn () => $table()->insert($record));
+            }
+            if (!$ok) {
+                throw $this->dbFailure(DbErrorMessage::SAVE, lang('Ragnos.Ragnos_restore_failed'));
+            }
+
+            $this->logAudit('INSERT', $record[$this->primaryKey], ['new' => $record, 'restored_from' => $auditId]);
+            $this->controller->_afterRestore($record);
+            $this->commitWriteTransaction(DbErrorMessage::SAVE, lang('Ragnos.Ragnos_restore_failed'));
+
+            return $masked;
+        } catch (\Throwable $e) {
+            if ((int) $this->db->transDepth > 0) {
+                $this->db->transRollback();
+            }
+            log_message('error', '[CrudOperationsTrait::restoreDeleted] ' . $e->getMessage());
+            $this->errors['general_error'] = $this->messageForUser($e, DbErrorMessage::SAVE);
+
+            return null;
+        } finally {
+            $this->endWriteTransaction();
+        }
     }
 
     /**

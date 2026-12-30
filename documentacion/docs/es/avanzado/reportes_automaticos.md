@@ -349,6 +349,7 @@ El sistema **ignora** automáticamente ciertos tipos de campos para filtros y ag
 - **Campos con `is_unique`**: Pensados para identificadores únicos
 - **Archivos e imágenes** (`fileupload`, `imageupload`)
 - **Contraseñas** (`password`)
+- **Campos ocultos** (`hidden`) y los que lleven `'report' => false` ([detalle](#que-campos-aparecen-como-filtro))
 
 ### Campos Calculados y Agrupaciones
 
@@ -370,13 +371,24 @@ Aunque el generador es automático, puedes influir en su comportamiento:
 
 ### Qué campos aparecen como filtro
 
-El generador ofrece como filtro todos los campos del dataset, también los calculados (`query`) y los de tipo `hidden`. Solo deja fuera:
+El generador ofrece como filtro todos los campos del dataset, también los calculados (`query`). Solo deja fuera:
 
 - La llave primaria.
 - Los campos con la regla `is_unique`.
 - Los de tipo `fileupload`, `imageupload` y `password`.
+- Los de tipo `hidden`, que tampoco se ven en el formulario.
 
-No hay una opción para ocultar un campo concreto. Si un dato no debe verse en los reportes, no lo declares en el dataset.
+La opción `report` de `addField()` cambia esa regla campo por campo:
+
+```php
+// Fuera del reporte: ni filtro, ni agrupación, ni columna
+$this->addField('salary', ['label' => 'Sueldo', 'rules' => 'money', 'report' => false]);
+
+// Oculto en el formulario, pero útil para filtrar
+$this->addField('region', ['label' => 'Región', 'type' => 'hidden', 'report' => true]);
+```
+
+El servidor también la respeta: una petición alterada que pida filtrar o agrupar por un campo excluido se ignora. La opción solo vale para el reporte; la grilla, el formulario y la API siguen mostrando el campo. Un campo `hidden` que esté en `setTableFields()` sigue saliendo como columna, salvo con `'report' => false`.
 
 ### Métodos Programáticos
 

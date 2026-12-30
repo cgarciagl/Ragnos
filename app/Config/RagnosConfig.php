@@ -8,6 +8,10 @@ class RagnosConfig extends BaseConfig
 {
     public $Ragnos_application_title = 'Ragnos';
     public $Ragnos_footer_text = '© Mi Empresa. Todos los derechos reservados.';
+    /**
+     * Color de la interfaz: un nombre de Bootstrap ('teal', 'indigo', 'red'...)
+     * o un hexadecimal ('#0f766e'). 'primary' = el azul de fábrica.
+     */
     public $Ragnos_theme_color = 'primary';
     public $Ragnos_all_to_uppercase = false;
 

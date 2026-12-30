@@ -648,6 +648,14 @@ abstract class RDataset extends RController
     {
     }
 
+    /**
+     * Disparador Callback (Trigger) para Después de Restaurar un registro
+     * borrado desde la bitácora. $record es la fila que volvió a la tabla.
+     */
+    function _afterRestore(array $record)
+    {
+    }
+
     function setUseTimeStamps($value)
     {
         $this->modelo->setUseTimeStamps($value);

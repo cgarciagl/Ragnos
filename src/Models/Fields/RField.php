@@ -16,6 +16,7 @@ abstract class RField
     protected mixed $default = null;
     protected ?string $placeholder = null;
     protected ?string $tab = null;
+    protected ?bool $report = null;
 
     public function __construct(string $fieldname)
     {
@@ -36,6 +37,17 @@ abstract class RField
     public function setTab(string $tab): void
     {
         $this->tab = $tab;
+    }
+
+    /** Opción 'report' de addField(): ¿aparece en el reporte avanzado? null = lo decide el tipo. */
+    public function getReport(): ?bool
+    {
+        return $this->report;
+    }
+
+    public function setReport(?bool $report): void
+    {
+        $this->report = $report;
     }
 
     public function getFieldToShow()
@@ -144,7 +156,7 @@ abstract class RField
     // Carga de propiedades desde un array
     public function loadFromArray(array $array): void
     {
-        $properties = ['label', 'value', 'rules', 'type', 'options', 'default', 'query', 'placeholder', 'tab'];
+        $properties = ['label', 'value', 'rules', 'type', 'options', 'default', 'query', 'placeholder', 'tab', 'report'];
         foreach ($properties as $prop) {
             $method = "set" . ucfirst($prop);
             if (array_key_exists($prop, $array) && method_exists($this, $method)) {

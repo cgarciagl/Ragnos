@@ -75,7 +75,7 @@ The system works through `Ragnos\Models\Traits\CrudOperationsTrait`. When a writ
 ### 3. Deletion (DELETE)
 
 - Before deleting the physical record, the system reads its current data.
-- It saves a full copy of the deleted record under the `deleted_data` key, so it can be consulted later or restored manually.
+- It saves a full copy of the deleted record under the `deleted_data` key, so it can be consulted later or [restored](#restore-a-deleted-record). Next to it, `dataset` records the class that deleted it.
 
 ### Passwords, tokens and secrets
 
@@ -123,6 +123,22 @@ Administrators get a screen to read the log without writing SQL: **Administratio
 - **Details:** the *Detalle* button shows each field with its **before** and **after** value, plus the IP address and browser. Fields holding passwords, tokens or secrets are shown as `••••••`.
 - **Readable names:** the catalog and fields appear with your dataset's title and labels (*Customers*, *Credit limit*), with the technical name next to them. Ragnos gets them by reading `setTableName()`, `setTitle()` and the `addField()` labels in `app/Controllers`; a title or label written as `lang('File.key')` is shown translated into the interface language, and anything else that isn't a plain text shows the column name.
 - **Links:** each row's user, catalog and record are links that filter by that value.
+
+### Restore a deleted record
+
+Every deletion has a **Restore** button. The record goes back to its table with the same key and the data it had when it was deleted, and the log adds an insert marked *Restored*.
+
+![Confirmation before restoring a deleted record](img/auditoria_restaurar.jpg)
+
+- **Who can:** the administrators who open the explorer, if the dataset lets them insert or delete.
+- **It overwrites nothing:** if a record with that key already exists, nothing changes and the screen says so. The button disappears once the record is back.
+- **Passwords and tokens:** the log doesn't store them, so they come back empty, or with a value nobody can sign in with if the column is required. The screen says which ones must be entered again.
+- **Only that record:** rows the database deleted in cascade didn't go through the dataset and aren't in the log. If you deleted a master and its details, restore the master first.
+- **Soft delete:** the row is still in the table; restoring only removes the mark and keeps all its values.
+- **Files:** the stored path comes back; if your code deleted the file, the file doesn't.
+- **Hooks:** `_beforeInsert()` and `_afterInsert()` don't run; use [`_afterRestore()`](hooks.md#_afterrestorerecord).
+
+It doesn't replace backups: it only recovers what was deleted through a dataset with auditing on.
 
 ### The History Icon in Every Record
 

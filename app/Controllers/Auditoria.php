@@ -4,6 +4,7 @@ namespace App\Controllers;
 
 use Ragnos\Audit\AuditExplorer;
 use Ragnos\Audit\AuditLabels;
+use Ragnos\Audit\RecordRestorer;
 use Ragnos\Auth\AuditAccess;
 use Ragnos\Controllers\BaseController;
 
@@ -48,6 +49,28 @@ class Auditoria extends BaseController
             'users'   => $users,
             'error'   => $error,
             'labels'  => new AuditLabels(),
+            'notice'  => session()->getFlashdata('audit_notice'),
         ]);
+    }
+
+    /**
+     * Devuelve a su tabla un registro borrado. Solo POST (con token CSRF): un
+     * enlace no puede restaurar nada.
+     */
+    public function restaurar($id = null)
+    {
+        $this->checkLogin();
+        helper('Ragnos\Helpers\ragnos_helper');
+        if (! $this->request->is('post')) {
+            return $this->response->setStatusCode(405)->setHeader('Allow', 'POST');
+        }
+        if (! AuditAccess::canExplore()) {
+            return redirect()->to(site_url('/'));
+        }
+
+        $result = (new RecordRestorer())->restore((int) $id);
+        session()->setFlashdata('audit_notice', ['ok' => $result['ok'], 'message' => $result['message']]);
+
+        return redirect()->to(site_url('auditoria') . ($result['table'] === '' ? '' : '?' . http_build_query(['tabla' => $result['table'], 'registro' => $result['record']])));
     }
 }

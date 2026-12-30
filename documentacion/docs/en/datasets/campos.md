@@ -32,6 +32,7 @@ $this->addField('fieldName', [
 | `type`    | Field type (optional)                |
 | `query`   | SQL expression for calculated fields |
 | `tab`     | Tab name (optional)                  |
+| `report`  | `false` removes it from the [advanced report](../avanzado/reportes_automaticos.md#which-fields-appear-as-filters); `true` includes a `hidden` field (optional) |
 
 !!! tip "Using the `RFieldType` Enum (PHP 8.1+)"
 

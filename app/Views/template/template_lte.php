@@ -23,7 +23,7 @@ $footerText   = $ragnosConfig->Ragnos_footer_text === lang('Admin.footer_text', 
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta http-equiv="x-ua-compatible" content="ie=edge">
     <meta name="google" content="notranslate" />
-    <meta name="theme-color" content="<?= $ragnosConfig->Ragnos_theme_color ?>">
+    <meta name="theme-color" content="<?= \Ragnos\Theme\ThemeColor::hex() ?>">
     <meta name="googlebot" content="noindex">
     <base href="<?= base_url(); ?>">
     <meta name="author" content="Carlos García Trujillo">
@@ -43,7 +43,7 @@ $footerText   = $ragnosConfig->Ragnos_footer_text === lang('Admin.footer_text', 
         window.RagnosConfig = {
             currency: '<?= $ragnosConfig->currency ?>',
             locale: '<?= $ragnosConfig->locale ?>',
-            themeColor: '<?= $ragnosConfig->Ragnos_theme_color ?>'
+            themeColor: '<?= \Ragnos\Theme\ThemeColor::hex() ?>'
         };
     </script>
     <script src="assets/js/custom.js?v=<?= filemtime(FCPATH . 'assets/js/custom.js') ?>"></script>
