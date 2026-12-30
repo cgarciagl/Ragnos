@@ -92,6 +92,8 @@ Funciona igual desde la 1.0 y desde la 1.1. Para saber cuál tienes, mira `requi
 
     O abre el archivo y decide entre las marcas `<<<<<<<` y `>>>>>>>`: arriba está lo tuyo y abajo lo de Ragnos. Al terminar, `git add` de cada archivo resuelto. Los conflictos más comunes son `app/Libraries/MenuBuilder.php` (si agregaste entradas al menú) y `app/Views/admin/login.php` (si pusiste tu logo o tus textos).
 
+    `--theirs` cambia **todo** el archivo por el de Ragnos. No lo uses en `app/Config/`: perderías tu configuración. Esos archivos resuélvelos a mano.
+
     Comprueba que no quede ninguna marca; este comando no debe mostrar nada:
 
     ```bash

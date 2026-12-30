@@ -92,6 +92,8 @@ It works the same from 1.0 and from 1.1. To find out which one you have, look at
 
     Or open the file and decide between the `<<<<<<<` and `>>>>>>>` marks: yours is above and the Ragnos one below. When you finish, `git add` each resolved file. The most common conflicts are `app/Libraries/MenuBuilder.php` (if you added menu entries) and `app/Views/admin/login.php` (if you put in your logo or your texts).
 
+    `--theirs` replaces the **whole** file with the Ragnos one. Don't use it in `app/Config/`: you would lose your settings. Resolve those files by hand.
+
     Check that no marks are left; this command must show nothing:
 
     ```bash

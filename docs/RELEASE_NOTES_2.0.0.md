@@ -98,6 +98,7 @@ The model can still misread a question and look up something else, so read that 
 12. **Upgrading from 1.0.x:** the same steps apply, with `refs/tags/v1.0.2` as the old version. PHP 8.2 is now the minimum.
 13. **Upgrading on Windows:** run the commands in Git Bash. PowerShell and `cmd` drop the `^` from `^4.7.7` and pin your project to that exact version.
 14. **Before upgrading, back up the database and the uploaded files**, and add `public/assets/uploads/*` (and any `uploadPath` of your own) to your `.gitignore`. To go back, don't run `git clean` on `public/`, and restore the database into an empty one. `ragnos:doctor` now reports migrations that are recorded but missing from the database. See [Backup and Recovery](https://ragnos.build/docs/en/avanzado/respaldos/).
+15. **Interface color and report filters:** if you had changed `$Ragnos_theme_color`, the interface now takes that color (`'primary'` keeps the stock look). `hidden` fields are no longer offered as filters in the advanced report; add `'report' => true` to the ones you used.
 
 The full list is in the upgrade guide: https://ragnos.build/docs/en/fundamentos/actualizacion/
 
