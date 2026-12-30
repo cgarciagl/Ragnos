@@ -117,11 +117,11 @@ final class LoginThrottleTest extends RagnosTestCase
 
     public function testElBloqueoTerminaYCeroLoDesactiva(): void
     {
-        config('RagnosConfig')->loginLockSeconds = 1;
+        config('RagnosConfig')->loginLockSeconds = 2; // con 1, un cambio de segundo lo vencía antes de tiempo
         $throttle = new LoginThrottle(new MockCache());
         $this->fail5($throttle, 'ana', '10.0.0.1');
         $this->assertFalse($throttle->attempt('ana', '10.0.0.1'));
-        usleep(1_100_000);
+        usleep(2_100_000);
         $this->assertTrue($throttle->attempt('ana', '10.0.0.1'));
 
         config('RagnosConfig')->loginMaxFailures = 0;
