@@ -183,7 +183,7 @@ unique key rejects it and Ragnos retries (the column needs a unique index).
 
 Helpers available in hooks:
 
-- `newValue('field')`: value being saved (insert, update).
+- `newValue('field')`: value being saved (insert, update); the key in `addSearch` fields.
 - `oldValue('field')`: value stored in the database, never the client's (update, delete); the key in
   `addSearch` fields, null when empty. Not for computed (`query`) fields: query them again.
 - `fieldHasChanged('field')`: true if the update changes it. False when a partial API/MCP
