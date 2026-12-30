@@ -359,7 +359,7 @@
 <p>The framework uses this definition to automatically generate:</p>
 <ul>
 <li>User Interfaces (Forms and Grids/Lists).</li>
-<li>Input Validations (Backend and Frontend).</li>
+<li>Input validation, checked on the server for the form, the API and the import.</li>
 <li>SQL Queries and Database Persistence.</li>
 <li>API Responses.</li>
 </ul>
@@ -493,7 +493,7 @@
 </ul>
 <div class="admonition note">
 <p class="admonition-title">Searches and reports</p>
-<p>The automatic filter applies to the grid, the API listing, operations by ID (read, edit, delete, history), and the advanced report. If a soft-deleted dataset is used as the source of an <code>addSearch</code> or in your own queries, add the <code>deleted_at IS NULL</code> condition in <code>_filters()</code> or in your SQL.</p>
+<p>The automatic filter applies to the grid, the API listing, operations by ID (read, edit, delete, history), the advanced report, and the search window of an <code>addSearch</code> pointing to the dataset. In your own queries (reports, dashboards), add the <code>deleted_at IS NULL</code> condition yourself.</p>
 </div>
 <h2 id="removing-inherited-fields-removefield">Removing Inherited Fields (<code>removeField</code>)</h2>
 <p><code>removeField('field')</code> removes a field from the dataset definition. It is useful when a controller <strong>inherits</strong> from another one (for example, a simplified version of a catalog for a certain role) and must not show or edit some column:</p>
@@ -972,10 +972,13 @@ If in the <strong>Customers</strong> dataset (<code>Tienda/Clientes</code>) you 
 <li><strong>No Manual Joins</strong>: The framework manages the underlying queries.</li>
 <li><strong>Superior UX</strong>: Intuitive selectors searching by multiple relevant attributes.</li>
 </ul>
-<h3 id="preventing-circular-references">Preventing Circular References</h3>
-<p>When using the <code>addSearch()</code> function to relate datasets, it is critically important to ensure that no circular references are introduced, whether directly or indirectly. A direct circular reference occurs when dataset <strong>A</strong> defines a search towards dataset <strong>B</strong>, and in turn, dataset <strong>B</strong> defines a search back towards dataset <strong>A</strong>. This creates an infinite loop that can deplete server resources and cause the system to fail unexpectedly when trying to resolve the mutual dependency.</p>
-<p>The problem tends to be even harder to detect when dealing with indirect circular references. For instance, dataset <strong>A</strong> relates to <strong>B</strong>, dataset <strong>B</strong> relates to <strong>C</strong>, and finally, <strong>C</strong> establishes a relationship via <code>addSearch()</code> pointing back to dataset <strong>A</strong>. This chain of hidden dependencies not only affects load times but completely breaks the automated SQL queries and grouping processes that the framework attempts to resolve in the background.</p>
-<p>To avoid this issue that compromises the application's stability, it is strongly recommended to proactively plan the data architecture before implementing relationships. It is essential to review the module design and maintain a strict hierarchy (for example, from master catalogs down to dependent transactions or operations), ensuring that the flow of dependencies always moves in a single direction and never returns to a previously evaluated origin point.</p>
+<h3 id="circular-references">Circular references</h3>
+<p>Avoid having two datasets look each other up with <code>addSearch()</code> (<strong>A</strong> looks up <strong>B</strong> and <strong>B</strong> looks up <strong>A</strong>), also through intermediaries (<strong>A</strong> → <strong>B</strong> → <strong>C</strong> → <strong>A</strong>). Ragnos does not enter a loop, because for each lookup it only reads the neighboring dataset; the problem is in data entry and in the data:</p>
+<ul>
+<li>If both fields are required, neither record can be created first.</li>
+<li>If the database has foreign keys, neither can be deleted while the other mentions it.</li>
+</ul>
+<p>The practical rule: transactions look up catalogs, and catalogs look up their parents. The opposite direction (a customer's orders) is shown as a <a href="../maestro-detalle/">detail</a> or as a report. A table that points to itself, such as an employee with their boss, is fine if the field can be left empty.</p>
 <h2 id="grid-configuration">Grid Configuration</h2>
 <ul>
 <li><code>setTableFields([...])</code> defines visible columns in the list (DataTable).</li>

@@ -580,11 +580,15 @@ Una función simple diseñada para ser pasada como parámetro <code>callback</co
 </code></pre></div>
 <hr />
 <h2 id="ragnosutilsshowcontrollerreportinselector-controller"><code>RagnosUtils.showControllerReportIn(selector, controller)</code></h2>
-<p>Similar a <code>showControllerTableIn</code>, pero diseñada específicamente para cargar vistas de reportes generadas por el controlador.</p>
+<p>Similar a <code>showControllerTableIn</code>, pero para insertar un resumen de solo lectura. Llama al método <code>reportByAjax</code> del controlador y pone en el elemento el HTML que devuelve.</p>
+<div class="admonition warning">
+<p class="admonition-title"><code>reportByAjax</code> lo escribes tú</p>
+<p>Los datasets no traen ese método. Declara en tu controlador un <code>public function reportByAjax()</code> que devuelva el HTML; si no existe, la petición responde 404 y el elemento queda como estaba.</p>
+</div>
 <h3 id="parametros_4">Parámetros</h3>
 <ul>
 <li><strong><code>selector</code></strong> (string | DOM Element): Selector CSS o elemento donde se inyectará el reporte.</li>
-<li><strong><code>controller</code></strong> (string): Nombre del controlador. Internamente llama al método <code>reportByAjax</code> del controlador.</li>
+<li><strong><code>controller</code></strong> (string): Ruta del controlador, sin parámetros. Para enviar parámetros, usa <code>getValue("ruta/reportByAjax", {...})</code> y <code>setHtml()</code>.</li>
 </ul>
 <h3 id="ejemplo-de-uso_3">Ejemplo de uso</h3>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1">// Cargar un resumen estadístico en un div lateral</span>

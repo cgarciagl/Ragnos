@@ -290,7 +290,7 @@
               <ul class="nav flex-column">
               </ul>
             </li>
-            <li class="nav-item" data-bs-level="2"><a href="#documentacion-de-la-plantilla-de-dataset" class="nav-link">📄 Documentación de la plantilla de Dataset</a>
+            <li class="nav-item" data-bs-level="2"><a href="#usar-la-plantilla" class="nav-link">Usar la plantilla</a>
               <ul class="nav flex-column">
               </ul>
             </li>
@@ -553,74 +553,15 @@
 <a id="__codelineno-10-25" name="__codelineno-10-25" href="#__codelineno-10-25"></a>    <span class="p">}</span>
 <a id="__codelineno-10-26" name="__codelineno-10-26" href="#__codelineno-10-26"></a><span class="p">}</span>
 </code></pre></div>
-<h2 id="documentacion-de-la-plantilla-de-dataset">📄 Documentación de la plantilla de Dataset</h2>
-<h3 id="proposito">🎯 Propósito</h3>
-<p>Esta plantilla sirve como punto de partida para crear un nuevo Dataset que se integrará en la tienda (store) del proyecto. Proporciona la estructura, convenciones y campos mínimos recomendados para que el Dataset funcione correctamente en el flujo existente.</p>
-<h3 id="instrucciones-basicas">📝 Instrucciones básicas</h3>
+<h2 id="usar-la-plantilla">Usar la plantilla</h2>
 <ol>
-<li><strong>Duplicar:</strong> Copia este archivo y colócalo en la ruta adecuada del repositorio para el nuevo Dataset.</li>
-<li><strong>Ajustar:</strong> Modifica los nombres de clases, tablas y campos según tus necesidades (ver "Convenciones").</li>
-<li><strong>Registrar:</strong> Define el Dataset en el módulo/manifest de la tienda para que quede disponible en la interfaz y en la API.</li>
+<li><strong>Copia</strong> el código en <code>app/Controllers/Carpeta/Nombre.php</code>. Usa una sola mayúscula por nombre (<code>Mimodulo</code>, no <code>MiModulo</code>): con dos, la URL en minúsculas responde 404 en Linux.</li>
+<li><strong>Ajusta</strong> el espacio de nombres, la clase, la tabla, la llave primaria y los campos. La tabla ya debe existir: Ragnos no la crea.</li>
+<li><strong>Ábrelo</strong> en <code>/carpeta/nombre</code>. No hay que registrarlo en ningún lado: con las rutas automáticas de CodeIgniter, la pantalla y la <a href="../../avanzado/guia_modo_api/">API</a> responden en esa misma dirección. Si usas rutas explícitas, revisa <a href="../configuracion/">Configuración</a>.</li>
+<li><strong>Agrégalo al menú</strong> en <a href="../../frontend/personalizacion_ui/#menu-declarativo-ragnosmenu"><code>app/Config/RagnosMenu.php</code></a>.</li>
+<li><strong>Protégelo</strong>: <code>checkLogin()</code> solo pide una sesión. Para decidir quién lee, edita o borra, declara <code>setPermissions()</code> (<a href="../../avanzado/autenticacion_integrada/">Autenticación y permisos</a>).</li>
 </ol>
-<h3 id="convenciones-de-nombres">🏷 Convenciones de nombres</h3>
-<ul>
-<li><strong>Clase/Modelo:</strong> <code>PascalCase</code> (por ejemplo, <code>MiDataset</code>).</li>
-<li><strong>Tabla en BD:</strong> <code>snake_case</code> plural (por ejemplo, <code>mi_datasets</code>).</li>
-<li><strong>Campos:</strong> <code>snake_case</code> (por ejemplo, <code>fecha_creacion</code>, <code>usuario_id</code>).</li>
-<li><strong>Slug/identificador público:</strong> <code>kebab-case</code> (por ejemplo, <code>mi-dataset</code>).</li>
-</ul>
-<h3 id="estructura-recomendada">🏗 Estructura recomendada</h3>
-<ul>
-<li><strong>Metadatos:</strong> Nombre, slug, descripción corta, versión, autor/contacto.</li>
-<li><strong>Esquema de datos:</strong> Lista de campos con nombre, tipo (<code>string</code>, <code>integer</code>, <code>boolean</code>, <code>date</code>, <code>json</code>, etc.), nulabilidad y valores por defecto.</li>
-<li><strong>Relaciones:</strong> Definir relaciones <code>belongsTo</code>/<code>hasMany</code>/<code>hasOne</code> con otras tablas (indicando FK).</li>
-<li><strong>Índices:</strong> Declarar índices para campos de búsqueda y claves foráneas.</li>
-</ul>
-<h3 id="migraciones-y-esquema">🗄 Migraciones y esquema</h3>
-<ul>
-<li><strong>Migración:</strong> Crear una migración que genere la tabla con todos los campos y restricciones.</li>
-<li><strong>Claves foráneas:</strong> Incluir <code>ON DELETE</code>/<code>ON UPDATE</code> según la lógica de negocio.</li>
-<li><strong>Optimización:</strong> Añadir índices para consultas frecuentes.</li>
-</ul>
-<h3 id="validaciones-y-tipos">✅ Validaciones y tipos</h3>
-<ul>
-<li><strong>Servidor:</strong> Especificar validaciones (requerido, formato, rango) y tipos esperados.</li>
-<li><strong>UI:</strong> Mapear validaciones a los formularios de la interfaz para ofrecer feedback consistente.</li>
-</ul>
-<h3 id="registro-en-la-tienda-store">🛒 Registro en la tienda (store)</h3>
-<ul>
-<li><strong>Manifest:</strong> Añadir el Dataset al listado de Datasets para que la tienda lo reconozca.</li>
-<li><strong>API:</strong> Proveer endpoints o adaptadores para CRUD según la arquitectura del proyecto.</li>
-<li><strong>Seguridad:</strong> Incluir permisos y roles necesarios para acceder o modificar el Dataset.</li>
-</ul>
-<h3 id="ejemplo-de-placeholders-sustituir-por-reales">🧩 Ejemplo de placeholders (sustituir por reales)</h3>
-<ul>
-<li><strong>Nombre clase:</strong> <code>MiDataset</code></li>
-<li><strong>Tabla:</strong> <code>mi_datasets</code></li>
-<li><strong>Campos:</strong></li>
-<li><code>id</code> (PK)</li>
-<li><code>titulo</code> (string)</li>
-<li><code>descripcion</code> (text)</li>
-<li><code>publicado</code> (boolean)</li>
-<li><code>creado_en</code> (datetime)</li>
-<li><code>usuario_id</code> (FK)</li>
-</ul>
-<h3 id="pruebas-y-verificacion">🧪 Pruebas y verificación</h3>
-<ol>
-<li>Crear <strong>pruebas unitarias</strong> para validaciones y modelos.</li>
-<li>Probar <strong>migraciones</strong> en una copia de la BD y verificar la integridad referencial.</li>
-<li>Verificar el <strong>registro y visibilidad</strong> en la interfaz de la tienda.</li>
-</ol>
-<h3 id="buenas-practicas">💡 Buenas prácticas</h3>
-<ul>
-<li><strong>Autodocumentación:</strong> Mantener la documentación dentro del propio Dataset (metadatos) para facilitar su descubrimiento.</li>
-<li><strong>Versionado:</strong> Controlar cambios en el esquema y documentar migraciones incompatibles.</li>
-<li><strong>Compatibilidad:</strong> Evitar cambios <em>breaking</em> en campos públicos sin migraciones previas y comunicación a los consumidores.</li>
-</ul>
-<blockquote>
-<p><strong>Notas finales:</strong> Asegúrate de adaptar los nombres y tipos a la lógica de tu dominio. Esta plantilla es una guía; revisa las políticas de la base de datos, seguridad y permisos de tu proyecto antes de publicar el Dataset.</p>
-</blockquote>
-<p>¡Con esta plantilla y guía, deberías estar listo para crear un nuevo Dataset que se integre perfectamente en tu proyecto!</p></div>
+<p>Los tipos y opciones de cada campo están en <a href="../../datasets/campos/">Tipos de campo</a>, y las relaciones (<code>addSearch</code>, maestro-detalle) en <a href="../../datasets/datasets/">Datasets</a>. Las validaciones se escriben una sola vez, en <code>rules</code>, y se comprueban en el servidor.</p></div>
             </div>
         </div>
 

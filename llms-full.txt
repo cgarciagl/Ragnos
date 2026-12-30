@@ -331,8 +331,8 @@ vendor/bin/phpunit --no-coverage             # tests
 
 - Writing a model or a `save()` action for a dataset: not needed.
 - Forgetting `checkLogin()`: the module becomes public.
-- `addSearch` cycles (A → B → A): infinite recursion. Keep relations one-way,
-  from catalogs toward transactions.
+- `addSearch` cycles (A → B → A): two required fields block each other (neither record
+  can be created first). Keep relations one-way, from transactions to catalogs.
 - A slow custom report without `releaseSession()` after `checkLogin()`: it blocks the
   user's other tabs (session writes after that call are lost).
 - `cache()->clean()` in a hook: it also deletes the login attempt counters. Delete keys.

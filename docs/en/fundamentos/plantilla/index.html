@@ -290,7 +290,7 @@
               <ul class="nav flex-column">
               </ul>
             </li>
-            <li class="nav-item" data-bs-level="2"><a href="#dataset-template-documentation" class="nav-link">📄 Dataset Template Documentation</a>
+            <li class="nav-item" data-bs-level="2"><a href="#using-the-template" class="nav-link">Using the template</a>
               <ul class="nav flex-column">
               </ul>
             </li>
@@ -553,74 +553,15 @@
 <a id="__codelineno-10-25" name="__codelineno-10-25" href="#__codelineno-10-25"></a>    <span class="p">}</span>
 <a id="__codelineno-10-26" name="__codelineno-10-26" href="#__codelineno-10-26"></a><span class="p">}</span>
 </code></pre></div>
-<h2 id="dataset-template-documentation">📄 Dataset Template Documentation</h2>
-<h3 id="purpose">🎯 Purpose</h3>
-<p>This template serves as a starting point for creating a new Dataset to be integrated into the project store. It provides the structure, conventions, and minimum recommended fields for the Dataset to function correctly in the existing flow.</p>
-<h3 id="basic-instructions">📝 Basic Instructions</h3>
+<h2 id="using-the-template">Using the template</h2>
 <ol>
-<li><strong>Duplicate:</strong> Copy this file and place it in the appropriate path of the repository for the new Dataset.</li>
-<li><strong>Adjust:</strong> Modify class names, tables, and fields according to your needs (see "Conventions").</li>
-<li><strong>Register:</strong> Define the Dataset in the store module/manifest so it becomes available in the interface and API.</li>
+<li><strong>Copy</strong> the code into <code>app/Controllers/Folder/Name.php</code>. Use a single capital letter per name (<code>Mymodule</code>, not <code>MyModule</code>): with two, the lowercase URL answers 404 on Linux.</li>
+<li><strong>Adjust</strong> the namespace, class, table, primary key and fields. The table must already exist: Ragnos does not create it.</li>
+<li><strong>Open it</strong> at <code>/folder/name</code>. There is nowhere to register it: with CodeIgniter's automatic routes, the screen and the <a href="../../avanzado/guia_modo_api/">API</a> answer at that same address. If you use explicit routes, see <a href="../configuracion/">Configuration</a>.</li>
+<li><strong>Add it to the menu</strong> in <a href="../../frontend/personalizacion_ui/#menu-declarativo-ragnosmenu"><code>app/Config/RagnosMenu.php</code></a>.</li>
+<li><strong>Protect it</strong>: <code>checkLogin()</code> only asks for a session. To decide who reads, edits or deletes, declare <code>setPermissions()</code> (<a href="../../avanzado/autenticacion_integrada/">Authentication and permissions</a>).</li>
 </ol>
-<h3 id="naming-conventions">🏷 Naming Conventions</h3>
-<ul>
-<li><strong>Class/Model:</strong> <code>PascalCase</code> (e.g., <code>MyDataset</code>).</li>
-<li><strong>DB Table:</strong> <code>snake_case</code> plural (e.g., <code>my_datasets</code>).</li>
-<li><strong>Fields:</strong> <code>snake_case</code> (e.g., <code>creation_date</code>, <code>user_id</code>).</li>
-<li><strong>Slug/Public Identifier:</strong> <code>kebab-case</code> (e.g., <code>my-dataset</code>).</li>
-</ul>
-<h3 id="recommended-structure">🏗 Recommended Structure</h3>
-<ul>
-<li><strong>Metadata:</strong> Name, slug, short description, version, author/contact.</li>
-<li><strong>Data Schema:</strong> List of fields with name, type (<code>string</code>, <code>integer</code>, <code>boolean</code>, <code>date</code>, <code>json</code>, etc.), nullability, and default values.</li>
-<li><strong>Relationships:</strong> Define <code>belongsTo</code>/<code>hasMany</code>/<code>hasOne</code> relationships with other tables (indicating FK).</li>
-<li><strong>Indexes:</strong> Declare indexes for search fields and foreign keys.</li>
-</ul>
-<h3 id="migrations-and-schema">🗄 Migrations and Schema</h3>
-<ul>
-<li><strong>Migration:</strong> Create a migration that generates the table with all fields and constraints.</li>
-<li><strong>Foreign Keys:</strong> Include <code>ON DELETE</code>/<code>ON UPDATE</code> according to business logic.</li>
-<li><strong>Optimization:</strong> Add indexes for frequent queries.</li>
-</ul>
-<h3 id="validations-and-types">✅ Validations and Types</h3>
-<ul>
-<li><strong>Server:</strong> Specify validations (required, format, range) and expected types.</li>
-<li><strong>UI:</strong> Map validations to interface forms to offer consistent feedback.</li>
-</ul>
-<h3 id="store-registration">🛒 Store Registration</h3>
-<ul>
-<li><strong>Manifest:</strong> Add the Dataset to the Dataset list so the store recognizes it.</li>
-<li><strong>API:</strong> Provide endpoints or adapters for CRUD according to project architecture.</li>
-<li><strong>Security:</strong> Include necessary permissions and roles to access or modify the Dataset.</li>
-</ul>
-<h3 id="placeholder-examples-replace-with-real-ones">🧩 Placeholder Examples (Replace with real ones)</h3>
-<ul>
-<li><strong>Class name:</strong> <code>MyDataset</code></li>
-<li><strong>Table:</strong> <code>my_datasets</code></li>
-<li><strong>Fields:</strong></li>
-<li><code>id</code> (PK)</li>
-<li><code>title</code> (string)</li>
-<li><code>description</code> (text)</li>
-<li><code>published</code> (boolean)</li>
-<li><code>created_at</code> (datetime)</li>
-<li><code>user_id</code> (FK)</li>
-</ul>
-<h3 id="testing-and-verification">🧪 Testing and Verification</h3>
-<ol>
-<li>Create <strong>unit tests</strong> for validations and models.</li>
-<li>Test <strong>migrations</strong> on a DB copy and verify referential integrity.</li>
-<li>Verify <strong>registration and visibility</strong> in the store interface.</li>
-</ol>
-<h3 id="best-practices">💡 Best Practices</h3>
-<ul>
-<li><strong>Self-documentation:</strong> Maintain documentation within the Dataset itself (metadata) to facilitate discovery.</li>
-<li><strong>Versioning:</strong> Control schema changes and document incompatible migrations.</li>
-<li><strong>Compatibility:</strong> Avoid <em>breaking</em> changes in public fields without prior migrations and communication to consumers.</li>
-</ul>
-<blockquote>
-<p><strong>Final Notes:</strong> Ensure you adapt names and types to your domain logic. This template is a guide; review your project's database policies, security, and permissions before publishing the Dataset.</p>
-</blockquote>
-<p>With this template and guide, you should be ready to create a new Dataset that integrates perfectly into your project!</p></div>
+<p>The types and options of each field are in <a href="../../datasets/campos/">Field types</a>, and relationships (<code>addSearch</code>, master-detail) in <a href="../../datasets/datasets/">Datasets</a>. Validations are written once, in <code>rules</code>, and checked on the server.</p></div>
             </div>
         </div>
 

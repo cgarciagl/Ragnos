@@ -1195,16 +1195,16 @@ php spark serve</pre>
             <h3 data-lang="es">Seguridad nativa</h3>
             <h3 data-lang="en" class="hidden">Native security</h3>
             <p data-lang="es">
-              <strong>OWASP Top 10 mitigado de fábrica</strong>: SQLi, XSS,
+              <strong>Defensas activas de fábrica</strong> contra SQLi, XSS y
               CSRF, permisos por grupo y acción en cada dataset, verificación en
-              dos pasos, auditoría con explorador y encriptación de datos
-              sensibles. Tu app nace asegurada.
+              dos pasos, auditoría con explorador y contraseñas siempre
+              guardadas con hash.
             </p>
             <p data-lang="en" class="hidden">
-              <strong>OWASP Top 10 mitigated out of the box</strong>: SQLi, XSS,
+              <strong>Defenses on out of the box</strong> against SQLi, XSS and
               CSRF, per-group and per-action permissions on every dataset,
-              two-step verification, an audit log with explorer and sensitive
-              data encryption. Your app is born secure.
+              two-step verification, an audit log with explorer and passwords
+              always stored hashed.
             </p>
           </article>
         </div>
@@ -1324,24 +1324,19 @@ php spark serve</pre>
               configuración compleja: <strong>permisos por grupo y acción</strong>
               en cada dataset (con autenticación nativa o CodeIgniter Shield),
               <strong>verificación en dos pasos</strong> con TOTP,
-              <strong>logs de auditoría inmutables</strong> con un explorador
-              para revisarlos,
-              mitigación <strong>automática del OWASP Top 10</strong>
-              (SQLi, XSS, CSRF), encriptación nativa de datos sensibles y
-              validaciones en servidor. Lista para entornos PCI-DSS y GDPR. Tu
-              aplicación nace asegurada.
+              <strong>registro de auditoría</strong> con un explorador
+              para revisarlo, protección <strong>contra SQLi, XSS y CSRF</strong>,
+              contraseñas guardadas con hash, límite de intentos de acceso y
+              validaciones en servidor.
             </p>
             <p data-lang="en" class="hidden">
               <strong>Robust protection from day one</strong>, with no complex
               configuration: <strong>per-group, per-action permissions</strong> on
               every dataset (native auth or CodeIgniter Shield),
               <strong>two-step verification</strong> with TOTP,
-              <strong>immutable audit logs</strong> with an explorer to review
-              them,
-              <strong>automatic OWASP Top 10</strong> mitigation (SQLi, XSS,
-              CSRF), native sensitive-data encryption and server-side
-              validation. PCI-DSS and GDPR ready. Your application is born
-              secure.
+              an <strong>audit log</strong> with an explorer to review it,
+              protection <strong>against SQLi, XSS and CSRF</strong>, hashed
+              passwords, a login attempt limit and server-side validation.
             </p>
             <a href="./docs/" class="feature-link" data-lang="es">
               Revisar checklist de seguridad <span class="arrow">→</span>
