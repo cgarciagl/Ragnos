@@ -147,13 +147,15 @@ app.baseURL = 'http://localhost/mi-proyecto/public/'
 
 ### 3.2 La base de datos
 
-`.env.example` trae **cuatro bloques**, uno por motor. El de MySQL/MariaDB está activo; los de PostgreSQL, SQLite y Oracle están comentados (cada línea empieza con `#`). Deja activo **solo** el bloque de tu motor:
+`.env.example` trae **seis bloques**, uno por motor. El de MySQL/MariaDB está activo; los de PostgreSQL, SQLite, Oracle, Firebird y SQL Server están comentados (cada línea empieza con `#`). Deja activo **solo** el bloque de tu motor:
 
 ```
  MySQL/MariaDB  → no cambies nada en los bloques; solo ajusta usuario y contraseña
  PostgreSQL     → pon # delante de las 7 líneas de MySQL y quita el # de las de PostgreSQL
  SQLite         → pon # delante de las 7 líneas de MySQL y quita el # de las de SQLite
  Oracle         → pon # delante de las 7 líneas de MySQL y quita el # de las de Oracle
+ Firebird       → pon # delante de las 7 líneas de MySQL y quita el # de las de Firebird
+ SQL Server     → pon # delante de las 7 líneas de MySQL y quita el # de las de SQL Server
 ```
 
 Así queda la sección para cada motor (las líneas que no aparecen se quedan con `#`):

@@ -127,6 +127,8 @@ It works the same from 1.0 and from 1.1. To find out which one you have, look at
 
     `composer update` brings the other libraries up to date and `composer audit` warns you if any has known security flaws. Do not skip these two: a project installed a while ago may keep flawed versions, such as the `symfony/yaml` that came with 1.0.0. `composer check-platform-reqs` confirms that what was installed works with your PHP version: run it on the server too, because Ragnos's `composer.json` picks packages as if you had PHP 8.4.
 
+    The first two commands also install PHPUnit and the other development tools, even if your project didn't have them. If you don't want them (on a server, for instance), use `composer require codeigniter4/framework:^4.7.7 -W --update-no-dev` and `composer update --no-dev`.
+
     `composer.json` is left out of the merge in step 5 on purpose: Composer reorders the list every time you add a package (Shield, for instance) and Git reports it as a conflict. Don't replace it with the Ragnos one, because you would lose your packages. To see what changed between two other versions: `git diff refs/ragnos/old refs/ragnos/new -- composer.json`.
 7. **Database**: `php spark migrate`.
 8. **Test**: `php spark ragnos:doctor` (checks `.env`, the database, `writable/` permissions and pending migrations) and a walk through the critical screens, looking for texts that show up as a key (`Admin.menu_home`, `Ragnos.Ragnos_...`) instead of the text. To run the tests, install the development dependencies (`composer install`, without `--no-dev`), copy `tests/` from the new version and run `vendor/bin/phpunit`. Also test your own forms, `POST` calls and integrations. Then commit and deploy ([Deployment](../avanzado/despliegue.md)).

@@ -49,7 +49,15 @@ jobs:
 
       - name: Determinar metadatos de la versión
         id: vars
+        # make_latest: GitHub marca como "Latest" el paquete rodante solo mientras
+        # no exista una versión 2 o posterior. Después esa marca es de la versión
+        # publicada, y un push a main ya no se la quita.
         run: |
+          if [[ "${{ github.ref_type }}" == "tag" ]] || [[ -z "$(git ls-remote --tags origin 'refs/tags/v[2-9]*')" ]]; then
+            echo "make_latest=true" >> $GITHUB_OUTPUT
+          else
+            echo "make_latest=false" >> $GITHUB_OUTPUT
+          fi
           if [[ "${{ github.ref_type }}" == "tag" ]]; then
             echo "tag_name=${{ github.ref_name }}" >> $GITHUB_OUTPUT
             echo "release_name=Ragnos ${{ github.ref_name }}" >> $GITHUB_OUTPUT
@@ -103,7 +111,7 @@ jobs:
           body_path: release-body.md
           generate_release_notes: ${{ steps.notes.outputs.generate == 'true' }}
           files: ragnos.zip
-          make_latest: true
+          make_latest: ${{ steps.vars.outputs.make_latest }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 

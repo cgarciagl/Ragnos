@@ -147,13 +147,15 @@ app.baseURL = 'http://localhost/my-project/public/'
 
 ### 3.2 The database
 
-`.env.example` has **four blocks**, one per engine. The MySQL/MariaDB block is active; the PostgreSQL, SQLite and Oracle blocks are commented out (each line starts with `#`). Leave **only** your engine's block active:
+`.env.example` has **six blocks**, one per engine. The MySQL/MariaDB block is active; the PostgreSQL, SQLite, Oracle, Firebird and SQL Server blocks are commented out (each line starts with `#`). Leave **only** your engine's block active:
 
 ```
  MySQL/MariaDB  → don't change the blocks; just set user and password
  PostgreSQL     → put # before the 7 MySQL lines and remove the # from the PostgreSQL ones
  SQLite         → put # before the 7 MySQL lines and remove the # from the SQLite ones
  Oracle         → put # before the 7 MySQL lines and remove the # from the Oracle ones
+ Firebird       → put # before the 7 MySQL lines and remove the # from the Firebird ones
+ SQL Server     → put # before the 7 MySQL lines and remove the # from the SQL Server ones
 ```
 
 This is how the section looks for each engine (lines not shown stay with `#`):

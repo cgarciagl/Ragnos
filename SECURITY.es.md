@@ -24,7 +24,7 @@ Incluye en tu reporte:
 - Una descripción clara de la vulnerabilidad y del vector de ataque.
 - Los pasos detallados para reproducirla (un dataset o controlador mínimo ayuda mucho).
 - La versión de Ragnos (o el commit), la versión de PHP y el sistema operativo.
-- El motor de base de datos involucrado (MySQL/MariaDB, PostgreSQL, SQLite, Oracle o Firebird), si aplica.
+- El motor de base de datos involucrado (MySQL/MariaDB, PostgreSQL, SQLite, Oracle, Firebird o SQL Server), si aplica.
 - Si usas la autenticación propia de Ragnos o CodeIgniter Shield.
 - El impacto estimado sobre la confidencialidad, integridad o disponibilidad de los datos.
 
