@@ -355,7 +355,7 @@
 <h3 id="3-deletion-delete">3. Deletion (DELETE)</h3>
 <ul>
 <li>Before deleting the physical record, the system reads its current data.</li>
-<li>It saves a full copy of the deleted record under the <code>deleted_data</code> key, so it can be consulted later or restored manually.</li>
+<li>It saves a full copy of the deleted record under the <code>deleted_data</code> key, so it can be consulted later or <a href="#restore-a-deleted-record">restored</a>. Next to it, <code>dataset</code> records the class that deleted it.</li>
 </ul>
 <h3 id="passwords-tokens-and-secrets">Passwords, tokens and secrets</h3>
 <p>The log records that these fields changed, never their value: it stores <code>••••••</code>. This applies to fields of type <code>password</code> and to columns whose name contains <code>pword</code>, <code>passw</code>, <code>contrase</code>, <code>token</code>, <code>secret</code>, <code>totp</code>, <code>recovery</code> or <code>api_key</code>, including the full copy of a deleted record. If you restore a deleted user by hand, give them a new password.</p>
@@ -421,6 +421,19 @@
 <li><strong>Readable names:</strong> the catalog and fields appear with your dataset's title and labels (<em>Customers</em>, <em>Credit limit</em>), with the technical name next to them. Ragnos gets them by reading <code>setTableName()</code>, <code>setTitle()</code> and the <code>addField()</code> labels in <code>app/Controllers</code>; a title or label written as <code>lang('File.key')</code> is shown translated into the interface language, and anything else that isn't a plain text shows the column name.</li>
 <li><strong>Links:</strong> each row's user, catalog and record are links that filter by that value.</li>
 </ul>
+<h3 id="restore-a-deleted-record">Restore a deleted record</h3>
+<p>Every deletion has a <strong>Restore</strong> button. The record goes back to its table with the same key and the data it had when it was deleted, and the log adds an insert marked <em>Restored</em>.</p>
+<p><img alt="Confirmation before restoring a deleted record" src="../img/auditoria_restaurar.jpg" /></p>
+<ul>
+<li><strong>Who can:</strong> the administrators who open the explorer, if the dataset lets them insert or delete.</li>
+<li><strong>It overwrites nothing:</strong> if a record with that key already exists, nothing changes and the screen says so. The button disappears once the record is back.</li>
+<li><strong>Passwords and tokens:</strong> the log doesn't store them, so they come back empty, or with a value nobody can sign in with if the column is required. The screen says which ones must be entered again.</li>
+<li><strong>Only that record:</strong> rows the database deleted in cascade didn't go through the dataset and aren't in the log. If you deleted a master and its details, restore the master first.</li>
+<li><strong>Soft delete:</strong> the row is still in the table; restoring only removes the mark and keeps all its values.</li>
+<li><strong>Files:</strong> the stored path comes back; if your code deleted the file, the file doesn't.</li>
+<li><strong>Hooks:</strong> <code>_beforeInsert()</code> and <code>_afterInsert()</code> don't run; use <a href="../hooks/#_afterrestorerecord"><code>_afterRestore()</code></a>.</li>
+</ul>
+<p>It doesn't replace backups: it only recovers what was deleted through a dataset with auditing on.</p>
 <h3 id="the-history-icon-in-every-record">The History Icon in Every Record</h3>
 <p>In each record's form, administrators see a small grey clock in the bottom-right corner. Its tooltip reads <em>Historial de cambios de este registro</em> (<em>Change history of this record</em> in English) and it opens the explorer in another tab, already filtered to that record.</p>
 <p><img alt="History icon in the corner of the form" src="../img/auditoria_icono.jpg" /></p>

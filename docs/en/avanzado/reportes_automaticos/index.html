@@ -614,6 +614,7 @@
 <li><strong>Fields with <code>is_unique</code></strong>: Intended for unique identifiers</li>
 <li><strong>Files and images</strong> (<code>fileupload</code>, <code>imageupload</code>)</li>
 <li><strong>Passwords</strong> (<code>password</code>)</li>
+<li><strong>Hidden fields</strong> (<code>hidden</code>) and those with <code>'report' =&gt; false</code> (<a href="#which-fields-appear-as-filters">details</a>)</li>
 </ul>
 <h3 id="calculated-fields-and-groupings">Calculated Fields and Groupings</h3>
 <p>Fields with <code>query</code> (calculated) can appear in the report, but <strong>cannot be used as a grouping criterion</strong> because they are derived SQL expressions.</p>
@@ -625,32 +626,40 @@
 <h2 id="advanced-customization">Advanced Customization</h2>
 <p>Although the generator is automatic, you can influence its behavior:</p>
 <h3 id="which-fields-appear-as-filters">Which fields appear as filters</h3>
-<p>The generator offers every field of the dataset as a filter, including computed (<code>query</code>) and <code>hidden</code> ones. It only leaves out:</p>
+<p>The generator offers every field of the dataset as a filter, including computed ones (<code>query</code>). It only leaves out:</p>
 <ul>
 <li>The primary key.</li>
 <li>Fields with the <code>is_unique</code> rule.</li>
 <li>Fields of type <code>fileupload</code>, <code>imageupload</code> and <code>password</code>.</li>
+<li>Fields of type <code>hidden</code>, which the form doesn't show either.</li>
 </ul>
-<p>There is no option to hide a specific field. If a piece of data must not be seen in reports, do not declare it in the dataset.</p>
+<p>The <code>report</code> option of <code>addField()</code> changes that rule field by field:</p>
+<div class="highlight"><pre><span></span><code><a href="#__codelineno-7-1" id="__codelineno-7-1" name="__codelineno-7-1"></a><span class="x">// Out of the report: no filter, no grouping, no column</span>
+<a href="#__codelineno-7-2" id="__codelineno-7-2" name="__codelineno-7-2"></a><span class="x">$this-&gt;addField('salary', ['label' =&gt; 'Salary', 'rules' =&gt; 'money', 'report' =&gt; false]);</span>
+<a href="#__codelineno-7-3" id="__codelineno-7-3" name="__codelineno-7-3"></a>
+<a href="#__codelineno-7-4" id="__codelineno-7-4" name="__codelineno-7-4"></a><span class="x">// Hidden in the form, but useful as a filter</span>
+<a href="#__codelineno-7-5" id="__codelineno-7-5" name="__codelineno-7-5"></a><span class="x">$this-&gt;addField('region', ['label' =&gt; 'Region', 'type' =&gt; 'hidden', 'report' =&gt; true]);</span>
+</code></pre></div>
+<p>The server enforces it too: a tampered request that asks to filter or group by an excluded field is ignored. The option only applies to the report; the grid, the form and the API still show the field. A <code>hidden</code> field listed in <code>setTableFields()</code> still appears as a column, unless it has <code>'report' =&gt; false</code>.</p>
 <h3 id="programmatic-methods">Programmatic Methods</h3>
 <p>You can also use the generator programmatically from code:</p>
-<div class="highlight"><pre><span></span><code><a href="#__codelineno-7-1" id="__codelineno-7-1" name="__codelineno-7-1"></a><span class="x">public function customReport()</span>
-<a href="#__codelineno-7-2" id="__codelineno-7-2" name="__codelineno-7-2"></a><span class="x">{</span>
-<a href="#__codelineno-7-3" id="__codelineno-7-3" name="__codelineno-7-3"></a><span class="x">    $generator = new RDatasetReportGenerator($this);</span>
-<a href="#__codelineno-7-4" id="__codelineno-7-4" name="__codelineno-7-4"></a>
-<a href="#__codelineno-7-5" id="__codelineno-7-5" name="__codelineno-7-5"></a><span class="x">    // Add filters manually</span>
-<a href="#__codelineno-7-6" id="__codelineno-7-6" name="__codelineno-7-6"></a><span class="x">    $generator-&gt;addDateRangeFilter('orderDate', '2024-01-01', '2024-12-31');</span>
-<a href="#__codelineno-7-7" id="__codelineno-7-7" name="__codelineno-7-7"></a><span class="x">    $generator-&gt;addFilter('status', 'Shipped');</span>
-<a href="#__codelineno-7-8" id="__codelineno-7-8" name="__codelineno-7-8"></a>
-<a href="#__codelineno-7-9" id="__codelineno-7-9" name="__codelineno-7-9"></a><span class="x">    // Configure grouping</span>
-<a href="#__codelineno-7-10" id="__codelineno-7-10" name="__codelineno-7-10"></a><span class="x">    $generator-&gt;setGrouping('customerNumber', 'raw', 'Customer');</span>
-<a href="#__codelineno-7-11" id="__codelineno-7-11" name="__codelineno-7-11"></a><span class="x">    $generator-&gt;setGrouping('orderDate', 'date_month', 'Month');</span>
-<a href="#__codelineno-7-12" id="__codelineno-7-12" name="__codelineno-7-12"></a>
-<a href="#__codelineno-7-13" id="__codelineno-7-13" name="__codelineno-7-13"></a><span class="x">    // Generate HTML</span>
-<a href="#__codelineno-7-14" id="__codelineno-7-14" name="__codelineno-7-14"></a><span class="x">    $html = $generator-&gt;generateHTML();</span>
-<a href="#__codelineno-7-15" id="__codelineno-7-15" name="__codelineno-7-15"></a>
-<a href="#__codelineno-7-16" id="__codelineno-7-16" name="__codelineno-7-16"></a><span class="x">    return view('my_report_template', ['contenido' =&gt; $html]);</span>
-<a href="#__codelineno-7-17" id="__codelineno-7-17" name="__codelineno-7-17"></a><span class="x">}</span>
+<div class="highlight"><pre><span></span><code><a href="#__codelineno-8-1" id="__codelineno-8-1" name="__codelineno-8-1"></a><span class="x">public function customReport()</span>
+<a href="#__codelineno-8-2" id="__codelineno-8-2" name="__codelineno-8-2"></a><span class="x">{</span>
+<a href="#__codelineno-8-3" id="__codelineno-8-3" name="__codelineno-8-3"></a><span class="x">    $generator = new RDatasetReportGenerator($this);</span>
+<a href="#__codelineno-8-4" id="__codelineno-8-4" name="__codelineno-8-4"></a>
+<a href="#__codelineno-8-5" id="__codelineno-8-5" name="__codelineno-8-5"></a><span class="x">    // Add filters manually</span>
+<a href="#__codelineno-8-6" id="__codelineno-8-6" name="__codelineno-8-6"></a><span class="x">    $generator-&gt;addDateRangeFilter('orderDate', '2024-01-01', '2024-12-31');</span>
+<a href="#__codelineno-8-7" id="__codelineno-8-7" name="__codelineno-8-7"></a><span class="x">    $generator-&gt;addFilter('status', 'Shipped');</span>
+<a href="#__codelineno-8-8" id="__codelineno-8-8" name="__codelineno-8-8"></a>
+<a href="#__codelineno-8-9" id="__codelineno-8-9" name="__codelineno-8-9"></a><span class="x">    // Configure grouping</span>
+<a href="#__codelineno-8-10" id="__codelineno-8-10" name="__codelineno-8-10"></a><span class="x">    $generator-&gt;setGrouping('customerNumber', 'raw', 'Customer');</span>
+<a href="#__codelineno-8-11" id="__codelineno-8-11" name="__codelineno-8-11"></a><span class="x">    $generator-&gt;setGrouping('orderDate', 'date_month', 'Month');</span>
+<a href="#__codelineno-8-12" id="__codelineno-8-12" name="__codelineno-8-12"></a>
+<a href="#__codelineno-8-13" id="__codelineno-8-13" name="__codelineno-8-13"></a><span class="x">    // Generate HTML</span>
+<a href="#__codelineno-8-14" id="__codelineno-8-14" name="__codelineno-8-14"></a><span class="x">    $html = $generator-&gt;generateHTML();</span>
+<a href="#__codelineno-8-15" id="__codelineno-8-15" name="__codelineno-8-15"></a>
+<a href="#__codelineno-8-16" id="__codelineno-8-16" name="__codelineno-8-16"></a><span class="x">    return view('my_report_template', ['contenido' =&gt; $html]);</span>
+<a href="#__codelineno-8-17" id="__codelineno-8-17" name="__codelineno-8-17"></a><span class="x">}</span>
 </code></pre></div>
 <h2 id="integration-with-the-ragnos-ecosystem">Integration with the Ragnos Ecosystem</h2>
 <h3 id="relationship-with-addsearch">Relationship with <code>addSearch()</code></h3>

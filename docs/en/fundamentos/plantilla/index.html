@@ -558,7 +558,7 @@
 <li><strong>Copy</strong> the code into <code>app/Controllers/Folder/Name.php</code>. Use a single capital letter per name (<code>Mymodule</code>, not <code>MyModule</code>): with two, the lowercase URL answers 404 on Linux.</li>
 <li><strong>Adjust</strong> the namespace, class, table, primary key and fields. The table must already exist: Ragnos does not create it.</li>
 <li><strong>Open it</strong> at <code>/folder/name</code>. There is nowhere to register it: with CodeIgniter's automatic routes, the screen and the <a href="../../avanzado/guia_modo_api/">API</a> answer at that same address. If you use explicit routes, see <a href="../configuracion/">Configuration</a>.</li>
-<li><strong>Add it to the menu</strong> in <a href="../../frontend/personalizacion_ui/#menu-declarativo-ragnosmenu"><code>app/Config/RagnosMenu.php</code></a>.</li>
+<li><strong>Add it to the menu</strong> in <a href="../../frontend/personalizacion_ui/#declarative-menu-ragnosmenu"><code>app/Config/RagnosMenu.php</code></a>.</li>
 <li><strong>Protect it</strong>: <code>checkLogin()</code> only asks for a session. To decide who reads, edits or deletes, declare <code>setPermissions()</code> (<a href="../../avanzado/autenticacion_integrada/">Authentication and permissions</a>).</li>
 </ol>
 <p>The types and options of each field are in <a href="../../datasets/campos/">Field types</a>, and relationships (<code>addSearch</code>, master-detail) in <a href="../../datasets/datasets/">Datasets</a>. Validations are written once, in <code>rules</code>, and checked on the server.</p></div>

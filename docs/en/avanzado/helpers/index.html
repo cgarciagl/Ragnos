@@ -485,6 +485,18 @@
 <td style="text-align: left;">Explicit custom column widths by column letter or index (e.g. <code>['A' =&gt; 25, 'B' =&gt; 40]</code>).</td>
 </tr>
 <tr>
+<td style="text-align: left;"><code>'typed'</code></td>
+<td style="text-align: left;"><code>bool</code></td>
+<td style="text-align: left;"><code>false</code></td>
+<td style="text-align: left;">Reads already formatted texts (<code>$1,234.50</code>, <code>39.06 %</code>, <code>15/03/2024</code>, <code>40,867</code>) and writes them as numbers and dates that look the same. <em>Export selected</em> uses it.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>'locale'</code></td>
+<td style="text-align: left;"><code>string</code></td>
+<td style="text-align: left;">the one in <code>RagnosConfig</code></td>
+<td style="text-align: left;">With <code>'typed'</code>, how the separators in those texts are read.</td>
+</tr>
+<tr>
 <td style="text-align: left;"><code>'font_name'</code></td>
 <td style="text-align: left;"><code>string</code></td>
 <td style="text-align: left;"><code>'Calibri'</code></td>
@@ -553,7 +565,7 @@
 <hr />
 <h3 id="htmltoxlsxfile-htmltoexcelfile"><code>htmlToXLSXFile()</code> / <code>htmlToExcelFile()</code></h3>
 <p>Converts HTML content (simple tables or complex Ragnos reports with titles, active filters, date/time, control-break grouping headers, subtotals, and grand summary tables) into a native Microsoft Excel (<code>.xlsx</code>) file without requiring external libraries or Composer packages like PhpSpreadsheet.</p>
-<p>Numbers, amounts with a symbol (<code>$1,234.50</code>) and dates (<code>DD/MM/YYYY</code> or <code>YYYY-MM-DD</code>, with optional time) reach Excel as numbers and dates, looking the same. Percentages with their sign and columns with month-first dates (<code>12/25/2024</code>) stay as text.</p>
+<p>Numbers, amounts with a symbol (<code>$1,234.50</code>), percentages (<code>39.06 %</code>) and dates (<code>DD/MM/YYYY</code> or <code>YYYY-MM-DD</code>, with optional time) reach Excel as numbers and dates, looking the same. Columns with month-first dates (<code>12/25/2024</code>) and numbers longer than 15 digits, which Excel can't store in full, stay as text.</p>
 <p>It faithfully preserves the report's visual hierarchy, automatically calculates column widths to avoid truncated text, and applies an executive styling palette with distinct colors for headers, groups, subtotals, and grand totals.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="x">function htmlToXLSXFile(</span>
 <a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="x">    string $html,</span>

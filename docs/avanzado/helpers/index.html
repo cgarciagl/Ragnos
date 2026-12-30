@@ -485,6 +485,18 @@
 <td style="text-align: left;">Anchos personalizados específicos por letra o índice de columna (ej. <code>['A' =&gt; 25, 'B' =&gt; 40]</code>).</td>
 </tr>
 <tr>
+<td style="text-align: left;"><code>'typed'</code></td>
+<td style="text-align: left;"><code>bool</code></td>
+<td style="text-align: left;"><code>false</code></td>
+<td style="text-align: left;">Lee los textos ya formateados (<code>$1,234.50</code>, <code>39.06 %</code>, <code>15/03/2024</code>, <code>40,867</code>) y los escribe como números y fechas con el mismo aspecto. Lo usa <em>Exportar seleccionados</em>.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>'locale'</code></td>
+<td style="text-align: left;"><code>string</code></td>
+<td style="text-align: left;">el de <code>RagnosConfig</code></td>
+<td style="text-align: left;">Con <code>'typed'</code>, cómo se leen los separadores de esos textos.</td>
+</tr>
+<tr>
 <td style="text-align: left;"><code>'font_name'</code></td>
 <td style="text-align: left;"><code>string</code></td>
 <td style="text-align: left;"><code>'Calibri'</code></td>
@@ -553,7 +565,7 @@
 <hr />
 <h3 id="htmltoxlsxfile-htmltoexcelfile"><code>htmlToXLSXFile()</code> / <code>htmlToExcelFile()</code></h3>
 <p>Convierte contenido HTML (tablas simples o reportes complejos de Ragnos con títulos, filtros activos, fecha/hora, grupos de corte de control, subtotales y resumen general) en un archivo nativo de Microsoft Excel (<code>.xlsx</code>) sin necesidad de librerías externas o dependencias como PhpSpreadsheet.</p>
-<p>Los números, los importes con símbolo (<code>$1,234.50</code>) y las fechas (<code>DD/MM/AAAA</code> o <code>AAAA-MM-DD</code>, con hora opcional) llegan a Excel como números y fechas, con el mismo aspecto. Quedan como texto los porcentajes con signo y las columnas con fechas de mes primero (<code>12/25/2024</code>).</p>
+<p>Los números, los importes con símbolo (<code>$1,234.50</code>), los porcentajes (<code>39.06 %</code>) y las fechas (<code>DD/MM/AAAA</code> o <code>AAAA-MM-DD</code>, con hora opcional) llegan a Excel como números y fechas, con el mismo aspecto. Quedan como texto las columnas con fechas de mes primero (<code>12/25/2024</code>) y los números de más de 15 dígitos, que Excel no guarda completos.</p>
 <p>Preserva fielmente la jerarquía visual del reporte, ajusta los anchos de columna automáticamente para evitar textos truncados y aplica una paleta de estilos ejecutiva con colores diferenciados para cabeceras, grupos, subtotales y totales generales.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="x">function htmlToXLSXFile(</span>
 <a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="x">    string $html,</span>

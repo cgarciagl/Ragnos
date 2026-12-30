@@ -340,10 +340,19 @@
 <tr>
 <td style="text-align: left;"><code>$Ragnos_theme_color</code></td>
 <td style="text-align: left;"><code>string</code></td>
-<td style="text-align: left;">Theme color (default <code>primary</code>). It is used in the <code>&lt;meta name="theme-color"&gt;</code> tag and made available to the template's JavaScript.</td>
+<td style="text-align: left;">Interface color (default <code>primary</code>, the stock blue). See <a href="#interface-color">Interface color</a>.</td>
 </tr>
 </tbody>
 </table>
+<h3 id="interface-color">Interface color</h3>
+<p><code>$Ragnos_theme_color</code> paints the main buttons, links, tabs, pagination, field focus, dashboards and the sign-in screen, in the light and dark themes:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="x">public $Ragnos_theme_color = '#0f766e';   // or a name: 'teal', 'indigo', 'purple', 'red'...</span>
+</code></pre></div>
+<ul>
+<li><strong>Values:</strong> a hexadecimal (<code>#0f766e</code> or <code>#abc</code>) or a Bootstrap name: <code>blue</code>, <code>indigo</code>, <code>purple</code>, <code>pink</code>, <code>red</code>, <code>orange</code>, <code>yellow</code>, <code>green</code>, <code>teal</code>, <code>cyan</code>, <code>gray</code>, <code>dark</code>, <code>success</code>, <code>danger</code>, <code>warning</code>, <code>info</code> or <code>secondary</code>. A value it can't read leaves the stock blue.</li>
+<li><strong>Always readable:</strong> Ragnos measures the contrast. With a yellow, button text turns black and links use a darker tone; with a navy blue, the dark theme uses a lighter one.</li>
+<li><strong>It doesn't change</strong> the green of <em>Accept</em>, the red of delete, the logo or the colors your views and charts write by hand. In your CSS use <code>var(--bs-primary)</code>, and in JavaScript <code>RagnosConfig.themeColor</code>, to follow the configured color.</li>
+</ul>
 <h3 id="data-behavior">Data Behavior</h3>
 <table>
 <thead>
@@ -470,7 +479,7 @@
 <p>The installation ships with Auto Routing on (CodeIgniter ships it off) only for convenience while developing: any controller you create answers right away. No Ragnos feature depends on it; turning it off removes no screens, menus, searches, reports or API mode.</p>
 <h3 id="working-without-auto-routing-explicit-routes">Working Without Auto Routing (Explicit Routes)</h3>
 <p>For production, or when your security policy forbids Auto Routing, just change one line in <code>app/Config/Routing.php</code>:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="x">public bool $autoRoute = false;</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="x">public bool $autoRoute = false;</span>
 </code></pre></div>
 <p>When it detects this, <code>app/Config/Routes.php</code> calls <code>Ragnos\Routing\RagnosRoutes::discover($routes)</code>, which scans <code>app/Controllers</code> and registers, for each controller:</p>
 <table>
@@ -501,11 +510,11 @@
 <p>With Auto Routing, any public method, even inherited ones, is reachable by URL. Datasets protect themselves (a setter like <code>setSortingField()</code> or the method of a bulk action answers 404), but in any other controller every public method responds: declare <code>protected</code> whatever is not a screen. <code>RagnosRoutes</code> only exposes known actions and the methods you declared.</p>
 </div>
 <p>If you prefer to declare each controller by hand, use the individual methods in <code>Routes.php</code>:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="x">use Ragnos\Routing\RagnosRoutes;</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="x">RagnosRoutes::dataset($routes, 'tienda/productos', \App\Controllers\Tienda\Productos::class);</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="x">RagnosRoutes::process($routes, 'tienda/proceso', \App\Controllers\Tienda\Proceso::class);</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="x">RagnosRoutes::controller($routes, 'admin', \App\Controllers\Admin::class);</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="x">use Ragnos\Routing\RagnosRoutes;</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="x">RagnosRoutes::dataset($routes, 'tienda/productos', \App\Controllers\Tienda\Productos::class);</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="x">RagnosRoutes::process($routes, 'tienda/proceso', \App\Controllers\Tienda\Proceso::class);</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="x">RagnosRoutes::controller($routes, 'admin', \App\Controllers\Admin::class);</span>
 </code></pre></div>
 <h2 id="public-folder-public">Public Folder (<code>public</code>)</h2>
 <p>By default, the website root folder is called <code>public</code>, just like in CodeIgniter 4. If your server or hosting requires a different name (<code>content</code>, <code>public_html</code>, <code>www</code>, …) or you simply prefer another one, you can change it like this:</p>
@@ -513,7 +522,7 @@
 <li>Rename the folder (for example, from <code>public</code> to <code>content</code>).</li>
 <li>
 <p>Update the path in <code>app/Config/Paths.php</code>:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="x">public string $publicDirectory = __DIR__ . '/../../content';</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="x">public string $publicDirectory = __DIR__ . '/../../content';</span>
 </code></pre></div>
 </li>
 <li>
@@ -532,19 +541,19 @@
 </div>
 <h2 id="security-csrf-and-secure-headers">Security: CSRF and Secure Headers</h2>
 <p>CodeIgniter's <strong>CSRF</strong> protection and <strong>secure headers</strong> are enabled in <code>app/Config/Filters.php</code>:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="x">public array $aliases = [</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="x">    'csrf' =&gt; \Ragnos\Filters\RagnosCsrf::class,</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="x">    // ...</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="x">];</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="x">public array $globals = [</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="x">    'before' =&gt; [</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="x">        'csrf' =&gt; ['except' =&gt; ['admin/login']],</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="x">    ],</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="x">    'after' =&gt; [</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="x">        'secureheaders',</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="x">    ],</span>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="x">];</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="x">public array $aliases = [</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="x">    'csrf' =&gt; \Ragnos\Filters\RagnosCsrf::class,</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="x">    // ...</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="x">];</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="x">public array $globals = [</span>
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="x">    'before' =&gt; [</span>
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="x">        'csrf' =&gt; ['except' =&gt; ['admin/login']],</span>
+<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="x">    ],</span>
+<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="x">    'after' =&gt; [</span>
+<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="x">        'secureheaders',</span>
+<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a><span class="x">    ],</span>
+<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a><span class="x">];</span>
 </code></pre></div>
 <ul>
 <li><code>Ragnos\Filters\RagnosCsrf</code> is CI4's CSRF filter that <strong>skips requests with <code>Authorization: Bearer</code></strong> (API mode): those are authenticated with the token, not the session cookie. <code>admin/login</code> is excluded so an API client can get its token.</li>
@@ -560,8 +569,8 @@
 <p>For a frontend on another domain that consumes the API, configure <strong>CORS</strong> as explained in the <a href="../../avanzado/guia_modo_api/#cors-frontends-on-another-domain">API mode guide</a>.</p>
 <h2 id="interface-language">Interface Language</h2>
 <p>Framework texts (tabs, search box, buttons, messages, login screen) come from <code>app/Language/{es,en,pt}/Ragnos.php</code> and <code>Admin.php</code> (Spanish, English and Portuguese). To change the language:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># .env</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="na">app.defaultLocale</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">en</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># .env</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="na">app.defaultLocale</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">en</span>
 </code></pre></div>
 <p>(or <code>$defaultLocale</code> in <code>app/Config/App.php</code>; <code>$supportedLocales = ['es', 'en', 'pt']</code>). Your titles, labels, menu, and <code>raise()</code> messages don't change by themselves: use <code>lang('File.key')</code> with your own files in <code>app/Language/</code> if your application must be bilingual. For another language, copy <code>app/Language/en</code> under the new code and add it to <code>$supportedLocales</code>.</p>
 <p>The interface language is independent of number and currency formatting: for a Brazilian Portuguese application combine <code>app.defaultLocale = pt</code> with <code>ragnosconfig.locale = pt_BR</code> and <code>ragnosconfig.currency = BRL</code>. With that locale, amounts typed by the user are read with a decimal comma (<code>1.500</code> is one thousand five hundred and <code>1,5</code> is one and a half), and the Excel export reads report numbers the same way.</p>
