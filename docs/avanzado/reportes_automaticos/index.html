@@ -640,6 +640,7 @@
 <a href="#__codelineno-7-4" id="__codelineno-7-4" name="__codelineno-7-4"></a><span class="x">// Oculto en el formulario, pero útil para filtrar</span>
 <a href="#__codelineno-7-5" id="__codelineno-7-5" name="__codelineno-7-5"></a><span class="x">$this-&gt;addField('region', ['label' =&gt; 'Región', 'type' =&gt; 'hidden', 'report' =&gt; true]);</span>
 </code></pre></div>
+<p><img alt="La lista de filtros de Clientes, antes y después de excluir Límite de crédito" src="../img/reporte_campo_excluido.jpg"/></p>
 <p>El servidor también la respeta: una petición alterada que pida filtrar o agrupar por un campo excluido se ignora. La opción solo vale para el reporte; la grilla, el formulario y la API siguen mostrando el campo. Un campo <code>hidden</code> que esté en <code>setTableFields()</code> sigue saliendo como columna, salvo con <code>'report' =&gt; false</code>.</p>
 <h3 id="metodos-programaticos">Métodos Programáticos</h3>
 <p>También puedes usar el generador programáticamente desde código:</p>

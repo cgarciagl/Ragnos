@@ -640,6 +640,7 @@
 <a href="#__codelineno-7-4" id="__codelineno-7-4" name="__codelineno-7-4"></a><span class="x">// Hidden in the form, but useful as a filter</span>
 <a href="#__codelineno-7-5" id="__codelineno-7-5" name="__codelineno-7-5"></a><span class="x">$this-&gt;addField('region', ['label' =&gt; 'Region', 'type' =&gt; 'hidden', 'report' =&gt; true]);</span>
 </code></pre></div>
+<p><img alt="The Customers filter list, before and after leaving out Credit limit" src="../img/reporte_campo_excluido.jpg"/></p>
 <p>The server enforces it too: a tampered request that asks to filter or group by an excluded field is ignored. The option only applies to the report; the grid, the form and the API still show the field. A <code>hidden</code> field listed in <code>setTableFields()</code> still appears as a column, unless it has <code>'report' =&gt; false</code>.</p>
 <h3 id="programmatic-methods">Programmatic Methods</h3>
 <p>You can also use the generator programmatically from code:</p>

@@ -857,6 +857,8 @@
 <p>With bulk actions, the grid shows a checkbox on each row (plus one in the header to select the whole page) and a <strong>Selected</strong> button with the available actions. The selection is kept when changing pages.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="x">$this-&gt;setBulkActions();   // Delete selected (while setCanDelete stays true) and Export selected (Excel)</span>
 </code></pre></div>
+<p><em>Export selected</em> writes amounts, percentages and dates as Excel values, not as text:</p>
+<p><img alt="The exported files, opened in a spreadsheet; we added the sum in cell E9 ourselves" src="../img/excel_valores_reales.jpg" /></p>
 <p>You can also declare your own actions. Each one runs <strong>once per selected row</strong>, inside its own transaction:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="x">$this-&gt;addBulkAction('markShipped', 'Mark as shipped', 'markOneShipped', ['icon' =&gt; 'bi-truck']);</span>
 <a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>

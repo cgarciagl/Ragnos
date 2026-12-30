@@ -345,9 +345,10 @@
 </tbody>
 </table>
 <h3 id="interface-color">Interface color</h3>
-<p><code>$Ragnos_theme_color</code> paints the main buttons, links, tabs, pagination, field focus, dashboards and the sign-in screen, in the light and dark themes:</p>
+<p><code>$Ragnos_theme_color</code> paints the main buttons, links, tabs, pagination, field focus, dashboards, in the light and dark themes, and the sign-in screen, which is always light:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="x">public $Ragnos_theme_color = '#0f766e';   // or a name: 'teal', 'indigo', 'purple', 'red'...</span>
 </code></pre></div>
+<p><img alt="Customers with the color #0f766e, in the light and dark themes" src="../img/tema_color.jpg" /></p>
 <ul>
 <li><strong>Values:</strong> a hexadecimal (<code>#0f766e</code> or <code>#abc</code>) or a Bootstrap name: <code>blue</code>, <code>indigo</code>, <code>purple</code>, <code>pink</code>, <code>red</code>, <code>orange</code>, <code>yellow</code>, <code>green</code>, <code>teal</code>, <code>cyan</code>, <code>gray</code>, <code>dark</code>, <code>success</code>, <code>danger</code>, <code>warning</code>, <code>info</code> or <code>secondary</code>. A value it can't read leaves the stock blue.</li>
 <li><strong>Always readable:</strong> Ragnos measures the contrast. With a yellow, button text turns black and links use a darker tone; with a navy blue, the dark theme uses a lighter one.</li>
