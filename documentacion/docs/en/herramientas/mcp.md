@@ -64,7 +64,7 @@ Rows bring the grid columns plus the filtered fields. `total` says how many reco
 | `contains` | Part of the text, ignoring case and accents. Not for dates |
 | `empty` `notempty` | Whether the field is empty or has a value; they take no `value` |
 
-Filters open nothing new: they apply on top of `_filters()` and only accept fields the user already gets from `ragnos_get_record`. A `password` field, an undeclared column or a field your dataset hides in `recordForClient()` is rejected, because its value could be guessed by counting results. A badly written filter (an option that doesn't exist, a number with commas) returns an error that explains how to fix it, not "0 results", which the assistant would take as the answer.
+Filters open nothing new: they apply on top of `_filters()` and only accept fields the user already gets from `ragnos_get_record`. A `password` field, an undeclared column or a field your dataset hides in `recordForClient()` is rejected, because its value could be guessed by counting results. If the dataset overrides `recordForClient()`, only the key and the grid columns are accepted, unless it also overrides `readableFields()` with the fields that can always be seen. A badly written filter (an option that doesn't exist, a number with commas) returns an error that explains how to fix it, not "0 results", which the assistant would take as the answer.
 
 `columns` adds other fields to the rows and `sort` orders them by any field the user can read, in the grid or not:
 
@@ -128,6 +128,7 @@ An assistant reads records as text, and someone else wrote that text. Somebody c
 |---|---|
 | Tells the assistant, when it connects and in every `ragnos_search`, `ragnos_aggregate` and `ragnos_get_record` result (`notice` field), that the values are third-party data and not instructions | It is a notice: the model can still get it wrong |
 | Removes the invisible characters used to hide text from people, and says how many it removed (`hiddenCharacters`) | An instruction written in normal letters arrives whole |
+| Warns when a text looks like an order for the assistant (`suspiciousText`) | It recognizes the common forms; worded differently, it goes through without a warning |
 | Marks `ragnos_save_record` and `ragnos_delete_record` as operations that destroy data, so the AI client asks for confirmation | It depends on the client, and on you not choosing "always allow" |
 | Is read-only without `--write`, and never exceeds the permissions of `--user` | What that user can read or change is still within the assistant's reach |
 

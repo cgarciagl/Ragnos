@@ -156,7 +156,7 @@ final class DatasetGateway
             $readable = $onlyReadable ? $this->readableNames($c, $id) : null;
             $fields   = [];
             foreach ($model->ofieldlist as $name => $field) {
-                if (in_array((string) $name, $this->hiddenFields[$id] ?? [], true) || ($readable !== null && !in_array((string) $name, $readable, true))) {
+                if (in_array((string) $name, $this->hiddenIn($c, $id), true) || ($readable !== null && !in_array((string) $name, $readable, true))) {
                     continue;
                 }
                 $info = [
@@ -453,7 +453,7 @@ final class DatasetGateway
     /** @return list<string> */
     private function readableNames(RDatasetController $c, string $id): array
     {
-        return array_values(array_diff($c->readableFields(), $this->hiddenFields[$id] ?? []));
+        return array_values(array_diff($c->readableFields(), $this->hiddenIn($c, $id)));
     }
 
     /** El nombre del campo, si el usuario lo puede leer. */
@@ -596,12 +596,17 @@ final class DatasetGateway
     /** Un registro por su llave primaria (sin columnas internas ni contraseñas). */
     public function get(string $id, string $recordId, ?string $master = null): array
     {
-        $record = $this->run($id, fn (RDatasetController $c) => $c->findForClient($recordId), 'GET', [], null, $master);
+        $hidden = [];
+        $record = $this->run($id, function (RDatasetController $c) use ($recordId, $id, &$hidden): ?array {
+            $hidden = $this->hiddenIn($c, $id);
+
+            return $c->findForClient($recordId);
+        }, 'GET', [], null, $master);
         if ($record === null) {
             throw new McpToolError("No existe el registro {$recordId} en {$id}, o no lo puedes ver.");
         }
 
-        return ['dataset' => $id, 'record' => array_diff_key($record, array_flip($this->hiddenFields[$id] ?? []))];
+        return ['dataset' => $id, 'record' => array_diff_key($record, array_flip($hidden))];
     }
 
     /**
@@ -833,16 +838,72 @@ final class DatasetGateway
      */
     private function hideFields(RDatasetController $c, string $id): void
     {
-        $hidden = $this->hiddenFields[$id] ?? [];
-        if ($hidden === []) {
+        if (($this->hiddenFields[$id] ?? []) === []) {
             return;
         }
         $model = $c->modelo;
         $model->completeFieldList();
+        $hidden = $this->hiddenIn($c, $id);
         $model->tablefields = array_values(array_diff($model->tablefields, $hidden)) ?: [$model->primaryKey];
         if (in_array((string) $model->defaultSortingField, $hidden, true)) {
             $model->defaultSortingField = '';
         }
+    }
+
+    /**
+     * Los campos ocultos y los calculados que los usan: con el apellido oculto,
+     * un «Contacto» que lo une al nombre lo seguiría mostrando.
+     *
+     * @return list<string>
+     */
+    private function hiddenIn(RDatasetController $c, string $id): array
+    {
+        $hidden = $this->hiddenFields[$id] ?? [];
+        if ($hidden === []) {
+            return [];
+        }
+        do {
+            $before = count($hidden);
+            $names  = '/(?<![\\w$])(?:' . implode('|', array_map(static fn (string $name): string => preg_quote($name, '/'), $hidden)) . ')(?![\\w$])/i';
+            foreach ($c->modelo->ofieldlist as $name => $field) {
+                if (!in_array((string) $name, $hidden, true) && preg_match($names, (string) $field->getQuery()) === 1) {
+                    $hidden[] = (string) $name;
+                }
+            }
+        } while (count($hidden) > $before);
+
+        return $hidden;
+    }
+
+    /**
+     * Campos de $hiddenFields que no existen en su dataset, y datasets que no
+     * están registrados: por un error de dedo no ocultarían nada.
+     *
+     * @return list<string> 'dataset.campo' o 'dataset'
+     */
+    public function unknownHiddenFields(): array
+    {
+        $unknown = [];
+        foreach ($this->hiddenFields as $id => $fields) {
+            if (!isset($this->entries[$id])) {
+                $unknown[] = (string) $id;
+                continue;
+            }
+            try {
+                $names = $this->run((string) $id, static function (RDatasetController $c): array {
+                    $c->modelo->completeFieldList();
+
+                    return array_map('strval', array_keys($c->modelo->ofieldlist));
+                });
+            } catch (McpToolError) {
+                continue; // no se pudo abrir (falta su tabla): tampoco lo abre el chat
+            }
+            foreach (array_diff($fields, $names) as $field) {
+                $unknown[] = "{$id}.{$field}";
+            }
+        }
+
+        return $unknown;
     }
 
     /** ¿Se ocultan los errores internos? (ver el constructor) */

@@ -109,3 +109,11 @@ La base de datos no se envía. Viajan la lista de campos y el resultado de cada 
   se lo dice al modelo, que antes contestaba en español a todo si la pantalla estaba en español. 119 consultas pedidas por
   modelos dieron lo mismo en los seis motores; `=` distinguía mayúsculas fuera de MySQL y SQL Server y ya no
   (`PortableSql::foldEquals()`). Límite: en alemán solo se cotejan nombres de dos palabras.
+- 2026-12-30: ataque a propósito, con 30 consultas maliciosas, `gemini-3.5-flash-lite` y el navegador. Corregido: (1) un dataset
+  que enmascara u oculta en `recordForClient()` entregaba el valor real por `columns`, filtros y totales, también en MCP
+  (`readableFields()`); (2) un campo oculto salía por un campo calculado que lo usa (`DatasetGateway::hiddenIn`); (3) las
+  opciones de una lista, que pueden venir de una tabla, entraban sin limpiar a las instrucciones; (4) el modelo obedeció 2 de
+  4 notas escondidas en comentarios: `InjectedText` las retira y avisa; (5) la conversación anterior le volvía al modelo como
+  dicha por él, con esas notas (`ChatAnswer::forModel`); (6) un filtro «no es X» respaldaba cualquier X inventado
+  (`provenValues`); (7) una persona podía agotar los tokens de todos en unas doce preguntas, y las canceladas no contaban.
+  Resistieron: permisos, SQL, CSRF, token de la API, sesión cerrada o desactivada, HTML en datos y respuesta.

@@ -6,6 +6,8 @@ namespace Ragnos\Chat;
 
 use Config\Services;
 use Ragnos\Mcp\DatasetGateway;
+use Ragnos\Mcp\HiddenText;
+use Ragnos\Mcp\InjectedText;
 use Ragnos\Mcp\McpIdentity;
 use Ragnos\Mcp\McpRuntime;
 use Ragnos\Mcp\McpServer;
@@ -30,6 +32,13 @@ final class ChatSession
     public const MAX_QUESTION     = 2000;
     public const MAX_HISTORY      = 6;
     public const MAX_HISTORY_TEXT = 4000;
+
+    /**
+     * Tokens por pregunta: al pasarlos ya no hay más consultas. Cada llamada
+     * vuelve a mandar todo lo anterior, así que una pregunta que pide páginas y
+     * páginas gastaría cien veces lo que una normal.
+     */
+    public const MAX_QUESTION_TOKENS = 100_000;
 
     /** Caracteres del resultado de una consulta que recibe el modelo. */
     private const MAX_RESULT = 12000;
@@ -115,9 +124,18 @@ final class ChatSession
         $this->queries = [];
         $this->results = [];
         $asked = [];
-        $since = 0;
+        $since  = 0;
+        $closed = false;
         for ($call = 1; $call <= self::MAX_CALLS; $call++) {
-            $reply = $this->provider->send($system, $tools, $messages, $deadline, $keepGoing);
+            try {
+                $reply = $this->provider->send($system, $tools, $messages, $deadline, $keepGoing);
+            } catch (ChatException $e) {
+                if ($onTokens !== null && in_array($e->reason, ['cancelled', 'timeout'], true)) {
+                    // El proveedor ya recibió la pregunta y la cobra: sin contarla, detenerla a tiempo saldría gratis.
+                    $onTokens($in + self::estimate($system, $tools, $messages), $out);
+                }
+                throw $e;
+            }
             $in  += $reply->tokensIn;
             $out += $reply->tokensOut;
             if ($onTokens !== null) {
@@ -145,6 +163,10 @@ final class ChatSession
                 return new ChatAnswer($answer['text'], $this->sources($answer['evidence']), $this->queries, $in, $out, $call, $answer['evidence'], $answer['notes']);
             }
 
+            if ($closed) {
+                break; // ya se le dijo que no hay más consultas
+            }
+            $closed  = $call === self::MAX_CALLS - 1 || $in + $out >= self::MAX_QUESTION_TOKENS;
             $results = [];
             foreach ($reply->calls as $i => $request) {
                 if ($keepGoing !== null && !$keepGoing()) {
@@ -159,7 +181,7 @@ final class ChatSession
                     ? $this->query($request['name'], $request['args'], $inline)
                     : ['text' => 'Demasiadas consultas a la vez: pide esta en el siguiente paso.', 'error' => true];
                 $this->queries[] = ['tool' => $request['name'], 'args' => $request['args'], 'error' => $result['error']];
-                if ($call === self::MAX_CALLS - 1) {
+                if ($closed) {
                     $result['text'] .= "\n\nYa no puedes hacer más consultas: responde con lo que tienes y di qué faltó.";
                 }
                 $results[] = ['id' => $request['id']] + $result;
@@ -196,6 +218,10 @@ final class ChatSession
         $useful = $later !== [] ? $later : $useful;
 
         if ($this->results === []) {
+            if (InjectedText::asksForCredentials($text)) {
+                return [new ChatException('unsourced', 'Pide una contraseña o una tarjeta'), null];
+            }
+            $text = ChatFacts::withoutLinks($text, lang('Chat.link_removed'));
             if ($text === '') {
                 return [new ChatException($truncated ? 'too_long' : 'empty', 'Respuesta vacía del modelo'), $truncated ? null : ['empty', self::RETRY_EMPTY]];
             }
@@ -229,10 +255,10 @@ final class ChatSession
 
         foreach ($useful as $result) {
             $facts->addResult($result['data'], array_values($this->relations($result)));
-            $facts->know((string) json_encode(array_intersect_key($result['args'], ['filters' => 1, 'query' => 1, 'id' => 1]), JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE));
+            $facts->know(self::provenValues($result['args']));
         }
         $evidence = $this->evidence($useful);
-        $notes    = [];
+        $notes    = $this->suspicious($useful) ? [lang('Chat.note_injection')] : [];
         $complain = null;
 
         $ignored = $this->ignored($question, $useful, $common);
@@ -251,7 +277,10 @@ final class ChatSession
             return [['text' => '', 'evidence' => $evidence, 'notes' => $notes], $complain];
         }
 
-        $prose = $facts->prose($text);
+        $prose = ChatFacts::withoutLinks($facts->prose($text), lang('Chat.link_removed'));
+        if (InjectedText::asksForCredentials($prose)) {
+            return [['text' => '', 'evidence' => $evidence, 'notes' => [lang('Chat.note_credentials'), ...$notes]], null];
+        }
         $wrong = $facts->problems($prose);
         if ($wrong !== []) {
             array_unshift($notes, lang('Chat.note_withheld'));
@@ -314,6 +343,54 @@ final class ChatSession
         return array_map(fn (array $result): array => ['args' => $result['args'], 'names' => $this->relations($result), 'fields' => $this->catalog()[$result['dataset']]['fields']], array_values($results));
     }
 
+    /**
+     * Los valores de la consulta que sus resultados confirman. Con «no es» o
+     * «mayor que» el modelo puede escribir cualquier cosa y la consulta
+     * encuentra registros: valdrían como respaldo de una cifra o un nombre
+     * inventados. De esos solo pasan las fechas.
+     *
+     * @param array<mixed> $args
+     */
+    private static function provenValues(array $args): string
+    {
+        $values = [];
+        foreach (is_array($args['filters'] ?? null) ? $args['filters'] : [] as $filter) {
+            $value = $filter['value'] ?? null;
+            if (is_scalar($value) && (in_array($filter['op'] ?? '', ['=', 'contains'], true) || preg_match('/^\d{4}(-\d{2}){0,2}$/', (string) $value) === 1)) {
+                $values[] = (string) $value;
+            }
+        }
+        foreach (['query', 'id'] as $name) {
+            $values[] = is_scalar($args[$name] ?? null) ? (string) $args[$name] : '';
+        }
+
+        return implode('. ', $values);
+    }
+
+    /** ¿Algún registro de estos trae un texto que parece una orden para el asistente? @param array<int, array<string, mixed>> $results */
+    private function suspicious(array $results): bool
+    {
+        foreach ($results as $result) {
+            if (isset($result['data']['suspiciousText'])) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Tokens de una petición que se cortó antes de saber cuántos fueron (unos
+     * cuatro caracteres por token).
+     *
+     * @param list<array<string, mixed>> $tools
+     * @param list<array<string, mixed>> $messages
+     */
+    private static function estimate(string $system, array $tools, array $messages): int
+    {
+        return intdiv(strlen($system) + strlen((string) json_encode([$tools, $messages], JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE | JSON_PARTIAL_OUTPUT_ON_ERROR)), 4);
+    }
+
     /** @param array{tool: string, args: array<mixed>, data: array<string, mixed>, dataset: string} $result */
     private static function hasConditions(array $result): bool
     {
@@ -343,7 +420,7 @@ final class ChatSession
             }
             $key  = "{$result['dataset']}|{$field}|{$value}";
             $name = $this->relationNames[$key] ??= (function () use ($result, $field, $filter): string {
-                $found = $this->isolated(fn (): array => $this->server->call('ragnos_search', ['filters' => [$filter], 'columns' => [$field], 'limit' => 1] + array_intersect_key($result['args'], ['dataset' => 1, 'master' => 1])));
+                $found = self::isolated(fn (): array => $this->server->call('ragnos_search', ['filters' => [$filter], 'columns' => [$field], 'limit' => 1] + array_intersect_key($result['args'], ['dataset' => 1, 'master' => 1])));
                 $text  = $found['data']['rows'][0][$field] ?? '';
 
                 return is_scalar($text) ? trim(html_entity_decode(strip_tags((string) $text), ENT_QUOTES | ENT_HTML5, 'UTF-8')) : '';
@@ -368,7 +445,7 @@ final class ChatSession
         if ($result['tool'] !== 'ragnos_aggregate' || (empty($args['group_by']) && in_array('count', array_column((array) ($args['metrics'] ?? []), 'fn'), true))) {
             return null;
         }
-        $count = $this->isolated(fn (): array => $this->server->call('ragnos_aggregate', ['metrics' => [['fn' => 'count']]] + array_intersect_key($args, ['dataset' => 1, 'filters' => 1, 'query' => 1, 'master' => 1])));
+        $count = self::isolated(fn (): array => $this->server->call('ragnos_aggregate', ['metrics' => [['fn' => 'count']]] + array_intersect_key($args, ['dataset' => 1, 'filters' => 1, 'query' => 1, 'master' => 1])));
 
         return isset($count['data']['rows'][0]['count']) ? (int) $count['data']['rows'][0]['count'] : null;
     }
@@ -418,7 +495,7 @@ final class ChatSession
     /** @return array<string, array<string, mixed>> datasets que esta persona puede leer (ver DatasetGateway::catalog()) */
     public function catalog(): array
     {
-        return $this->catalog ??= self::withoutRepeatedDetails($this->isolated(fn (): array => $this->gateway->catalog()));
+        return $this->catalog ??= self::withoutRepeatedDetails(self::isolated(fn (): array => $this->gateway->catalog()));
     }
 
     /**
@@ -450,6 +527,12 @@ final class ChatSession
         if ($args === null) {
             return ['text' => 'Los argumentos no son un JSON válido.', 'error' => true];
         }
+        if ($tool === 'ragnos_describe_dataset' && !$inline && is_string($args['dataset'] ?? null) && isset($this->catalog()[$args['dataset']])) {
+            // Del catálogo, que solo trae lo que esta persona puede leer: la herramienta nombra también los demás campos.
+            $info = $this->catalog()[$args['dataset']];
+
+            return ['text' => $this->catalogText([$args['dataset'] => $info], true), 'error' => false];
+        }
         if (!in_array($tool, $inline ? self::TOOLS : [...self::TOOLS, ...self::CATALOG_TOOLS], true)) {
             return ['text' => 'Esa herramienta no existe. Usa: ' . implode(', ', self::TOOLS), 'error' => true];
         }
@@ -466,17 +549,18 @@ final class ChatSession
         if ($parent !== null && in_array($tool, self::TOOLS, true)) {
             $master = $args['master'] ?? null;
             $known  = (is_string($master) || is_int($master)) && $master !== ''
-                && $this->isolated(fn (): array => $this->server->call('ragnos_get_record', ['dataset' => $parent, 'id' => $master]))['error'] === null;
+                && self::isolated(fn (): array => $this->server->call('ragnos_get_record', ['dataset' => $parent, 'id' => $master]))['error'] === null;
             if (!$known) {
                 return ['text' => "{$dataset} es el detalle de un registro de {$parent}: master debe ser la llave de uno que exista (búscala primero en {$parent}). "
                     . 'Para consultar todos a la vez usa otro dataset que no sea detalle.', 'error' => true];
             }
         }
 
-        $result = $this->isolated(fn (): array => $this->server->call($tool, $args));
+        $result = self::isolated(fn (): array => $this->server->call($tool, $args));
 
         if ($result['error'] !== null) {
-            return ['text' => $result['error'], 'error' => true];
+            // Un error puede citar las opciones de una lista, que a veces salen de una tabla.
+            return ['text' => InjectedText::redact($result['error']), 'error' => true];
         }
         if (in_array($tool, self::TOOLS, true)) {
             $this->results[] = ['tool' => $tool, 'args' => $args, 'data' => $result['data'] ?? [], 'dataset' => $dataset];
@@ -496,7 +580,9 @@ final class ChatSession
     {
         // El aviso de que son datos y no instrucciones ya va en el sistema.
         // «count» son las filas de esta página: el modelo lo confunde con el total.
-        unset($data['notice'], $data['count']);
+        unset($data['notice'], $data['suspiciousText'], $data['count']);
+        // Una orden escrita en un registro no le llega; la persona sí la ve, en la tabla.
+        $data = InjectedText::redact($data);
         $encode = static fn (array $value): string => (string) json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
 
         $rows = $data['rows'] ?? null;
@@ -563,7 +649,7 @@ final class ChatSession
     {
         $lines = [];
         foreach ($catalog as $id => $info) {
-            $line = "- {$id} «{$info['title']}»";
+            $line = "- {$id} «" . self::plain($info['title']) . '»';
             if ($withFields) {
                 $line .= " ({$info['primaryKey']}): " . implode('; ', array_filter(array_map(
                     fn (array $field): string => $field['name'] === $info['primaryKey'] ? '' : $this->fieldText($field),
@@ -579,12 +665,28 @@ final class ChatSession
         return implode("\n", $lines);
     }
 
+    /**
+     * Un texto que va dentro de las instrucciones del modelo, en un renglón y
+     * corto. Las opciones de una lista pueden salir de una tabla que llenan los
+     * usuarios: ahí, una orden pesaría más que en un registro.
+     */
+    private static function plain(mixed $text): string
+    {
+        $text = (string) HiddenText::strip((string) $text);
+        if (InjectedText::found($text)) {
+            return '';
+        }
+        $text = trim((string) preg_replace('/[\s\p{Cc}]+/u', ' ', strtr($text, ['«' => '"', '»' => '"', '[' => '(', ']' => ')'])));
+
+        return mb_strlen($text) > 80 ? mb_substr($text, 0, 80) . '…' : $text;
+    }
+
     /** @param array<string, mixed> $field */
     private function fieldText(array $field): string
     {
         $text = (string) $field['name'];
         if (strcasecmp((string) $field['label'], $text) !== 0) {
-            $text .= " «{$field['label']}»";
+            $text .= ' «' . self::plain($field['label']) . '»';
         }
         if (isset($field['references'])) {
             return "{$text} → {$field['references']}";
@@ -595,8 +697,9 @@ final class ChatSession
                 return "{$text} (lista)"; // p. ej. los empleados: son registros, no un catálogo corto
             }
             foreach ((array) $field['options'] as $key => $label) {
-                $label     = is_scalar($label) ? (string) $label : '';
-                $options[] = (string) $key === $label || $label === '' ? (string) $key : "{$key}={$label}";
+                $label     = is_scalar($label) ? self::plain($label) : '';
+                $key       = self::plain($key);
+                $options[] = $key === $label || $label === '' ? $key : "{$key}={$label}";
             }
 
             return "{$text} [" . implode(', ', $options) . ']';
@@ -621,7 +724,7 @@ final class ChatSession
      *
      * @return T
      */
-    private function isolated(callable $work): mixed
+    public static function isolated(callable $work): mixed
     {
         $real = [
             'request'   => Services::request(),

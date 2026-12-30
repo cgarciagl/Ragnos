@@ -60,6 +60,12 @@ namespace App\Controllers\RagnosTestFixtures {
         {
             return array_diff_key(parent::recordForClient($record), ['margen' => true]);
         }
+
+        /** Lo que siempre se ve: sin esto, solo se filtra por la llave y la grilla. */
+        public function readableFields(): array
+        {
+            return ['id', 'folio', 'pais', 'credito', 'estado', 'fecha', 'pedido'];
+        }
     }
 
     final class RenglonesMcp extends RDatasetController

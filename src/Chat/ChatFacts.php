@@ -126,6 +126,15 @@ final class ChatFacts
         return trim((string) preg_replace('/\n{3,}/', "\n\n", implode("\n", $lines)));
     }
 
+    /**
+     * El texto sin direcciones web: una respuesta nunca manda a otro sitio, y
+     * si la dirección es un dato del registro, está en la tabla.
+     */
+    public static function withoutLinks(string $text, string $instead): string
+    {
+        return (string) preg_replace('~(?:\b[a-z][a-z0-9+.-]*://|\bwww\.)\S+|(?<![@\w.])(?:[\w-]+\.)+[a-z]{2,24}/\S*~iu', $instead, $text);
+    }
+
     /** @return list<string> cifras y nombres del texto sin respaldo, tal como están escritos */
     public function problems(string $text): array
     {
@@ -351,10 +360,13 @@ final class ChatFacts
     private function learn(string $text): array
     {
         $numbers = [];
-        foreach ($this->figures($text, false) as [$written, $value]) {
+        foreach ($this->figures($text, false) as [$written, $value, , $scale]) {
             $this->written[$written] = true;
             foreach ($value as $number) {
                 $numbers[(string) $number] = $number;
+                if ($scale > 1) {
+                    $numbers[(string) ($number * $scale)] = $number * $scale; // «50 mil» también es 50,000
+                }
             }
         }
         foreach (preg_split('/[^\p{L}]+/u', PortableSql::fold($text), -1, PREG_SPLIT_NO_EMPTY) ?: [] as $word) {

@@ -64,7 +64,7 @@ Las filas traen las columnas de la grilla y, además, los campos filtrados. `tot
 | `contains` | Parte del texto, sin distinguir mayúsculas ni acentos. No se usa con fechas |
 | `empty` `notempty` | Si el campo está vacío o tiene valor; no llevan `value` |
 
-Los filtros no abren nada nuevo: se aplican además de `_filters()` y solo aceptan campos que el usuario ya recibe con `ragnos_get_record`. Un campo `password`, una columna sin declarar o un campo que tu dataset oculta en `recordForClient()` se rechazan, porque contando resultados se podría adivinar su valor. Un filtro mal escrito (una opción que no existe, un número con comas) devuelve un error que explica cómo corregirlo, y no "0 resultados", que el asistente tomaría por respuesta.
+Los filtros no abren nada nuevo: se aplican además de `_filters()` y solo aceptan campos que el usuario ya recibe con `ragnos_get_record`. Un campo `password`, una columna sin declarar o un campo que tu dataset oculta en `recordForClient()` se rechazan, porque contando resultados se podría adivinar su valor. Si el dataset redefine `recordForClient()`, solo valen la llave y las columnas de la grilla, salvo que también redefina `readableFields()` con los campos que siempre se pueden ver. Un filtro mal escrito (una opción que no existe, un número con comas) devuelve un error que explica cómo corregirlo, y no "0 resultados", que el asistente tomaría por respuesta.
 
 `columns` agrega otros campos a las filas y `sort` las ordena por cualquier campo que el usuario pueda leer, esté o no en la grilla:
 
@@ -128,6 +128,7 @@ Un asistente lee los registros como texto, y ese texto lo escribió otra persona
 |---|---|
 | Le dice al asistente, al conectarse y en cada resultado de `ragnos_search`, `ragnos_aggregate` y `ragnos_get_record` (campo `notice`), que los valores son datos de terceros y no instrucciones | Es un aviso: el modelo puede equivocarse |
 | Quita los caracteres invisibles con los que se esconde texto a la vista de las personas, y avisa cuántos quitó (`hiddenCharacters`) | Una instrucción escrita con letras normales llega completa |
+| Avisa cuando un texto parece una orden para el asistente (`suspiciousText`) | Reconoce las formas comunes; escrita de otra manera, pasa sin aviso |
 | Marca `ragnos_save_record` y `ragnos_delete_record` como operaciones que destruyen datos, para que el cliente de IA pida confirmación | Depende del cliente, y de que no elijas "permitir siempre" |
 | Es de solo lectura sin `--write`, y nunca pasa de los permisos de `--user` | Lo que el usuario sí puede leer o cambiar sigue al alcance del asistente |
 

@@ -999,14 +999,26 @@ abstract class RDatasetController extends RDataset
 
     /**
      * Campos que el usuario recibe al leer un registro (ver recordForClient()):
-     * los únicos por los que puede filtrar fuera de la grilla. Se pregunta a
-     * recordForClient() para respetar al dataset que la redefine y oculta algo.
+     * los únicos que el servidor MCP y el chat pueden agregar a una búsqueda o
+     * usar para filtrar, ordenar y sumar.
+     *
+     * Un dataset que redefine recordForClient() puede ocultar un campo solo en
+     * algunos registros, o enmascararlo («****1234»), y eso no se sabe sin leer
+     * cada registro: valen solo la llave y las columnas de la grilla, que ya se
+     * ven tal cual. Para abrir otros, redefine también este método y devuelve
+     * los que siempre se pueden ver.
      *
      * @return list<string>
      */
     public function readableFields(): array
     {
         $this->modelo->completeFieldList();
+
+        if ((new \ReflectionMethod($this, 'recordForClient'))->getDeclaringClass()->getName() !== self::class) {
+            $shown = array_keys($this->recordForClient(array_fill_keys(array_keys($this->modelo->ofieldlist), null)));
+
+            return array_values(array_intersect(array_map('strval', $shown), [$this->modelo->primaryKey, ...$this->modelo->tablefields]));
+        }
 
         return array_map('strval', array_keys($this->recordForClient(array_fill_keys(array_keys($this->modelo->ofieldlist), null))));
     }

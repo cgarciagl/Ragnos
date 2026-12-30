@@ -117,6 +117,8 @@ return [
     'chatIncomplete' => 'El chat con IA está encendido, pero le falta configuración: no se muestra a nadie.',
     'chatNoCap'      => 'El chat con IA no tiene límite de gasto mensual.',
     'chatNoCapHint'  => 'Pon un tope en $chatMonthlyTokens (app/Config/RagnosConfig.php) y otro en la consola del proveedor.',
+    'chatUnknownHidden'     => '$chatHiddenFields nombra algo que no existe: {0}. El campo que querías ocultar puede estar llegando al modelo.',
+    'chatUnknownHiddenHint' => 'Usa el id del dataset en $Ragnos_openapi_controllers y el nombre del campo tal como está en addField().',
     'chatLocal'      => 'Chat con IA encendido: {0} en {1}, dentro de tu red ({2} datasets)',
     'chatExternal'   => 'Chat con IA encendido: {0} en {1}. Las preguntas y los datos consultados salen hacia ese servicio ({2} datasets)',
 ];

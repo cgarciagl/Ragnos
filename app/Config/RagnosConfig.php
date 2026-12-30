@@ -105,6 +105,7 @@ class RagnosConfig extends BaseConfig
     // Límites (0 = sin límite)
     public int $chatQuestionsPerHour = 30;       // por usuario
     public int $chatMonthlyTokens = 10_000_000;  // de todo el sistema, entrada más salida
+    public int $chatUserMonthlyTokens = 2_000_000; // de cada usuario, para que uno solo no agote el mes de todos
     public int $chatMaxConcurrent = 5;           // preguntas a la vez; cada una ocupa un proceso de PHP
     public int $chatTimeout = 120;               // segundos por pregunta
 

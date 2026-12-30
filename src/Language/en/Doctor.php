@@ -117,6 +117,8 @@ return [
     'chatIncomplete' => 'The AI chat is on, but its configuration is incomplete: nobody can see it.',
     'chatNoCap'      => 'The AI chat has no monthly spending limit.',
     'chatNoCapHint'  => 'Set a cap in $chatMonthlyTokens (app/Config/RagnosConfig.php) and another one in the provider console.',
+    'chatUnknownHidden'     => '$chatHiddenFields names something that does not exist: {0}. The field you wanted to hide may be reaching the model.',
+    'chatUnknownHiddenHint' => 'Use the dataset id from $Ragnos_openapi_controllers and the field name as written in addField().',
     'chatLocal'      => 'AI chat on: {0} at {1}, inside your network ({2} datasets)',
     'chatExternal'   => 'AI chat on: {0} at {1}. The questions and the data looked up are sent to that service ({2} datasets)',
 ];

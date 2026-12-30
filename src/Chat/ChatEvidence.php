@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Ragnos\Chat;
 
+use Ragnos\Mcp\InjectedText;
+
 /**
  * El resultado de una consulta tal como se le muestra a la persona: qué se
  * consultó, con qué filtros, y las filas. Lo arma Ragnos con los argumentos y
@@ -105,16 +107,23 @@ final class ChatEvidence
         return false;
     }
 
-    /** Como texto: para la terminal y para que el modelo recuerde lo que se mostró. */
-    public function asText(): string
+    /**
+     * Como texto: para la terminal y para que el modelo recuerde lo que se mostró.
+     *
+     * @param bool $forModel sin los textos que parecen órdenes, y cada fila en un renglón
+     */
+    public function asText(bool $forModel = false): string
     {
+        $row = static fn (array $cells): string => implode(' | ', $forModel
+            ? array_map(static fn ($cell): string => (string) preg_replace('/\s+/u', ' ', InjectedText::redact((string) $cell)), $cells)
+            : $cells);
         $lines = ["{$this->title}: {$this->summary}"];
         if ($this->empty) {
             $lines[] = lang('Chat.ev_none');
         } else {
             $lines[] = implode(' | ', $this->columns);
-            foreach ($this->rows as $row) {
-                $lines[] = implode(' | ', $row);
+            foreach ($this->rows as $cells) {
+                $lines[] = $row($cells);
             }
             if ($this->hidden > 0) {
                 $lines[] = lang('Chat.ev_more', [number_format($this->hidden)]);
@@ -142,10 +151,10 @@ final class ChatEvidence
             }
             $date    = in_array($fields[$name]['type'] ?? '', ['date', 'datetime'], true) ? '_date' : '';
             $key     = ['=' => 'eq', '!=' => 'ne', '<' => "lt{$date}", '<=' => "le{$date}", '>' => "gt{$date}", '>=' => "ge{$date}"][$op] ?? $op;
-            $parts[] = lang("Chat.ev_{$key}", [$label($name), $op === '=' && isset($names[$name]) ? $names[$name] : self::option($fields[$name] ?? [], $value)]);
+            $parts[] = lang("Chat.ev_{$key}", [$label($name), $op === '=' && isset($names[$name]) ? $names[$name] : self::short(self::option($fields[$name] ?? [], $value))]);
         }
         if (is_scalar($args['query'] ?? null) && trim((string) $args['query']) !== '') {
-            $parts[] = lang('Chat.ev_query', [trim((string) $args['query'])]);
+            $parts[] = lang('Chat.ev_query', [self::short(trim((string) $args['query']))]);
         }
         if (is_scalar($args['master'] ?? null) && (string) $args['master'] !== '') {
             $parts[] = lang('Chat.ev_master', [(string) $args['master']]);
@@ -210,6 +219,12 @@ final class ChatEvidence
         $label = is_array($field['options'] ?? null) && is_scalar($value) ? ($field['options'][(string) $value] ?? null) : null;
 
         return is_scalar($label) && (string) $label !== '' ? (string) $label : self::text($value);
+    }
+
+    /** Un valor que escribió el modelo: el renglón que dice qué se consultó no es lugar para un mensaje. */
+    private static function short(string $value): string
+    {
+        return mb_strlen($value) > 60 ? mb_substr($value, 0, 60) . '…' : $value;
     }
 
     private static function text(mixed $value): string

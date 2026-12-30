@@ -8,10 +8,10 @@ The biggest Ragnos release so far, published together with **PyroStudio 2.0**. I
 
 - **The figures come from your database.** The model picks a dataset, fields and filters; it never writes SQL. Ragnos builds the query, draws the table and checks the figures and names in the model's sentence against it, with a notice when they don't match.
 - **It says what it looked up.** Every answer shows the screen, the filters, the calculation and the number of records, with a link to check it. `RagnosConfig::$chatOnlyData` leaves out the model's text altogether.
-- **Read-only.** It can't save or delete anything.
+- **Read-only.** It can't save or delete anything. A record that tries to give the AI orders is withheld from it, and you get a notice.
 - **Your data goes where you decide.** Claude, Gemini, OpenAI or any compatible server, including a model on your own network (Ollama). The database is never sent: only the conversation, the names of the datasets and fields that person can read, and the result of each query.
 - **Off by default.** You turn it on (`RagnosConfig::$chatEnabled`), list the datasets it can look up and name the fields it never gets.
-- **Under control.** Limits per user and per month, a usage log in `gen_chat_log`, and `php spark ragnos:chat` to test it with any user's permissions before anyone else sees it. No new dependencies.
+- **Under control.** Limits per question, per user and per month, a usage log in `gen_chat_log`, and `php spark ragnos:chat` to test it with any user's permissions before anyone else sees it. No new dependencies.
 
 The model can still misread a question and look up something else, so read that line and try it with your own questions first: `php spark ragnos:chat --exam=file.json` grades a model on them. Guide: [Built-in AI chat](https://ragnos.build/docs/en/herramientas/chat/).
 

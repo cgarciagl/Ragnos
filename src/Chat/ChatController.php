@@ -83,7 +83,7 @@ abstract class ChatController extends BaseController
                     'empty'   => $item->empty,
                 ], $answer->evidence),
                 'notes'   => $answer->notes,
-                'context' => $answer->asText(),
+                'context' => $answer->forModel(),
             ]);
         } catch (ChatException $e) {
             $this->emit(['type' => 'error', 'text' => lang("Chat.error_{$e->reason}")]);

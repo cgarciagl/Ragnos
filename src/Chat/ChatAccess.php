@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Ragnos\Chat;
 
+use Ragnos\Mcp\DatasetGateway;
+use Ragnos\Mcp\McpIdentity;
 use Throwable;
 
 /** Qué datasets ofrece el chat, con qué proveedor, y a quién. */
@@ -24,6 +26,40 @@ final class ChatAccess
     public static function provider(ChatConfig $config): ChatProvider
     {
         return $config->provider() === 'anthropic' ? new AnthropicProvider($config) : new OpenAiProvider($config);
+    }
+
+    /**
+     * Nombres de $chatHiddenFields que no existen: con un error de dedo, el
+     * campo que se quería ocultar llegaría al modelo sin que nadie lo note.
+     *
+     * @param list<array<string, mixed>> $entries
+     *
+     * @return list<string> 'dataset' o 'dataset.campo'
+     */
+    public static function unknownHiddenFields(ChatConfig $config, array $entries): array
+    {
+        if ($config->hiddenFields() === []) {
+            return [];
+        }
+        // Solo lee los nombres de los campos: no depende de los permisos de nadie.
+        $anyone = new class () implements McpIdentity {
+            public function checkLogin(): bool { return true; }
+            public function isLoggedIn(): bool { return true; }
+            public function checkApiToken(string $token): bool { return true; }
+            public function logout(): void {}
+            public function isUserInGroup(string $group): bool { return true; }
+            public function checkUserInGroup(string|array $grupos): void {}
+            public function hasUserPermission(string $permission): bool { return true; }
+            public function getUserId(): ?int { return 0; }
+            public function getUserName(): ?string { return ''; }
+            public function getUserEmail(): ?string { return null; }
+            public function name(): ?string { return ''; }
+            public function getField(string $field): mixed { return ''; }
+            public function login(): string { return ''; }
+            public function group(): string { return ''; }
+        };
+
+        return ChatSession::isolated(static fn (): array => (new DatasetGateway($entries, $anyone, $config->hiddenFields(), true))->unknownHiddenFields());
     }
 
     /**

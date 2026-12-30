@@ -32,7 +32,7 @@ final class ChatLog
      *
      * @return int id de la fila
      *
-     * @throws ChatException reason = limit_hour, limit_month, limit_busy o limit_own
+     * @throws ChatException reason = limit_hour, limit_month, limit_user, limit_busy o limit_own
      */
     public function start(int $userId, string $question): int
     {
@@ -60,6 +60,9 @@ final class ChatLog
             }
             if ($this->config->monthlyTokens() > 0 && $this->monthTokens() >= $this->config->monthlyTokens()) {
                 throw new ChatException('limit_month');
+            }
+            if ($this->config->userMonthlyTokens() > 0 && $this->monthTokens($userId) >= $this->config->userMonthlyTokens()) {
+                throw new ChatException('limit_user');
             }
 
             $this->db->table(self::TABLE)->insert([
@@ -96,12 +99,16 @@ final class ChatLog
         ]);
     }
 
-    public function monthTokens(): int
+    /** @param int|null $userId null = de todo el sistema */
+    public function monthTokens(?int $userId = null): int
     {
-        $row = $this->db->table(self::TABLE)
+        $query = $this->db->table(self::TABLE)
             ->select('SUM(cha_entrada) AS entrada, SUM(cha_salida) AS salida', false)
-            ->where('cha_fecha >=', date('Y-m-01 00:00:00'))
-            ->get()->getRowArray() ?? [];
+            ->where('cha_fecha >=', date('Y-m-01 00:00:00'));
+        if ($userId !== null) {
+            $query->where('cha_usuario', $userId);
+        }
+        $row = $query->get()->getRowArray() ?? [];
 
         return (int) array_sum(array_map('intval', $row));
     }

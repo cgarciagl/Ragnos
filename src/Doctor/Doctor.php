@@ -335,6 +335,10 @@ final class Doctor
         if ($problems !== []) {
             return DoctorResult::fail('chat', lang('Doctor.chatIncomplete'), implode(' ', array_map(static fn (string $p): string => lang("Chat.problem_{$p}"), $problems)));
         }
+        $unknown = \Ragnos\Chat\ChatAccess::unknownHiddenFields($config, $entries);
+        if ($unknown !== []) {
+            return DoctorResult::fail('chat', lang('Doctor.chatUnknownHidden', [implode(', ', $unknown)]), lang('Doctor.chatUnknownHiddenHint'));
+        }
         if ($config->monthlyTokens() === 0 && !$config->isLocal()) {
             return DoctorResult::warn('chat', lang('Doctor.chatNoCap'), lang('Doctor.chatNoCapHint'));
         }

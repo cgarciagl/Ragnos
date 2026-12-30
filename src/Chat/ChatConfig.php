@@ -35,6 +35,7 @@ final class ChatConfig
         'chatOnlyData'         => false,
         'chatQuestionsPerHour' => 30,
         'chatMonthlyTokens'    => 10_000_000,
+        'chatUserMonthlyTokens' => 2_000_000,
         'chatMaxConcurrent'    => 5,
         'chatTimeout'          => 120,
         'chatLogQuestions'     => false,
@@ -108,6 +109,12 @@ final class ChatConfig
     public function monthlyTokens(): int
     {
         return max(0, $this->values['chatMonthlyTokens']);
+    }
+
+    /** De cada persona, para que una sola no agote el mes de todos. */
+    public function userMonthlyTokens(): int
+    {
+        return max(0, $this->values['chatUserMonthlyTokens']);
     }
 
     public function maxConcurrent(): int
