@@ -431,6 +431,9 @@
 <ul>
 <li><strong>Who can:</strong> the administrators who open the explorer, if the dataset lets them insert or delete and the record is visible through its <code>_filters()</code>: as with editing and deleting, nobody restores what the grid hides from them. In a detail dataset the filters are not checked, because they depend on the open master.</li>
 <li><strong>It overwrites nothing:</strong> if a record with that key already exists, nothing changes and the screen says so. The button disappears once the record is back.</li>
+<li><strong>Only the latest deletion:</strong> if a record was deleted, came back and was deleted again, the last copy counts; the earlier ones hold old data.</li>
+<li><strong>Unique values:</strong> if another record took an <code>is_unique</code> value in the meantime, the record does not come back and the screen says which field is repeated. A user does not come back either if another account already uses that login, even with different capitals.</li>
+<li><strong>User groups:</strong> a group comes back with the permissions you had set for it, not with the ones in the code.</li>
 <li><strong>Passwords and tokens:</strong> the log doesn't store them, so they come back empty, or with a value nobody can sign in with if the column is required. The screen says which ones must be entered again. The same goes for binary values (an image stored in the table).</li>
 <li><strong>Only that record:</strong> rows the database deleted in cascade didn't go through the dataset and aren't in the log. If you deleted a master and its details, restore the master first.</li>
 <li><strong>Related records that no longer exist:</strong> if the database has foreign keys, it won't let the record back in and the screen says the related value is missing; restore the other record first. Without foreign keys, the record comes back and the screen says which <code>addSearch</code> fields to check.</li>

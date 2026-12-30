@@ -431,6 +431,9 @@
 <ul>
 <li><strong>Quién puede:</strong> los administradores que abren el explorador, si el dataset les permite crear o borrar y el registro es visible con sus <code>_filters()</code>: igual que al editar o borrar, nadie restaura lo que la grilla le oculta. En un detalle los filtros no se revisan, porque dependen del maestro abierto.</li>
 <li><strong>No pisa nada:</strong> si ya existe un registro con esa llave, no se cambia nada y la pantalla lo dice. El botón desaparece cuando el registro ya volvió.</li>
+<li><strong>Solo la baja más reciente:</strong> si un registro se borró, volvió y se borró otra vez, vale la última copia; las anteriores tienen datos viejos.</li>
+<li><strong>Valores únicos:</strong> si otro registro tomó mientras tanto un valor <code>is_unique</code>, no vuelve y la pantalla dice qué campo se repite. Un usuario tampoco vuelve si otra cuenta ya usa su login, aunque cambien las mayúsculas.</li>
+<li><strong>Grupos de usuarios:</strong> un grupo vuelve con los permisos que le habías ajustado, no con los del código.</li>
 <li><strong>Contraseñas y tokens:</strong> la bitácora no los guarda, así que quedan vacíos, o con un valor que no sirve para entrar si la columna es obligatoria. La pantalla dice cuáles hay que escribir de nuevo. Lo mismo pasa con los valores binarios (una imagen guardada en la tabla).</li>
 <li><strong>Solo ese registro:</strong> los renglones que la base borró en cascada no pasaron por el dataset y no están en la bitácora. Si borraste el maestro y sus detalles, restaura primero el maestro.</li>
 <li><strong>Registros relacionados que ya no existen:</strong> si la base tiene llaves foráneas, no lo deja volver y la pantalla avisa que falta el valor relacionado; restaura antes el otro registro. Sin llaves foráneas, el registro vuelve y la pantalla dice qué campos <code>addSearch</code> hay que revisar.</li>
