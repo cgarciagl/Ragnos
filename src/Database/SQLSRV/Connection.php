@@ -40,6 +40,9 @@ class Connection extends BaseSQLSRVConnection
     /** @var array<string, string|null> tabla normalizada => columna IDENTITY (o null) */
     private array $identityColumnsCache = [];
 
+    /** Filas del último lote ya recorrido (null si la última consulta no fue un lote) */
+    private ?int $batchRows = null;
+
     public function __construct(array $params)
     {
         if (empty($params['schema'])) {
@@ -114,7 +117,45 @@ class Connection extends BaseSQLSRVConnection
      */
     protected function execute(string $sql)
     {
-        return parent::execute(SqlsrvSql::prepareCtes($sql));
+        $this->batchRows = null;
+        $result          = parent::execute(SqlsrvSql::prepareCtes($sql));
+
+        return is_resource($result) && str_starts_with($sql, 'SET IDENTITY_INSERT ') ? $this->finishBatch($result) : $result;
+    }
+
+    /**
+     * Recorre todos los resultados de un lote. Mientras quede alguno pendiente,
+     * SQL Server no ha terminado el lote: la siguiente consulta lo cancela y se
+     * pierde el INSERT sin ningún error.
+     *
+     * @param resource $result
+     *
+     * @return resource|false
+     */
+    private function finishBatch($result)
+    {
+        $rows = 0;
+        do {
+            $rows += max(0, (int) sqlsrv_rows_affected($result));
+        } while ($next = sqlsrv_next_result($result));
+
+        if ($next === false) {
+            $message = $this->getAllErrorMessages();
+            log_message('error', $message);
+            if ($this->DBDebug) {
+                throw new DatabaseException($message);
+            }
+
+            return false;
+        }
+        $this->batchRows = $rows;
+
+        return $result;
+    }
+
+    public function affectedRows(): int
+    {
+        return $this->resultID !== false && $this->batchRows !== null ? $this->batchRows : parent::affectedRows();
     }
 
     /**

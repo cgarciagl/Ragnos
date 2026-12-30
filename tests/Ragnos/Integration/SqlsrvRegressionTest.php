@@ -31,6 +31,7 @@ class SqlsrvRegresionModel extends RDatasetModel
  * - UPDATE que solo trae la columna IDENTITY.
  * - insertBatch con ids NULL (y mezclados con ids explícitos).
  * - Decimales entre -1 y 1 con cero a la izquierda y fechas sin fracción vacía.
+ * - Un INSERT con id explícito no se pierde al llegar la siguiente consulta.
  * - LIKE con [ literal.
  */
 class SqlsrvRegressionTest extends RagnosTestCase
@@ -164,6 +165,23 @@ class SqlsrvRegressionTest extends RagnosTestCase
 
         $this->assertSame(4, $this->db->table('rv_articulos')->countAllResults());
         $this->assertSame('Explícito', $this->db->table('rv_articulos')->where('id', 900)->get()->getRow()->nombre);
+    }
+
+    public function testInsertConIdExplicitoTerminaAntesDeLaSiguienteConsulta(): void
+    {
+        $this->db->transBegin();
+        $this->db->table('rv_articulos')->insert(['id' => 700, 'nombre' => 'Explícito', 'precio' => 3]);
+        $this->assertSame(1, $this->db->affectedRows());
+        $this->db->query('UPDATE rv_articulos SET precio = 4 WHERE id = 700');
+        $this->db->transCommit();
+        $this->assertSame('4.00', $this->db->table('rv_articulos')->where('id', 700)->get()->getRow()->precio);
+
+        try {
+            $ok = $this->db->table('rv_articulos')->insert(['id' => 700, 'nombre' => 'Repetido', 'precio' => 3]);
+        } catch (\CodeIgniter\Database\Exceptions\DatabaseException) {
+            $ok = false;
+        }
+        $this->assertFalse($ok, 'Un error dentro del lote no pasa por éxito');
     }
 
     public function testDecimalesYFechasComoEnLosOtrosMotores(): void
