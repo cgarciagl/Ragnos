@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Ragnos\Controllers;
 
 use CodeIgniter\Controller;
+use CodeIgniter\Events\Events;
 use CodeIgniter\HTTP\CLIRequest;
 use CodeIgniter\HTTP\IncomingRequest;
 use CodeIgniter\HTTP\RequestInterface;
@@ -175,6 +176,7 @@ abstract class BaseController extends Controller
             }
 
             if (!$allowed) {
+                $this->announceGroupDenied($grupos);
                 $this->denyApiAccess(403, 'Forbidden');
             }
 
@@ -196,8 +198,19 @@ abstract class BaseController extends Controller
         }
 
         if (!$allowed) {
+            $this->announceGroupDenied($grupos);
             redirectAndDie('admin/index', 403);
         }
+    }
+
+    /**
+     * Avisa, solo dentro del servidor, qué grupos pedía la página que se negó.
+     * No cambia la decisión ni escribe nada en la respuesta o en los registros:
+     * lo recibe quien lo pida con Events::on('ragnos_group_denied', …).
+     */
+    private function announceGroupDenied(string|array $grupos): void
+    {
+        Events::trigger('ragnos_group_denied', array_map('strval', array_values((array) $grupos)));
     }
 
     /**

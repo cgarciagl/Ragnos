@@ -52,6 +52,7 @@ namespace Tests\Ragnos\Controllers {
     use App\Controllers\RagnosTestFixtures\FakeAuth;
     use App\Controllers\RagnosTestFixtures\PedidosPermisos;
     use CodeIgniter\Config\Services;
+    use CodeIgniter\Events\Events;
     use CodeIgniter\HTTP\Exceptions\RedirectException;
     use Tests\Ragnos\RagnosTestCase;
     use Tests\Support\RequestSimulator;
@@ -121,6 +122,42 @@ namespace Tests\Ragnos\Controllers {
             } catch (RedirectException $e) {
                 // Igual que checkUserInGroup(): de vuelta al inicio.
                 $this->assertStringContainsString('admin/index', $e->getResponse()->getHeaderLine('Location'));
+            }
+        }
+
+        /** El motivo se queda dentro del servidor y la decisión no cambia. */
+        public function testGroupDenialIsAnnouncedOnlyInsideTheServer(): void
+        {
+            $denied = [];
+            Events::on('ragnos_group_denied', static function (array $groups) use (&$denied): bool {
+                $denied[] = $groups;
+
+                return true;
+            });
+
+            try {
+                $page = new class extends \Ragnos\Controllers\BaseController {};
+
+                $this->as('Gerencia');
+                $page->checkUserInGroup(['Administrador', 'Gerencia']);
+                $this->assertSame([], $denied, 'Quien puede entrar no dispara el aviso');
+
+                $this->as('Almacén');
+                foreach (['Administrador', ['Administrador', 'Gerencia']] as $groups) {
+                    try {
+                        $page->checkUserInGroup($groups);
+                        $this->fail('Debía negar el acceso');
+                    } catch (RedirectException $e) {
+                        $response = $e->getResponse();
+                        $sent     = $response->getBody() . json_encode($response->getHeaderLine('Location'));
+                        $this->assertStringContainsString('admin', $sent);
+                        $this->assertStringNotContainsString('Administrador', $sent);
+                        $this->assertStringNotContainsString('Gerencia', $sent);
+                    }
+                }
+                $this->assertSame([['Administrador'], ['Administrador', 'Gerencia']], $denied);
+            } finally {
+                Events::removeAllListeners('ragnos_group_denied');
             }
         }
 

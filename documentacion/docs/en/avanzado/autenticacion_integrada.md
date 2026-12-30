@@ -92,6 +92,21 @@ public function managementReport()
 }
 ```
 
+!!! tip "Finding out why access was denied"
+
+    When it denies access, Ragnos triggers the `ragnos_group_denied` event with the groups the page required. The response stays the same and does not say which groups were needed: only the code on your server that asks for it receives them, for example in `app/Config/Events.php`:
+
+    ```php
+    Events::on('ragnos_group_denied', static function (array $groups): void {
+        log_message('notice', 'Access denied to {url}. Required: {groups}', [
+            'url'    => uri_string(),
+            'groups' => implode(', ', $groups),
+        ]);
+    });
+    ```
+
+    In development, [Ragnos DevTools](../herramientas/devtools.md) shows it on the request that received the 403.
+
 ---
 
 ## `Admin_aut` Service

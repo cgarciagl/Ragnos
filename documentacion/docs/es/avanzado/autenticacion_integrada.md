@@ -92,6 +92,21 @@ public function reporteGerencial()
 }
 ```
 
+!!! tip "Saber por qué se negó el acceso"
+
+    Al negar el acceso, Ragnos dispara el evento `ragnos_group_denied` con los grupos que pedía la página. La respuesta sigue siendo la misma y no dice qué grupos hacían falta: el dato solo lo recibe el código de tu servidor que lo pida, por ejemplo en `app/Config/Events.php`:
+
+    ```php
+    Events::on('ragnos_group_denied', static function (array $grupos): void {
+        log_message('notice', 'Acceso negado a {url}. Pedía: {grupos}', [
+            'url'    => uri_string(),
+            'grupos' => implode(', ', $grupos),
+        ]);
+    });
+    ```
+
+    En desarrollo, [Ragnos DevTools](../herramientas/devtools.md) lo muestra en la petición que recibió el 403.
+
 ---
 
 ## Servicio `Admin_aut`
