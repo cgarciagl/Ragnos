@@ -416,7 +416,7 @@
 </tr>
 </tbody>
 </table>
-<p>Los filtros no abren nada nuevo: se aplican además de <code>_filters()</code> y solo aceptan campos que el usuario ya recibe con <code>ragnos_get_record</code>. Un campo <code>password</code>, una columna sin declarar o un campo que tu dataset oculta en <code>recordForClient()</code> se rechazan, porque contando resultados se podría adivinar su valor. Un filtro mal escrito (una opción que no existe, un número con comas) devuelve un error que explica cómo corregirlo, y no "0 resultados", que el asistente tomaría por respuesta.</p>
+<p>Los filtros no abren nada nuevo: se aplican además de <code>_filters()</code> y solo aceptan campos que el usuario ya recibe con <code>ragnos_get_record</code>. Un campo <code>password</code>, una columna sin declarar o un campo que tu dataset oculta en <code>recordForClient()</code> se rechazan, porque contando resultados se podría adivinar su valor. Si el dataset redefine <code>recordForClient()</code>, solo valen la llave y las columnas de la grilla, salvo que también redefina <code>readableFields()</code> con los campos que siempre se pueden ver. Un filtro mal escrito (una opción que no existe, un número con comas) devuelve un error que explica cómo corregirlo, y no "0 resultados", que el asistente tomaría por respuesta.</p>
 <p><code>columns</code> agrega otros campos a las filas y <code>sort</code> las ordena por cualquier campo que el usuario pueda leer, esté o no en la grilla:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="p">{</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span><span class="nt">"dataset"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ordenes"</span><span class="p">,</span>
@@ -495,6 +495,10 @@
 <tr>
 <td>Quita los caracteres invisibles con los que se esconde texto a la vista de las personas, y avisa cuántos quitó (<code>hiddenCharacters</code>)</td>
 <td>Una instrucción escrita con letras normales llega completa</td>
+</tr>
+<tr>
+<td>Avisa cuando un texto parece una orden para el asistente (<code>suspiciousText</code>)</td>
+<td>Reconoce las formas comunes; escrita de otra manera, pasa sin aviso</td>
 </tr>
 <tr>
 <td>Marca <code>ragnos_save_record</code> y <code>ragnos_delete_record</code> como operaciones que destruyen datos, para que el cliente de IA pida confirmación</td>

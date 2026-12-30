@@ -416,7 +416,7 @@
 </tr>
 </tbody>
 </table>
-<p>Filters open nothing new: they apply on top of <code>_filters()</code> and only accept fields the user already gets from <code>ragnos_get_record</code>. A <code>password</code> field, an undeclared column or a field your dataset hides in <code>recordForClient()</code> is rejected, because its value could be guessed by counting results. A badly written filter (an option that doesn't exist, a number with commas) returns an error that explains how to fix it, not "0 results", which the assistant would take as the answer.</p>
+<p>Filters open nothing new: they apply on top of <code>_filters()</code> and only accept fields the user already gets from <code>ragnos_get_record</code>. A <code>password</code> field, an undeclared column or a field your dataset hides in <code>recordForClient()</code> is rejected, because its value could be guessed by counting results. If the dataset overrides <code>recordForClient()</code>, only the key and the grid columns are accepted, unless it also overrides <code>readableFields()</code> with the fields that can always be seen. A badly written filter (an option that doesn't exist, a number with commas) returns an error that explains how to fix it, not "0 results", which the assistant would take as the answer.</p>
 <p><code>columns</code> adds other fields to the rows and <code>sort</code> orders them by any field the user can read, in the grid or not:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="p">{</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span><span class="nt">"dataset"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ordenes"</span><span class="p">,</span>
@@ -495,6 +495,10 @@
 <tr>
 <td>Removes the invisible characters used to hide text from people, and says how many it removed (<code>hiddenCharacters</code>)</td>
 <td>An instruction written in normal letters arrives whole</td>
+</tr>
+<tr>
+<td>Warns when a text looks like an order for the assistant (<code>suspiciousText</code>)</td>
+<td>It recognizes the common forms; worded differently, it goes through without a warning</td>
 </tr>
 <tr>
 <td>Marks <code>ragnos_save_record</code> and <code>ragnos_delete_record</code> as operations that destroy data, so the AI client asks for confirmation</td>

@@ -292,9 +292,9 @@ In `ragnos_search`, `query` only looks at the grid columns; to compare any other
 For counts and totals use `ragnos_aggregate` (`metrics`, `group_by`), never by adding up rows.
 The built-in AI chat (`RagnosConfig::$chatEnabled`, off by default, read-only) answers with the
 session user's permissions: `setPermissions()` and `_filters()` are what protect the data there too.
-List its datasets in `$chatDatasets` and keep private fields out with `$chatHiddenFields`; the key
+List its datasets in `$chatDatasets` and keep private fields out with `$chatHiddenFields`; a dataset that masks or hides values in `recordForClient()` is searchable only by its key and grid columns unless it also overrides `readableFields()` (fields that are always visible); the key
 goes in `.env` (`ragnos.chatApiKey`); `$chatProvider` is `'anthropic'`, `'google'` or `'openai'` (and compatible). An `addSearch()` is what tells the AI how two datasets relate.
-Ragnos paints the results and checks the model's figures and names against them (`$chatOnlyData = true` hides its text); it answers in the language of the question; grade a model with `ragnos:chat --exam=file.json`.
+Ragnos paints the results and checks the model's figures and names against them (`$chatOnlyData = true` hides its text), and withholds record texts that look like orders for the AI; it answers in the language of the question; grade a model with `ragnos:chat --exam=file.json`.
 Two-step verification (TOTP) is built in: users turn it on in their profile;
 `RagnosConfig::$twoFactorRequiredGroups` makes it mandatory per group; with it on,
 API login (`POST admin/login`) also needs `codigo`. Needs `php spark migrate` on
