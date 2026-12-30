@@ -103,6 +103,7 @@ trait CrudOperationsTrait
         $outermost = (int) $this->db->transDepth === 0;
         $previous  = null;
         $deadline  = microtime(true) + self::RETRY_SECONDS;
+        $this->exposeSearchKeys();
         for ($attempt = 1;; $attempt++) {
             $this->beginWriteTransaction();
             $data = $input;
@@ -234,6 +235,7 @@ trait CrudOperationsTrait
                     return;
                 }
                 $this->trustStoredValues($inputDataArray, $originalId);
+                $this->exposeSearchKeys();
                 $this->controller->_beforeUpdate($inputDataArray);
 
                 if ($pkChanged) {
@@ -367,6 +369,28 @@ trait CrudOperationsTrait
             }
         }
         setOldRecordCache($record, true);
+    }
+
+    /**
+     * El formulario web manda de un campo addSearch su texto y, aparte, su
+     * llave (Ragnos_id_). A los hooks les importa la llave, que es lo que se
+     * guarda: newValue() la devuelve igual que oldValue() y que en la API.
+     * En los demás campos un Ragnos_id_ solo puede ser inventado: se anula para
+     * que fieldHasChanged() no lo crea en lugar del valor que se va a guardar.
+     */
+    private function exposeSearchKeys(): void
+    {
+        foreach ($this->ofieldlist as $name => $field) {
+            $key = getInputValue('Ragnos_id_' . $name);
+            if ($key === null) {
+                continue;
+            }
+            if ($field instanceof RSearchField) {
+                setInputOverride($name, $key);
+            } else {
+                setInputOverride('Ragnos_id_' . $name, []);
+            }
+        }
     }
 
     /**

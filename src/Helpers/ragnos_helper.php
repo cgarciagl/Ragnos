@@ -92,6 +92,10 @@ if (!function_exists('getInputValue')) {
 }
 
 if (!function_exists('newValue')) {
+    /**
+     * Valor que se va a guardar. En un campo addSearch es la llave, no el texto
+     * que ve el usuario (lo prepara CrudOperationsTrait::exposeSearchKeys()).
+     */
     function newValue($fieldname)
     {
         return getInputValue($fieldname);
