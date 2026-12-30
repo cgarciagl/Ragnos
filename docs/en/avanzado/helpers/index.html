@@ -553,7 +553,7 @@
 <hr />
 <h3 id="htmltoxlsxfile-htmltoexcelfile"><code>htmlToXLSXFile()</code> / <code>htmlToExcelFile()</code></h3>
 <p>Converts HTML content (simple tables or complex Ragnos reports with titles, active filters, date/time, control-break grouping headers, subtotals, and grand summary tables) into a native Microsoft Excel (<code>.xlsx</code>) file without requiring external libraries or Composer packages like PhpSpreadsheet.</p>
-<p>Numbers without a symbol reach Excel as numbers; amounts with a symbol (<code>$1,234.50</code>) and dates arrive as text, just as displayed. To deliver amounts that can be calculated with, use <code>arrayToXLSXFile()</code> with unformatted values.</p>
+<p>Numbers, amounts with a symbol (<code>$1,234.50</code>) and dates (<code>DD/MM/YYYY</code> or <code>YYYY-MM-DD</code>, with optional time) reach Excel as numbers and dates, looking the same. Percentages with their sign and columns with month-first dates (<code>12/25/2024</code>) stay as text.</p>
 <p>It faithfully preserves the report's visual hierarchy, automatically calculates column widths to avoid truncated text, and applies an executive styling palette with distinct colors for headers, groups, subtotals, and grand totals.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="x">function htmlToXLSXFile(</span>
 <a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="x">    string $html,</span>
@@ -696,13 +696,10 @@
 <a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a><span class="x">$reporte-&gt;exportToXLSX(WRITEPATH . 'reports/margin.xlsx', false);</span>
 </code></pre></div></p>
 <h5 id="3-direct-download-via-get-parameter">3. Direct Download via GET Parameter</h5>
-<p>When the URL carries <code>?export=xlsx</code>, <code>$reporte-&gt;render()</code> returns the response with the file instead of HTML. Return it as is, before inserting the report into a view; otherwise the request ends in a 500 error:
-<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="x">$content = $reporte-&gt;render();</span>
-<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a><span class="x">if (! is_string($content)) {</span>
-<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a><span class="x">    return $content;   // ?export=xlsx: it is the file</span>
-<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a><span class="x">}</span>
-<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a><span class="x">return view('admin/reporte_view', ['contenido' =&gt; $content]);</span>
-</code></pre></div></p>
+<p>Any controller using <code>$reporte-&gt;render()</code> downloads the <code>.xlsx</code> when the URL carries <code>?export=xlsx</code>, also when it inserts the report into a view:
+<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>http://localhost/ragnos/public/index.php/tienda/reportes/mejoresempleados?export=xlsx
+</code></pre></div>
+The request ends at <code>render()</code>: any code after it does not run during the download.</p>
 <h3 id="buildzippackage"><code>buildZipPackage()</code></h3>
 <p>Packages a collection of files or string contents into a standard ZIP/XLSX file. Uses the native <code>\ZipArchive</code> extension if installed and enabled; otherwise, seamlessly falls back to a pure PHP ZIP packager (leveraging <code>gzdeflate</code> from PHP's built-in <code>zlib</code> extension). This ensures that <code>.xlsx</code> generation works 100% reliably regardless of whether the compiled <code>php-zip</code> extension is installed.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="x">function buildZipPackage(string $outputPath, array $entries): bool</span>

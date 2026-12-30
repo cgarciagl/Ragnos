@@ -553,7 +553,7 @@
 <hr />
 <h3 id="htmltoxlsxfile-htmltoexcelfile"><code>htmlToXLSXFile()</code> / <code>htmlToExcelFile()</code></h3>
 <p>Convierte contenido HTML (tablas simples o reportes complejos de Ragnos con títulos, filtros activos, fecha/hora, grupos de corte de control, subtotales y resumen general) en un archivo nativo de Microsoft Excel (<code>.xlsx</code>) sin necesidad de librerías externas o dependencias como PhpSpreadsheet.</p>
-<p>Los números sin símbolo llegan a Excel como números; los importes con símbolo (<code>$1,234.50</code>) y las fechas llegan como texto, tal como se ven. Para entregar importes con los que se pueda calcular, usa <code>arrayToXLSXFile()</code> con los valores sin formato.</p>
+<p>Los números, los importes con símbolo (<code>$1,234.50</code>) y las fechas (<code>DD/MM/AAAA</code> o <code>AAAA-MM-DD</code>, con hora opcional) llegan a Excel como números y fechas, con el mismo aspecto. Quedan como texto los porcentajes con signo y las columnas con fechas de mes primero (<code>12/25/2024</code>).</p>
 <p>Preserva fielmente la jerarquía visual del reporte, ajusta los anchos de columna automáticamente para evitar textos truncados y aplica una paleta de estilos ejecutiva con colores diferenciados para cabeceras, grupos, subtotales y totales generales.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="x">function htmlToXLSXFile(</span>
 <a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="x">    string $html,</span>
@@ -696,13 +696,10 @@
 <a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a><span class="x">$reporte-&gt;exportToXLSX(WRITEPATH . 'reportes/margen.xlsx', false);</span>
 </code></pre></div></p>
 <h5 id="3-descarga-directa-via-parametro-get">3. Descarga Directa Vía Parámetro GET</h5>
-<p>Cuando la URL lleva <code>?export=xlsx</code>, <code>$reporte-&gt;render()</code> devuelve la respuesta con el archivo en lugar del HTML. Devuélvela tal cual, antes de insertar el reporte en una vista; si no, la petición termina en un error 500:
-<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="x">$contenido = $reporte-&gt;render();</span>
-<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a><span class="x">if (! is_string($contenido)) {</span>
-<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a><span class="x">    return $contenido;   // ?export=xlsx: es el archivo</span>
-<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a><span class="x">}</span>
-<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a><span class="x">return view('admin/reporte_view', ['contenido' =&gt; $contenido]);</span>
-</code></pre></div></p>
+<p>Cualquier controlador que use <code>$reporte-&gt;render()</code> descarga el <code>.xlsx</code> si la URL lleva <code>?export=xlsx</code>, también si inserta el reporte en una vista:
+<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>http://localhost/ragnos/public/index.php/tienda/reportes/mejoresempleados?export=xlsx
+</code></pre></div>
+La petición termina en <code>render()</code>: el código que siga no se ejecuta en la descarga.</p>
 <h3 id="buildzippackage"><code>buildZipPackage()</code></h3>
 <p>Empaqueta una colección de archivos o contenidos en un archivo ZIP/XLSX estándar. Utiliza la extensión nativa <code>\ZipArchive</code> si está disponible en PHP; de lo contrario, conmuta de forma transparente a un empaquetador ZIP nativo escrito en PHP puro (aprovechando <code>gzdeflate</code> de la extensión <code>zlib</code> incorporada en PHP). Esto garantiza que la generación de hojas de cálculo <code>.xlsx</code> funcione al 100% sin importar si la extensión compilada <code>php-zip</code> está presente o no.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="x">function buildZipPackage(string $outputPath, array $entries): bool</span>
