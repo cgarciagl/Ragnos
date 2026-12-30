@@ -6,7 +6,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         
         
-        <link rel="canonical" href="https://cgarciagl.github.io/Ragnos/docs/en/fundamentos/instalacion/">
+        <link rel="canonical" href="https://ragnos.build/docs/en/fundamentos/instalacion/">
         <link rel="shortcut icon" href="../../../img/favicon.ico">
         <title>Installation - Ragnos Docs</title>
         <link href="../../../css/bootstrap.min.css" rel="stylesheet">
@@ -471,11 +471,13 @@
 <p><code>.env.example</code> ships <code>http://localhost/ragnos/public/</code>. If your folder has another name, or you use <code>php spark serve</code>, and you don't change this line, Ragnos redirects you to an address that doesn't exist (page not found or «this site can't be reached»). Check this line before anything else.</p>
 </div>
 <h3 id="32-the-database">3.2 The database</h3>
-<p><code>.env.example</code> has <strong>four blocks</strong>, one per engine. The MySQL/MariaDB block is active; the PostgreSQL, SQLite and Oracle blocks are commented out (each line starts with <code>#</code>). Leave <strong>only</strong> your engine's block active:</p>
+<p><code>.env.example</code> has <strong>six blocks</strong>, one per engine. The MySQL/MariaDB block is active; the PostgreSQL, SQLite, Oracle, Firebird and SQL Server blocks are commented out (each line starts with <code>#</code>). Leave <strong>only</strong> your engine's block active:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a> MySQL/MariaDB  → don't change the blocks; just set user and password
 <a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a> PostgreSQL     → put # before the 7 MySQL lines and remove the # from the PostgreSQL ones
 <a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a> SQLite         → put # before the 7 MySQL lines and remove the # from the SQLite ones
 <a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a> Oracle         → put # before the 7 MySQL lines and remove the # from the Oracle ones
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a> Firebird       → put # before the 7 MySQL lines and remove the # from the Firebird ones
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a> SQL Server     → put # before the 7 MySQL lines and remove the # from the SQL Server ones
 </code></pre></div>
 <p>This is how the section looks for each engine (lines not shown stay with <code>#</code>):</p>
 <p><strong>MySQL / MariaDB</strong></p>

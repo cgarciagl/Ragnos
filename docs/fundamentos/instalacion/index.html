@@ -6,7 +6,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         
         
-        <link rel="canonical" href="https://cgarciagl.github.io/Ragnos/docs/fundamentos/instalacion/">
+        <link rel="canonical" href="https://ragnos.build/docs/fundamentos/instalacion/">
         <link rel="shortcut icon" href="../../img/favicon.ico">
         <title>Instalación - Ragnos Docs</title>
         <link href="../../css/bootstrap.min.css" rel="stylesheet">
@@ -471,11 +471,13 @@
 <p><code>.env.example</code> trae <code>http://localhost/ragnos/public/</code>. Si tu carpeta se llama distinto, o si usas <code>php spark serve</code>, y no cambias esta línea, Ragnos te redirige a una dirección que no existe (página no encontrada o «no se puede acceder a este sitio»). Revisa esta línea antes que cualquier otra cosa.</p>
 </div>
 <h3 id="32-la-base-de-datos">3.2 La base de datos</h3>
-<p><code>.env.example</code> trae <strong>cuatro bloques</strong>, uno por motor. El de MySQL/MariaDB está activo; los de PostgreSQL, SQLite y Oracle están comentados (cada línea empieza con <code>#</code>). Deja activo <strong>solo</strong> el bloque de tu motor:</p>
+<p><code>.env.example</code> trae <strong>seis bloques</strong>, uno por motor. El de MySQL/MariaDB está activo; los de PostgreSQL, SQLite, Oracle, Firebird y SQL Server están comentados (cada línea empieza con <code>#</code>). Deja activo <strong>solo</strong> el bloque de tu motor:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a> MySQL/MariaDB  → no cambies nada en los bloques; solo ajusta usuario y contraseña
 <a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a> PostgreSQL     → pon # delante de las 7 líneas de MySQL y quita el # de las de PostgreSQL
 <a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a> SQLite         → pon # delante de las 7 líneas de MySQL y quita el # de las de SQLite
 <a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a> Oracle         → pon # delante de las 7 líneas de MySQL y quita el # de las de Oracle
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a> Firebird       → pon # delante de las 7 líneas de MySQL y quita el # de las de Firebird
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a> SQL Server     → pon # delante de las 7 líneas de MySQL y quita el # de las de SQL Server
 </code></pre></div>
 <p>Así queda la sección para cada motor (las líneas que no aparecen se quedan con <code>#</code>):</p>
 <p><strong>MySQL / MariaDB</strong></p>

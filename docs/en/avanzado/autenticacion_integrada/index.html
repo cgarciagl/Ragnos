@@ -5,7 +5,7 @@
 <meta charset="utf-8"/>
 <meta content="IE=edge" http-equiv="X-UA-Compatible"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<link href="https://cgarciagl.github.io/Ragnos/docs/en/avanzado/autenticacion_integrada/" rel="canonical"/>
+<link href="https://ragnos.build/docs/en/avanzado/autenticacion_integrada/" rel="canonical"/>
 <link href="../../../img/favicon.ico" rel="shortcut icon"/>
 <title>Authentication - Ragnos Docs</title>
 <link href="../../../css/bootstrap.min.css" rel="stylesheet"/>
@@ -566,7 +566,7 @@ Call it at the start of any function that requires authentication, or in the con
 <li><strong>API mode</strong>: if the account has it on, <code>POST admin/login</code> also needs the <code>codigo</code> field (app code or recovery code); without it the answer is 400. The returned token is used as always. A user in a <code>$twoFactorRequiredGroups</code> group who hasn't turned it on gets no token (400, with a notice to turn it on from <em>My profile</em> on the web): the API has no profile page to do it.</li>
 <li><strong>Several servers</strong>: the wrong-code counter lives in CodeIgniter's cache (<code>app/Config/Cache.php</code>). With the default file cache each server counts on its own; behind a load balancer use a shared cache (Redis or Memcached) so the lock applies everywhere. The counter isn't atomic: a few simultaneous requests can sneak in an extra attempt or two before the lock, which doesn't meaningfully change the odds of guessing a 6-digit code.</li>
 <li>It needs three columns in <code>gen_usuarios</code> (<code>usu_totp_secret</code>, <code>usu_totp_last</code>, <code>usu_totp_recovery</code>). The 2.0 install scripts already include them; on an older database, run <code>php spark migrate</code>. <code>php spark ragnos:doctor</code> warns if they are missing.</li>
-<li><strong>Native authentication only.</strong> With <code>authDriver = 'shield'</code> accounts and sign-in belong to Shield, so the card doesn't appear in <em>My profile</em> and <code>$twoFactorRequiredGroups</code> doesn't apply. For a second factor with Shield, turn on its <strong>Email2FA</strong> action (code by email) in <code>app/Config/Auth.php</code>: <code>public array $actions = ['register' =&gt; null, 'login' =&gt; \CodeIgniter\Shield\Authentication\Actions\Email2FA::class];</code>. See the <a href="https://shield.codeigniter.com/references/authentication/auth_actions/">Shield documentation</a>.</li>
+<li><strong>Native authentication only.</strong> With <code>authDriver = 'shield'</code> accounts and sign-in belong to Shield, so the card doesn't appear in <em>My profile</em> and <code>$twoFactorRequiredGroups</code> doesn't apply. For a second factor with Shield, turn on its <strong>Email2FA</strong> action (code by email) in <code>app/Config/Auth.php</code>: <code>public array $actions = ['register' =&gt; null, 'login' =&gt; \CodeIgniter\Shield\Authentication\Actions\Email2FA::class];</code>. See the <a href="https://shield.codeigniter.com/latest/references/authentication/auth_actions/">Shield documentation</a>.</li>
 </ul>
 <h2 id="api-authentication">API Authentication</h2>
 <p>The system supports REST API authentication transparently.</p>

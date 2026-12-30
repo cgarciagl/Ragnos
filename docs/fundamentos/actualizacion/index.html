@@ -6,7 +6,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         
         
-        <link rel="canonical" href="https://cgarciagl.github.io/Ragnos/docs/fundamentos/actualizacion/">
+        <link rel="canonical" href="https://ragnos.build/docs/fundamentos/actualizacion/">
         <link rel="shortcut icon" href="../../img/favicon.ico">
         <title>Actualizar Ragnos - Ragnos Docs</title>
         <link href="../../css/bootstrap.min.css" rel="stylesheet">
@@ -433,6 +433,7 @@
 <a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>composer<span class="w"> </span>check-platform-reqs
 </code></pre></div>
 <p><code>composer update</code> pone al día las demás librerías y <code>composer audit</code> avisa si alguna tiene fallas de seguridad conocidas. No omitas estos dos: un proyecto instalado hace tiempo puede conservar versiones con fallas, como la de <code>symfony/yaml</code> que traía la 1.0.0. <code>composer check-platform-reqs</code> confirma que lo instalado funciona con tu versión de PHP: ejecútalo también en el servidor, porque el <code>composer.json</code> de Ragnos elige los paquetes como si tuvieras PHP 8.4.</p>
+<p>Las dos primeras órdenes instalan también PHPUnit y las demás herramientas de desarrollo, aunque tu proyecto no las tuviera. Si no las quieres (en un servidor, por ejemplo), usa <code>composer require codeigniter4/framework:^4.7.7 -W --update-no-dev</code> y <code>composer update --no-dev</code>.</p>
 <p><code>composer.json</code> no va en la fusión del paso 5 a propósito: Composer reordena la lista cada vez que agregas un paquete (Shield, por ejemplo) y Git lo marca como conflicto. No lo reemplaces por el de Ragnos, porque perderías tus paquetes. Para ver qué cambió entre otras dos versiones: <code>git diff refs/ragnos/anterior refs/ragnos/nueva -- composer.json</code>.
 7. <strong>Base de datos</strong>: <code>php spark migrate</code>.
 8. <strong>Prueba</strong>: <code>php spark ragnos:doctor</code> (revisa <code>.env</code>, base de datos, permisos de <code>writable/</code> y migraciones pendientes) y un recorrido por las pantallas críticas, buscando textos que aparezcan como clave (<code>Admin.menu_home</code>, <code>Ragnos.Ragnos_...</code>) en lugar del texto. Si quieres correr las pruebas, instala las dependencias de desarrollo (<code>composer install</code>, sin <code>--no-dev</code>), copia <code>tests/</code> de la versión nueva y ejecuta <code>vendor/bin/phpunit</code>. Prueba también tus propios formularios, llamadas <code>POST</code> e integraciones. Después, <em>commit</em> y despliegue (<a href="../../avanzado/despliegue/">Despliegue</a>).</p>
