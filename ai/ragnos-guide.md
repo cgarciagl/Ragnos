@@ -339,6 +339,9 @@ vendor/bin/phpunit --no-coverage             # tests
 - Using `$_POST` directly: use `newValue()` in hooks or `getInputValue()` in actions.
 - MySQL-only SQL (`IFNULL`, `DATE_FORMAT`, backticks without `portableSql()`):
   breaks on PostgreSQL, SQLite, Oracle, Firebird and SQL Server. Prefer the Query Builder.
+- Don't `JOIN` a `WITH` that groups or sorts a large table just to get one value from it:
+  SQLite may recompute it for every row. Read the value in the `WHERE` instead:
+  `WHERE order_date >= (SELECT MIN(since) FROM period)`.
 - On Oracle, `''` is `NULL`: never compare with `= ''`, use `IS NULL`.
 - Validating in JavaScript only: declare `rules`, they run on the server.
 - Formatting numbers with `number_format()` in views or reports: it always writes `1,234.50`.

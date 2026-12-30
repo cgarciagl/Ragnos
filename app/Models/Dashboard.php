@@ -178,30 +178,30 @@ class Dashboard extends Model
 
     /**
      * Desglosa las ventas por línea de producto en los últimos 12 meses.
+     *
+     * La CTE solo calcula desde qué día empiezan los 12 meses. No la unas con
+     * JOIN a las ventas: SQLite la volvía a calcular por cada renglón.
      */
     public function ventasPorLinea(): array
     {
         $sql = "WITH `Last12Months` AS (
-                    SELECT 
-                        {$this->anio('o.`orderDate`')} AS `Anio`,
-                        {$this->mes('o.`orderDate`')} AS `MesNum`,
-                        {$this->etiquetaMes('o.`orderDate`')} AS `Mes`
+                    SELECT MIN(o.`orderDate`) AS `Desde`
                     FROM orders o
-                    GROUP BY {$this->anio('o.`orderDate`')}, {$this->mes('o.`orderDate`')}, {$this->nombreMes('o.`orderDate`')}
+                    GROUP BY {$this->anio('o.`orderDate`')}, {$this->mes('o.`orderDate`')}
                     ORDER BY MAX(o.`orderDate`) DESC
                     LIMIT 12
                 )
                 SELECT 
                     p.`productLine`, 
-                    l12m.`Mes`, 
+                    {$this->etiquetaMes('o.`orderDate`')} AS `Mes`, 
                     SUM(od.`priceEach` * od.`quantityOrdered`) AS `Total`
                 FROM orders o
                 JOIN orderdetails od ON o.`orderNumber` = od.`orderNumber`
                 JOIN products p ON p.`productCode` = od.`productCode`
-                JOIN `Last12Months` l12m ON {$this->anio('o.`orderDate`')} = l12m.`Anio` AND {$this->mes('o.`orderDate`')} = l12m.`MesNum`
                 WHERE o.status <> 'Cancelled'
-                GROUP BY p.`productLine`, l12m.`Mes`, l12m.`Anio`, l12m.`MesNum`
-                ORDER BY p.`productLine` ASC, l12m.`Anio` DESC, l12m.`MesNum` DESC;";
+                AND o.`orderDate` >= (SELECT MIN(`Desde`) FROM `Last12Months`)
+                GROUP BY p.`productLine`, {$this->anio('o.`orderDate`')}, {$this->mes('o.`orderDate`')}, {$this->nombreMes('o.`orderDate`')}
+                ORDER BY p.`productLine` ASC, {$this->anio('o.`orderDate`')} DESC, {$this->mes('o.`orderDate`')} DESC;";
         return $this->mesesEnIdioma(getCachedData($sql));
     }
 

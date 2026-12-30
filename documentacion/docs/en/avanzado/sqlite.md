@@ -82,7 +82,7 @@ No save was lost in the test and *database is locked* never appeared. As a rule,
 
 Two things to watch with large tables:
 
-- **Reports that add up the whole table are the weak spot.** The demo's sales summaries, which go through the two million lines, took 2 to 9 seconds, and one did not finish in 100 (6 on MariaDB). PHP also runs every SQLite query twice: once up to the first row and again when reading it. Ragnos avoids this in its lists; in your own reports, keep the result with `getCachedData()`.
+- **Reports that add up the whole table are the weak spot.** The demo's sales summaries, which go through the two million lines, took 2 to 9 seconds. PHP also runs every SQLite query twice: once up to the first row and again when reading it. Ragnos avoids this in its lists; in your own reports, keep the result with `getCachedData()`. Watch your `WITH` queries too (section 9).
 - **A large import holds up anyone who wants to save.** Importing 20,000 rows took 6 seconds; people who saved meanwhile waited up to 3.6. If you raise the limit with `setImportLimit()`, raise `busyTimeout` to match.
 
 ## 2. Versions and PHP extension
@@ -233,6 +233,7 @@ All the SQL Ragnos generates (grids, searches, forms, reports, API, audit log, m
 - **`LIKE` is case-insensitive only for unaccented letters.** In your SQL, searching "ana" finds "Ana", but "ángel" doesn't find "Ángel". Ragnos searches (grid, reports, `sFilter`) do ignore case and accents, through the `RAGNOS_FOLD()` function Ragnos registers on the connection; you can use it in your SQL: `RAGNOS_FOLD(name) LIKE '%angel%'`.
 - **Same result as the other engines.** Sorting, empty values, numbers, dates, money and error messages behave the same on all six engines; details in [What Ragnos makes the same on all six engines](postgresql.md#what-ragnos-makes-the-same-on-all-six-engines).
 - **`RIGHT JOIN` and `FULL JOIN` only since SQLite 3.39**, and `ALTER TABLE ... ALTER COLUMN` doesn't exist. To change a column in a migration, CodeIgniter recreates the table for you.
+- **A `WITH` joined with `JOIN` may be computed once per row.** If the subquery groups or sorts a large table and you join it to another one, SQLite may repeat it for every row of the other: with 100,000 orders, one of the demo's reports went past 100 seconds. If you only need one value from it, such as the starting date, ask for it in the `WHERE`, which is computed only once: `WHERE date >= (SELECT MIN(since) FROM period)`. The same report came down to 0.4 seconds, and the SQL works on all six engines. To check a query, put `EXPLAIN QUERY PLAN` in front of it: the warning sign is the `WITH` listed as `CO-ROUTINE` and, further down, as a `SCAN` after another table; `MATERIALIZE` means it is computed once.
 - **Decimals.** `DECIMAL(10,2)` is stored as a floating-point number. That's enough for a small store's amounts; for strict accounting, prefer MySQL or PostgreSQL.
 
 ## 10. Functions that differ between engines

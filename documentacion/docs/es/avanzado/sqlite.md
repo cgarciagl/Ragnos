@@ -82,7 +82,7 @@ En la prueba no se perdió ningún guardado ni apareció *database is locked*. C
 
 Dos cuidados con tablas grandes:
 
-- **Los reportes que suman toda la tabla son el punto débil.** Los resúmenes de ventas de la demo, que recorren los dos millones de renglones, tardaron de 2 a 9 segundos, y uno no terminó en 100 (en MariaDB, 6). PHP, además, ejecuta dos veces cada consulta de SQLite: una hasta la primera fila y otra al leerla. Ragnos lo evita en sus listados; en tus propios reportes, guarda el resultado con `getCachedData()`.
+- **Los reportes que suman toda la tabla son el punto débil.** Los resúmenes de ventas de la demo, que recorren los dos millones de renglones, tardaron de 2 a 9 segundos. PHP, además, ejecuta dos veces cada consulta de SQLite: una hasta la primera fila y otra al leerla. Ragnos lo evita en sus listados; en tus propios reportes, guarda el resultado con `getCachedData()`. Cuida también las consultas con `WITH` (sección 9).
 - **Una importación grande detiene a quien quiere guardar.** Importar 20 000 filas tomó 6 segundos; quien guardó mientras tanto esperó hasta 3.6. Si subes el tope con `setImportLimit()`, sube también `busyTimeout` para que alcance.
 
 ## 2. Versiones y extensión de PHP
@@ -233,6 +233,7 @@ Todo el SQL que genera Ragnos (grillas, búsquedas, formularios, reportes, API, 
 - **`LIKE` no distingue mayúsculas solo en letras sin acento.** En tu SQL, buscar "ana" encuentra "Ana", pero "ángel" no encuentra "Ángel". Las búsquedas de Ragnos (grilla, reportes, `sFilter`) sí ignoran mayúsculas y acentos, con la función `RAGNOS_FOLD()` que Ragnos registra en la conexión; puedes usarla en tu SQL: `RAGNOS_FOLD(nombre) LIKE '%angel%'`.
 - **Mismo resultado que en los demás motores.** Orden, vacíos, números, fechas, montos y mensajes de error se comportan igual en los seis motores; el detalle está en [Lo que Ragnos iguala en los seis motores](postgresql.md#lo-que-ragnos-iguala-en-los-seis-motores).
 - **`RIGHT JOIN` y `FULL JOIN` solo desde SQLite 3.39**, y `ALTER TABLE ... ALTER COLUMN` no existe. Para cambiar una columna en una migración, CodeIgniter recrea la tabla por ti.
+- **Un `WITH` unido con `JOIN` puede calcularse una vez por fila.** Si la subconsulta agrupa u ordena una tabla grande y la unes a otra, SQLite puede repetirla por cada fila de la otra: con 100 000 órdenes, un reporte de la demo pasaba de 100 segundos. Si solo necesitas un dato de ella, como la fecha inicial, pídelo en el `WHERE`, que se calcula una sola vez: `WHERE fecha >= (SELECT MIN(desde) FROM periodo)`. El mismo reporte quedó en 0.4 segundos, y el SQL sirve en los seis motores. Para revisar una consulta, antepón `EXPLAIN QUERY PLAN`: la señal de alerta es que el `WITH` aparezca como `CO-ROUTINE` y más abajo como `SCAN` después de otra tabla; `MATERIALIZE` indica que se calcula una vez.
 - **Decimales.** `DECIMAL(10,2)` se guarda como número de punto flotante. Para montos de una tienda pequeña es suficiente; para contabilidad estricta, prefiere MySQL o PostgreSQL.
 
 ## 10. Funciones que cambian entre motores
