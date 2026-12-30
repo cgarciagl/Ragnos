@@ -32,24 +32,15 @@ class Temporarylogs extends RDatasetController
 }
 ```
 
-### Usage in Manual Models
+### What is not recorded
 
-To enable the audit log in a custom model (one not managed by a dataset), set its `$enableAudit` property to `true`. The model must use `CrudOperationsTrait` (or inherit from a base class that uses it, such as `RDatasetModel`).
+The audit log is written by the dataset's save operation: the form, the API, the import, bulk actions and the MCP server. Anything you write another way **is not recorded**:
 
-```php
-class CustomersModel extends RDatasetModel
-{
-    protected $table = 'customers';
-    protected $primaryKey = 'customer_id';
+- Your own CodeIgniter model (`$model->insert()`, `update()`, `delete()`).
+- The Query Builder or raw SQL (`db_connect()->table(...)->update(...)`), also inside a hook.
+- Changes made outside the application, for example with a database client.
 
-    // Enable automatic audit for this entity
-    protected $enableAudit = true;
-
-    // ... field definition
-}
-```
-
-With this property enabled, every insert, update, and delete operation performed through the controller or model is intercepted and logged automatically, with no extra code in your controllers.
+If a change must appear in the log, make it through the dataset.
 
 ## Internal Functioning
 

@@ -7,7 +7,7 @@ Un dataset (`RDatasetController`) es el concepto central de Ragnos para el desar
 El framework utiliza esta definición para generar automáticamente:
 
 - Interfaces de usuario (Formularios y Grillas/Listados).
-- Validaciones de entrada (Backend y Frontend).
+- Validaciones de entrada, comprobadas en el servidor para el formulario, la API y la importación.
 - Consultas SQL y persistencia en base de datos.
 - Respuestas para APIs.
 
@@ -155,7 +155,7 @@ Con el borrado lógico activo:
 - El [Audit Log](../avanzado/auditlog.md) sigue registrando la operación como `DELETE`, con la copia completa del registro.
 
 !!! note "Búsquedas y reportes"
-    El filtro automático se aplica a la grilla, al listado de la API, a las operaciones por ID (leer, editar, borrar, historial) y al reporte avanzado. Si un dataset con borrado lógico se usa como origen de un `addSearch` o en consultas propias, añade la condición `deleted_at IS NULL` en `_filters()` o en tu SQL.
+    El filtro automático se aplica a la grilla, al listado de la API, a las operaciones por ID (leer, editar, borrar, historial), al reporte avanzado y a la ventana de búsqueda de un `addSearch` que apunte al dataset. En tus consultas propias (reportes, tableros), añade tú la condición `deleted_at IS NULL`.
 
 ## Quitar campos heredados (`removeField`)
 
@@ -516,13 +516,14 @@ Otra ventaja clave es que los campos asociados mediante `addSearch` se convierte
 - **Sin Joins Manuales**: El framework gestiona las consultas subyacentes.
 - **UX Superior**: Selectores intuitivos que buscan por múltiples atributos relevantes.
 
-### Prevención de Referencias Circulares
+### Referencias circulares
 
-Al utilizar la función `addSearch()` para relacionar datasets, es de vital importancia asegurar que no se introduzcan referencias circulares, ya sean de manera directa o indirecta. Una referencia circular directa ocurre cuando un dataset **A** define una búsqueda hacia un dataset **B**, y a su vez, el dataset **B** define una búsqueda de vuelta hacia el dataset **A**. Esto genera un bucle infinito que puede saturar los recursos del servidor y provocar que el sistema falle inesperadamente al intentar resolver la dependencia mutua.
+Evita que dos datasets se busquen entre sí con `addSearch()` (**A** busca en **B** y **B** busca en **A**), también con intermediarios (**A** → **B** → **C** → **A**). Ragnos no entra en un bucle, porque de cada búsqueda solo lee el dataset vecino; el problema es de captura y de datos:
 
-El problema tiende a ser aún más difícil de detectar cuando se trata de referencias circulares indirectas. Por ejemplo, el dataset **A** se relaciona con **B**, el dataset **B** con **C**, y finalmente **C** establece una relación mediante `addSearch()` que apunta de regreso al dataset **A**. Esta cadena de dependencias ocultas no solo afecta los tiempos de carga, sino que rompe completamente las consultas SQL automatizadas y procesos de agrupación que el framework intenta resolver en segundo plano.
+- Si los dos campos son obligatorios, ninguno de los dos registros se puede dar de alta primero.
+- Si hay llaves foráneas en la base, ninguno se puede borrar mientras el otro lo mencione.
 
-Para evitar este inconveniente que compromete la estabilidad de la aplicación, se recomienda planificar proactivamente la arquitectura de los datos antes de implementar las relaciones. Es fundamental revisar el diseño de los módulos y mantener una jerarquía estricta (por ejemplo, de catálogos maestros hacia transacciones u operaciones dependientes), asegurando que el flujo de dependencias avance en una sola dirección y nunca retorne a un punto de origen ya evaluado.
+La regla práctica: las transacciones buscan en los catálogos, y los catálogos en sus padres. El camino contrario (los pedidos de un cliente) se muestra como [detalle](maestro-detalle.md) o como reporte. Una tabla que se apunta a sí misma, como un empleado con su jefe, es válida si el campo puede quedar vacío.
 
 ## Configuración de la grilla
 

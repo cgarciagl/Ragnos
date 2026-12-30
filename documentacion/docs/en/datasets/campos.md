@@ -177,7 +177,7 @@ $this->addField('orderDate', [
 ]);
 ```
 
-- Includes date/time picker (datepicker).
+- Uses the browser's date picker.
 
 ---
 

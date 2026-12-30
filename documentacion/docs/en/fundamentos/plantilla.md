@@ -213,73 +213,12 @@ class Exampledataset extends RDatasetController
 }
 ```
 
-## 📄 Dataset Template Documentation
+## Using the template
 
-### 🎯 Purpose
+1. **Copy** the code into `app/Controllers/Folder/Name.php`. Use a single capital letter per name (`Mymodule`, not `MyModule`): with two, the lowercase URL answers 404 on Linux.
+2. **Adjust** the namespace, class, table, primary key and fields. The table must already exist: Ragnos does not create it.
+3. **Open it** at `/folder/name`. There is nowhere to register it: with CodeIgniter's automatic routes, the screen and the [API](../avanzado/guia_modo_api.md) answer at that same address. If you use explicit routes, see [Configuration](configuracion.md).
+4. **Add it to the menu** in [`app/Config/RagnosMenu.php`](../frontend/personalizacion_ui.md#menu-declarativo-ragnosmenu).
+5. **Protect it**: `checkLogin()` only asks for a session. To decide who reads, edits or deletes, declare `setPermissions()` ([Authentication and permissions](../avanzado/autenticacion_integrada.md)).
 
-This template serves as a starting point for creating a new Dataset to be integrated into the project store. It provides the structure, conventions, and minimum recommended fields for the Dataset to function correctly in the existing flow.
-
-### 📝 Basic Instructions
-
-1. **Duplicate:** Copy this file and place it in the appropriate path of the repository for the new Dataset.
-2. **Adjust:** Modify class names, tables, and fields according to your needs (see "Conventions").
-3. **Register:** Define the Dataset in the store module/manifest so it becomes available in the interface and API.
-
-### 🏷 Naming Conventions
-
-- **Class/Model:** `PascalCase` (e.g., `MyDataset`).
-- **DB Table:** `snake_case` plural (e.g., `my_datasets`).
-- **Fields:** `snake_case` (e.g., `creation_date`, `user_id`).
-- **Slug/Public Identifier:** `kebab-case` (e.g., `my-dataset`).
-
-### 🏗 Recommended Structure
-
-- **Metadata:** Name, slug, short description, version, author/contact.
-- **Data Schema:** List of fields with name, type (`string`, `integer`, `boolean`, `date`, `json`, etc.), nullability, and default values.
-- **Relationships:** Define `belongsTo`/`hasMany`/`hasOne` relationships with other tables (indicating FK).
-- **Indexes:** Declare indexes for search fields and foreign keys.
-
-### 🗄 Migrations and Schema
-
-- **Migration:** Create a migration that generates the table with all fields and constraints.
-- **Foreign Keys:** Include `ON DELETE`/`ON UPDATE` according to business logic.
-- **Optimization:** Add indexes for frequent queries.
-
-### ✅ Validations and Types
-
-- **Server:** Specify validations (required, format, range) and expected types.
-- **UI:** Map validations to interface forms to offer consistent feedback.
-
-### 🛒 Store Registration
-
-- **Manifest:** Add the Dataset to the Dataset list so the store recognizes it.
-- **API:** Provide endpoints or adapters for CRUD according to project architecture.
-- **Security:** Include necessary permissions and roles to access or modify the Dataset.
-
-### 🧩 Placeholder Examples (Replace with real ones)
-
-- **Class name:** `MyDataset`
-- **Table:** `my_datasets`
-- **Fields:**
-  - `id` (PK)
-  - `title` (string)
-  - `description` (text)
-  - `published` (boolean)
-  - `created_at` (datetime)
-  - `user_id` (FK)
-
-### 🧪 Testing and Verification
-
-1. Create **unit tests** for validations and models.
-2. Test **migrations** on a DB copy and verify referential integrity.
-3. Verify **registration and visibility** in the store interface.
-
-### 💡 Best Practices
-
-- **Self-documentation:** Maintain documentation within the Dataset itself (metadata) to facilitate discovery.
-- **Versioning:** Control schema changes and document incompatible migrations.
-- **Compatibility:** Avoid _breaking_ changes in public fields without prior migrations and communication to consumers.
-
-> **Final Notes:** Ensure you adapt names and types to your domain logic. This template is a guide; review your project's database policies, security, and permissions before publishing the Dataset.
-
-With this template and guide, you should be ready to create a new Dataset that integrates perfectly into your project!
+The types and options of each field are in [Field types](../datasets/campos.md), and relationships (`addSearch`, master-detail) in [Datasets](../datasets/datasets.md). Validations are written once, in `rules`, and checked on the server.

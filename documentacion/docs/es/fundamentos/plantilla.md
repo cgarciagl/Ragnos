@@ -213,73 +213,12 @@ class Ejemplodataset extends RDatasetController
 }
 ```
 
-## 📄 Documentación de la plantilla de Dataset
+## Usar la plantilla
 
-### 🎯 Propósito
+1. **Copia** el código en `app/Controllers/Carpeta/Nombre.php`. Usa una sola mayúscula por nombre (`Mimodulo`, no `MiModulo`): con dos, la URL en minúsculas responde 404 en Linux.
+2. **Ajusta** el espacio de nombres, la clase, la tabla, la llave primaria y los campos. La tabla ya debe existir: Ragnos no la crea.
+3. **Ábrelo** en `/carpeta/nombre`. No hay que registrarlo en ningún lado: con las rutas automáticas de CodeIgniter, la pantalla y la [API](../avanzado/guia_modo_api.md) responden en esa misma dirección. Si usas rutas explícitas, revisa [Configuración](configuracion.md).
+4. **Agrégalo al menú** en [`app/Config/RagnosMenu.php`](../frontend/personalizacion_ui.md#menu-declarativo-ragnosmenu).
+5. **Protégelo**: `checkLogin()` solo pide una sesión. Para decidir quién lee, edita o borra, declara `setPermissions()` ([Autenticación y permisos](../avanzado/autenticacion_integrada.md)).
 
-Esta plantilla sirve como punto de partida para crear un nuevo Dataset que se integrará en la tienda (store) del proyecto. Proporciona la estructura, convenciones y campos mínimos recomendados para que el Dataset funcione correctamente en el flujo existente.
-
-### 📝 Instrucciones básicas
-
-1. **Duplicar:** Copia este archivo y colócalo en la ruta adecuada del repositorio para el nuevo Dataset.
-2. **Ajustar:** Modifica los nombres de clases, tablas y campos según tus necesidades (ver "Convenciones").
-3. **Registrar:** Define el Dataset en el módulo/manifest de la tienda para que quede disponible en la interfaz y en la API.
-
-### 🏷 Convenciones de nombres
-
-- **Clase/Modelo:** `PascalCase` (por ejemplo, `MiDataset`).
-- **Tabla en BD:** `snake_case` plural (por ejemplo, `mi_datasets`).
-- **Campos:** `snake_case` (por ejemplo, `fecha_creacion`, `usuario_id`).
-- **Slug/identificador público:** `kebab-case` (por ejemplo, `mi-dataset`).
-
-### 🏗 Estructura recomendada
-
-- **Metadatos:** Nombre, slug, descripción corta, versión, autor/contacto.
-- **Esquema de datos:** Lista de campos con nombre, tipo (`string`, `integer`, `boolean`, `date`, `json`, etc.), nulabilidad y valores por defecto.
-- **Relaciones:** Definir relaciones `belongsTo`/`hasMany`/`hasOne` con otras tablas (indicando FK).
-- **Índices:** Declarar índices para campos de búsqueda y claves foráneas.
-
-### 🗄 Migraciones y esquema
-
-- **Migración:** Crear una migración que genere la tabla con todos los campos y restricciones.
-- **Claves foráneas:** Incluir `ON DELETE`/`ON UPDATE` según la lógica de negocio.
-- **Optimización:** Añadir índices para consultas frecuentes.
-
-### ✅ Validaciones y tipos
-
-- **Servidor:** Especificar validaciones (requerido, formato, rango) y tipos esperados.
-- **UI:** Mapear validaciones a los formularios de la interfaz para ofrecer feedback consistente.
-
-### 🛒 Registro en la tienda (store)
-
-- **Manifest:** Añadir el Dataset al listado de Datasets para que la tienda lo reconozca.
-- **API:** Proveer endpoints o adaptadores para CRUD según la arquitectura del proyecto.
-- **Seguridad:** Incluir permisos y roles necesarios para acceder o modificar el Dataset.
-
-### 🧩 Ejemplo de placeholders (sustituir por reales)
-
-- **Nombre clase:** `MiDataset`
-- **Tabla:** `mi_datasets`
-- **Campos:**
-  - `id` (PK)
-  - `titulo` (string)
-  - `descripcion` (text)
-  - `publicado` (boolean)
-  - `creado_en` (datetime)
-  - `usuario_id` (FK)
-
-### 🧪 Pruebas y verificación
-
-1. Crear **pruebas unitarias** para validaciones y modelos.
-2. Probar **migraciones** en una copia de la BD y verificar la integridad referencial.
-3. Verificar el **registro y visibilidad** en la interfaz de la tienda.
-
-### 💡 Buenas prácticas
-
-- **Autodocumentación:** Mantener la documentación dentro del propio Dataset (metadatos) para facilitar su descubrimiento.
-- **Versionado:** Controlar cambios en el esquema y documentar migraciones incompatibles.
-- **Compatibilidad:** Evitar cambios _breaking_ en campos públicos sin migraciones previas y comunicación a los consumidores.
-
-> **Notas finales:** Asegúrate de adaptar los nombres y tipos a la lógica de tu dominio. Esta plantilla es una guía; revisa las políticas de la base de datos, seguridad y permisos de tu proyecto antes de publicar el Dataset.
-
-¡Con esta plantilla y guía, deberías estar listo para crear un nuevo Dataset que se integre perfectamente en tu proyecto!
+Los tipos y opciones de cada campo están en [Tipos de campo](../datasets/campos.md), y las relaciones (`addSearch`, maestro-detalle) en [Datasets](../datasets/datasets.md). Las validaciones se escriben una sola vez, en `rules`, y se comprueban en el servidor.

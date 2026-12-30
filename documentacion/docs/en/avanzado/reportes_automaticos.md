@@ -368,18 +368,15 @@ Add indexes to the fields people often filter by. More details and measurements 
 
 Although the generator is automatic, you can influence its behavior:
 
-### Controlling Which Fields Are Filterable
+### Which fields appear as filters
 
-By defining fields as `hidden` or with specific rules, you can control whether they appear in filters:
+The generator offers every field of the dataset as a filter, including computed (`query`) and `hidden` ones. It only leaves out:
 
-```php
-// This field will NOT appear in filters (it is hidden and calculated)
-$this->addField('internalCode', [
-    'label' => 'Internal Code',
-    'type'  => 'hidden',
-    'query' => 'MD5(customerNumber)'
-]);
-```
+- The primary key.
+- Fields with the `is_unique` rule.
+- Fields of type `fileupload`, `imageupload` and `password`.
+
+There is no option to hide a specific field. If a piece of data must not be seen in reports, do not declare it in the dataset.
 
 ### Programmatic Methods
 

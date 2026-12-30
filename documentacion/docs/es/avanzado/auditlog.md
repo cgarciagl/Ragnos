@@ -32,24 +32,15 @@ class Logstemporales extends RDatasetController
 }
 ```
 
-### Uso en Modelos Manuales
+### Lo que no se registra
 
-Para activar el registro de auditoría en un modelo personalizado (que no es gestionado por un Dataset), debe establecer la propiedad `$enableAudit` en `true`. Este modelo debe estar utilizando el `CrudOperationsTrait` (o heredar de una clase base que lo use, como `RDatasetModel`).
+La auditoría la escribe el guardado del dataset: el formulario, la API, la importación, las acciones masivas y el servidor MCP. Lo que escribes por otro camino **no queda registrado**:
 
-```php
-class ClientesModel extends RDatasetModel
-{
-    protected $table = 'clientes';
-    protected $primaryKey = 'id_cliente';
+- Un modelo propio de CodeIgniter (`$modelo->insert()`, `update()`, `delete()`).
+- El Query Builder o SQL directo (`db_connect()->table(...)->update(...)`), también dentro de un hook.
+- Los cambios hechos fuera de la aplicación, por ejemplo con un cliente de base de datos.
 
-    // Habilitar auditoría automática para esta entidad
-    protected $enableAudit = true;
-
-    // ... definición de campos
-}
-```
-
-Al habilitar esta propiedad, todas las operaciones de inserción, actualización y eliminación realizadas a través del controlador/modelo serán interceptadas y registradas automáticamente sin necesidad de código adicional en sus controladores.
+Si un cambio debe quedar en la bitácora, hazlo a través del dataset.
 
 ## Funcionamiento Interno
 

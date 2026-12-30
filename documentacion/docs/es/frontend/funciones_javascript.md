@@ -337,12 +337,15 @@ RagnosUtils.showControllerTableIn(
 
 ## `RagnosUtils.showControllerReportIn(selector, controller)`
 
-Similar a `showControllerTableIn`, pero diseñada específicamente para cargar vistas de reportes generadas por el controlador.
+Similar a `showControllerTableIn`, pero para insertar un resumen de solo lectura. Llama al método `reportByAjax` del controlador y pone en el elemento el HTML que devuelve.
+
+!!! warning "`reportByAjax` lo escribes tú"
+    Los datasets no traen ese método. Declara en tu controlador un `public function reportByAjax()` que devuelva el HTML; si no existe, la petición responde 404 y el elemento queda como estaba.
 
 ### Parámetros
 
 - **`selector`** (string | DOM Element): Selector CSS o elemento donde se inyectará el reporte.
-- **`controller`** (string): Nombre del controlador. Internamente llama al método `reportByAjax` del controlador.
+- **`controller`** (string): Ruta del controlador, sin parámetros. Para enviar parámetros, usa `getValue("ruta/reportByAjax", {...})` y `setHtml()`.
 
 ### Ejemplo de uso
 

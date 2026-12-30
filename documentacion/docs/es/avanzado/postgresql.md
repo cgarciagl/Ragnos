@@ -206,7 +206,7 @@ Debes ver al menos `gen_usuarios`, `gen_gruposdeusuarios`, `gen_audit_logs` y `c
 
 !!! note "¿Y `php spark migrate`?"
 
-    Las tablas base se crean con el script, no con migraciones. La única migración de Ragnos (`WidenPasswordColumn`) agranda la columna de contraseñas en instalaciones antiguas de MySQL; en PostgreSQL la columna ya nace con el tamaño correcto, así que correrla no cambia nada. Tus propias migraciones sí funcionan en PostgreSQL, siempre que usen el Forge de CodeIgniter y no SQL de MySQL.
+    Las tablas base se crean con el script, no con migraciones. Las migraciones que trae Ragnos sirven para poner al día una base creada con una versión anterior (columnas y tablas nuevas); en una instalación nueva el script ya lo incluye todo, así que correrlas no cambia nada. Tus propias migraciones sí funcionan en PostgreSQL, siempre que usen el Forge de CodeIgniter y no SQL de MySQL.
 
 ## 6. Comprobar que todo funciona
 

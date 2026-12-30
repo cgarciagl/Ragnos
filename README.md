@@ -37,7 +37,7 @@ Instead of writing boilerplate code, you define your data structure and business
 | ------------------------------- | --------------------------------------------------------------------------------------------- |
 | **💾 Declarative Datasets**     | Define data structure once, get a fully functional CRUD module with APIs automatically        |
 | **🔌 Hybrid Core (HTML + API)** | Your admin panel automatically serves as a secure RESTful API for mobile and modern frontends |
-| **🛡️ Enterprise Security**      | RBAC, immutable audit logs, and automatic OWASP Top 10 mitigation out of the box              |
+| **🛡️ Enterprise Security**      | Per-group permissions, audit log, two-step login, and CSRF, XSS and SQL injection protection  |
 | **⚡ Zero Configuration**       | Works instantly with smart defaults; customize only what you need                             |
 | **📊 Advanced Data Tables**     | Built-in search, filtering, pagination, and sorting with DataTables integration               |
 | **🎨 Beautiful UI**             | AdminLTE 4 provides a modern, fully responsive interface ready for production                 |

@@ -1,6 +1,13 @@
 # Helpers y Utilidades PHP
 
-Ragnos incluye una colección de funciones auxiliares (helpers) globales diseñadas para agilizar tareas comunes y mejorar el rendimiento de la aplicación. Estas funciones están disponibles en todo el framework automáticamente.
+Ragnos incluye una colección de funciones auxiliares (helpers) globales diseñadas para agilizar tareas comunes y mejorar el rendimiento de la aplicación.
+
+!!! note "Dónde están disponibles"
+    En los datasets, las consultas (`RQueryController`) y los tableros, y en sus vistas, ya están cargadas, salvo las de Excel y CSV, que se cargan con `helper()` como muestra cada ejemplo. En cualquier otro controlador, en un comando de `spark` o en una librería, cárgalas tú antes de usarlas:
+
+    ```php
+    helper(['Ragnos\Helpers\utiles_helper', 'Ragnos\Helpers\ragnos_helper']);
+    ```
 
 ## Gestión de Base de Datos y Caché
 
@@ -210,6 +217,8 @@ arrayToXLSXFile($clientes, 'clientes_vip.xlsx', true, 'Clientes VIP', [
 
 Convierte contenido HTML (tablas simples o reportes complejos de Ragnos con títulos, filtros activos, fecha/hora, grupos de corte de control, subtotales y resumen general) en un archivo nativo de Microsoft Excel (`.xlsx`) sin necesidad de librerías externas o dependencias como PhpSpreadsheet.
 
+Los números sin símbolo llegan a Excel como números; los importes con símbolo (`$1,234.50`) y las fechas llegan como texto, tal como se ven. Para entregar importes con los que se pueda calcular, usa `arrayToXLSXFile()` con los valores sin formato.
+
 Preserva fielmente la jerarquía visual del reporte, ajusta los anchos de columna automáticamente para evitar textos truncados y aplica una paleta de estilos ejecutiva con colores diferenciados para cabeceras, grupos, subtotales y totales generales.
 
 ```php
@@ -275,9 +284,13 @@ $reporte->exportToXLSX(WRITEPATH . 'reportes/margen.xlsx', false);
 ```
 
 ##### 3. Descarga Directa Vía Parámetro GET
-Cualquier controlador que invoque `$reporte->render()` soporta exportación inmediata a `.xlsx` simplemente añadiendo `?export=xlsx` a la URL:
-```text
-http://localhost/ragnos/public/index.php/tienda/reportes/mejoresempleados?export=xlsx
+Cuando la URL lleva `?export=xlsx`, `$reporte->render()` devuelve la respuesta con el archivo en lugar del HTML. Devuélvela tal cual, antes de insertar el reporte en una vista; si no, la petición termina en un error 500:
+```php
+$contenido = $reporte->render();
+if (! is_string($contenido)) {
+    return $contenido;   // ?export=xlsx: es el archivo
+}
+return view('admin/reporte_view', ['contenido' => $contenido]);
 ```
 
 

@@ -7,7 +7,7 @@ A dataset (`RDatasetController`) is the core concept of Ragnos for **declarative
 The framework uses this definition to automatically generate:
 
 - User Interfaces (Forms and Grids/Lists).
-- Input Validations (Backend and Frontend).
+- Input validation, checked on the server for the form, the API and the import.
 - SQL Queries and Database Persistence.
 - API Responses.
 
@@ -155,7 +155,7 @@ With soft deletes enabled:
 - The [Audit Log](../avanzado/auditlog.md) still records the operation as `DELETE`, with a full copy of the record.
 
 !!! note "Searches and reports"
-    The automatic filter applies to the grid, the API listing, operations by ID (read, edit, delete, history), and the advanced report. If a soft-deleted dataset is used as the source of an `addSearch` or in your own queries, add the `deleted_at IS NULL` condition in `_filters()` or in your SQL.
+    The automatic filter applies to the grid, the API listing, operations by ID (read, edit, delete, history), the advanced report, and the search window of an `addSearch` pointing to the dataset. In your own queries (reports, dashboards), add the `deleted_at IS NULL` condition yourself.
 
 ## Removing Inherited Fields (`removeField`)
 
@@ -516,13 +516,14 @@ Another key advantage is that fields associated via `addSearch` automatically be
 - **No Manual Joins**: The framework manages the underlying queries.
 - **Superior UX**: Intuitive selectors searching by multiple relevant attributes.
 
-### Preventing Circular References
+### Circular references
 
-When using the `addSearch()` function to relate datasets, it is critically important to ensure that no circular references are introduced, whether directly or indirectly. A direct circular reference occurs when dataset **A** defines a search towards dataset **B**, and in turn, dataset **B** defines a search back towards dataset **A**. This creates an infinite loop that can deplete server resources and cause the system to fail unexpectedly when trying to resolve the mutual dependency.
+Avoid having two datasets look each other up with `addSearch()` (**A** looks up **B** and **B** looks up **A**), also through intermediaries (**A** → **B** → **C** → **A**). Ragnos does not enter a loop, because for each lookup it only reads the neighboring dataset; the problem is in data entry and in the data:
 
-The problem tends to be even harder to detect when dealing with indirect circular references. For instance, dataset **A** relates to **B**, dataset **B** relates to **C**, and finally, **C** establishes a relationship via `addSearch()` pointing back to dataset **A**. This chain of hidden dependencies not only affects load times but completely breaks the automated SQL queries and grouping processes that the framework attempts to resolve in the background.
+- If both fields are required, neither record can be created first.
+- If the database has foreign keys, neither can be deleted while the other mentions it.
 
-To avoid this issue that compromises the application's stability, it is strongly recommended to proactively plan the data architecture before implementing relationships. It is essential to review the module design and maintain a strict hierarchy (for example, from master catalogs down to dependent transactions or operations), ensuring that the flow of dependencies always moves in a single direction and never returns to a previously evaluated origin point.
+The practical rule: transactions look up catalogs, and catalogs look up their parents. The opposite direction (a customer's orders) is shown as a [detail](maestro-detalle.md) or as a report. A table that points to itself, such as an employee with their boss, is fine if the field can be left empty.
 
 ## Grid Configuration
 

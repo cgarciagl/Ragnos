@@ -506,7 +506,7 @@ php spark ragnos:openapi --format yaml --output writable/openapi.yaml
 
 ## Cliente de pruebas incluido (`apitest/`)
 
-El repositorio incluye en la carpeta `apitest/` una pequeña aplicación web (HTML + JavaScript, sin dependencias de compilación) para probar el modo API sin instalar Postman ni escribir código:
+El repositorio incluye en la carpeta `apitest/` una pequeña aplicación web (HTML + JavaScript, sin dependencias de compilación) para probar el modo API sin instalar Postman ni escribir código. No viene en el ZIP ni en la instalación con Composer: descarga la carpeta de [GitHub](https://github.com/cgarciagl/Ragnos/tree/main/apitest) y cópiala en la raíz de tu proyecto. La herramienta:
 
 - Inicia sesión y obtiene el token Bearer.
 - Lee la especificación OpenAPI y descubre automáticamente los datasets publicados.

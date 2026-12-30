@@ -368,18 +368,15 @@ Añade índices en los campos por los que se filtra a menudo. Más detalles y me
 
 Aunque el generador es automático, puedes influir en su comportamiento:
 
-### Controlar qué Campos son Filtrables
+### Qué campos aparecen como filtro
 
-Al definir campos como `hidden` o con reglas específicas, puedes controlar su aparición en filtros:
+El generador ofrece como filtro todos los campos del dataset, también los calculados (`query`) y los de tipo `hidden`. Solo deja fuera:
 
-```php
-// Este campo NO aparecerá en filtros (es hidden y calculado)
-$this->addField('internalCode', [
-    'label' => 'Código Interno',
-    'type'  => 'hidden',
-    'query' => 'MD5(customerNumber)'
-]);
-```
+- La llave primaria.
+- Los campos con la regla `is_unique`.
+- Los de tipo `fileupload`, `imageupload` y `password`.
+
+No hay una opción para ocultar un campo concreto. Si un dato no debe verse en los reportes, no lo declares en el dataset.
 
 ### Métodos Programáticos
 
