@@ -35,6 +35,8 @@ namespace App\Controllers\RagnosTestFixtures {
 
         public function _afterRestore(array $record)
         {
+            // $this->db existe, igual que en los demás ganchos
+            $this->db->table('restaurables')->where('id', $record['id'])->countAllResults();
             self::$restored[] = $record;
             if (self::$fail) {
                 raise('No se admite');

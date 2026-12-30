@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Ragnos\Audit;
 
+use CodeIgniter\Config\Services;
 use CodeIgniter\Database\ConnectionInterface;
 use Ragnos\Controllers\RDatasetController;
 
@@ -46,6 +47,8 @@ final class RecordRestorer
         $denied = false;
         foreach ($this->datasets($table, $data['dataset'] ?? null) as $class) {
             $result = RDatasetController::probeDataset($class, static function (RDatasetController $c) use ($table, $row, $data, $auditId): ?array {
+                // Los ganchos del dataset esperan $this->db, como en una petición normal.
+                $c->initController(Services::request(), Services::response(), Services::logger());
                 $model = $c->getModel();
                 if ($model->table !== $table) {
                     return null;
