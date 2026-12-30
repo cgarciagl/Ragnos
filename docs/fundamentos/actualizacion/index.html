@@ -413,6 +413,7 @@
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>git<span class="w"> </span>checkout<span class="w"> </span>--theirs<span class="w"> </span>app/Libraries/MenuBuilder.php<span class="w">  </span><span class="c1"># quedarte con el de Ragnos</span>
 </code></pre></div>
 <p>O abre el archivo y decide entre las marcas <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code> y <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code>: arriba está lo tuyo y abajo lo de Ragnos. Al terminar, <code>git add</code> de cada archivo resuelto. Los conflictos más comunes son <code>app/Libraries/MenuBuilder.php</code> (si agregaste entradas al menú) y <code>app/Views/admin/login.php</code> (si pusiste tu logo o tus textos).</p>
+<p><code>--theirs</code> cambia <strong>todo</strong> el archivo por el de Ragnos. No lo uses en <code>app/Config/</code>: perderías tu configuración. Esos archivos resuélvelos a mano.</p>
 <p>Comprueba que no quede ninguna marca; este comando no debe mostrar nada:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>grep<span class="w"> </span>-rnE<span class="w"> </span><span class="s1">'^(&lt;&lt;&lt;&lt;&lt;&lt;&lt;|&gt;&gt;&gt;&gt;&gt;&gt;&gt;)'</span><span class="w"> </span>app<span class="w"> </span>public/assets/js/custom.js<span class="w"> </span>public/assets/css/custom.css
 </code></pre></div>

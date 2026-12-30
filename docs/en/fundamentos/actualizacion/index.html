@@ -413,6 +413,7 @@
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>git<span class="w"> </span>checkout<span class="w"> </span>--theirs<span class="w"> </span>app/Libraries/MenuBuilder.php<span class="w">  </span><span class="c1"># keep the Ragnos one</span>
 </code></pre></div>
 <p>Or open the file and decide between the <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code> and <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code> marks: yours is above and the Ragnos one below. When you finish, <code>git add</code> each resolved file. The most common conflicts are <code>app/Libraries/MenuBuilder.php</code> (if you added menu entries) and <code>app/Views/admin/login.php</code> (if you put in your logo or your texts).</p>
+<p><code>--theirs</code> replaces the <strong>whole</strong> file with the Ragnos one. Don't use it in <code>app/Config/</code>: you would lose your settings. Resolve those files by hand.</p>
 <p>Check that no marks are left; this command must show nothing:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>grep<span class="w"> </span>-rnE<span class="w"> </span><span class="s1">'^(&lt;&lt;&lt;&lt;&lt;&lt;&lt;|&gt;&gt;&gt;&gt;&gt;&gt;&gt;)'</span><span class="w"> </span>app<span class="w"> </span>public/assets/js/custom.js<span class="w"> </span>public/assets/css/custom.css
 </code></pre></div>
