@@ -41,6 +41,7 @@ final class ChatAccess
         if ($config->hiddenFields() === []) {
             return [];
         }
+        helper(['Ragnos\Helpers\utiles_helper', 'Ragnos\Helpers\ragnos_helper']); // el doctor corre sin ellos
         // Solo lee los nombres de los campos: no depende de los permisos de nadie.
         $anyone = new class () implements McpIdentity {
             public function checkLogin(): bool { return true; }
