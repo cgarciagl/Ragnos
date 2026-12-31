@@ -340,15 +340,12 @@
 </tbody>
 </table>
 <h2 id="instalacion">Instalación</h2>
-<p>La extensión se carga desde su carpeta:</p>
 <ol>
-<li>Descarga el código: <code>git clone https://github.com/cgarciagl/ragnos-devtools.git</code>, o en GitHub <strong>Code → Download ZIP</strong> y descomprímelo.</li>
-<li>Abre <code>chrome://extensions</code> y activa el <strong>Modo de desarrollador</strong>.</li>
-<li>Pulsa <strong>Cargar descomprimida</strong> y elige la carpeta <code>ragnos-devtools</code> (la que contiene <code>manifest.json</code>).</li>
+<li>Abre <a href="https://chromewebstore.google.com/detail/ragnos-devtools/ddngcmnjkbaoioajkidjdbkgcafnliga">Ragnos DevTools en la Chrome Web Store</a> y pulsa <strong>Añadir a Chrome</strong>.</li>
 <li>Abre tu aplicación, pulsa F12 y elige la pestaña <strong>Ragnos</strong>. Si no la ves, está en el menú <strong>»</strong>. Si las herramientas ya estaban abiertas, ciérralas y ábrelas de nuevo.</li>
 </ol>
-<p>No borres ni muevas la carpeta: Chrome lee la extensión desde ahí. Para actualizarla, descarga la versión nueva en la misma carpeta y pulsa el botón de recargar de la extensión en <code>chrome://extensions</code>. Si tenías una versión anterior a la 0.4.0, quítala y cárgala de nuevo: su identificador cambió.</p>
-<p>En Microsoft Edge los pasos son los mismos, desde <code>edge://extensions</code>.</p>
+<p>Chrome la actualiza solo. Si antes la cargaste desde una carpeta, quita esa copia en <code>chrome://extensions</code> antes de instalar la de la tienda.</p>
+<p>En Microsoft Edge se instala desde esa misma página: pulsa antes <strong>Permitir extensiones de otras tiendas</strong> en el aviso que muestra el navegador.</p>
 <h2 id="peticiones">Peticiones</h2>
 <p>Mientras DevTools está abierto, el panel anota las peticiones de tu aplicación con el nombre que tienen en Ragnos: «Clientes · Guardar» en lugar de <code>formProcess</code>. Las que fallaron llevan una ✗, y la pestaña muestra cuántas son. Elige una para ver:</p>
 <ul>
@@ -371,7 +368,7 @@
 <h2 id="ayudante">Archivo ayudante</h2>
 <p>Las consultas SQL, los permisos y las líneas de tu código no viajan en las respuestas de Ragnos. Para que la extensión los muestre, agrega un archivo a tu proyecto:</p>
 <ol>
-<li>Copia <code>helper/RagnosDevtools.php</code>, de la carpeta de la extensión, a <code>app/Config/</code>.</li>
+<li>Descarga <a href="https://github.com/cgarciagl/ragnos-devtools/blob/main/helper/RagnosDevtools.php"><code>RagnosDevtools.php</code></a> del repositorio de la extensión (botón <strong>Download raw file</strong>) y cópialo a <code>app/Config/</code>.</li>
 <li>
 <p>Al final de <code>app/Config/Events.php</code> agrega:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="x">if (ENVIRONMENT === 'development') {</span>

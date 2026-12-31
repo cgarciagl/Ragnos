@@ -340,15 +340,12 @@
 </tbody>
 </table>
 <h2 id="installation">Installation</h2>
-<p>The extension is loaded from its folder:</p>
 <ol>
-<li>Get the code: <code>git clone https://github.com/cgarciagl/ragnos-devtools.git</code>, or on GitHub <strong>Code → Download ZIP</strong> and unzip it.</li>
-<li>Open <code>chrome://extensions</code> and turn on <strong>Developer mode</strong>.</li>
-<li>Click <strong>Load unpacked</strong> and select the <code>ragnos-devtools</code> folder (the one that contains <code>manifest.json</code>).</li>
+<li>Open <a href="https://chromewebstore.google.com/detail/ragnos-devtools/ddngcmnjkbaoioajkidjdbkgcafnliga">Ragnos DevTools in the Chrome Web Store</a> and click <strong>Add to Chrome</strong>.</li>
 <li>Open your application, press F12 and choose the <strong>Ragnos</strong> tab. If you don't see it, it is in the <strong>»</strong> menu. If the tools were already open, close and reopen them.</li>
 </ol>
-<p>Don't delete or move the folder: Chrome reads the extension from there. To update it, download the new version into the same folder and click the extension's reload button in <code>chrome://extensions</code>. If you had a version earlier than 0.4.0, remove it and load it again: its identifier changed.</p>
-<p>In Microsoft Edge the steps are the same, from <code>edge://extensions</code>.</p>
+<p>Chrome updates it on its own. If you had loaded it from a folder, remove that copy in <code>chrome://extensions</code> before installing the one from the store.</p>
+<p>In Microsoft Edge you install it from that same page: first click <strong>Allow extensions from other stores</strong> in the notice the browser shows.</p>
 <h2 id="peticiones">Requests</h2>
 <p>While DevTools is open, the panel records your application's requests with the name they have in Ragnos: "Clientes · Save" instead of <code>formProcess</code>. The ones that failed carry a ✗, and the tab shows how many there are. Select one to see:</p>
 <ul>
@@ -371,7 +368,7 @@
 <h2 id="ayudante">Helper file</h2>
 <p>SQL queries, permissions and the lines of your code do not travel in Ragnos' responses. For the extension to show them, add a file to your project:</p>
 <ol>
-<li>Copy <code>helper/RagnosDevtools.php</code>, from the extension's folder, to <code>app/Config/</code>.</li>
+<li>Download <a href="https://github.com/cgarciagl/ragnos-devtools/blob/main/helper/RagnosDevtools.php"><code>RagnosDevtools.php</code></a> from the extension's repository (<strong>Download raw file</strong> button) and copy it to <code>app/Config/</code>.</li>
 <li>
 <p>At the end of <code>app/Config/Events.php</code> add:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="x">if (ENVIRONMENT === 'development') {</span>
