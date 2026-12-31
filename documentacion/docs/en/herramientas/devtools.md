@@ -14,16 +14,12 @@ It has three parts:
 
 ## Installation
 
-The extension is loaded from its folder:
+1. Open [Ragnos DevTools in the Chrome Web Store](https://chromewebstore.google.com/detail/ragnos-devtools/ddngcmnjkbaoioajkidjdbkgcafnliga) and click **Add to Chrome**.
+2. Open your application, press F12 and choose the **Ragnos** tab. If you don't see it, it is in the **»** menu. If the tools were already open, close and reopen them.
 
-1. Get the code: `git clone https://github.com/cgarciagl/ragnos-devtools.git`, or on GitHub **Code → Download ZIP** and unzip it.
-2. Open `chrome://extensions` and turn on **Developer mode**.
-3. Click **Load unpacked** and select the `ragnos-devtools` folder (the one that contains `manifest.json`).
-4. Open your application, press F12 and choose the **Ragnos** tab. If you don't see it, it is in the **»** menu. If the tools were already open, close and reopen them.
+Chrome updates it on its own. If you had loaded it from a folder, remove that copy in `chrome://extensions` before installing the one from the store.
 
-Don't delete or move the folder: Chrome reads the extension from there. To update it, download the new version into the same folder and click the extension's reload button in `chrome://extensions`. If you had a version earlier than 0.4.0, remove it and load it again: its identifier changed.
-
-In Microsoft Edge the steps are the same, from `edge://extensions`.
+In Microsoft Edge you install it from that same page: first click **Allow extensions from other stores** in the notice the browser shows.
 
 ## Requests { #peticiones }
 
@@ -56,7 +52,7 @@ It requires PyroStudio 2.0 or later, with **Settings > SQL Editor > Receive quer
 
 SQL queries, permissions and the lines of your code do not travel in Ragnos' responses. For the extension to show them, add a file to your project:
 
-1. Copy `helper/RagnosDevtools.php`, from the extension's folder, to `app/Config/`.
+1. Download [`RagnosDevtools.php`](https://github.com/cgarciagl/ragnos-devtools/blob/main/helper/RagnosDevtools.php) from the extension's repository (**Download raw file** button) and copy it to `app/Config/`.
 2. At the end of `app/Config/Events.php` add:
 
     ```php

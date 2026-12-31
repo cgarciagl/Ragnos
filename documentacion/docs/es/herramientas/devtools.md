@@ -14,16 +14,12 @@ Tiene tres partes:
 
 ## Instalación
 
-La extensión se carga desde su carpeta:
+1. Abre [Ragnos DevTools en la Chrome Web Store](https://chromewebstore.google.com/detail/ragnos-devtools/ddngcmnjkbaoioajkidjdbkgcafnliga) y pulsa **Añadir a Chrome**.
+2. Abre tu aplicación, pulsa F12 y elige la pestaña **Ragnos**. Si no la ves, está en el menú **»**. Si las herramientas ya estaban abiertas, ciérralas y ábrelas de nuevo.
 
-1. Descarga el código: `git clone https://github.com/cgarciagl/ragnos-devtools.git`, o en GitHub **Code → Download ZIP** y descomprímelo.
-2. Abre `chrome://extensions` y activa el **Modo de desarrollador**.
-3. Pulsa **Cargar descomprimida** y elige la carpeta `ragnos-devtools` (la que contiene `manifest.json`).
-4. Abre tu aplicación, pulsa F12 y elige la pestaña **Ragnos**. Si no la ves, está en el menú **»**. Si las herramientas ya estaban abiertas, ciérralas y ábrelas de nuevo.
+Chrome la actualiza solo. Si antes la cargaste desde una carpeta, quita esa copia en `chrome://extensions` antes de instalar la de la tienda.
 
-No borres ni muevas la carpeta: Chrome lee la extensión desde ahí. Para actualizarla, descarga la versión nueva en la misma carpeta y pulsa el botón de recargar de la extensión en `chrome://extensions`. Si tenías una versión anterior a la 0.4.0, quítala y cárgala de nuevo: su identificador cambió.
-
-En Microsoft Edge los pasos son los mismos, desde `edge://extensions`.
+En Microsoft Edge se instala desde esa misma página: pulsa antes **Permitir extensiones de otras tiendas** en el aviso que muestra el navegador.
 
 ## Peticiones { #peticiones }
 
@@ -56,7 +52,7 @@ Hace falta PyroStudio 2.0 o posterior, con **Configuración > Editor SQL > Recib
 
 Las consultas SQL, los permisos y las líneas de tu código no viajan en las respuestas de Ragnos. Para que la extensión los muestre, agrega un archivo a tu proyecto:
 
-1. Copia `helper/RagnosDevtools.php`, de la carpeta de la extensión, a `app/Config/`.
+1. Descarga [`RagnosDevtools.php`](https://github.com/cgarciagl/ragnos-devtools/blob/main/helper/RagnosDevtools.php) del repositorio de la extensión (botón **Download raw file**) y cópialo a `app/Config/`.
 2. Al final de `app/Config/Events.php` agrega:
 
     ```php
