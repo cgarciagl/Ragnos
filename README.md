@@ -201,6 +201,7 @@ class Tasks extends RDatasetController
 - 📖 **[Official Documentation](https://ragnos.build/docs/)** — Guides, API reference, and examples
 - 📚 **[Official Manual](https://leanpub.com/ragnosfromzerotopro)** — Comprehensive guide to mastering Ragnos
 - 🌐 **[Live Demo](https://ragnos.yupii.org/)** — See Ragnos in action
+- 🧩 **[Ragnos DevTools](https://chromewebstore.google.com/detail/ragnos-devtools/ddngcmnjkbaoioajkidjdbkgcafnliga)** — Free Chrome extension that explains each request: validation errors, permissions and SQL ([guide](https://ragnos.build/docs/en/herramientas/devtools/))
 - 💬 **[Discord Community](https://discord.gg/4z7tCxA4Fp)** — Connect with developers and get support
 - 🔗 **[GitHub Repository](https://github.com/cgarciagl/Ragnos)** — Source code and issue tracking
 

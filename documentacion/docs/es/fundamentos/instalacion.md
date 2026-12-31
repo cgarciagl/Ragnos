@@ -391,6 +391,10 @@ Cámbiala en cuanto entres. Si cargaste la demo, verás el panel de ventas y los
 
 Para conocer los permisos de usuario predeterminados y explorar los datos de ejemplo (**Classicmodels**), consulta [Base de Datos Demo](base_de_datos_demo.md).
 
+!!! tip "Recomendado: Ragnos DevTools"
+
+    Si vas a programar con Ragnos, instala [Ragnos DevTools](https://chromewebstore.google.com/detail/ragnos-devtools/ddngcmnjkbaoioajkidjdbkgcafnliga), su extensión gratuita para Chrome. Con F12 ves qué hizo cada petición: qué campo falló, qué permiso faltó y qué SQL se ejecutó. La [guía de la extensión](../herramientas/devtools.md) explica cómo usarla.
+
 ## Si algo falla
 
 Primero ejecuta el doctor de Ragnos en la carpeta del proyecto. Revisa la versión de PHP y sus extensiones, el `.env` (incluido que haya **un solo** bloque de base de datos activo), `app.baseURL`, los permisos de `writable/`, la conexión, las tablas base, las migraciones y si `admin` sigue con la contraseña de ejemplo. Cada problema viene con la forma de resolverlo:

@@ -98,3 +98,4 @@ Ready! You should see:
 
 - Add this new module to the menu in `app/Config/RagnosMenu.php` (see [Declarative menu](../frontend/personalizacion_ui.md#declarative-menu-ragnosmenu)), or generate it with `--menu` next time.
 - Learn about more field types in [Field Reference](../datasets/campos.md).
+- Something isn't saved or doesn't show up? [Ragnos DevTools](../herramientas/devtools.md), the Chrome extension ([install](https://chromewebstore.google.com/detail/ragnos-devtools/ddngcmnjkbaoioajkidjdbkgcafnliga)), shows you the reason in each request.

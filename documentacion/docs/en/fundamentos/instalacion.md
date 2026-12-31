@@ -391,6 +391,10 @@ Change it as soon as you're in. If you loaded the demo, you'll see the sales das
 
 To learn about the default user permissions and explore the sample data (**Classicmodels**), see [Demo Database](demo_database.md).
 
+!!! tip "Recommended: Ragnos DevTools"
+
+    If you are going to develop with Ragnos, install [Ragnos DevTools](https://chromewebstore.google.com/detail/ragnos-devtools/ddngcmnjkbaoioajkidjdbkgcafnliga), its free Chrome extension. With F12 you see what each request did: which field failed, which permission was missing and which SQL ran. The [extension's guide](../herramientas/devtools.md) explains how to use it.
+
 ## If Something Fails
 
 First run the Ragnos doctor in the project folder. It checks the PHP version and extensions, the `.env` (including that **only one** database block is active), `app.baseURL`, `writable/` permissions, the connection, the base tables, migrations, and whether `admin` still has the sample password. Every problem comes with how to fix it:

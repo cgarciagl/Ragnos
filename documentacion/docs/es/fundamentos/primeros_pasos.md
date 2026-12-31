@@ -98,3 +98,4 @@ class Tareas extends RDatasetController
 
 - Agrega este nuevo módulo al menú en `app/Config/RagnosMenu.php` (ver [Menú declarativo](../frontend/personalizacion_ui.md#menu-declarativo-ragnosmenu)), o genéralo con `--menu` la próxima vez.
 - Aprende sobre más tipos de campos en [Referencia de Campos](../datasets/campos.md).
+- ¿Algo no se guarda o no aparece? [Ragnos DevTools](../herramientas/devtools.md), la extensión para Chrome ([instalar](https://chromewebstore.google.com/detail/ragnos-devtools/ddngcmnjkbaoioajkidjdbkgcafnliga)), te muestra el motivo en cada petición.

@@ -54,7 +54,7 @@ Personalización de la interfaz. Aprende a modificar [Menús o Temas](frontend/p
 **🔥 Herramientas**
 [PyroStudio](herramientas/pyrostudio.md), el cliente de bases de datos de escritorio del mismo autor de Ragnos: genera tus datasets con un clic derecho, carga los scripts, administra la base de producción por un túnel HTTP y protege tus datos con su Modo Seguro.
 
-[Ragnos DevTools](herramientas/devtools.md), la extensión para Chrome que explica cada petición de tu aplicación: qué falló, qué permisos se aplicaron y qué consultas SQL se ejecutaron.
+[Ragnos DevTools](herramientas/devtools.md), la extensión para Chrome que explica cada petición de tu aplicación: qué falló, qué permisos se aplicaron y qué consultas SQL se ejecutaron. Se instala gratis desde la [Chrome Web Store](https://chromewebstore.google.com/detail/ragnos-devtools/ddngcmnjkbaoioajkidjdbkgcafnliga).
 
 !!! info "Demo en vivo"
 
