@@ -682,6 +682,10 @@
 <p>The public folder is called <code>public</code> by default. If your server requires another name (for example, <code>content</code> or <code>public_html</code>), you can change it; see <a href="../configuracion/#public-folder-public">Public folder</a> for the steps.</p>
 </div>
 <p>To learn about the default user permissions and explore the sample data (<strong>Classicmodels</strong>), see <a href="../demo_database/">Demo Database</a>.</p>
+<div class="admonition tip">
+<p class="admonition-title">Recommended: Ragnos DevTools</p>
+<p>If you are going to develop with Ragnos, install <a href="https://chromewebstore.google.com/detail/ragnos-devtools/ddngcmnjkbaoioajkidjdbkgcafnliga">Ragnos DevTools</a>, its free Chrome extension. With F12 you see what each request did: which field failed, which permission was missing and which SQL ran. The <a href="../../herramientas/devtools/">extension's guide</a> explains how to use it.</p>
+</div>
 <h2 id="if-something-fails">If Something Fails</h2>
 <p>First run the Ragnos doctor in the project folder. It checks the PHP version and extensions, the <code>.env</code> (including that <strong>only one</strong> database block is active), <code>app.baseURL</code>, <code>writable/</code> permissions, the connection, the base tables, migrations, and whether <code>admin</code> still has the sample password. Every problem comes with how to fix it:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>php<span class="w"> </span>spark<span class="w"> </span>ragnos:doctor<span class="w"> </span>--lang<span class="w"> </span>en<span class="w">   </span><span class="c1"># Spanish by default</span>

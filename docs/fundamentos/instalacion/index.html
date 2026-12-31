@@ -682,6 +682,10 @@
 <p>La carpeta pública se llama <code>public</code> por defecto. Si tu servidor exige otro nombre (por ejemplo, <code>content</code> o <code>public_html</code>), puedes cambiarlo; consulta <a href="../configuracion/#carpeta-publica-public">Carpeta pública</a> para ver los pasos.</p>
 </div>
 <p>Para conocer los permisos de usuario predeterminados y explorar los datos de ejemplo (<strong>Classicmodels</strong>), consulta <a href="../base_de_datos_demo/">Base de Datos Demo</a>.</p>
+<div class="admonition tip">
+<p class="admonition-title">Recomendado: Ragnos DevTools</p>
+<p>Si vas a programar con Ragnos, instala <a href="https://chromewebstore.google.com/detail/ragnos-devtools/ddngcmnjkbaoioajkidjdbkgcafnliga">Ragnos DevTools</a>, su extensión gratuita para Chrome. Con F12 ves qué hizo cada petición: qué campo falló, qué permiso faltó y qué SQL se ejecutó. La <a href="../../herramientas/devtools/">guía de la extensión</a> explica cómo usarla.</p>
+</div>
 <h2 id="si-algo-falla">Si algo falla</h2>
 <p>Primero ejecuta el doctor de Ragnos en la carpeta del proyecto. Revisa la versión de PHP y sus extensiones, el <code>.env</code> (incluido que haya <strong>un solo</strong> bloque de base de datos activo), <code>app.baseURL</code>, los permisos de <code>writable/</code>, la conexión, las tablas base, las migraciones y si <code>admin</code> sigue con la contraseña de ejemplo. Cada problema viene con la forma de resolverlo:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>php<span class="w"> </span>spark<span class="w"> </span>ragnos:doctor<span class="w">            </span><span class="c1"># en inglés: php spark ragnos:doctor --lang en</span>
