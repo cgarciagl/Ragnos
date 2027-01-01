@@ -226,7 +226,7 @@ Para conectar o Ragnos a um banco Firebird já existente:
 
 ## 11. Solução de problemas
 
-- **`falta a extensão pdo_firebird do PHP`:** no Linux instale `php8.3-interbase`; no Windows habilite `extension=pdo_firebird` no `php.ini` e verifique se `fbclient.dll` (mesma arquitetura do PHP) está no `PATH` ou junto de `php.exe`.
+- **`falta la extensión pdo_firebird de PHP`:** no Linux instale `php8.3-interbase`; no Windows habilite `extension=pdo_firebird` no `php.ini` e verifique se `fbclient.dll` (mesma arquitetura do PHP) está no `PATH` ou junto de `php.exe`.
 - **`COLLATION UNICODE_CI_AI for CHARACTER SET NONE is not installed`:** o banco foi criado com o conjunto de caracteres `NONE` (o valor padrão da imagem Docker). Crie-o com `DEFAULT CHARACTER SET UTF8`.
 - **`-204 Data type unknown` em agregações (`SUM`):** confirme que você usa Firebird 4.0+ e o driver `Ragnos\Database\Firebird` (que executa `SET BIND OF INT128 TO LEGACY` ao conectar).
 - **`DBDriver = Firebird` falha:** o CodeIgniter 4 não traz driver `Firebird`. Use `database.default.DBDriver = Ragnos\Database\Firebird`.

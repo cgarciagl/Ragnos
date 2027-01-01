@@ -1,6 +1,6 @@
 # Acessibilidade e uso no celular
 
-As aplicações feitas com o Ragnos podem ser usadas só com o teclado, com leitor de tela e a partir de um celular, sem que você programe nada. Universidades e órgãos públicos costumam exigir isso por norma (WCAG, nível AA).
+As aplicações feitas com o Ragnos podem ser usadas só com o teclado, com leitor de tela e pelo celular, sem que você programe nada. Universidades e órgãos públicos costumam exigir isso por norma (WCAG, nível AA).
 
 ## Teclado
 

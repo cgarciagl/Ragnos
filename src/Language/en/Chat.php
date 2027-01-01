@@ -67,6 +67,7 @@ return [
     'link_removed'           => '(link removed)',
     'note_rewritten'         => 'You asked about “{0}” and the search used “{1}”.',
     'note_ignored'           => 'The query did not take {0} into account. These figures are true, but they may not be what you asked for.',
+    'quoted'                 => '“{0}”',
     'ev_all'                 => 'everything you can see, no filter',
     'ev_eq'                  => '{0} is “{1}”',
     'ev_ne'                  => '{0} is not “{1}”',

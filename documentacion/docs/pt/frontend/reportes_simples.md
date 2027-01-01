@@ -84,7 +84,7 @@ class Relatorios extends BaseController
         $model = new \App\Models\Dashboard();
         $dados = $model->ventasultimos12meses();
         // Estrutura esperada de $dados:
-        // [['Mes' => 'Janeiro', 'Total' => 1000], ['Mes' => 'Fevereiro', 'Total' => 1500], ...]
+        // [['Mês' => 'Janeiro', 'Total' => 1000], ['Mês' => 'Fevereiro', 'Total' => 1500], ...]
 
         // 2. Formatar os dados (opcional, mas recomendado)
         foreach ($dados as $key => $value) {
@@ -96,7 +96,7 @@ class Relatorios extends BaseController
         $relatorio->setShowTotals(false); // Ocultar a contagem de registros, porque aqui é irrelevante
 
         // quickSetup(Título, Dados, Colunas a mostrar)
-        $relatorio->quickSetup('Vendas por mês', $dados, ['Mes', 'Total']);
+        $relatorio->quickSetup('Vendas por mês', $dados, ['Mês', 'Total']);
 
         // 4. Renderizar
         $conteudo = $relatorio->render();

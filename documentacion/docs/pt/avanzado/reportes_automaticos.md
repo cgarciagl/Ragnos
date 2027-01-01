@@ -69,7 +69,7 @@ O gerador analisa **automaticamente** todos os campos definidos no seu dataset c
 | `dropdown` / `enum` | **Seletor de opções** | Lista suspensa com as opções definidas |
 | `switch` / `boolean` | **Seletor booleano** | Filtro Sim/Não ou Ativo/Inativo |
 | **Campos com `addSearch()`** | **Busca contextual** | Permite buscar no dataset relacionado |
-| Texto (outros) | **Filtro de texto** | Busca por coincidência de texto |
+| Texto (outros) | **Filtro de texto** | Busca por correspondência de texto |
 
 #### Exemplo de detecção automática
 

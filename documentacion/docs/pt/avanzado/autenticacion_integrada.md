@@ -170,7 +170,7 @@ No Ragnos Framework, o sistema de autenticação está desacoplado com o padrão
 2. **`shield`**:
    - Integração direta com o [CodeIgniter 4 Shield](https://shield.codeigniter.com/).
    - Mapeia as chamadas para as APIs do Shield (`auth()`, `auth()->user()`, `auth('tokens')`, etc.).
-   - Se o Shield não está instalado no projeto, o sistema usa o driver nativo. Nesse caso entram as contas de `gen_usuarios`, incluída `admin`: troque a senha dela mesmo que você use o Shield, e confira com `php spark ragnos:doctor` que o pacote esteja presente.
+   - Se o Shield não está instalado no projeto, o sistema usa o driver nativo. Nesse caso entram as contas de `gen_usuarios`, inclusive `admin`: troque a senha dela mesmo que você use o Shield, e confira com `php spark ragnos:doctor` que o pacote esteja presente.
    - O [servidor MCP](../herramientas/mcp.md#com-codeigniter-shield) também o usa: `--user` é o username ou o e-mail do Shield.
 
 ### Configuração do driver

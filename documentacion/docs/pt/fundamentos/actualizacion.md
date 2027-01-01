@@ -158,7 +158,7 @@ Nos dois casos, reinicie o PHP (`php-fpm` ou Apache): ele pode dar erro 500 enqu
 
 **O banco de dados**, conforme o que tenha acontecido desde a atualização:
 
-- **Já há dados novos que você quer conservar**: deixe-o como está. O Ragnos 1.1 funciona sobre um banco migrado para a 2.0, porque as migrações só adicionam colunas e tabelas. Tenha em conta que a 1.1 não pede a verificação em duas etapas nem aplica as permissões editadas na tela.
+- **Já há dados novos que você quer conservar**: deixe-o como está. O Ragnos 1.1 funciona sobre um banco migrado para a 2.0, porque as migrações só adicionam colunas e tabelas. Leve em conta que a 1.1 não pede a verificação em duas etapas nem aplica as permissões editadas na tela.
 - **Você quer o banco de antes**: carregue a sua cópia em um banco **vazio**, não por cima do atual ([como restaurá-la](../avanzado/respaldos.md#restaurar)). Por cima, a tabela `migrations` permanece e, quando você atualizar de novo, `php spark migrate` vai achar que não há nada a fazer. `ragnos:doctor` detecta esse caso.
 
 ## Notas por versão
@@ -198,7 +198,7 @@ Se você fez a mesclagem do passo 5, os arquivos de `app/` desta lista já estã
 - **Português**: copie `app/Language/pt/` e acrescente `'pt'` a `$supportedLocales` em `app/Config/App.php`.
 - **Limite de tentativas de senha**: está em `login()` de `Controllers/Admin.php`. Se compara à mão, leve também `Libraries/Passwords.php`, a chave `login_locked` de `Language/{es,en}/Admin.php` e as propriedades `$login*` de `Config/RagnosConfig.php` (sem elas valem os limites de fábrica). Um cliente da API agora pode receber um **429** ao fazer login.
 - **Salvar, excluir, importar e as ações em massa não aceitam mais `GET`** (respondem 405). As telas e a API já usavam `POST`; revise só os seus próprios links para `/delete/<id>`.
-- **Os campos `disabled` são protegidos no servidor, como os `readonly`.** Se o seu JavaScript habilita um campo com essa regra para capturá-lo, tire a regra e desabilite o controle pelo JavaScript ([detalhe](../datasets/campos.md#7-campo-readonly)).
+- **Os campos `disabled` são protegidos no servidor, como os `readonly`.** Se o seu JavaScript habilita um campo com essa regra para que seja preenchido, tire a regra e desabilite o controle pelo JavaScript ([detalhe](../datasets/campos.md#7-campo-readonly)).
 - **`oldValue()` em `_beforeUpdate()` e `_afterUpdate()` sai sempre do banco**, não do formulário. Em um campo `addSearch` é a chave (o formulário dava o texto) e um campo vazio é `null`: compare com `empty()`, não com `=== ''`.
 - **`newValue()` em um campo `addSearch` é a chave**, também ao salvar pelo formulário (antes dava o texto visível, por exemplo `Jennings, Leslie` em vez de `1165`). Uma regra que consultava o banco com esse valor não encontrava nada e agora é aplicada. Se um hook seu compara `newValue()` com um texto, compare-o com a chave ou consulte o nome na tabela dele. Um hook que buscava a chave por conta própria com `getInputValue('Ragnos_id_campo')` continua funcionando.
 - **Os métodos de `addBulkAction()` e os herdados do Ragnos dão 404 por URL.** Declare-os `protected`, a menos que também os use a partir de outra classe.

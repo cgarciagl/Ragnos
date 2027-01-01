@@ -269,7 +269,7 @@ final class ChatSession
             $ignored = [];
         }
         if ($ignored !== []) {
-            $notes[]  = lang('Chat.note_ignored', [implode(', ', array_map(static fn (string $word): string => "«{$word}»", $ignored))]);
+            $notes[]  = lang('Chat.note_ignored', [implode(', ', array_map(static fn (string $word): string => lang('Chat.quoted', [$word]), $ignored))]);
             $complain = ['ignored', sprintf(self::RETRY_IGNORED, implode(', ', $ignored))];
         }
         // «Hay 326 en disputa» es falso si la consulta las contó todas: quedan los datos y el aviso.

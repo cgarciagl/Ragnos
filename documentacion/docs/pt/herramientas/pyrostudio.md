@@ -40,7 +40,7 @@ Juntos são o começo de um **ecossistema de desenvolvimento** do mesmo autor: o
 - **Túnel SSH:** encaminha a porta através de um servidor SSH usando o OpenSSH instalado no seu sistema.
 - **Túnel HTTP:** para servidores aos quais você só chega pela web. Nós o vemos na seção 4.
 
-**Oracle.** O PyroStudio também se conecta ao Oracle, direto ou por seu túnel `pyro_tunnel_oci.php`, por isso você administra com a mesma ferramenta os bancos do Ragnos no Oracle, incluídos os esquemas de sistemas que já existem. O que o Ragnos precisa do seu lado (Instant Client, `oci8`, `.env`) está em [Ragnos com Oracle](../avanzado/oracle.md).
+**Oracle.** O PyroStudio também se conecta ao Oracle, direto ou por seu túnel `pyro_tunnel_oci.php`, por isso você administra com a mesma ferramenta os bancos do Ragnos no Oracle, inclusive os esquemas de sistemas que já existem. O que o Ragnos precisa do seu lado (Instant Client, `oci8`, `.env`) está em [Ragnos com Oracle](../avanzado/oracle.md).
 
 **Firebird.** O PyroStudio também se conecta ao Firebird 4.0 e 5.0 (dialeto 3), direto, por SSH ou por seu túnel HTTP `tunnel/pyro_tunnel_fb.php`. A conexão direta não precisa de `fbclient`, e os backups usam `gbak`. O que o Ragnos precisa do seu lado (`pdo_firebird`, banco em `UTF8`, `.env`) está em [Ragnos com Firebird](../avanzado/firebird.md).
 
@@ -60,7 +60,7 @@ Baixe o instalador do seu sistema em [Releases](https://github.com/cgarciagl/Pyr
 
     Os binários são gerados no GitHub Actions sem certificado comercial de assinatura, por isso o sistema pode advertir você na primeira vez.
 
-    - **macOS:** se ele diz que o app «está danificado», execute `xattr -cr "/Applications/Pyro Studio.app"` ou use *Ajustes do Sistema → Privacidade e Segurança → Abrir Mesmo Assim*.
+    - **macOS:** se ele diz que o app “está danificado”, execute `xattr -cr "/Applications/Pyro Studio.app"` ou use *Ajustes do Sistema → Privacidade e Segurança → Abrir Mesmo Assim*.
     - **Windows:** no SmartScreen clique em *Mais informações → Executar assim mesmo*.
     - **Linux:** à AppImage só é preciso dar permissão de execução (`chmod +x`).
 
@@ -107,7 +107,7 @@ A tabela completa de variáveis `PYRO_TUNNEL_*` está no [SECURITY.md do PyroStu
 
 ## 5. Modo Seguro e ambiente de produção
 
-![Modo Seguro do PyroStudio detendo um DELETE sem WHERE](img/modo-seguro.jpg)
+![Modo Seguro do PyroStudio barrando um DELETE sem WHERE](img/modo-seguro.jpg)
 
 O Modo Seguro analisa cada instrução antes de enviá-la. Detecta `DELETE` ou `UPDATE` sem `WHERE`, `DROP`, `TRUNCATE` e instruções destrutivas escondidas depois de um ponto e vírgula; calcula quantas linhas seriam afetadas e pede confirmação explícita. Em uma conexão marcada como *Produção* a interface reforça os alertas.
 

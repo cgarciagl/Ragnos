@@ -2,15 +2,15 @@
 
 Vigente desde 30 de dezembro de 2026.
 
-O [Ragnos DevTools](devtools.md) é uma extensão para Chrome e Microsoft Edge que ajuda a desenvolver aplicações feitas com o Ragnos. **Ela não coleta dados, não os envia aos seus autores nem a terceiros, não os vende e não usa analítica nem publicidade.**
+O [Ragnos DevTools](devtools.md) é uma extensão para Chrome e Microsoft Edge que ajuda a desenvolver aplicações feitas com o Ragnos. **Ela não coleta dados, não os envia aos seus autores nem a terceiros, não os vende e não usa ferramentas de análise nem publicidade.**
 
-## Quais informações ela maneja
+## Quais informações ela trata
 
 Tudo acontece no seu computador, e só enquanto o DevTools está aberto sobre uma página:
 
 | Informação | Para quê | Onde fica |
 |---|---|---|
-| Requisições da página que você inspeciona: endereço, valores enviados, estado, tempos e mensagens de erro | Mostrar o que cada requisição fez | Na memória do DevTools. Perde-se ao fechá-lo |
+| Requisições da página que você inspeciona: endereço, valores enviados, status, tempos e mensagens de erro | Mostrar o que cada requisição fez | Na memória do DevTools. Perde-se ao fechá-lo |
 | Descrição dos módulos (`/api/openapi.json`) e, se você acrescentou o arquivo auxiliar, consultas SQL, permissões e regras dos campos | Mostrá-los no painel | Na memória do DevTools. Perde-se ao fechá-lo |
 | Endereço base que você corrige à mão | Lembrá-lo na próxima vez | No armazenamento local da extensão, até que você a desinstale ou clique em **Detectar** |
 
@@ -32,7 +32,7 @@ A única permissão é `nativeMessaging`, para **Enviar ao PyroStudio**. A exten
 
 ## Uso limitado
 
-O uso das informações recebidas das APIs do Google cumpre a [política de dados do usuário da Chrome Web Store](https://developer.chrome.com/docs/webstore/program-policies/policies), incluídos os requisitos de uso limitado.
+O uso das informações recebidas das APIs do Google cumpre a [política de dados do usuário da Chrome Web Store](https://developer.chrome.com/docs/webstore/program-policies/policies), inclusive os requisitos de uso limitado.
 
 ## Contato e mudanças
 

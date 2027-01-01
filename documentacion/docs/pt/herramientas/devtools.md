@@ -23,7 +23,7 @@ No Microsoft Edge ela se instala nessa mesma página: clique antes em **Permitir
 
 ## Requisições { #peticiones }
 
-Enquanto o DevTools está aberto, o painel anota as requisições da sua aplicação com o nome que elas têm no Ragnos: «Clientes · Salvar» em vez de `formProcess`. As que falharam levam um ✗, e a aba mostra quantas são. Escolha uma para ver:
+Enquanto o DevTools está aberto, o painel anota as requisições da sua aplicação com o nome que elas têm no Ragnos: “Clientes · Salvar” em vez de `formProcess`. As que falharam levam um ✗, e a aba mostra quantas são. Escolha uma para ver:
 
 - **O que aconteceu.** Os campos que não passaram na validação com sua mensagem, ou o erro 500 com o arquivo e a linha.
 - **Por que não vejo?** O grupo do usuário, quais ações `setPermissions()` lhe permite, quais grupos `checkUserInGroup()` exige, se `_filters()` pode ocultar registros e se há uma busca ou um filtro ativo.
@@ -84,7 +84,7 @@ No painel **Elementos** do DevTools escolha um campo de um formulário e abra a 
 
 | Controle | O que faz |
 |---|---|
-| **URL base** | É preenchida sozinha com o endereço da aba aberta, também se a aplicação está em uma subpasta. Se você a corrige à mão, ela é lembrada para essa aplicação. |
+| **URL base** | É preenchida sozinha com o endereço da aba aberta, inclusive quando a aplicação está em uma subpasta. Se você a corrige à mão, ela é lembrada para essa aplicação. |
 | **Detectar** | Volta a usar a URL da aba e esquece a correção. |
 | **Explorar** | Lê os módulos e seus campos: nome, rótulo, tipo, se é obrigatório, se é somente leitura e suas opções. |
 | **Filtrar** | Busca por módulo, rota, campo ou rótulo. |

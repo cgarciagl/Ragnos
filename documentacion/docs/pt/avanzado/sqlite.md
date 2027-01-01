@@ -107,7 +107,7 @@ Se ela não aparece:
 - **macOS (Homebrew):** o PHP do Homebrew já a traz.
 - **Windows (Laragon, XAMPP ou PHP avulso):** abra o `php.ini`, tire o `;` da linha `extension=sqlite3` e reinicie o Apache ou o Laragon. No Laragon e no XAMPP ela costuma vir ativa.
 
-!!! tip "O seu SQLite é anterior ao 3.44?"
+!!! tip "O seu SQLite é anterior à versão 3.44?"
 
     As funções `CONCAT()` e `CONCAT_WS()` chegaram ao SQLite na versão 3.44 (2023), e as distribuições Linux com suporte longo costumam trazer uma versão anterior. Você não precisa fazer nada: se elas faltam, o Ragnos as acrescenta à conexão, por isso a demo e os exemplos do livro que usam `CONCAT()` na opção `'query'` funcionam do mesmo jeito.
 
@@ -208,7 +208,7 @@ meu-projeto/
 └── .env
 ```
 
-- **Nunca dentro de `public/`.** Se o arquivo fica ali, qualquer pessoa poderia baixá-lo com todos os seus dados, incluídas as senhas criptografadas.
+- **Nunca dentro de `public/`.** Se o arquivo fica ali, qualquer pessoa poderia baixá-lo com todos os seus dados, inclusive as senhas criptografadas.
 - **Os três arquivos são o banco.** Enquanto a aplicação está em uso, o `-wal` contém alterações que ainda não passaram para o `.db`. Para copiar ou fazer backup, siga a seção 11.
 - **Permissões no Linux:** o usuário do servidor web (por exemplo `www-data`) precisa escrever **no arquivo e na pasta** que o contém, porque o SQLite cria ali os arquivos `-wal` e `-shm`. `writable/` já cumpre essa condição em uma instalação normal do Ragnos.
 - `writable/*.db` está no `.gitignore` do Ragnos: o seu banco não vai para o repositório por acidente.
@@ -230,7 +230,7 @@ Todo o SQL que o Ragnos gera (grades, buscas, formulários, relatórios, API, au
 - **Tipos flexíveis.** O SQLite não impede guardar texto em uma coluna `INTEGER` nem respeita o comprimento de `VARCHAR(50)`. As validações do Ragnos (`rules`) são a sua verdadeira proteção; declare os tipos mesmo assim, porque eles decidem como se ordena e se compara.
 - **Campos vazios.** Em colunas numéricas ou de data, o Ragnos grava um campo vazio como `NULL`, igual ao PostgreSQL. Se não fizesse isso, o SQLite gravaria `''` como texto: ordenaria mal e, com chaves estrangeiras, um `''` não aponta para nenhum registro e a escrita falha. No seu próprio SQL use `NULL`, não `''`.
 - **Datas como texto.** O SQLite guarda as datas como texto `AAAA-MM-DD` (ou `AAAA-MM-DD HH:MM:SS`). Com esse formato elas são ordenadas e comparadas corretamente; as funções de data mudam (seção 10).
-- **`LIKE` só ignora maiúsculas em letras sem acento.** No seu SQL, buscar "ana" encontra "Ana", mas "ângela" não encontra "Ângela". As buscas do Ragnos (grade, relatórios, `sFilter`) ignoram sim maiúsculas e acentos, com a função `RAGNOS_FOLD()` que o Ragnos registra na conexão; você pode usá-la no seu SQL: `RAGNOS_FOLD(nome) LIKE '%angela%'`.
+- **`LIKE` só ignora maiúsculas em letras sem acento.** No seu SQL, buscar "ana" encontra "Ana", mas "ângela" não encontra "Ângela". As buscas do Ragnos (grade, relatórios, `sFilter`), sim, ignoram maiúsculas e acentos, com a função `RAGNOS_FOLD()` que o Ragnos registra na conexão; você pode usá-la no seu SQL: `RAGNOS_FOLD(nome) LIKE '%angela%'`.
 - **Mesmo resultado que nos demais bancos.** Ordem, vazios, números, datas, valores e mensagens de erro se comportam igual nos seis bancos; o detalhe está em [O que o Ragnos iguala nos seis bancos](postgresql.md#o-que-o-ragnos-iguala-nos-seis-bancos).
 - **`RIGHT JOIN` e `FULL JOIN` só a partir do SQLite 3.39**, e `ALTER TABLE ... ALTER COLUMN` não existe. Para alterar uma coluna em uma migração, o CodeIgniter recria a tabela por você.
 - **Um `WITH` unido com `JOIN` pode ser calculado uma vez por linha.** Se a subconsulta agrupa ou ordena uma tabela grande e você a une a outra, o SQLite pode repeti-la para cada linha da outra: com 100.000 pedidos, um relatório da demo passava de 100 segundos. Se você só precisa de um dado dela, como a data inicial, peça-o no `WHERE`, que é calculado uma única vez: `WHERE data >= (SELECT MIN(desde) FROM periodo)`. O mesmo relatório caiu para 0,4 segundo, e o SQL serve nos seis bancos. Para revisar uma consulta, ponha `EXPLAIN QUERY PLAN` antes dela: o sinal de alerta é que o `WITH` apareça como `CO-ROUTINE` e mais abaixo como `SCAN` depois de outra tabela; `MATERIALIZE` indica que é calculado uma vez.

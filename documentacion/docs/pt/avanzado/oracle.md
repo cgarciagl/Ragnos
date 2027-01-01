@@ -135,7 +135,7 @@ No Oracle Linux, RHEL ou Rocky, o Instant Client também se instala por RPM (`dn
 1. Baixe o **Instant Client Basic** para Windows x64 e descompacte-o, por exemplo em `C:\oracle\instantclient_23_26`.
 2. Acrescente essa pasta ao `PATH` do Windows (Configurações → Sistema → Sobre → Configurações avançadas do sistema → Variáveis de ambiente → `Path` → Novo). O Instant Client também precisa do *Microsoft Visual C++ Redistributable* mais recente, que quase sempre já está instalado.
 3. Baixe a extensão em [pecl.php.net/package/oci8](https://pecl.php.net/package/oci8): entre no link **DLL** da versão mais recente e escolha o ZIP da **sua** versão do PHP, de 64 bits, e *Thread Safe* (TS) ou *Non Thread Safe* (NTS) conforme o seu PHP (`php -i | findstr "Thread"`). Laragon e XAMPP com Apache usam TS.
-4. Copie `php_oci8_19.dll` do ZIP para a pasta `ext` do seu PHP. Esse arquivo serve para o Instant Client 19 e posteriores, incluído o 23.
+4. Copie `php_oci8_19.dll` do ZIP para a pasta `ext` do seu PHP. Esse arquivo serve para o Instant Client 19 e posteriores, inclusive o 23.
 5. Abra o `php.ini` (o que `php --ini` indica), acrescente a linha `extension=oci8_19` e salve.
 6. Reinicie o Apache (ou todo o Laragon) e confira com `php -m | findstr oci8`.
 
@@ -512,7 +512,7 @@ Outras opções:
 | *libaio.so.1: cannot open shared object file* | Falta a `libaio` | `apt install libaio1`; no Ubuntu 24.04, o link da seção 2. |
 | *ORA-12541: TNS:no listener* / *ORA-12514: listener does not currently know of service* | Servidor ou porta errados, ou nome de serviço incorreto | Confira `hostname`: `servidor:1521/servico` (seção 4). |
 | *ORA-01017: invalid username/password* | Usuário ou senha incorretos | Confira o `.env`. No Oracle as senhas distinguem maiúsculas. |
-| *ORA-28000: the account is locked* | A conta foi bloqueada após várias tentativas falhas | `ALTER USER ragnos ACCOUNT UNLOCK;` como `SYSTEM`. |
+| *ORA-28000: the account is locked* | A conta foi bloqueada após várias tentativas com erro | `ALTER USER ragnos ACCOUNT UNLOCK;` como `SYSTEM`. |
 | *ORA-00942: table or view does not exist* | Você não criou as tabelas, a tabela é de outro esquema ou faltam permissões | `php spark ragnos:oracle` (seção 5), escreva `dono.tabela` e confira os `GRANT` (seção 11). |
 | *ORA-00904: invalid identifier* | Um nome camelCase sem crases, ou em minúsculas entre aspas duplas | Seção 7. |
 | *ORA-01400: cannot insert NULL* ao salvar um texto vazio | `''` é `NULL` no Oracle | Faça a coluna `NULL` ou o campo `required` (seção 8). |

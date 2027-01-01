@@ -317,7 +317,7 @@ Follow only your engine's section. Run every command **from the project folder**
 
 !!! success "Recommended: PyroStudio, by the author of Ragnos"
 
-    [**PyroStudio**](https://github.com/cgarciagl/PyroStudio) is the desktop client for **MariaDB, MySQL, SQLite, PostgreSQL and Oracle** built by the author of Ragnos, designed to work hand in hand with the framework. It's free (MIT), native and ultra-light (Tauri + Rust, no Electron or Java) and runs on Windows, macOS and Linux.
+    [**PyroStudio**](https://github.com/cgarciagl/PyroStudio) is the desktop client for **MariaDB, MySQL, SQLite, PostgreSQL, Oracle, Firebird and SQL Server** built by the author of Ragnos, designed to work hand in hand with the framework. It's free (MIT), native and ultra-light (Tauri + Rust, no Electron or Java) and runs on Windows, macOS and Linux.
 
     If you'd rather not use the terminal: create the `ragnos` database, pick it in the explorer → *Tools* → *Backup / restore* → *Restore* tab → *Existing database*, and pick `ragnos_base.sql` first and then `demo_classicmodels.sql`.
 

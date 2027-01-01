@@ -100,9 +100,9 @@ Sem Composer, sem Git e sem terminal. Ideal para começar em minutos e para hosp
 
     O ZIP já traz o núcleo do Ragnos, o CodeIgniter 4 e todas as dependências em `vendor/`, os scripts SQL dos seis bancos em `sampledatabase/` e um banco **SQLite com a demo pronta** em `writable/ragnos.db`. Você não precisa executar `composer install`.
 
-!!! warning "Não use o botão «Code → Download ZIP» do GitHub"
+!!! warning "Não use o botão “Code → Download ZIP” do GitHub"
 
-    Esse botão baixa só o código-fonte, sem a pasta `vendor/`, e a aplicação falha com erros de «classe não encontrada». Baixe sempre o `ragnos.zip` do link acima.
+    Esse botão baixa só o código-fonte, sem a pasta `vendor/`, e a aplicação falha com erros de “classe não encontrada”. Baixe sempre o `ragnos.zip` do link acima.
 
 !!! note "Onde está o núcleo do Ragnos?"
 
@@ -143,7 +143,7 @@ app.baseURL = 'http://localhost/meu-projeto/public/'
 
 !!! danger "O erro mais comum da primeira vez"
 
-    O `.env.example` traz `http://localhost/ragnos/public/`. Se a sua pasta tem outro nome, ou se você usa `php spark serve`, e não muda esta linha, o Ragnos redireciona para um endereço que não existe (página não encontrada ou «não é possível acessar este site»). Revise esta linha antes de qualquer outra coisa.
+    O `.env.example` traz `http://localhost/ragnos/public/`. Se a sua pasta tem outro nome, ou se você usa `php spark serve`, e não muda esta linha, o Ragnos redireciona para um endereço que não existe (página não encontrada ou “não é possível acessar este site”). Revise esta linha antes de qualquer outra coisa.
 
 ### 3.2 O banco de dados
 
@@ -249,7 +249,7 @@ Exige o driver ODBC 17/18 da Microsoft e a extensão `sqlsrv`. Depois, crie as t
 
 !!! warning "Só um `DBDriver` ativo"
 
-    Se ficarem ativas linhas de dois bancos, **vale a primeira do arquivo** (o CodeIgniter não substitui um valor que já leu). Como o bloco do MySQL vem primeiro, se você esquecer de comentá-lo o Ragnos continua tentando se conectar ao MySQL mesmo que você tenha ativado SQLite ou PostgreSQL, e a conexão falha de formas confusas. Se algo «não conecta», verifique primeiro se há um único `database.default.DBDriver` sem `#`.
+    Se ficarem ativas linhas de dois bancos, **vale a primeira do arquivo** (o CodeIgniter não substitui um valor que já leu). Como o bloco do MySQL vem primeiro, se você esquecer de comentá-lo o Ragnos continua tentando se conectar ao MySQL mesmo que você tenha ativado SQLite ou PostgreSQL, e a conexão falha de formas confusas. Se algo “não conecta”, verifique primeiro se há um único `database.default.DBDriver` sem `#`.
 
 **Chave de criptografia (opcional para a demo).** Com Composer ela já foi gerada. Com o ZIP, você pode criá-la com `php spark key:generate`; a demo funciona sem ela, mas convém tê-la antes de construir a sua própria aplicação.
 
@@ -317,7 +317,7 @@ Siga só a seção do seu banco. Todos os comandos são executados **a partir da
 
 !!! success "Recomendado: PyroStudio, do mesmo autor do Ragnos"
 
-    O [**PyroStudio**](https://github.com/cgarciagl/PyroStudio) é o cliente desktop para **MariaDB, MySQL, SQLite, PostgreSQL e Oracle** criado pelo autor do Ragnos, pensado para trabalhar lado a lado com o framework. É livre (MIT), nativo e ultraleve (Tauri + Rust, sem Electron nem Java) e funciona no Windows, macOS e Linux.
+    O [**PyroStudio**](https://github.com/cgarciagl/PyroStudio) é o cliente desktop para **MariaDB, MySQL, SQLite, PostgreSQL, Oracle, Firebird e SQL Server** criado pelo autor do Ragnos, pensado para trabalhar lado a lado com o framework. É livre (MIT), nativo e ultraleve (Tauri + Rust, sem Electron nem Java) e funciona no Windows, macOS e Linux.
 
     Se você prefere não usar o terminal: crie o banco `ragnos`, escolha-o no explorador → *Ferramentas* → *Backup / restauração* → aba *Restaurar* → *Banco existente*, e escolha primeiro `ragnos_base.sql` e depois `demo_classicmodels.sql`.
 
@@ -414,7 +414,7 @@ Se o doctor não encontrar nada, procure o sintoma nesta tabela:
 
 | O que você vê | Causa provável | Solução |
 | :-- | :-- | :-- |
-| O navegador leva você a outro endereço e diz «não encontrado» ou «não é possível acessar» | `app.baseURL` não coincide com o endereço que você usa | Corrija-o (passo 3.1). Com `php spark serve` é `http://localhost:8080/`. |
+| O navegador leva você a outro endereço e diz “não encontrado” ou “não é possível acessar” | `app.baseURL` não coincide com o endereço que você usa | Corrija-o (passo 3.1). Com `php spark serve` é `http://localhost:8080/`. |
 | Página em branco ou erro 500 | Falta uma extensão do PHP (quase sempre `intl`) | `php -m`, ative a que faltar e reinicie (passo 1). Revise `writable/logs/`. |
 | *Class "…" not found* desde a primeira página | Falta `vendor/`: você baixou o código-fonte do GitHub | Baixe o `ragnos.zip` (passo 2) ou execute `composer install`. |
 | *Access denied for user 'root'@'localhost'* | No Linux, o `root` do MySQL não entra a partir do PHP; ou a senha do `.env` não coincide | Crie um usuário próprio (nota do passo 4A) ou corrija a senha. |

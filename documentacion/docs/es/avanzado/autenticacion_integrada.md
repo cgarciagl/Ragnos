@@ -146,7 +146,7 @@ if (service('Admin_aut')->isUserInGroup('Ventas')) {
 }
 ```
 
-#### `campo($nombreCampo)`
+#### `getField($nombreCampo)`
 
 Obtiene cualquier campo de la tabla `gen_usuarios` para el usuario actual. La información se carga bajo demanda (lazy loading) la primera vez que se solicita un campo.
 

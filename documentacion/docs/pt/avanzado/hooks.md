@@ -375,7 +375,7 @@ $this->setFooterTab(false);          // abaixo do formulário, como sem detalhes
 Os hooks no Ragnos permitem **estender sem quebrar**:
 
 - **Desacoplamento:** Não acoplam lógica de negócio rígida ao mecanismo CRUD genérico.
-- **Declarativo:** Mantêm o enfoque de configuração sobre programação.
+- **Declarativo:** Mantêm a abordagem de configuração em vez de programação.
 - **Manutenibilidade:** Separam claramente a responsabilidade "O que salvar" de "O que fazer quando se salva".
 
 !!! quote "Filosofia Ragnos"

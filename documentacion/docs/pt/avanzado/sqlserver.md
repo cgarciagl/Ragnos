@@ -166,7 +166,7 @@ Diferentemente do Oracle e do Firebird, no SQL Server os nomes **são escritos c
 - Os scripts do Ragnos usam **`NVARCHAR` / `NVARCHAR(MAX)`** e a conexão é aberta com `CharacterSet = UTF-8`, para armazenar qualquer caractere Unicode sem depender da collation do servidor.
 - O Query Builder envia as strings como literais Unicode (`N'...'`), assim como os padrões de busca. Sem esse prefixo, o SQL Server converte o texto para a página de códigos do banco e grava `?` no lugar dos caracteres que não cabem (por exemplo, grego, cirílico ou emoji em um banco `SQL_Latin1_General_CP1_CI_AS`).
 - No `LIKE`, o colchete `[` é curinga no SQL Server; o Ragnos o escapa para que buscar `[A]` encontre o texto literal.
-- No SQL Server, o `LIKE` segue a collation da coluna, que costuma distinguir acentos (`*_AS`). O Ragnos compara com `CAST((expressão) AS NVARCHAR(MAX)) COLLATE Latin1_General_CI_AI` os valores que têm acentos ou outros caracteres especiais, e com uma comparação mais leve os demais, no campo de busca da grade e nos filtros «contém», para que buscar `jose nunez` encontre `José Núñez` mesmo que a coluna tenha collation `*_CS_AS`.
+- No SQL Server, o `LIKE` segue a collation da coluna, que costuma distinguir acentos (`*_AS`). O Ragnos compara com `CAST((expressão) AS NVARCHAR(MAX)) COLLATE Latin1_General_CI_AI` os valores que têm acentos ou outros caracteres especiais, e com uma comparação mais leve os demais, no campo de busca da grade e nos filtros “contém”, para que buscar `jose nunez` encontre `José Núñez` mesmo que a coluna tenha collation `*_CS_AS`.
 
 ### Colunas `IDENTITY`
 

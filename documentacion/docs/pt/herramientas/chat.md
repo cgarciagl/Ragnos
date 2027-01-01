@@ -55,11 +55,11 @@ A conferência da frase é esta:
 
 Se algo não coincide, o Ragnos o devolve ao modelo uma vez para que corrija. Se ele insiste, a frase não é mostrada e ficam os dados.
 
-Ele também confere a consulta. Se você pergunta pelos pedidos "em disputa" e o modelo conta todos, o Ragnos pede que ele a repita com esse filtro. Se ele não o faz, você verá os dados com um aviso: *A consulta não levou em conta «disputa»*.
+Ele também confere a consulta. Se você pergunta pelos pedidos "em disputa" e o modelo conta todos, o Ragnos pede que ele a repita com esse filtro. Se ele não o faz, você verá os dados com um aviso: *A consulta não levou em conta “disputa”*.
 
 Outros dois avisos que você pode ver:
 
-- *Você perguntou por «Alemanha» e a busca usou «Germany»*: o modelo mudou o nome. Costuma ser uma tradução correta; confira se é a mesma coisa.
+- *Você perguntou por “Alemanha” e a busca usou “Germany”*: o modelo mudou o nome. Costuma ser uma tradução correta; confira se é a mesma coisa.
 - *Não encontrei registros com essa busca*: nenhuma consulta encontrou nada. O Ragnos não deixa que o modelo diga "esse cliente não existe", porque talvez esteja escrito de outra forma.
 
 Com `$chatOnlyData = true` nenhum texto do modelo é mostrado, só os resultados e os avisos.
@@ -186,7 +186,7 @@ Consultando Clientes…
 
 Há 12 clientes em France.
 
-Clientes: País é «France» · Número de registros
+Clientes: País é “France” · Número de registros
 Número de registros
 12
 

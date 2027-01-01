@@ -483,7 +483,7 @@ Quando você procurar um cliente a partir do formulário de Pagamentos, poderá 
 - O **nome do contato** (`Contacto`).
 - Ou até o **nome do vendedor** responsável.
 
-O Ragnos procurará coincidências em qualquer um desses campos definidos no dataset de destino, oferecendo uma experiência muito mais flexível e poderosa sem escrever SQL adicional.
+O Ragnos procurará correspondências em qualquer um desses campos definidos no dataset de destino, oferecendo uma experiência muito mais flexível e poderosa sem escrever SQL adicional.
 
 ### A chave é verificada ao salvar
 

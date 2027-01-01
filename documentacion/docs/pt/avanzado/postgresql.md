@@ -216,7 +216,7 @@ php spark serve
 
 Deixe esse terminal aberto e abra `http://localhost:8080` (para isso, `app.baseURL` deve ser `'http://localhost:8080/'`; com Laragon, XAMPP ou Apache, abra o endereço que você pôs em `app.baseURL`). Entre com `admin` / `admin` e **troque essa senha**. Se você carregou a demo, percorra o dashboard, os cadastros da loja e os relatórios: eles devem aparecer como no MySQL.
 
-Os geradores também funcionam com o PostgreSQL: `php spark ragnos:make` lê a tabela (incluída a chave primária) e `php spark ragnos:make:query` lê as colunas de uma consulta. Veja [Primeiros passos](../fundamentos/primeros_pasos.md).
+Os geradores também funcionam com o PostgreSQL: `php spark ragnos:make` lê a tabela (inclusive a chave primária) e `php spark ragnos:make:query` lê as colunas de uma consulta. Veja [Primeiros passos](../fundamentos/primeros_pasos.md).
 
 ## 7. A regra dos nomes
 
@@ -259,7 +259,7 @@ O SQL que você escreve à mão como texto. O Ragnos não o reescreve por conta 
  'query' => '...'          em addField()           ┐
  setQuery('...')           em RQueryController     │  O Ragnos traduz
  executeQuery('...')                               │  as crases
- queryToAssocArray('...')                          │  automáticamente
+ queryToAssocArray('...')                          │  automaticamente
  queryToAssocArrayParams('...')                    │
  getCachedData('...')                              ┘
 
@@ -375,7 +375,7 @@ O Ragnos cuida dessas diferenças no SQL que gera. **No seu próprio SQL**, quem
 
 | Tema | MySQL / MariaDB | PostgreSQL | O que fazer |
 | :-- | :-- | :-- | :-- |
-| **Maiúsculas ao comparar** | `WHERE name = 'ana'` encontra "Ana" (a collation habitual não distingue maiúsculas) | `=` e `LIKE` distinguem maiúsculas **sim** | Compare com `LOWER(col) = LOWER(?)`. A busca da grade e o filtro "contém" do relatório já fazem isso. |
+| **Maiúsculas ao comparar** | `WHERE name = 'ana'` encontra "Ana" (a collation habitual não distingue maiúsculas) | `=` e `LIKE`, **sim**, distinguem maiúsculas | Compare com `LOWER(col) = LOWER(?)`. A busca da grade e o filtro "contém" do relatório já fazem isso. |
 | **Textos entre aspas** | `'texto'` ou `"texto"` | Só `'texto'`; `"texto"` é um nome de coluna | Use sempre aspas simples para textos. |
 | **Texto vazio em números ou datas** | `''` vira `0` ou data zero (sem modo estrito) | Erro: *invalid input syntax for type integer: ""* | Use `NULL`. Os formulários do Ragnos já gravam `NULL` nesses casos. |
 | **GROUP BY** | Permite colunas que não estão no `GROUP BY` | Exige agrupar por toda coluna que não esteja em uma função de agregação | Acrescente todas as colunas ao `GROUP BY` (o exemplo de `setQuery()` acima faz isso). |

@@ -21,7 +21,7 @@ Por isso cada projeto Ragnos (ZIP ou Composer) já traz as instruções para ele
      AGENTS.md  CLAUDE.md  .cursor/rules  .github/copilot-instructions.md
 ```
 
-O guia está em inglês porque é o idioma em que os assistentes rendem melhor; eles responderão em português se você lhes escrever em português. Você pode acrescentar as suas próprias regras (por exemplo, convenções de nomes da sua empresa) no final de `AGENTS.md`.
+O guia está em inglês porque é o idioma em que os assistentes se saem melhor; eles responderão em português se você lhes escrever em português. Você pode acrescentar as suas próprias regras (por exemplo, convenções de nomes da sua empresa) no final de `AGENTS.md`.
 
 ## No site
 

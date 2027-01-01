@@ -67,6 +67,7 @@ return [
     'link_removed'           => '(enlace retirado)',
     'note_rewritten'         => 'Preguntaste por «{0}» y se buscó «{1}».',
     'note_ignored'           => 'La consulta no tomó en cuenta {0}. Estos datos son ciertos, pero pueden no ser lo que preguntaste.',
+    'quoted'                 => '«{0}»',
     'ev_all'                 => 'todos los que puedes ver, sin filtro',
     'ev_eq'                  => '{0} es «{1}»',
     'ev_ne'                  => '{0} no es «{1}»',
