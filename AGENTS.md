@@ -30,10 +30,10 @@ These rules apply only in the framework repository (the one that has the
 
 Whenever you add or modify content in the `documentacion/` directory, you MUST follow these rules:
 
-1. **Bilingual Requirement**: Every change or addition MUST be applied to both the Spanish (`documentacion/docs/es/`) and English (`documentacion/docs/en/`) versions of the documentation.
+1. **Three Languages Requirement**: Every change or addition MUST be applied to the Spanish (`documentacion/docs/es/`), English (`documentacion/docs/en/`) and Brazilian Portuguese (`documentacion/docs/pt/`) versions of the documentation. The same goes for the website (`web/index.html`, `data-lang="es|en|pt"`). In Portuguese, screen labels come from `app/Language/pt` and `src/Language/pt`, and heading anchors differ from the Spanish ones.
 2. **Consistency**: Ensure that the structure, code snippets, and meanings are consistent across both versions.
 3. **Detailed Explanation**: Always provide a detailed explanation of the changes made, why they were made, and how they affect the documentation set.
-4. **Verification**: Before completing the task, double-check that no file was left out and that both languages are equally updated.
+4. **Verification**: Before completing the task, double-check that no file was left out and that the three languages are equally updated.
 
 When the framework's API changes, update `ai/ragnos-guide.md` too: it is what AI
 assistants read in every Ragnos project (and it is published as

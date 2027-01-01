@@ -163,7 +163,7 @@ We checked it with every table of the `classicmodels` demo: each spec PyroStudio
 - Data grid with inline editing, filters, and Excel import and export.
 - SQL editor with history, saved queries, autocompletion and charts from results.
 - Table designer with a DDL preview.
-- Command palette (`Ctrl+K`).
+- Command palette (`Ctrl+P`) and schema search (`Ctrl+K`).
 - On MariaDB/MySQL: a dashboard with live server metrics, a locks inspector, a `slow_log` viewer, schema diff and data comparison between tables.
 - Optional AI assistants (Gemini, OpenAI, Anthropic, OpenRouter, Ollama or a compatible endpoint), with a *Private Mode* that restricts them to local models.
 

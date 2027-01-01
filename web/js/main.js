@@ -7,17 +7,19 @@ document.addEventListener("DOMContentLoaded", () => {
     // Storage may be unavailable in privacy-restricted contexts.
   }
 
-  let currentLang = savedLang === "es" || savedLang === "en"
-    ? savedLang
-    : navigator.language.startsWith("es")
-      ? "es"
-      : "en";
+  const LANGS = {
+    es: { html: "es", title: document.title },
+    en: { html: "en", title: "Ragnos — Modernize your systems with AI · Declarative PHP framework" },
+    pt: { html: "pt-BR", title: "Ragnos — Modernize os seus sistemas com IA · Framework PHP declarativo" },
+  };
+  const browserLang = (navigator.language || "").slice(0, 2).toLowerCase();
+
+  let currentLang = LANGS[savedLang] ? savedLang : LANGS[browserLang] ? browserLang : "en";
 
   const updateLang = () => {
-    const showEs = currentLang === "es";
-    
-    // Helper to toggle visibility and pause video if hidden
-    const toggleElement = (el, isVisible) => {
+    // Show only the current language, and pause any video that gets hidden
+    document.querySelectorAll("[data-lang]").forEach((el) => {
+      const isVisible = el.dataset.lang === currentLang;
       el.classList.toggle("hidden", !isVisible);
       if (!isVisible && el.tagName === "IFRAME") {
         el.contentWindow?.postMessage(
@@ -26,29 +28,31 @@ document.addEventListener("DOMContentLoaded", () => {
         );
       }
       if (!isVisible && el.tagName === "VIDEO") el.pause();
-    };
+    });
 
-    document.querySelectorAll('[data-lang="es"]').forEach((el) => toggleElement(el, showEs));
-    document.querySelectorAll('[data-lang="en"]').forEach((el) => toggleElement(el, !showEs));
+    // Screenshots shared by Spanish and English have their own Portuguese version
+    document.querySelectorAll("img[data-pt-src]").forEach((img) => {
+      img.dataset.src ??= img.getAttribute("src");
+      img.dataset.alt ??= img.alt;
+      const pt = currentLang === "pt";
+      const src = pt ? img.dataset.ptSrc : img.dataset.src;
+      if (img.getAttribute("src") !== src) img.src = src;
+      img.alt = pt ? img.dataset.ptAlt : img.dataset.alt;
+    });
 
-    document.documentElement.lang = currentLang;
-
-    // Update button text
-    const btn = document.getElementById("langToggle");
-    if (btn) {
-      btn.innerText = showEs ? "EN / ES" : "ES / EN";
-      btn.setAttribute("aria-label", showEs ? "Cambiar a inglés" : "Switch to Spanish");
-      btn.setAttribute("aria-pressed", String(!showEs));
-    }
+    document.documentElement.lang = LANGS[currentLang].html;
+    document.title = LANGS[currentLang].title;
+    document.querySelectorAll("[data-set-lang]").forEach((btn) => {
+      btn.setAttribute("aria-pressed", String(btn.dataset.setLang === currentLang));
+    });
   };
 
   // Initial call
   updateLang();
 
-  const langBtn = document.getElementById("langToggle");
-  if (langBtn) {
-    langBtn.addEventListener("click", () => {
-      currentLang = currentLang === "es" ? "en" : "es";
+  document.querySelectorAll("[data-set-lang]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      currentLang = btn.dataset.setLang;
       try {
         window.localStorage.setItem("ragnos-language", currentLang);
       } catch {
@@ -56,7 +60,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }
       updateLang();
     });
-  }
+  });
 
   /* --- Product tour tabs --- */
   document.querySelectorAll("[data-tour]").forEach((tour) => {

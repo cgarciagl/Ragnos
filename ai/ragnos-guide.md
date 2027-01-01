@@ -5,7 +5,7 @@ on top of **CodeIgniter 4** (PHP 8.2+). Ragnos turns a short controller declarat
 into a full admin module: grid, form, validation, search, reports, audit log and a
 JSON API. Your job is usually to **declare**, not to write CRUD code.
 
-Human documentation: https://ragnos.build/docs/en/ (Spanish: https://ragnos.build/docs/).
+Human documentation: https://ragnos.build/docs/en/ (Spanish: https://ragnos.build/docs/, Portuguese: https://ragnos.build/docs/pt/).
 Book: "Ragnos from Zero to Pro" / "Ragnos de Cero a Pro".
 
 ## Golden rules

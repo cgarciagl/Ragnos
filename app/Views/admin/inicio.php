@@ -137,7 +137,7 @@ $tarjetas = [
                 <pre class="bg-body-tertiary rounded p-2 mb-3 text-wrap text-break"><code>php spark ragnos:make</code></pre>
                 <p class="mb-2"><?= lang('Admin.home_demo') ?></p>
                 <pre class="bg-body-tertiary rounded p-2 mb-3 text-wrap text-break"><code>mysql -u root -p ragnos &lt; sampledatabase/demo_classicmodels.sql</code></pre>
-                <a href="https://ragnos.build/docs/" target="_blank" rel="noopener" class="btn btn-sm btn-outline-primary">
+                <a href="https://ragnos.build/docs/<?= ['en' => 'en/', 'pt' => 'pt/'][service('request')->getLocale()] ?? '' ?>" target="_blank" rel="noopener" class="btn btn-sm btn-outline-primary">
                     <i class="bi bi-book me-1"></i><?= lang('Admin.home_docs') ?>
                 </a>
             </div>

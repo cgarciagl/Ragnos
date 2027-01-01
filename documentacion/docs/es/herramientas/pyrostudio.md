@@ -163,7 +163,7 @@ Lo comprobamos con todas las tablas de la demo `classicmodels`: cada spec que ge
 - Cuadrícula de datos con edición en línea, filtros y exportación e importación con Excel.
 - Editor SQL con historial, consultas guardadas, autocompletado y gráficas a partir de los resultados.
 - Diseño de tablas con vista previa del DDL.
-- Paleta de comandos (`Ctrl+K`).
+- Paleta de comandos (`Ctrl+P`) y búsqueda en el esquema (`Ctrl+K`).
 - En MariaDB/MySQL: panel de control con métricas del servidor en vivo, inspector de bloqueos, visor del `slow_log`, diferencias de esquema y comparación de datos entre tablas.
 - Asistentes de IA opcionales (Gemini, OpenAI, Anthropic, OpenRouter, Ollama o un endpoint compatible), con un *Modo Privado* que los restringe a modelos locales.
 

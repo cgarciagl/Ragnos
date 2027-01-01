@@ -18,12 +18,15 @@ extra_css:
 extra_javascript:
   - back_particles.js
 
+hooks:
+  - hooks.py
+
 plugins:
   - search
   - mermaid2:
       version: "10.6.1"
   - i18n:
-      docs_structure: folder # Indica que usas carpetas (docs/es, docs/en)
+      docs_structure: folder # Indica que usas carpetas (docs/es, docs/en, docs/pt)
       fallback_to_default: true
       languages:
         - locale: es
@@ -121,6 +124,55 @@ plugins:
                 - MCP server: herramientas/mcp.md
                 - Chrome extension: herramientas/devtools.md
             - "🏠 Website": "https://ragnos.build"
+        - locale: pt
+          name: Português
+          build: true
+          theme:
+            locale: pt_BR
+          nav:
+            - Início: index.md
+            - Fundamentos:
+                - Novidades da 2.0: fundamentos/novedades.md
+                - Instalação: fundamentos/instalacion.md
+                - Primeiros Passos: fundamentos/primeros_pasos.md
+                - Banco de Dados Demo: fundamentos/base_de_datos_demo.md
+                - Configuração: fundamentos/configuracion.md
+                - Gerador CLI: fundamentos/plantilla.md
+                - Atualizar o Ragnos: fundamentos/actualizacion.md
+            - Datasets e Modelos:
+                - Criando Datasets: datasets/datasets.md
+                - Referência de Campos: datasets/campos.md
+                - Consultas Avançadas (RQuery): datasets/guia_RQueryController.md
+                - Mestre-Detalhe: datasets/maestro-detalle.md
+            - Backend Avançado:
+                - Modo API: avanzado/guia_modo_api.md
+                - Helpers e Utilitários: avanzado/helpers.md
+                - Hooks e eventos: avanzado/hooks.md
+                - Autenticação: avanzado/autenticacion_integrada.md
+                - Audit Log: avanzado/auditlog.md
+                - Server Side Events: avanzado/server_side_events.md
+                - Relatórios Automáticos: avanzado/reportes_automaticos.md
+                - Desempenho: avanzado/rendimiento.md
+                - Implantação: avanzado/despliegue.md
+                - Backups e recuperação: avanzado/respaldos.md
+                - PostgreSQL: avanzado/postgresql.md
+                - SQLite: avanzado/sqlite.md
+                - Oracle: avanzado/oracle.md
+                - Firebird: avanzado/firebird.md
+                - SQL Server: avanzado/sqlserver.md
+            - Frontend e Relatórios:
+                - Personalização da UI: frontend/personalizacion_ui.md
+                - Acessibilidade e celular: frontend/accesibilidad.md
+                - Relatórios Simples: frontend/reportes_simples.md
+                - Dashboards: frontend/tableros.md
+                - Funções JavaScript: frontend/funciones_javascript.md
+            - Ferramentas:
+                - PyroStudio: herramientas/pyrostudio.md
+                - Assistentes de IA: herramientas/asistentes_ia.md
+                - Chat com IA integrado: herramientas/chat.md
+                - Servidor MCP: herramientas/mcp.md
+                - Extensão para Chrome: herramientas/devtools.md
+            - "🏠 Site": "https://ragnos.build"
 
 markdown_extensions:
   - admonition

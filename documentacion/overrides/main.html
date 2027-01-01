@@ -14,3 +14,23 @@
   gtag("config", "G-JGEDJD0GZP");
 </script>
 {{ super() }} {% endblock %}
+{% block repo %}{{ super() }}
+{#- Misma página en los tres idiomas: /docs/ (es), /docs/en/ y /docs/pt/ -#}
+{%- if page %}
+{%- set url = page.url if page.url not in ['.', './'] else '' %}
+{%- set lang = url[:2] if url[:3] in ['en/', 'pt/'] else 'es' %}
+{%- set path = url if lang == 'es' else url[3:] %}
+<li class="nav-item dropdown">
+  <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Idioma / Language">
+    <i class="fa fa-globe"></i> {{ lang|upper }}
+  </a>
+  <ul class="dropdown-menu dropdown-menu-end">
+    {%- for code, prefix, name in [('es', '', 'Español'), ('en', 'en/', 'English'), ('pt', 'pt/', 'Português')] %}
+    {%- set p = path|replace('demo_database', 'base_de_datos_demo') %}
+    {%- if code == 'en' %}{% set p = p|replace('base_de_datos_demo', 'demo_database') %}{% endif %}
+    <li><a href="{{ (prefix ~ p or '.')|url }}" lang="{{ code }}" class="dropdown-item{% if code == lang %} active{% endif %}">{{ name }}</a></li>
+    {%- endfor %}
+  </ul>
+</li>
+{%- endif %}
+{% endblock %}

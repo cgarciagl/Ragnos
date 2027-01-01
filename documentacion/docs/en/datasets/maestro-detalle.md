@@ -19,7 +19,7 @@ graph TD
 
     LoadDetails -->|"Injects ID=100 as $this->master"| Detail["Detail Controller<br/>(Ordenesdetalles)"]
 
-    subgraph Detail ["Detail Zone"]
+    subgraph DetailZone ["Detail Zone"]
         direction TB
         Detail -->|Apply Filter| Filter["WHERE orderNumber = 100"]
         Filter -->|Shows| Grid["Product Grid"]

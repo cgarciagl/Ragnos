@@ -408,23 +408,31 @@ header {
 }
 
 .lang-switch {
-  background: transparent;
+  display: inline-flex;
+  flex-shrink: 0;
+  padding: 2px;
   border: 1px solid var(--border-glass);
-  color: var(--text-secondary);
-  padding: 7px 14px;
   border-radius: 999px;
-  font-size: 0.72rem;
-  font-weight: 600;
-  font-family: var(--font-mono);
-  letter-spacing: 0.08em;
+}
+.lang-switch button {
+  min-width: 34px;
+  min-height: 30px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-secondary);
+  font: 600 0.72rem var(--font-mono);
+  letter-spacing: 0.06em;
   cursor: pointer;
   transition: 0.2s;
-  white-space: nowrap;
 }
-.lang-switch:hover {
-  border-color: var(--primary);
+.lang-switch button:hover {
   color: var(--primary);
-  background: rgba(234, 88, 12, 0.06);
+}
+.lang-switch button[aria-pressed="true"] {
+  background: rgba(234, 88, 12, 0.16);
+  color: var(--primary-light);
 }
 
 /* =================================================================
@@ -1720,7 +1728,7 @@ footer {
   .nav-links {
     gap: 0.6rem;
   }
-  .nav-links a:not(.nav-cta):not(.lang-switch) {
+  .nav-links a:not(.nav-cta) {
     display: none;
   }
   .nav-links .nav-cta {
@@ -1815,10 +1823,11 @@ footer {
     font-size: 0.7rem;
     padding: 6px 9px;
   }
-  .lang-switch {
+  .lang-switch button {
+    min-width: 28px;
+    padding: 0 5px;
     font-size: 0.64rem;
-    letter-spacing: 0.04em;
-    padding: 6px 9px;
+    letter-spacing: 0.02em;
   }
   .hero {
     padding: 100px 1.2rem 48px;
@@ -2069,10 +2078,6 @@ a:focus-visible,
 button:focus-visible {
   outline: 2px solid var(--primary-light);
   outline-offset: 4px;
-}
-
-.lang-switch {
-  min-height: 36px;
 }
 
 @media (max-width: 880px) {

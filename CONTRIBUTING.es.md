@@ -41,7 +41,7 @@ En `.env`, deja activo un solo bloque de base de datos y ajusta `app.baseURL`. P
 | :-- | :-- |
 | `src/` | El framework (namespace `Ragnos\`). |
 | `app/` | La aplicación de demostración que acompaña al framework. |
-| `documentacion/` | La documentación publicada (MkDocs), en `docs/es/` y `docs/en/`. |
+| `documentacion/` | La documentación publicada (MkDocs), en `docs/es/`, `docs/en/` y `docs/pt/`. |
 | `docs/` | Documentos internos de trabajo (planes, decisiones, notas de release). No se publica. |
 | `ai/ragnos-guide.md` | La guía que leen los asistentes de IA en cada proyecto Ragnos. |
 | `tests/` | Suite de PHPUnit (`tests/Ragnos/`) y recorridos en el navegador (`tests/e2e/`). |
@@ -62,9 +62,9 @@ El mismo código corre en **MySQL/MariaDB, PostgreSQL, SQLite, Oracle, Firebird 
 - Pasa el SQL escrito a mano por `portableSql()`.
 - No agregues nada que funcione en un solo motor. La CI corre la suite y el demo en cada uno.
 
-### 2. La documentación es bilingüe
+### 2. La documentación está en tres idiomas
 
-Todo cambio en `documentacion/` se hace en **ambas** carpetas, `documentacion/docs/es/` y `documentacion/docs/en/`, con la misma estructura, los mismos fragmentos de código y el mismo significado. Revisa que no falte ningún archivo en ninguno de los dos idiomas.
+Todo cambio en `documentacion/` se hace en `documentacion/docs/es/`, `documentacion/docs/en/` y `documentacion/docs/pt/` (portugués de Brasil), con la misma estructura, los mismos fragmentos de código y el mismo significado. Revisa que no falte ningún archivo en ningún idioma.
 
 ### 3. Mantén al día la guía para IA
 
@@ -119,7 +119,7 @@ El workflow `PHP Tests` (`.github/workflows/tests.yml`) corre en los pull reques
    ```bash
    git checkout -b feature/descripcion-corta   # o fix/descripcion-corta
    ```
-2. Haz tu cambio, con pruebas y documentación en los dos idiomas si aplica.
+2. Haz tu cambio, con pruebas y documentación en los tres idiomas si aplica.
 3. Corre PHPUnit y PHPStan en tu equipo.
 4. Escribe los commits al estilo [Conventional Commits](https://www.conventionalcommits.org/es/) que usa el historial, con un ámbito cuando ayude:
    ```text

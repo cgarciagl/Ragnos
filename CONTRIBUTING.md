@@ -41,7 +41,7 @@ In `.env`, leave only one database block active and set `app.baseURL`. For other
 | :-- | :-- |
 | `src/` | The framework itself (namespace `Ragnos\`). |
 | `app/` | The demo application that ships with the framework. |
-| `documentacion/` | Published documentation (MkDocs), in `docs/es/` and `docs/en/`. |
+| `documentacion/` | Published documentation (MkDocs), in `docs/es/`, `docs/en/` and `docs/pt/`. |
 | `docs/` | Internal working documents (plans, decisions, release notes). Not published. |
 | `ai/ragnos-guide.md` | The guide that AI assistants read in every Ragnos project. |
 | `tests/` | PHPUnit suite (`tests/Ragnos/`) and browser walkthroughs (`tests/e2e/`). |
@@ -62,9 +62,9 @@ The same code runs on **MySQL/MariaDB, PostgreSQL, SQLite, Oracle, Firebird and 
 - Pass hand-written SQL through `portableSql()`.
 - Don't add anything that only works on one engine. CI runs the suite and the demo on each of them.
 
-### 2. Documentation is bilingual
+### 2. Documentation is in three languages
 
-Every change in `documentacion/` must be made in **both** `documentacion/docs/es/` and `documentacion/docs/en/`, with the same structure, the same code snippets and the same meaning. Check that no file was left out in either language.
+Every change in `documentacion/` must be made in `documentacion/docs/es/`, `documentacion/docs/en/` and `documentacion/docs/pt/` (Brazilian Portuguese), with the same structure, the same code snippets and the same meaning. Check that no file was left out in any language.
 
 ### 3. Keep the AI guide in sync
 
@@ -119,7 +119,7 @@ The `PHP Tests` workflow (`.github/workflows/tests.yml`) runs on pull requests t
    ```bash
    git checkout -b feature/short-description   # or fix/short-description
    ```
-2. Make your change, with tests and documentation in both languages if it applies.
+2. Make your change, with tests and documentation in the three languages if it applies.
 3. Run PHPUnit and PHPStan locally.
 4. Write commits in the [Conventional Commits](https://www.conventionalcommits.org/) style the history uses, with a scope when it helps:
    ```text

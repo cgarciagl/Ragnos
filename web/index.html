@@ -41,12 +41,18 @@
           <a href="#features-grid" data-lang="es">Características</a>
           <a href="#modernize" data-lang="en" class="hidden">Modernize with AI</a>
           <a href="#features-grid" data-lang="en" class="hidden">Features</a>
+          <a href="#modernize" data-lang="pt" class="hidden">Modernizar com IA</a>
+          <a href="#chat" data-lang="pt" class="hidden">Chat com IA</a>
+          <a href="#features-grid" data-lang="pt" class="hidden">Recursos</a>
           <a href="#install" data-lang="es">Instalación</a>
           <a href="#install" data-lang="en" class="hidden">Install</a>
+          <a href="#install" data-lang="pt" class="hidden">Instalação</a>
           <a href="#ecosystem" data-lang="es">PyroStudio</a>
           <a href="#ecosystem" data-lang="en" class="hidden">PyroStudio</a>
+          <a href="#ecosystem" data-lang="pt" class="hidden">PyroStudio</a>
           <a href="#ai" data-lang="es">MCP</a>
           <a href="#ai" data-lang="en" class="hidden">MCP</a>
+          <a href="#ai" data-lang="pt" class="hidden">MCP</a>
           <a
             href="https://github.com/cgarciagl/Ragnos"
             target="_blank"
@@ -60,15 +66,12 @@
           <a href="./docs/en/" class="nav-cta hidden" data-lang="en"
             >Documentation →</a
           >
-          <button
-            id="langToggle"
-            class="lang-switch"
-            type="button"
-            aria-label="Cambiar a inglés"
-            aria-pressed="false"
-          >
-            EN / ES
-          </button>
+          <a href="./docs/pt/" class="nav-cta hidden" data-lang="pt">Documentação →</a>
+          <div class="lang-switch" role="group" aria-label="Idioma / Language">
+            <button type="button" data-set-lang="es" lang="es" title="Español" aria-label="Español">ES</button>
+            <button type="button" data-set-lang="en" lang="en" title="English" aria-label="English">EN</button>
+            <button type="button" data-set-lang="pt" lang="pt-BR" title="Português" aria-label="Português">PT</button>
+          </div>
         </nav>
       </div>
     </header>
@@ -83,6 +86,7 @@
             <span data-lang="en" class="hidden"
               >Ragnos 2.0 · Built to work with AI agents · MIT</span
             >
+            <span data-lang="pt" class="hidden">Ragnos 2.0 · Feito para trabalhar com agentes de IA · MIT</span>
           </div>
 
           <h1 data-lang="es">
@@ -93,6 +97,7 @@
             Modernize your systems<br />
             <em class="serif-accent">with AI.</em>
           </h1>
+          <h1 data-lang="pt" class="hidden">Modernize os seus sistemas<br /> <em class="serif-accent">com IA.</em></h1>
 
           <p class="lead" data-lang="es">
             Tu agente de IA escribe la aplicación; tú revisas
@@ -110,6 +115,7 @@
             talk to your organization's AI assistants. On CodeIgniter 4, with
             MySQL, PostgreSQL, Oracle, Firebird, SQL Server or SQLite.
           </p>
+          <p class="lead hidden" data-lang="pt">O seu agente de IA escreve a aplicação; você revisa <strong>algumas dezenas de linhas declarativas</strong> por módulo, porque a validação, a segurança, as permissões, a API e a auditoria o Ragnos já traz. E com o seu <strong>servidor MCP</strong>, os seus sistemas conversam com os assistentes de IA da sua organização. Sobre o CodeIgniter 4, com MySQL, PostgreSQL, Oracle, Firebird, SQL Server ou SQLite.</p>
 
           <div class="btn-group">
             <a href="./docs/" class="btn btn-primary" data-lang="es">
@@ -120,6 +126,7 @@
               <span>Get started</span>
               <span class="arrow">→</span>
             </a>
+            <a href="./docs/pt/" class="btn btn-primary hidden" data-lang="pt"><span>Começar grátis</span> <span class="arrow">→</span></a>
             <a
               href="https://ragnos.yupii.org/"
               target="_blank"
@@ -138,25 +145,35 @@
             >
               <span class="play-icon">▶</span> Watch live demo
             </a>
+            <a
+              href="https://ragnos.yupii.org/"
+              target="_blank"
+              rel="noopener"
+              class="btn btn-ghost hidden"
+              data-lang="pt"
+            ><span class="play-icon">▶</span> Ver a demo ao vivo</a>
           </div>
 
           <a class="hero-chat" href="#chat" data-lang="es"><span class="ai-tag">2.0</span> Tus usuarios también podrán preguntarle a su sistema <span class="arrow">↓</span></a>
           <a class="hero-chat hidden" href="#chat" data-lang="en"><span class="ai-tag">2.0</span> Your users will be able to ask their system, too <span class="arrow">↓</span></a>
+          <a class="hero-chat hidden" href="#chat" data-lang="pt"><span class="ai-tag">2.0</span> Os seus usuários também poderão perguntar ao seu sistema <span class="arrow">↓</span></a>
 
           <div class="hero-stats">
             <div class="stat">
-              <div class="stat-num">1<span data-lang="es">clase</span><span data-lang="en" class="hidden">class</span></div>
+              <div class="stat-num">1<span data-lang="es">clase</span><span data-lang="en" class="hidden">class</span><span data-lang="pt" class="hidden">classe</span></div>
               <div class="stat-label" data-lang="es">es lo que revisas por módulo</div>
               <div class="stat-label hidden" data-lang="en">
                 is what you review per module
               </div>
+              <div class="stat-label hidden" data-lang="pt">é o que você revisa por módulo</div>
             </div>
             <div class="stat">
-              <div class="stat-num">6<span data-lang="es">BD</span><span data-lang="en" class="hidden">DB</span></div>
+              <div class="stat-num">6<span data-lang="es">BD</span><span data-lang="en" class="hidden">DB</span><span data-lang="pt" class="hidden">BDs</span></div>
               <div class="stat-label" data-lang="es">MySQL · PostgreSQL · Oracle · Firebird · SQL Server · SQLite</div>
               <div class="stat-label hidden" data-lang="en">
                 MySQL · PostgreSQL · Oracle · Firebird · SQL Server · SQLite
               </div>
+              <div class="stat-label hidden" data-lang="pt">MySQL · PostgreSQL · Oracle · Firebird · SQL Server · SQLite</div>
             </div>
             <div class="stat">
               <div class="stat-num">MCP</div>
@@ -166,6 +183,7 @@
               <div class="stat-label hidden" data-lang="en">
                 built in, with permissions and audit
               </div>
+              <div class="stat-label hidden" data-lang="pt">integrado, com permissões e auditoria</div>
             </div>
           </div>
         </div>
@@ -194,6 +212,9 @@
         <span class="trust-label hidden" data-lang="en"
           >Built on battle-tested technology</span
         >
+        <span class="trust-label hidden" data-lang="pt"
+          >Construído sobre tecnologia comprovada</span
+        >
         <div class="trust-items">
           <span class="trust-chip">CodeIgniter 4</span>
           <span class="trust-chip">AdminLTE 4</span>
@@ -217,12 +238,14 @@
         <div class="section-header">
           <span class="eyebrow" data-lang="es">01 / Modernización con IA</span>
           <span class="eyebrow hidden" data-lang="en">01 / Modernization with AI</span>
+          <span class="eyebrow hidden" data-lang="pt">01 / Modernização com IA</span>
           <h2 data-lang="es">
             El agente escribe. <em class="serif-accent">Tú revisas lo esencial.</em>
           </h2>
           <h2 data-lang="en" class="hidden">
             The agent writes. <em class="serif-accent">You review what matters.</em>
           </h2>
+          <h2 data-lang="pt" class="hidden">O agente escreve. <em class="serif-accent">Você revisa o essencial.</em></h2>
           <p data-lang="es">
             Un agente de IA genera cientos de líneas en segundos; lo difícil es
             revisarlas. Ragnos reduce lo que una persona tiene que leer a una
@@ -235,6 +258,7 @@
             declarative class per module, and connects your systems to AI
             without opening every door.
           </p>
+          <p data-lang="pt" class="hidden">Um agente de IA gera centenas de linhas em segundos; o difícil é revisá-las. O Ragnos reduz o que uma pessoa precisa ler a uma classe declarativa por módulo, e conecta os seus sistemas com a IA sem abrir a porta para tudo.</p>
         </div>
 
         <div class="modern-steps">
@@ -242,6 +266,7 @@
             <span class="modern-num">1</span>
             <h3 data-lang="es">Tu agente escribe la aplicación</h3>
             <h3 data-lang="en" class="hidden">Your agent writes the application</h3>
+            <h3 data-lang="pt" class="hidden">O seu agente escreve a aplicação</h3>
             <p data-lang="es">
               Claude Code, Cursor, Copilot y otros leen el <code>AGENTS.md</code>
               y la guía de Ragnos que trae cada proyecto, y generan datasets que
@@ -254,11 +279,13 @@
               write datasets that follow the framework's rules.
               <code>ragnos:make</code> and PyroStudio start from your tables.
             </p>
+            <p data-lang="pt" class="hidden">Claude Code, Cursor, Copilot e outros leem o <code>AGENTS.md</code> e o guia do Ragnos que cada projeto traz, e geram datasets que seguem as regras do framework. O <code>ragnos:make</code> e o PyroStudio partem das tabelas do seu banco.</p>
           </article>
           <article class="modern-step modern-step-key">
             <span class="modern-num">2</span>
             <h3 data-lang="es">Tú revisas unas cuantas líneas</h3>
             <h3 data-lang="en" class="hidden">You review a few lines</h3>
+            <h3 data-lang="pt" class="hidden">Você revisa algumas linhas</h3>
             <p data-lang="es">
               Campos, reglas, relaciones y permisos, en una clase de unas cuantas
               decenas de líneas. No hay vistas, rutas, JavaScript ni SQL de CRUD
@@ -269,11 +296,13 @@
               lines. No views, routes, JavaScript or CRUD SQL to audit: that is
               framework code, the same in every module.
             </p>
+            <p data-lang="pt" class="hidden">Campos, regras, relações e permissões, em uma classe de algumas dezenas de linhas. Não há views, rotas, JavaScript nem SQL de CRUD para auditar: isso é código do framework, igual em cada módulo.</p>
           </article>
           <article class="modern-step">
             <span class="modern-num">3</span>
             <h3 data-lang="es">Tus sistemas se integran por MCP</h3>
             <h3 data-lang="en" class="hidden">Your systems connect over MCP</h3>
+            <h3 data-lang="pt" class="hidden">Os seus sistemas se integram por MCP</h3>
             <p data-lang="es">
               Con <code>ragnos:mcp</code>, los asistentes de IA consultan tus
               datos y, si lo permites, los modifican, siempre con los permisos de
@@ -284,6 +313,7 @@
               you allow it, change it, always with a Ragnos user's permissions and
               with every change in the audit log.
             </p>
+            <p data-lang="pt" class="hidden">Com o <code>ragnos:mcp</code>, os assistentes de IA consultam os seus dados e, se você permitir, os modificam, sempre com as permissões de um usuário do Ragnos e deixando cada mudança na auditoria.</p>
           </article>
         </div>
 
@@ -291,6 +321,7 @@
           <div class="review-col review-col-without">
             <span class="review-label" data-lang="es">Código generado sin Ragnos</span>
             <span class="review-label hidden" data-lang="en">Generated code without Ragnos</span>
+            <span class="review-label hidden" data-lang="pt">Código gerado sem o Ragnos</span>
             <ul data-lang="es">
               <li>Modelo y controlador con acciones CRUD</li>
               <li>Vistas, formularios y JavaScript de la grilla</li>
@@ -305,12 +336,15 @@
               <li>API endpoints and their docs</li>
               <li>Permission checks and audit logging</li>
             </ul>
+            <ul data-lang="pt" class="hidden"><li>Model e controlador com ações CRUD</li> <li>Views, formulários e JavaScript da grade</li> <li>Validação no cliente e no servidor</li> <li>Endpoints da API e sua documentação</li> <li>Controle de permissões e log de auditoria</li></ul>
             <p class="review-verdict" data-lang="es">Cientos de líneas por módulo, cada una con su posible error, que alguien tiene que leer.</p>
             <p class="review-verdict hidden" data-lang="en">Hundreds of lines per module, each a possible bug, that someone has to read.</p>
+            <p class="review-verdict hidden" data-lang="pt">Centenas de linhas por módulo, cada uma com o seu possível erro, que alguém precisa ler.</p>
           </div>
           <div class="review-col review-col-with">
             <span class="review-label" data-lang="es">Con Ragnos</span>
             <span class="review-label hidden" data-lang="en">With Ragnos</span>
+            <span class="review-label hidden" data-lang="pt">Com o Ragnos</span>
             <ul data-lang="es">
               <li>Un controlador declarativo por módulo</li>
               <li>El resto lo pone el framework, probado en los seis motores</li>
@@ -319,13 +353,16 @@
               <li>One declarative controller per module</li>
               <li>The framework does the rest, tested on all six engines</li>
             </ul>
+            <ul data-lang="pt" class="hidden"><li>Um controlador declarativo por módulo</li> <li>O resto fica por conta do framework, testado nos seis bancos</li></ul>
             <div class="review-figure">
               <span class="review-big">36</span>
               <span data-lang="es">líneas tiene el dataset Productos de la demo, con importación de Excel y acciones masivas incluidas.</span>
               <span class="hidden" data-lang="en">lines in the demo's Products dataset, Excel import and bulk actions included.</span>
+              <span data-lang="pt" class="hidden">linhas tem o dataset Produtos da demo, incluídas a importação do Excel e as ações em massa.</span>
             </div>
             <a class="feature-link" href="#code" data-lang="es">Ver un controlador completo <span class="arrow">↓</span></a>
             <a class="feature-link hidden" href="#code" data-lang="en">See a full controller <span class="arrow">↓</span></a>
+            <a class="feature-link hidden" href="#code" data-lang="pt">Ver um controlador completo <span class="arrow">↓</span></a>
           </div>
         </div>
       </div>
@@ -337,12 +374,14 @@
         <div class="section-header">
           <span class="eyebrow" data-lang="es">02 / Chat con IA</span>
           <span class="eyebrow hidden" data-lang="en">02 / AI chat</span>
+          <span class="eyebrow hidden" data-lang="pt">02 / Chat com IA</span>
           <h2 data-lang="es">
             Pregúntale a tu sistema. <em class="serif-accent">Cada persona ve solo lo que le toca.</em>
           </h2>
           <h2 data-lang="en" class="hidden">
             Ask your system. <em class="serif-accent">Everyone sees only what they should.</em>
           </h2>
+          <h2 data-lang="pt" class="hidden">Pergunte ao seu sistema. <em class="serif-accent">Cada pessoa vê só o que lhe cabe.</em></h2>
           <p data-lang="es">
             Tus usuarios preguntan con sus palabras, dentro de la aplicación, y
             reciben la respuesta con sus propios permisos. Sin pedir un reporte
@@ -353,8 +392,10 @@
             the answer with their own permissions. No report to request, no
             export to Excel.
           </p>
+          <p data-lang="pt" class="hidden">Os seus usuários perguntam com suas próprias palavras, dentro da aplicação, e recebem a resposta com suas próprias permissões. Sem pedir um relatório e sem exportar para o Excel.</p>
           <span class="chat-soon" data-lang="es">Llega con Ragnos 2.0</span>
           <span class="chat-soon hidden" data-lang="en">Coming with Ragnos 2.0</span>
+          <span class="chat-soon hidden" data-lang="pt">Chega com o Ragnos 2.0</span>
         </div>
 
         <figure class="chat-video">
@@ -364,56 +405,68 @@
           <video data-lang="en" class="hidden" controls muted playsinline preload="none" width="1200" height="750" poster="./assets/img/chat/video-en.jpg" aria-label="Silent video: two people ask the chat the same question and each gets their own answer">
             <source src="./assets/video/chat-en.mp4" type="video/mp4" />
           </video>
+          <video data-lang="pt" class="hidden" controls muted playsinline preload="none" width="1200" height="750" poster="./assets/img/chat/video-pt.jpg" aria-label="Vídeo sem som: duas pessoas fazem a mesma pergunta ao chat e cada uma recebe a sua própria resposta"><source src="./assets/video/chat-pt.mp4" type="video/mp4" /></video>
           <figcaption data-lang="es">Respuestas reales de Gemini 3.5 Flash-Lite con los datos de la demo. Recortamos parte de la espera.</figcaption>
           <figcaption data-lang="en" class="hidden">Real answers from Gemini 3.5 Flash-Lite with the demo data. Part of the waiting time is cut.</figcaption>
+          <figcaption data-lang="pt" class="hidden">Respostas reais do Gemini 3.5 Flash-Lite com os dados da demo. Cortamos parte da espera.</figcaption>
         </figure>
 
         <div class="chat-pair">
           <figure>
             <figcaption>
-              <strong data-lang="es">Administrador</strong><strong data-lang="en" class="hidden">Administrator</strong>
-              <span data-lang="es">ve a todos los clientes</span><span data-lang="en" class="hidden">sees every customer</span>
+              <strong data-lang="es">Administrador</strong><strong data-lang="en" class="hidden">Administrator</strong><strong data-lang="pt" class="hidden">Administrador</strong>
+              <span data-lang="es">ve a todos los clientes</span><span data-lang="en" class="hidden">sees every customer</span><span data-lang="pt" class="hidden">vê todos os clientes</span>
             </figcaption>
             <img data-lang="es" src="./assets/img/chat/admin-es.jpg" alt="El chat responde al administrador con cinco clientes; el primero es Euro+ Shopping Channel, con $715,738.98" loading="lazy" width="718" height="835" />
             <img data-lang="en" class="hidden" src="./assets/img/chat/admin-en.jpg" alt="The chat answers the administrator with five customers; the first is Euro+ Shopping Channel, with $715,738.98" loading="lazy" width="718" height="835" />
+            <img data-lang="pt" class="hidden" src="./assets/img/chat/admin-pt.jpg" alt="O chat responde ao administrador com cinco clientes; o primeiro é Euro+ Shopping Channel, com $715,738.98" loading="lazy" width="718" height="835" />
           </figure>
           <figure>
             <figcaption>
-              <strong data-lang="es">Pamela, vendedora</strong><strong data-lang="en" class="hidden">Pamela, salesperson</strong>
-              <span data-lang="es">ve solo a los suyos</span><span data-lang="en" class="hidden">sees only her own</span>
+              <strong data-lang="es">Pamela, vendedora</strong><strong data-lang="en" class="hidden">Pamela, salesperson</strong><strong data-lang="pt" class="hidden">Pamela, vendedora</strong>
+              <span data-lang="es">ve solo a los suyos</span><span data-lang="en" class="hidden">sees only her own</span><span data-lang="pt" class="hidden">vê só os seus</span>
             </figcaption>
             <img data-lang="es" src="./assets/img/chat/pamela-es.jpg" alt="A la misma pregunta, el chat responde a Pamela con cinco clientes suyos; el primero es Rovelli Gifts, con $127,529.69" loading="lazy" width="718" height="835" />
             <img data-lang="en" class="hidden" src="./assets/img/chat/pamela-en.jpg" alt="To the same question, the chat answers Pamela with five of her own customers; the first is Rovelli Gifts, with $127,529.69" loading="lazy" width="718" height="835" />
+            <img data-lang="pt" class="hidden" src="./assets/img/chat/pamela-pt.jpg" alt="À mesma pergunta, o chat responde à Pamela com cinco clientes dela; o primeiro é Rovelli Gifts, com $127,529.69" loading="lazy" width="718" height="835" />
           </figure>
         </div>
 
         <p class="chat-note" data-lang="es">La diferencia es un <code>_filters()</code> en los datasets de clientes y pagos, el mismo que limita sus pantallas.</p>
         <p class="chat-note hidden" data-lang="en">The difference is a <code>_filters()</code> in the customers and payments datasets, the same one that limits her screens.</p>
+        <p class="chat-note hidden" data-lang="pt">A diferença é um <code>_filters()</code> nos datasets de clientes e pagamentos, o mesmo que limita as suas telas.</p>
 
         <ul class="chat-points">
           <li>
             <h3 data-lang="es">Los permisos que ya declaraste</h3>
             <h3 data-lang="en" class="hidden">The permissions you already declared</h3>
+            <h3 data-lang="pt" class="hidden">As permissões que você já declarou</h3>
             <p data-lang="es">El chat lee tus datasets con <code>setPermissions()</code> y <code>_filters()</code>, igual que las pantallas. Lo que una persona no puede ver, el modelo no lo recibe.</p>
             <p data-lang="en" class="hidden">The chat reads your datasets through <code>setPermissions()</code> and <code>_filters()</code>, just like the screens. What a person can't see never reaches the model.</p>
+            <p data-lang="pt" class="hidden">O chat lê os seus datasets com <code>setPermissions()</code> e <code>_filters()</code>, igual às telas. O que uma pessoa não pode ver, o modelo não recebe.</p>
           </li>
           <li>
             <h3 data-lang="es">Las cifras salen de tu base</h3>
             <h3 data-lang="en" class="hidden">The figures come from your database</h3>
+            <h3 data-lang="pt" class="hidden">Os números saem do seu banco</h3>
             <p data-lang="es">Ragnos arma la consulta, pinta la tabla y coteja con ella las cifras y los nombres que escribe el modelo. La IA puede entender otra pregunta: por eso cada respuesta dice qué se consultó y enlaza su pantalla.</p>
             <p data-lang="en" class="hidden">Ragnos builds the query, draws the table and checks the figures and names the model writes against it. The AI can misread a question: that is why every answer says what was looked up and links its screen.</p>
+            <p data-lang="pt" class="hidden">O Ragnos monta a consulta, desenha a tabela e confere com ela os números e os nomes que o modelo escreve. A IA pode entender outra pergunta: por isso cada resposta diz o que foi consultado e traz o link da sua tela.</p>
           </li>
           <li>
             <h3 data-lang="es">Tú decides a dónde van los datos</h3>
             <h3 data-lang="en" class="hidden">You decide where the data goes</h3>
+            <h3 data-lang="pt" class="hidden">Você decide para onde vão os dados</h3>
             <p data-lang="es">Conéctalo a Claude, a Gemini, a OpenAI o a un modelo en tu propia red. Viene apagado, solo consulta, y tú eliges qué datasets y campos participan.</p>
             <p data-lang="en" class="hidden">Connect it to Claude, Gemini, OpenAI or a model on your own network. It ships turned off, it is read-only, and you choose which datasets and fields take part.</p>
+            <p data-lang="pt" class="hidden">Conecte-o ao Claude, ao Gemini, à OpenAI ou a um modelo na sua própria rede. Vem desligado, só consulta, e você escolhe quais datasets e campos participam.</p>
           </li>
         </ul>
 
         <p class="chat-more">
           <a class="feature-link" href="./docs/herramientas/chat/" data-lang="es">Cómo funciona y cómo encenderlo <span class="arrow">→</span></a>
           <a class="feature-link hidden" href="./docs/en/herramientas/chat/" data-lang="en">How it works and how to turn it on <span class="arrow">→</span></a>
+          <a class="feature-link hidden" href="./docs/pt/herramientas/chat/" data-lang="pt">Como funciona e como ligá-lo <span class="arrow">→</span></a>
         </p>
       </div>
     </section>
@@ -424,12 +477,14 @@
         <div class="section-header section-header-left">
           <span class="eyebrow" data-lang="es">03 / Lo que revisas</span>
           <span class="eyebrow hidden" data-lang="en">03 / What you review</span>
+          <span class="eyebrow hidden" data-lang="pt">03 / O que você revisa</span>
           <h2 data-lang="es">
             Una clase. <em class="serif-accent">Todo lo que revisas.</em>
           </h2>
           <h2 data-lang="en" class="hidden">
             One class. <em class="serif-accent">All you need to review.</em>
           </h2>
+          <h2 data-lang="pt" class="hidden">Uma classe. <em class="serif-accent">Tudo o que você revisa.</em></h2>
           <p data-lang="es">
             Esto es lo que tu agente escribe y tú lees: el dataset completo de
             clientes. Ragnos materializa toda la infraestructura: controladores, vistas,
@@ -442,6 +497,7 @@
             routes, REST API, validations, per-group permissions, import, bulk
             actions and a master record with its details in tabs.
           </p>
+          <p data-lang="pt" class="hidden">Isto é o que o seu agente escreve e você lê: o dataset completo de clientes. O Ragnos materializa toda a infraestrutura: controladores, views, rotas, API REST, validações, permissões por grupo, importação, ações em massa e um mestre com seus detalhes em abas.</p>
         </div>
 
         <div class="code-grid">
@@ -496,14 +552,19 @@
             <span class="eyebrow eyebrow-result hidden" data-lang="en"
               >Ragnos generates</span
             >
+            <span class="eyebrow eyebrow-result hidden" data-lang="pt"
+              >O Ragnos gera</span
+            >
             <ul class="result-list">
               <li>
                 <span class="check">✓</span>
                 <div>
                   <strong data-lang="es">CRUD completo con UI</strong>
                   <strong data-lang="en" class="hidden">Complete CRUD with UI</strong>
+                  <strong data-lang="pt" class="hidden">CRUD completo com UI</strong>
                   <em data-lang="es">grilla, formulario en pestañas, filtros guardados</em>
                   <em data-lang="en" class="hidden">grid, tabbed form, saved filters</em>
+                  <em data-lang="pt" class="hidden">grade, formulário em abas, filtros salvos</em>
                 </div>
               </li>
               <li>
@@ -511,8 +572,10 @@
                 <div>
                   <strong data-lang="es">Maestro con sus detalles</strong>
                   <strong data-lang="en" class="hidden">Master with its details</strong>
+                  <strong data-lang="pt" class="hidden">Mestre com seus detalhes</strong>
                   <em data-lang="es">órdenes y pagos del cliente, cada uno en su pestaña</em>
                   <em data-lang="en" class="hidden">the customer's orders and payments, each in its tab</em>
+                  <em data-lang="pt" class="hidden">pedidos e pagamentos do cliente, cada um na sua aba</em>
                 </div>
               </li>
               <li>
@@ -520,8 +583,10 @@
                 <div>
                   <strong data-lang="es">Permisos por grupo y acción</strong>
                   <strong data-lang="en" class="hidden">Per-group, per-action permissions</strong>
+                  <strong data-lang="pt" class="hidden">Permissões por grupo e ação</strong>
                   <em data-lang="es">ajustables desde la administración, también con Shield</em>
                   <em data-lang="en" class="hidden">editable from the admin screens, Shield too</em>
+                  <em data-lang="pt" class="hidden">ajustáveis pela administração, também com o Shield</em>
                 </div>
               </li>
               <li>
@@ -529,8 +594,10 @@
                 <div>
                   <strong data-lang="es">Importación y acciones masivas</strong>
                   <strong data-lang="en" class="hidden">Import and bulk actions</strong>
+                  <strong data-lang="pt" class="hidden">Importação e ações em massa</strong>
                   <em data-lang="es">CSV o Excel con vista previa; todo o nada</em>
                   <em data-lang="en" class="hidden">CSV or Excel with preview; all or nothing</em>
+                  <em data-lang="pt" class="hidden">CSV ou Excel com prévia; tudo ou nada</em>
                 </div>
               </li>
               <li>
@@ -538,8 +605,10 @@
                 <div>
                   <strong data-lang="es">API REST + OpenAPI y MCP</strong>
                   <strong data-lang="en" class="hidden">REST API + OpenAPI and MCP</strong>
+                  <strong data-lang="pt" class="hidden">API REST + OpenAPI e MCP</strong>
                   <em data-lang="es">para apps, SPAs y asistentes de IA, con los mismos permisos</em>
                   <em data-lang="en" class="hidden">for apps, SPAs and AI assistants, same permissions</em>
+                  <em data-lang="pt" class="hidden">para apps, SPAs e assistentes de IA, com as mesmas permissões</em>
                 </div>
               </li>
               <li>
@@ -547,8 +616,10 @@
                 <div>
                   <strong data-lang="es">Auditoría con explorador</strong>
                   <strong data-lang="en" class="hidden">Audit log with explorer</strong>
+                  <strong data-lang="pt" class="hidden">Auditoria com explorador</strong>
                   <em data-lang="es">quién cambió qué y cuándo, campo por campo</em>
                   <em data-lang="en" class="hidden">who changed what and when, field by field</em>
+                  <em data-lang="pt" class="hidden">quem mudou o quê e quando, campo por campo</em>
                 </div>
               </li>
             </ul>
@@ -558,6 +629,7 @@
             <a href="./docs/en/" class="result-link hidden" data-lang="en">
               Read the full guide <span class="arrow">→</span>
             </a>
+            <a href="./docs/pt/" class="result-link hidden" data-lang="pt">Ler o guia completo <span class="arrow">→</span></a>
           </div>
         </div>
       </div>
@@ -569,12 +641,14 @@
         <div class="section-header section-header-left">
           <span class="eyebrow" data-lang="es">04 / Inteligencia artificial</span>
           <span class="eyebrow hidden" data-lang="en">04 / Artificial intelligence</span>
+          <span class="eyebrow hidden" data-lang="pt">04 / Inteligência artificial</span>
           <h2 data-lang="es">
             Integra tus sistemas <em class="serif-accent">con la IA, con control.</em>
           </h2>
           <h2 data-lang="en" class="hidden">
             Connect your systems <em class="serif-accent">to AI, in control.</em>
           </h2>
+          <h2 data-lang="pt" class="hidden">Integre os seus sistemas <em class="serif-accent">com a IA, com controle.</em></h2>
         </div>
 
         <div class="ai-grid">
@@ -582,6 +656,7 @@
             <span class="ai-tag">MCP</span>
             <h3 data-lang="es">Servidor MCP integrado</h3>
             <h3 data-lang="en" class="hidden">Built-in MCP server</h3>
+            <h3 data-lang="pt" class="hidden">Servidor MCP integrado</h3>
             <p data-lang="es">
               Claude, Cursor, GitHub Copilot y cualquier cliente MCP consultan tus
               datasets <strong>con los permisos de un usuario de Ragnos</strong>:
@@ -597,14 +672,17 @@
               <code>--write</code> to save and <code>--dev</code> to propose
               datasets. Works with native auth and with CodeIgniter Shield.
             </p>
+            <p data-lang="pt" class="hidden">Claude, Cursor, GitHub Copilot e qualquer cliente MCP consultam os seus datasets <strong>com as permissões de um usuário do Ragnos</strong>: os mesmos filtros de linha, regras e auditoria que na interface. Somente leitura por padrão; <code>--write</code> para salvar e <code>--dev</code> para propor datasets. Funciona com a autenticação nativa e com o CodeIgniter Shield.</p>
             <pre class="ai-cmd">php spark ragnos:mcp --no-header --user=admin</pre>
             <a class="feature-link" href="./docs/herramientas/mcp/" data-lang="es">Conectar un asistente <span class="arrow">→</span></a>
             <a class="feature-link hidden" href="./docs/en/herramientas/mcp/" data-lang="en">Connect an assistant <span class="arrow">→</span></a>
+            <a class="feature-link hidden" href="./docs/pt/herramientas/mcp/" data-lang="pt">Conectar um assistente <span class="arrow">→</span></a>
           </article>
           <article class="ai-card">
             <span class="ai-tag">AGENTS.md</span>
             <h3 data-lang="es">Kit para asistentes de código</h3>
             <h3 data-lang="en" class="hidden">Kit for coding assistants</h3>
+            <h3 data-lang="pt" class="hidden">Kit para assistentes de código</h3>
             <p data-lang="es">
               Cada proyecto trae <code>AGENTS.md</code>, una guía de Ragnos
               escrita para IA, reglas de Cursor e instrucciones de Copilot. Tu
@@ -616,9 +694,11 @@
               for AI, Cursor rules and Copilot instructions. Your assistant writes
               datasets that follow the framework's rules from the first answer.
             </p>
+            <p data-lang="pt" class="hidden">Cada projeto traz o <code>AGENTS.md</code>, um guia do Ragnos escrito para IA, regras do Cursor e instruções do Copilot. O seu assistente gera datasets que seguem as regras do framework desde a primeira resposta.</p>
             <pre class="ai-cmd">ragnos.build/llms.txt · llms-full.txt</pre>
             <a class="feature-link" href="./docs/herramientas/asistentes_ia/" data-lang="es">Ver el kit <span class="arrow">→</span></a>
             <a class="feature-link hidden" href="./docs/en/herramientas/asistentes_ia/" data-lang="en">See the kit <span class="arrow">→</span></a>
+            <a class="feature-link hidden" href="./docs/pt/herramientas/asistentes_ia/" data-lang="pt">Ver o kit <span class="arrow">→</span></a>
           </article>
         </div>
       </div>
@@ -630,12 +710,14 @@
         <div class="section-header">
           <span class="eyebrow" data-lang="es">05 / Recorrido</span>
           <span class="eyebrow hidden" data-lang="en">05 / Tour</span>
+          <span class="eyebrow hidden" data-lang="pt">05 / Um passeio</span>
           <h2 data-lang="es">
             Lo que obtienes <em class="serif-accent">sin escribir vistas.</em>
           </h2>
           <h2 data-lang="en" class="hidden">
             What you get <em class="serif-accent">without writing views.</em>
           </h2>
+          <h2 data-lang="pt" class="hidden">O que você obtém <em class="serif-accent">sem escrever views.</em></h2>
           <p data-lang="es">
             Capturas reales de la aplicación de ejemplo que trae Ragnos. Todo
             sale de declaraciones como la de arriba.
@@ -644,33 +726,34 @@
             Real screenshots of the sample application that ships with Ragnos.
             Everything comes from declarations like the one above.
           </p>
+          <p data-lang="pt" class="hidden">Capturas reais da aplicação de exemplo que o Ragnos traz. Tudo sai de declarações como a de cima.</p>
         </div>
 
         <div class="tour" data-tour>
           <div class="tour-tabs" role="tablist" aria-label="Recorrido">
             <button class="tour-tab is-active" type="button" role="tab" aria-selected="true" data-shot="0">
-              <span data-lang="es">Maestro y detalles</span><span data-lang="en" class="hidden">Master and details</span>
+              <span data-lang="es">Maestro y detalles</span><span data-lang="en" class="hidden">Master and details</span><span data-lang="pt" class="hidden">Mestre e detalhes</span>
             </button>
             <button class="tour-tab" type="button" role="tab" aria-selected="false" data-shot="1">
-              <span data-lang="es">Tableros</span><span data-lang="en" class="hidden">Dashboards</span>
+              <span data-lang="es">Tableros</span><span data-lang="en" class="hidden">Dashboards</span><span data-lang="pt" class="hidden">Dashboards</span>
             </button>
             <button class="tour-tab" type="button" role="tab" aria-selected="false" data-shot="2">
-              <span data-lang="es">Acciones masivas</span><span data-lang="en" class="hidden">Bulk actions</span>
+              <span data-lang="es">Acciones masivas</span><span data-lang="en" class="hidden">Bulk actions</span><span data-lang="pt" class="hidden">Ações em massa</span>
             </button>
             <button class="tour-tab" type="button" role="tab" aria-selected="false" data-shot="3">
-              <span data-lang="es">Grupos de campos</span><span data-lang="en" class="hidden">Field groups</span>
+              <span data-lang="es">Grupos de campos</span><span data-lang="en" class="hidden">Field groups</span><span data-lang="pt" class="hidden">Grupos de campos</span>
             </button>
             <button class="tour-tab" type="button" role="tab" aria-selected="false" data-shot="4">
-              <span data-lang="es">Filtros guardados</span><span data-lang="en" class="hidden">Saved filters</span>
+              <span data-lang="es">Filtros guardados</span><span data-lang="en" class="hidden">Saved filters</span><span data-lang="pt" class="hidden">Filtros salvos</span>
             </button>
             <button class="tour-tab" type="button" role="tab" aria-selected="false" data-shot="5">
-              <span data-lang="es">Permisos</span><span data-lang="en" class="hidden">Permissions</span>
+              <span data-lang="es">Permisos</span><span data-lang="en" class="hidden">Permissions</span><span data-lang="pt" class="hidden">Permissões</span>
             </button>
             <button class="tour-tab" type="button" role="tab" aria-selected="false" data-shot="6">
-              <span data-lang="es">Auditoría</span><span data-lang="en" class="hidden">Audit log</span>
+              <span data-lang="es">Auditoría</span><span data-lang="en" class="hidden">Audit log</span><span data-lang="pt" class="hidden">Auditoria</span>
             </button>
             <button class="tour-tab" type="button" role="tab" aria-selected="false" data-shot="7">
-              <span data-lang="es">Dos pasos</span><span data-lang="en" class="hidden">Two-step login</span>
+              <span data-lang="es">Dos pasos</span><span data-lang="en" class="hidden">Two-step login</span><span data-lang="pt" class="hidden">Duas etapas</span>
             </button>
           </div>
 
@@ -681,59 +764,67 @@
             </div>
 
             <figure class="tour-shot is-active" role="tabpanel">
-              <img src="./assets/img/screens/maestro-detalle.jpg" alt="Ficha de cliente con pestañas Resumen, Órdenes y Pagos" loading="lazy" width="1300" height="1221" />
+              <img src="./assets/img/screens/maestro-detalle.jpg" data-pt-src="./assets/img/screens/pt/maestro-detalle.jpg" data-pt-alt="Ficha de cliente com as abas Resumo, Pedidos e Pagamentos" alt="Ficha de cliente con pestañas Resumen, Órdenes y Pagos" loading="lazy" width="1300" height="1221" />
               <figcaption>
                 <span data-lang="es">Un cliente y, debajo, su <strong>Resumen</strong>, sus órdenes y sus pagos, cada uno en su pestaña. Las pestañas que el usuario no puede leer no aparecen.</span>
                 <span data-lang="en" class="hidden">A customer and, below it, its <strong>Summary</strong>, orders and payments, each in its own tab. Tabs the user can't read are hidden.</span>
+                <span data-lang="pt" class="hidden">Um cliente e, embaixo, o seu <strong>Resumo</strong>, os seus pedidos e os seus pagamentos, cada um na sua aba. As abas que o usuário não pode ler não aparecem.</span>
               </figcaption>
             </figure>
             <figure class="tour-shot" role="tabpanel">
-              <img src="./assets/img/screens/tablero.jpg" alt="Tablero de ventas con indicadores y gráficas" loading="lazy" width="1600" height="960" />
+              <img src="./assets/img/screens/tablero.jpg" data-pt-src="./assets/img/screens/pt/tablero.jpg" data-pt-alt="Dashboard de vendas com indicadores e gráficos" alt="Tablero de ventas con indicadores y gráficas" loading="lazy" width="1600" height="960" />
               <figcaption>
                 <span data-lang="es"><code>RDashboardController</code>: indicadores, gráficas y tablas a partir de consultas, sin HTML ni JavaScript.</span>
                 <span data-lang="en" class="hidden"><code>RDashboardController</code>: KPIs, charts and tables from queries, with no HTML or JavaScript.</span>
+                <span data-lang="pt" class="hidden"><code>RDashboardController</code>: indicadores, gráficos e tabelas a partir de consultas, sem HTML nem JavaScript.</span>
               </figcaption>
             </figure>
             <figure class="tour-shot" role="tabpanel">
-              <img src="./assets/img/screens/acciones-masivas.jpg" alt="Órdenes con una acción masiva aplicada" loading="lazy" width="1600" height="960" />
+              <img src="./assets/img/screens/acciones-masivas.jpg" data-pt-src="./assets/img/screens/pt/acciones-masivas.jpg" data-pt-alt="Pedidos com uma ação em massa aplicada" alt="Órdenes con una acción masiva aplicada" loading="lazy" width="1600" height="960" />
               <figcaption>
                 <span data-lang="es">Selecciona filas y bórralas, expórtalas o aplícales tu propia acción; cada fila en su transacción y con resumen al final.</span>
                 <span data-lang="en" class="hidden">Select rows and delete, export or run your own action on them; each row in its own transaction, with a summary at the end.</span>
+                <span data-lang="pt" class="hidden">Selecione linhas e exclua-as, exporte-as ou aplique a elas a sua própria ação; cada linha na sua transação e com um resumo no final.</span>
               </figcaption>
             </figure>
             <figure class="tour-shot" role="tabpanel">
-              <img src="./assets/img/screens/grupos-campos.jpg" alt="Formulario de productos dividido en secciones" loading="lazy" width="1600" height="959" />
+              <img src="./assets/img/screens/grupos-campos.jpg" data-pt-src="./assets/img/screens/pt/grupos-campos.jpg" data-pt-alt="Formulário de produtos dividido em seções" alt="Formulario de productos dividido en secciones" loading="lazy" width="1600" height="959" />
               <figcaption>
                 <span data-lang="es"><code>setFieldGroups()</code> reparte un formulario largo en pestañas o en secciones con título.</span>
                 <span data-lang="en" class="hidden"><code>setFieldGroups()</code> splits a long form into tabs or titled sections.</span>
+                <span data-lang="pt" class="hidden"><code>setFieldGroups()</code> divide um formulário longo em abas ou em seções com título.</span>
               </figcaption>
             </figure>
             <figure class="tour-shot tour-shot-contain" role="tabpanel">
-              <img src="./assets/img/screens/filtros.jpg" alt="Diálogo de filtros con dos condiciones" loading="lazy" width="820" height="300" />
+              <img src="./assets/img/screens/filtros.jpg" data-pt-src="./assets/img/screens/pt/filtros.jpg" data-pt-alt="Diálogo de filtros com duas condições" alt="Diálogo de filtros con dos condiciones" loading="lazy" width="820" height="300" />
               <figcaption>
                 <span data-lang="es">Combina condiciones por campo y guárdalas como filtros personales que se aplican con un clic. También funcionan en la API.</span>
                 <span data-lang="en" class="hidden">Combine conditions per field and save them as personal filters applied with one click. They work in the API too.</span>
+                <span data-lang="pt" class="hidden">Combine condições por campo e salve-as como filtros pessoais que são aplicados com um clique. Também funcionam na API.</span>
               </figcaption>
             </figure>
             <figure class="tour-shot" role="tabpanel">
-              <img src="./assets/img/screens/permisos.jpg" alt="Pantalla de permisos de un grupo por dataset" loading="lazy" width="1600" height="959" />
+              <img src="./assets/img/screens/permisos.jpg" data-pt-src="./assets/img/screens/pt/permisos.jpg" data-pt-alt="Tela de permissões de um grupo por dataset" alt="Pantalla de permisos de un grupo por dataset" loading="lazy" width="1600" height="959" />
               <figcaption>
                 <span data-lang="es">Qué puede ver, crear, editar, borrar, importar o exportar cada grupo en cada dataset, ajustable desde la administración. Con autenticación nativa o CodeIgniter Shield.</span>
                 <span data-lang="en" class="hidden">What each group can read, create, edit, delete, import or export in each dataset, editable from the admin screens. With native auth or CodeIgniter Shield.</span>
+                <span data-lang="pt" class="hidden">O que cada grupo pode ver, criar, editar, excluir, importar ou exportar em cada dataset, ajustável pela administração. Com autenticação nativa ou CodeIgniter Shield.</span>
               </figcaption>
             </figure>
             <figure class="tour-shot" role="tabpanel">
-              <img src="./assets/img/screens/auditoria.jpg" alt="Explorador de auditoría con filtros" loading="lazy" width="1600" height="960" />
+              <img src="./assets/img/screens/auditoria.jpg" data-pt-src="./assets/img/screens/pt/auditoria.jpg" data-pt-alt="Explorador de auditoria com filtros" alt="Explorador de auditoría con filtros" loading="lazy" width="1600" height="960" />
               <figcaption>
                 <span data-lang="es">El explorador de auditoría: quién cambió qué y cuándo, con filtros y el antes y después de cada campo.</span>
                 <span data-lang="en" class="hidden">The audit explorer: who changed what and when, with filters and the before and after of each field.</span>
+                <span data-lang="pt" class="hidden">O explorador de auditoria: quem mudou o quê e quando, com filtros e o antes e depois de cada campo.</span>
               </figcaption>
             </figure>
             <figure class="tour-shot" role="tabpanel">
-              <img src="./assets/img/screens/dos-pasos.jpg" alt="Pantalla de verificación en dos pasos" loading="lazy" width="1600" height="960" />
+              <img src="./assets/img/screens/dos-pasos.jpg" data-pt-src="./assets/img/screens/pt/dos-pasos.jpg" data-pt-alt="Tela de verificação em duas etapas" alt="Pantalla de verificación en dos pasos" loading="lazy" width="1600" height="960" />
               <figcaption>
                 <span data-lang="es">Verificación en dos pasos con cualquier app autenticadora (TOTP), códigos de respaldo y obligatoria por grupo si lo decides.</span>
                 <span data-lang="en" class="hidden">Two-step verification with any authenticator app (TOTP), backup codes, and mandatory per group if you want.</span>
+                <span data-lang="pt" class="hidden">Verificação em duas etapas com qualquer app autenticador (TOTP), códigos de backup e obrigatória por grupo se você decidir.</span>
               </figcaption>
             </figure>
           </div>
@@ -747,12 +838,14 @@
         <div class="section-header section-header-left">
           <span class="eyebrow" data-lang="es">06 / Más allá del CRUD</span>
           <span class="eyebrow hidden" data-lang="en">06 / Beyond CRUD</span>
+          <span class="eyebrow hidden" data-lang="pt">06 / Além do CRUD</span>
           <h2 data-lang="es">
             Lo que un sistema de gestión <em class="serif-accent">de verdad necesita.</em>
           </h2>
           <h2 data-lang="en" class="hidden">
             What a real business system <em class="serif-accent">actually needs.</em>
           </h2>
+          <h2 data-lang="pt" class="hidden">O que um sistema de gestão <em class="serif-accent">realmente precisa.</em></h2>
           <p data-lang="es">
             Cada función es una línea en tu dataset y respeta las mismas
             validaciones, hooks, permisos y auditoría que el formulario.
@@ -761,6 +854,7 @@
             Each feature is one line in your dataset and goes through the same
             validations, hooks, permissions and audit log as the form.
           </p>
+          <p data-lang="pt" class="hidden">Cada função é uma linha no seu dataset e respeita as mesmas validações, hooks, permissões e auditoria que o formulário.</p>
         </div>
 
         <div class="cap-grid">
@@ -772,6 +866,7 @@
             <code>setCanImport()</code><h3>CSV or Excel import</h3>
             <p>Upload a file, check the columns and save all or nothing, with the dataset's rules.</p>
           </a>
+          <a class="cap-card hidden" href="./docs/pt/datasets/datasets/#importar-de-csv-ou-excel" data-lang="pt"><code>setCanImport()</code><h3>Importar CSV ou Excel</h3> <p>Envie um arquivo, revise as colunas e salve tudo ou nada, com as regras do dataset.</p></a>
 
           <a class="cap-card" href="./docs/datasets/datasets/#acciones-masivas" data-lang="es">
             <code>addBulkAction()</code><h3>Acciones masivas</h3>
@@ -781,6 +876,7 @@
             <code>addBulkAction()</code><h3>Bulk actions</h3>
             <p>Delete, export or process the selected rows, up to a thousand at once.</p>
           </a>
+          <a class="cap-card hidden" href="./docs/pt/datasets/datasets/#acoes-em-massa" data-lang="pt"><code>addBulkAction()</code><h3>Ações em massa</h3> <p>Exclua, exporte ou processe as linhas selecionadas, até mil de uma vez.</p></a>
 
           <a class="cap-card" href="./docs/datasets/maestro-detalle/" data-lang="es">
             <code>setDetailsController([...])</code><h3>Maestro con varios detalles</h3>
@@ -790,6 +886,7 @@
             <code>setDetailsController([...])</code><h3>Master with many details</h3>
             <p>Each detail in its own tab, and your summary as a <em>Summary</em> tab.</p>
           </a>
+          <a class="cap-card hidden" href="./docs/pt/datasets/maestro-detalle/" data-lang="pt"><code>setDetailsController([...])</code><h3>Mestre com vários detalhes</h3> <p>Cada detalhe na sua aba e o seu resumo como aba <em>Resumo</em>.</p></a>
 
           <a class="cap-card" href="./docs/datasets/campos/#grupos-de-campos-setfieldgroups" data-lang="es">
             <code>setFieldGroups()</code><h3>Grupos de campos</h3>
@@ -799,6 +896,7 @@
             <code>setFieldGroups()</code><h3>Field groups</h3>
             <p>Long forms in tabs or sections; errors flag their tab.</p>
           </a>
+          <a class="cap-card hidden" href="./docs/pt/datasets/campos/#grupos-de-campos-setfieldgroups" data-lang="pt"><code>setFieldGroups()</code><h3>Grupos de campos</h3> <p>Formulários longos em abas ou seções; os erros marcam a sua aba.</p></a>
 
           <a class="cap-card" href="./docs/datasets/datasets/#filtros-de-la-grilla" data-lang="es">
             <code>Filtros</code><h3>Filtros guardados</h3>
@@ -808,6 +906,7 @@
             <code>Filters</code><h3>Saved filters</h3>
             <p>Per-field conditions each user saves by name and applies with one click.</p>
           </a>
+          <a class="cap-card hidden" href="./docs/pt/datasets/datasets/#filtros-da-grade" data-lang="pt"><code>Filtros</code><h3>Filtros salvos</h3> <p>Condições por campo que cada usuário salva com um nome e aplica com um clique.</p></a>
 
           <a class="cap-card" href="./docs/frontend/tableros/" data-lang="es">
             <code>RDashboardController</code><h3>Tableros declarativos</h3>
@@ -817,6 +916,7 @@
             <code>RDashboardController</code><h3>Declarative dashboards</h3>
             <p>KPIs, charts and tables from SQL, cached, and as JSON for the API.</p>
           </a>
+          <a class="cap-card hidden" href="./docs/pt/frontend/tableros/" data-lang="pt"><code>RDashboardController</code><h3>Dashboards declarativos</h3> <p>Indicadores, gráficos e tabelas a partir de SQL, com cache e em JSON para a API.</p></a>
 
           <a class="cap-card" href="./docs/datasets/datasets/#permisos-por-grupo-y-accion" data-lang="es">
             <code>setPermissions()</code><h3>Permisos por dataset</h3>
@@ -826,6 +926,7 @@
             <code>setPermissions()</code><h3>Per-dataset permissions</h3>
             <p>Per group and action, on the web, the API and MCP; editable from the admin screens.</p>
           </a>
+          <a class="cap-card hidden" href="./docs/pt/datasets/datasets/#permissoes-por-grupo-e-acao" data-lang="pt"><code>setPermissions()</code><h3>Permissões por dataset</h3> <p>Por grupo e ação, na web, na API e no MCP; ajustáveis pela administração.</p></a>
 
           <a class="cap-card" href="./docs/avanzado/autenticacion_integrada/#verificacion-en-dos-pasos-totp" data-lang="es">
             <code>TOTP</code><h3>Verificación en dos pasos</h3>
@@ -835,6 +936,7 @@
             <code>TOTP</code><h3>Two-step verification</h3>
             <p>Authenticator apps, backup codes and lockout after failed attempts.</p>
           </a>
+          <a class="cap-card hidden" href="./docs/pt/avanzado/autenticacion_integrada/#verificacao-em-duas-etapas-totp" data-lang="pt"><code>TOTP</code><h3>Verificação em duas etapas</h3> <p>Apps autenticadores, códigos de backup e bloqueio após tentativas falhas.</p></a>
 
           <a class="cap-card" href="./docs/avanzado/auditlog/#explorador-de-auditoria" data-lang="es">
             <code>/auditoria</code><h3>Explorador de auditoría</h3>
@@ -844,6 +946,7 @@
             <code>/auditoria</code><h3>Audit explorer</h3>
             <p>The history of the whole system, plus a discreet link from every record.</p>
           </a>
+          <a class="cap-card hidden" href="./docs/pt/avanzado/auditlog/#explorador-de-auditoria" data-lang="pt"><code>/auditoria</code><h3>Explorador de auditoria</h3> <p>O histórico de todo o sistema e um acesso discreto a partir de cada ficha.</p></a>
 
           <a class="cap-card" href="./docs/fundamentos/plantilla/" data-lang="es">
             <code>ragnos:make</code><h3>Generador con relaciones</h3>
@@ -853,6 +956,7 @@
             <code>ragnos:make</code><h3>Relation-aware generator</h3>
             <p>Foreign keys become searches, switches and menu entries, or start from a PyroStudio JSON spec.</p>
           </a>
+          <a class="cap-card hidden" href="./docs/pt/fundamentos/plantilla/" data-lang="pt"><code>ragnos:make</code><h3>Gerador com relações</h3> <p>Chaves estrangeiras viram buscas, switches e menu, ou a partir de uma spec JSON do PyroStudio.</p></a>
 
           <a class="cap-card" href="./docs/fundamentos/instalacion/#si-algo-falla" data-lang="es">
             <code>ragnos:doctor</code><h3>Diagnóstico en un comando</h3>
@@ -862,6 +966,7 @@
             <code>ragnos:doctor</code><h3>One-command checkup</h3>
             <p>Checks PHP, <code>.env</code>, the connection and the tables, and tells you how to fix each one.</p>
           </a>
+          <a class="cap-card hidden" href="./docs/pt/fundamentos/instalacion/#se-algo-falhar" data-lang="pt"><code>ragnos:doctor</code><h3>Diagnóstico em um comando</h3> <p>Verifica o PHP, o <code>.env</code>, a conexão e as tabelas, e diz como corrigir cada coisa.</p></a>
 
           <a class="cap-card" href="./docs/frontend/personalizacion_ui/" data-lang="es">
             <code>RagnosMenu.php</code><h3>Menú declarativo</h3>
@@ -871,6 +976,7 @@
             <code>RagnosMenu.php</code><h3>Declarative menu</h3>
             <p>The side menu comes from a config file, not from views.</p>
           </a>
+          <a class="cap-card hidden" href="./docs/pt/frontend/personalizacion_ui/" data-lang="pt"><code>RagnosMenu.php</code><h3>Menu declarativo</h3> <p>O menu sai de um arquivo de configuração, não de views.</p></a>
         </div>
       </div>
     </section>
@@ -881,12 +987,14 @@
         <div class="section-header section-header-left">
           <span class="eyebrow" data-lang="es">07 / Instalación</span>
           <span class="eyebrow hidden" data-lang="en">07 / Installation</span>
+          <span class="eyebrow hidden" data-lang="pt">07 / Instalação</span>
           <h2 data-lang="es">
             Tu motor, tu forma de instalar, <em class="serif-accent">el mismo código.</em>
           </h2>
           <h2 data-lang="en" class="hidden">
             Your engine, your install, <em class="serif-accent">the same code.</em>
           </h2>
+          <h2 data-lang="pt" class="hidden">O seu banco, a sua forma de instalar, <em class="serif-accent">o mesmo código.</em></h2>
           <p data-lang="es">
             Empieza con SQLite en minutos y pasa a MySQL, PostgreSQL, Oracle, Firebird o SQL Server cuando
             lo necesites, sin cambiar tus datasets.
@@ -895,6 +1003,7 @@
             Start with SQLite in minutes and move to MySQL, PostgreSQL, Oracle, Firebird or SQL Server
             when you need to, without touching your datasets.
           </p>
+          <p data-lang="pt" class="hidden">Comece com o SQLite em minutos e passe para o MySQL, PostgreSQL, Oracle, Firebird ou SQL Server quando precisar, sem mudar os seus datasets.</p>
         </div>
 
         <div class="engine-grid">
@@ -902,36 +1011,42 @@
             <span class="engine-name">MySQL / MariaDB</span>
             <p data-lang="es">La opción de la mayoría de los proyectos y la de los ejemplos del libro. Funciona con Laragon y XAMPP.</p>
             <p data-lang="en" class="hidden">The choice for most projects and the one the book uses. Works with Laragon and XAMPP.</p>
+            <p data-lang="pt" class="hidden">A opção da maioria dos projetos e a dos exemplos do livro. Funciona com o Laragon e o XAMPP.</p>
             <code>mysqli</code>
           </article>
           <article class="engine-card">
             <span class="engine-name">PostgreSQL 15+</span>
             <p data-lang="es">Para organizaciones que ya usan PostgreSQL, con sus propios scripts de instalación y demo.</p>
             <p data-lang="en" class="hidden">For organizations already on PostgreSQL, with their own install and demo scripts.</p>
+            <p data-lang="pt" class="hidden">Para organizações que já usam o PostgreSQL, com seus próprios scripts de instalação e demo.</p>
             <code>pgsql</code>
           </article>
           <article class="engine-card">
             <span class="engine-name">Oracle 19c+</span>
             <p data-lang="es">Para trabajar sobre los esquemas que ya tiene tu organización, incluidas tablas de otros sistemas.</p>
             <p data-lang="en" class="hidden">To build on the schemas your organization already has, including other systems' tables.</p>
+            <p data-lang="pt" class="hidden">Para trabalhar sobre os esquemas que a sua organização já tem, incluídas tabelas de outros sistemas.</p>
             <code>oci8</code>
           </article>
           <article class="engine-card">
             <span class="engine-name">Firebird 4+</span>
             <p data-lang="es">Driver propio sobre <code>pdo_firebird</code>. Ideal para modernizar sistemas administrativos y de escritorio (Delphi).</p>
             <p data-lang="en" class="hidden">Built-in driver over <code>pdo_firebird</code>. Ideal for modernizing administrative and desktop (Delphi) systems.</p>
+            <p data-lang="pt" class="hidden">Driver próprio sobre o <code>pdo_firebird</code>. Ideal para modernizar sistemas administrativos e de desktop (Delphi).</p>
             <code>pdo_firebird</code>
           </article>
           <article class="engine-card">
             <span class="engine-name">SQL Server 2017+</span>
             <p data-lang="es">Sobre <code>sqlsrv</code> y ODBC 17/18. Esquemas propios, <code>IDENTITY</code> y <code>BIT</code> para ERP y sistemas .NET.</p>
             <p data-lang="en" class="hidden">Over <code>sqlsrv</code> and ODBC 17/18. Custom schemas, <code>IDENTITY</code> and <code>BIT</code> for ERPs and .NET systems.</p>
+            <p data-lang="pt" class="hidden">Sobre o <code>sqlsrv</code> e o ODBC 17/18. Esquemas próprios, <code>IDENTITY</code> e <code>BIT</code> para ERPs e sistemas .NET.</p>
             <code>sqlsrv</code>
           </article>
           <article class="engine-card">
             <span class="engine-name">SQLite</span>
             <p data-lang="es">Un solo archivo en <code>writable/</code>, sin servidor. Ideal para aprender, demos y sistemas pequeños.</p>
             <p data-lang="en" class="hidden">A single file in <code>writable/</code>, no server. Great for learning, demos and small systems.</p>
+            <p data-lang="pt" class="hidden">Um único arquivo em <code>writable/</code>, sem servidor. Ideal para aprender, demos e sistemas pequenos.</p>
             <code>sqlite3</code>
           </article>
         </div>
@@ -942,16 +1057,17 @@
               <span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span>
               <span class="code-filename" data-lang="es">ZIP standalone · sin Composer</span>
               <span class="code-filename hidden" data-lang="en">Standalone ZIP · no Composer</span>
+              <span class="code-filename hidden" data-lang="pt">ZIP standalone · sem Composer</span>
             </div>
-            <pre class="code-content"><span class="tk-c" data-lang="es"># 1. Descarga ragnos.zip y descomprímelo</span><span class="tk-c hidden" data-lang="en"># 1. Download ragnos.zip and unzip it</span>
-<span class="tk-c" data-lang="es">#    (trae vendor/ y una base SQLite con la demo)</span><span class="tk-c hidden" data-lang="en">#    (includes vendor/ and a SQLite demo database)</span>
+            <pre class="code-content"><span class="tk-c" data-lang="es"># 1. Descarga ragnos.zip y descomprímelo</span><span class="tk-c hidden" data-lang="en"># 1. Download ragnos.zip and unzip it</span><span class="tk-c hidden" data-lang="pt"># 1. Baixe ragnos.zip e descompacte-o</span>
+<span class="tk-c" data-lang="es">#    (trae vendor/ y una base SQLite con la demo)</span><span class="tk-c hidden" data-lang="en">#    (includes vendor/ and a SQLite demo database)</span><span class="tk-c hidden" data-lang="pt">#    (traz vendor/ e um banco SQLite com a demo)</span>
 cp .env.example .env
-<span class="tk-c" data-lang="es"># 2. Ajusta app.baseURL y el bloque de tu motor</span><span class="tk-c hidden" data-lang="en"># 2. Set app.baseURL and your engine's block</span>
+<span class="tk-c" data-lang="es"># 2. Ajusta app.baseURL y el bloque de tu motor</span><span class="tk-c hidden" data-lang="en"># 2. Set app.baseURL and your engine's block</span><span class="tk-c hidden" data-lang="pt"># 2. Ajuste app.baseURL e o bloco do seu banco</span>
 php spark serve
-<span class="tk-c" data-lang="es"># 3. Abre http://localhost:8080 · admin / admin</span><span class="tk-c hidden" data-lang="en"># 3. Open http://localhost:8080 · admin / admin</span></pre>
+<span class="tk-c" data-lang="es"># 3. Abre http://localhost:8080 · admin / admin</span><span class="tk-c hidden" data-lang="en"># 3. Open http://localhost:8080 · admin / admin</span><span class="tk-c hidden" data-lang="pt"># 3. Abra http://localhost:8080 · admin / admin</span></pre>
             <div class="install-foot">
               <a class="btn btn-primary btn-sm" href="https://github.com/cgarciagl/Ragnos/releases/download/latest/ragnos.zip">
-                <span data-lang="es">Descargar ragnos.zip</span><span data-lang="en" class="hidden">Download ragnos.zip</span>
+                <span data-lang="es">Descargar ragnos.zip</span><span data-lang="en" class="hidden">Download ragnos.zip</span><span data-lang="pt" class="hidden">Baixar ragnos.zip</span>
                 <span class="arrow">↓</span>
               </a>
             </div>
@@ -964,14 +1080,15 @@ php spark serve
             </div>
             <pre class="code-content">composer create-project --no-dev cgarciagl/ragnos mi-proyecto
 cd mi-proyecto
-<span class="tk-c" data-lang="es"># SQLite: crea la base con la demo en un comando</span><span class="tk-c hidden" data-lang="en"># SQLite: create the database with the demo in one command</span>
+<span class="tk-c" data-lang="es"># SQLite: crea la base con la demo en un comando</span><span class="tk-c hidden" data-lang="en"># SQLite: create the database with the demo in one command</span><span class="tk-c hidden" data-lang="pt"># SQLite: cria o banco com a demo em um comando</span>
 php spark ragnos:sqlite --demo
-<span class="tk-c" data-lang="es"># ¿Algo no funciona? Ragnos te dice qué y cómo arreglarlo</span><span class="tk-c hidden" data-lang="en"># Something wrong? Ragnos tells you what and how to fix it</span>
+<span class="tk-c" data-lang="es"># ¿Algo no funciona? Ragnos te dice qué y cómo arreglarlo</span><span class="tk-c hidden" data-lang="en"># Something wrong? Ragnos tells you what and how to fix it</span><span class="tk-c hidden" data-lang="pt"># Algo não funciona? O Ragnos diz o que é e como corrigir</span>
 php spark ragnos:doctor
 php spark serve</pre>
             <div class="install-foot">
               <a class="btn btn-ghost btn-sm" href="./docs/fundamentos/instalacion/" data-lang="es">Guía de instalación paso a paso <span class="arrow">→</span></a>
               <a class="btn btn-ghost btn-sm hidden" href="./docs/en/fundamentos/instalacion/" data-lang="en">Step-by-step install guide <span class="arrow">→</span></a>
+              <a class="btn btn-ghost btn-sm hidden" href="./docs/pt/fundamentos/instalacion/" data-lang="pt">Guia de instalação passo a passo <span class="arrow">→</span></a>
             </div>
           </div>
         </div>
@@ -985,6 +1102,7 @@ php spark serve</pre>
           <div class="eco-head">
             <span class="eyebrow" data-lang="es">08 / Ecosistema</span>
             <span class="eyebrow hidden" data-lang="en">08 / Ecosystem</span>
+            <span class="eyebrow hidden" data-lang="pt">08 / Ecossistema</span>
             <div class="eco-brands">
               <span class="eco-brand">Ragnos</span>
               <span class="eco-plus">+</span>
@@ -998,41 +1116,48 @@ php spark serve</pre>
               Ragnos builds the application.
               <em class="serif-accent">PyroStudio looks after its database.</em>
             </h2>
+            <h2 data-lang="pt" class="hidden">O Ragnos constrói a aplicação. <em class="serif-accent">O PyroStudio cuida do banco de dados dela.</em></h2>
             <p data-lang="es">
               <strong>PyroStudio</strong> es el cliente de bases de datos de
               escritorio del mismo autor de Ragnos: libre (MIT), nativo y ligero,
-              hecho con Tauri y Rust, para Windows, macOS y Linux, en español e
-              inglés. Juntos son el comienzo de un <strong>ecosistema de
+              hecho con Tauri y Rust, para Windows, macOS y Linux, en español,
+              inglés y portugués. Juntos son el comienzo de un <strong>ecosistema de
               desarrollo</strong>: hoy dos proyectos que se usan de la mano, cada
               vez más integrados.
             </p>
             <p data-lang="en" class="hidden">
               <strong>PyroStudio</strong> is the desktop database client by the
               author of Ragnos: free (MIT), native and lightweight, built with
-              Tauri and Rust, for Windows, macOS and Linux, in English and
-              Spanish. Together they are the start of a <strong>development
+              Tauri and Rust, for Windows, macOS and Linux, in English,
+              Spanish and Portuguese. Together they are the start of a <strong>development
               ecosystem</strong>: today two projects used hand in hand, and more
               integrated with every release.
             </p>
+            <p data-lang="pt" class="hidden">O <strong>PyroStudio</strong> é o cliente de bancos de dados para desktop do mesmo autor do Ragnos: livre (MIT), nativo e leve, feito com Tauri e Rust, para Windows, macOS e Linux, em português, espanhol e inglês. Juntos são o começo de um <strong>ecossistema de desenvolvimento</strong>: hoje dois projetos que se usam lado a lado, cada vez mais integrados.</p>
           </div>
 
           <div class="eco-body">
             <ul class="eco-list">
               <li data-lang="es"><strong>Genera datasets con un clic derecho.</strong> Sobre cualquier tabla, <em>Generar dataset Ragnos...</em> crea la spec y <code>ragnos:make --from-spec</code> escribe el controlador.</li>
               <li data-lang="en" class="hidden"><strong>Generate datasets with a right-click.</strong> On any table, <em>Generate Ragnos dataset...</em> writes the spec and <code>ragnos:make --from-spec</code> writes the controller.</li>
+              <li data-lang="pt" class="hidden"><strong>Gere datasets com um clique direito.</strong> Sobre qualquer tabela, <em>Gerar dataset Ragnos...</em> cria a spec e o <code>ragnos:make --from-spec</code> escreve o controlador.</li>
               <li data-lang="es"><strong>Los mismos motores que Ragnos:</strong> MariaDB, MySQL, PostgreSQL, Oracle, Firebird, SQL Server y SQLite.</li>
               <li data-lang="en" class="hidden"><strong>The same engines as Ragnos:</strong> MariaDB, MySQL, PostgreSQL, Oracle, Firebird, SQL Server and SQLite.</li>
+              <li data-lang="pt" class="hidden"><strong>Os mesmos bancos que o Ragnos:</strong> MariaDB, MySQL, PostgreSQL, Oracle, Firebird, SQL Server e SQLite.</li>
               <li data-lang="es"><strong>Producción sin abrir puertos.</strong> Un túnel HTTP en PHP junto a tu app (uno por motor, también para Oracle) para administrar la base de un hosting compartido o detrás de un firewall, o conexión por SSH.</li>
               <li data-lang="en" class="hidden"><strong>Production without opening ports.</strong> A PHP HTTP tunnel next to your app (one per engine, Oracle included) to manage a database on shared hosting or behind a firewall, or connect over SSH.</li>
+              <li data-lang="pt" class="hidden"><strong>Produção sem abrir portas.</strong> Um túnel HTTP em PHP junto do seu app (um por banco, também para o Oracle) para administrar o banco de uma hospedagem compartilhada ou atrás de um firewall, ou conexão por SSH.</li>
               <li data-lang="es"><strong>Cuida producción.</strong> Modo Seguro ante sentencias destructivas, alertas en conexiones de <em>Producción</em> y respaldos en dos clics.</li>
               <li data-lang="en" class="hidden"><strong>Protects production.</strong> Safe Mode for destructive statements, warnings on <em>Production</em> connections and two-click backups.</li>
+              <li data-lang="pt" class="hidden"><strong>Cuida da produção.</strong> Modo Seguro diante de instruções destrutivas, alertas em conexões de <em>Produção</em> e backups em dois cliques.</li>
               <li data-lang="es"><strong>Entiende y optimiza.</strong> Diagrama ER, EXPLAIN visual, asesor de índices, diferencias de esquema y editor SQL con gráficas.</li>
               <li data-lang="en" class="hidden"><strong>Understand and tune.</strong> ER diagram, visual EXPLAIN, index advisor, schema diff and a SQL editor with charts.</li>
+              <li data-lang="pt" class="hidden"><strong>Entenda e otimize.</strong> Diagrama ER, EXPLAIN visual, assistente de índices, diferenças de esquema e editor SQL com gráficos.</li>
             </ul>
 
             <div class="eco-visual">
               <div class="eco-shot eco-shot-main">
-                <img src="./assets/img/screens/pyro-dataset.jpg" alt="PyroStudio: diálogo Generar dataset Ragnos" loading="lazy" width="1440" height="900" />
+                <img src="./assets/img/screens/pyro-dataset.jpg" data-pt-src="./assets/img/screens/pt/pyro-dataset.jpg" data-pt-alt="PyroStudio: diálogo Gerar dataset Ragnos" alt="PyroStudio: diálogo Generar dataset Ragnos" loading="lazy" width="1440" height="900" />
               </div>
               <div class="eco-flow">
                 <span class="eco-step">PyroStudio</span>
@@ -1043,21 +1168,23 @@ php spark serve</pre>
                 <span class="eco-arrow">→</span>
                 <span class="eco-step" data-lang="es">dataset funcionando</span>
                 <span class="eco-step hidden" data-lang="en">working dataset</span>
+                <span class="eco-step hidden" data-lang="pt">dataset funcionando</span>
               </div>
               <div class="eco-shot-row">
-                <div class="eco-shot"><img src="./assets/img/screens/pyro-editor.jpg" alt="Editor SQL de PyroStudio" loading="lazy" width="1440" height="900" /></div>
-                <div class="eco-shot"><img src="./assets/img/screens/pyro-resultado.jpg" alt="El dataset generado funcionando en Ragnos" loading="lazy" width="1440" height="900" /></div>
+                <div class="eco-shot"><img src="./assets/img/screens/pyro-editor.jpg" data-pt-src="./assets/img/screens/pt/pyro-editor.jpg" data-pt-alt="Editor SQL do PyroStudio" alt="Editor SQL de PyroStudio" loading="lazy" width="1440" height="900" /></div>
+                <div class="eco-shot"><img src="./assets/img/screens/pyro-resultado.jpg" data-pt-src="./assets/img/screens/pt/pyro-resultado.jpg" data-pt-alt="O dataset gerado funcionando no Ragnos" alt="El dataset generado funcionando en Ragnos" loading="lazy" width="1440" height="900" /></div>
               </div>
             </div>
           </div>
 
           <div class="eco-actions">
             <a class="btn btn-pyro" href="https://github.com/cgarciagl/PyroStudio/releases" target="_blank" rel="noopener">
-              <span data-lang="es">Descargar PyroStudio</span><span data-lang="en" class="hidden">Download PyroStudio</span>
+              <span data-lang="es">Descargar PyroStudio</span><span data-lang="en" class="hidden">Download PyroStudio</span><span data-lang="pt" class="hidden">Baixar o PyroStudio</span>
               <span class="arrow">↓</span>
             </a>
             <a class="btn btn-ghost" href="./docs/herramientas/pyrostudio/" data-lang="es">Ragnos + PyroStudio, paso a paso <span class="arrow">→</span></a>
             <a class="btn btn-ghost hidden" href="./docs/en/herramientas/pyrostudio/" data-lang="en">Ragnos + PyroStudio, step by step <span class="arrow">→</span></a>
+            <a class="btn btn-ghost hidden" href="./docs/pt/herramientas/pyrostudio/" data-lang="pt">Ragnos + PyroStudio, passo a passo <span class="arrow">→</span></a>
             <a class="btn btn-ghost" href="https://github.com/cgarciagl/PyroStudio" target="_blank" rel="noopener"><span class="github-icon">★</span> GitHub</a>
           </div>
         </div>
@@ -1077,6 +1204,7 @@ php spark serve</pre>
               Something wasn't saved.
               <em class="serif-accent">Ragnos DevTools tells you why.</em>
             </h2>
+            <h2 data-lang="pt" class="hidden">Algo não foi salvo. <em class="serif-accent">O Ragnos DevTools diz por quê.</em></h2>
             <p data-lang="es">
               Una extensión gratuita que agrega un panel <strong>Ragnos</strong> a
               las herramientas de desarrollo de Chrome (F12). Usa tu aplicación y
@@ -1087,35 +1215,43 @@ php spark serve</pre>
               developer tools (F12). Use your application and see what each request
               did, without filling your code with debug messages.
             </p>
+            <p data-lang="pt" class="hidden">Uma extensão gratuita que acrescenta um painel <strong>Ragnos</strong> às ferramentas de desenvolvimento do Chrome (F12). Use a sua aplicação e veja o que cada requisição fez, sem encher o código de mensagens de teste.</p>
           </div>
 
           <div class="eco-body">
             <ul class="eco-list">
               <li data-lang="es"><strong>Qué falló.</strong> Los campos que no pasaron la validación, o el error del servidor con su archivo y su línea.</li>
               <li data-lang="en" class="hidden"><strong>What failed.</strong> The fields that did not pass validation, or the server error with its file and line.</li>
+              <li data-lang="pt" class="hidden"><strong>O que falhou.</strong> Os campos que não passaram na validação, ou o erro do servidor com o arquivo e a linha.</li>
               <li data-lang="es"><strong>¿Por qué no lo veo?</strong> El grupo o el permiso que cierra un módulo y los filtros que ocultan registros.</li>
               <li data-lang="en" class="hidden"><strong>Why can't I see it?</strong> The group or permission that blocks a module and the filters that hide records.</li>
+              <li data-lang="pt" class="hidden"><strong>Por que não vejo?</strong> O grupo ou a permissão que fecha um módulo e os filtros que ocultam registros.</li>
               <li data-lang="es"><strong>Las consultas SQL</strong> de cada petición, con su tiempo.</li>
               <li data-lang="en" class="hidden"><strong>The SQL queries</strong> of each request, with their time.</li>
+              <li data-lang="pt" class="hidden"><strong>As consultas SQL</strong> de cada requisição, com o seu tempo.</li>
               <li data-lang="es"><strong>Copiar para la IA.</strong> Un resumen del problema listo para tu asistente, con <code>?</code> en lugar de los datos.</li>
               <li data-lang="en" class="hidden"><strong>Copy for AI.</strong> A summary of the problem ready for your assistant, with <code>?</code> instead of the data.</li>
+              <li data-lang="pt" class="hidden"><strong>Copiar para a IA.</strong> Um resumo do problema pronto para o seu assistente, com <code>?</code> no lugar dos dados.</li>
               <li data-lang="es"><strong>Privada.</strong> No recopila datos ni pide acceso a ningún sitio. Las consultas y los permisos salen de un archivo que agregas a tu proyecto y solo funciona en desarrollo.</li>
               <li data-lang="en" class="hidden"><strong>Private.</strong> It collects no data and asks for no access to any site. The queries and permissions come from a file you add to your project, which only works in development.</li>
+              <li data-lang="pt" class="hidden"><strong>Privada.</strong> Não coleta dados nem pede acesso a nenhum site. As consultas e as permissões saem de um arquivo que você acrescenta ao seu projeto e que só funciona em desenvolvimento.</li>
             </ul>
 
             <div class="eco-visual">
               <div class="eco-shot" data-lang="es"><img src="./assets/img/screens/devtools-es.jpg" alt="Panel Ragnos en DevTools: una petición sin permiso y el grupo que pide el módulo" loading="lazy" width="1280" height="800" /></div>
               <div class="eco-shot hidden" data-lang="en"><img src="./assets/img/screens/devtools-en.jpg" alt="Ragnos panel in DevTools: a request without permission and the group the module requires" loading="lazy" width="1280" height="800" /></div>
+              <div class="eco-shot hidden" data-lang="pt"><img src="./assets/img/screens/pt/devtools.jpg" alt="Painel Ragnos no DevTools: uma requisição sem permissão e o grupo que o módulo exige" loading="lazy" width="1280" height="800" /></div>
             </div>
           </div>
 
           <div class="eco-actions">
             <a class="btn btn-pyro" href="https://chromewebstore.google.com/detail/ragnos-devtools/ddngcmnjkbaoioajkidjdbkgcafnliga" target="_blank" rel="noopener">
-              <span data-lang="es">Instalar en Chrome</span><span data-lang="en" class="hidden">Install in Chrome</span>
+              <span data-lang="es">Instalar en Chrome</span><span data-lang="en" class="hidden">Install in Chrome</span><span data-lang="pt" class="hidden">Instalar no Chrome</span>
               <span class="arrow">↓</span>
             </a>
             <a class="btn btn-ghost" href="./docs/herramientas/devtools/" data-lang="es">Cómo se usa <span class="arrow">→</span></a>
             <a class="btn btn-ghost hidden" href="./docs/en/herramientas/devtools/" data-lang="en">How to use it <span class="arrow">→</span></a>
+            <a class="btn btn-ghost hidden" href="./docs/pt/herramientas/devtools/" data-lang="pt">Como se usa <span class="arrow">→</span></a>
             <a class="btn btn-ghost" href="https://github.com/cgarciagl/ragnos-devtools" target="_blank" rel="noopener"><span class="github-icon">★</span> GitHub</a>
           </div>
         </div>
@@ -1128,12 +1264,14 @@ php spark serve</pre>
         <div class="section-header">
           <span class="eyebrow" data-lang="es">09 / Demo</span>
           <span class="eyebrow hidden" data-lang="en">09 / Demo</span>
+          <span class="eyebrow hidden" data-lang="pt">09 / Demo</span>
           <h2 data-lang="es">
             Ragnos <em class="serif-accent">en acción.</em>
           </h2>
           <h2 data-lang="en" class="hidden">
             Ragnos <em class="serif-accent">in action.</em>
           </h2>
+          <h2 data-lang="pt" class="hidden">O Ragnos <em class="serif-accent">em ação.</em></h2>
           <p data-lang="es">
             De una clase PHP a una aplicación completa en minutos. Mira el flujo
             real de desarrollo paso a paso.
@@ -1142,6 +1280,7 @@ php spark serve</pre>
             From a PHP class to a full application in minutes. Watch the real
             development flow step by step.
           </p>
+          <p data-lang="pt" class="hidden">De uma classe PHP a uma aplicação completa em minutos. Veja o fluxo real de desenvolvimento passo a passo (vídeo em espanhol).</p>
         </div>
 
         <div class="video-wrapper">
@@ -1183,6 +1322,21 @@ php spark serve</pre>
               "
               allowfullscreen
             ></iframe>
+            <iframe
+              data-lang="pt" class="hidden"
+              src="https://www.youtube.com/embed/HIhzOJdv38I?enablejsapi=1"
+              title="Introdução ao Ragnos (em espanhol)"
+              allow="
+                accelerometer;
+                autoplay;
+                clipboard-write;
+                encrypted-media;
+                gyroscope;
+                picture-in-picture;
+                web-share;
+              "
+              allowfullscreen
+            ></iframe>
           </div>
         </div>
       </div>
@@ -1194,6 +1348,7 @@ php spark serve</pre>
         <div class="section-header section-header-left">
           <span class="eyebrow" data-lang="es">10 / Qué es Ragnos</span>
           <span class="eyebrow hidden" data-lang="en">10 / What is Ragnos</span>
+          <span class="eyebrow hidden" data-lang="pt">10 / O que é o Ragnos</span>
           <h2 data-lang="es">
             Programación declarativa
             <em class="serif-accent">sin renunciar a PHP.</em>
@@ -1202,6 +1357,7 @@ php spark serve</pre>
             Declarative programming
             <em class="serif-accent">without leaving PHP.</em>
           </h2>
+          <h2 data-lang="pt" class="hidden">Programação declarativa <em class="serif-accent">sem abrir mão do PHP.</em></h2>
           <p data-lang="es">
             Ragnos no reemplaza tu stack: lo amplifica. Conserva todo lo que
             conoces de CodeIgniter 4 y añade la capa declarativa que elimina
@@ -1212,6 +1368,7 @@ php spark serve</pre>
             know from CodeIgniter 4 stays, plus a declarative layer that
             eliminates days of repetitive work.
           </p>
+          <p data-lang="pt" class="hidden">O Ragnos não substitui a sua stack: ele a amplifica. Conserve tudo o que você conhece do CodeIgniter 4 e acrescente a camada declarativa que elimina dias de trabalho repetitivo.</p>
         </div>
 
         <div class="pillar-grid">
@@ -1219,6 +1376,7 @@ php spark serve</pre>
             <div class="pillar-num">i</div>
             <h3 data-lang="es">Filosofía</h3>
             <h3 data-lang="en" class="hidden">Philosophy</h3>
+            <h3 data-lang="pt" class="hidden">Filosofia</h3>
             <p data-lang="es">
               <strong>Configuration over programming.</strong> Describes el
               <em>qué</em> en una clase y Ragnos resuelve el <em>cómo</em>:
@@ -1230,12 +1388,14 @@ php spark serve</pre>
               controllers, views, routes and validations are generated on the
               fly.
             </p>
+            <p data-lang="pt" class="hidden"><strong>Configuration over programming.</strong> Você descreve o <em>quê</em> em uma classe e o Ragnos resolve o <em>como</em>: controladores, views, rotas e validações são gerados na hora.</p>
           </article>
 
           <article class="pillar">
             <div class="pillar-num">ii</div>
             <h3 data-lang="es">Núcleo híbrido</h3>
             <h3 data-lang="en" class="hidden">Hybrid core</h3>
+            <h3 data-lang="pt" class="hidden">Núcleo híbrido</h3>
             <p data-lang="es">
               Cada modelo es <strong>panel web + API REST</strong> al mismo
               tiempo. Una sola fuente de verdad para web, móviles y SPAs, con
@@ -1246,12 +1406,14 @@ php spark serve</pre>
               time. A single source of truth for web, mobile and SPAs, with
               tokenized security and centralized validation.
             </p>
+            <p data-lang="pt" class="hidden">Cada módulo é <strong>painel web + API REST</strong> ao mesmo tempo. Uma única fonte de verdade para web, celulares e SPAs, com segurança por token e validação centralizada.</p>
           </article>
 
           <article class="pillar">
             <div class="pillar-num">iii</div>
             <h3 data-lang="es">Seguridad nativa</h3>
             <h3 data-lang="en" class="hidden">Native security</h3>
+            <h3 data-lang="pt" class="hidden">Segurança nativa</h3>
             <p data-lang="es">
               <strong>Defensas activas de fábrica</strong> contra SQLi, XSS y
               CSRF, permisos por grupo y acción en cada dataset, verificación en
@@ -1264,6 +1426,7 @@ php spark serve</pre>
               two-step verification, an audit log with explorer and passwords
               always stored hashed.
             </p>
+            <p data-lang="pt" class="hidden"><strong>Defesas ativas de fábrica</strong> contra SQLi, XSS e CSRF, permissões por grupo e ação em cada dataset, verificação em duas etapas, auditoria com explorador e senhas sempre guardadas com hash.</p>
           </article>
         </div>
       </div>
@@ -1275,12 +1438,14 @@ php spark serve</pre>
         <div class="section-header">
           <span class="eyebrow" data-lang="es">11 / Arquitectura</span>
           <span class="eyebrow hidden" data-lang="en">11 / Architecture</span>
+          <span class="eyebrow hidden" data-lang="pt">11 / Arquitetura</span>
           <h2 data-lang="es">
             Pensado para <em class="serif-accent">escalar.</em>
           </h2>
           <h2 data-lang="en" class="hidden">
             Engineered to <em class="serif-accent">scale.</em>
           </h2>
+          <h2 data-lang="pt" class="hidden">Pensado para <em class="serif-accent">escalar.</em></h2>
           <p data-lang="es">
             Tres pilares que reemplazan miles de líneas de código boilerplate
             por declaraciones limpias y mantenibles.
@@ -1289,6 +1454,7 @@ php spark serve</pre>
             Three pillars that replace thousands of lines of boilerplate code
             with clean, maintainable declarations.
           </p>
+          <p data-lang="pt" class="hidden">Três pilares que substituem milhares de linhas de código repetitivo por declarações limpas e fáceis de manter.</p>
         </div>
 
         <!-- Feature 1: Datasets -->
@@ -1297,6 +1463,7 @@ php spark serve</pre>
             <span class="feature-number">01</span>
             <h3 data-lang="es">Datasets declarativos</h3>
             <h3 data-lang="en" class="hidden">Declarative datasets</h3>
+            <h3 data-lang="pt" class="hidden">Datasets declarativos</h3>
             <p data-lang="es">
               Olvídate de crear manualmente controladores, vistas y modelos
               repetitivos. Define tu estructura de datos y reglas de negocio
@@ -1315,12 +1482,14 @@ php spark serve</pre>
               <strong>intelligent validations</strong> based on your model,
               advanced search and pagination.
             </p>
+            <p data-lang="pt" class="hidden">Esqueça a criação manual de controladores, views e models repetitivos. Defina a sua estrutura de dados e as regras de negócio <strong>uma única vez</strong> em uma classe PHP limpa, e o Ragnos gera automaticamente o CRUD completo com interface web, <strong>endpoints REST</strong> prontos para produção, <strong>validações inteligentes</strong> baseadas no seu modelo, busca avançada e paginação.</p>
             <a href="./docs/" class="feature-link" data-lang="es">
               Explorar datasets <span class="arrow">→</span>
             </a>
             <a href="./docs/en/" class="feature-link hidden" data-lang="en">
               Explore datasets <span class="arrow">→</span>
             </a>
+            <a href="./docs/pt/" class="feature-link hidden" data-lang="pt">Explorar os datasets <span class="arrow">→</span></a>
           </div>
           <div class="feature-image">
             <img
@@ -1337,6 +1506,7 @@ php spark serve</pre>
             <span class="feature-number">02</span>
             <h3 data-lang="es">Núcleo híbrido Web + API</h3>
             <h3 data-lang="en" class="hidden">Hybrid Web + API core</h3>
+            <h3 data-lang="pt" class="hidden">Núcleo híbrido Web + API</h3>
             <p data-lang="es">
               Arquitectura <strong>dual-stack</strong>. Tu panel administrativo
               no es solo una interfaz web potente:
@@ -1355,12 +1525,14 @@ php spark serve</pre>
               modern SPAs or any HTTP client. One source of truth, centralized
               validations, always-synchronized data.
             </p>
+            <p data-lang="pt" class="hidden">Arquitetura <strong>dual-stack</strong>. O seu painel administrativo não é só uma interface web potente: <strong>automaticamente serve como API RESTful</strong> com segurança por token. Consuma os mesmos dados em apps nativos (iOS/Android), frameworks multiplataforma (React Native, Flutter), SPAs modernas ou qualquer cliente HTTP. Uma única fonte de verdade, validações centralizadas, dados sempre sincronizados.</p>
             <a href="./docs/" class="feature-link" data-lang="es">
               Ver arquitectura API <span class="arrow">→</span>
             </a>
             <a href="./docs/en/" class="feature-link hidden" data-lang="en">
               View API architecture <span class="arrow">→</span>
             </a>
+            <a href="./docs/pt/" class="feature-link hidden" data-lang="pt">Ver a arquitetura da API <span class="arrow">→</span></a>
           </div>
           <div class="feature-image">
             <img
@@ -1377,6 +1549,7 @@ php spark serve</pre>
             <span class="feature-number">03</span>
             <h3 data-lang="es">Seguridad empresarial</h3>
             <h3 data-lang="en" class="hidden">Enterprise security</h3>
+            <h3 data-lang="pt" class="hidden">Segurança empresarial</h3>
             <p data-lang="es">
               Protección <strong>robusta desde el primer día</strong>, sin
               configuración compleja: <strong>permisos por grupo y acción</strong>
@@ -1396,12 +1569,14 @@ php spark serve</pre>
               protection <strong>against SQLi, XSS and CSRF</strong>, hashed
               passwords, a login attempt limit and server-side validation.
             </p>
+            <p data-lang="pt" class="hidden">Proteção <strong>robusta desde o primeiro dia</strong>, sem configuração complexa: <strong>permissões por grupo e ação</strong> em cada dataset (com autenticação nativa ou CodeIgniter Shield), <strong>verificação em duas etapas</strong> com TOTP, <strong>log de auditoria</strong> com um explorador para revisá-lo, proteção <strong>contra SQLi, XSS e CSRF</strong>, senhas guardadas com hash, limite de tentativas de acesso e validações no servidor.</p>
             <a href="./docs/" class="feature-link" data-lang="es">
               Revisar checklist de seguridad <span class="arrow">→</span>
             </a>
             <a href="./docs/en/" class="feature-link hidden" data-lang="en">
               Review security checklist <span class="arrow">→</span>
             </a>
+            <a href="./docs/pt/" class="feature-link hidden" data-lang="pt">Revisar a checklist de segurança <span class="arrow">→</span></a>
           </div>
           <div class="feature-image">
             <img
@@ -1418,6 +1593,7 @@ php spark serve</pre>
             <span class="line"></span>
             <span data-lang="es">STACK SUBYACENTE</span>
             <span data-lang="en" class="hidden">UNDERLYING STACK</span>
+            <span data-lang="pt" class="hidden">STACK DE BASE</span>
             <span class="line"></span>
           </div>
 
@@ -1440,6 +1616,7 @@ php spark serve</pre>
                   Ultra-lightweight PHP framework. No bloat, minimal learning
                   curve and exceptional performance under load.
                 </p>
+                <p data-lang="pt" class="hidden">Framework PHP ultraleve. Sem excessos, curva de aprendizado mínima e desempenho excepcional para tráfego intenso.</p>
               </div>
             </div>
 
@@ -1460,6 +1637,7 @@ php spark serve</pre>
                   Battle-tested UI. Built on Bootstrap, fully responsive and
                   customizable.
                 </p>
+                <p data-lang="pt" class="hidden">UI testada em batalha. Baseada no Bootstrap, totalmente responsiva e personalizável.</p>
               </div>
             </div>
 
@@ -1479,6 +1657,7 @@ php spark serve</pre>
                   Tables with search, filters, selection, sorting, and
                   pagination, with no JS build pipeline required.
                 </p>
+                <p data-lang="pt" class="hidden">Tabelas com busca, filtros, seleção, ordenação e paginação, sem pipeline de build JS.</p>
               </div>
             </div>
 
@@ -1503,6 +1682,7 @@ php spark serve</pre>
                   Automatically expose data to mobile apps or SPAs with
                   integrated tokenized security.
                 </p>
+                <p data-lang="pt" class="hidden">Exponha os seus dados automaticamente para celulares ou SPAs com segurança por token integrada.</p>
               </div>
             </div>
           </div>
@@ -1538,18 +1718,32 @@ php spark serve</pre>
                 alt="Ragnos From Zero to Pro"
               />
             </a>
+            <a
+              href="https://leanpub.com/ragnosfromzerotopro"
+              target="_blank"
+              rel="noopener"
+              data-lang="pt"
+              class="hidden"
+            >
+              <img
+                src="./assets/img/portada_en.png"
+                alt="Ragnos From Zero to Pro"
+              />
+            </a>
           </div>
           <div class="book-content">
             <span class="eyebrow" data-lang="es">12 / Manual oficial</span>
             <span class="eyebrow hidden" data-lang="en"
               >12 / Official manual</span
             >
+            <span class="eyebrow hidden" data-lang="pt">12 / Manual oficial</span>
             <h2 data-lang="es">
               Domina <em class="serif-accent">el framework.</em>
             </h2>
             <h2 data-lang="en" class="hidden">
               Master <em class="serif-accent">the framework.</em>
             </h2>
+            <h2 data-lang="pt" class="hidden">Domine <em class="serif-accent">o framework.</em></h2>
             <p data-lang="es">
               <strong>Ragnos de Cero a Pro</strong> — el manual oficial. Aprende
               a construir aplicaciones empresariales seguras en tiempo récord
@@ -1560,19 +1754,24 @@ php spark serve</pre>
               Learn to build secure business applications in record time using
               <em>Configuration over Programming</em> and AI Vibecoding.
             </p>
+            <p data-lang="pt" class="hidden"><strong>Ragnos from Zero to Pro</strong> é o manual oficial, à venda em inglês e em <a href="https://leanpub.com/ragnosdeceroapro" target="_blank" rel="noopener">espanhol</a>. Aprenda a construir aplicações empresariais seguras em tempo recorde aplicando <em>Configuration over Programming</em> e AI Vibecoding.</p>
             <ul class="book-bullets">
               <li data-lang="es">Patrones declarativos paso a paso</li>
               <li data-lang="en" class="hidden">
                 Declarative patterns step by step
               </li>
+              <li data-lang="pt" class="hidden">Padrões declarativos passo a passo</li>
               <li data-lang="es">Casos reales y mejores prácticas</li>
               <li data-lang="en" class="hidden">
                 Real cases and best practices
               </li>
+              <li data-lang="pt" class="hidden">Casos reais e melhores práticas</li>
               <li data-lang="es">Workflow asistido por IA y servidor MCP</li>
               <li data-lang="en" class="hidden">AI-assisted workflow and MCP server</li>
+              <li data-lang="pt" class="hidden">Fluxo de trabalho assistido por IA e servidor MCP</li>
               <li data-lang="es">MySQL, PostgreSQL, Oracle, Firebird, SQL Server, SQLite y PyroStudio</li>
               <li data-lang="en" class="hidden">MySQL, PostgreSQL, Oracle, Firebird, SQL Server, SQLite and PyroStudio</li>
+              <li data-lang="pt" class="hidden">MySQL, PostgreSQL, Oracle, Firebird, SQL Server, SQLite e PyroStudio</li>
             </ul>
             <div class="book-cta-row">
               <a
@@ -1593,11 +1792,21 @@ php spark serve</pre>
               >
                 Get the book <span class="arrow">→</span>
               </a>
+              <a
+                href="https://leanpub.com/ragnosfromzerotopro"
+                target="_blank"
+                rel="noopener"
+                class="btn btn-book hidden"
+                data-lang="pt"
+              >Ler o livro <span class="arrow">→</span></a>
               <span class="book-meta" data-lang="es"
                 >Leanpub · Pay what you want</span
               >
               <span class="book-meta hidden" data-lang="en"
                 >Leanpub · Pay what you want</span
+              >
+              <span class="book-meta hidden" data-lang="pt"
+                >Leanpub · Pague quanto quiser</span
               >
             </div>
           </div>
@@ -1612,12 +1821,14 @@ php spark serve</pre>
           <div class="community-grid-bg" aria-hidden="true"></div>
           <span class="eyebrow" data-lang="es">13 / Comunidad</span>
           <span class="eyebrow hidden" data-lang="en">13 / Community</span>
+          <span class="eyebrow hidden" data-lang="pt">13 / Comunidade</span>
           <h2 data-lang="es">
             Construyamos <em class="serif-accent">algo enorme.</em>
           </h2>
           <h2 data-lang="en" class="hidden">
             Let's build <em class="serif-accent">something huge.</em>
           </h2>
+          <h2 data-lang="pt" class="hidden">Vamos construir <em class="serif-accent">algo enorme.</em></h2>
           <p data-lang="es">
             Conecta con otros desarrolladores, resuelve dudas, comparte patrones
             y colabora en el futuro de Ragnos. Es open source y nos mantenemos
@@ -1628,6 +1839,7 @@ php spark serve</pre>
             collaborate on the future of Ragnos. It's open source and we stay
             close to everyone who adopts it.
           </p>
+          <p data-lang="pt" class="hidden">Converse com outros desenvolvedores, tire dúvidas, compartilhe padrões e colabore com o futuro do Ragnos. É open source, e ficamos perto de cada pessoa que o adota.</p>
 
           <div class="community-actions">
             <a
@@ -1649,6 +1861,13 @@ php spark serve</pre>
               Join Discord <span class="arrow">→</span>
             </a>
             <a
+              href="https://discord.gg/4z7tCxA4Fp"
+              target="_blank"
+              rel="noopener"
+              class="btn btn-discord hidden"
+              data-lang="pt"
+            >Entrar no Discord <span class="arrow">→</span></a>
+            <a
               href="https://github.com/cgarciagl/Ragnos"
               target="_blank"
               rel="noopener"
@@ -1666,6 +1885,13 @@ php spark serve</pre>
             >
               <span class="github-icon">★</span> Star on GitHub
             </a>
+            <a
+              href="https://github.com/cgarciagl/Ragnos"
+              target="_blank"
+              rel="noopener"
+              class="btn btn-ghost hidden"
+              data-lang="pt"
+            ><span class="github-icon">★</span> Star no GitHub</a>
           </div>
         </div>
       </div>
@@ -1683,11 +1909,13 @@ php spark serve</pre>
             <div class="footer-tagline hidden" data-lang="en">
               Declarative PHP framework · MIT
             </div>
+            <div class="footer-tagline hidden" data-lang="pt">Framework PHP declarativo · MIT</div>
           </div>
         </div>
         <div class="footer-links">
           <a href="./docs/" data-lang="es">Documentación</a>
           <a href="./docs/en/" data-lang="en" class="hidden">Documentation</a>
+          <a href="./docs/pt/" data-lang="pt" class="hidden">Documentação</a>
           <a
             href="https://github.com/cgarciagl/Ragnos"
             target="_blank"
@@ -1722,6 +1950,13 @@ php spark serve</pre>
             rel="noopener"
             data-lang="en"
             class="hidden"
+            >Demo</a
+          >
+          <a
+            href="https://ragnos.yupii.org/"
+            target="_blank"
+            rel="noopener"
+            data-lang="pt" class="hidden"
             >Demo</a
           >
         </div>
@@ -1760,6 +1995,15 @@ php spark serve</pre>
           target="_blank"
           rel="noopener"
           data-lang="en"
+          class="hidden"
+        >
+          <img src="./assets/img/portada_en.png" alt="Ragnos Book Cover (EN)" />
+        </a>
+        <a
+          href="https://leanpub.com/ragnosfromzerotopro"
+          target="_blank"
+          rel="noopener"
+          data-lang="pt"
           class="hidden"
         >
           <img src="./assets/img/portada_en.png" alt="Ragnos Book Cover (EN)" />
