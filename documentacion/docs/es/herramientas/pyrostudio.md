@@ -148,7 +148,7 @@ Lo comprobamos con todas las tablas de la demo `classicmodels`: cada spec que ge
 
 ## 7. Flujos de trabajo con Ragnos
 
-**Cargar los scripts de Ragnos.** Crea la base vacía, haz clic derecho sobre ella → *Respaldar / restaurar* → pestaña *Restaurar* → *Base existente*, y elige primero `sampledatabase/ragnos_base.sql` y después `sampledatabase/demo_classicmodels.sql` (ver [Instalación](../fundamentos/instalacion.md)).
+**Cargar los scripts de Ragnos.** Crea la base vacía, elígela en el explorador → *Herramientas* → *Respaldar / restaurar* → pestaña *Restaurar* → *Base existente*, y elige primero `sampledatabase/ragnos_base.sql` y después `sampledatabase/demo_classicmodels.sql` (ver [Instalación](../fundamentos/instalacion.md)).
 
 **Respaldar antes de desplegar.** Con la conexión de producción abierta, usa *Respaldar / restaurar* → *Respaldar* para obtener un volcado `.sql` antes de ejecutar `php spark migrate`.
 

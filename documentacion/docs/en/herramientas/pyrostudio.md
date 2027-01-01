@@ -148,7 +148,7 @@ We checked it with every table of the `classicmodels` demo: each spec PyroStudio
 
 ## 7. Workflows with Ragnos
 
-**Load the Ragnos scripts.** Create the empty database, right-click it → *Backup / restore* → *Restore* tab → *Existing database*, and choose `sampledatabase/ragnos_base.sql` first and then `sampledatabase/demo_classicmodels.sql` (see [Installation](../fundamentos/instalacion.md)).
+**Load the Ragnos scripts.** Create the empty database, pick it in the explorer → *Tools* → *Backup / restore* → *Restore* tab → *Existing database*, and choose `sampledatabase/ragnos_base.sql` first and then `sampledatabase/demo_classicmodels.sql` (see [Installation](../fundamentos/instalacion.md)).
 
 **Back up before deploying.** With the production connection open, use *Backup / restore* → *Backup database* to get a `.sql` dump before running `php spark migrate`.
 
