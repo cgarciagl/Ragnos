@@ -562,7 +562,7 @@
 <li><strong>Windows (Laragon, XAMPP ou PHP avulso):</strong> abra o <code>php.ini</code>, tire o <code>;</code> da linha <code>extension=sqlite3</code> e reinicie o Apache ou o Laragon. No Laragon e no XAMPP ela costuma vir ativa.</li>
 </ul>
 <div class="admonition tip">
-<p class="admonition-title">O seu SQLite é anterior ao 3.44?</p>
+<p class="admonition-title">O seu SQLite é anterior à versão 3.44?</p>
 <p>As funções <code>CONCAT()</code> e <code>CONCAT_WS()</code> chegaram ao SQLite na versão 3.44 (2023), e as distribuições Linux com suporte longo costumam trazer uma versão anterior. Você não precisa fazer nada: se elas faltam, o Ragnos as acrescenta à conexão, por isso a demo e os exemplos do livro que usam <code>CONCAT()</code> na opção <code>'query'</code> funcionam do mesmo jeito.</p>
 </div>
 <h2 id="3-o-caminho-mais-curto-o-pacote-standalone">3. O caminho mais curto: o pacote standalone</h2>
@@ -681,7 +681,7 @@
 <a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>└── .env
 </code></pre></div>
 <ul>
-<li><strong>Nunca dentro de <code>public/</code>.</strong> Se o arquivo fica ali, qualquer pessoa poderia baixá-lo com todos os seus dados, incluídas as senhas criptografadas.</li>
+<li><strong>Nunca dentro de <code>public/</code>.</strong> Se o arquivo fica ali, qualquer pessoa poderia baixá-lo com todos os seus dados, inclusive as senhas criptografadas.</li>
 <li><strong>Os três arquivos são o banco.</strong> Enquanto a aplicação está em uso, o <code>-wal</code> contém alterações que ainda não passaram para o <code>.db</code>. Para copiar ou fazer backup, siga a seção 11.</li>
 <li><strong>Permissões no Linux:</strong> o usuário do servidor web (por exemplo <code>www-data</code>) precisa escrever <strong>no arquivo e na pasta</strong> que o contém, porque o SQLite cria ali os arquivos <code>-wal</code> e <code>-shm</code>. <code>writable/</code> já cumpre essa condição em uma instalação normal do Ragnos.</li>
 <li><code>writable/*.db</code> está no <code>.gitignore</code> do Ragnos: o seu banco não vai para o repositório por acidente.</li>
@@ -700,7 +700,7 @@
 <li><strong>Tipos flexíveis.</strong> O SQLite não impede guardar texto em uma coluna <code>INTEGER</code> nem respeita o comprimento de <code>VARCHAR(50)</code>. As validações do Ragnos (<code>rules</code>) são a sua verdadeira proteção; declare os tipos mesmo assim, porque eles decidem como se ordena e se compara.</li>
 <li><strong>Campos vazios.</strong> Em colunas numéricas ou de data, o Ragnos grava um campo vazio como <code>NULL</code>, igual ao PostgreSQL. Se não fizesse isso, o SQLite gravaria <code>''</code> como texto: ordenaria mal e, com chaves estrangeiras, um <code>''</code> não aponta para nenhum registro e a escrita falha. No seu próprio SQL use <code>NULL</code>, não <code>''</code>.</li>
 <li><strong>Datas como texto.</strong> O SQLite guarda as datas como texto <code>AAAA-MM-DD</code> (ou <code>AAAA-MM-DD HH:MM:SS</code>). Com esse formato elas são ordenadas e comparadas corretamente; as funções de data mudam (seção 10).</li>
-<li><strong><code>LIKE</code> só ignora maiúsculas em letras sem acento.</strong> No seu SQL, buscar "ana" encontra "Ana", mas "ângela" não encontra "Ângela". As buscas do Ragnos (grade, relatórios, <code>sFilter</code>) ignoram sim maiúsculas e acentos, com a função <code>RAGNOS_FOLD()</code> que o Ragnos registra na conexão; você pode usá-la no seu SQL: <code>RAGNOS_FOLD(nome) LIKE '%angela%'</code>.</li>
+<li><strong><code>LIKE</code> só ignora maiúsculas em letras sem acento.</strong> No seu SQL, buscar "ana" encontra "Ana", mas "ângela" não encontra "Ângela". As buscas do Ragnos (grade, relatórios, <code>sFilter</code>), sim, ignoram maiúsculas e acentos, com a função <code>RAGNOS_FOLD()</code> que o Ragnos registra na conexão; você pode usá-la no seu SQL: <code>RAGNOS_FOLD(nome) LIKE '%angela%'</code>.</li>
 <li><strong>Mesmo resultado que nos demais bancos.</strong> Ordem, vazios, números, datas, valores e mensagens de erro se comportam igual nos seis bancos; o detalhe está em <a href="../postgresql/#o-que-o-ragnos-iguala-nos-seis-bancos">O que o Ragnos iguala nos seis bancos</a>.</li>
 <li><strong><code>RIGHT JOIN</code> e <code>FULL JOIN</code> só a partir do SQLite 3.39</strong>, e <code>ALTER TABLE ... ALTER COLUMN</code> não existe. Para alterar uma coluna em uma migração, o CodeIgniter recria a tabela por você.</li>
 <li><strong>Um <code>WITH</code> unido com <code>JOIN</code> pode ser calculado uma vez por linha.</strong> Se a subconsulta agrupa ou ordena uma tabela grande e você a une a outra, o SQLite pode repeti-la para cada linha da outra: com 100.000 pedidos, um relatório da demo passava de 100 segundos. Se você só precisa de um dado dela, como a data inicial, peça-o no <code>WHERE</code>, que é calculado uma única vez: <code>WHERE data &gt;= (SELECT MIN(desde) FROM periodo)</code>. O mesmo relatório caiu para 0,4 segundo, e o SQL serve nos seis bancos. Para revisar uma consulta, ponha <code>EXPLAIN QUERY PLAN</code> antes dela: o sinal de alerta é que o <code>WITH</code> apareça como <code>CO-ROUTINE</code> e mais abaixo como <code>SCAN</code> depois de outra tabela; <code>MATERIALIZE</code> indica que é calculado uma vez.</li>

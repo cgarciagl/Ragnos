@@ -390,7 +390,7 @@
 <li><strong>Túnel SSH:</strong> encaminha a porta através de um servidor SSH usando o OpenSSH instalado no seu sistema.</li>
 <li><strong>Túnel HTTP:</strong> para servidores aos quais você só chega pela web. Nós o vemos na seção 4.</li>
 </ul>
-<p><strong>Oracle.</strong> O PyroStudio também se conecta ao Oracle, direto ou por seu túnel <code>pyro_tunnel_oci.php</code>, por isso você administra com a mesma ferramenta os bancos do Ragnos no Oracle, incluídos os esquemas de sistemas que já existem. O que o Ragnos precisa do seu lado (Instant Client, <code>oci8</code>, <code>.env</code>) está em <a href="../../avanzado/oracle/">Ragnos com Oracle</a>.</p>
+<p><strong>Oracle.</strong> O PyroStudio também se conecta ao Oracle, direto ou por seu túnel <code>pyro_tunnel_oci.php</code>, por isso você administra com a mesma ferramenta os bancos do Ragnos no Oracle, inclusive os esquemas de sistemas que já existem. O que o Ragnos precisa do seu lado (Instant Client, <code>oci8</code>, <code>.env</code>) está em <a href="../../avanzado/oracle/">Ragnos com Oracle</a>.</p>
 <p><strong>Firebird.</strong> O PyroStudio também se conecta ao Firebird 4.0 e 5.0 (dialeto 3), direto, por SSH ou por seu túnel HTTP <code>tunnel/pyro_tunnel_fb.php</code>. A conexão direta não precisa de <code>fbclient</code>, e os backups usam <code>gbak</code>. O que o Ragnos precisa do seu lado (<code>pdo_firebird</code>, banco em <code>UTF8</code>, <code>.env</code>) está em <a href="../../avanzado/firebird/">Ragnos com Firebird</a>.</p>
 <p><strong>SQL Server.</strong> O PyroStudio também se conecta ao SQL Server, direto ou por seu túnel HTTP <code>tunnel/pyro_tunnel_mssql.php</code>. O que o Ragnos precisa do seu lado (<code>sqlsrv</code>, ODBC Driver 17/18, <code>.env</code>) está em <a href="../../avanzado/sqlserver/">Ragnos com SQL Server</a>.</p>
 <p>Versões de banco que o PyroStudio declara compatíveis: MariaDB 10.3 ou superior, MySQL 5.7 ou superior, PostgreSQL 13 ou superior, Oracle 12.2 ou superior, Firebird 4.0 e 5.0, e arquivos SQLite 3 (<code>.db</code>, <code>.sqlite</code>, <code>.sqlite3</code>, <code>.db3</code>).</p>
@@ -405,7 +405,7 @@
 <p class="admonition-title">Primeira execução: binários sem assinatura comercial</p>
 <p>Os binários são gerados no GitHub Actions sem certificado comercial de assinatura, por isso o sistema pode advertir você na primeira vez.</p>
 <ul>
-<li><strong>macOS:</strong> se ele diz que o app «está danificado», execute <code>xattr -cr "/Applications/Pyro Studio.app"</code> ou use <em>Ajustes do Sistema → Privacidade e Segurança → Abrir Mesmo Assim</em>.</li>
+<li><strong>macOS:</strong> se ele diz que o app “está danificado”, execute <code>xattr -cr "/Applications/Pyro Studio.app"</code> ou use <em>Ajustes do Sistema → Privacidade e Segurança → Abrir Mesmo Assim</em>.</li>
 <li><strong>Windows:</strong> no SmartScreen clique em <em>Mais informações → Executar assim mesmo</em>.</li>
 <li><strong>Linux:</strong> à AppImage só é preciso dar permissão de execução (<code>chmod +x</code>).</li>
 </ul>
@@ -446,7 +446,7 @@
 <li><strong>SQL Server:</strong> envie <code>tunnel/pyro_tunnel_mssql.php</code>. Segue o mesmo esquema de token e proteções que os demais túneis HTTP do PyroStudio para administrar instâncias de SQL Server atrás de um firewall (porta 1433). Detalhes de configuração em <a href="../../avanzado/sqlserver/">Ragnos com SQL Server</a>.</li>
 </ul>
 <h2 id="5-modo-seguro-e-ambiente-de-producao">5. Modo Seguro e ambiente de produção</h2>
-<p><img alt="Modo Seguro do PyroStudio detendo um DELETE sem WHERE" src="../img/modo-seguro.jpg" /></p>
+<p><img alt="Modo Seguro do PyroStudio barrando um DELETE sem WHERE" src="../img/modo-seguro.jpg" /></p>
 <p>O Modo Seguro analisa cada instrução antes de enviá-la. Detecta <code>DELETE</code> ou <code>UPDATE</code> sem <code>WHERE</code>, <code>DROP</code>, <code>TRUNCATE</code> e instruções destrutivas escondidas depois de um ponto e vírgula; calcula quantas linhas seriam afetadas e pede confirmação explícita. Em uma conexão marcada como <em>Produção</em> a interface reforça os alertas.</p>
 <p>É uma rede de segurança contra distrações, não um substituto das permissões: o usuário do banco de dados da sua aplicação deve ter só os privilégios de que precisa (veja <a href="../../avanzado/despliegue/">Implantação</a>).</p>
 <h2 id="6-gere-os-seus-datasets-no-pyrostudio">6. Gere os seus datasets no PyroStudio</h2>

@@ -568,7 +568,7 @@
 <hr />
 <h2 id="11-solucao-de-problemas">11. Solução de problemas</h2>
 <ul>
-<li><strong><code>falta a extensão pdo_firebird do PHP</code>:</strong> no Linux instale <code>php8.3-interbase</code>; no Windows habilite <code>extension=pdo_firebird</code> no <code>php.ini</code> e verifique se <code>fbclient.dll</code> (mesma arquitetura do PHP) está no <code>PATH</code> ou junto de <code>php.exe</code>.</li>
+<li><strong><code>falta la extensión pdo_firebird de PHP</code>:</strong> no Linux instale <code>php8.3-interbase</code>; no Windows habilite <code>extension=pdo_firebird</code> no <code>php.ini</code> e verifique se <code>fbclient.dll</code> (mesma arquitetura do PHP) está no <code>PATH</code> ou junto de <code>php.exe</code>.</li>
 <li><strong><code>COLLATION UNICODE_CI_AI for CHARACTER SET NONE is not installed</code>:</strong> o banco foi criado com o conjunto de caracteres <code>NONE</code> (o valor padrão da imagem Docker). Crie-o com <code>DEFAULT CHARACTER SET UTF8</code>.</li>
 <li><strong><code>-204 Data type unknown</code> em agregações (<code>SUM</code>):</strong> confirme que você usa Firebird 4.0+ e o driver <code>Ragnos\Database\Firebird</code> (que executa <code>SET BIND OF INT128 TO LEGACY</code> ao conectar).</li>
 <li><strong><code>DBDriver = Firebird</code> falha:</strong> o CodeIgniter 4 não traz driver <code>Firebird</code>. Use <code>database.default.DBDriver = Ragnos\Database\Firebird</code>.</li>

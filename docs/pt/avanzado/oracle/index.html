@@ -486,7 +486,7 @@
 <li>Baixe o <strong>Instant Client Basic</strong> para Windows x64 e descompacte-o, por exemplo em <code>C:\oracle\instantclient_23_26</code>.</li>
 <li>Acrescente essa pasta ao <code>PATH</code> do Windows (Configurações → Sistema → Sobre → Configurações avançadas do sistema → Variáveis de ambiente → <code>Path</code> → Novo). O Instant Client também precisa do <em>Microsoft Visual C++ Redistributable</em> mais recente, que quase sempre já está instalado.</li>
 <li>Baixe a extensão em <a href="https://pecl.php.net/package/oci8">pecl.php.net/package/oci8</a>: entre no link <strong>DLL</strong> da versão mais recente e escolha o ZIP da <strong>sua</strong> versão do PHP, de 64 bits, e <em>Thread Safe</em> (TS) ou <em>Non Thread Safe</em> (NTS) conforme o seu PHP (<code>php -i | findstr "Thread"</code>). Laragon e XAMPP com Apache usam TS.</li>
-<li>Copie <code>php_oci8_19.dll</code> do ZIP para a pasta <code>ext</code> do seu PHP. Esse arquivo serve para o Instant Client 19 e posteriores, incluído o 23.</li>
+<li>Copie <code>php_oci8_19.dll</code> do ZIP para a pasta <code>ext</code> do seu PHP. Esse arquivo serve para o Instant Client 19 e posteriores, inclusive o 23.</li>
 <li>Abra o <code>php.ini</code> (o que <code>php --ini</code> indica), acrescente a linha <code>extension=oci8_19</code> e salve.</li>
 <li>Reinicie o Apache (ou todo o Laragon) e confira com <code>php -m | findstr oci8</code>.</li>
 </ol>
@@ -1085,7 +1085,7 @@
 </tr>
 <tr>
 <td style="text-align: left;"><em>ORA-28000: the account is locked</em></td>
-<td style="text-align: left;">A conta foi bloqueada após várias tentativas falhas</td>
+<td style="text-align: left;">A conta foi bloqueada após várias tentativas com erro</td>
 <td style="text-align: left;"><code>ALTER USER ragnos ACCOUNT UNLOCK;</code> como <code>SYSTEM</code>.</td>
 </tr>
 <tr>

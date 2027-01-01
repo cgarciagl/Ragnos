@@ -381,7 +381,7 @@ Se recomienda llamarlo al inicio de cualquier función que requiera autenticaci�
 <a href="#__codelineno-4-3" id="__codelineno-4-3" name="__codelineno-4-3"></a><span class="x">    // Mostrar botón de crear pedido</span>
 <a href="#__codelineno-4-4" id="__codelineno-4-4" name="__codelineno-4-4"></a><span class="x">}</span>
 </code></pre></div>
-<h4 id="camponombrecampo"><code>campo($nombreCampo)</code></h4>
+<h4 id="getfieldnombrecampo"><code>getField($nombreCampo)</code></h4>
 <p>Obtiene cualquier campo de la tabla <code>gen_usuarios</code> para el usuario actual. La información se carga bajo demanda (lazy loading) la primera vez que se solicita un campo.</p>
 <div class="highlight"><pre><span></span><code><a href="#__codelineno-5-1" id="__codelineno-5-1" name="__codelineno-5-1"></a><span class="x">// Obtener el email o cualquier campo personalizado</span>
 <a href="#__codelineno-5-2" id="__codelineno-5-2" name="__codelineno-5-2"></a><span class="x">$email = service('Admin_aut')-&gt;getField('usu_email');</span>

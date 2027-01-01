@@ -936,7 +936,7 @@ Se no dataset de <strong>Clientes</strong> (<code>Tienda/Clientes</code>) você 
 <li>O <strong>nome do contato</strong> (<code>Contacto</code>).</li>
 <li>Ou até o <strong>nome do vendedor</strong> responsável.</li>
 </ul>
-<p>O Ragnos procurará coincidências em qualquer um desses campos definidos no dataset de destino, oferecendo uma experiência muito mais flexível e poderosa sem escrever SQL adicional.</p>
+<p>O Ragnos procurará correspondências em qualquer um desses campos definidos no dataset de destino, oferecendo uma experiência muito mais flexível e poderosa sem escrever SQL adicional.</p>
 <h3 id="a-chave-e-verificada-ao-salvar">A chave é verificada ao salvar</h3>
 <p>A janela de busca só oferece os registros que o usuário pode ver no dataset relacionado: ele precisa da permissão de leitura, e são aplicados os <code>_filters()</code> e a exclusão lógica desse dataset. Ao salvar, o Ragnos verifica o mesmo com a chave que chega, venha do formulário, da API ou do MCP. Se o registro não existe ou o usuário não pode vê-lo, nada é salvo e o campo mostra o erro <em>"O registro escolhido em "Cliente" não existe ou você não tem acesso a ele"</em> (a mesma mensagem nos dois casos, para não revelar se ele existe).</p>
 <table>

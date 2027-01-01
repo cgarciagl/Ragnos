@@ -436,8 +436,8 @@
 <p>O ZIP já traz o núcleo do Ragnos, o CodeIgniter 4 e todas as dependências em <code>vendor/</code>, os scripts SQL dos seis bancos em <code>sampledatabase/</code> e um banco <strong>SQLite com a demo pronta</strong> em <code>writable/ragnos.db</code>. Você não precisa executar <code>composer install</code>.</p>
 </div>
 <div class="admonition warning">
-<p class="admonition-title">Não use o botão «Code → Download ZIP» do GitHub</p>
-<p>Esse botão baixa só o código-fonte, sem a pasta <code>vendor/</code>, e a aplicação falha com erros de «classe não encontrada». Baixe sempre o <code>ragnos.zip</code> do link acima.</p>
+<p class="admonition-title">Não use o botão “Code → Download ZIP” do GitHub</p>
+<p>Esse botão baixa só o código-fonte, sem a pasta <code>vendor/</code>, e a aplicação falha com erros de “classe não encontrada”. Baixe sempre o <code>ragnos.zip</code> do link acima.</p>
 </div>
 <div class="admonition note">
 <p class="admonition-title">Onde está o núcleo do Ragnos?</p>
@@ -483,7 +483,7 @@
 </code></pre></div>
 <div class="admonition danger">
 <p class="admonition-title">O erro mais comum da primeira vez</p>
-<p>O <code>.env.example</code> traz <code>http://localhost/ragnos/public/</code>. Se a sua pasta tem outro nome, ou se você usa <code>php spark serve</code>, e não muda esta linha, o Ragnos redireciona para um endereço que não existe (página não encontrada ou «não é possível acessar este site»). Revise esta linha antes de qualquer outra coisa.</p>
+<p>O <code>.env.example</code> traz <code>http://localhost/ragnos/public/</code>. Se a sua pasta tem outro nome, ou se você usa <code>php spark serve</code>, e não muda esta linha, o Ragnos redireciona para um endereço que não existe (página não encontrada ou “não é possível acessar este site”). Revise esta linha antes de qualquer outra coisa.</p>
 </div>
 <h3 id="32-o-banco-de-dados">3.2 O banco de dados</h3>
 <p>O <code>.env.example</code> traz <strong>seis blocos</strong>, um por banco. O de MySQL/MariaDB está ativo; os de PostgreSQL, SQLite, Oracle, Firebird e SQL Server estão comentados (cada linha começa com <code>#</code>). Deixe ativo <strong>somente</strong> o bloco do seu banco:</p>
@@ -560,7 +560,7 @@
 <p>Exige o driver ODBC 17/18 da Microsoft e a extensão <code>sqlsrv</code>. Depois, crie as tabelas com <code>php spark ragnos:sqlserver --demo</code>. Todos os passos em <a href="../../avanzado/sqlserver/">Ragnos com SQL Server</a>.</p>
 <div class="admonition warning">
 <p class="admonition-title">Só um <code>DBDriver</code> ativo</p>
-<p>Se ficarem ativas linhas de dois bancos, <strong>vale a primeira do arquivo</strong> (o CodeIgniter não substitui um valor que já leu). Como o bloco do MySQL vem primeiro, se você esquecer de comentá-lo o Ragnos continua tentando se conectar ao MySQL mesmo que você tenha ativado SQLite ou PostgreSQL, e a conexão falha de formas confusas. Se algo «não conecta», verifique primeiro se há um único <code>database.default.DBDriver</code> sem <code>#</code>.</p>
+<p>Se ficarem ativas linhas de dois bancos, <strong>vale a primeira do arquivo</strong> (o CodeIgniter não substitui um valor que já leu). Como o bloco do MySQL vem primeiro, se você esquecer de comentá-lo o Ragnos continua tentando se conectar ao MySQL mesmo que você tenha ativado SQLite ou PostgreSQL, e a conexão falha de formas confusas. Se algo “não conecta”, verifique primeiro se há um único <code>database.default.DBDriver</code> sem <code>#</code>.</p>
 </div>
 <p><strong>Chave de criptografia (opcional para a demo).</strong> Com Composer ela já foi gerada. Com o ZIP, você pode criá-la com <code>php spark key:generate</code>; a demo funciona sem ela, mas convém tê-la antes de construir a sua própria aplicação.</p>
 <h2 id="4-preparar-o-banco-de-dados">4. Preparar o banco de dados</h2>
@@ -632,7 +632,7 @@
 </div>
 <div class="admonition success">
 <p class="admonition-title">Recomendado: PyroStudio, do mesmo autor do Ragnos</p>
-<p>O <a href="https://github.com/cgarciagl/PyroStudio"><strong>PyroStudio</strong></a> é o cliente desktop para <strong>MariaDB, MySQL, SQLite, PostgreSQL e Oracle</strong> criado pelo autor do Ragnos, pensado para trabalhar lado a lado com o framework. É livre (MIT), nativo e ultraleve (Tauri + Rust, sem Electron nem Java) e funciona no Windows, macOS e Linux.</p>
+<p>O <a href="https://github.com/cgarciagl/PyroStudio"><strong>PyroStudio</strong></a> é o cliente desktop para <strong>MariaDB, MySQL, SQLite, PostgreSQL, Oracle, Firebird e SQL Server</strong> criado pelo autor do Ragnos, pensado para trabalhar lado a lado com o framework. É livre (MIT), nativo e ultraleve (Tauri + Rust, sem Electron nem Java) e funciona no Windows, macOS e Linux.</p>
 <p>Se você prefere não usar o terminal: crie o banco <code>ragnos</code>, escolha-o no explorador → <em>Ferramentas</em> → <em>Backup / restauração</em> → aba <em>Restaurar</em> → <em>Banco existente</em>, e escolha primeiro <code>ragnos_base.sql</code> e depois <code>demo_classicmodels.sql</code>.</p>
 <p>Além disso, ele inclui um <strong>túnel HTTP em PHP</strong> para administrar o banco de uma hospedagem compartilhada que não expõe a porta do MySQL (justamente onde o Ragnos costuma ser implantado), <strong>Modo Seguro</strong>, que pede confirmação diante de instruções destrutivas, e credenciais criptografadas.</p>
 <p>Baixe-o em <a href="https://github.com/cgarciagl/PyroStudio/releases">Releases</a>. O guia completo, com o túnel passo a passo, está em <a href="../../herramientas/pyrostudio/">PyroStudio: o companheiro do Ragnos</a>.</p>
@@ -717,7 +717,7 @@
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;">O navegador leva você a outro endereço e diz «não encontrado» ou «não é possível acessar»</td>
+<td style="text-align: left;">O navegador leva você a outro endereço e diz “não encontrado” ou “não é possível acessar”</td>
 <td style="text-align: left;"><code>app.baseURL</code> não coincide com o endereço que você usa</td>
 <td style="text-align: left;">Corrija-o (passo 3.1). Com <code>php spark serve</code> é <code>http://localhost:8080/</code>.</td>
 </tr>
