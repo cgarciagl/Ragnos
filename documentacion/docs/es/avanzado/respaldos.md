@@ -56,7 +56,7 @@ No copies el `.db` directamente con el sistema en uso: los últimos cambios pued
 
 Usa la herramienta de tu motor: `expdp` en Oracle, `gbak` en Firebird y `BACKUP DATABASE` en SQL Server.
 
-Con [PyroStudio](../herramientas/pyrostudio.md) también puedes hacerlo sin terminal: *Respaldar / restaurar* → *Respaldar base de datos*.
+Con [PyroStudio](../herramientas/pyrostudio.md) también puedes hacerlo sin terminal: *Respaldar / restaurar* → *Respaldar*.
 
 ### 2. Los archivos
 

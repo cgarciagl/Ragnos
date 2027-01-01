@@ -166,6 +166,16 @@ final class StoredSecretsTest extends RagnosTestCase
         $this->assertSame(['bulk_action' => 'marcar'], AuditExplorer::redact('UPDATE', ['bulk_action' => 'marcar']));
     }
 
+    public function testPasswordFieldsWrittenInPortugueseAreSecret(): void
+    {
+        foreach (['senha', 'usu_senha', 'SenhaHash', 'segredo_2fa'] as $field) {
+            $this->assertTrue(AuditExplorer::isSensitive($field), $field);
+        }
+        foreach (['resenha', 'desenha_id', 'secretaria_id'] as $field) {
+            $this->assertFalse(AuditExplorer::isSensitive($field), $field);
+        }
+    }
+
     public function testTheCommandCleansWhatWasAlreadyStored(): void
     {
         $rows = [

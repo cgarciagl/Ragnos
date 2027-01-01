@@ -449,7 +449,7 @@ So that the grid search ignores case and accents, on PostgreSQL Ragnos searches 
 
 ```sql
 LOWER(CAST(("customers"."customerName") AS TEXT)) LIKE '%g_r___%'
-AND TRANSLATE(LOWER(CAST(("customers"."customerName") AS TEXT)), 'áéíóúüñàèìòùâêîôûäëïöçÁÉÍÓÚÜÑÀÈÌÒÙÂÊÎÔÛÄËÏÖÇ', 'aeiouunaeiouaeiouaeiocaeiouunaeiouaeiouaeioc') LIKE '%garcia%'
+AND TRANSLATE(LOWER(CAST(("customers"."customerName") AS TEXT)), 'áéíóúüñàèìòùâêîôûäëïöçãõÁÉÍÓÚÜÑÀÈÌÒÙÂÊÎÔÛÄËÏÖÇÃÕ', 'aeiouunaeiouaeiouaeiocaoaeiouunaeiouaeiouaeiocao') LIKE '%garcia%'
 ```
 
 The first line discards almost every row with little work: the `_` stands for each letter that could carry an accent. Removing the accents is the expensive part, and it is only done for the rows that pass that filter.
@@ -463,7 +463,7 @@ CREATE EXTENSION IF NOT EXISTS pg_trgm;
 
 CREATE INDEX customers_name_trgm
     ON customers USING gin (TRANSLATE(LOWER(CAST(("customerName") AS TEXT)),
-        'áéíóúüñàèìòùâêîôûäëïöçÁÉÍÓÚÜÑÀÈÌÒÙÂÊÎÔÛÄËÏÖÇ', 'aeiouunaeiouaeiouaeiocaeiouunaeiouaeiouaeioc') gin_trgm_ops);
+        'áéíóúüñàèìòùâêîôûäëïöçãõÁÉÍÓÚÜÑÀÈÌÒÙÂÊÎÔÛÄËÏÖÇÃÕ', 'aeiouunaeiouaeiouaeiocaoaeiouunaeiouaeiouaeiocao') gin_trgm_ops);
 ```
 
 This is what changed in the test, on the demo's customers screen and searching in every column:
@@ -487,7 +487,7 @@ This is what changed in the test, on the demo's customers screen and searching i
 ```sql
 CREATE INDEX customers_contact_trgm
     ON customers USING gin (TRANSLATE(LOWER(CAST(("contactLastName" || ', ' || "contactFirstName") AS TEXT)),
-        'áéíóúüñàèìòùâêîôûäëïöçÁÉÍÓÚÜÑÀÈÌÒÙÂÊÎÔÛÄËÏÖÇ', 'aeiouunaeiouaeiouaeiocaeiouunaeiouaeiouaeioc') gin_trgm_ops);
+        'áéíóúüñàèìòùâêîôûäëïöçãõÁÉÍÓÚÜÑÀÈÌÒÙÂÊÎÔÛÄËÏÖÇÃÕ', 'aeiouunaeiouaeiouaeiocaoaeiouunaeiouaeiouaeiocao') gin_trgm_ops);
 ```
 
 - A date can't be indexed this way either. If the grid shows one, the index only helps when searching in a specific column.

@@ -38,10 +38,10 @@ class SqliteLargeTablesTest extends RagnosTestCase
     public function testBuscarSinPasarPorPhpEncuentraLoMismo(): void
     {
         PortableSql::prepareSqlite($this->db);
-        $literals = ["'García'", "'GARCIA'", "'garcía lópez'", "'Zúñiga'", "'50% de a_b'", "'uno\ndos'", "''", 'NULL', '100', '100.0', '1210.5', "'100.0'", "'日本'", "'O''Hara'"];
+        $literals = ["'García'", "'GARCIA'", "'garcía lópez'", "'Zúñiga'", "'50% de a_b'", "'uno\ndos'", "''", 'NULL', '100', '100.0', '1210.5', "'100.0'", "'日本'", "'São João'", "'AÇÕES'", "'O''Hara'"];
         foreach ($literals as $literal) {
             $value = $this->db->query("SELECT {$literal} AS v")->getRowArray()['v'];
-            foreach (['garcia', 'GARCÍA', 'ñiga', '50%', 'a_b', '100', '100.0', '.5', 'dos', '本', "o'h", '!'] as $text) {
+            foreach (['garcia', 'GARCÍA', 'ñiga', '50%', 'a_b', '100', '100.0', '.5', 'dos', '本', 'sao j', 'SÃO', 'acoes', "o'h", '!'] as $text) {
                 $expected = $value !== null && str_contains((string) PortableSql::fold((string) $value), (string) PortableSql::fold($text));
                 $sql      = PortableSql::foldContains('v', $text, $this->db);
                 $count    = $this->db->query("SELECT COUNT(*) AS n FROM (SELECT {$literal} AS v) WHERE {$sql}")->getRowArray()['n'];

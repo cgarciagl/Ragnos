@@ -449,7 +449,7 @@ Para que la búsqueda de la grilla no distinga mayúsculas ni acentos, en Postgr
 
 ```sql
 LOWER(CAST(("customers"."customerName") AS TEXT)) LIKE '%g_r___%'
-AND TRANSLATE(LOWER(CAST(("customers"."customerName") AS TEXT)), 'áéíóúüñàèìòùâêîôûäëïöçÁÉÍÓÚÜÑÀÈÌÒÙÂÊÎÔÛÄËÏÖÇ', 'aeiouunaeiouaeiouaeiocaeiouunaeiouaeiouaeioc') LIKE '%garcia%'
+AND TRANSLATE(LOWER(CAST(("customers"."customerName") AS TEXT)), 'áéíóúüñàèìòùâêîôûäëïöçãõÁÉÍÓÚÜÑÀÈÌÒÙÂÊÎÔÛÄËÏÖÇÃÕ', 'aeiouunaeiouaeiouaeiocaoaeiouunaeiouaeiouaeiocao') LIKE '%garcia%'
 ```
 
 La primera línea descarta casi todas las filas con poco trabajo: el `_` ocupa el lugar de cada letra que podría llevar acento. Quitar los acentos es lo más caro, y solo se hace con las filas que pasan ese filtro.
@@ -463,7 +463,7 @@ CREATE EXTENSION IF NOT EXISTS pg_trgm;
 
 CREATE INDEX customers_name_trgm
     ON customers USING gin (TRANSLATE(LOWER(CAST(("customerName") AS TEXT)),
-        'áéíóúüñàèìòùâêîôûäëïöçÁÉÍÓÚÜÑÀÈÌÒÙÂÊÎÔÛÄËÏÖÇ', 'aeiouunaeiouaeiouaeiocaeiouunaeiouaeiouaeioc') gin_trgm_ops);
+        'áéíóúüñàèìòùâêîôûäëïöçãõÁÉÍÓÚÜÑÀÈÌÒÙÂÊÎÔÛÄËÏÖÇÃÕ', 'aeiouunaeiouaeiouaeiocaoaeiouunaeiouaeiouaeiocao') gin_trgm_ops);
 ```
 
 Esto cambió en la prueba, en la pantalla de clientes de la demo y buscando en todas las columnas:
@@ -487,7 +487,7 @@ Esto cambió en la prueba, en la pantalla de clientes de la demo y buscando en t
 ```sql
 CREATE INDEX customers_contact_trgm
     ON customers USING gin (TRANSLATE(LOWER(CAST(("contactLastName" || ', ' || "contactFirstName") AS TEXT)),
-        'áéíóúüñàèìòùâêîôûäëïöçÁÉÍÓÚÜÑÀÈÌÒÙÂÊÎÔÛÄËÏÖÇ', 'aeiouunaeiouaeiouaeiocaeiouunaeiouaeiouaeioc') gin_trgm_ops);
+        'áéíóúüñàèìòùâêîôûäëïöçãõÁÉÍÓÚÜÑÀÈÌÒÙÂÊÎÔÛÄËÏÖÇÃÕ', 'aeiouunaeiouaeiouaeiocaoaeiouunaeiouaeiouaeiocao') gin_trgm_ops);
 ```
 
 - Una fecha tampoco se puede indexar así. Si la grilla muestra una, el índice solo sirve al buscar en una columna concreta.

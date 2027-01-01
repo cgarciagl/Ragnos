@@ -144,6 +144,8 @@ namespace Tests\Ragnos\Import {
                 ['Mustang 1965', 'Clásicos', 'Activo', 'Sí', '15/01/2024', '$1,234.50', 'x'],
                 ['Vespa', 'MO', 'D', 'no', '2024-02-29', '99,90', ''],
                 ['Sin estado', 'CL', '', '', '', '', ''],
+                ['Fusca', 'CL', 'A', 'Sim', '', 'R$ 1.234,50', ''],
+                ['Kombi', 'CL', 'A', 'Não', '', 'R$ 2.500', ''],
             ];
             $mapping = $this->importer->suggestMapping(self::HEADERS);
 
@@ -153,7 +155,7 @@ namespace Tests\Ragnos\Import {
 
             $result = $this->importer->run($rows, $mapping, DatasetImporter::MODE_IMPORT);
             $this->assertTrue($result['ok'], json_encode($result['errors']));
-            $this->assertSame(3, $result['imported']);
+            $this->assertSame(5, $result['imported']);
 
             $saved = $this->db->table('productosImport')->orderBy('id')->get()->getResultArray();
             $this->assertSame(['CL', 'A', '1', '2024-01-15'], [$saved[0]['linea'], $saved[0]['estado'], (string) $saved[0]['publicado'], substr((string) $saved[0]['alta'], 0, 10)]);
@@ -162,6 +164,10 @@ namespace Tests\Ragnos\Import {
             $this->assertEqualsWithDelta(99.9, (float) $saved[1]['precio'], 0.001);
             // Celda de estado vacía: toma el valor por defecto del campo.
             $this->assertSame('A', $saved[2]['estado']);
+            // Un archivo brasileño: sim/não y reales.
+            $this->assertSame(['1', '0'], [(string) $saved[3]['publicado'], (string) $saved[4]['publicado']]);
+            $this->assertEqualsWithDelta(1234.5, (float) $saved[3]['precio'], 0.001);
+            $this->assertEqualsWithDelta(2500, (float) $saved[4]['precio'], 0.001);
         }
 
         public function testErrorsAreReportedPerRowAndNothingIsSaved(): void
@@ -260,6 +266,11 @@ namespace Tests\Ragnos\Import {
             $this->assertSame('1234.50', DatasetImporter::plainNumber('$1,234.50'));
             $this->assertSame('1234.50', DatasetImporter::plainNumber('1.234,50'));
             $this->assertSame('1234567', DatasetImporter::plainNumber('1,234,567'));
+            $this->assertSame('1234567', DatasetImporter::plainNumber('1.234.567'));
+            $this->assertSame('1234.50', DatasetImporter::plainNumber('R$ 1.234,50'));
+            $this->assertSame('-1234', DatasetImporter::plainNumber('-R$ 1.234'));
+            $this->assertSame('12.50', DatasetImporter::plainNumber('R$12.50'));
+            $this->assertSame('1.234', DatasetImporter::plainNumber('1.234'), 'Sin el símbolo, el punto sigue siendo decimal');
             $this->assertSame('12.5', DatasetImporter::plainNumber('12,5'));
             $this->assertSame('abc', DatasetImporter::plainNumber('abc'));
             $this->assertSame('2024-03-05', DatasetImporter::isoDate('5/3/2024'));

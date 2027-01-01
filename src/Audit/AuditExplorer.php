@@ -29,9 +29,10 @@ final class AuditExplorer
 
     /**
      * Campos cuyo valor nunca se guarda ni se muestra (contraseñas, tokens,
-     * secretos). "secretaria" y "secretary" son personas, no secretos.
+     * secretos). "secretaria" y "secretary" son personas, no secretos; "resenha"
+     * y "desenha" (portugués) tampoco son una senha.
      */
-    private const SENSITIVE = '/(pword|passw|contrase|token|secret(?!ar[iy])|totp|recovery|api_?key)/i';
+    private const SENSITIVE = '/(pword|passw|contrase|(?<!re|de)senha|token|secret(?!ar[iy])|segredo|totp|recovery|api_?key)/i';
 
     private ConnectionInterface $db;
 

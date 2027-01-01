@@ -383,10 +383,10 @@ Conversion details:
 | Field type | What the cell accepts |
 |---|---|
 | `addSearch` (relation) | The related record's key or its description text (first field of the related dataset's `setTableFields`). If the text matches more than one record, the row is flagged as ambiguous. |
-| `switch` | `1/0`, `sí/no`, `si/no`, `yes/no`, `true/false`, `verdadero/falso`. |
+| `switch` | `1/0`, `sí/no`, `si/no`, `yes/no`, `sim/não`, `true/false`, `verdadero/falso`, `verdadeiro/falso`. |
 | `dropdown` / `multiselect` | The option key or its label. |
 | `date` | `YYYY-MM-DD`, `DD/MM/YYYY` or an Excel date. |
-| `money` | Numbers with or without a symbol and thousands separators (`$1,234.50` or `1.234,50`). |
+| `money` | Numbers with or without a symbol and thousands separators (`$1,234.50`, `1.234,50` or `R$ 1.234,50`). |
 
 When inserting, an empty cell or an unmapped column uses the field's default value. File fields and computed fields are not imported; the auto-increment key only works as a key field.
 

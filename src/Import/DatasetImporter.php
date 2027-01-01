@@ -409,8 +409,8 @@ final class DatasetImporter
             return $this->resolveSearch($field, $raw);
         }
         if ($field instanceof RSwitchField) {
-            $on  = ['1', 'si', 'sí', 's', 'yes', 'y', 'true', 'verdadero', 'x', (string) $field->getOnValue()];
-            $off = ['0', 'no', 'n', 'false', 'falso', (string) $field->getOffValue()];
+            $on  = ['1', 'si', 'sí', 's', 'sim', 'yes', 'y', 'true', 'verdadero', 'verdadeiro', 'x', (string) $field->getOnValue()];
+            $off = ['0', 'no', 'n', 'não', 'nao', 'false', 'falso', (string) $field->getOffValue()];
             $key = mb_strtolower($raw);
             if (in_array($key, array_map('mb_strtolower', $on), true)) {
                 return $field->getOnValue();
@@ -552,10 +552,10 @@ final class DatasetImporter
         return $raw;
     }
 
-    /** "$1,234.50", "1.234,50", "1 234" → "1234.50", "1234.50", "1234". */
+    /** "$1,234.50", "1.234,50", "R$ 1.234,50", "1 234" → "1234.50", "1234.50", "1234.50", "1234". */
     public static function plainNumber(string $raw): string
     {
-        $value = preg_replace('/[\s$€£]|MXN|USD/u', '', $raw) ?? $raw;
+        $value = preg_replace('/R\$|[\s$€£]|MXN|USD|BRL/u', '', $raw) ?? $raw;
         if (! preg_match('/^-?[\d.,]+$/', $value)) {
             return $raw;
         }
@@ -568,6 +568,9 @@ final class DatasetImporter
         } elseif ($lastComma !== false) {
             // 1,234 o 1,234,567 → miles; 12,5 → decimal
             $value = preg_match('/^-?\d{1,3}(,\d{3})+$/', $value) ? str_replace(',', '', $value) : str_replace(',', '.', $value);
+        } elseif (substr_count($value, '.') > 1 || (preg_match('/R\$|BRL/', $raw) === 1 && preg_match('/^-?\d{1,3}\.\d{3}$/', $value) === 1)) {
+            // 1.234.567 → miles; en reales, también R$ 1.234
+            $value = preg_match('/^-?\d{1,3}(\.\d{3})+$/', $value) === 1 ? str_replace('.', '', $value) : $value;
         }
 
         return $value;

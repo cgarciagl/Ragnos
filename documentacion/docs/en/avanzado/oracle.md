@@ -476,8 +476,8 @@ If the trigger only assigns the ID when it is empty (`IF :NEW.id IS NULL THEN ..
 ```sql
 LOWER((SPRIDEN_LAST_NAME)) LIKE '%perez%'
 OR (LOWER((SPRIDEN_LAST_NAME)) LIKE '%p_r_z%'
-    AND TRANSLATE(LOWER((SPRIDEN_LAST_NAME)), 'áéíóúüñàèìòùâêîôûäëïöçÁÉÍÓÚÜÑÀÈÌÒÙÂÊÎÔÛÄËÏÖÇ',
-                  'aeiouunaeiouaeiouaeiocaeiouunaeiouaeiouaeioc') LIKE '%perez%')
+    AND TRANSLATE(LOWER((SPRIDEN_LAST_NAME)), 'áéíóúüñàèìòùâêîôûäëïöçãõÁÉÍÓÚÜÑÀÈÌÒÙÂÊÎÔÛÄËÏÖÇÃÕ',
+                  'aeiouunaeiouaeiouaeiocaoaeiouunaeiouaeiouaeiocao') LIKE '%perez%')
 ```
 
 The text is compared as is first, which is the fastest. Removing the accents is the expensive part, and it is only done for the values that look alike: the `_` stands for each letter that could carry an accent.

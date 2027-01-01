@@ -143,7 +143,7 @@ final class ChatSession
             }
 
             if ($reply->calls === []) {
-                [$answer, $complaint] = $this->review(trim($reply->text), $reply->truncated, $question, $history, $since);
+                [$answer, $complaint] = $this->review(trim(ChatAnswer::withoutMarkers($reply->text)), $reply->truncated, $question, $history, $since);
                 if ($complaint !== null && $call < self::MAX_CALLS && !isset($asked[$complaint[0]]) && count($asked) < 2) {
                     // Cada reclamo se hace una sola vez; si no lo corrige, decide Ragnos qué se muestra.
                     $asked[$complaint[0]] = true;

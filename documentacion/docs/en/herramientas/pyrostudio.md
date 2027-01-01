@@ -4,7 +4,7 @@
 
 Together they are the beginning of a **development ecosystem** by the same author: Ragnos to build the application and PyroStudio to design, query, protect and deploy its database. Today they are two independent projects used hand in hand, and the plan is for them to integrate more and more.
 
-It is free software (MIT license), native and lightweight: it is built with Tauri v2 (Rust) and React, with no Electron or Java, and runs on Windows, macOS and Linux. Its interface is available in English and Spanish.
+It is free software (MIT license), native and lightweight: it is built with Tauri v2 (Rust) and React, with no Electron or Java, and runs on Windows, macOS and Linux. Its interface is available in English, Spanish and Portuguese.
 
 ![PyroStudio SQL editor with query results](img/sql-editor.png)
 
@@ -79,7 +79,7 @@ PyroStudio ── HTTPS + token ──► https://your-domain/pyro_tunnel.php
 
 ### Step by step (MariaDB / MySQL)
 
-1. **Get the script.** In PyroStudio open *Settings & Preferences* (`Ctrl+,`) → *Database & Tables* → *HTTP tunnel scripts (PHP)* and click *Save pyro_tunnel.php*. It saves the version bundled with your PyroStudio and lets you write the token into the file. It is also in the repository's `tunnel/` folder, and the connection form has a *Save script* button.
+1. **Get the script.** In PyroStudio open *Settings* (`Ctrl+,`) → *HTTP tunnel* → *PHP scripts for your server* and click *Save…* next to `pyro_tunnel.php`. It saves the version bundled with your PyroStudio and lets you write the token into the file. It is also in the repository's `tunnel/` folder, and the connection form has a *Save script* button.
 2. **Set the token.** The tunnel rejects everything unless it has a token of at least 16 characters. Click *Generate token* in the connection and put it on the server in one of two ways: inside the file (`$tunnelToken = '...';`, which the previous step does for you) or as the web server's `PYRO_TUNNEL_TOKEN` environment variable.
 3. **Upload it to the public folder** of your application (`public/`, or whatever name your hosting uses). Ragnos' `.htaccess` serves existing files directly, so the URL becomes `https://your-domain/pyro_tunnel.php`.
 4. **Create the connection** in PyroStudio: *HTTP Tunnel* type, the script URL, the token, and your application's MySQL user and password (the same ones as in your `.env`). Tag it with the *Production* environment.
@@ -148,7 +148,7 @@ We checked it with every table of the `classicmodels` demo: each spec PyroStudio
 
 ## 7. Workflows with Ragnos
 
-**Load the Ragnos scripts.** Create the empty database, right-click it → *Backup / restore* → *Restore database* tab → *Restore into Existing DB*, and choose `sampledatabase/ragnos_base.sql` first and then `sampledatabase/demo_classicmodels.sql` (see [Installation](../fundamentos/instalacion.md)).
+**Load the Ragnos scripts.** Create the empty database, right-click it → *Backup / restore* → *Restore* tab → *Existing database*, and choose `sampledatabase/ragnos_base.sql` first and then `sampledatabase/demo_classicmodels.sql` (see [Installation](../fundamentos/instalacion.md)).
 
 **Back up before deploying.** With the production connection open, use *Backup / restore* → *Backup database* to get a `.sql` dump before running `php spark migrate`.
 

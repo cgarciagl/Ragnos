@@ -163,8 +163,8 @@ final class PortableSql
     }
 
     /** Acentos y eñe que la búsqueda trata como su letra base (como las collations _ci de MySQL). */
-    public const FOLD_FROM = 'áéíóúüñàèìòùâêîôûäëïöçÁÉÍÓÚÜÑÀÈÌÒÙÂÊÎÔÛÄËÏÖÇ';
-    public const FOLD_TO   = 'aeiouunaeiouaeiouaeiocaeiouunaeiouaeiouaeioc';
+    public const FOLD_FROM = 'áéíóúüñàèìòùâêîôûäëïöçãõÁÉÍÓÚÜÑÀÈÌÒÙÂÊÎÔÛÄËÏÖÇÃÕ';
+    public const FOLD_TO   = 'aeiouunaeiouaeiouaeiocaoaeiouunaeiouaeiouaeiocao';
 
     /**
      * Texto en minúsculas y sin acentos, para buscar como MySQL ("jose"

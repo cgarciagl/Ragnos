@@ -383,10 +383,10 @@ Detalles de conversión:
 | Tipo de campo | Qué acepta la celda |
 |---|---|
 | `addSearch` (relación) | La clave del registro relacionado o su texto descriptivo (primer campo de `setTableFields` del dataset relacionado). Si el texto coincide con más de un registro, la fila se marca como ambigua. |
-| `switch` | `1/0`, `sí/no`, `si/no`, `yes/no`, `true/false`, `verdadero/falso`. |
+| `switch` | `1/0`, `sí/no`, `si/no`, `yes/no`, `sim/não`, `true/false`, `verdadero/falso`, `verdadeiro/falso`. |
 | `dropdown` / `multiselect` | La clave de la opción o su etiqueta. |
 | `date` | `AAAA-MM-DD`, `DD/MM/AAAA` o una fecha de Excel. |
-| `money` | Números con o sin símbolo y separadores de miles (`$1,234.50` o `1.234,50`). |
+| `money` | Números con o sin símbolo y separadores de miles (`$1,234.50`, `1.234,50` o `R$ 1.234,50`). |
 
 Al dar de alta, una celda vacía o una columna sin relacionar usa el valor por defecto del campo. No se importan campos de archivo ni campos calculados; la clave autonumérica solo sirve como campo clave.
 

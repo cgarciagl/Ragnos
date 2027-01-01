@@ -319,7 +319,7 @@ Sigue solo la sección de tu motor. Todos los comandos se ejecutan **desde la ca
 
     [**PyroStudio**](https://github.com/cgarciagl/PyroStudio) es el cliente de escritorio para **MariaDB, MySQL, SQLite, PostgreSQL y Oracle** creado por el autor de Ragnos, pensado para trabajar de la mano con el framework. Es libre (MIT), nativo y ultraligero (Tauri + Rust, sin Electron ni Java) y funciona en Windows, macOS y Linux.
 
-    Si prefieres no usar la terminal: crea la base `ragnos`, haz clic derecho sobre ella → *Respaldar / restaurar* → pestaña *Restaurar base de datos* → *Restaurar en BD Existente*, y elige primero `ragnos_base.sql` y después `demo_classicmodels.sql`.
+    Si prefieres no usar la terminal: crea la base `ragnos`, haz clic derecho sobre ella → *Respaldar / restaurar* → pestaña *Restaurar* → *Base existente*, y elige primero `ragnos_base.sql` y después `demo_classicmodels.sql`.
 
     Además incluye un **túnel HTTP en PHP** para administrar la base de un hosting compartido que no expone el puerto de MySQL (justo donde suele desplegarse Ragnos), **Safe Mode** que pide confirmación ante sentencias destructivas, y credenciales cifradas.
 

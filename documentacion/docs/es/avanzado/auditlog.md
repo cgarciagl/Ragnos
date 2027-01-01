@@ -79,7 +79,7 @@ El sistema funciona a través de `Ragnos\Models\Traits\CrudOperationsTrait`. Cua
 
 ### Contraseñas, tokens y secretos
 
-La bitácora anota que esos campos cambiaron, pero nunca su valor: guarda `••••••`. Vale para los campos de tipo `password` y para las columnas cuyo nombre contiene `pword`, `passw`, `contrase`, `token`, `secret`, `totp`, `recovery` o `api_key`, también en la copia completa de una baja. Si restauras a mano un usuario borrado, ponle una contraseña nueva.
+La bitácora anota que esos campos cambiaron, pero nunca su valor: guarda `••••••`. Vale para los campos de tipo `password` y para las columnas cuyo nombre contiene `pword`, `passw`, `contrase`, `senha`, `token`, `secret`, `segredo`, `totp`, `recovery` o `api_key`, también en la copia completa de una baja. Si restauras a mano un usuario borrado, ponle una contraseña nueva.
 
 Para limpiar los valores que ya estuvieran guardados:
 
