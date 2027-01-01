@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-bs-theme="light">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        
+        
+        <link rel="canonical" href="https://ragnos.build/docs/pt/avanzado/sqlserver/">
+        <link rel="shortcut icon" href="../../../img/favicon.ico">
+        <title>SQL Server - Ragnos Docs</title>
+        <link href="../../../css/bootstrap.min.css" rel="stylesheet">
+        <link href="../../../css/fontawesome.min.css" rel="stylesheet">
+        <link href="../../../css/brands.min.css" rel="stylesheet">
+        <link href="../../../css/solid.min.css" rel="stylesheet">
+        <link href="../../../css/v4-font-face.min.css" rel="stylesheet">
+        <link href="../../../css/base.css" rel="stylesheet">
+        <link id="hljs-light" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/panda-syntax-dark.min.css" >
+        <link id="hljs-dark" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github-dark.min.css" disabled>
+        <link href="../../../css/ragnos_style.css" rel="stylesheet">
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+        <script>hljs.highlightAll();</script>
+<!-- Google tag (gtag.js) -->
+<script
+  async
+  src="https://www.googletagmanager.com/gtag/js?id=G-JGEDJD0GZP"
+></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() {
+    dataLayer.push(arguments);
+  }
+  gtag("js", new Date());
+
+  gtag("config", "G-JGEDJD0GZP");
+</script>
+  
+    </head>
+
+    <body>
+        <div class="navbar fixed-top navbar-expand-lg navbar-dark bg-primary">
+            <div class="container">
+                <a class="navbar-brand" href="../../">Ragnos Docs</a>
+                <!-- Expander button -->
+                <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar-collapse" aria-controls="navbar-collapse" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <!-- Expanded navigation -->
+                <div id="navbar-collapse" class="navbar-collapse collapse">
+                        <!-- Main navigation -->
+                        <ul class="nav navbar-nav">
+                            <li class="nav-item">
+                                <a href="../../" class="nav-link">Início</a>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Fundamentos</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../fundamentos/novedades/" class="dropdown-item">Novidades da 2.0</a>
+</li>
+                                    
+<li>
+    <a href="../../fundamentos/instalacion/" class="dropdown-item">Instalação</a>
+</li>
+                                    
+<li>
+    <a href="../../fundamentos/primeros_pasos/" class="dropdown-item">Primeiros Passos</a>
+</li>
+                                    
+<li>
+    <a href="../../fundamentos/base_de_datos_demo/" class="dropdown-item">Banco de Dados Demo</a>
+</li>
+                                    
+<li>
+    <a href="../../fundamentos/configuracion/" class="dropdown-item">Configuração</a>
+</li>
+                                    
+<li>
+    <a href="../../fundamentos/plantilla/" class="dropdown-item">Gerador CLI</a>
+</li>
+                                    
+<li>
+    <a href="../../fundamentos/actualizacion/" class="dropdown-item">Atualizar o Ragnos</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Datasets e Modelos</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../datasets/datasets/" class="dropdown-item">Criando Datasets</a>
+</li>
+                                    
+<li>
+    <a href="../../datasets/campos/" class="dropdown-item">Referência de Campos</a>
+</li>
+                                    
+<li>
+    <a href="../../datasets/guia_RQueryController/" class="dropdown-item">Consultas Avançadas (RQuery)</a>
+</li>
+                                    
+<li>
+    <a href="../../datasets/maestro-detalle/" class="dropdown-item">Mestre-Detalhe</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle active" aria-current="page" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Backend Avançado</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../guia_modo_api/" class="dropdown-item">Modo API</a>
+</li>
+                                    
+<li>
+    <a href="../helpers/" class="dropdown-item">Helpers e Utilitários</a>
+</li>
+                                    
+<li>
+    <a href="../hooks/" class="dropdown-item">Hooks e eventos</a>
+</li>
+                                    
+<li>
+    <a href="../autenticacion_integrada/" class="dropdown-item">Autenticação</a>
+</li>
+                                    
+<li>
+    <a href="../auditlog/" class="dropdown-item">Audit Log</a>
+</li>
+                                    
+<li>
+    <a href="../server_side_events/" class="dropdown-item">Server Side Events</a>
+</li>
+                                    
+<li>
+    <a href="../reportes_automaticos/" class="dropdown-item">Relatórios Automáticos</a>
+</li>
+                                    
+<li>
+    <a href="../rendimiento/" class="dropdown-item">Desempenho</a>
+</li>
+                                    
+<li>
+    <a href="../despliegue/" class="dropdown-item">Implantação</a>
+</li>
+                                    
+<li>
+    <a href="../respaldos/" class="dropdown-item">Backups e recuperação</a>
+</li>
+                                    
+<li>
+    <a href="../postgresql/" class="dropdown-item">PostgreSQL</a>
+</li>
+                                    
+<li>
+    <a href="../sqlite/" class="dropdown-item">SQLite</a>
+</li>
+                                    
+<li>
+    <a href="../oracle/" class="dropdown-item">Oracle</a>
+</li>
+                                    
+<li>
+    <a href="../firebird/" class="dropdown-item">Firebird</a>
+</li>
+                                    
+<li>
+    <a href="./" class="dropdown-item active" aria-current="page">SQL Server</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Frontend e Relatórios</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../frontend/personalizacion_ui/" class="dropdown-item">Personalização da UI</a>
+</li>
+                                    
+<li>
+    <a href="../../frontend/accesibilidad/" class="dropdown-item">Acessibilidade e celular</a>
+</li>
+                                    
+<li>
+    <a href="../../frontend/reportes_simples/" class="dropdown-item">Relatórios Simples</a>
+</li>
+                                    
+<li>
+    <a href="../../frontend/tableros/" class="dropdown-item">Dashboards</a>
+</li>
+                                    
+<li>
+    <a href="../../frontend/funciones_javascript/" class="dropdown-item">Funções JavaScript</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Ferramentas</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../herramientas/pyrostudio/" class="dropdown-item">PyroStudio</a>
+</li>
+                                    
+<li>
+    <a href="../../herramientas/asistentes_ia/" class="dropdown-item">Assistentes de IA</a>
+</li>
+                                    
+<li>
+    <a href="../../herramientas/chat/" class="dropdown-item">Chat com IA integrado</a>
+</li>
+                                    
+<li>
+    <a href="../../herramientas/mcp/" class="dropdown-item">Servidor MCP</a>
+</li>
+                                    
+<li>
+    <a href="../../herramientas/devtools/" class="dropdown-item">Extensão para Chrome</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item">
+                                <a href="https://ragnos.build" class="nav-link">🏠 Site</a>
+                            </li>
+                        </ul>
+
+                    <ul class="nav navbar-nav ms-md-auto">
+                        <li class="nav-item">
+                            <a href="#" class="nav-link" data-bs-toggle="modal" data-bs-target="#mkdocs_search_modal">
+                                <i class="fa fa-search"></i> Buscar
+                            </a>
+                        </li>
+                            <li class="nav-item">
+                                <a rel="prev" href="../firebird/" class="nav-link">
+                                    <i class="fa fa-arrow-left"></i> Anterior
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a rel="next" href="../../frontend/personalizacion_ui/" class="nav-link">
+                                    Seguinte <i class="fa fa-arrow-right"></i>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="https://github.com/cgarciagl/ragnos" class="nav-link"><i class="fa-brands fa-github"></i> GitHub</a>
+                            </li>
+<li class="nav-item dropdown">
+  <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Idioma / Language">
+    <i class="fa fa-globe"></i> PT
+  </a>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><a href="../../../avanzado/sqlserver/" lang="es" class="dropdown-item">Español</a></li>
+    <li><a href="../../../en/avanzado/sqlserver/" lang="en" class="dropdown-item">English</a></li>
+    <li><a href="./" lang="pt" class="dropdown-item active">Português</a></li>
+  </ul>
+</li>
+
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="row">
+                    <div class="col-md-3"><div class="navbar-expand-md bs-sidebar hidden-print affix" role="complementary">
+    <div class="navbar-header">
+        <button type="button" class="navbar-toggler collapsed" data-bs-toggle="collapse" data-bs-target="#toc-collapse" title="Tabela de Conteúdos">
+            <span class="fa fa-angle-down"></span>
+        </button>
+    </div>
+
+    
+    <div id="toc-collapse" class="navbar-collapse collapse card bg-body-tertiary">
+        <ul class="nav flex-column">
+            
+            <li class="nav-item" data-bs-level="1"><a href="#ragnos-com-sql-server" class="nav-link">Ragnos com SQL Server</a>
+              <ul class="nav flex-column">
+            <li class="nav-item" data-bs-level="2"><a href="#em-resumo" class="nav-link">Em resumo</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#1-versoes-suportadas" class="nav-link">1. Versões suportadas</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#2-instalar-o-sql-server-e-a-extensao-sqlsrv" class="nav-link">2. Instalar o SQL Server e a extensão sqlsrv</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#3-configurar-o-env" class="nav-link">3. Configurar o .env</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#4-criar-as-tabelas-do-ragnos-e-a-demo" class="nav-link">4. Criar as tabelas do Ragnos e a demo</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#5-como-o-ragnos-trabalha-com-o-sql-server" class="nav-link">5. Como o Ragnos trabalha com o SQL Server</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#6-limites-honestos" class="nav-link">6. Limites honestos</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+              </ul>
+            </li>
+        </ul>
+    </div>
+</div></div>
+                    <div class="col-md-9" role="main">
+
+<h1 id="ragnos-com-sql-server">Ragnos com SQL Server</h1>
+<p>O Ragnos funciona sobre <strong>Microsoft SQL Server 2017 ou superior</strong> (testado no CI com SQL Server 2019 e 2022) com todas as funções da versão 2.0: CRUD, mestre-detalhe, busca sem distinguir maiúsculas nem acentos, filtros da grade, relatórios, importação CSV/Excel, ações em massa, permissões por grupo, verificação em duas etapas, dashboards, auditoria e explorador, API, servidor MCP e geradores (<code>ragnos:make</code> e <code>ragnos:make:query</code>).</p>
+<p>Serve tanto para <strong>aplicações novas</strong> (com as tabelas do Ragnos e a demo Classicmodels) quanto para <strong>bancos existentes de SQL Server</strong>, muito frequentes em ERPs, folhas de pagamento e sistemas administrativos feitos em .NET, com esquemas diferentes de <code>dbo</code>, colunas <code>IDENTITY</code>, <code>BIT</code>, <code>NVARCHAR</code>, <code>DATETIME2</code> e nomes em <code>camelCase</code> ou <code>PascalCase</code>.</p>
+<p>O CodeIgniter 4 inclui um driver <code>SQLSRV</code> sobre a extensão oficial <code>sqlsrv</code> da Microsoft, mas faltam nele peças-chave para o Ragnos. Por isso o Ragnos inclui a sua própria subclasse (<code>Ragnos\Database\SQLSRV</code>), sem novas dependências do Composer.</p>
+<h2 id="em-resumo">Em resumo</h2>
+<ol>
+<li>Instale o driver <strong>Microsoft ODBC Driver 17 ou 18 for SQL Server</strong> e a extensão <strong><code>sqlsrv</code></strong> do PHP.</li>
+<li>Crie o banco de dados no SQL Server (por exemplo <code>CREATE DATABASE ragnos</code>).</li>
+<li>Configure o <code>.env</code> com <code>database.default.DBDriver = Ragnos\Database\SQLSRV</code>, <code>hostname</code>, <code>port = 1433</code>, <code>database</code>, <code>username</code>, <code>password</code>, <code>encrypt</code> e <code>trustServerCertificate</code>.</li>
+<li>Execute <code>php spark ragnos:sqlserver</code> (acrescente <code>--demo</code> para carregar também a loja de exemplo).</li>
+<li>Confira a instalação com <code>php spark ragnos:doctor</code>.</li>
+</ol>
+<hr />
+<h2 id="1-versoes-suportadas">1. Versões suportadas</h2>
+<ul>
+<li><strong>Mínimo suportado:</strong> <strong>SQL Server 2017</strong> (versão interna <code>14.0</code>: traz <code>CONCAT_WS</code>, <code>TRANSLATE</code>, <code>STRING_AGG</code>, <code>OFFSET/FETCH</code> e roda em Linux/Docker).</li>
+<li><strong>Testado no CI:</strong> <strong>SQL Server 2019 e 2022</strong> com PHP 8.3, <code>sqlsrv</code> e ODBC Driver 18.</li>
+<li><strong>Azure SQL Database:</strong> usa o mesmo mecanismo T-SQL e deveria funcionar igual (não é testado no CI; lembre-se de usar <code>encrypt = true</code> e <code>trustServerCertificate = false</code>).</li>
+<li><strong>Fora do escopo:</strong> SQL Server 2016 e anteriores; conexão por <code>pdo_sqlsrv</code> (o CodeIgniter 4 usa a extensão <code>sqlsrv</code>, não PDO).</li>
+</ul>
+<hr />
+<h2 id="2-instalar-o-sql-server-e-a-extensao-sqlsrv">2. Instalar o SQL Server e a extensão <code>sqlsrv</code></h2>
+<h3 id="um-servidor-sql-server-para-desenvolver-docker">Um servidor SQL Server para desenvolver (Docker)</h3>
+<p>A forma mais rápida de subir o SQL Server 2022 localmente:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>docker<span class="w"> </span>run<span class="w"> </span>-d<span class="w"> </span>--name<span class="w"> </span>mssql<span class="w"> </span>-p<span class="w"> </span><span class="m">1433</span>:1433<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span>-e<span class="w"> </span><span class="nv">ACCEPT_EULA</span><span class="o">=</span>Y<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span>-e<span class="w"> </span><span class="nv">MSSQL_SA_PASSWORD</span><span class="o">=</span><span class="s1">'SuaSenha#2026'</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span>mcr.microsoft.com/mssql/server:2022-latest
+</code></pre></div>
+<p>Depois crie o banco (com <code>sqlcmd</code>, SSMS, Azure Data Studio ou pelo Docker):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>docker<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>mssql<span class="w"> </span>/opt/mssql-tools18/bin/sqlcmd<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span>-S<span class="w"> </span>localhost<span class="w"> </span>-U<span class="w"> </span>sa<span class="w"> </span>-P<span class="w"> </span><span class="s1">'SuaSenha#2026'</span><span class="w"> </span>-C<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span>-Q<span class="w"> </span><span class="s2">"CREATE DATABASE ragnos"</span>
+</code></pre></div>
+<h3 id="linux-ubuntu-2404-debian">Linux (Ubuntu 24.04 / Debian)</h3>
+<ol>
+<li>Acrescente o repositório da Microsoft e instale o driver ODBC 18 e as ferramentas de compilação:</li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>curl<span class="w"> </span>-fsSL<span class="w"> </span>https://packages.microsoft.com/keys/microsoft.asc<span class="w"> </span><span class="p">|</span><span class="w"> </span>sudo<span class="w"> </span>gpg<span class="w"> </span>--dearmor<span class="w"> </span>-o<span class="w"> </span>/usr/share/keyrings/microsoft-prod.gpg
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>curl<span class="w"> </span>-fsSL<span class="w"> </span>https://packages.microsoft.com/config/ubuntu/24.04/prod.list<span class="w"> </span><span class="p">|</span><span class="w"> </span>sudo<span class="w"> </span>tee<span class="w"> </span>/etc/apt/sources.list.d/mssql-release.list
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>sudo<span class="w"> </span>apt-get<span class="w"> </span>update
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>sudo<span class="w"> </span><span class="nv">ACCEPT_EULA</span><span class="o">=</span>Y<span class="w"> </span>apt-get<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>msodbcsql18<span class="w"> </span>unixodbc-dev<span class="w"> </span>php8.3-dev<span class="w"> </span>php-pear
+</code></pre></div>
+<ol>
+<li>Instale e ative a extensão <code>sqlsrv</code> pelo PECL:</li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>sudo<span class="w"> </span>pecl<span class="w"> </span>install<span class="w"> </span>sqlsrv
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"extension=sqlsrv.so"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>sudo<span class="w"> </span>tee<span class="w"> </span>/etc/php/8.3/mods-available/sqlsrv.ini
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>sudo<span class="w"> </span>phpenmod<span class="w"> </span>sqlsrv
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>php<span class="w"> </span>-m<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>sqlsrv
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="c1"># sqlsrv</span>
+</code></pre></div>
+<p>Reinicie o Apache ou o PHP-FPM se você usa um servidor web.</p>
+<h3 id="windows-laragon-xampp-ou-php-avulso">Windows (Laragon, XAMPP ou PHP avulso)</h3>
+<ol>
+<li>Instale o <strong>Microsoft ODBC Driver 18 for SQL Server</strong> (instalador <code>.msi</code> da Microsoft; a versão 17 também serve).</li>
+<li>Baixe as DLLs oficiais dos <strong>Microsoft Drivers for PHP for SQL Server</strong> (<em>SQLSRV</em>) no GitHub (<code>microsoft/msphpsql</code>), escolhendo o arquivo que corresponda à sua versão do PHP, arquitetura (<code>x64</code>/<code>x86</code>) e tipo (<code>ts</code> Thread Safe para Apache/Laragon/XAMPP, <code>nts</code> Non-Thread Safe para IIS/FastCGI): por exemplo <code>php_sqlsrv_83_ts_x64.dll</code>.</li>
+<li>Copie a DLL para a pasta <code>ext/</code> do seu PHP e ative-a no <code>php.ini</code>:
+   <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="na">extension</span><span class="o">=</span><span class="s">php_sqlsrv_83_ts_x64.dll</span>
+</code></pre></div></li>
+<li>Reinicie o servidor web e confira com <code>php -m</code> se aparece <code>sqlsrv</code>.</li>
+</ol>
+<h3 id="docker-imagem-do-php">Docker (imagem do PHP)</h3>
+<p>Em um <code>Dockerfile</code> baseado em <code>php:8.3-fpm</code> ou <code>php:8.3-apache</code> (Debian 12):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="k">RUN</span><span class="w"> </span>apt-get<span class="w"> </span>update<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>apt-get<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>curl<span class="w"> </span>gnupg2<span class="w"> </span>unixodbc-dev<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">    </span><span class="o">&amp;&amp;</span><span class="w"> </span>curl<span class="w"> </span>-fsSL<span class="w"> </span>https://packages.microsoft.com/keys/microsoft.asc<span class="w"> </span><span class="p">|</span><span class="w"> </span>gpg<span class="w"> </span>--dearmor<span class="w"> </span>-o<span class="w"> </span>/usr/share/keyrings/microsoft-prod.gpg<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">    </span><span class="o">&amp;&amp;</span><span class="w"> </span>curl<span class="w"> </span>-fsSL<span class="w"> </span>https://packages.microsoft.com/config/debian/12/prod.list<span class="w"> </span>&gt;<span class="w"> </span>/etc/apt/sources.list.d/mssql-release.list<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">    </span><span class="o">&amp;&amp;</span><span class="w"> </span>apt-get<span class="w"> </span>update<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nv">ACCEPT_EULA</span><span class="o">=</span>Y<span class="w"> </span>apt-get<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>msodbcsql18<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="w">    </span><span class="o">&amp;&amp;</span><span class="w"> </span>pecl<span class="w"> </span>install<span class="w"> </span>sqlsrv<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>docker-php-ext-enable<span class="w"> </span>sqlsrv<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="w">    </span><span class="o">&amp;&amp;</span><span class="w"> </span>rm<span class="w"> </span>-rf<span class="w"> </span>/var/lib/apt/lists/*
+</code></pre></div>
+<hr />
+<h2 id="3-configurar-o-env">3. Configurar o <code>.env</code></h2>
+<p>Ative o bloco do SQL Server no <code>.env</code> (e comente os dos outros bancos):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="na">database.default.DBDriver</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">Ragnos\Database\SQLSRV</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="na">database.default.hostname</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">localhost</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="na">database.default.port</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">1433</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="na">database.default.database</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">ragnos</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="na">database.default.username</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">sa</span>
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="na">database.default.password</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">SuaSenha</span><span class="c1">#2026</span>
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="na">database.default.DBPrefix</span><span class="w"> </span><span class="o">=</span>
+<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="na">database.default.charset</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">utf8</span>
+<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="na">database.default.encrypt</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">true</span>
+<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="na">database.default.trustServerCertificate</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">true</span>
+</code></pre></div>
+<h3 id="certificados-e-odbc-driver-18">Certificados e ODBC Driver 18</h3>
+<p>A partir do <strong>ODBC Driver 18</strong>, a Microsoft criptografa todas as conexões por padrão e <strong>recusa certificados autoassinados</strong>. O driver <code>SQLSRV</code> do CodeIgniter 4 só envia <code>Encrypt</code>, sem <code>TrustServerCertificate</code>. O driver do Ragnos (<code>Ragnos\Database\SQLSRV</code>) acrescenta <code>database.default.trustServerCertificate</code>:</p>
+<ul>
+<li><strong>Desenvolvimento local / Docker (certificado autoassinado):</strong> <code>encrypt = true</code> e <code>trustServerCertificate = true</code> (ou <code>encrypt = false</code>).</li>
+<li><strong>Produção / Azure SQL (certificado válido):</strong> <code>encrypt = true</code> e <code>trustServerCertificate = false</code>.</li>
+</ul>
+<h3 id="autenticacao-do-windows">Autenticação do Windows</h3>
+<p>Se o seu servidor PHP roda no Windows dentro do mesmo domínio e você quer conectar com a conta do Windows (Integrated Security), deixe <code>username</code> e <code>password</code> vazios no <code>.env</code>: o driver omitirá <code>UID</code> e <code>PWD</code> automaticamente.</p>
+<h3 id="use-sempre-ragnosdatabasesqlsrv">Use sempre <code>Ragnos\Database\SQLSRV</code></h3>
+<p>Não use <code>DBDriver = SQLSRV</code> puro: o <code>php spark ragnos:doctor</code> avisará. A subclasse do Ragnos é que resolve <code>TrustServerCertificate</code>, <code>IDENTITY_INSERT</code>, a limpeza de colunas <code>IDENTITY</code> no <code>UPDATE</code>, os esquemas diferentes de <code>dbo</code>, as CTEs sem prefixo e os metadados completos para o gerador.</p>
+<hr />
+<h2 id="4-criar-as-tabelas-do-ragnos-e-a-demo">4. Criar as tabelas do Ragnos e a demo</h2>
+<p>O instalador usa a conexão do <code>.env</code> e <strong>não exige <code>sqlcmd</code></strong>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Só as tabelas base do Ragnos (usuários, grupos, permissões, filtros, auditoria)</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>php<span class="w"> </span>spark<span class="w"> </span>ragnos:sqlserver
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="c1"># Tabelas base + loja de exemplo Classicmodels</span>
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>php<span class="w"> </span>spark<span class="w"> </span>ragnos:sqlserver<span class="w"> </span>--demo
+<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>
+<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="c1"># Substituir as tabelas se já existem</span>
+<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>php<span class="w"> </span>spark<span class="w"> </span>ragnos:sqlserver<span class="w"> </span>--demo<span class="w"> </span>--force
+</code></pre></div>
+<p>Os scripts estão em <code>sampledatabase/sqlserver/ragnos_base.sql</code> e <code>sampledatabase/sqlserver/demo_classicmodels.sql</code> (também podem ser executados diretamente no SSMS, Azure Data Studio ou <code>sqlcmd</code>).</p>
+<p>Confira se tudo ficou certo:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>php<span class="w"> </span>spark<span class="w"> </span>ragnos:doctor
+</code></pre></div>
+<hr />
+<h2 id="5-como-o-ragnos-trabalha-com-o-sql-server">5. Como o Ragnos trabalha com o SQL Server</h2>
+<h3 id="nomes-de-tabelas-e-colunas">Nomes de tabelas e colunas</h3>
+<p>Diferentemente do Oracle e do Firebird, no SQL Server os nomes <strong>são escritos como são</strong>, sem nenhuma regra especial de maiúsculas: as collations habituais (<code>*_CI_*</code>, como <code>SQL_Latin1_General_CP1_CI_AS</code>) não distinguem maiúsculas em nomes de tabelas nem de colunas, por isso <code>gen_usuarios</code>, <code>customerNumber</code> e <code>NomeCliente</code> funcionam sem atrito.</p>
+<blockquote>
+<p>Se você trabalha contra um banco existente criado com uma collation sensível a maiúsculas (<code>*_CS_*</code>), escreva nos seus controladores o nome de cada tabela e coluna com exatamente as mesmas maiúsculas que tem no SQL Server.</p>
+</blockquote>
+<h3 id="texto-unicode-e-busca-sem-acentos">Texto Unicode e busca sem acentos</h3>
+<ul>
+<li>Os scripts do Ragnos usam <strong><code>NVARCHAR</code> / <code>NVARCHAR(MAX)</code></strong> e a conexão é aberta com <code>CharacterSet = UTF-8</code>, para armazenar qualquer caractere Unicode sem depender da collation do servidor.</li>
+<li>O Query Builder envia as strings como literais Unicode (<code>N'...'</code>), assim como os padrões de busca. Sem esse prefixo, o SQL Server converte o texto para a página de códigos do banco e grava <code>?</code> no lugar dos caracteres que não cabem (por exemplo, grego, cirílico ou emoji em um banco <code>SQL_Latin1_General_CP1_CI_AS</code>).</li>
+<li>No <code>LIKE</code>, o colchete <code>[</code> é curinga no SQL Server; o Ragnos o escapa para que buscar <code>[A]</code> encontre o texto literal.</li>
+<li>No SQL Server, o <code>LIKE</code> segue a collation da coluna, que costuma distinguir acentos (<code>*_AS</code>). O Ragnos compara com <code>CAST((expressão) AS NVARCHAR(MAX)) COLLATE Latin1_General_CI_AI</code> os valores que têm acentos ou outros caracteres especiais, e com uma comparação mais leve os demais, no campo de busca da grade e nos filtros «contém», para que buscar <code>jose nunez</code> encontre <code>José Núñez</code> mesmo que a coluna tenha collation <code>*_CS_AS</code>.</li>
+</ul>
+<h3 id="colunas-identity">Colunas <code>IDENTITY</code></h3>
+<p>O SQL Server tem duas restrições conhecidas com colunas <code>IDENTITY</code>:</p>
+<ol>
+<li>Não permite inserir um valor explícito sem ativar <code>SET IDENTITY_INSERT tabela ON</code>.</li>
+<li>Não permite incluir a coluna <code>IDENTITY</code> no <code>SET</code> de um <code>UPDATE</code> (nem mesmo com o mesmo valor).</li>
+</ol>
+<p>O Query Builder de <code>Ragnos\Database\SQLSRV</code> trata os dois casos automaticamente:</p>
+<ul>
+<li>Se um <code>INSERT</code> (ou <code>insertBatch</code>) inclui um valor explícito na coluna <code>IDENTITY</code>, envolve só essa instrução com <code>SET IDENTITY_INSERT ... ON</code> / <code>OFF</code>. Se o valor é <code>NULL</code>, omite a coluna para que o SQL Server gere o id.</li>
+<li>Se um <code>UPDATE</code> traz a coluna <code>IDENTITY</code> nos dados, tira-a do <code>SET</code> antes de executar. Se não resta nenhuma outra coluna, o <code>UPDATE</code> não faz nada.</li>
+<li>No <code>insertBatch</code>, as linhas com id explícito vão dentro de <code>IDENTITY_INSERT</code> e as linhas com id <code>NULL</code> vão em outro <code>INSERT</code> sem essa coluna, por isso você pode misturá-las no mesmo lote.</li>
+</ul>
+<h3 id="esquemas-diferentes-de-dbo">Esquemas diferentes de <code>dbo</code></h3>
+<p>Indique o esquema no controlador com <code>$this-&gt;setTableName('vendas.faturas')</code>; sem esquema, o Ragnos usa <code>dbo</code>. Uma mesma aplicação pode usar tabelas de vários esquemas, e o gerador aceita o mesmo nome: <code>php spark ragnos:make Vendas/Faturas --table vendas.faturas</code>. O driver consulta <code>sys.columns</code>, chaves estrangeiras e índices filtrando pelo esquema real da tabela.</p>
+<h3 id="tipos-de-dados-no-gerador-ragnosmake">Tipos de dados no gerador (<code>ragnos:make</code>)</h3>
+<p><code>php spark ragnos:make</code> examina <code>sys.columns</code> e traduz os tipos próprios do SQL Server:</p>
+<table>
+<thead>
+<tr>
+<th>Tipo no SQL Server</th>
+<th>Tipo no Ragnos</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>INT IDENTITY</code>, <code>BIGINT IDENTITY</code></td>
+<td>Chave primária autonumérica (oculta no formulário)</td>
+</tr>
+<tr>
+<td><code>BIT</code></td>
+<td>Interruptor (<code>switch</code>)</td>
+</tr>
+<tr>
+<td><code>NVARCHAR(n)</code>, <code>VARCHAR(n)</code>, <code>UNIQUEIDENTIFIER</code></td>
+<td>Texto (<code>text</code>)</td>
+</tr>
+<tr>
+<td><code>NVARCHAR(MAX)</code>, <code>VARCHAR(MAX)</code>, <code>NTEXT</code></td>
+<td>Área de texto (<code>textarea</code>)</td>
+</tr>
+<tr>
+<td><code>DATETIME2</code>, <code>DATETIME</code>, <code>SMALLDATETIME</code>, <code>DATETIMEOFFSET</code></td>
+<td>Data e hora (<code>datetime</code>)</td>
+</tr>
+<tr>
+<td><code>DATE</code></td>
+<td>Data (<code>date</code>)</td>
+</tr>
+<tr>
+<td><code>DECIMAL</code>, <code>NUMERIC</code>, <code>MONEY</code>, <code>SMALLMONEY</code></td>
+<td>Moeda / número decimal</td>
+</tr>
+</tbody>
+</table>
+<p>Os decimais são lidos com o zero inicial (<code>0.50</code>, não <code>.50</code>) e as datas <code>DATETIME2</code> sem fração de segundo chegam ao formulário como <code>2025-03-15 10:00:00</code>, igual aos demais bancos.</p>
+<h3 id="muitas-pessoas-ao-mesmo-tempo-read_committed_snapshot">Muitas pessoas ao mesmo tempo: <code>READ_COMMITTED_SNAPSHOT</code></h3>
+<p>Em uma instalação normal do SQL Server, quem lê uma linha espera quem a está escrevendo, e vice-versa. Com muitas pessoas no sistema, as listagens e as buscas de umas atrasam as gravações de outras. Com este ajuste, quem lê vê a última versão gravada e ninguém espera por uma leitura, como no Oracle ou no PostgreSQL:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="k">ALTER</span><span class="w"> </span><span class="k">DATABASE</span><span class="w"> </span><span class="n">ragnos</span><span class="w"> </span><span class="k">SET</span><span class="w"> </span><span class="n">READ_COMMITTED_SNAPSHOT</span><span class="w"> </span><span class="k">ON</span><span class="p">;</span>
+</code></pre></div>
+<ul>
+<li>Faça-o uma única vez por banco de dados, <strong>sem ninguém conectado</strong>: a instrução espera que terminem as demais conexões.</li>
+<li>Confira se ficou ativo (deve dar <code>1</code>):</li>
+</ul>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="k">SELECT</span><span class="w"> </span><span class="n">is_read_committed_snapshot_on</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">sys</span><span class="p">.</span><span class="n">databases</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'ragnos'</span><span class="p">;</span>
+</code></pre></div>
+<ul>
+<li>O SQL Server guarda as versões anteriores das linhas em <code>tempdb</code>: vigie o espaço dele em um servidor com muita escrita.</li>
+<li>No Azure SQL Database já vem ativado.</li>
+<li>Duas pessoas que salvam a mesma linha continuam passando uma de cada vez, e o aviso de conflito do Ragnos funciona igual.</li>
+</ul>
+<h3 id="portablesql-e-consultas-escritas-a-mao"><code>portableSql()</code> e consultas escritas à mão</h3>
+<p>Quando você escreve SQL à mão (em <code>RQueryController</code>, campos com <code>'query'</code> ou relatórios) e o passa por <code>portableSql()</code>:</p>
+<ul>
+<li>As crases <code>`coluna`</code> são convertidas em <code>[coluna]</code> (sem tocar nas strings entre aspas simples).</li>
+<li><code>LIMIT n</code>, <code>LIMIT n OFFSET m</code> e <code>LIMIT m, n</code> são traduzidos para <code>OFFSET m ROWS FETCH NEXT n ROWS ONLY</code> (acrescentando <code>ORDER BY (SELECT NULL)</code> se a consulta, ou a subconsulta em que está o <code>LIMIT</code>, não tinha <code>ORDER BY</code>).</li>
+<li>Você pode usar <code>ORDER BY</code> na consulta base de um <code>RQueryController</code>: o Ragnos a envolve em uma CTE e lhe acrescenta <code>OFFSET 0 ROWS</code>, porque o SQL Server não aceita <code>ORDER BY</code> dentro de uma CTE sem <code>TOP</code> ou <code>OFFSET</code>. A ordem que o usuário escolhe na grade continua mandando.</li>
+<li><code>CONCAT()</code> e <code>CONCAT_WS()</code> são nativas desde o SQL Server 2017 e são conservadas como estão.</li>
+<li><code>PortableSql::year()</code>, <code>month()</code> e <code>yearMonth()</code> geram <code>YEAR()</code>, <code>MONTH()</code> e <code>FORMAT(col, 'yyyy-MM')</code>.</li>
+</ul>
+<hr />
+<h2 id="6-limites-honestos">6. Limites honestos</h2>
+<ul>
+<li><strong>SQL Server 2016 ou anterior:</strong> não suportado (faltam <code>CONCAT_WS</code>, <code>TRANSLATE</code>, <code>STRING_AGG</code>).</li>
+<li><strong>Extensão <code>pdo_sqlsrv</code>:</strong> não é usada; o CodeIgniter 4 e o Ragnos usam a extensão <code>sqlsrv</code>.</li>
+<li><strong>Índices sobre <code>NVARCHAR(MAX)</code>:</strong> o SQL Server não permite criar índices nem restrições <code>UNIQUE</code> sobre colunas <code>NVARCHAR(MAX)</code>. Para colunas indexadas ou únicas use <code>NVARCHAR(n)</code> com comprimento limitado (até 450 caracteres para índices B-tree padrão).</li>
+<li><strong>Savepoints:</strong> o SQL Server usa <code>SAVE TRANSACTION</code> / <code>ROLLBACK TRANSACTION</code> sem <code>RELEASE</code>; o Ragnos já usa essa sintaxe na auditoria.</li>
+<li><strong>Migração de dados:</strong> o Ragnos não inclui uma ferramenta para migrar dados de MySQL/PostgreSQL para SQL Server; use ferramentas próprias como o SSMA ou exportação/importação CSV.</li>
+</ul></div>
+            </div>
+        </div>
+
+        <footer class="col-md-12">
+            <hr>
+            <p>Documentação construída com <a href="https://www.mkdocs.org/">MkDocs</a>.</p>
+        </footer>
+        <script src="../../../js/bootstrap.bundle.min.js"></script>
+        <script>
+            var base_url = "../../..",
+                shortcuts = {"help": 191, "next": 78, "previous": 80, "search": 83};
+        </script>
+        <script src="../../../js/base.js"></script>
+        <script src="../../../back_particles.js"></script>
+        <script src="../../../search/main.js"></script>
+
+        <div class="modal" id="mkdocs_search_modal" tabindex="-1" role="dialog" aria-labelledby="searchModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="searchModalLabel">Buscar</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
+            <div class="modal-body">
+                <p>A partir daqui você pode buscar pelo documento. Digite os termos de pesquisa abaixo.</p>
+                <form>
+                    <div class="form-group">
+                        <input type="search" class="form-control" placeholder="Buscando..." id="mkdocs-search-query" title="Digite o termo a ser buscado aqui">
+                    </div>
+                </form>
+                <div id="mkdocs-search-results" data-no-results-text="Não foram encontrados resultados"></div>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div><div class="modal" id="mkdocs_keyboard_modal" tabindex="-1" role="dialog" aria-labelledby="keyboardModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="keyboardModalLabel">Atalhos de teclado</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
+            <div class="modal-body">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th style="width: 20%;">Teclas</th>
+                    <th>Ação</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="help shortcut"><kbd>?</kbd></td>
+                    <td>Abrir esta ajuda</td>
+                  </tr>
+                  <tr>
+                    <td class="next shortcut"><kbd>n</kbd></td>
+                    <td>Próxima página</td>
+                  </tr>
+                  <tr>
+                    <td class="prev shortcut"><kbd>p</kbd></td>
+                    <td>Página anterior</td>
+                  </tr>
+                  <tr>
+                    <td class="search shortcut"><kbd>s</kbd></td>
+                    <td>Buscar</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div>
+
+    </body>
+</html>

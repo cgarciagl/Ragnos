@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-bs-theme="light">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        
+        
+        <link rel="canonical" href="https://ragnos.build/docs/pt/frontend/funciones_javascript/">
+        <link rel="shortcut icon" href="../../../img/favicon.ico">
+        <title>Funções JavaScript - Ragnos Docs</title>
+        <link href="../../../css/bootstrap.min.css" rel="stylesheet">
+        <link href="../../../css/fontawesome.min.css" rel="stylesheet">
+        <link href="../../../css/brands.min.css" rel="stylesheet">
+        <link href="../../../css/solid.min.css" rel="stylesheet">
+        <link href="../../../css/v4-font-face.min.css" rel="stylesheet">
+        <link href="../../../css/base.css" rel="stylesheet">
+        <link id="hljs-light" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/panda-syntax-dark.min.css" >
+        <link id="hljs-dark" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github-dark.min.css" disabled>
+        <link href="../../../css/ragnos_style.css" rel="stylesheet">
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+        <script>hljs.highlightAll();</script>
+<!-- Google tag (gtag.js) -->
+<script
+  async
+  src="https://www.googletagmanager.com/gtag/js?id=G-JGEDJD0GZP"
+></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() {
+    dataLayer.push(arguments);
+  }
+  gtag("js", new Date());
+
+  gtag("config", "G-JGEDJD0GZP");
+</script>
+  
+    </head>
+
+    <body>
+        <div class="navbar fixed-top navbar-expand-lg navbar-dark bg-primary">
+            <div class="container">
+                <a class="navbar-brand" href="../../">Ragnos Docs</a>
+                <!-- Expander button -->
+                <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar-collapse" aria-controls="navbar-collapse" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <!-- Expanded navigation -->
+                <div id="navbar-collapse" class="navbar-collapse collapse">
+                        <!-- Main navigation -->
+                        <ul class="nav navbar-nav">
+                            <li class="nav-item">
+                                <a href="../../" class="nav-link">Início</a>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Fundamentos</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../fundamentos/novedades/" class="dropdown-item">Novidades da 2.0</a>
+</li>
+                                    
+<li>
+    <a href="../../fundamentos/instalacion/" class="dropdown-item">Instalação</a>
+</li>
+                                    
+<li>
+    <a href="../../fundamentos/primeros_pasos/" class="dropdown-item">Primeiros Passos</a>
+</li>
+                                    
+<li>
+    <a href="../../fundamentos/base_de_datos_demo/" class="dropdown-item">Banco de Dados Demo</a>
+</li>
+                                    
+<li>
+    <a href="../../fundamentos/configuracion/" class="dropdown-item">Configuração</a>
+</li>
+                                    
+<li>
+    <a href="../../fundamentos/plantilla/" class="dropdown-item">Gerador CLI</a>
+</li>
+                                    
+<li>
+    <a href="../../fundamentos/actualizacion/" class="dropdown-item">Atualizar o Ragnos</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Datasets e Modelos</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../datasets/datasets/" class="dropdown-item">Criando Datasets</a>
+</li>
+                                    
+<li>
+    <a href="../../datasets/campos/" class="dropdown-item">Referência de Campos</a>
+</li>
+                                    
+<li>
+    <a href="../../datasets/guia_RQueryController/" class="dropdown-item">Consultas Avançadas (RQuery)</a>
+</li>
+                                    
+<li>
+    <a href="../../datasets/maestro-detalle/" class="dropdown-item">Mestre-Detalhe</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Backend Avançado</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../avanzado/guia_modo_api/" class="dropdown-item">Modo API</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/helpers/" class="dropdown-item">Helpers e Utilitários</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/hooks/" class="dropdown-item">Hooks e eventos</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/autenticacion_integrada/" class="dropdown-item">Autenticação</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/auditlog/" class="dropdown-item">Audit Log</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/server_side_events/" class="dropdown-item">Server Side Events</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/reportes_automaticos/" class="dropdown-item">Relatórios Automáticos</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/rendimiento/" class="dropdown-item">Desempenho</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/despliegue/" class="dropdown-item">Implantação</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/respaldos/" class="dropdown-item">Backups e recuperação</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/postgresql/" class="dropdown-item">PostgreSQL</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/sqlite/" class="dropdown-item">SQLite</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/oracle/" class="dropdown-item">Oracle</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/firebird/" class="dropdown-item">Firebird</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/sqlserver/" class="dropdown-item">SQL Server</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle active" aria-current="page" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Frontend e Relatórios</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../personalizacion_ui/" class="dropdown-item">Personalização da UI</a>
+</li>
+                                    
+<li>
+    <a href="../accesibilidad/" class="dropdown-item">Acessibilidade e celular</a>
+</li>
+                                    
+<li>
+    <a href="../reportes_simples/" class="dropdown-item">Relatórios Simples</a>
+</li>
+                                    
+<li>
+    <a href="../tableros/" class="dropdown-item">Dashboards</a>
+</li>
+                                    
+<li>
+    <a href="./" class="dropdown-item active" aria-current="page">Funções JavaScript</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Ferramentas</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../herramientas/pyrostudio/" class="dropdown-item">PyroStudio</a>
+</li>
+                                    
+<li>
+    <a href="../../herramientas/asistentes_ia/" class="dropdown-item">Assistentes de IA</a>
+</li>
+                                    
+<li>
+    <a href="../../herramientas/chat/" class="dropdown-item">Chat com IA integrado</a>
+</li>
+                                    
+<li>
+    <a href="../../herramientas/mcp/" class="dropdown-item">Servidor MCP</a>
+</li>
+                                    
+<li>
+    <a href="../../herramientas/devtools/" class="dropdown-item">Extensão para Chrome</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item">
+                                <a href="https://ragnos.build" class="nav-link">🏠 Site</a>
+                            </li>
+                        </ul>
+
+                    <ul class="nav navbar-nav ms-md-auto">
+                        <li class="nav-item">
+                            <a href="#" class="nav-link" data-bs-toggle="modal" data-bs-target="#mkdocs_search_modal">
+                                <i class="fa fa-search"></i> Buscar
+                            </a>
+                        </li>
+                            <li class="nav-item">
+                                <a rel="prev" href="../tableros/" class="nav-link">
+                                    <i class="fa fa-arrow-left"></i> Anterior
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a rel="next" href="../../herramientas/pyrostudio/" class="nav-link">
+                                    Seguinte <i class="fa fa-arrow-right"></i>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="https://github.com/cgarciagl/ragnos" class="nav-link"><i class="fa-brands fa-github"></i> GitHub</a>
+                            </li>
+<li class="nav-item dropdown">
+  <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Idioma / Language">
+    <i class="fa fa-globe"></i> PT
+  </a>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><a href="../../../frontend/funciones_javascript/" lang="es" class="dropdown-item">Español</a></li>
+    <li><a href="../../../en/frontend/funciones_javascript/" lang="en" class="dropdown-item">English</a></li>
+    <li><a href="./" lang="pt" class="dropdown-item active">Português</a></li>
+  </ul>
+</li>
+
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="row">
+                    <div class="col-md-3"><div class="navbar-expand-md bs-sidebar hidden-print affix" role="complementary">
+    <div class="navbar-header">
+        <button type="button" class="navbar-toggler collapsed" data-bs-toggle="collapse" data-bs-target="#toc-collapse" title="Tabela de Conteúdos">
+            <span class="fa fa-angle-down"></span>
+        </button>
+    </div>
+
+    
+    <div id="toc-collapse" class="navbar-collapse collapse card bg-body-tertiary">
+        <ul class="nav flex-column">
+            
+            <li class="nav-item" data-bs-level="1"><a href="#funcoes-javascript-e-namespace-ragnos" class="nav-link">⚡ Funções JavaScript e namespace Ragnos</a>
+              <ul class="nav flex-column">
+            <li class="nav-item" data-bs-level="2"><a href="#getvalueurl-params-callback" class="nav-link">getValue(url, params, callback)</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#getobjectpurl-pparameters-callbackfunction" class="nav-link">getObject(purl, pparameters, callbackfunction)</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#ragnoshttpcsrfheadersheaders" class="nav-link">Ragnos.Http.csrfHeaders(headers)</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#ragnossearch-e-classes-relacionadas" class="nav-link">RagnosSearch e classes relacionadas</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#hooks-do-sistema-e-funcoes-em-customjs" class="nav-link">Hooks do sistema e funções em custom.js</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#ragnosutilsshowcontrollertableinselector-controller-master-ancestors" class="nav-link">RagnosUtils.showControllerTableIn(selector, controller, master, ancestors)</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#ragnosutilsshowcontrollerreportinselector-controller" class="nav-link">RagnosUtils.showControllerReportIn(selector, controller)</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#ragnosdommoneyformatamt-currency-locale-moneytonumberamt-locale" class="nav-link">Ragnos.DOM.moneyFormat(amt, currency, locale) / moneyToNumber(amt, locale)</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#ragnostableexporttoexcelfilename-htmlcontent-exporttoexcel" class="nav-link">Ragnos.Table.exportToExcel(fileName, htmlContent) / exportToExcel()</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#ragnosuiprintelementtarget-title-printelement" class="nav-link">Ragnos.UI.printElement(target, title) / printElement()</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+              </ul>
+            </li>
+        </ul>
+    </div>
+</div></div>
+                    <div class="col-md-9" role="main">
+
+<h1 id="funcoes-javascript-e-namespace-ragnos">⚡ Funções JavaScript e namespace <code>Ragnos</code></h1>
+<p>Este documento descreve as funções utilitárias <code>getValue</code> e <code>getObject</code>, assim como a arquitetura do namespace unificado <code>window.Ragnos</code>, usado no projeto para fazer requisições assíncronas, manipular tabelas e componentes de UI.</p>
+<div class="admonition info">
+<p class="admonition-title">Namespace global <code>Ragnos.*</code></p>
+<p>Todas as funções utilitárias e componentes JavaScript do cliente estão organizados dentro do namespace <code>window.Ragnos</code>:</p>
+<ul>
+<li><code>Ragnos.Http</code>: Requisições AJAX e redirecionamentos (<code>getValue</code>, <code>getObject</code>, <code>postFormData</code>, <code>fixUrl</code>, etc.).</li>
+<li><code>Ragnos.UI</code>: Notificações Toast, modais e retorno visual (<code>showToast</code>, <code>showModal</code>, <code>cierraModal</code>, <code>mostrarCargando</code>, etc.).</li>
+<li><code>Ragnos.Table</code>: DataTables e exportação/totais em tabelas (<code>destroyDataTable</code>, <code>ponTablaPaginada</code>, <code>exportToExcel</code>, etc.).</li>
+<li><code>Ragnos.DOM</code>: Manipulação do DOM e helpers (<code>onReady</code>, <code>getElement</code>, <code>debounce</code>, <code>moneyFormat</code>, etc.).</li>
+<li><code>Ragnos.Search</code>, <code>Ragnos.Editor</code>, <code>Ragnos.Utils</code>, <code>Ragnos.Stack</code>: Componentes de <code>ragnos.js</code>.</li>
+</ul>
+<p>Para manter a retrocompatibilidade, todas as funções e classes continuam disponíveis como aliases globais diretos (<code>getValue</code>, <code>showToast</code>, <code>RagnosSearch</code>, etc.).</p>
+</div>
+<h2 id="getvalueurl-params-callback"><code>getValue(url, params, callback)</code></h2>
+<p>Faz uma requisição HTTP <code>POST</code> a uma URL indicada e devolve a resposta como texto puro.</p>
+<h3 id="parametros">Parâmetros</h3>
+<ul>
+<li><strong><code>url</code></strong> (string): A URL à qual será feita a requisição. É processada internamente com <code>fixUrl</code>, por isso pode ser um caminho relativo.</li>
+<li><strong><code>params</code></strong> (object, opcional): Um objeto com os parâmetros que serão enviados no corpo da requisição (codificados como <code>application/x-www-form-urlencoded</code>).</li>
+<li>Além dos dados a enviar, este objeto aceita configurações especiais:<ul>
+<li><code>timeout</code> (number): Tempo máximo de espera em milissegundos (padrão: 12000).</li>
+<li><code>retryAttempts</code> (number): Número de tentativas em caso de falha (padrão: 1).</li>
+<li><code>retryDelay</code> (number): Intervalo entre tentativas em milissegundos (padrão: 1000).</li>
+</ul>
+</li>
+<li><strong><code>callback</code></strong> (function, opcional): Uma função que será executada ao completar a requisição. Recebe dois argumentos: <code>(response, error)</code>.</li>
+</ul>
+<h3 id="retorno">Retorno</h3>
+<ul>
+<li>Se um <code>callback</code> é fornecido, a função não devolve nada e o resultado é tratado no callback.</li>
+<li>Se <strong>não</strong> é fornecido um <code>callback</code>, devolve uma <code>Promise</code> que resolve com o texto da resposta ou rejeita com um erro.</li>
+</ul>
+<h3 id="exemplos-de-uso">Exemplos de uso</h3>
+<div class="admonition tip">
+<p class="admonition-title">Modernize o seu código</p>
+<p>Embora suportem callbacks, recomendamos fortemente usar a sintaxe <code>async/await</code> para um código mais limpo e legível, evitando o "callback hell".</p>
+</div>
+<p><strong>Uso básico com promessas (async/await):</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="k">try</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">respostaTexto</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">getValue</span><span class="p">(</span><span class="s2">"controller/metodo"</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">id</span><span class="o">:</span><span class="w"> </span><span class="mf">123</span><span class="w"> </span><span class="p">});</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s2">"Resposta do servidor:"</span><span class="p">,</span><span class="w"> </span><span class="nx">respostaTexto</span><span class="p">);</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="p">}</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="nx">error</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span><span class="nx">console</span><span class="p">.</span><span class="nx">error</span><span class="p">(</span><span class="s2">"Houve um erro:"</span><span class="p">,</span><span class="w"> </span><span class="nx">error</span><span class="p">);</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="p">}</span>
+</code></pre></div>
+<p><strong>Uso com callback:</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nx">getValue</span><span class="p">(</span><span class="s2">"controller/metodo"</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">usuario</span><span class="o">:</span><span class="w"> </span><span class="s2">"joao"</span><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="p">(</span><span class="nx">response</span><span class="p">,</span><span class="w"> </span><span class="nx">error</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">error</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">    </span><span class="nx">console</span><span class="p">.</span><span class="nx">error</span><span class="p">(</span><span class="s2">"Erro:"</span><span class="p">,</span><span class="w"> </span><span class="nx">error</span><span class="p">);</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">    </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s2">"Resposta:"</span><span class="p">,</span><span class="w"> </span><span class="nx">response</span><span class="p">);</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">  </span><span class="p">}</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="p">});</span>
+</code></pre></div>
+<p><strong>Configuração de timeout e novas tentativas:</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kd">const</span><span class="w"> </span><span class="nx">params</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span><span class="nx">dado</span><span class="o">:</span><span class="w"> </span><span class="s2">"valor"</span><span class="p">,</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span><span class="nx">timeout</span><span class="o">:</span><span class="w"> </span><span class="mf">5000</span><span class="p">,</span><span class="w"> </span><span class="c1">// Esperar no máximo 5 segundos</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span><span class="nx">retryAttempts</span><span class="o">:</span><span class="w"> </span><span class="mf">3</span><span class="p">,</span><span class="w"> </span><span class="c1">// Tentar até 3 vezes se falhar</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="p">};</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="k">try</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">res</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">getValue</span><span class="p">(</span><span class="s2">"api/data"</span><span class="p">,</span><span class="w"> </span><span class="nx">params</span><span class="p">);</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="p">}</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="nx">e</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="w">  </span><span class="nx">console</span><span class="p">.</span><span class="nx">error</span><span class="p">(</span><span class="s2">"Falhou após 3 tentativas"</span><span class="p">);</span>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="p">}</span>
+</code></pre></div>
+<hr />
+<h2 id="getobjectpurl-pparameters-callbackfunction"><code>getObject(purl, pparameters, callbackfunction)</code></h2>
+<p>É uma função que envolve (wrapper) <code>getValue</code>. Faz a requisição e tenta automaticamente interpretar a resposta como um objeto JSON.</p>
+<h3 id="parametros_1">Parâmetros</h3>
+<ul>
+<li><strong><code>purl</code></strong> (string): A URL à qual será feita a requisição.</li>
+<li><strong><code>pparameters</code></strong> (object): Objeto com os parâmetros a enviar.</li>
+<li><strong><code>callbackfunction</code></strong> (function, opcional): Função de callback que recebe <code>(objeto, error)</code>.</li>
+<li><code>objeto</code>: O resultado interpretado como JSON se tudo deu certo (ou <code>null</code> se houve erro).</li>
+<li><code>error</code>: Objeto de erro se a requisição falhou ou o JSON não é válido (ou <code>null</code> se tudo deu certo).</li>
+</ul>
+<h3 id="retorno_1">Retorno</h3>
+<ul>
+<li>Se <code>callbackfunction</code> é usada, não devolve nada explícito.</li>
+<li>Se <code>callbackfunction</code> <strong>não</strong> é usada, devolve uma <code>Promise</code> que resolve com o objeto JavaScript interpretado ou rejeita com o erro.</li>
+</ul>
+<h3 id="exemplos-de-uso_1">Exemplos de uso</h3>
+<p><strong>Uso básico para obter dados JSON:</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1">// Suponhamos que o servidor devolve: {"nome": "Ragnos", "versao": 1.0}</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="k">try</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">data</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nx">getObject</span><span class="p">(</span><span class="s2">"api/config"</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">modulo</span><span class="o">:</span><span class="w"> </span><span class="s2">"admin"</span><span class="w"> </span><span class="p">});</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s2">"Nome do sistema:"</span><span class="p">,</span><span class="w"> </span><span class="nx">data</span><span class="p">.</span><span class="nx">nome</span><span class="p">);</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="p">}</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="nx">error</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">  </span><span class="nx">console</span><span class="p">.</span><span class="nx">error</span><span class="p">(</span><span class="s2">"Erro ao obter a configuração:"</span><span class="p">,</span><span class="w"> </span><span class="nx">error</span><span class="p">);</span>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="p">}</span>
+</code></pre></div>
+<p><strong>Uso com callback:</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nx">getObject</span><span class="p">(</span><span class="s2">"clientes/buscar"</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">q</span><span class="o">:</span><span class="w"> </span><span class="s2">"Empresa X"</span><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="p">(</span><span class="nx">clientes</span><span class="p">,</span><span class="w"> </span><span class="nx">error</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">error</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">    </span><span class="nx">alert</span><span class="p">(</span><span class="s2">"Erro na busca"</span><span class="p">);</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">    </span><span class="k">return</span><span class="p">;</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">  </span><span class="p">}</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="w">  </span><span class="c1">// 'clientes' já é um array ou objeto JS</span>
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="w">  </span><span class="nx">clientes</span><span class="p">.</span><span class="nx">forEach</span><span class="p">((</span><span class="nx">c</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="nx">c</span><span class="p">.</span><span class="nx">nome</span><span class="p">));</span>
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="p">});</span>
+</code></pre></div>
+<hr />
+<h2 id="ragnoshttpcsrfheadersheaders"><code>Ragnos.Http.csrfHeaders(headers)</code></h2>
+<p>A proteção CSRF está ativa: todo <code>POST</code>, <code>PUT</code>, <code>PATCH</code> ou <code>DELETE</code> do navegador deve levar o token (se não, a resposta é 403). <code>getValue()</code>, <code>getObject()</code>, <code>exportToExcel()</code> e <code>redirectByPost()</code> o enviam sozinhas. Nos seus próprios <code>fetch()</code>, acrescente o cabeçalho com <code>csrfHeaders()</code>, que recebe os seus cabeçalhos e soma a eles o do token:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="k">await</span><span class="w"> </span><span class="nx">fetch</span><span class="p">(</span><span class="nx">base_url</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s2">"processo/tarefas/arquivar"</span><span class="p">,</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">  </span><span class="nx">method</span><span class="o">:</span><span class="w"> </span><span class="s2">"POST"</span><span class="p">,</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">  </span><span class="nx">headers</span><span class="o">:</span><span class="w"> </span><span class="nx">Ragnos</span><span class="p">.</span><span class="nx">Http</span><span class="p">.</span><span class="nx">csrfHeaders</span><span class="p">({</span><span class="w"> </span><span class="s2">"Content-Type"</span><span class="o">:</span><span class="w"> </span><span class="s2">"application/json"</span><span class="w"> </span><span class="p">}),</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">  </span><span class="nx">body</span><span class="o">:</span><span class="w"> </span><span class="nb">JSON</span><span class="p">.</span><span class="nx">stringify</span><span class="p">({</span><span class="w"> </span><span class="nx">ids</span><span class="o">:</span><span class="w"> </span><span class="p">[</span><span class="mf">12</span><span class="p">,</span><span class="w"> </span><span class="mf">15</span><span class="p">]</span><span class="w"> </span><span class="p">}),</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="p">});</span>
+</code></pre></div>
+<p>O token está em <code>Ragnos_csrf_token</code> (<code>{ name, header, hash }</code>), que o modelo de página do Ragnos publica.</p>
+<h2 id="ragnossearch-e-classes-relacionadas"><code>RagnosSearch</code> e classes relacionadas</h2>
+<p>A classe <code>RagnosSearch</code> e seus métodos auxiliares oferecem uma interface padronizada para fazer buscas em inputs, integrando a interface gráfica (botões) e o tratamento dos resultados.</p>
+<h3 id="ragnossearchsetupsimplesearchelemento-ruta-params-callback"><code>RagnosSearch.setupSimpleSearch(elemento, ruta, params, callback)</code></h3>
+<p>Método estático para configurar uma busca simples em um input existente. Transforma o input adicionando ou reutilizando botões de busca e limpeza em um grupo de entrada (<code>.input-group</code>), e protege a idempotência com a marca <code>Ragnosffied</code>.</p>
+<h4 id="parametros_2">Parâmetros</h4>
+<ul>
+<li><strong><code>elemento</code></strong> (string | DOM Element): O seletor CSS ou elemento DOM input em que a busca será habilitada.</li>
+<li><strong><code>ruta</code></strong> (string): A URL do servidor (Controlador/Método) que processará a busca.</li>
+<li><strong><code>params</code></strong> (object): Configuração adicional.</li>
+<li><code>canSetToNull</code> (boolean): Define se é mostrado o botão "X" para limpar o campo (padrão: <code>true</code>).</li>
+<li><strong><code>callback</code></strong> (function, opcional): Função a executar após uma busca ou limpeza bem-sucedida. Recebe o elemento DOM do input como argumento <code>e</code>.</li>
+</ul>
+<h4 id="retorno_2">Retorno</h4>
+<ul>
+<li>Devolve o elemento <code>HTMLInputElement</code> configurado (ou <code>null</code> se o elemento não é válido). Retorna antes se o controle já foi marcado com <code>Ragnosffied</code>.</li>
+</ul>
+<h4 id="caracteristicas-em-destaque">Características em destaque</h4>
+<ul>
+<li><strong>Idempotência (<code>Ragnosffied</code>)</strong>: Evita a duplicação de listeners e botões se a função é invocada várias vezes sobre o mesmo controle.</li>
+<li><strong>Busca por botão e tecla <code>Enter</code></strong>: Ao clicar na lupa ou apertar <code>Enter</code>, executa a busca enviando o valor atual do input (<code>input.value</code>) e impede o envio acidental do formulário.</li>
+<li><strong>Sincronização de estado e campos ocultos</strong>: Ao esvaziar o input ou apertar o botão de limpeza "X", redefine <code>input.ragnosSearchData = null</code> e limpa qualquer campo <code>hidden</code> associado.</li>
+<li><strong>Suporte a hooks por convenção</strong>: Ao completar uma busca ou limpar o campo, procura e executa automaticamente a função global <code>_{id}OnSearch(control)</code> ou <code>_{name}OnSearch(control)</code> se ela está definida em <code>custom.js</code>.</li>
+</ul>
+<h4 id="exemplo-de-uso">Exemplo de uso</h4>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="nx">RagnosSearch</span><span class="p">.</span><span class="nx">setupSimpleSearch</span><span class="p">(</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="w">  </span><span class="nb">document</span><span class="p">.</span><span class="nx">querySelector</span><span class="p">(</span><span class="s2">"#meuInput"</span><span class="p">),</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">  </span><span class="s2">"admin/usuarios/buscar"</span><span class="p">,</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="w">  </span><span class="p">{},</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="w">  </span><span class="kd">function</span><span class="w"> </span><span class="p">(</span><span class="nx">e</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="w">    </span><span class="c1">// Os dados do resultado são anexados ao elemento DOM</span>
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">resultado</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">e</span><span class="p">.</span><span class="nx">ragnosSearchData</span><span class="p">;</span>
+<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>
+<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">resultado</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="w">      </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s2">"ID selecionado:"</span><span class="p">,</span><span class="w"> </span><span class="nx">resultado</span><span class="p">.</span><span class="nx">id</span><span class="p">);</span>
+<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="w">      </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s2">"Nome:"</span><span class="p">,</span><span class="w"> </span><span class="nx">resultado</span><span class="p">.</span><span class="nx">nome</span><span class="p">);</span>
+<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="w">      </span><span class="c1">// Atribuir o valor ao input visível</span>
+<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a><span class="w">      </span><span class="nx">e</span><span class="p">.</span><span class="nx">value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">resultado</span><span class="p">.</span><span class="nx">nome</span><span class="p">;</span>
+<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a><span class="w">    </span><span class="p">}</span>
+<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a><span class="w">  </span><span class="p">},</span>
+<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a><span class="p">);</span>
+</code></pre></div>
+<hr />
+<h3 id="new-ragnossearchelemento-params"><code>new RagnosSearch(elemento, params)</code></h3>
+<p>Classe nativa para buscas mais complexas, tipicamente vinculadas a um controlador padrão do sistema (<code>RagnosController</code>) que implementa <code>searchByAjax</code> e suporta filtros estruturados.</p>
+<h4 id="parametros-params">Parâmetros (<code>params</code>)</h4>
+<p>Objeto de configuração com:</p>
+<ul>
+<li><strong><code>controller</code></strong> (string): Nome do controlador que gerencia a busca (ex.: <code>'usuarios'</code>, <code>'produtos'</code>). O sistema buscará em <code>controller/searchByAjax</code>.</li>
+<li><strong><code>filter</code></strong> (string): String em Base64 que contém um array JSON de filtros.</li>
+<li>Estrutura: <code>Base64( JSON_String([ {field, op, value}, ... ]) )</code>.</li>
+<li><strong><code>callback</code></strong> (function): Função a executar ao selecionar um resultado.</li>
+<li><strong><code>canSetToNull</code></strong> (boolean): (Opcional) Permite limpar o campo.</li>
+</ul>
+<h4 id="exemplo-de-uso_1">Exemplo de uso</h4>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="ow">new</span><span class="w"> </span><span class="nx">RagnosSearch</span><span class="p">(</span><span class="nb">document</span><span class="p">.</span><span class="nx">querySelector</span><span class="p">(</span><span class="s2">"#inputBuscaAvancada"</span><span class="p">),</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="w">  </span><span class="nx">controller</span><span class="o">:</span><span class="w"> </span><span class="s2">"usuarios"</span><span class="p">,</span><span class="w"> </span><span class="c1">// Busca em: usuarios/searchByAjax</span>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="w">  </span><span class="c1">// Filtro: usuários ativos (usu_activo = 'S') e do grupo 2</span>
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="w">  </span><span class="nx">filter</span><span class="o">:</span><span class="w"> </span><span class="nx">btoa</span><span class="p">(</span>
+<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="w">    </span><span class="nb">JSON</span><span class="p">.</span><span class="nx">stringify</span><span class="p">([</span>
+<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="w">      </span><span class="p">{</span><span class="w"> </span><span class="nx">field</span><span class="o">:</span><span class="w"> </span><span class="s2">"usu_activo"</span><span class="p">,</span><span class="w"> </span><span class="nx">op</span><span class="o">:</span><span class="w"> </span><span class="s2">"="</span><span class="p">,</span><span class="w"> </span><span class="nx">value</span><span class="o">:</span><span class="w"> </span><span class="s2">"S"</span><span class="w"> </span><span class="p">},</span>
+<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="w">      </span><span class="p">{</span><span class="w"> </span><span class="nx">field</span><span class="o">:</span><span class="w"> </span><span class="s2">"usu_grupo"</span><span class="p">,</span><span class="w"> </span><span class="nx">op</span><span class="o">:</span><span class="w"> </span><span class="s2">"="</span><span class="p">,</span><span class="w"> </span><span class="nx">value</span><span class="o">:</span><span class="w"> </span><span class="mf">2</span><span class="w"> </span><span class="p">},</span>
+<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a><span class="w">    </span><span class="p">]),</span>
+<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a><span class="w">  </span><span class="p">),</span>
+<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>
+<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a><span class="w">  </span><span class="nx">callback</span><span class="o">:</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="p">(</span><span class="nx">e</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a><span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">dados</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">e</span><span class="p">.</span><span class="nx">ragnosSearchData</span><span class="p">;</span>
+<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a><span class="w">    </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s2">"Dados recebidos:"</span><span class="p">,</span><span class="w"> </span><span class="nx">dados</span><span class="p">);</span>
+<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a>
+<a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">dados</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nx">dados</span><span class="p">.</span><span class="nx">id</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-7-17" name="__codelineno-7-17" href="#__codelineno-7-17"></a><span class="w">      </span><span class="c1">// Lógica personalizada</span>
+<a id="__codelineno-7-18" name="__codelineno-7-18" href="#__codelineno-7-18"></a><span class="w">    </span><span class="p">}</span>
+<a id="__codelineno-7-19" name="__codelineno-7-19" href="#__codelineno-7-19"></a><span class="w">  </span><span class="p">},</span>
+<a id="__codelineno-7-20" name="__codelineno-7-20" href="#__codelineno-7-20"></a><span class="p">});</span>
+</code></pre></div>
+<hr />
+<h2 id="hooks-do-sistema-e-funcoes-em-customjs">Hooks do sistema e funções em <code>custom.js</code></h2>
+<p>O arquivo <code>custom.js</code> é o lugar designado para a lógica específica da aplicação, incluindo os "hooks" (ganchos) que o sistema invoca automaticamente com base em convenções de nomes. Isso permite estender a funcionalidade de buscas e tabelas sem modificar o núcleo.</p>
+<h3 id="convencao-de-nomes-para-hooks">Convenção de nomes para hooks</h3>
+<p>O sistema detecta automaticamente funções globais com padrões específicos de nome para executar ações após certos eventos.</p>
+<h4 id="1-hooks-de-busca-_nomecampoonsearch">1. Hooks de busca (<code>_NomeCampoOnSearch</code>)</h4>
+<p>São executados automaticamente depois que um controle <code>RagnosSearch</code> completa uma seleção.</p>
+<ul>
+<li><strong>Padrão:</strong> <code>_{id_do_input}OnSearch</code></li>
+<li><strong>Parâmetro:</strong> Recebe o elemento DOM do controle (input).</li>
+<li><strong>Uso:</strong> Ideal para preencher outros campos do formulário com base no resultado da busca.</li>
+</ul>
+<p><strong>Exemplo do sistema (<code>_productCodeOnSearch</code>):</strong>
+Quando um produto é selecionado no input <code>productCode</code>, esta função procura o input <code>priceEach</code> no detalhe do pedido e lhe atribui o preço sugerido (MSRP).</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1">// É ativada ao selecionar algo em &lt;input id="productCode" ...&gt;</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="kd">function</span><span class="w"> </span><span class="nx">_productCodeOnSearch</span><span class="p">(</span><span class="nx">control</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="w">  </span><span class="c1">// 'control' é o input do código do produto</span>
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="w">  </span><span class="c1">// Acessamos os dados devolvidos pela busca</span>
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">dados</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">control</span><span class="p">.</span><span class="nx">ragnosSearchData</span><span class="p">;</span>
+<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>
+<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="w">  </span><span class="c1">// Atualizamos outro campo (preço unitário) com o valor MSRP do produto</span>
+<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">preco</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">control</span><span class="p">.</span><span class="nx">closest</span><span class="p">(</span><span class="s2">"form"</span><span class="p">)</span><span class="o">?</span><span class="p">.</span><span class="nx">querySelector</span><span class="p">(</span><span class="s1">'input[name="priceEach"]'</span><span class="p">);</span>
+<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a><span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">preco</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nx">dados</span><span class="p">)</span><span class="w"> </span><span class="nx">preco</span><span class="p">.</span><span class="nx">value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">dados</span><span class="p">.</span><span class="nx">MSRP</span><span class="p">;</span>
+<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a><span class="p">}</span>
+</code></pre></div>
+<h4 id="2-hooks-de-alteracao-em-tabela-_nomedocontroladoronchange">2. Hooks de alteração em tabela (<code>_NomeDoControladorOnChange</code>)</h4>
+<p>São executados quando ocorre uma alteração em uma tabela gerenciada (por exemplo, ao adicionar ou editar linhas em uma tabela de detalhe).</p>
+<ul>
+<li><strong>Padrão:</strong> <code>_{Controlador}OnChange</code>, com o nome da classe do detalhe e suas maiúsculas.</li>
+<li><strong>Parâmetro:</strong> Recebe o objeto do DataTables, não o elemento <code>&lt;table&gt;</code>: <code>tabela.page.info().recordsTotal</code> dá o número de registros. É chamado ao pedir a recarga da grade; se você precisa dos dados já recarregados, espere o redesenho com <code>tabela.one("draw", ...)</code>.</li>
+<li><strong>Uso:</strong> Recálculo de totais, validações cruzadas.</li>
+</ul>
+<p><strong>Exemplo do sistema (<code>_OrdenesdetallesOnChange</code>):</strong>
+Cada vez que algo muda na tabela de detalhes de pedidos (<code>Ordenesdetalles</code>), o total do pedido inteiro é recalculado chamando o servidor.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1">// É ativada ao alterar um registro do detalhe Tienda\Ordenesdetalles</span>
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="kd">function</span><span class="w"> </span><span class="nx">_OrdenesdetallesOnChange</span><span class="p">(</span><span class="nx">tabela</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="w">  </span><span class="c1">// Obtemos o ID do pedido atual</span>
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">pedido</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">document</span><span class="p">.</span><span class="nx">querySelector</span><span class="p">(</span><span class="s2">"input[name='orderNumber']"</span><span class="p">)</span><span class="o">?</span><span class="p">.</span><span class="nx">value</span><span class="p">;</span>
+<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="nx">pedido</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="p">;</span>
+<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>
+<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="w">  </span><span class="c1">// Chamamos o servidor para recalcular o total</span>
+<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a><span class="w">  </span><span class="nx">getObject</span><span class="p">(</span><span class="s2">"tienda/ordenes/calculatotal"</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">orden</span><span class="o">:</span><span class="w"> </span><span class="nx">pedido</span><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="p">(</span><span class="nx">data</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a><span class="w">    </span><span class="c1">// Atualizamos o campo visual de Total (se a resposta chegou)</span>
+<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a><span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">total</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">document</span><span class="p">.</span><span class="nx">querySelector</span><span class="p">(</span><span class="s1">'input[name="total"]'</span><span class="p">);</span>
+<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">total</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nx">data</span><span class="p">)</span><span class="w"> </span><span class="nx">total</span><span class="p">.</span><span class="nx">value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">data</span><span class="p">.</span><span class="nx">total</span><span class="p">;</span>
+<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a><span class="w">  </span><span class="p">});</span>
+<a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a><span class="p">}</span>
+</code></pre></div>
+<h3 id="funcoes-utilitarias-personalizadas">Funções utilitárias personalizadas</h3>
+<p>Também é possível definir funções normais para usá-las como callbacks explícitos nas configurações de busca.</p>
+<p><strong>Exemplo (<code>pruebaBusquedaOffice</code>):</strong>
+Uma função simples feita para ser passada como parâmetro <code>callback</code> em <code>RagnosSearch</code>.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="kd">function</span><span class="w"> </span><span class="nx">pruebaBusquedaOffice</span><span class="p">(</span><span class="nx">e</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">dados</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">e</span><span class="p">.</span><span class="nx">ragnosSearchData</span><span class="p">;</span>
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="w">  </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s2">"Os dados da busca por escritório"</span><span class="p">,</span><span class="w"> </span><span class="nx">dados</span><span class="p">);</span>
+<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="p">}</span>
+<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>
+<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a><span class="c1">// Uso:</span>
+<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a><span class="c1">// new RagnosSearch('#oficina', { ..., callback: pruebaBusquedaOffice });</span>
+</code></pre></div>
+<hr />
+<h2 id="ragnosutilsshowcontrollertableinselector-controller-master-ancestors"><code>RagnosUtils.showControllerTableIn(selector, controller, master, ancestors)</code></h2>
+<p>Carrega de forma assíncrona a tabela gerada por um controlador em um elemento específico do DOM. Esta função é fundamental quando se trabalha com relações de "Detalhe" ou quando se quer incorporar uma visualização em tabela de forma dinâmica.</p>
+<h3 id="parametros_3">Parâmetros</h3>
+<ul>
+<li><strong><code>selector</code></strong> (string | DOM Element): Seletor CSS (ex.: <code>'#minha_tabela_detalhe'</code>) ou elemento em que será injetado o conteúdo HTML.</li>
+<li><strong><code>controller</code></strong> (string): Nome do controlador (ou caminho URL) que responderá à requisição. Internamente chama o método <code>tableByAjax</code> do controlador.</li>
+<li><strong><code>master</code></strong> (string, opcional): O ID do registro mestre. Se é fornecido, associa-se ao objeto global de segurança <code>Ragnos_csrf</code> para filtrar os resultados por esse ID pai.</li>
+<li><strong><code>ancestors</code></strong> (string, opcional): Lista separada por vírgulas dos controladores já abertos na cadeia mestre-detalhe (<code>Ragnos_ancestors</code>). O Ragnos a usa para não repetir um detalhe que já é ancestral; normalmente não é preciso passá-la.</li>
+</ul>
+<h3 id="exemplo-de-uso_2">Exemplo de uso</h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="c1">// Carregar a tabela de detalhes de um pedido específico</span>
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="kd">const</span><span class="w"> </span><span class="nx">idPedido</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"10123"</span><span class="p">;</span>
+<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="nx">RagnosUtils</span><span class="p">.</span><span class="nx">showControllerTableIn</span><span class="p">(</span>
+<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="w">  </span><span class="s2">"#conteiner-detalhes"</span><span class="p">,</span>
+<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a><span class="w">  </span><span class="s2">"vendas/detalhes"</span><span class="p">,</span>
+<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a><span class="w">  </span><span class="nx">idPedido</span><span class="p">,</span>
+<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a><span class="p">);</span>
+</code></pre></div>
+<hr />
+<h2 id="ragnosutilsshowcontrollerreportinselector-controller"><code>RagnosUtils.showControllerReportIn(selector, controller)</code></h2>
+<p>Parecida com <code>showControllerTableIn</code>, mas para inserir um resumo somente leitura. Chama o método <code>reportByAjax</code> do controlador e põe no elemento o HTML que ele devolve.</p>
+<div class="admonition warning">
+<p class="admonition-title">Quem escreve <code>reportByAjax</code> é você</p>
+<p>Os datasets não trazem esse método. Declare no seu controlador um <code>public function reportByAjax()</code> que devolva o HTML; se ele não existe, a requisição responde 404 e o elemento fica como estava.</p>
+</div>
+<h3 id="parametros_4">Parâmetros</h3>
+<ul>
+<li><strong><code>selector</code></strong> (string | DOM Element): Seletor CSS ou elemento em que será injetado o relatório.</li>
+<li><strong><code>controller</code></strong> (string): Rota do controlador, sem parâmetros. Para enviar parâmetros, use <code>getValue("rota/reportByAjax", {...})</code> e <code>setHtml()</code>.</li>
+</ul>
+<h3 id="exemplo-de-uso_3">Exemplo de uso</h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1">// Carregar um resumo estatístico em um div lateral</span>
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="nx">RagnosUtils</span><span class="p">.</span><span class="nx">showControllerReportIn</span><span class="p">(</span>
+<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="w">  </span><span class="s2">"#sidebar-report"</span><span class="p">,</span>
+<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="w">  </span><span class="s2">"estatisticas/grafico_vendas"</span><span class="p">,</span>
+<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a><span class="p">);</span>
+</code></pre></div>
+<hr />
+<h2 id="ragnosdommoneyformatamt-currency-locale-moneytonumberamt-locale"><code>Ragnos.DOM.moneyFormat(amt, currency, locale)</code> / <code>moneyToNumber(amt, locale)</code></h2>
+<p>Dão formato de moeda a um número e convertem em número o que o usuário escreveu. Também existem como funções globais <code>moneyFormat()</code> e <code>moneyToNumber()</code>.</p>
+<ul>
+<li><strong><code>moneyFormat(amt, currency, locale)</code></strong>: devolve o valor com o símbolo e os separadores do locale. Se você não passa <code>currency</code> nem <code>locale</code>, usa <code>$currency</code> e <code>$locale</code> de <code>RagnosConfig</code>.</li>
+<li><strong><code>moneyToNumber(amt, locale)</code></strong>: limpa símbolos e espaços e devolve um número (<code>0</code> se o texto está vazio). Se o texto traz ponto e vírgula, o último é o decimal. Se traz um só tipo de separador, decide com o separador decimal do locale: em <code>pt_BR</code> ou <code>es_ES</code>, <code>"1.500"</code> é mil e quinhentos; em <code>es_MX</code>, um e meio. Sem <code>locale</code>, usa o de <code>RagnosConfig</code>.</li>
+</ul>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="nx">Ragnos</span><span class="p">.</span><span class="nx">DOM</span><span class="p">.</span><span class="nx">moneyFormat</span><span class="p">(</span><span class="mf">1234.5</span><span class="p">,</span><span class="w"> </span><span class="s2">"BRL"</span><span class="p">,</span><span class="w"> </span><span class="s2">"pt-BR"</span><span class="p">);</span><span class="w"> </span><span class="c1">// "R$ 1.234,50"</span>
+<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a><span class="nx">Ragnos</span><span class="p">.</span><span class="nx">DOM</span><span class="p">.</span><span class="nx">moneyToNumber</span><span class="p">(</span><span class="s2">"R$ 1.234,56"</span><span class="p">);</span><span class="w"> </span><span class="c1">// 1234.56 em qualquer locale</span>
+<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a><span class="nx">Ragnos</span><span class="p">.</span><span class="nx">DOM</span><span class="p">.</span><span class="nx">moneyToNumber</span><span class="p">(</span><span class="s2">"1.500"</span><span class="p">,</span><span class="w"> </span><span class="s2">"pt-BR"</span><span class="p">);</span><span class="w"> </span><span class="c1">// 1500</span>
+<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a><span class="nx">Ragnos</span><span class="p">.</span><span class="nx">DOM</span><span class="p">.</span><span class="nx">moneyToNumber</span><span class="p">(</span><span class="s2">"1.500"</span><span class="p">,</span><span class="w"> </span><span class="s2">"es-MX"</span><span class="p">);</span><span class="w"> </span><span class="c1">// 1.5</span>
+</code></pre></div>
+<p>Do lado do PHP estão os helpers equivalentes, explicados em <a href="../../avanzado/helpers/">Helpers</a>.</p>
+<hr />
+<h2 id="ragnostableexporttoexcelfilename-htmlcontent-exporttoexcel"><code>Ragnos.Table.exportToExcel(fileName, htmlContent)</code> / <code>exportToExcel()</code></h2>
+<p>Exporta tabelas HTML e relatórios completos diretamente para o formato nativo do Microsoft Excel (<strong><code>.xlsx</code></strong>), sem avisos de compatibilidade e preservando a hierarquia visual do relatório (títulos, filtros, subtotais, totais e estilos de célula).</p>
+<p>Internamente, envia de forma assíncrona (<code>fetch</code> POST) o HTML processado ao endpoint nativo <code>ragnos/export-xlsx</code>, que usa <code>htmlToXLSXFile()</code> no backend para gerar e baixar um pacote OpenXML legítimo.</p>
+<h3 id="parametros_5">Parâmetros</h3>
+<ul>
+<li><strong><code>fileName</code></strong> (string): Nome base do arquivo baixado (ex.: <code>'relatorio_vendas'</code>). Se não termina em <code>.xlsx</code>, a extensão é acrescentada automaticamente.</li>
+<li><strong><code>htmlContent</code></strong> (string): Conteúdo HTML que será convertido para Excel (geralmente <code>document.getElementById('imprimible').innerHTML</code> ou o HTML de uma tabela).</li>
+</ul>
+<h3 id="retorno_3">Retorno</h3>
+<ul>
+<li>Devolve uma <code>Promise&lt;boolean&gt;</code> que resolve para <code>true</code> se o download começou com sucesso ou <code>false</code> se ocorreu algum erro (mostrando um toast de notificação).</li>
+</ul>
+<h3 id="exemplo-de-uso_4">Exemplo de uso</h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c1">// Exportar o contêiner do relatório atual</span>
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="kd">const</span><span class="w"> </span><span class="nx">nomeArquivo</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'relatorio_empregados_'</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nb">Date</span><span class="p">.</span><span class="nx">now</span><span class="p">();</span>
+<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="kd">const</span><span class="w"> </span><span class="nx">html</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">document</span><span class="p">.</span><span class="nx">getElementById</span><span class="p">(</span><span class="s1">'imprimible'</span><span class="p">).</span><span class="nx">innerHTML</span><span class="p">;</span>
+<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a>
+<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a><span class="k">await</span><span class="w"> </span><span class="nx">Ragnos</span><span class="p">.</span><span class="nx">Table</span><span class="p">.</span><span class="nx">exportToExcel</span><span class="p">(</span><span class="nx">nomeArquivo</span><span class="p">,</span><span class="w"> </span><span class="nx">html</span><span class="p">);</span>
+<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a>
+<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a><span class="c1">// Ou pelo alias global direto:</span>
+<a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a><span class="nx">exportToExcel</span><span class="p">(</span><span class="s1">'minha_tabela'</span><span class="p">,</span><span class="w"> </span><span class="nb">document</span><span class="p">.</span><span class="nx">querySelector</span><span class="p">(</span><span class="s1">'table'</span><span class="p">).</span><span class="nx">outerHTML</span><span class="p">);</span>
+</code></pre></div>
+<hr />
+<h2 id="ragnosuiprintelementtarget-title-printelement"><code>Ragnos.UI.printElement(target, title)</code> / <code>printElement()</code></h2>
+<p>Imprime de forma limpa e isolada qualquer contêiner ou elemento do DOM (como <code>#imprimible</code>), clonando o conteúdo em um iframe fora da tela, preservando os estilos CSS e temas, e evitando interferências de animações ou elementos de navegação.</p>
+<h3 id="parametros_6">Parâmetros</h3>
+<ul>
+<li><strong><code>target</code></strong> (string | HTMLElement): Seletor CSS (ex.: <code>'#imprimible'</code>) ou referência direta ao nó DOM a imprimir.</li>
+<li><strong><code>title</code></strong> (string, opcional): Título para a pré-visualização de impressão e cabeçalho do documento (padrão <code>document.title</code>).</li>
+</ul>
+<h3 id="retorno_4">Retorno</h3>
+<ul>
+<li>Devolve <code>true</code> se o elemento alvo foi encontrado e a impressão foi preparada, ou <code>false</code> se o elemento não existe.</li>
+</ul>
+<h3 id="exemplo-de-uso_5">Exemplo de uso</h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="c1">// Imprimir o relatório atual</span>
+<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a><span class="nx">printElement</span><span class="p">(</span><span class="s1">'#imprimible'</span><span class="p">,</span><span class="w"> </span><span class="s1">'Relatório de vendas por mês'</span><span class="p">);</span>
+<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>
+<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a><span class="c1">// Ou pelo namespace:</span>
+<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a><span class="nx">Ragnos</span><span class="p">.</span><span class="nx">UI</span><span class="p">.</span><span class="nx">printElement</span><span class="p">(</span><span class="nb">document</span><span class="p">.</span><span class="nx">getElementById</span><span class="p">(</span><span class="s1">'imprimible'</span><span class="p">),</span><span class="w"> </span><span class="s1">'Extrato de conta'</span><span class="p">);</span>
+</code></pre></div></div>
+            </div>
+        </div>
+
+        <footer class="col-md-12">
+            <hr>
+            <p>Documentação construída com <a href="https://www.mkdocs.org/">MkDocs</a>.</p>
+        </footer>
+        <script src="../../../js/bootstrap.bundle.min.js"></script>
+        <script>
+            var base_url = "../../..",
+                shortcuts = {"help": 191, "next": 78, "previous": 80, "search": 83};
+        </script>
+        <script src="../../../js/base.js"></script>
+        <script src="../../../back_particles.js"></script>
+        <script src="../../../search/main.js"></script>
+
+        <div class="modal" id="mkdocs_search_modal" tabindex="-1" role="dialog" aria-labelledby="searchModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="searchModalLabel">Buscar</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
+            <div class="modal-body">
+                <p>A partir daqui você pode buscar pelo documento. Digite os termos de pesquisa abaixo.</p>
+                <form>
+                    <div class="form-group">
+                        <input type="search" class="form-control" placeholder="Buscando..." id="mkdocs-search-query" title="Digite o termo a ser buscado aqui">
+                    </div>
+                </form>
+                <div id="mkdocs-search-results" data-no-results-text="Não foram encontrados resultados"></div>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div><div class="modal" id="mkdocs_keyboard_modal" tabindex="-1" role="dialog" aria-labelledby="keyboardModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="keyboardModalLabel">Atalhos de teclado</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
+            <div class="modal-body">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th style="width: 20%;">Teclas</th>
+                    <th>Ação</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="help shortcut"><kbd>?</kbd></td>
+                    <td>Abrir esta ajuda</td>
+                  </tr>
+                  <tr>
+                    <td class="next shortcut"><kbd>n</kbd></td>
+                    <td>Próxima página</td>
+                  </tr>
+                  <tr>
+                    <td class="prev shortcut"><kbd>p</kbd></td>
+                    <td>Página anterior</td>
+                  </tr>
+                  <tr>
+                    <td class="search shortcut"><kbd>s</kbd></td>
+                    <td>Buscar</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div>
+
+    </body>
+</html>

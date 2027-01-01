@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-bs-theme="light">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        
+        
+        <link rel="canonical" href="https://ragnos.build/docs/pt/herramientas/devtools-privacidad/">
+        <link rel="shortcut icon" href="../../../img/favicon.ico">
+        <title>Política de privacidade do Ragnos DevTools - Ragnos Docs</title>
+        <link href="../../../css/bootstrap.min.css" rel="stylesheet">
+        <link href="../../../css/fontawesome.min.css" rel="stylesheet">
+        <link href="../../../css/brands.min.css" rel="stylesheet">
+        <link href="../../../css/solid.min.css" rel="stylesheet">
+        <link href="../../../css/v4-font-face.min.css" rel="stylesheet">
+        <link href="../../../css/base.css" rel="stylesheet">
+        <link id="hljs-light" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/panda-syntax-dark.min.css" >
+        <link id="hljs-dark" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github-dark.min.css" disabled>
+        <link href="../../../css/ragnos_style.css" rel="stylesheet">
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+        <script>hljs.highlightAll();</script>
+<!-- Google tag (gtag.js) -->
+<script
+  async
+  src="https://www.googletagmanager.com/gtag/js?id=G-JGEDJD0GZP"
+></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() {
+    dataLayer.push(arguments);
+  }
+  gtag("js", new Date());
+
+  gtag("config", "G-JGEDJD0GZP");
+</script>
+  
+    </head>
+
+    <body>
+        <div class="navbar fixed-top navbar-expand-lg navbar-dark bg-primary">
+            <div class="container">
+                <a class="navbar-brand" href="../../">Ragnos Docs</a>
+                <!-- Expander button -->
+                <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar-collapse" aria-controls="navbar-collapse" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <!-- Expanded navigation -->
+                <div id="navbar-collapse" class="navbar-collapse collapse">
+                        <!-- Main navigation -->
+                        <ul class="nav navbar-nav">
+                            <li class="nav-item">
+                                <a href="../../" class="nav-link">Início</a>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Fundamentos</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../fundamentos/novedades/" class="dropdown-item">Novidades da 2.0</a>
+</li>
+                                    
+<li>
+    <a href="../../fundamentos/instalacion/" class="dropdown-item">Instalação</a>
+</li>
+                                    
+<li>
+    <a href="../../fundamentos/primeros_pasos/" class="dropdown-item">Primeiros Passos</a>
+</li>
+                                    
+<li>
+    <a href="../../fundamentos/base_de_datos_demo/" class="dropdown-item">Banco de Dados Demo</a>
+</li>
+                                    
+<li>
+    <a href="../../fundamentos/configuracion/" class="dropdown-item">Configuração</a>
+</li>
+                                    
+<li>
+    <a href="../../fundamentos/plantilla/" class="dropdown-item">Gerador CLI</a>
+</li>
+                                    
+<li>
+    <a href="../../fundamentos/actualizacion/" class="dropdown-item">Atualizar o Ragnos</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Datasets e Modelos</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../datasets/datasets/" class="dropdown-item">Criando Datasets</a>
+</li>
+                                    
+<li>
+    <a href="../../datasets/campos/" class="dropdown-item">Referência de Campos</a>
+</li>
+                                    
+<li>
+    <a href="../../datasets/guia_RQueryController/" class="dropdown-item">Consultas Avançadas (RQuery)</a>
+</li>
+                                    
+<li>
+    <a href="../../datasets/maestro-detalle/" class="dropdown-item">Mestre-Detalhe</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Backend Avançado</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../avanzado/guia_modo_api/" class="dropdown-item">Modo API</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/helpers/" class="dropdown-item">Helpers e Utilitários</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/hooks/" class="dropdown-item">Hooks e eventos</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/autenticacion_integrada/" class="dropdown-item">Autenticação</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/auditlog/" class="dropdown-item">Audit Log</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/server_side_events/" class="dropdown-item">Server Side Events</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/reportes_automaticos/" class="dropdown-item">Relatórios Automáticos</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/rendimiento/" class="dropdown-item">Desempenho</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/despliegue/" class="dropdown-item">Implantação</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/respaldos/" class="dropdown-item">Backups e recuperação</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/postgresql/" class="dropdown-item">PostgreSQL</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/sqlite/" class="dropdown-item">SQLite</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/oracle/" class="dropdown-item">Oracle</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/firebird/" class="dropdown-item">Firebird</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/sqlserver/" class="dropdown-item">SQL Server</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Frontend e Relatórios</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../frontend/personalizacion_ui/" class="dropdown-item">Personalização da UI</a>
+</li>
+                                    
+<li>
+    <a href="../../frontend/accesibilidad/" class="dropdown-item">Acessibilidade e celular</a>
+</li>
+                                    
+<li>
+    <a href="../../frontend/reportes_simples/" class="dropdown-item">Relatórios Simples</a>
+</li>
+                                    
+<li>
+    <a href="../../frontend/tableros/" class="dropdown-item">Dashboards</a>
+</li>
+                                    
+<li>
+    <a href="../../frontend/funciones_javascript/" class="dropdown-item">Funções JavaScript</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Ferramentas</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../pyrostudio/" class="dropdown-item">PyroStudio</a>
+</li>
+                                    
+<li>
+    <a href="../asistentes_ia/" class="dropdown-item">Assistentes de IA</a>
+</li>
+                                    
+<li>
+    <a href="../chat/" class="dropdown-item">Chat com IA integrado</a>
+</li>
+                                    
+<li>
+    <a href="../mcp/" class="dropdown-item">Servidor MCP</a>
+</li>
+                                    
+<li>
+    <a href="../devtools/" class="dropdown-item">Extensão para Chrome</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item">
+                                <a href="https://ragnos.build" class="nav-link">🏠 Site</a>
+                            </li>
+                        </ul>
+
+                    <ul class="nav navbar-nav ms-md-auto">
+                        <li class="nav-item">
+                            <a href="#" class="nav-link" data-bs-toggle="modal" data-bs-target="#mkdocs_search_modal">
+                                <i class="fa fa-search"></i> Buscar
+                            </a>
+                        </li>
+                            <li class="nav-item">
+                                <a href="https://github.com/cgarciagl/ragnos" class="nav-link"><i class="fa-brands fa-github"></i> GitHub</a>
+                            </li>
+<li class="nav-item dropdown">
+  <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Idioma / Language">
+    <i class="fa fa-globe"></i> PT
+  </a>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><a href="../../../herramientas/devtools-privacidad/" lang="es" class="dropdown-item">Español</a></li>
+    <li><a href="../../../en/herramientas/devtools-privacidad/" lang="en" class="dropdown-item">English</a></li>
+    <li><a href="./" lang="pt" class="dropdown-item active">Português</a></li>
+  </ul>
+</li>
+
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="row">
+                    <div class="col-md-3"><div class="navbar-expand-md bs-sidebar hidden-print affix" role="complementary">
+    <div class="navbar-header">
+        <button type="button" class="navbar-toggler collapsed" data-bs-toggle="collapse" data-bs-target="#toc-collapse" title="Tabela de Conteúdos">
+            <span class="fa fa-angle-down"></span>
+        </button>
+    </div>
+
+    
+    <div id="toc-collapse" class="navbar-collapse collapse card bg-body-tertiary">
+        <ul class="nav flex-column">
+            
+            <li class="nav-item" data-bs-level="1"><a href="#politica-de-privacidade-do-ragnos-devtools" class="nav-link">Política de privacidade do Ragnos DevTools</a>
+              <ul class="nav flex-column">
+            <li class="nav-item" data-bs-level="2"><a href="#quais-informacoes-ela-maneja" class="nav-link">Quais informações ela maneja</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#quando-saem-informacoes-da-extensao" class="nav-link">Quando saem informações da extensão</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#permissoes" class="nav-link">Permissões</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#uso-limitado" class="nav-link">Uso limitado</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#contato-e-mudancas" class="nav-link">Contato e mudanças</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+              </ul>
+            </li>
+        </ul>
+    </div>
+</div></div>
+                    <div class="col-md-9" role="main">
+
+<h1 id="politica-de-privacidade-do-ragnos-devtools">Política de privacidade do Ragnos DevTools</h1>
+<p>Vigente desde 30 de dezembro de 2026.</p>
+<p>O <a href="../devtools/">Ragnos DevTools</a> é uma extensão para Chrome e Microsoft Edge que ajuda a desenvolver aplicações feitas com o Ragnos. <strong>Ela não coleta dados, não os envia aos seus autores nem a terceiros, não os vende e não usa analítica nem publicidade.</strong></p>
+<h2 id="quais-informacoes-ela-maneja">Quais informações ela maneja</h2>
+<p>Tudo acontece no seu computador, e só enquanto o DevTools está aberto sobre uma página:</p>
+<table>
+<thead>
+<tr>
+<th>Informação</th>
+<th>Para quê</th>
+<th>Onde fica</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Requisições da página que você inspeciona: endereço, valores enviados, estado, tempos e mensagens de erro</td>
+<td>Mostrar o que cada requisição fez</td>
+<td>Na memória do DevTools. Perde-se ao fechá-lo</td>
+</tr>
+<tr>
+<td>Descrição dos módulos (<code>/api/openapi.json</code>) e, se você acrescentou o arquivo auxiliar, consultas SQL, permissões e regras dos campos</td>
+<td>Mostrá-los no painel</td>
+<td>Na memória do DevTools. Perde-se ao fechá-lo</td>
+</tr>
+<tr>
+<td>Endereço base que você corrige à mão</td>
+<td>Lembrá-lo na próxima vez</td>
+<td>No armazenamento local da extensão, até que você a desinstale ou clique em <strong>Detectar</strong></td>
+</tr>
+</tbody>
+</table>
+<p>A extensão oculta as senhas, os tokens e os cookies que reconhece antes de guardar a requisição na memória.</p>
+<p>O arquivo auxiliar é opcional, quem o instala é você no seu projeto e ele só funciona em desenvolvimento. Guarda suas anotações no seu servidor, no máximo por uma hora.</p>
+<h2 id="quando-saem-informacoes-da-extensao">Quando saem informações da extensão</h2>
+<p>Só quando você pede:</p>
+<ul>
+<li><strong>Copiar para a IA</strong> põe um texto na área de transferência. A extensão não o envia a nenhum assistente: você decide onde colá-lo.</li>
+<li><strong>Enviar ao PyroStudio</strong> entrega essa consulta SQL ao PyroStudio, um programa instalado no seu computador, pelas mensagens nativas do navegador. Não passa pela internet.</li>
+<li>As consultas à sua aplicação são feitas pela página que você tem aberta, e vão para o próprio servidor dela.</li>
+</ul>
+<h2 id="permissoes">Permissões</h2>
+<p>A única permissão é <code>nativeMessaging</code>, para <strong>Enviar ao PyroStudio</strong>. A extensão não pede acesso a nenhum site e não executa código remoto.</p>
+<h2 id="uso-limitado">Uso limitado</h2>
+<p>O uso das informações recebidas das APIs do Google cumpre a <a href="https://developer.chrome.com/docs/webstore/program-policies/policies">política de dados do usuário da Chrome Web Store</a>, incluídos os requisitos de uso limitado.</p>
+<h2 id="contato-e-mudancas">Contato e mudanças</h2>
+<p>O código é público. Para dúvidas sobre privacidade, abra uma <em>issue</em> em <a href="https://github.com/cgarciagl/ragnos-devtools/issues">github.com/cgarciagl/ragnos-devtools</a>. Se esta política mudar, a data acima é atualizada.</p></div>
+            </div>
+        </div>
+
+        <footer class="col-md-12">
+            <hr>
+            <p>Documentação construída com <a href="https://www.mkdocs.org/">MkDocs</a>.</p>
+        </footer>
+        <script src="../../../js/bootstrap.bundle.min.js"></script>
+        <script>
+            var base_url = "../../..",
+                shortcuts = {"help": 191, "next": 78, "previous": 80, "search": 83};
+        </script>
+        <script src="../../../js/base.js"></script>
+        <script src="../../../back_particles.js"></script>
+        <script src="../../../search/main.js"></script>
+
+        <div class="modal" id="mkdocs_search_modal" tabindex="-1" role="dialog" aria-labelledby="searchModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="searchModalLabel">Buscar</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
+            <div class="modal-body">
+                <p>A partir daqui você pode buscar pelo documento. Digite os termos de pesquisa abaixo.</p>
+                <form>
+                    <div class="form-group">
+                        <input type="search" class="form-control" placeholder="Buscando..." id="mkdocs-search-query" title="Digite o termo a ser buscado aqui">
+                    </div>
+                </form>
+                <div id="mkdocs-search-results" data-no-results-text="Não foram encontrados resultados"></div>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div><div class="modal" id="mkdocs_keyboard_modal" tabindex="-1" role="dialog" aria-labelledby="keyboardModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="keyboardModalLabel">Atalhos de teclado</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
+            <div class="modal-body">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th style="width: 20%;">Teclas</th>
+                    <th>Ação</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="help shortcut"><kbd>?</kbd></td>
+                    <td>Abrir esta ajuda</td>
+                  </tr>
+                  <tr>
+                    <td class="next shortcut"><kbd>n</kbd></td>
+                    <td>Próxima página</td>
+                  </tr>
+                  <tr>
+                    <td class="prev shortcut"><kbd>p</kbd></td>
+                    <td>Página anterior</td>
+                  </tr>
+                  <tr>
+                    <td class="search shortcut"><kbd>s</kbd></td>
+                    <td>Buscar</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div>
+
+    </body>
+</html>

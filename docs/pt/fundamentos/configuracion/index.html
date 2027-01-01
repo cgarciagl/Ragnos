@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-bs-theme="light">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        
+        
+        <link rel="canonical" href="https://ragnos.build/docs/pt/fundamentos/configuracion/">
+        <link rel="shortcut icon" href="../../../img/favicon.ico">
+        <title>Configuração - Ragnos Docs</title>
+        <link href="../../../css/bootstrap.min.css" rel="stylesheet">
+        <link href="../../../css/fontawesome.min.css" rel="stylesheet">
+        <link href="../../../css/brands.min.css" rel="stylesheet">
+        <link href="../../../css/solid.min.css" rel="stylesheet">
+        <link href="../../../css/v4-font-face.min.css" rel="stylesheet">
+        <link href="../../../css/base.css" rel="stylesheet">
+        <link id="hljs-light" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/panda-syntax-dark.min.css" >
+        <link id="hljs-dark" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github-dark.min.css" disabled>
+        <link href="../../../css/ragnos_style.css" rel="stylesheet">
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+        <script>hljs.highlightAll();</script>
+<!-- Google tag (gtag.js) -->
+<script
+  async
+  src="https://www.googletagmanager.com/gtag/js?id=G-JGEDJD0GZP"
+></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() {
+    dataLayer.push(arguments);
+  }
+  gtag("js", new Date());
+
+  gtag("config", "G-JGEDJD0GZP");
+</script>
+  
+    </head>
+
+    <body>
+        <div class="navbar fixed-top navbar-expand-lg navbar-dark bg-primary">
+            <div class="container">
+                <a class="navbar-brand" href="../../">Ragnos Docs</a>
+                <!-- Expander button -->
+                <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar-collapse" aria-controls="navbar-collapse" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <!-- Expanded navigation -->
+                <div id="navbar-collapse" class="navbar-collapse collapse">
+                        <!-- Main navigation -->
+                        <ul class="nav navbar-nav">
+                            <li class="nav-item">
+                                <a href="../../" class="nav-link">Início</a>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle active" aria-current="page" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Fundamentos</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../novedades/" class="dropdown-item">Novidades da 2.0</a>
+</li>
+                                    
+<li>
+    <a href="../instalacion/" class="dropdown-item">Instalação</a>
+</li>
+                                    
+<li>
+    <a href="../primeros_pasos/" class="dropdown-item">Primeiros Passos</a>
+</li>
+                                    
+<li>
+    <a href="../base_de_datos_demo/" class="dropdown-item">Banco de Dados Demo</a>
+</li>
+                                    
+<li>
+    <a href="./" class="dropdown-item active" aria-current="page">Configuração</a>
+</li>
+                                    
+<li>
+    <a href="../plantilla/" class="dropdown-item">Gerador CLI</a>
+</li>
+                                    
+<li>
+    <a href="../actualizacion/" class="dropdown-item">Atualizar o Ragnos</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Datasets e Modelos</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../datasets/datasets/" class="dropdown-item">Criando Datasets</a>
+</li>
+                                    
+<li>
+    <a href="../../datasets/campos/" class="dropdown-item">Referência de Campos</a>
+</li>
+                                    
+<li>
+    <a href="../../datasets/guia_RQueryController/" class="dropdown-item">Consultas Avançadas (RQuery)</a>
+</li>
+                                    
+<li>
+    <a href="../../datasets/maestro-detalle/" class="dropdown-item">Mestre-Detalhe</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Backend Avançado</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../avanzado/guia_modo_api/" class="dropdown-item">Modo API</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/helpers/" class="dropdown-item">Helpers e Utilitários</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/hooks/" class="dropdown-item">Hooks e eventos</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/autenticacion_integrada/" class="dropdown-item">Autenticação</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/auditlog/" class="dropdown-item">Audit Log</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/server_side_events/" class="dropdown-item">Server Side Events</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/reportes_automaticos/" class="dropdown-item">Relatórios Automáticos</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/rendimiento/" class="dropdown-item">Desempenho</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/despliegue/" class="dropdown-item">Implantação</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/respaldos/" class="dropdown-item">Backups e recuperação</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/postgresql/" class="dropdown-item">PostgreSQL</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/sqlite/" class="dropdown-item">SQLite</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/oracle/" class="dropdown-item">Oracle</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/firebird/" class="dropdown-item">Firebird</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/sqlserver/" class="dropdown-item">SQL Server</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Frontend e Relatórios</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../frontend/personalizacion_ui/" class="dropdown-item">Personalização da UI</a>
+</li>
+                                    
+<li>
+    <a href="../../frontend/accesibilidad/" class="dropdown-item">Acessibilidade e celular</a>
+</li>
+                                    
+<li>
+    <a href="../../frontend/reportes_simples/" class="dropdown-item">Relatórios Simples</a>
+</li>
+                                    
+<li>
+    <a href="../../frontend/tableros/" class="dropdown-item">Dashboards</a>
+</li>
+                                    
+<li>
+    <a href="../../frontend/funciones_javascript/" class="dropdown-item">Funções JavaScript</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Ferramentas</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../herramientas/pyrostudio/" class="dropdown-item">PyroStudio</a>
+</li>
+                                    
+<li>
+    <a href="../../herramientas/asistentes_ia/" class="dropdown-item">Assistentes de IA</a>
+</li>
+                                    
+<li>
+    <a href="../../herramientas/chat/" class="dropdown-item">Chat com IA integrado</a>
+</li>
+                                    
+<li>
+    <a href="../../herramientas/mcp/" class="dropdown-item">Servidor MCP</a>
+</li>
+                                    
+<li>
+    <a href="../../herramientas/devtools/" class="dropdown-item">Extensão para Chrome</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item">
+                                <a href="https://ragnos.build" class="nav-link">🏠 Site</a>
+                            </li>
+                        </ul>
+
+                    <ul class="nav navbar-nav ms-md-auto">
+                        <li class="nav-item">
+                            <a href="#" class="nav-link" data-bs-toggle="modal" data-bs-target="#mkdocs_search_modal">
+                                <i class="fa fa-search"></i> Buscar
+                            </a>
+                        </li>
+                            <li class="nav-item">
+                                <a rel="prev" href="../base_de_datos_demo/" class="nav-link">
+                                    <i class="fa fa-arrow-left"></i> Anterior
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a rel="next" href="../plantilla/" class="nav-link">
+                                    Seguinte <i class="fa fa-arrow-right"></i>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="https://github.com/cgarciagl/ragnos" class="nav-link"><i class="fa-brands fa-github"></i> GitHub</a>
+                            </li>
+<li class="nav-item dropdown">
+  <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Idioma / Language">
+    <i class="fa fa-globe"></i> PT
+  </a>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><a href="../../../fundamentos/configuracion/" lang="es" class="dropdown-item">Español</a></li>
+    <li><a href="../../../en/fundamentos/configuracion/" lang="en" class="dropdown-item">English</a></li>
+    <li><a href="./" lang="pt" class="dropdown-item active">Português</a></li>
+  </ul>
+</li>
+
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="row">
+                    <div class="col-md-3"><div class="navbar-expand-md bs-sidebar hidden-print affix" role="complementary">
+    <div class="navbar-header">
+        <button type="button" class="navbar-toggler collapsed" data-bs-toggle="collapse" data-bs-target="#toc-collapse" title="Tabela de Conteúdos">
+            <span class="fa fa-angle-down"></span>
+        </button>
+    </div>
+
+    
+    <div id="toc-collapse" class="navbar-collapse collapse card bg-body-tertiary">
+        <ul class="nav flex-column">
+            
+            <li class="nav-item" data-bs-level="1"><a href="#configuracao-do-ragnos" class="nav-link">Configuração do Ragnos</a>
+              <ul class="nav flex-column">
+            <li class="nav-item" data-bs-level="2"><a href="#arquivo-de-configuracao" class="nav-link">Arquivo de configuração</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#variaveis-disponiveis" class="nav-link">Variáveis disponíveis</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#roteamento-a-url-sai-do-arquivo" class="nav-link">Roteamento: a URL sai do arquivo</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#pasta-publica-public" class="nav-link">Pasta pública (public)</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#seguranca-csrf-e-cabecalhos-seguros" class="nav-link">Segurança: CSRF e cabeçalhos seguros</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#idioma-da-interface" class="nav-link">Idioma da interface</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#outras-configuracoes-codeigniter" class="nav-link">Outras configurações (CodeIgniter)</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+              </ul>
+            </li>
+        </ul>
+    </div>
+</div></div>
+                    <div class="col-md-9" role="main">
+
+<h1 id="configuracao-do-ragnos">Configuração do Ragnos</h1>
+<p>Além da configuração padrão do CodeIgniter 4 (banco de dados, rotas, etc.), o Ragnos inclui um arquivo de configuração específico para personalizar o comportamento global do framework.</p>
+<h2 id="arquivo-de-configuracao">Arquivo de configuração</h2>
+<p>O arquivo fica em <code>app/Config/RagnosConfig.php</code>.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="x">namespace Config;</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="x">use CodeIgniter\Config\BaseConfig;</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="x">class RagnosConfig extends BaseConfig</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="x">{</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="x">    public $Ragnos_application_title = '🏪 Loja';</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="x">    public $Ragnos_footer_text = '© Minha Empresa. Todos os direitos reservados.';</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="x">    public $Ragnos_theme_color = 'primary';</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="x">    public $Ragnos_all_to_uppercase = false;</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="x">    public $currency = 'BRL';</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="x">    public $locale = 'pt_BR';</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="x">}</span>
+</code></pre></div>
+<h2 id="variaveis-disponiveis">Variáveis disponíveis</h2>
+<h3 id="identidade-da-aplicacao">Identidade da aplicação</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Variável</th>
+<th style="text-align: left;">Tipo</th>
+<th style="text-align: left;">Descrição</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>$Ragnos_application_title</code></td>
+<td style="text-align: left;"><code>string</code></td>
+<td style="text-align: left;">Define o nome público da aplicação. Este texto aparece na barra superior (Topbar), no menu lateral (Sidebar) e nos cabeçalhos de página.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>$Ragnos_footer_text</code></td>
+<td style="text-align: left;"><code>string</code></td>
+<td style="text-align: left;">Texto do rodapé do template.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>$Ragnos_theme_color</code></td>
+<td style="text-align: left;"><code>string</code></td>
+<td style="text-align: left;">Cor da interface (por padrão <code>primary</code>, o azul de fábrica). Veja <a href="#cor-da-interface">Cor da interface</a>.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="cor-da-interface">Cor da interface</h3>
+<p><code>$Ragnos_theme_color</code> pinta os botões principais, os links, as abas, a paginação, o foco dos campos e os dashboards, no tema claro e no escuro, e a tela de entrada, que é sempre clara:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="x">public $Ragnos_theme_color = '#0f766e';   // ou um nome: 'teal', 'indigo', 'purple', 'red'...</span>
+</code></pre></div>
+<p><img alt="Clientes com a cor #0f766e, no tema claro e no escuro" src="../img/tema_color.jpg" /></p>
+<ul>
+<li><strong>Valores:</strong> um hexadecimal (<code>#0f766e</code> ou <code>#abc</code>) ou um nome do Bootstrap: <code>blue</code>, <code>indigo</code>, <code>purple</code>, <code>pink</code>, <code>red</code>, <code>orange</code>, <code>yellow</code>, <code>green</code>, <code>teal</code>, <code>cyan</code>, <code>gray</code>, <code>dark</code>, <code>success</code>, <code>danger</code>, <code>warning</code>, <code>info</code> ou <code>secondary</code>. Um valor que não é entendido mantém o azul de fábrica.</li>
+<li><strong>Sempre legível:</strong> o Ragnos mede o contraste. Com um amarelo, o texto dos botões sai preto e os links usam um tom mais escuro; com um azul-marinho, o tema escuro usa um mais claro.</li>
+<li><strong>Não altera</strong> o verde de <em>Aceitar</em>, o vermelho de excluir, o logotipo nem as cores que suas views ou gráficos escrevem à mão. No seu CSS use <code>var(--bs-primary)</code> e no JavaScript <code>RagnosConfig.themeColor</code> para seguir a cor configurada.</li>
+</ul>
+<h3 id="comportamento-dos-dados">Comportamento dos dados</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Variável</th>
+<th style="text-align: left;">Tipo</th>
+<th style="text-align: left;">Descrição</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>$Ragnos_all_to_uppercase</code></td>
+<td style="text-align: left;"><code>bool</code></td>
+<td style="text-align: left;">Se for definida como <code>true</code>, converte em maiúsculas o que é digitado nos campos de texto dos formulários gerados automaticamente (não nos de senha).</td>
+</tr>
+</tbody>
+</table>
+<h3 id="regionalizacao">Regionalização</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Variável</th>
+<th style="text-align: left;">Tipo</th>
+<th style="text-align: left;">Descrição</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>$currency</code></td>
+<td style="text-align: left;"><code>string</code></td>
+<td style="text-align: left;">Define o código da moeda padrão (ex.: 'USD', 'BRL', 'EUR') usado nos helpers de formatação de dinheiro.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>$locale</code></td>
+<td style="text-align: left;"><code>string</code></td>
+<td style="text-align: left;">Define o locale padrão para formatos de data e número (ex.: 'pt_BR', 'en_US'). Nota: isso é independente do idioma da interface, controlado pelo CI4.</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Formato de moeda:</strong> A combinação padrão de fábrica (<code>$locale = 'es_MX'</code> e <code>$currency = 'USD'</code>) conserva o formato <code>$1,234.56</code>. Se você mudar <code>$locale</code> e <code>$currency</code> (por exemplo, <code>'pt_BR'</code>/<code>'BRL'</code>, <code>'es_ES'</code>/<code>'EUR'</code> ou <code>'ja_JP'</code>/<code>'JPY'</code>), o Ragnos adapta automaticamente o símbolo, os separadores de milhar/decimal e a quantidade de casas decimais em tabelas, formulários e dashboards, salvando sempre o número puro no banco de dados.</p>
+</blockquote>
+<h3 id="autenticacao-e-api">Autenticação e API</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Variável</th>
+<th style="text-align: left;">Tipo</th>
+<th style="text-align: left;">Descrição</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>$authDriver</code></td>
+<td style="text-align: left;"><code>string</code></td>
+<td style="text-align: left;">Driver de autenticação: <code>native</code> (padrão) ou <code>shield</code>. Pode ser fixado no <code>.env</code> com <code>ragnos.authDriver</code>. Veja <a href="../../avanzado/autenticacion_integrada/">Autenticação</a>.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>$twoFactorRequiredGroups</code></td>
+<td style="text-align: left;"><code>array</code></td>
+<td style="text-align: left;">Grupos que devem usar a verificação em duas etapas (vazio por padrão). Só com a autenticação nativa. Veja <a href="../../avanzado/autenticacion_integrada/#verificacao-em-duas-etapas-totp">Verificação em duas etapas</a>.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>$loginMaxFailures</code>, <code>$loginMaxFailuresPerIp</code>, <code>$loginMaxFailuresPerAccount</code>, <code>$loginLockSeconds</code></td>
+<td style="text-align: left;"><code>int</code></td>
+<td style="text-align: left;">Limite de tentativas de senha do login nativo: 5 por usuário e endereço IP, 100 por endereço, 100 por conta e 900 segundos de bloqueio (0 = sem esse limite). Veja <a href="../../avanzado/autenticacion_integrada/#limite-de-tentativas-de-senha">Tentativas de senha</a>.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>$apiTokenLifetime</code></td>
+<td style="text-align: left;"><code>int</code></td>
+<td style="text-align: left;">Segundos de validade de um token da API do login nativo: <code>2592000</code> (30 dias). 0 = não expira. Veja <a href="../../avanzado/guia_modo_api/#validade-do-token">Validade do token</a>.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>$shieldAdminGroups</code></td>
+<td style="text-align: left;"><code>array</code></td>
+<td style="text-align: left;">Com Shield, grupos tratados como administradores (<code>superadmin</code>, <code>admin</code>, <code>administrador</code> por padrão): veem a auditoria e a tela de permissões.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>$shieldPublicRegistration</code></td>
+<td style="text-align: left;"><code>bool</code></td>
+<td style="text-align: left;">Com Shield, <code>true</code> se o cadastro público (<code>$allowRegistration</code> em <code>Config/Auth.php</code>) está aberto de propósito: <code>ragnos:doctor</code> o informa como aviso e não como erro em produção (<code>false</code> por padrão). Veja <a href="../../avanzado/autenticacion_integrada/#instalar-e-configurar-o-shield">Instalar e configurar o Shield</a>.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>$Ragnos_openapi_*</code></td>
+<td style="text-align: left;">vários</td>
+<td style="text-align: left;">Ativam e configuram a documentação OpenAPI (<code>enabled</code>, <code>public</code>, <code>title</code>, <code>version</code>, <code>controllers</code>). Veja <a href="../../avanzado/guia_modo_api/#documentacao-openapi">Modo API</a>.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="roteamento-a-url-sai-do-arquivo">Roteamento: a URL sai do arquivo</h2>
+<p>No Ragnos você nunca escreve rotas à mão: a URL de cada tela sai do caminho do seu arquivo em <code>app/Controllers</code> (<code>Tienda/Productos.php</code> → <code>tienda/productos</code>) e cada método público próprio acrescenta um segmento (<code>tienda/ordenes/calculatotal</code>).</p>
+<p>O Ragnos <strong>não precisa</strong> do Auto Routing (Legacy) do CodeIgniter 4 para cumprir essa convenção. Há dois mecanismos, e ambos produzem exatamente as mesmas URLs:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;"></th>
+<th style="text-align: left;">Auto Routing (Legacy)</th>
+<th style="text-align: left;">Rotas explícitas (<code>RagnosRoutes::discover</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Quando atua</td>
+<td style="text-align: left;"><code>$autoRoute = true</code> em <code>app/Config/Routing.php</code> (valor da instalação)</td>
+<td style="text-align: left;"><code>$autoRoute = false</code>; a chamada já está em <code>app/Config/Routes.php</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">O que fica exposto</td>
+<td style="text-align: left;">Qualquer método público, inclusive herdado (em um dataset, só suas ações e os métodos públicos da sua classe)</td>
+<td style="text-align: left;">Só as ações do Ragnos e os métodos que o seu controlador declara</td>
+</tr>
+<tr>
+<td style="text-align: left;">Rotas que você escreve</td>
+<td style="text-align: left;">Nenhuma</td>
+<td style="text-align: left;">Nenhuma</td>
+</tr>
+<tr>
+<td style="text-align: left;">Recomendado para</td>
+<td style="text-align: left;">Desenvolvimento</td>
+<td style="text-align: left;">Produção</td>
+</tr>
+</tbody>
+</table>
+<p>A instalação traz o Auto Routing ligado (o CodeIgniter o traz desligado de fábrica) só por comodidade durante o desenvolvimento: qualquer controlador que você criar responde na hora. Nenhuma função do Ragnos depende dele; desligá-lo não remove telas, menus, buscas, relatórios nem o modo API.</p>
+<h3 id="trabalhar-sem-auto-routing-rotas-explicitas">Trabalhar sem Auto Routing (rotas explícitas)</h3>
+<p>Para produção, ou se a sua política de segurança proíbe o Auto Routing, basta mudar uma linha em <code>app/Config/Routing.php</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="x">public bool $autoRoute = false;</span>
+</code></pre></div>
+<p>Ao detectar isso, <code>app/Config/Routes.php</code> chama <code>Ragnos\Routing\RagnosRoutes::discover($routes)</code>, que percorre <code>app/Controllers</code> e registra, para cada controlador:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Tipo de controlador</th>
+<th style="text-align: left;">Rotas que registra</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>RDatasetController</code> / <code>RQueryController</code></td>
+<td style="text-align: left;"><code>index</code> e as ações que as views, o JavaScript e o modo API usam (<code>getAjaxGridData</code>, <code>getFormData</code>, <code>formProcess</code>, <code>searchByAjax</code>, <code>tableByAjax</code>, <code>getRecordByAjax</code>, <code>ajaxdelete</code>, <code>save</code>, <code>delete</code>, <code>history</code>, <code>getFieldsConfig</code>, <code>getTableFields</code>, <code>genericAdvancedReport</code>, <code>search</code>, <code>import</code>, <code>bulk</code>, <code>file</code>, <code>savedFilters</code>)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>RProcessController</code></td>
+<td style="text-align: left;"><code>showProgress</code> e <code>start</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Qualquer outro controlador</td>
+<td style="text-align: left;">Seus próprios métodos públicos</td>
+</tr>
+</tbody>
+</table>
+<p>Em todos os casos também são acrescentados os métodos públicos que a própria classe declara (por exemplo, <code>Ordenes::calculatotal</code> ou <code>Reportes::ventaspormes</code>). As URLs são as mesmas que com Auto Routing, então menus e links não mudam.</p>
+<div class="admonition tip">
+<p class="admonition-title">Mais seguro que o Auto Routing</p>
+<p>Com o Auto Routing, qualquer método público, inclusive herdado, é alcançável por URL. Os datasets se protegem sozinhos (um <em>setter</em> como <code>setSortingField()</code> ou o método de uma ação em massa dão 404), mas nos demais controladores todo método público responde: declare <code>protected</code> o que não for uma tela. <code>RagnosRoutes</code> só expõe ações conhecidas e os métodos que você declarou.</p>
+</div>
+<p>Se você prefere declarar cada controlador à mão, use os métodos individuais em <code>Routes.php</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="x">use Ragnos\Routing\RagnosRoutes;</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="x">RagnosRoutes::dataset($routes, 'tienda/productos', \App\Controllers\Tienda\Productos::class);</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="x">RagnosRoutes::process($routes, 'tienda/proceso', \App\Controllers\Tienda\Proceso::class);</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="x">RagnosRoutes::controller($routes, 'admin', \App\Controllers\Admin::class);</span>
+</code></pre></div>
+<h2 id="pasta-publica-public">Pasta pública (<code>public</code>)</h2>
+<p>Por padrão, a pasta raiz do site se chama <code>public</code>, igual ao CodeIgniter 4. Se o seu servidor ou hospedagem exige outro nome (<code>content</code>, <code>public_html</code>, <code>www</code>, …) ou você simplesmente prefere um diferente, pode mudá-lo assim:</p>
+<ol>
+<li>Renomeie a pasta (por exemplo, de <code>public</code> para <code>content</code>).</li>
+<li>
+<p>Atualize o caminho em <code>app/Config/Paths.php</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="x">public string $publicDirectory = __DIR__ . '/../../content';</span>
+</code></pre></div>
+</li>
+<li>
+<p>Aponte o <em>Document Root</em> do seu servidor web para a pasta renomeada.</p>
+</li>
+<li>Ajuste os caminhos que mencionem o nome anterior: a URL de acesso (<code>app.baseURL</code> no <code>.env</code>), a linha do <code>.gitignore</code> que exclui as imagens enviadas pelos usuários (<code>public/assets/img/usuarios/*</code>) e, se você usa o testador de API, <code>apitest/config.js</code> e <code>apitest/app.js</code> (apontam para <code>../public/index.php</code>).</li>
+</ol>
+<p>O navegador entra pelo <code>index.php</code> dessa pasta, que não precisa de mudanças. <code>$publicDirectory</code> é usado pelo <code>php spark</code> (inclusive <code>php spark serve</code>) e pelos testes automatizados.</p>
+<div class="admonition warning">
+<p class="admonition-title">A raiz do site é a pasta pública, não o projeto</p>
+<p>Se o servidor web aponta para a pasta do projeto, qualquer pessoa pode pedir <code>https://seu-site/.env</code> e ler a senha do banco de dados. No Apache, o <code>.htaccess</code> da raiz do projeto impede isso (responde 403 a tudo o que não estiver na pasta pública); conserve-o ao enviar o projeto e, se você está atualizando de uma versão anterior, copie-o. <strong>O Nginx não lê <code>.htaccess</code></strong>: ali, <code>root</code> deve apontar para <code>public/</code>. <code>php spark ragnos:doctor</code> pede esses arquivos por HTTP, como faria um estranho, e avisa se o servidor os entrega.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Nomes de pasta nesta documentação</p>
+<p>Em todos os exemplos desta documentação a pasta pública se chama <code>public</code> (por exemplo, <code>public/assets/js/custom.js</code>). Se você a renomeou, substitua mentalmente <code>public</code> pelo nome que escolheu.</p>
+</div>
+<h2 id="seguranca-csrf-e-cabecalhos-seguros">Segurança: CSRF e cabeçalhos seguros</h2>
+<p>A proteção <strong>CSRF</strong> e os <strong>cabeçalhos seguros</strong> do CodeIgniter vêm ativos em <code>app/Config/Filters.php</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="x">public array $aliases = [</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="x">    'csrf' =&gt; \Ragnos\Filters\RagnosCsrf::class,</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="x">    // ...</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="x">];</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="x">public array $globals = [</span>
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="x">    'before' =&gt; [</span>
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="x">        'csrf' =&gt; ['except' =&gt; ['admin/login']],</span>
+<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="x">    ],</span>
+<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="x">    'after' =&gt; [</span>
+<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="x">        'secureheaders',</span>
+<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a><span class="x">    ],</span>
+<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a><span class="x">];</span>
+</code></pre></div>
+<ul>
+<li><code>Ragnos\Filters\RagnosCsrf</code> é o filtro CSRF do CI4 que <strong>ignora as requisições com <code>Authorization: Bearer</code></strong> (modo API): essas se autenticam com o token, não com o cookie de sessão. <code>admin/login</code> fica de fora para que um cliente da API possa obter seu token.</li>
+<li>Todo <code>POST</code>, <code>PUT</code>, <code>PATCH</code> ou <code>DELETE</code> do navegador sem token responde <strong>403</strong>. As telas do Ragnos (grade, formulários, buscas, relatórios, <code>getValue()</code>, <code>getObject()</code>, <code>exportToExcel()</code>) enviam o token sozinhas.</li>
+<li>Nos seus próprios <code>fetch()</code> use <code>Ragnos.Http.csrfHeaders()</code>; nos seus formulários HTML, <code>&lt;?= csrf_field() ?&gt;</code>.</li>
+<li>Em <code>app/Config/Security.php</code>, o Ragnos usa <code>$regenerate = false</code> (as telas fazem muitas requisições AJAX com o mesmo token) e <code>$expires = 0</code> (o token dura a sessão do navegador).</li>
+<li>Em testes com <code>FeatureTestTrait</code>, acrescente <code>$this-&gt;csrfFields()</code> aos dados de um <code>POST</code>.</li>
+</ul>
+<div class="admonition warning">
+<p class="admonition-title">Projetos criados com a versão 1.1 ou anterior</p>
+<p><code>app/Config/Filters.php</code> e <code>Security.php</code> são seus e uma atualização não os altera. Copie as mudanças acima para ativar a proteção. Veja <a href="../actualizacion/">Atualizar o Ragnos</a>.</p>
+</div>
+<p>Para um frontend em outro domínio que consome a API, configure o <strong>CORS</strong> como explicado no <a href="../../avanzado/guia_modo_api/#cors-frontends-em-outro-dominio">guia do modo API</a>.</p>
+<h2 id="idioma-da-interface">Idioma da interface</h2>
+<p>Os textos do framework (abas, busca, botões, mensagens, tela de acesso) saem de <code>app/Language/{es,en,pt}/Ragnos.php</code> e <code>Admin.php</code> (espanhol, inglês e português). Para mudar o idioma:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># .env</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="na">app.defaultLocale</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">pt</span>
+</code></pre></div>
+<p>(ou <code>$defaultLocale</code> em <code>app/Config/App.php</code>; <code>$supportedLocales = ['es', 'en', 'pt']</code>). Seus títulos, rótulos, menu e mensagens de <code>raise()</code> não mudam sozinhos: use <code>lang('Arquivo.chave')</code> com seus próprios arquivos em <code>app/Language/</code> se a sua aplicação precisar ser multilíngue. Para outro idioma, copie <code>app/Language/en</code> com o novo código e acrescente-o a <code>$supportedLocales</code>.</p>
+<p>O idioma da interface é independente do formato de números e moeda: para uma aplicação em português do Brasil, combine <code>app.defaultLocale = pt</code> com <code>ragnosconfig.locale = pt_BR</code> e <code>ragnosconfig.currency = BRL</code>. Com esse locale, os valores que o usuário digita são lidos com vírgula decimal (<code>1.500</code> são mil e quinhentos e <code>1,5</code> é um e meio), e a exportação para Excel lê do mesmo jeito os números dos relatórios.</p>
+<h2 id="outras-configuracoes-codeigniter">Outras configurações (CodeIgniter)</h2>
+<p>Lembre-se de que o Ragnos respeita a configuração nativa do CI4. Arquivos importantes em <code>app/Config/</code>:</p>
+<ul>
+<li><strong>App.php</strong>: Configuração básica (<code>baseURL</code>, <code>indexPage</code>).</li>
+<li><strong>Database.php</strong>: Credenciais de conexão.</li>
+<li><strong>Security.php</strong>: Configuração de CSRF e cabeçalhos de segurança.</li>
+</ul></div>
+            </div>
+        </div>
+
+        <footer class="col-md-12">
+            <hr>
+            <p>Documentação construída com <a href="https://www.mkdocs.org/">MkDocs</a>.</p>
+        </footer>
+        <script src="../../../js/bootstrap.bundle.min.js"></script>
+        <script>
+            var base_url = "../../..",
+                shortcuts = {"help": 191, "next": 78, "previous": 80, "search": 83};
+        </script>
+        <script src="../../../js/base.js"></script>
+        <script src="../../../back_particles.js"></script>
+        <script src="../../../search/main.js"></script>
+
+        <div class="modal" id="mkdocs_search_modal" tabindex="-1" role="dialog" aria-labelledby="searchModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="searchModalLabel">Buscar</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
+            <div class="modal-body">
+                <p>A partir daqui você pode buscar pelo documento. Digite os termos de pesquisa abaixo.</p>
+                <form>
+                    <div class="form-group">
+                        <input type="search" class="form-control" placeholder="Buscando..." id="mkdocs-search-query" title="Digite o termo a ser buscado aqui">
+                    </div>
+                </form>
+                <div id="mkdocs-search-results" data-no-results-text="Não foram encontrados resultados"></div>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div><div class="modal" id="mkdocs_keyboard_modal" tabindex="-1" role="dialog" aria-labelledby="keyboardModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="keyboardModalLabel">Atalhos de teclado</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
+            <div class="modal-body">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th style="width: 20%;">Teclas</th>
+                    <th>Ação</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="help shortcut"><kbd>?</kbd></td>
+                    <td>Abrir esta ajuda</td>
+                  </tr>
+                  <tr>
+                    <td class="next shortcut"><kbd>n</kbd></td>
+                    <td>Próxima página</td>
+                  </tr>
+                  <tr>
+                    <td class="prev shortcut"><kbd>p</kbd></td>
+                    <td>Página anterior</td>
+                  </tr>
+                  <tr>
+                    <td class="search shortcut"><kbd>s</kbd></td>
+                    <td>Buscar</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div>
+
+    </body>
+</html>

@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-bs-theme="light">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        
+        
+        <link rel="canonical" href="https://ragnos.build/docs/pt/avanzado/auditlog/">
+        <link rel="shortcut icon" href="../../../img/favicon.ico">
+        <title>Audit Log - Ragnos Docs</title>
+        <link href="../../../css/bootstrap.min.css" rel="stylesheet">
+        <link href="../../../css/fontawesome.min.css" rel="stylesheet">
+        <link href="../../../css/brands.min.css" rel="stylesheet">
+        <link href="../../../css/solid.min.css" rel="stylesheet">
+        <link href="../../../css/v4-font-face.min.css" rel="stylesheet">
+        <link href="../../../css/base.css" rel="stylesheet">
+        <link id="hljs-light" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/panda-syntax-dark.min.css" >
+        <link id="hljs-dark" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github-dark.min.css" disabled>
+        <link href="../../../css/ragnos_style.css" rel="stylesheet">
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+        <script>hljs.highlightAll();</script>
+<!-- Google tag (gtag.js) -->
+<script
+  async
+  src="https://www.googletagmanager.com/gtag/js?id=G-JGEDJD0GZP"
+></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() {
+    dataLayer.push(arguments);
+  }
+  gtag("js", new Date());
+
+  gtag("config", "G-JGEDJD0GZP");
+</script>
+  
+    </head>
+
+    <body>
+        <div class="navbar fixed-top navbar-expand-lg navbar-dark bg-primary">
+            <div class="container">
+                <a class="navbar-brand" href="../../">Ragnos Docs</a>
+                <!-- Expander button -->
+                <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar-collapse" aria-controls="navbar-collapse" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <!-- Expanded navigation -->
+                <div id="navbar-collapse" class="navbar-collapse collapse">
+                        <!-- Main navigation -->
+                        <ul class="nav navbar-nav">
+                            <li class="nav-item">
+                                <a href="../../" class="nav-link">Início</a>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Fundamentos</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../fundamentos/novedades/" class="dropdown-item">Novidades da 2.0</a>
+</li>
+                                    
+<li>
+    <a href="../../fundamentos/instalacion/" class="dropdown-item">Instalação</a>
+</li>
+                                    
+<li>
+    <a href="../../fundamentos/primeros_pasos/" class="dropdown-item">Primeiros Passos</a>
+</li>
+                                    
+<li>
+    <a href="../../fundamentos/base_de_datos_demo/" class="dropdown-item">Banco de Dados Demo</a>
+</li>
+                                    
+<li>
+    <a href="../../fundamentos/configuracion/" class="dropdown-item">Configuração</a>
+</li>
+                                    
+<li>
+    <a href="../../fundamentos/plantilla/" class="dropdown-item">Gerador CLI</a>
+</li>
+                                    
+<li>
+    <a href="../../fundamentos/actualizacion/" class="dropdown-item">Atualizar o Ragnos</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Datasets e Modelos</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../datasets/datasets/" class="dropdown-item">Criando Datasets</a>
+</li>
+                                    
+<li>
+    <a href="../../datasets/campos/" class="dropdown-item">Referência de Campos</a>
+</li>
+                                    
+<li>
+    <a href="../../datasets/guia_RQueryController/" class="dropdown-item">Consultas Avançadas (RQuery)</a>
+</li>
+                                    
+<li>
+    <a href="../../datasets/maestro-detalle/" class="dropdown-item">Mestre-Detalhe</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle active" aria-current="page" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Backend Avançado</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../guia_modo_api/" class="dropdown-item">Modo API</a>
+</li>
+                                    
+<li>
+    <a href="../helpers/" class="dropdown-item">Helpers e Utilitários</a>
+</li>
+                                    
+<li>
+    <a href="../hooks/" class="dropdown-item">Hooks e eventos</a>
+</li>
+                                    
+<li>
+    <a href="../autenticacion_integrada/" class="dropdown-item">Autenticação</a>
+</li>
+                                    
+<li>
+    <a href="./" class="dropdown-item active" aria-current="page">Audit Log</a>
+</li>
+                                    
+<li>
+    <a href="../server_side_events/" class="dropdown-item">Server Side Events</a>
+</li>
+                                    
+<li>
+    <a href="../reportes_automaticos/" class="dropdown-item">Relatórios Automáticos</a>
+</li>
+                                    
+<li>
+    <a href="../rendimiento/" class="dropdown-item">Desempenho</a>
+</li>
+                                    
+<li>
+    <a href="../despliegue/" class="dropdown-item">Implantação</a>
+</li>
+                                    
+<li>
+    <a href="../respaldos/" class="dropdown-item">Backups e recuperação</a>
+</li>
+                                    
+<li>
+    <a href="../postgresql/" class="dropdown-item">PostgreSQL</a>
+</li>
+                                    
+<li>
+    <a href="../sqlite/" class="dropdown-item">SQLite</a>
+</li>
+                                    
+<li>
+    <a href="../oracle/" class="dropdown-item">Oracle</a>
+</li>
+                                    
+<li>
+    <a href="../firebird/" class="dropdown-item">Firebird</a>
+</li>
+                                    
+<li>
+    <a href="../sqlserver/" class="dropdown-item">SQL Server</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Frontend e Relatórios</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../frontend/personalizacion_ui/" class="dropdown-item">Personalização da UI</a>
+</li>
+                                    
+<li>
+    <a href="../../frontend/accesibilidad/" class="dropdown-item">Acessibilidade e celular</a>
+</li>
+                                    
+<li>
+    <a href="../../frontend/reportes_simples/" class="dropdown-item">Relatórios Simples</a>
+</li>
+                                    
+<li>
+    <a href="../../frontend/tableros/" class="dropdown-item">Dashboards</a>
+</li>
+                                    
+<li>
+    <a href="../../frontend/funciones_javascript/" class="dropdown-item">Funções JavaScript</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Ferramentas</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../herramientas/pyrostudio/" class="dropdown-item">PyroStudio</a>
+</li>
+                                    
+<li>
+    <a href="../../herramientas/asistentes_ia/" class="dropdown-item">Assistentes de IA</a>
+</li>
+                                    
+<li>
+    <a href="../../herramientas/chat/" class="dropdown-item">Chat com IA integrado</a>
+</li>
+                                    
+<li>
+    <a href="../../herramientas/mcp/" class="dropdown-item">Servidor MCP</a>
+</li>
+                                    
+<li>
+    <a href="../../herramientas/devtools/" class="dropdown-item">Extensão para Chrome</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item">
+                                <a href="https://ragnos.build" class="nav-link">🏠 Site</a>
+                            </li>
+                        </ul>
+
+                    <ul class="nav navbar-nav ms-md-auto">
+                        <li class="nav-item">
+                            <a href="#" class="nav-link" data-bs-toggle="modal" data-bs-target="#mkdocs_search_modal">
+                                <i class="fa fa-search"></i> Buscar
+                            </a>
+                        </li>
+                            <li class="nav-item">
+                                <a rel="prev" href="../autenticacion_integrada/" class="nav-link">
+                                    <i class="fa fa-arrow-left"></i> Anterior
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a rel="next" href="../server_side_events/" class="nav-link">
+                                    Seguinte <i class="fa fa-arrow-right"></i>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="https://github.com/cgarciagl/ragnos" class="nav-link"><i class="fa-brands fa-github"></i> GitHub</a>
+                            </li>
+<li class="nav-item dropdown">
+  <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Idioma / Language">
+    <i class="fa fa-globe"></i> PT
+  </a>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><a href="../../../avanzado/auditlog/" lang="es" class="dropdown-item">Español</a></li>
+    <li><a href="../../../en/avanzado/auditlog/" lang="en" class="dropdown-item">English</a></li>
+    <li><a href="./" lang="pt" class="dropdown-item active">Português</a></li>
+  </ul>
+</li>
+
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="row">
+                    <div class="col-md-3"><div class="navbar-expand-md bs-sidebar hidden-print affix" role="complementary">
+    <div class="navbar-header">
+        <button type="button" class="navbar-toggler collapsed" data-bs-toggle="collapse" data-bs-target="#toc-collapse" title="Tabela de Conteúdos">
+            <span class="fa fa-angle-down"></span>
+        </button>
+    </div>
+
+    
+    <div id="toc-collapse" class="navbar-collapse collapse card bg-body-tertiary">
+        <ul class="nav flex-column">
+            
+            <li class="nav-item" data-bs-level="1"><a href="#registro-de-auditoria-audit-log" class="nav-link">Registro de auditoria (audit log)</a>
+              <ul class="nav flex-column">
+            <li class="nav-item" data-bs-level="2"><a href="#configuracao" class="nav-link">Configuração</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#funcionamento-interno" class="nav-link">Funcionamento interno</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#informacoes-registradas" class="nav-link">Informações registradas</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#deteccao-do-usuario-web-e-api" class="nav-link">Detecção do usuário (web e API)</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#explorador-de-auditoria" class="nav-link">Explorador de auditoria</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#consultar-o-historico-de-um-registro-api" class="nav-link">Consultar o histórico de um registro (API)</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+              </ul>
+            </li>
+        </ul>
+    </div>
+</div></div>
+                    <div class="col-md-9" role="main">
+
+<h1 id="registro-de-auditoria-audit-log">Registro de auditoria (audit log)</h1>
+<p>O framework Ragnos inclui um sistema nativo e automático para registrar as alterações feitas nos dados das entidades. Ele permite rastrear quem fez uma ação, quando, de qual endereço IP e quais dados específicos foram modificados, o que dá rastreabilidade às operações.</p>
+<h2 id="configuracao">Configuração</h2>
+<h3 id="uso-em-datasets-rdatasetcontroller">Uso em datasets (RDatasetController)</h3>
+<div class="admonition success">
+<p class="admonition-title">Ativado por padrão</p>
+<p>Todas as classes que estendem <code>RDatasetController</code> têm o registro de auditoria <strong>ativado automaticamente</strong>.</p>
+</div>
+<p>Se você quer <strong>desativar</strong> a auditoria de um dataset específico (por exemplo, para tabelas temporárias ou de movimentos em massa em que não se precisa de rastreabilidade), use o método <code>setEnableAudit(false)</code> dentro do construtor.</p>
+<p><strong>Exemplo:</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="x">class Logstemporarios extends RDatasetController</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="x">{</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="x">    public function __construct()</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="x">    {</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="x">        parent::__construct();</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="x">        $this-&gt;setTableName('logs_temp');</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="x">        $this-&gt;setIdField('id');</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="x">        // ❌ Desativar a auditoria deste controlador</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="x">        $this-&gt;setEnableAudit(false);</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="x">        // ... resto da configuração</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="x">    }</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="x">}</span>
+</code></pre></div>
+<h3 id="o-que-nao-e-registrado">O que não é registrado</h3>
+<p>Quem escreve a auditoria é a gravação do dataset: o formulário, a API, a importação, as ações em massa e o servidor MCP. O que você grava por outro caminho <strong>não fica registrado</strong>:</p>
+<ul>
+<li>Um model próprio do CodeIgniter (<code>$modelo-&gt;insert()</code>, <code>update()</code>, <code>delete()</code>).</li>
+<li>O Query Builder ou SQL direto (<code>db_connect()-&gt;table(...)-&gt;update(...)</code>), também dentro de um hook.</li>
+<li>As alterações feitas fora da aplicação, por exemplo com um cliente de banco de dados.</li>
+</ul>
+<p>Se uma alteração precisa ficar no log de auditoria, faça-a por meio do dataset.</p>
+<h2 id="funcionamento-interno">Funcionamento interno</h2>
+<p>O sistema funciona por meio de <code>Ragnos\Models\Traits\CrudOperationsTrait</code>. Quando uma ação de gravação é executada, ele faz os seguintes passos de forma transparente:</p>
+<h3 id="1-inclusao-insert">1. Inclusão (INSERT)</h3>
+<ul>
+<li>É executada depois que o registro foi salvo com sucesso.</li>
+<li>Guarda no log todos os dados do novo registro sob a chave <code>new</code>.</li>
+</ul>
+<h3 id="2-alteracao-update">2. Alteração (UPDATE)</h3>
+<ul>
+<li>Antes de salvar, o sistema compara os valores atuais do banco de dados com os novos valores enviados.</li>
+<li>O log só é gravado se houver diferenças reais.</li>
+<li><strong>Otimização</strong>: É registrado um JSON que contém só os campos que mudaram, com seu valor anterior (<code>old</code>) e o novo (<code>new</code>).</li>
+</ul>
+<p><em>Exemplo de JSON gravado:</em></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="p">{</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span><span class="nt">"status"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">    </span><span class="nt">"old"</span><span class="p">:</span><span class="w"> </span><span class="s2">"pendente"</span><span class="p">,</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">    </span><span class="nt">"new"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ativo"</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">  </span><span class="p">},</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">  </span><span class="nt">"limite_credito"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">    </span><span class="nt">"old"</span><span class="p">:</span><span class="w"> </span><span class="s2">"1000.00"</span><span class="p">,</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">    </span><span class="nt">"new"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2500.00"</span>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">  </span><span class="p">}</span>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="p">}</span>
+</code></pre></div>
+<h3 id="3-exclusao-delete">3. Exclusão (DELETE)</h3>
+<ul>
+<li>Antes de excluir o registro físico, o sistema faz uma consulta para obter os dados atuais.</li>
+<li>Guarda uma cópia completa dos dados do registro excluído sob a chave <code>deleted_data</code>, para consultá-lo depois ou <a href="#restaurar-um-registro-excluido">restaurá-lo</a>. Junto com ela anota em <code>dataset</code> a classe que o excluiu.</li>
+</ul>
+<h3 id="senhas-tokens-e-segredos">Senhas, tokens e segredos</h3>
+<p>O log anota que esses campos mudaram, mas nunca seu valor: guarda <code>••••••</code>. Vale para os campos do tipo <code>password</code> e para as colunas cujo nome contém <code>pword</code>, <code>passw</code>, <code>contrase</code>, <code>senha</code>, <code>token</code>, <code>secret</code>, <code>segredo</code>, <code>totp</code>, <code>recovery</code> ou <code>api_key</code>, também na cópia completa de uma exclusão. Se você restaurar à mão um usuário excluído, dê a ele uma nova senha.</p>
+<p>Para limpar os valores que já estivessem gravados:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>php<span class="w"> </span>spark<span class="w"> </span>ragnos:audit-redact<span class="w"> </span>--dry-run<span class="w">            </span><span class="c1"># só conta os movimentos afetados</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>php<span class="w"> </span>spark<span class="w"> </span>ragnos:audit-redact<span class="w"> </span>--fields<span class="w"> </span>chave,pin<span class="w">   </span><span class="c1"># --fields: outros campos seus a ocultar</span>
+</code></pre></div>
+<p>Ele não apaga movimentos, só troca esses valores. Não pode ser desfeito: faça antes um backup da tabela.</p>
+<h2 id="informacoes-registradas">Informações registradas</h2>
+<p>Para cada evento, o model <code>AuditLogModel</code> (tabela <code>gen_audit_logs</code>) armazena as seguintes informações de contexto:</p>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Descrição</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>user_id</code></td>
+<td>ID do usuário que fez a ação. O sistema resolve a identidade automaticamente, pela sessão ativa (web) ou pelo token Bearer (API).</td>
+</tr>
+<tr>
+<td><code>table_name</code></td>
+<td>Nome da tabela do banco de dados em que ocorreu a alteração.</td>
+</tr>
+<tr>
+<td><code>record_id</code></td>
+<td>ID (chave primária) do registro afetado.</td>
+</tr>
+<tr>
+<td><code>action</code></td>
+<td>Tipo de operação: <code>INSERT</code>, <code>UPDATE</code> ou <code>DELETE</code>.</td>
+</tr>
+<tr>
+<td><code>changes</code></td>
+<td>Conteúdo em formato JSON com os detalhes da alteração (veja a seção anterior). É armazenado com suporte a Unicode para caracteres especiais.</td>
+</tr>
+<tr>
+<td><code>ip_address</code></td>
+<td>Endereço IP de onde partiu a requisição.</td>
+</tr>
+<tr>
+<td><code>user_agent</code></td>
+<td>Informações do navegador ou cliente HTTP utilizado.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="deteccao-do-usuario-web-e-api">Detecção do usuário (web e API)</h2>
+<p>O mecanismo de auditoria não depende da origem da requisição. O método <code>getCurrentUserId()</code> tenta resolver a identidade de quem age da seguinte maneira:</p>
+<ol>
+<li><strong>Sessão web:</strong> Verifica se existe uma sessão ativa do CodeIgniter (<code>session()-&gt;get('usu_id')</code>).</li>
+<li><strong>Token da API:</strong> Se é uma chamada de API, examina o cabeçalho <code>Authorization</code>. Extrai o token Bearer e busca o usuário correspondente na tabela <code>gen_usuarios</code>.</li>
+<li><strong>Fallback:</strong> Se o usuário não é identificado, registra o ID <code>0</code> (Sistema/Anônimo).</li>
+</ol>
+<h2 id="explorador-de-auditoria">Explorador de auditoria</h2>
+<p>Os administradores têm uma tela para ler o log sem escrever SQL: <strong>Administração &gt; Auditoria</strong> (<code>/auditoria</code>).</p>
+<p><img alt="Explorador de auditoria filtrado por um cliente, com o detalhe antes/depois aberto" src="../img/auditoria_explorador.jpg" /></p>
+<ul>
+<li><strong>Filtros:</strong> catálogo, registro, usuário, ação (inclusão, alteração, exclusão) e intervalo de datas. As listas de catálogos e usuários mostram só os que têm movimentos.</li>
+<li><strong>Paginação no servidor:</strong> 25 movimentos por página, do mais recente ao mais antigo. Serve do mesmo jeito com dez linhas ou com um milhão.</li>
+<li><strong>Detalhe:</strong> o botão <em>Detalhe</em> abre cada campo com seu valor <strong>antes</strong> e <strong>depois</strong>, além do IP e do navegador. Os campos com senhas, tokens ou segredos aparecem como <code>••••••</code>.</li>
+<li><strong>Nomes legíveis:</strong> o catálogo e os campos aparecem com o título e os rótulos do seu dataset (<em>Clientes</em>, <em>Limite de crédito</em>) e, ao lado, o nome técnico. O Ragnos os obtém lendo <code>setTableName()</code>, <code>setTitle()</code> e os rótulos de <code>addField()</code> em <code>app/Controllers</code>; um título ou rótulo escrito como <code>lang('Arquivo.chave')</code> é mostrado traduzido para o idioma da interface, e qualquer outra coisa que não seja um texto fixo mostra o nome da coluna.</li>
+<li><strong>Links:</strong> o usuário, o catálogo e o registro de cada linha são links que filtram por esse valor.</li>
+</ul>
+<h3 id="restaurar-um-registro-excluido">Restaurar um registro excluído</h3>
+<p>Cada exclusão tem um botão <strong>Restaurar</strong>. O registro volta à sua tabela com a mesma chave e os dados que tinha ao ser excluído, e o log anota uma inclusão com a marca <em>Restaurado</em>.</p>
+<p><img alt="Confirmação para restaurar um registro excluído" src="../img/auditoria_restaurar.jpg" /></p>
+<ul>
+<li><strong>Quem pode:</strong> os administradores que abrem o explorador, se o dataset permite que eles criem ou excluam e o registro é visível com os seus <code>_filters()</code>: assim como ao editar ou excluir, ninguém restaura o que a grade lhe oculta. Em um detalhe os filtros não são verificados, porque dependem do mestre aberto.</li>
+<li><strong>Não sobrescreve nada:</strong> se já existe um registro com essa chave, nada é alterado e a tela informa isso. O botão desaparece quando o registro já voltou.</li>
+<li><strong>Só a exclusão mais recente:</strong> se um registro foi excluído, voltou e foi excluído outra vez, vale a última cópia; as anteriores têm dados antigos.</li>
+<li><strong>Valores únicos:</strong> se outro registro pegou nesse meio-tempo um valor <code>is_unique</code>, ele não volta e a tela diz qual campo se repete. Um usuário também não volta se outra conta já usa o seu login, mesmo que mudem as maiúsculas.</li>
+<li><strong>Grupos de usuários:</strong> um grupo volta com as permissões que você tinha ajustado, não com as do código.</li>
+<li><strong>Senhas e tokens:</strong> o log não os guarda, por isso ficam vazios, ou com um valor que não serve para entrar se a coluna é obrigatória. A tela diz quais é preciso digitar de novo. O mesmo acontece com os valores binários (uma imagem gravada na tabela).</li>
+<li><strong>Só esse registro:</strong> os itens que o banco excluiu em cascata não passaram pelo dataset e não estão no log. Se você excluiu o mestre e seus detalhes, restaure primeiro o mestre.</li>
+<li><strong>Registros relacionados que já não existem:</strong> se o banco tem chaves estrangeiras, ele não o deixa voltar e a tela avisa que falta o valor relacionado; restaure antes o outro registro. Sem chaves estrangeiras, o registro volta e a tela diz quais campos <code>addSearch</code> é preciso revisar.</li>
+<li><strong>Exclusão lógica:</strong> a linha continua na tabela; restaurar só tira a marca e conserva todos os seus valores.</li>
+<li><strong>Arquivos:</strong> volta o caminho gravado; se o seu código apagou o arquivo, ele não retorna.</li>
+<li><strong>Hooks:</strong> <code>_beforeInsert()</code> e <code>_afterInsert()</code> não são executados; use <a href="../hooks/#_afterrestorerecord"><code>_afterRestore()</code></a>.</li>
+</ul>
+<p>Não substitui os backups: só recupera o que foi excluído por um dataset com a auditoria ativa.</p>
+<h3 id="o-icone-de-historico-em-cada-ficha">O ícone de histórico em cada ficha</h3>
+<p>No formulário de cada registro, o administrador vê um reloginho cinza no canto inferior direito. Ao passar o mouse ele diz <em>Histórico de alterações deste registro</em> e abre o explorador, em outra aba, já filtrado por esse registro.</p>
+<p><img alt="Ícone de histórico no canto do formulário" src="../img/auditoria_icono.jpg" /></p>
+<ul>
+<li>Só os administradores o veem; ele não aparece em registros novos nem em datasets com <code>setEnableAudit(false)</code>.</li>
+<li>É só um link: desenhá-lo não faz consultas ao banco de dados.</li>
+</ul>
+<h3 id="quem-pode-entrar">Quem pode entrar</h3>
+<table>
+<thead>
+<tr>
+<th>Autenticação</th>
+<th>Administradores</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nativa</td>
+<td>O grupo <em>Administrador</em> (o mesmo que vê o menu Administração)</td>
+</tr>
+<tr>
+<td>CodeIgniter Shield</td>
+<td>Os grupos de <code>RagnosConfig::$shieldAdminGroups</code> (por padrão <code>superadmin</code>, <code>admin</code>, <code>administrador</code>)</td>
+</tr>
+</tbody>
+</table>
+<p>Com Shield, a coluna <em>Usuário</em> mostra o <code>username</code> da tabela de usuários do Shield. Qualquer outro usuário que abra <code>/auditoria</code> volta ao início.</p>
+<h2 id="consultar-o-historico-de-um-registro-api">Consultar o histórico de um registro (API)</h2>
+<p>Todo dataset baseado em <code>RDatasetController</code> expõe automaticamente o endpoint <code>history/{id}</code>, que devolve as entradas de auditoria de um registro, da mais recente à mais antiga. É a base ideal para construir uma aba de "Histórico de alterações" na sua interface ou em um app externo.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>curl<span class="w"> </span>-X<span class="w"> </span>GET<span class="w"> </span><span class="s2">"https://seu-dominio.com/tienda/productos/history/S10_1678"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">     </span>-H<span class="w"> </span><span class="s2">"Accept: application/json"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">     </span>-H<span class="w"> </span><span class="s2">"Authorization: Bearer SEU_API_TOKEN"</span>
+</code></pre></div>
+<p>Resposta de exemplo:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="p">{</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">  </span><span class="nt">"data"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">    </span><span class="p">{</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">      </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"152"</span><span class="p">,</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">      </span><span class="nt">"user_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"3"</span><span class="p">,</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">      </span><span class="nt">"table_name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"products"</span><span class="p">,</span>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="w">      </span><span class="nt">"record_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"S10_1678"</span><span class="p">,</span>
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="w">      </span><span class="nt">"action"</span><span class="p">:</span><span class="w"> </span><span class="s2">"UPDATE"</span><span class="p">,</span>
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="w">      </span><span class="nt">"changes"</span><span class="p">:</span><span class="w"> </span><span class="s2">"{\"buyPrice\":{\"old\":\"48.81\",\"new\":\"52.00\"}}"</span><span class="p">,</span>
+<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="w">      </span><span class="nt">"ip_address"</span><span class="p">:</span><span class="w"> </span><span class="s2">"192.168.1.20"</span><span class="p">,</span>
+<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="w">      </span><span class="nt">"user_agent"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Mozilla/5.0 ..."</span><span class="p">,</span>
+<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="w">      </span><span class="nt">"created_at"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-10-28 11:42:07"</span>
+<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="w">    </span><span class="p">}</span>
+<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="w">  </span><span class="p">]</span>
+<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="p">}</span>
+</code></pre></div>
+<ul>
+<li>É um endpoint <strong>exclusivo do modo API</strong>: se <code>Accept: application/json</code> não é enviado, responde <code>400</code> com <code>{"error": "API call required"}</code>.</li>
+<li>Exige as mesmas credenciais que o resto da API.</li>
+<li>Aparece documentado automaticamente na especificação OpenAPI (<code>GET {rota}/history/{id}</code>).</li>
+<li><code>user_id</code>, <code>ip_address</code> e <code>user_agent</code> só chegam aos administradores (os mesmos que podem abrir o explorador); os demais veem o que mudou e quando, não quem nem de onde.</li>
+<li><code>changes</code> só traz os campos declarados no dataset e sua chave primária (uma exclusão guarda a linha completa da tabela, mas o histórico não mostra as colunas que o dataset oculta), e os valores de senhas, tokens e segredos chegam como <code>••••••</code>.</li>
+<li>O campo <code>changes</code> é um JSON em texto; decodifique-o no cliente (<code>JSON.parse</code>) para mostrar o antes e o depois.</li>
+</ul></div>
+            </div>
+        </div>
+
+        <footer class="col-md-12">
+            <hr>
+            <p>Documentação construída com <a href="https://www.mkdocs.org/">MkDocs</a>.</p>
+        </footer>
+        <script src="../../../js/bootstrap.bundle.min.js"></script>
+        <script>
+            var base_url = "../../..",
+                shortcuts = {"help": 191, "next": 78, "previous": 80, "search": 83};
+        </script>
+        <script src="../../../js/base.js"></script>
+        <script src="../../../back_particles.js"></script>
+        <script src="../../../search/main.js"></script>
+
+        <div class="modal" id="mkdocs_search_modal" tabindex="-1" role="dialog" aria-labelledby="searchModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="searchModalLabel">Buscar</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
+            <div class="modal-body">
+                <p>A partir daqui você pode buscar pelo documento. Digite os termos de pesquisa abaixo.</p>
+                <form>
+                    <div class="form-group">
+                        <input type="search" class="form-control" placeholder="Buscando..." id="mkdocs-search-query" title="Digite o termo a ser buscado aqui">
+                    </div>
+                </form>
+                <div id="mkdocs-search-results" data-no-results-text="Não foram encontrados resultados"></div>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div><div class="modal" id="mkdocs_keyboard_modal" tabindex="-1" role="dialog" aria-labelledby="keyboardModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="keyboardModalLabel">Atalhos de teclado</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
+            <div class="modal-body">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th style="width: 20%;">Teclas</th>
+                    <th>Ação</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="help shortcut"><kbd>?</kbd></td>
+                    <td>Abrir esta ajuda</td>
+                  </tr>
+                  <tr>
+                    <td class="next shortcut"><kbd>n</kbd></td>
+                    <td>Próxima página</td>
+                  </tr>
+                  <tr>
+                    <td class="prev shortcut"><kbd>p</kbd></td>
+                    <td>Página anterior</td>
+                  </tr>
+                  <tr>
+                    <td class="search shortcut"><kbd>s</kbd></td>
+                    <td>Buscar</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div>
+
+    </body>
+</html>

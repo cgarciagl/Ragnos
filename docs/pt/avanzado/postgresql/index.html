@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-bs-theme="light">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        
+        
+        <link rel="canonical" href="https://ragnos.build/docs/pt/avanzado/postgresql/">
+        <link rel="shortcut icon" href="../../../img/favicon.ico">
+        <title>PostgreSQL - Ragnos Docs</title>
+        <link href="../../../css/bootstrap.min.css" rel="stylesheet">
+        <link href="../../../css/fontawesome.min.css" rel="stylesheet">
+        <link href="../../../css/brands.min.css" rel="stylesheet">
+        <link href="../../../css/solid.min.css" rel="stylesheet">
+        <link href="../../../css/v4-font-face.min.css" rel="stylesheet">
+        <link href="../../../css/base.css" rel="stylesheet">
+        <link id="hljs-light" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/panda-syntax-dark.min.css" >
+        <link id="hljs-dark" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github-dark.min.css" disabled>
+        <link href="../../../css/ragnos_style.css" rel="stylesheet">
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+        <script>hljs.highlightAll();</script>
+<!-- Google tag (gtag.js) -->
+<script
+  async
+  src="https://www.googletagmanager.com/gtag/js?id=G-JGEDJD0GZP"
+></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() {
+    dataLayer.push(arguments);
+  }
+  gtag("js", new Date());
+
+  gtag("config", "G-JGEDJD0GZP");
+</script>
+  
+    </head>
+
+    <body>
+        <div class="navbar fixed-top navbar-expand-lg navbar-dark bg-primary">
+            <div class="container">
+                <a class="navbar-brand" href="../../">Ragnos Docs</a>
+                <!-- Expander button -->
+                <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar-collapse" aria-controls="navbar-collapse" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <!-- Expanded navigation -->
+                <div id="navbar-collapse" class="navbar-collapse collapse">
+                        <!-- Main navigation -->
+                        <ul class="nav navbar-nav">
+                            <li class="nav-item">
+                                <a href="../../" class="nav-link">Início</a>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Fundamentos</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../fundamentos/novedades/" class="dropdown-item">Novidades da 2.0</a>
+</li>
+                                    
+<li>
+    <a href="../../fundamentos/instalacion/" class="dropdown-item">Instalação</a>
+</li>
+                                    
+<li>
+    <a href="../../fundamentos/primeros_pasos/" class="dropdown-item">Primeiros Passos</a>
+</li>
+                                    
+<li>
+    <a href="../../fundamentos/base_de_datos_demo/" class="dropdown-item">Banco de Dados Demo</a>
+</li>
+                                    
+<li>
+    <a href="../../fundamentos/configuracion/" class="dropdown-item">Configuração</a>
+</li>
+                                    
+<li>
+    <a href="../../fundamentos/plantilla/" class="dropdown-item">Gerador CLI</a>
+</li>
+                                    
+<li>
+    <a href="../../fundamentos/actualizacion/" class="dropdown-item">Atualizar o Ragnos</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Datasets e Modelos</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../datasets/datasets/" class="dropdown-item">Criando Datasets</a>
+</li>
+                                    
+<li>
+    <a href="../../datasets/campos/" class="dropdown-item">Referência de Campos</a>
+</li>
+                                    
+<li>
+    <a href="../../datasets/guia_RQueryController/" class="dropdown-item">Consultas Avançadas (RQuery)</a>
+</li>
+                                    
+<li>
+    <a href="../../datasets/maestro-detalle/" class="dropdown-item">Mestre-Detalhe</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle active" aria-current="page" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Backend Avançado</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../guia_modo_api/" class="dropdown-item">Modo API</a>
+</li>
+                                    
+<li>
+    <a href="../helpers/" class="dropdown-item">Helpers e Utilitários</a>
+</li>
+                                    
+<li>
+    <a href="../hooks/" class="dropdown-item">Hooks e eventos</a>
+</li>
+                                    
+<li>
+    <a href="../autenticacion_integrada/" class="dropdown-item">Autenticação</a>
+</li>
+                                    
+<li>
+    <a href="../auditlog/" class="dropdown-item">Audit Log</a>
+</li>
+                                    
+<li>
+    <a href="../server_side_events/" class="dropdown-item">Server Side Events</a>
+</li>
+                                    
+<li>
+    <a href="../reportes_automaticos/" class="dropdown-item">Relatórios Automáticos</a>
+</li>
+                                    
+<li>
+    <a href="../rendimiento/" class="dropdown-item">Desempenho</a>
+</li>
+                                    
+<li>
+    <a href="../despliegue/" class="dropdown-item">Implantação</a>
+</li>
+                                    
+<li>
+    <a href="../respaldos/" class="dropdown-item">Backups e recuperação</a>
+</li>
+                                    
+<li>
+    <a href="./" class="dropdown-item active" aria-current="page">PostgreSQL</a>
+</li>
+                                    
+<li>
+    <a href="../sqlite/" class="dropdown-item">SQLite</a>
+</li>
+                                    
+<li>
+    <a href="../oracle/" class="dropdown-item">Oracle</a>
+</li>
+                                    
+<li>
+    <a href="../firebird/" class="dropdown-item">Firebird</a>
+</li>
+                                    
+<li>
+    <a href="../sqlserver/" class="dropdown-item">SQL Server</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Frontend e Relatórios</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../frontend/personalizacion_ui/" class="dropdown-item">Personalização da UI</a>
+</li>
+                                    
+<li>
+    <a href="../../frontend/accesibilidad/" class="dropdown-item">Acessibilidade e celular</a>
+</li>
+                                    
+<li>
+    <a href="../../frontend/reportes_simples/" class="dropdown-item">Relatórios Simples</a>
+</li>
+                                    
+<li>
+    <a href="../../frontend/tableros/" class="dropdown-item">Dashboards</a>
+</li>
+                                    
+<li>
+    <a href="../../frontend/funciones_javascript/" class="dropdown-item">Funções JavaScript</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Ferramentas</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../herramientas/pyrostudio/" class="dropdown-item">PyroStudio</a>
+</li>
+                                    
+<li>
+    <a href="../../herramientas/asistentes_ia/" class="dropdown-item">Assistentes de IA</a>
+</li>
+                                    
+<li>
+    <a href="../../herramientas/chat/" class="dropdown-item">Chat com IA integrado</a>
+</li>
+                                    
+<li>
+    <a href="../../herramientas/mcp/" class="dropdown-item">Servidor MCP</a>
+</li>
+                                    
+<li>
+    <a href="../../herramientas/devtools/" class="dropdown-item">Extensão para Chrome</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item">
+                                <a href="https://ragnos.build" class="nav-link">🏠 Site</a>
+                            </li>
+                        </ul>
+
+                    <ul class="nav navbar-nav ms-md-auto">
+                        <li class="nav-item">
+                            <a href="#" class="nav-link" data-bs-toggle="modal" data-bs-target="#mkdocs_search_modal">
+                                <i class="fa fa-search"></i> Buscar
+                            </a>
+                        </li>
+                            <li class="nav-item">
+                                <a rel="prev" href="../respaldos/" class="nav-link">
+                                    <i class="fa fa-arrow-left"></i> Anterior
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a rel="next" href="../sqlite/" class="nav-link">
+                                    Seguinte <i class="fa fa-arrow-right"></i>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="https://github.com/cgarciagl/ragnos" class="nav-link"><i class="fa-brands fa-github"></i> GitHub</a>
+                            </li>
+<li class="nav-item dropdown">
+  <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Idioma / Language">
+    <i class="fa fa-globe"></i> PT
+  </a>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><a href="../../../avanzado/postgresql/" lang="es" class="dropdown-item">Español</a></li>
+    <li><a href="../../../en/avanzado/postgresql/" lang="en" class="dropdown-item">English</a></li>
+    <li><a href="./" lang="pt" class="dropdown-item active">Português</a></li>
+  </ul>
+</li>
+
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="row">
+                    <div class="col-md-3"><div class="navbar-expand-md bs-sidebar hidden-print affix" role="complementary">
+    <div class="navbar-header">
+        <button type="button" class="navbar-toggler collapsed" data-bs-toggle="collapse" data-bs-target="#toc-collapse" title="Tabela de Conteúdos">
+            <span class="fa fa-angle-down"></span>
+        </button>
+    </div>
+
+    
+    <div id="toc-collapse" class="navbar-collapse collapse card bg-body-tertiary">
+        <ul class="nav flex-column">
+            
+            <li class="nav-item" data-bs-level="1"><a href="#ragnos-com-postgresql" class="nav-link">Ragnos com PostgreSQL</a>
+              <ul class="nav flex-column">
+            <li class="nav-item" data-bs-level="2"><a href="#em-resumo" class="nav-link">Em resumo</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#1-versoes-suportadas" class="nav-link">1. Versões suportadas</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#2-instalar-o-postgresql-e-a-extensao-do-php" class="nav-link">2. Instalar o PostgreSQL e a extensão do PHP</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#3-criar-o-usuario-e-o-banco-de-dados" class="nav-link">3. Criar o usuário e o banco de dados</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#4-configurar-o-env" class="nav-link">4. Configurar o .env</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#5-carregar-as-tabelas-do-ragnos-e-a-demo" class="nav-link">5. Carregar as tabelas do Ragnos e a demo</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#6-conferir-se-tudo-funciona" class="nav-link">6. Conferir se tudo funciona</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#7-a-regra-dos-nomes" class="nav-link">7. A regra dos nomes</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#8-diferencas-em-relacao-ao-mysql-que-voce-deve-conhecer" class="nav-link">8. Diferenças em relação ao MySQL que você deve conhecer</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#9-funcoes-que-mudam-entre-bancos" class="nav-link">9. Funções que mudam entre bancos</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#10-desempenho-e-indices" class="nav-link">10. Desempenho e índices</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#11-ferramentas-para-administrar-o-banco" class="nav-link">11. Ferramentas para administrar o banco</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#12-passar-um-banco-existente-do-mysql-para-o-postgresql" class="nav-link">12. Passar um banco existente do MySQL para o PostgreSQL</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#13-solucao-de-problemas" class="nav-link">13. Solução de problemas</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#14-executar-os-testes-com-o-postgresql" class="nav-link">14. Executar os testes com o PostgreSQL</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#15-o-que-o-ragnos-nao-faz-por-voce" class="nav-link">15. O que o Ragnos não faz por você</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+              </ul>
+            </li>
+        </ul>
+    </div>
+</div></div>
+                    <div class="col-md-9" role="main">
+
+<h1 id="ragnos-com-postgresql">Ragnos com PostgreSQL</h1>
+<p>O Ragnos funciona com <strong>PostgreSQL 15 ou superior</strong> usando exatamente o mesmo código que com MySQL/MariaDB. Não existe uma "versão PostgreSQL" do Ragnos: você muda a conexão no <code>.env</code>, carrega os scripts do PostgreSQL e pronto.</p>
+<p>Este guia explica, passo a passo, como instalá-lo, como configurá-lo e o que você deve levar em conta <strong>quando escreve o seu próprio SQL</strong>, que é a única coisa que muda entre um banco e outro.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>              Sua aplicação (app/)
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>                      │
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>        ┌─────────────┴──────────────┐
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>        │  SQL que o Ragnos gera     │  ← já funciona nos dois bancos,
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>        │  (grades, buscas,          │     você não precisa fazer nada
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>        │   relatórios, CRUD, API)   │
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>        ├────────────────────────────┤
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>        │  SQL que você escreve      │  ← aqui se aplicam as regras
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>        │  ('query', setQuery(),     │     das seções 7 a 9
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>        │   executeQuery, models)    │
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>        └─────────────┬──────────────┘
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>              ┌───────┴────────┐
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>          MySQL/MariaDB    PostgreSQL 15+
+</code></pre></div>
+<div class="admonition info">
+<p class="admonition-title">Qual banco eu escolho?</p>
+<p>O MySQL/MariaDB continua sendo o banco dos exemplos do livro e da maior parte desta documentação. Escolha o PostgreSQL se a sua organização já o usa ou se você precisa de algo próprio dele. As duas opções têm o mesmo suporte: cada alteração no Ragnos é testada nos dois.</p>
+</div>
+<h2 id="em-resumo">Em resumo</h2>
+<p>Se você já conhece o PostgreSQL, estes são os seis passos. Cada um é explicado em detalhe mais abaixo.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a> 1. PostgreSQL 15+ instalado          (seção 2)
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a> 2. Extensão PHP pgsql ativa          (seção 2)
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a> 3. Usuário e banco criados           (seção 3)
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a> 4. .env com DBDriver = Postgre       (seção 4)
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>    e charset = utf8
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a> 5. Scripts de sampledatabase/        (seção 5)
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>    postgresql/ carregados
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a> 6. php spark serve → admin / admin   (seção 6)
+</code></pre></div>
+<h2 id="1-versoes-suportadas">1. Versões suportadas</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Componente</th>
+<th style="text-align: left;">Versão</th>
+<th style="text-align: left;">Notas</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">PostgreSQL</td>
+<td style="text-align: left;"><strong>15, 16, 17, 18</strong></td>
+<td style="text-align: left;">O CI do Ragnos testa em cada alteração a mínima (15) e a mais recente (18). A 14 e as anteriores já não têm suporte oficial do PostgreSQL e não são testadas.</td>
+</tr>
+<tr>
+<td style="text-align: left;">PHP</td>
+<td style="text-align: left;">8.2 ou superior</td>
+<td style="text-align: left;">Igual ao MySQL.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Extensão do PHP</td>
+<td style="text-align: left;"><code>pgsql</code></td>
+<td style="text-align: left;">É a que o driver <code>Postgre</code> do CodeIgniter usa. <code>pdo_pgsql</code> <strong>não</strong> serve no lugar dela.</td>
+</tr>
+<tr>
+<td style="text-align: left;">CodeIgniter</td>
+<td style="text-align: left;">4.7 (incluído)</td>
+<td style="text-align: left;">O driver <code>Postgre</code> já vem com o framework.</td>
+</tr>
+</tbody>
+</table>
+<p>Para saber qual versão você tem:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>psql<span class="w"> </span>--version<span class="w">          </span><span class="c1"># versão do cliente</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>php<span class="w"> </span>-m<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>pgsql<span class="w">     </span><span class="c1"># deve imprimir "pgsql" (no Windows: php -m | findstr pgsql)</span>
+</code></pre></div>
+<h2 id="2-instalar-o-postgresql-e-a-extensao-do-php">2. Instalar o PostgreSQL e a extensão do PHP</h2>
+<h3 id="linux-ubuntu-debian">Linux (Ubuntu / Debian)</h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>sudo<span class="w"> </span>apt<span class="w"> </span>update
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> </span>postgresql<span class="w"> </span>php-pgsql
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>sudo<span class="w"> </span>systemctl<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>--now<span class="w"> </span>postgresql
+</code></pre></div>
+<p>Se você tem várias versões do PHP, instale a extensão da sua (por exemplo <code>php8.3-pgsql</code>) e reinicie o servidor web ou o PHP-FPM.</p>
+<div class="admonition warning">
+<p class="admonition-title">Confira a versão que a sua distribuição instala</p>
+<p>O Ubuntu 24.04 traz o PostgreSQL 16 e o Debian 12 traz o 15, por isso servem. <strong>O Ubuntu 22.04 traz o 14</strong>, que é antigo demais: nesse caso instale o PostgreSQL a partir do repositório oficial <code>apt.postgresql.org</code> (instruções em <a href="https://www.postgresql.org/download/linux/ubuntu/">postgresql.org/download</a>).</p>
+</div>
+<h3 id="macos-homebrew">macOS (Homebrew)</h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>brew<span class="w"> </span>install<span class="w"> </span>postgresql@18
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>brew<span class="w"> </span>services<span class="w"> </span>start<span class="w"> </span>postgresql@18
+</code></pre></div>
+<p>O PHP do Homebrew já inclui a extensão <code>pgsql</code>.</p>
+<h3 id="windows-laragon-xampp-ou-php-avulso">Windows (Laragon, XAMPP ou PHP avulso)</h3>
+<ol>
+<li>Baixe o instalador oficial em <a href="https://www.postgresql.org/download/windows/">postgresql.org/download/windows</a>. Ele inclui o servidor, o console <code>psql</code> e o pgAdmin. Durante a instalação ele pede uma senha para o usuário <code>postgres</code>: guarde-a.</li>
+<li>Ative a extensão do PHP:<ul>
+<li><strong>Laragon:</strong> menu → PHP → Extensões → marque <code>pgsql</code>.</li>
+<li><strong>XAMPP ou PHP avulso:</strong> abra o <code>php.ini</code>, procure a linha <code>;extension=pgsql</code>, tire o <code>;</code> e salve.</li>
+</ul>
+</li>
+<li>Reinicie o Apache (ou todo o Laragon).</li>
+<li>Confira com <code>php -m | findstr pgsql</code>.</li>
+</ol>
+<div class="admonition tip">
+<p class="admonition-title">Se o PHP não carrega a extensão no Windows</p>
+<p>A extensão precisa de <code>libpq.dll</code>, que vem na pasta do PHP. Se o Apache diz que não consegue carregar <code>pgsql</code>, verifique se <code>libpq.dll</code> está junto de <code>php.exe</code> e se você está editando o <code>php.ini</code> correto (o que <code>php --ini</code> indica).</p>
+</div>
+<h2 id="3-criar-o-usuario-e-o-banco-de-dados">3. Criar o usuário e o banco de dados</h2>
+<p>Convém que o Ragnos use o seu próprio usuário, dono do seu banco, em vez do superusuário <code>postgres</code>.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>   postgres (superusuário, só para administrar)
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>        │
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>        │ cria
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>        ▼
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>   role "ragnos" ──── dona de ────►  banco "ragnos"
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>   (usada pelo app)                  (tabelas do Ragnos e do seu sistema)
+</code></pre></div>
+<p>Abra o console do PostgreSQL como superusuário:</p>
+<ul>
+<li><strong>Linux:</strong> <code>sudo -u postgres psql</code></li>
+<li><strong>macOS (Homebrew):</strong> <code>psql postgres</code></li>
+<li><strong>Windows:</strong> menu Iniciar → <em>SQL Shell (psql)</em>; aceite os valores padrão e digite a senha de <code>postgres</code>.</li>
+</ul>
+<p>E execute:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="k">CREATE</span><span class="w"> </span><span class="k">ROLE</span><span class="w"> </span><span class="n">ragnos</span><span class="w"> </span><span class="n">LOGIN</span><span class="w"> </span><span class="n">PASSWORD</span><span class="w"> </span><span class="s1">'troque-esta-senha'</span><span class="p">;</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="k">CREATE</span><span class="w"> </span><span class="k">DATABASE</span><span class="w"> </span><span class="n">ragnos</span><span class="w"> </span><span class="k">OWNER</span><span class="w"> </span><span class="n">ragnos</span><span class="w"> </span><span class="k">ENCODING</span><span class="w"> </span><span class="s1">'UTF8'</span><span class="p">;</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="err">\</span><span class="n">q</span>
+</code></pre></div>
+<p>Confira se o novo usuário consegue entrar:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>psql<span class="w"> </span>-h<span class="w"> </span>localhost<span class="w"> </span>-U<span class="w"> </span>ragnos<span class="w"> </span>-d<span class="w"> </span>ragnos<span class="w"> </span>-c<span class="w"> </span><span class="s2">"SELECT version();"</span>
+</code></pre></div>
+<div class="admonition note">
+<p class="admonition-title">Se aparece <em>password authentication failed</em> ou <em>Peer authentication failed</em></p>
+<p>O PostgreSQL decide quem pode entrar com o arquivo <code>pg_hba.conf</code>. As instalações do Linux costumam usar <code>peer</code> para conexões locais por socket, mas <code>scram-sha-256</code> (senha) para <code>localhost</code>. Por isso convém conectar-se sempre com <code>-h localhost</code>, como o PHP fará. Verifique também se a senha é a do <code>CREATE ROLE</code>.</p>
+</div>
+<h2 id="4-configurar-o-env">4. Configurar o <code>.env</code></h2>
+<p>O <code>.env.example</code> traz este bloco comentado (opção 2). No seu <code>.env</code>, ponha <code>#</code> no início das 7 linhas do MySQL (opção 1), tire o <code>#</code> das linhas do PostgreSQL e digite a senha do passo 3, porque só pode haver uma conexão <code>default</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="na">database.default.hostname</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">localhost</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="na">database.default.database</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">ragnos</span>
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="na">database.default.username</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">ragnos</span>
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="na">database.default.password</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">troque-esta-senha</span>
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="na">database.default.DBDriver</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">Postgre</span>
+<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="na">database.default.DBPrefix</span><span class="w"> </span><span class="o">=</span>
+<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="na">database.default.port</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">5432</span>
+<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="na">database.default.charset</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">utf8</span>
+<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a><span class="na">database.default.DBCollat</span><span class="w"> </span><span class="o">=</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Chave</th>
+<th style="text-align: left;">Valor para PostgreSQL</th>
+<th style="text-align: left;">O que muda em relação ao MySQL</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>DBDriver</code></td>
+<td style="text-align: left;"><code>Postgre</code> (escrito exatamente assim)</td>
+<td style="text-align: left;">No MySQL é <code>MySQLi</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>port</code></td>
+<td style="text-align: left;"><code>5432</code></td>
+<td style="text-align: left;">No MySQL é <code>3306</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>charset</code></td>
+<td style="text-align: left;"><strong><code>utf8</code></strong></td>
+<td style="text-align: left;">O valor padrão do Ragnos é <code>utf8mb4</code>, que só existe no MySQL. Com <code>utf8mb4</code> a conexão falha com <em>invalid value for parameter "client_encoding"</em>. O <code>utf8</code> do PostgreSQL já aceita emojis e qualquer caractere.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>DBCollat</code></td>
+<td style="text-align: left;">vazio</td>
+<td style="text-align: left;">O PostgreSQL usa a collation do banco.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>schema</code></td>
+<td style="text-align: left;">(opcional) <code>public</code></td>
+<td style="text-align: left;">Só se as suas tabelas estão em outro esquema: <code>database.default.schema = meu_esquema</code>.</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition warning">
+<p class="admonition-title">Não misture as duas conexões</p>
+<p>Se você deixa ativas as linhas do MySQL e do PostgreSQL, vale a <strong>primeira</strong> que aparece no arquivo: como o bloco do MySQL vem antes, o Ragnos continuaria tentando se conectar ao MySQL. Se algo "não conecta", verifique primeiro se há um único <code>DBDriver</code> sem comentar.</p>
+</div>
+<h3 id="tabelas-em-varios-esquemas">Tabelas em vários esquemas</h3>
+<p>Você tem duas formas de trabalhar com esquemas diferentes de <code>public</code>:</p>
+<ol>
+<li><strong>Um esquema principal para todo o app:</strong> configure <code>database.default.schema = vendas</code> no <code>.env</code>. As tabelas de <code>public</code> continuam sendo encontradas.</li>
+<li><strong>Tabelas em vários esquemas ao mesmo tempo:</strong> indique o esquema em cada controlador com <code>$this-&gt;setTableName('vendas.faturas')</code>.</li>
+</ol>
+<p>O gerador aceita o mesmo nome:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>php<span class="w"> </span>spark<span class="w"> </span>ragnos:make<span class="w"> </span>Vendas/Faturas<span class="w"> </span>--table<span class="w"> </span>vendas.faturas
+</code></pre></div>
+<p>As relações conservam o esquema: uma chave estrangeira para <code>vendas.clientes</code> liga o dataset de <code>vendas.clientes</code>, mesmo que exista outra tabela <code>clientes</code> em <code>public</code>.</p>
+<h2 id="5-carregar-as-tabelas-do-ragnos-e-a-demo">5. Carregar as tabelas do Ragnos e a demo</h2>
+<p>Os scripts para PostgreSQL estão em <code>sampledatabase/postgresql/</code>. São os equivalentes dos do MySQL que estão um nível acima:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Script</th>
+<th style="text-align: left;">O que cria</th>
+<th style="text-align: left;">Obrigatório?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>ragnos_base.sql</code></td>
+<td style="text-align: left;">Usuários (<code>gen_usuarios</code>), grupos (<code>gen_gruposdeusuarios</code>), log de auditoria (<code>gen_audit_logs</code>) e sessões (<code>ci_sessions</code>). Cria o usuário <code>admin</code> / <code>admin</code>.</td>
+<td style="text-align: left;"><strong>Sim</strong></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>demo_classicmodels.sql</code></td>
+<td style="text-align: left;">As tabelas da loja de exemplo (clientes, empregados, produtos, pedidos, pagamentos...) com seus dados.</td>
+<td style="text-align: left;">Só se você quer a demo</td>
+</tr>
+</tbody>
+</table>
+<p>A partir da pasta do projeto:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>psql<span class="w"> </span>-h<span class="w"> </span>localhost<span class="w"> </span>-U<span class="w"> </span>ragnos<span class="w"> </span>-d<span class="w"> </span>ragnos<span class="w"> </span>-f<span class="w"> </span>sampledatabase/postgresql/ragnos_base.sql
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="c1"># Opcional: a demo Classicmodels</span>
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>psql<span class="w"> </span>-h<span class="w"> </span>localhost<span class="w"> </span>-U<span class="w"> </span>ragnos<span class="w"> </span>-d<span class="w"> </span>ragnos<span class="w"> </span>-f<span class="w"> </span>sampledatabase/postgresql/demo_classicmodels.sql
+</code></pre></div>
+<p>No Windows, se <code>psql</code> "não é reconhecido como um comando", acrescente <code>C:\Program Files\PostgreSQL\18\bin</code> ao <code>PATH</code> ou use o caminho completo. Você também pode abrir os arquivos no pgAdmin (<em>Query Tool</em> → abrir arquivo → executar).</p>
+<div class="admonition danger">
+<p class="admonition-title">Os scripts excluem e recriam suas tabelas</p>
+<p>São scripts de instalação inicial. Se você os executar de novo sobre um banco com dados, <strong>perde os usuários e o log de auditoria</strong> (e os dados da demo). Não os use para atualizar uma instalação existente.</p>
+</div>
+<p>Para conferir se foram carregados:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>psql<span class="w"> </span>-h<span class="w"> </span>localhost<span class="w"> </span>-U<span class="w"> </span>ragnos<span class="w"> </span>-d<span class="w"> </span>ragnos<span class="w"> </span>-c<span class="w"> </span><span class="s2">"\dt"</span>
+</code></pre></div>
+<p>Você deve ver pelo menos <code>gen_usuarios</code>, <code>gen_gruposdeusuarios</code>, <code>gen_audit_logs</code> e <code>ci_sessions</code>.</p>
+<div class="admonition note">
+<p class="admonition-title">E o <code>php spark migrate</code>?</p>
+<p>As tabelas base são criadas com o script, não com migrações. As migrações que o Ragnos traz servem para atualizar um banco criado com uma versão anterior (colunas e tabelas novas); em uma instalação nova o script já inclui tudo, por isso executá-las não muda nada. As suas próprias migrações funcionam no PostgreSQL, desde que usem o Forge do CodeIgniter e não SQL do MySQL.</p>
+</div>
+<h2 id="6-conferir-se-tudo-funciona">6. Conferir se tudo funciona</h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>php<span class="w"> </span>spark<span class="w"> </span>serve
+</code></pre></div>
+<p>Deixe esse terminal aberto e abra <code>http://localhost:8080</code> (para isso, <code>app.baseURL</code> deve ser <code>'http://localhost:8080/'</code>; com Laragon, XAMPP ou Apache, abra o endereço que você pôs em <code>app.baseURL</code>). Entre com <code>admin</code> / <code>admin</code> e <strong>troque essa senha</strong>. Se você carregou a demo, percorra o dashboard, os cadastros da loja e os relatórios: eles devem aparecer como no MySQL.</p>
+<p>Os geradores também funcionam com o PostgreSQL: <code>php spark ragnos:make</code> lê a tabela (incluída a chave primária) e <code>php spark ragnos:make:query</code> lê as colunas de uma consulta. Veja <a href="../../fundamentos/primeros_pasos/">Primeiros passos</a>.</p>
+<h2 id="7-a-regra-dos-nomes">7. A regra dos nomes</h2>
+<p>Esta é <strong>a diferença mais importante</strong> e a que mais erros causa.</p>
+<p>O PostgreSQL converte para minúsculas todo nome de tabela ou coluna que não esteja entre aspas duplas. O MySQL, ao contrário, respeita o que você escreve. Se uma coluna foi criada como <code>"customerName"</code> (com maiúscula), o PostgreSQL só a encontra se você a escrever entre aspas duplas:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a> A coluna se chama:     "customerName"
+<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>
+<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a> Você escreve:          SELECT customerName FROM customers
+<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a> O PostgreSQL entende:  SELECT customername FROM customers
+<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>                                ^^^^^^^^^^^^
+<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>                        ERROR: column "customername" does not exist
+<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a>
+<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a> Com aspas:             SELECT "customerName" FROM customers   ✔
+</code></pre></div>
+<p>Com nomes em minúsculas o problema não existe: <code>customer_name</code> é <code>customer_name</code> com ou sem aspas.</p>
+<h3 id="o-que-o-ragnos-faz-por-voce">O que o Ragnos faz por você</h3>
+<p>Todo o SQL que <strong>o Ragnos gera</strong> já põe as aspas necessárias. Isto funciona assim nos dois bancos, mesmo que os nomes tenham maiúsculas:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="x">$this-&gt;setTableName('customers');</span>
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="x">$this-&gt;setIdField('customerNumber');</span>
+<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="x">$this-&gt;addField('customerName', ['label' =&gt; 'Cliente']);</span>
+<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="x">$this-&gt;setTableFields(['customerName']);</span>
+<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a><span class="x">$this-&gt;modelo-&gt;builder()-&gt;where('salesRepEmployeeNumber', 1370);  // Query Builder: também põe as aspas</span>
+</code></pre></div>
+<p>As grades, as buscas, os formulários, os relatórios, a API, a auditoria e <code>addSearch()</code> não precisam de nada especial.</p>
+<h3 id="o-que-cabe-a-voce-cuidar">O que cabe a você cuidar</h3>
+<p>O SQL que você escreve à mão como texto. O Ragnos não o reescreve por conta própria, exceto as crases (veja abaixo). Estes são os lugares:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a> 'query' =&gt; '...'          em addField()           ┐
+<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a> setQuery('...')           em RQueryController     │  O Ragnos traduz
+<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a> executeQuery('...')                               │  as crases
+<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a> queryToAssocArray('...')                          │  automáticamente
+<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a> queryToAssocArrayParams('...')                    │
+<a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a> getCachedData('...')                              ┘
+<a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a>
+<a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a> $this-&gt;db-&gt;query('...')   nos seus models         ┐  use portableSql()
+<a id="__codelineno-15-9" name="__codelineno-15-9" href="#__codelineno-15-9"></a> where('...', null, false) com SQL escrito à mão   ┘
+</code></pre></div>
+<h3 id="qual-estilo-usar">Qual estilo usar</h3>
+<div class="admonition tip">
+<p class="admonition-title">Projeto novo ou esquema existente?</p>
+<ul>
+<li><strong>Projeto novo:</strong> nomeie tabelas e colunas em <strong>minúsculas com sublinhado</strong> (<code>customer_name</code>, <code>order_date</code>). Funciona nos dois bancos sem aspas nem tradução, e é a convenção habitual no PostgreSQL.</li>
+<li><strong>Esquema existente com maiúsculas</strong> (camelCase, como o Classicmodels): escreva os nomes <strong>entre crases</strong>, como faria no MySQL, e o Ragnos os adapta ao banco.</li>
+</ul>
+</div>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Estilo</th>
+<th style="text-align: left;">Exemplo</th>
+<th style="text-align: center;">MySQL</th>
+<th style="text-align: center;">PostgreSQL</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Minúsculas com sublinhado</strong> (recomendado em projetos novos)</td>
+<td style="text-align: left;"><code>concat(last_name, ', ', first_name)</code></td>
+<td style="text-align: center;">✔</td>
+<td style="text-align: center;">✔</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Crases</strong> (esquemas camelCase existentes)</td>
+<td style="text-align: left;"><code>concat(`lastName`, ', ', `firstName`)</code></td>
+<td style="text-align: center;">✔</td>
+<td style="text-align: center;">✔ (o Ragnos as troca por aspas duplas)</td>
+</tr>
+<tr>
+<td style="text-align: left;">Sem aspas com maiúsculas</td>
+<td style="text-align: left;"><code>concat(lastName, ', ', firstName)</code></td>
+<td style="text-align: center;">✔</td>
+<td style="text-align: center;">✘ "column lastname does not exist"</td>
+</tr>
+<tr>
+<td style="text-align: left;">Aspas duplas</td>
+<td style="text-align: left;"><code>concat("lastName", ', ', "firstName")</code></td>
+<td style="text-align: center;">✘ (no MySQL <code>"..."</code> é um texto)</td>
+<td style="text-align: center;">✔</td>
+</tr>
+</tbody>
+</table>
+<h3 id="como-funcionam-as-crases">Como funcionam as crases</h3>
+<p>No MySQL, o SQL chega ao banco sem alterações. No PostgreSQL, o Ragnos troca cada <code>`nome`</code> por <code>"nome"</code> logo antes de executá-lo:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a> Você escreve (uma única vez):
+<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>     SELECT `customerName`, `creditLimit` FROM customers WHERE `country` = 'USA'
+<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>
+<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a> O MySQL recebe:       SELECT `customerName`, `creditLimit` FROM customers WHERE `country` = 'USA'
+<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a> O PostgreSQL recebe:  SELECT "customerName", "creditLimit" FROM customers WHERE "country" = 'USA'
+</code></pre></div>
+<p>A tradução <strong>não toca</strong> no que está entre aspas simples (textos como <code>'USA'</code>) nem no que já está entre aspas duplas.</p>
+<h3 id="exemplos-antes-e-depois">Exemplos antes e depois</h3>
+<p><strong>Campo calculado com <code>'query'</code>:</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="x">// Antes (só MySQL)</span>
+<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a><span class="x">$this-&gt;addField('nomeCompleto', [</span>
+<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a><span class="x">    'label' =&gt; 'Nome completo',</span>
+<a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a><span class="x">    'query' =&gt; "concat(lastName, ', ', firstName)",</span>
+<a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a><span class="x">]);</span>
+<a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a>
+<a id="__codelineno-17-7" name="__codelineno-17-7" href="#__codelineno-17-7"></a><span class="x">// Depois (MySQL e PostgreSQL)</span>
+<a id="__codelineno-17-8" name="__codelineno-17-8" href="#__codelineno-17-8"></a><span class="x">$this-&gt;addField('nomeCompleto', [</span>
+<a id="__codelineno-17-9" name="__codelineno-17-9" href="#__codelineno-17-9"></a><span class="x">    'label' =&gt; 'Nome completo',</span>
+<a id="__codelineno-17-10" name="__codelineno-17-10" href="#__codelineno-17-10"></a><span class="x">    'query' =&gt; "concat(`lastName`, ', ', `firstName`)",</span>
+<a id="__codelineno-17-11" name="__codelineno-17-11" href="#__codelineno-17-11"></a><span class="x">]);</span>
+</code></pre></div>
+<p><strong>Opções de um dropdown com <code>queryToAssocArray()</code>:</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="x">// Antes (só MySQL)</span>
+<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a><span class="x">$empregados = queryToAssocArray(</span>
+<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a><span class="x">    "SELECT employeeNumber, CONCAT(lastName, ', ', firstName) AS name FROM employees",</span>
+<a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a><span class="x">    'employeeNumber', 'name'</span>
+<a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a><span class="x">);</span>
+<a id="__codelineno-18-6" name="__codelineno-18-6" href="#__codelineno-18-6"></a>
+<a id="__codelineno-18-7" name="__codelineno-18-7" href="#__codelineno-18-7"></a><span class="x">// Depois (MySQL e PostgreSQL)</span>
+<a id="__codelineno-18-8" name="__codelineno-18-8" href="#__codelineno-18-8"></a><span class="x">$empregados = queryToAssocArray(</span>
+<a id="__codelineno-18-9" name="__codelineno-18-9" href="#__codelineno-18-9"></a><span class="x">    "SELECT `employeeNumber`, CONCAT(`lastName`, ', ', `firstName`) AS name FROM employees",</span>
+<a id="__codelineno-18-10" name="__codelineno-18-10" href="#__codelineno-18-10"></a><span class="x">    'employeeNumber', 'name'</span>
+<a id="__codelineno-18-11" name="__codelineno-18-11" href="#__codelineno-18-11"></a><span class="x">);</span>
+</code></pre></div>
+<p><strong>Consulta de um <code>RQueryController</code>:</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a><span class="x">// Depois (MySQL e PostgreSQL)</span>
+<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a><span class="x">$this-&gt;setQuery("</span>
+<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a><span class="x">    SELECT c.`customerNumber`, c.`customerName`, SUM(p.amount) AS `totalPago`</span>
+<a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a><span class="x">    FROM customers c</span>
+<a id="__codelineno-19-5" name="__codelineno-19-5" href="#__codelineno-19-5"></a><span class="x">    JOIN payments p ON p.`customerNumber` = c.`customerNumber`</span>
+<a id="__codelineno-19-6" name="__codelineno-19-6" href="#__codelineno-19-6"></a><span class="x">    GROUP BY c.`customerNumber`, c.`customerName`</span>
+<a id="__codelineno-19-7" name="__codelineno-19-7" href="#__codelineno-19-7"></a><span class="x">");</span>
+</code></pre></div>
+<p><strong>SQL próprio em um model, com <code>portableSql()</code>:</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="x">$sql = 'SELECT o.`orderNumber`, SUM(od.`priceEach` * od.`quantityOrdered`) AS `Total`</span>
+<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a><span class="x">        FROM orders o</span>
+<a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a><span class="x">        JOIN orderdetails od ON o.`orderNumber` = od.`orderNumber`</span>
+<a id="__codelineno-20-4" name="__codelineno-20-4" href="#__codelineno-20-4"></a><span class="x">        GROUP BY o.`orderNumber`';</span>
+<a id="__codelineno-20-5" name="__codelineno-20-5" href="#__codelineno-20-5"></a>
+<a id="__codelineno-20-6" name="__codelineno-20-6" href="#__codelineno-20-6"></a><span class="x">return $this-&gt;db-&gt;query(portableSql($sql))-&gt;getResultArray();</span>
+</code></pre></div>
+<p><strong>Condição escrita à mão em <code>_filters()</code>:</strong></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a><span class="x">public function _filters()</span>
+<a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a><span class="x">{</span>
+<a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a><span class="x">    // Com nome de coluna e valor, o Query Builder põe as aspas sozinho:</span>
+<a id="__codelineno-21-4" name="__codelineno-21-4" href="#__codelineno-21-4"></a><span class="x">    $this-&gt;modelo-&gt;builder()-&gt;where('salesRepEmployeeNumber', 1370);</span>
+<a id="__codelineno-21-5" name="__codelineno-21-5" href="#__codelineno-21-5"></a>
+<a id="__codelineno-21-6" name="__codelineno-21-6" href="#__codelineno-21-6"></a><span class="x">    // Com SQL escrito à mão (terceiro parâmetro false), use portableSql():</span>
+<a id="__codelineno-21-7" name="__codelineno-21-7" href="#__codelineno-21-7"></a><span class="x">    $this-&gt;modelo-&gt;builder()-&gt;where(portableSql('`creditLimit` &gt; 50000'), null, false);</span>
+<a id="__codelineno-21-8" name="__codelineno-21-8" href="#__codelineno-21-8"></a><span class="x">}</span>
+</code></pre></div>
+<div class="admonition tip">
+<p class="admonition-title">Os aliases também contam</p>
+<p>O PostgreSQL também passa para minúsculas os aliases sem aspas: <code>AS Total</code> chega ao PHP como <code>total</code>. Se a sua view lê <code>$linha['Total']</code>, escreva o alias como <code>AS `Total`</code> (ou use aliases em minúsculas).</p>
+</div>
+<h2 id="8-diferencas-em-relacao-ao-mysql-que-voce-deve-conhecer">8. Diferenças em relação ao MySQL que você deve conhecer</h2>
+<p>O Ragnos cuida dessas diferenças no SQL que gera. <strong>No seu próprio SQL</strong>, quem precisa levá-las em conta é você.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Tema</th>
+<th style="text-align: left;">MySQL / MariaDB</th>
+<th style="text-align: left;">PostgreSQL</th>
+<th style="text-align: left;">O que fazer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Maiúsculas ao comparar</strong></td>
+<td style="text-align: left;"><code>WHERE name = 'ana'</code> encontra "Ana" (a collation habitual não distingue maiúsculas)</td>
+<td style="text-align: left;"><code>=</code> e <code>LIKE</code> distinguem maiúsculas <strong>sim</strong></td>
+<td style="text-align: left;">Compare com <code>LOWER(col) = LOWER(?)</code>. A busca da grade e o filtro "contém" do relatório já fazem isso.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Textos entre aspas</strong></td>
+<td style="text-align: left;"><code>'texto'</code> ou <code>"texto"</code></td>
+<td style="text-align: left;">Só <code>'texto'</code>; <code>"texto"</code> é um nome de coluna</td>
+<td style="text-align: left;">Use sempre aspas simples para textos.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Texto vazio em números ou datas</strong></td>
+<td style="text-align: left;"><code>''</code> vira <code>0</code> ou data zero (sem modo estrito)</td>
+<td style="text-align: left;">Erro: <em>invalid input syntax for type integer: ""</em></td>
+<td style="text-align: left;">Use <code>NULL</code>. Os formulários do Ragnos já gravam <code>NULL</code> nesses casos.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>GROUP BY</strong></td>
+<td style="text-align: left;">Permite colunas que não estão no <code>GROUP BY</code></td>
+<td style="text-align: left;">Exige agrupar por toda coluna que não esteja em uma função de agregação</td>
+<td style="text-align: left;">Acrescente todas as colunas ao <code>GROUP BY</code> (o exemplo de <code>setQuery()</code> acima faz isso).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Espaços no final</strong></td>
+<td style="text-align: left;"><code>'Norway' = 'Norway  '</code> é verdadeiro</td>
+<td style="text-align: left;">São diferentes</td>
+<td style="text-align: left;">Use <code>TRIM()</code> se agrupa ou compara texto com espaços.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Booleanos</strong></td>
+<td style="text-align: left;"><code>TINYINT(1)</code> com 1/0</td>
+<td style="text-align: left;">Tipo <code>boolean</code>; <code>boolean = 1</code> é um erro</td>
+<td style="text-align: left;">Um campo <code>switch</code> do Ragnos funciona com <code>boolean</code> nativo, <code>SMALLINT</code> ou <code>CHAR(1)</code>. No seu SQL compare com <code>TRUE</code>/<code>FALSE</code> ou com <code>'1'</code>/<code>'0'</code> entre aspas.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Concatenar</strong></td>
+<td style="text-align: left;"><code>CONCAT(a, b)</code>; <code>||</code> é o "ou" lógico</td>
+<td style="text-align: left;"><code>CONCAT(a, b)</code> ou <code>a || b</code></td>
+<td style="text-align: left;">Use <code>CONCAT()</code>, que serve nos dois.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Paginação</strong></td>
+<td style="text-align: left;"><code>LIMIT 10, 20</code></td>
+<td style="text-align: left;">Só <code>LIMIT 20 OFFSET 10</code></td>
+<td style="text-align: left;">Use <code>LIMIT ... OFFSET ...</code>, que serve nos dois.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Autoincremento</strong></td>
+<td style="text-align: left;"><code>AUTO_INCREMENT</code></td>
+<td style="text-align: left;"><code>SERIAL</code> ou <code>GENERATED ... AS IDENTITY</code> (usam uma sequência)</td>
+<td style="text-align: left;">Se você insere linhas com ID explícito (importações), ajuste a sequência no final (veja a seção 13).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Tipos estritos</strong></td>
+<td style="text-align: left;">Converte tipos sem avisar (<code>WHERE id = '12abc'</code>)</td>
+<td style="text-align: left;">Recusa comparações entre tipos incompatíveis</td>
+<td style="text-align: left;">Compare números com números e textos com textos.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>ENUM</code></strong></td>
+<td style="text-align: left;">Tipo de coluna</td>
+<td style="text-align: left;">Não existe como no MySQL</td>
+<td style="text-align: left;">Use <code>VARCHAR</code> com uma restrição <code>CHECK</code>, ou um dropdown do Ragnos com suas opções.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Erros em uma transação</strong></td>
+<td style="text-align: left;">A transação continua</td>
+<td style="text-align: left;">Após um erro, todo o resto falha com <em>current transaction is aborted</em> até o <code>ROLLBACK</code></td>
+<td style="text-align: left;">Procure o <strong>primeiro</strong> erro no log: os seguintes são consequência.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="o-que-o-ragnos-iguala-nos-seis-bancos">O que o Ragnos iguala nos seis bancos</h3>
+<p>Nas telas que o Ragnos gera (grade, formulário, API e relatórios) o resultado é o mesmo no MySQL/MariaDB, PostgreSQL, SQLite, Oracle, Firebird e SQL Server (o guia do <a href="../oracle/">Oracle</a> explica as particularidades dele):</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Tema</th>
+<th style="text-align: left;">Comportamento nos seis bancos</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Busca</strong></td>
+<td style="text-align: left;">A grade, o filtro "contém" do relatório e <code>sFilter</code> com <code>like</code> não distinguem maiúsculas <strong>nem acentos</strong>: "angela" encontra "Ângela".</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Ordem</strong></td>
+<td style="text-align: left;">As colunas de texto são ordenadas sem distinguir maiúsculas. Os vazios (<code>NULL</code>) vão primeiro ao ordenar do menor para o maior e no final do maior para o menor, como no MySQL. Se duas linhas empatam, a chave primária desempata, por isso as páginas não repetem nem pulam linhas.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Relações vazias</strong></td>
+<td style="text-align: left;">Um campo de busca sem valor aparece vazio (antes o PostgreSQL e o SQLite mostravam restos como <code>", "</code>).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Números</strong></td>
+<td style="text-align: left;">Chegam como texto, com os decimais da sua coluna (<code>21000.00</code>), igual ao MySQL.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Datas e valores</strong></td>
+<td style="text-align: left;">Um campo <code>date</code>/<code>datetime</code> só aceita datas reais e as grava como <code>AAAA-MM-DD</code>; um campo de dinheiro só aceita números. Um vazio é gravado como <code>NULL</code> se a coluna o aceita.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Erros do banco</strong></td>
+<td style="text-align: left;">O usuário vê uma mensagem clara ("Já existe um registro com esse valor; ele deve ser único.", "Não é possível excluir: existem outros registros que dependem deste."...). O detalhe técnico fica em <code>writable/logs/</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Transações</strong></td>
+<td style="text-align: left;">Se um hook ou a auditoria falha, a gravação é desfeita ou conservada do mesmo jeito nos seis bancos (antes o PostgreSQL podia perder o registro sem avisar).</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition note">
+<p class="admonition-title">Mudanças que você também notará no MySQL</p>
+<p>Para igualar os bancos, no MySQL um campo vazio em uma coluna de número ou data que aceita <code>NULL</code> agora é gravado como <code>NULL</code> (antes <code>0</code> ou data zero), e os campos de data e dinheiro são validados mesmo que você não lhes ponha regras.</p>
+</div>
+<div class="admonition tip">
+<p class="admonition-title">Ordem dos campos calculados</p>
+<p>A ordem de um campo calculado com o seu próprio SQL (<code>setQuery()</code>, <code>'query'</code>) é decidida pela collation do banco. Se você criou o banco com <code>LC_COLLATE = 'C'</code>, as maiúsculas vêm antes das minúsculas. Para uma ordem natural crie o banco com uma collation de idioma, por exemplo <code>CREATE DATABASE ragnos ... LC_COLLATE 'pt_BR.UTF-8' LC_CTYPE 'pt_BR.UTF-8' TEMPLATE template0;</code>.</p>
+</div>
+<h2 id="9-funcoes-que-mudam-entre-bancos">9. Funções que mudam entre bancos</h2>
+<p>O Ragnos <strong>não traduz funções</strong>, só os nomes entre crases. Se o seu SQL usa funções próprias do MySQL, você tem dois caminhos: usar a forma padrão que serve nos dois, ou fazer um ramo por banco.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">MySQL</th>
+<th style="text-align: left;">PostgreSQL</th>
+<th style="text-align: left;">Há forma comum?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>IFNULL(a, b)</code></td>
+<td style="text-align: left;"><code>COALESCE(a, b)</code></td>
+<td style="text-align: left;">Sim: <code>COALESCE</code> serve nos dois</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>NOW()</code>, <code>CURDATE()</code></td>
+<td style="text-align: left;"><code>NOW()</code>, <code>CURRENT_DATE</code></td>
+<td style="text-align: left;">Sim: <code>CURRENT_DATE</code> / <code>CURRENT_TIMESTAMP</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>YEAR(f)</code> / <code>MONTH(f)</code></td>
+<td style="text-align: left;"><code>EXTRACT(YEAR FROM f)</code> / <code>EXTRACT(MONTH FROM f)</code></td>
+<td style="text-align: left;">Sim: <code>EXTRACT</code> também existe no MySQL</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>MONTHNAME(f)</code></td>
+<td style="text-align: left;"><code>TO_CHAR(f, 'FMMonth')</code></td>
+<td style="text-align: left;">Não: ramo por banco</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>DATE_FORMAT(f, '%Y-%m')</code></td>
+<td style="text-align: left;"><code>TO_CHAR(f, 'YYYY-MM')</code></td>
+<td style="text-align: left;">Não: ramo por banco</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>DATE_SUB(f, INTERVAL 6 MONTH)</code></td>
+<td style="text-align: left;"><code>f - INTERVAL '6 months'</code></td>
+<td style="text-align: left;">Não: ramo por banco</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GROUP_CONCAT(x SEPARATOR ', ')</code></td>
+<td style="text-align: left;"><code>STRING_AGG(x, ', ')</code></td>
+<td style="text-align: left;">Não: ramo por banco</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>IF(c, a, b)</code></td>
+<td style="text-align: left;"><code>CASE WHEN c THEN a ELSE b END</code></td>
+<td style="text-align: left;">Sim: <code>CASE</code> serve nos dois</td>
+</tr>
+</tbody>
+</table>
+<p>Para fazer um ramo por banco, pergunte ao model com <code>isPostgres()</code> (ou à conexão com <code>getPlatform()</code>):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a><span class="x">private function ano(string $col): string</span>
+<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a><span class="x">{</span>
+<a id="__codelineno-22-3" name="__codelineno-22-3" href="#__codelineno-22-3"></a><span class="x">    return $this-&gt;db-&gt;getPlatform() === 'Postgre'</span>
+<a id="__codelineno-22-4" name="__codelineno-22-4" href="#__codelineno-22-4"></a><span class="x">        ? "EXTRACT(YEAR FROM {$col})"</span>
+<a id="__codelineno-22-5" name="__codelineno-22-5" href="#__codelineno-22-5"></a><span class="x">        : "YEAR({$col})";</span>
+<a id="__codelineno-22-6" name="__codelineno-22-6" href="#__codelineno-22-6"></a><span class="x">}</span>
+<a id="__codelineno-22-7" name="__codelineno-22-7" href="#__codelineno-22-7"></a>
+<a id="__codelineno-22-8" name="__codelineno-22-8" href="#__codelineno-22-8"></a><span class="x">private function rotuloMes(string $col): string</span>
+<a id="__codelineno-22-9" name="__codelineno-22-9" href="#__codelineno-22-9"></a><span class="x">{</span>
+<a id="__codelineno-22-10" name="__codelineno-22-10" href="#__codelineno-22-10"></a><span class="x">    return $this-&gt;db-&gt;getPlatform() === 'Postgre'</span>
+<a id="__codelineno-22-11" name="__codelineno-22-11" href="#__codelineno-22-11"></a><span class="x">        ? "TO_CHAR({$col}, 'YYYY-MM')"</span>
+<a id="__codelineno-22-12" name="__codelineno-22-12" href="#__codelineno-22-12"></a><span class="x">        : "DATE_FORMAT({$col}, '%Y-%m')";</span>
+<a id="__codelineno-22-13" name="__codelineno-22-13" href="#__codelineno-22-13"></a><span class="x">}</span>
+</code></pre></div>
+<p>O model <code>app/Models/Dashboard.php</code> da demo é um exemplo completo: todos os gráficos do dashboard usam esses ramos.</p>
+<h2 id="10-desempenho-e-indices">10. Desempenho e índices</h2>
+<p>Para que a busca da grade não distinga maiúsculas nem acentos, no PostgreSQL o Ragnos busca assim (aqui, <code>garcía</code>):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a><span class="k">LOWER</span><span class="p">(</span><span class="k">CAST</span><span class="p">((</span><span class="ss">"customers"</span><span class="p">.</span><span class="ss">"customerName"</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="nb">TEXT</span><span class="p">))</span><span class="w"> </span><span class="k">LIKE</span><span class="w"> </span><span class="s1">'%g_r___%'</span>
+<a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a><span class="k">AND</span><span class="w"> </span><span class="k">TRANSLATE</span><span class="p">(</span><span class="k">LOWER</span><span class="p">(</span><span class="k">CAST</span><span class="p">((</span><span class="ss">"customers"</span><span class="p">.</span><span class="ss">"customerName"</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="nb">TEXT</span><span class="p">)),</span><span class="w"> </span><span class="s1">'áéíóúüñàèìòùâêîôûäëïöçãõÁÉÍÓÚÜÑÀÈÌÒÙÂÊÎÔÛÄËÏÖÇÃÕ'</span><span class="p">,</span><span class="w"> </span><span class="s1">'aeiouunaeiouaeiouaeiocaoaeiouunaeiouaeiouaeiocao'</span><span class="p">)</span><span class="w"> </span><span class="k">LIKE</span><span class="w"> </span><span class="s1">'%garcia%'</span>
+</code></pre></div>
+<p>A primeira linha descarta quase todas as linhas com pouco trabalho: o <code>_</code> ocupa o lugar de cada letra que poderia ter acento. Tirar os acentos é o mais caro, e só é feito com as linhas que passam por esse filtro.</p>
+<h3 id="indices-de-trigramas-pg_trgm-opcionais">Índices de trigramas (<code>pg_trgm</code>), opcionais</h3>
+<p>Um índice normal não ajuda um <code>LIKE '%texto%'</code> (no MySQL também não). O PostgreSQL oferece índices de trigramas, que aceleram esse tipo de busca, e o Ragnos os aproveita se existem:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a><span class="k">CREATE</span><span class="w"> </span><span class="n">EXTENSION</span><span class="w"> </span><span class="k">IF</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">EXISTS</span><span class="w"> </span><span class="n">pg_trgm</span><span class="p">;</span>
+<a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a>
+<a id="__codelineno-24-3" name="__codelineno-24-3" href="#__codelineno-24-3"></a><span class="k">CREATE</span><span class="w"> </span><span class="k">INDEX</span><span class="w"> </span><span class="n">customers_name_trgm</span>
+<a id="__codelineno-24-4" name="__codelineno-24-4" href="#__codelineno-24-4"></a><span class="w">    </span><span class="k">ON</span><span class="w"> </span><span class="n">customers</span><span class="w"> </span><span class="k">USING</span><span class="w"> </span><span class="n">gin</span><span class="w"> </span><span class="p">(</span><span class="k">TRANSLATE</span><span class="p">(</span><span class="k">LOWER</span><span class="p">(</span><span class="k">CAST</span><span class="p">((</span><span class="ss">"customerName"</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="nb">TEXT</span><span class="p">)),</span>
+<a id="__codelineno-24-5" name="__codelineno-24-5" href="#__codelineno-24-5"></a><span class="w">        </span><span class="s1">'áéíóúüñàèìòùâêîôûäëïöçãõÁÉÍÓÚÜÑÀÈÌÒÙÂÊÎÔÛÄËÏÖÇÃÕ'</span><span class="p">,</span><span class="w"> </span><span class="s1">'aeiouunaeiouaeiouaeiocaoaeiouunaeiouaeiouaeiocao'</span><span class="p">)</span><span class="w"> </span><span class="n">gin_trgm_ops</span><span class="p">);</span>
+</code></pre></div>
+<p>Foi isto que mudou no teste, na tela de clientes da demo e buscando em todas as colunas:</p>
+<table>
+<thead>
+<tr>
+<th>Com um milhão de clientes</th>
+<th>Sem índices</th>
+<th>Com índices</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Buscar um cliente concreto</td>
+<td>0,3 s</td>
+<td>0,05 s</td>
+</tr>
+<tr>
+<td>Buscar um texto que quase ninguém tem</td>
+<td>0,3 s</td>
+<td>0,02 s</td>
+</tr>
+<tr>
+<td>Buscar um texto que 142.857 clientes têm</td>
+<td>0,5 s</td>
+<td>0,4 a 0,5 s</td>
+</tr>
+<tr>
+<td>Espaço em disco (a tabela ocupa 137 MB)</td>
+<td>0</td>
+<td>63 MB a mais, dois índices</td>
+</tr>
+<tr>
+<td>Salvar um registro, dentro do banco</td>
+<td>0,3 ms</td>
+<td>0,4 ms</td>
+</tr>
+<tr>
+<td>Inserir 5.000 linhas de uma vez</td>
+<td>0,06 a 0,08 s</td>
+<td>0,13 s</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Quando criá-los.</strong> Com menos de algumas centenas de milhares de linhas não fazem falta: com 100.000 clientes, uma busca leva menos de 0,2 s sem eles. Valem a pena em tabelas maiores em que as pessoas buscam o dia todo um registro concreto. Não ajudam com textos que aparecem em muitas linhas, nem com buscas de uma ou duas letras.</p>
+<p><strong>O que devem cobrir.</strong> Se o usuário busca em todas as colunas, o PostgreSQL só usa os índices quando <strong>cada</strong> coluna de texto da grade tem o seu; com uma única sem índice, ele percorre a tabela. Se o usuário escolhe uma coluna no campo de busca, basta o dessa coluna. Além disso:</p>
+<ul>
+<li>O texto de uma relação (<code>addSearch</code>) não precisa de um índice de trigramas, só do índice normal da chave estrangeira.</li>
+<li>Em um campo calculado, use <code>||</code> em vez de <code>concat()</code>: o PostgreSQL não permite <code>concat()</code> em um índice. Na demo, <code>Contacto</code> ficaria como <code>`contactLastName` || ', ' || `contactFirstName`</code>. Com <code>||</code>, se uma das partes é nula, o resultado é nulo. Faça isso só se a sua aplicação usa sempre o PostgreSQL: no MySQL e no MariaDB, <code>||</code> significa "ou".</li>
+</ul>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a><span class="k">CREATE</span><span class="w"> </span><span class="k">INDEX</span><span class="w"> </span><span class="n">customers_contact_trgm</span>
+<a id="__codelineno-25-2" name="__codelineno-25-2" href="#__codelineno-25-2"></a><span class="w">    </span><span class="k">ON</span><span class="w"> </span><span class="n">customers</span><span class="w"> </span><span class="k">USING</span><span class="w"> </span><span class="n">gin</span><span class="w"> </span><span class="p">(</span><span class="k">TRANSLATE</span><span class="p">(</span><span class="k">LOWER</span><span class="p">(</span><span class="k">CAST</span><span class="p">((</span><span class="ss">"contactLastName"</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="s1">', '</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="ss">"contactFirstName"</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="nb">TEXT</span><span class="p">)),</span>
+<a id="__codelineno-25-3" name="__codelineno-25-3" href="#__codelineno-25-3"></a><span class="w">        </span><span class="s1">'áéíóúüñàèìòùâêîôûäëïöçãõÁÉÍÓÚÜÑÀÈÌÒÙÂÊÎÔÛÄËÏÖÇÃÕ'</span><span class="p">,</span><span class="w"> </span><span class="s1">'aeiouunaeiouaeiouaeiocaoaeiouunaeiouaeiouaeiocao'</span><span class="p">)</span><span class="w"> </span><span class="n">gin_trgm_ops</span><span class="p">);</span>
+</code></pre></div>
+<ul>
+<li>Uma data também não pode ser indexada assim. Se a grade mostra uma, o índice só serve ao buscar em uma coluna concreta.</li>
+</ul>
+<p>A expressão do índice deve ser igual à que o Ragnos gera. Confira com <code>EXPLAIN ANALYZE</code> se a consulta o usa: deve aparecer <code>Bitmap Index Scan</code> com o nome do seu índice.</p>
+<h2 id="11-ferramentas-para-administrar-o-banco">11. Ferramentas para administrar o banco</h2>
+<div class="admonition success">
+<p class="admonition-title">Recomendado: PyroStudio, do mesmo autor do Ragnos</p>
+<p>O <a href="https://github.com/cgarciagl/PyroStudio"><strong>PyroStudio</strong></a>, o cliente de desktop do autor do Ragnos, também se conecta ao <strong>PostgreSQL</strong>, além de MariaDB, MySQL, SQLite, Oracle, Firebird e SQL Server. Assim você usa a mesma ferramenta com qualquer um dos bancos do Ragnos. Baixe-o em <a href="https://github.com/cgarciagl/PyroStudio/releases">Releases</a> e consulte o <a href="../../herramientas/pyrostudio/">guia do PyroStudio</a>.</p>
+</div>
+<p>Outras opções:</p>
+<ul>
+<li><strong>pgAdmin</strong>: vem com o instalador do Windows e existe para macOS e Linux.</li>
+<li><strong>DBeaver</strong>: gratuito, multiplataforma, serve para MySQL e PostgreSQL.</li>
+<li><strong>psql</strong>: o console oficial; útil para carregar scripts e para servidores.</li>
+</ul>
+<p>Em produção, se a porta 5432 não está aberta (o normal em uma hospedagem compartilhada), o PyroStudio se conecta por um <strong>túnel HTTP</strong>: você envia <code>tunnel/pyro_tunnel_pgsql.php</code> junto com a sua aplicação e administra o banco por HTTPS. Esse túnel usa a extensão nativa <code>pgsql</code> do PHP, a mesma que o Ragnos usa, por isso não é preciso ativar mais nada. Os detalhes estão no <a href="../despliegue/">guia de implantação</a>. Se você tem acesso SSH, também pode abrir um túnel SSH (<code>ssh -L 5432:localhost:5432 usuario@servidor</code>).</p>
+<h2 id="12-passar-um-banco-existente-do-mysql-para-o-postgresql">12. Passar um banco existente do MySQL para o PostgreSQL</h2>
+<p>O Ragnos não migra dados entre bancos. A ferramenta habitual é o <a href="https://pgloader.io/">pgloader</a>, que copia tabelas, dados e índices:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a>pgloader<span class="w"> </span>mysql://usuario:senha@localhost/meu_banco<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-26-2" name="__codelineno-26-2" href="#__codelineno-26-2"></a><span class="w">         </span>postgresql://ragnos:senha@localhost/ragnos
+</code></pre></div>
+<p>Leve em conta três coisas:</p>
+<ol>
+<li><strong>Maiúsculas.</strong> Por padrão o pgloader converte os nomes para minúsculas. Se você quer conservar um esquema camelCase, use a opção <code>quote identifiers</code> em um arquivo de comandos do pgloader. Se prefere passar para minúsculas, lembre-se de mudar também os nomes nos seus controladores.</li>
+<li><strong>Tabelas do Ragnos.</strong> Crie primeiro as tabelas base com <code>ragnos_base.sql</code> e migre só as do seu sistema, ou migre também <code>gen_usuarios</code> para conservar os usuários.</li>
+<li><strong>Sequências.</strong> Verifique se as sequências dos autoincrementos continuam depois do último ID (veja a seção seguinte).</li>
+</ol>
+<p>Depois, revise o seu próprio SQL com as seções 7 a 9.</p>
+<h2 id="13-solucao-de-problemas">13. Solução de problemas</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Mensagem</th>
+<th style="text-align: left;">Causa</th>
+<th style="text-align: left;">Solução</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><em>Call to undefined function pg_connect()</em></td>
+<td style="text-align: left;">A extensão <code>pgsql</code> não está ativa</td>
+<td style="text-align: left;">Ative-a (seção 2) e reinicie o servidor web.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><em>invalid value for parameter "client_encoding": "utf8mb4"</em></td>
+<td style="text-align: left;"><code>charset</code> do MySQL</td>
+<td style="text-align: left;"><code>database.default.charset = utf8</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><em>Connection refused</em> / <em>could not connect to server</em></td>
+<td style="text-align: left;">O PostgreSQL não está rodando ou a porta não é a 5432</td>
+<td style="text-align: left;">Inicie o serviço e confira <code>port</code> no <code>.env</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><em>password authentication failed for user</em> / <em>Peer authentication failed</em></td>
+<td style="text-align: left;">Senha incorreta ou <code>pg_hba.conf</code></td>
+<td style="text-align: left;">Confira a senha e conecte-se com <code>-h localhost</code> (seção 3).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><em>relation "gen_usuarios" does not exist</em></td>
+<td style="text-align: left;">Você não carregou <code>ragnos_base.sql</code>, ou está em outro banco ou esquema</td>
+<td style="text-align: left;">Carregue o script (seção 5) e confira <code>database</code> e <code>schema</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><em>permission denied for table ...</em></td>
+<td style="text-align: left;">As tabelas são de outro usuário (você as criou como <code>postgres</code>)</td>
+<td style="text-align: left;">Carregue-as com o usuário do app ou execute <code>ALTER TABLE ... OWNER TO ragnos</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><em>column "customername" does not exist</em> (em minúsculas)</td>
+<td style="text-align: left;">Um nome camelCase sem aspas no seu SQL</td>
+<td style="text-align: left;">Escreva-o entre crases (seção 7).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><em>function year(date) does not exist</em>, <em>function date_format... does not exist</em></td>
+<td style="text-align: left;">Função própria do MySQL</td>
+<td style="text-align: left;">Use a forma comum ou um ramo por banco (seção 9).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><em>invalid input syntax for type integer: ""</em></td>
+<td style="text-align: left;">Um <code>''</code> em uma coluna numérica no seu SQL</td>
+<td style="text-align: left;">Use <code>NULL</code> (seção 8).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><em>column "x" must appear in the GROUP BY clause</em></td>
+<td style="text-align: left;"><code>GROUP BY</code> incompleto</td>
+<td style="text-align: left;">Acrescente a coluna ao <code>GROUP BY</code> (seção 8).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><em>operator does not exist: boolean = integer</em></td>
+<td style="text-align: left;">Você compara um <code>boolean</code> com <code>1</code></td>
+<td style="text-align: left;">Compare com <code>TRUE</code> ou com <code>'1'</code> entre aspas.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><em>duplicate key value violates unique constraint "..._pkey"</em> ao incluir</td>
+<td style="text-align: left;">A sequência ficou para trás depois de uma importação com IDs explícitos</td>
+<td style="text-align: left;"><code>SELECT setval(pg_get_serial_sequence('tabela', 'id'), (SELECT MAX(id) FROM tabela));</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><em>current transaction is aborted</em></td>
+<td style="text-align: left;">Um erro anterior na mesma transação</td>
+<td style="text-align: left;">Procure o primeiro erro em <code>writable/logs/</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;">A busca não encontra "Ana" ao digitar "ana" na <strong>sua</strong> consulta</td>
+<td style="text-align: left;"><code>=</code> e <code>LIKE</code> distinguem maiúsculas</td>
+<td style="text-align: left;"><code>LOWER(col) LIKE LOWER(...)</code> (seção 8).</td>
+</tr>
+<tr>
+<td style="text-align: left;">Um alias chega em minúsculas (<code>$linha['total']</code> em vez de <code>$linha['Total']</code>)</td>
+<td style="text-align: left;">Alias sem aspas</td>
+<td style="text-align: left;"><code>AS `Total`</code> (seção 7).</td>
+</tr>
+</tbody>
+</table>
+<p>Se o erro não está na tabela, veja <code>writable/logs/</code>: o CodeIgniter guarda ali a consulta completa que falhou.</p>
+<h2 id="14-executar-os-testes-com-o-postgresql">14. Executar os testes com o PostgreSQL</h2>
+<p>A suíte do Ragnos roda por padrão com SQLite em memória. Para executá-la com o PostgreSQL:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a><span class="nv">RAGNOS_TEST_DB</span><span class="o">=</span>postgre<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-27-2" name="__codelineno-27-2" href="#__codelineno-27-2"></a><span class="nv">RAGNOS_PG_HOST</span><span class="o">=</span><span class="m">127</span>.0.0.1<span class="w"> </span><span class="nv">RAGNOS_PG_PORT</span><span class="o">=</span><span class="m">5432</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-27-3" name="__codelineno-27-3" href="#__codelineno-27-3"></a><span class="nv">RAGNOS_PG_DATABASE</span><span class="o">=</span>ragnos_tests<span class="w"> </span><span class="nv">RAGNOS_PG_USER</span><span class="o">=</span>ragnos<span class="w"> </span><span class="nv">RAGNOS_PG_PASSWORD</span><span class="o">=</span>ragnos<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-27-4" name="__codelineno-27-4" href="#__codelineno-27-4"></a>vendor/bin/phpunit<span class="w"> </span>--no-coverage
+</code></pre></div>
+<p>Use um banco <strong>só para testes</strong>: cada teste o esvazia. Mais detalhes em <code>tests/README.md</code>.</p>
+<p>No CI do Ragnos, cada alteração executa a suíte completa no PostgreSQL 15 e 18 e percorre a demo no navegador sobre o PostgreSQL 18 (dashboard, cadastros, buscas, formulários e relatórios).</p>
+<h2 id="15-o-que-o-ragnos-nao-faz-por-voce">15. O que o Ragnos não faz por você</h2>
+<p>Para que não haja surpresas:</p>
+<ul>
+<li><strong>Não traduz funções</strong> do MySQL para o PostgreSQL (seção 9).</li>
+<li><strong>Não traduz nomes sem crases</strong> no seu SQL (seção 7).</li>
+<li><strong>Não migra dados</strong> entre bancos (seção 12).</li>
+<li><strong>Não cria índices de busca</strong> de texto (seção 10).</li>
+</ul>
+<p>Todo o resto (grades, buscas, formulários, validações, relatórios, API, auditoria, mestre-detalhe e geradores) funciona igual nos dois bancos.</p></div>
+            </div>
+        </div>
+
+        <footer class="col-md-12">
+            <hr>
+            <p>Documentação construída com <a href="https://www.mkdocs.org/">MkDocs</a>.</p>
+        </footer>
+        <script src="../../../js/bootstrap.bundle.min.js"></script>
+        <script>
+            var base_url = "../../..",
+                shortcuts = {"help": 191, "next": 78, "previous": 80, "search": 83};
+        </script>
+        <script src="../../../js/base.js"></script>
+        <script src="../../../back_particles.js"></script>
+        <script src="../../../search/main.js"></script>
+
+        <div class="modal" id="mkdocs_search_modal" tabindex="-1" role="dialog" aria-labelledby="searchModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="searchModalLabel">Buscar</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
+            <div class="modal-body">
+                <p>A partir daqui você pode buscar pelo documento. Digite os termos de pesquisa abaixo.</p>
+                <form>
+                    <div class="form-group">
+                        <input type="search" class="form-control" placeholder="Buscando..." id="mkdocs-search-query" title="Digite o termo a ser buscado aqui">
+                    </div>
+                </form>
+                <div id="mkdocs-search-results" data-no-results-text="Não foram encontrados resultados"></div>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div><div class="modal" id="mkdocs_keyboard_modal" tabindex="-1" role="dialog" aria-labelledby="keyboardModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="keyboardModalLabel">Atalhos de teclado</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
+            <div class="modal-body">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th style="width: 20%;">Teclas</th>
+                    <th>Ação</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="help shortcut"><kbd>?</kbd></td>
+                    <td>Abrir esta ajuda</td>
+                  </tr>
+                  <tr>
+                    <td class="next shortcut"><kbd>n</kbd></td>
+                    <td>Próxima página</td>
+                  </tr>
+                  <tr>
+                    <td class="prev shortcut"><kbd>p</kbd></td>
+                    <td>Página anterior</td>
+                  </tr>
+                  <tr>
+                    <td class="search shortcut"><kbd>s</kbd></td>
+                    <td>Buscar</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div>
+
+    </body>
+</html>

@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+
+<html data-bs-theme="light" lang="pt_BR">
+<head>
+<meta charset="utf-8"/>
+<meta content="IE=edge" http-equiv="X-UA-Compatible"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<link href="https://ragnos.build/docs/pt/avanzado/autenticacion_integrada/" rel="canonical"/>
+<link href="../../../img/favicon.ico" rel="shortcut icon"/>
+<title>Autenticação - Ragnos Docs</title>
+<link href="../../../css/bootstrap.min.css" rel="stylesheet"/>
+<link href="../../../css/fontawesome.min.css" rel="stylesheet"/>
+<link href="../../../css/brands.min.css" rel="stylesheet"/>
+<link href="../../../css/solid.min.css" rel="stylesheet"/>
+<link href="../../../css/v4-font-face.min.css" rel="stylesheet"/>
+<link href="../../../css/base.css" rel="stylesheet"/>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/panda-syntax-dark.min.css" id="hljs-light" rel="stylesheet"/>
+<link disabled="" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github-dark.min.css" id="hljs-dark" rel="stylesheet"/>
+<link href="../../../css/ragnos_style.css" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+<script>hljs.highlightAll();</script>
+<!-- Google tag (gtag.js) -->
+<script async="" src="https://www.googletagmanager.com/gtag/js?id=G-JGEDJD0GZP"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() {
+    dataLayer.push(arguments);
+  }
+  gtag("js", new Date());
+
+  gtag("config", "G-JGEDJD0GZP");
+</script>
+</head>
+<body>
+<div class="navbar fixed-top navbar-expand-lg navbar-dark bg-primary">
+<div class="container">
+<a class="navbar-brand" href="../../">Ragnos Docs</a>
+<!-- Expander button -->
+<button aria-controls="navbar-collapse" aria-expanded="false" aria-label="Toggle navigation" class="navbar-toggler" data-bs-target="#navbar-collapse" data-bs-toggle="collapse" type="button">
+<span class="navbar-toggler-icon"></span>
+</button>
+<!-- Expanded navigation -->
+<div class="navbar-collapse collapse" id="navbar-collapse">
+<!-- Main navigation -->
+<ul class="nav navbar-nav">
+<li class="nav-item">
+<a class="nav-link" href="../../">Início</a>
+</li>
+<li class="nav-item dropdown">
+<a aria-expanded="false" class="nav-link dropdown-toggle" data-bs-toggle="dropdown" href="#" role="button">Fundamentos</a>
+<ul class="dropdown-menu">
+<li>
+<a class="dropdown-item" href="../../fundamentos/novedades/">Novidades da 2.0</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../fundamentos/instalacion/">Instalação</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../fundamentos/primeros_pasos/">Primeiros Passos</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../fundamentos/base_de_datos_demo/">Banco de Dados Demo</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../fundamentos/configuracion/">Configuração</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../fundamentos/plantilla/">Gerador CLI</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../fundamentos/actualizacion/">Atualizar o Ragnos</a>
+</li>
+</ul>
+</li>
+<li class="nav-item dropdown">
+<a aria-expanded="false" class="nav-link dropdown-toggle" data-bs-toggle="dropdown" href="#" role="button">Datasets e Modelos</a>
+<ul class="dropdown-menu">
+<li>
+<a class="dropdown-item" href="../../datasets/datasets/">Criando Datasets</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../datasets/campos/">Referência de Campos</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../datasets/guia_RQueryController/">Consultas Avançadas (RQuery)</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../datasets/maestro-detalle/">Mestre-Detalhe</a>
+</li>
+</ul>
+</li>
+<li class="nav-item dropdown">
+<a aria-current="page" aria-expanded="false" class="nav-link dropdown-toggle active" data-bs-toggle="dropdown" href="#" role="button">Backend Avançado</a>
+<ul class="dropdown-menu">
+<li>
+<a class="dropdown-item" href="../guia_modo_api/">Modo API</a>
+</li>
+<li>
+<a class="dropdown-item" href="../helpers/">Helpers e Utilitários</a>
+</li>
+<li>
+<a class="dropdown-item" href="../hooks/">Hooks e eventos</a>
+</li>
+<li>
+<a aria-current="page" class="dropdown-item active" href="./">Autenticação</a>
+</li>
+<li>
+<a class="dropdown-item" href="../auditlog/">Audit Log</a>
+</li>
+<li>
+<a class="dropdown-item" href="../server_side_events/">Server Side Events</a>
+</li>
+<li>
+<a class="dropdown-item" href="../reportes_automaticos/">Relatórios Automáticos</a>
+</li>
+<li>
+<a class="dropdown-item" href="../rendimiento/">Desempenho</a>
+</li>
+<li>
+<a class="dropdown-item" href="../despliegue/">Implantação</a>
+</li>
+<li>
+<a class="dropdown-item" href="../respaldos/">Backups e recuperação</a>
+</li>
+<li>
+<a class="dropdown-item" href="../postgresql/">PostgreSQL</a>
+</li>
+<li>
+<a class="dropdown-item" href="../sqlite/">SQLite</a>
+</li>
+<li>
+<a class="dropdown-item" href="../oracle/">Oracle</a>
+</li>
+<li>
+<a class="dropdown-item" href="../firebird/">Firebird</a>
+</li>
+<li>
+<a class="dropdown-item" href="../sqlserver/">SQL Server</a>
+</li>
+</ul>
+</li>
+<li class="nav-item dropdown">
+<a aria-expanded="false" class="nav-link dropdown-toggle" data-bs-toggle="dropdown" href="#" role="button">Frontend e Relatórios</a>
+<ul class="dropdown-menu">
+<li>
+<a class="dropdown-item" href="../../frontend/personalizacion_ui/">Personalização da UI</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../frontend/accesibilidad/">Acessibilidade e celular</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../frontend/reportes_simples/">Relatórios Simples</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../frontend/tableros/">Dashboards</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../frontend/funciones_javascript/">Funções JavaScript</a>
+</li>
+</ul>
+</li>
+<li class="nav-item dropdown">
+<a aria-expanded="false" class="nav-link dropdown-toggle" data-bs-toggle="dropdown" href="#" role="button">Ferramentas</a>
+<ul class="dropdown-menu">
+<li>
+<a class="dropdown-item" href="../../herramientas/pyrostudio/">PyroStudio</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../herramientas/asistentes_ia/">Assistentes de IA</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../herramientas/chat/">Chat com IA integrado</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../herramientas/mcp/">Servidor MCP</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../herramientas/devtools/">Extensão para Chrome</a>
+</li>
+</ul>
+</li>
+<li class="nav-item">
+<a class="nav-link" href="https://ragnos.build">🏠 Site</a>
+</li>
+</ul>
+<ul class="nav navbar-nav ms-md-auto">
+<li class="nav-item">
+<a class="nav-link" data-bs-target="#mkdocs_search_modal" data-bs-toggle="modal" href="#">
+<i class="fa fa-search"></i> Buscar
+                            </a>
+</li>
+<li class="nav-item">
+<a class="nav-link" href="../hooks/" rel="prev">
+<i class="fa fa-arrow-left"></i> Anterior
+                                </a>
+</li>
+<li class="nav-item">
+<a class="nav-link" href="../auditlog/" rel="next">
+                                    Seguinte <i class="fa fa-arrow-right"></i>
+</a>
+</li>
+<li class="nav-item">
+<a class="nav-link" href="https://github.com/cgarciagl/ragnos"><i class="fa-brands fa-github"></i> GitHub</a>
+</li>
+<li class="nav-item dropdown">
+<a aria-expanded="false" aria-label="Idioma / Language" class="nav-link dropdown-toggle" data-bs-toggle="dropdown" href="#" role="button">
+<i class="fa fa-globe"></i> PT
+  </a>
+<ul class="dropdown-menu dropdown-menu-end">
+<li><a class="dropdown-item" href="../../../avanzado/autenticacion_integrada/" lang="es">Español</a></li>
+<li><a class="dropdown-item" href="../../../en/avanzado/autenticacion_integrada/" lang="en">English</a></li>
+<li><a class="dropdown-item active" href="./" lang="pt">Português</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="container">
+<div class="row">
+<div class="col-md-3"><div class="navbar-expand-md bs-sidebar hidden-print affix" role="complementary">
+<div class="navbar-header">
+<button class="navbar-toggler collapsed" data-bs-target="#toc-collapse" data-bs-toggle="collapse" title="Tabela de Conteúdos" type="button">
+<span class="fa fa-angle-down"></span>
+</button>
+</div>
+<div class="navbar-collapse collapse card bg-body-tertiary" id="toc-collapse">
+<ul class="nav flex-column">
+<li class="nav-item" data-bs-level="1"><a class="nav-link" href="#sistema-de-autenticacao-e-permissoes-no-ragnos">Sistema de autenticação e permissões no Ragnos</a>
+<ul class="nav flex-column">
+<li class="nav-item" data-bs-level="2"><a class="nav-link" href="#tabelas-do-banco-de-dados">Tabelas do banco de dados</a>
+<ul class="nav flex-column">
+</ul>
+</li>
+<li class="nav-item" data-bs-level="2"><a class="nav-link" href="#protecao-dos-controladores">Proteção dos controladores</a>
+<ul class="nav flex-column">
+</ul>
+</li>
+<li class="nav-item" data-bs-level="2"><a class="nav-link" href="#servico-admin_aut">Serviço Admin_aut</a>
+<ul class="nav flex-column">
+</ul>
+</li>
+<li class="nav-item" data-bs-level="2"><a class="nav-link" href="#arquitetura-de-drivers-ragnosauthinterface">Arquitetura de drivers (RagnosAuthInterface)</a>
+<ul class="nav flex-column">
+</ul>
+</li>
+<li class="nav-item" data-bs-level="2"><a class="nav-link" href="#limite-de-tentativas-de-senha">Limite de tentativas de senha</a>
+<ul class="nav flex-column">
+</ul>
+</li>
+<li class="nav-item" data-bs-level="2"><a class="nav-link" href="#troca-de-senha-e-sessoes-abertas">Troca de senha e sessões abertas</a>
+<ul class="nav flex-column">
+</ul>
+</li>
+<li class="nav-item" data-bs-level="2"><a class="nav-link" href="#verificacao-em-duas-etapas-totp">Verificação em duas etapas (TOTP)</a>
+<ul class="nav flex-column">
+</ul>
+</li>
+<li class="nav-item" data-bs-level="2"><a class="nav-link" href="#autenticacao-via-api">Autenticação via API</a>
+<ul class="nav flex-column">
+</ul>
+</li>
+<li class="nav-item" data-bs-level="2"><a class="nav-link" href="#exemplo-completo">Exemplo completo</a>
+<ul class="nav flex-column">
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</div>
+</div></div>
+<div class="col-md-9" role="main">
+<h1 id="sistema-de-autenticacao-e-permissoes-no-ragnos">Sistema de autenticação e permissões no Ragnos</h1>
+<p>O Ragnos incorpora um sistema de autenticação leve e flexível, integrado diretamente ao núcleo do framework. Esse sistema gerencia as sessões de usuário, a proteção dos controladores e o controle de acesso baseado em papéis (grupos).</p>
+<p>O sistema se apoia principalmente no serviço <code>App\Services\Admin_aut</code> e na classe <code>BaseController</code>.</p>
+<h2 id="tabelas-do-banco-de-dados">Tabelas do banco de dados</h2>
+<p>O sistema espera uma estrutura de banco de dados específica:</p>
+<ul>
+<li><strong><code>gen_usuarios</code></strong>: Tabela de usuários (<code>usu_id</code>, <code>usu_nombre</code>, <code>usu_login</code>, <code>usu_pword</code>, <code>usu_activo</code>, <code>usu_grupo</code>, <code>usu_token</code>, <code>usu_avatar</code>).</li>
+<li><strong><code>gen_gruposdeusuarios</code></strong>: Tabela de papéis (<code>gru_id</code>, <code>gru_nombre</code>).</li>
+</ul>
+<h2 id="protecao-dos-controladores">Proteção dos controladores</h2>
+<p>Todos os controladores que estendem <code>BaseController</code> (incluindo <a href="../../datasets/datasets/"><code>RDatasetController</code></a>, <a href="../server_side_events/"><code>RProcessController</code></a>, etc.) têm acesso a métodos de proteção simplificados.</p>
+<h3 id="fluxo-de-verificacao">Fluxo de verificação</h3>
+<div class="mermaid">graph TD
+    Req["Requisição recebida"] --&gt; Controller["Controlador"]
+    Controller --&gt;|Chama| Check{"checkLogin( )"}
+
+    Check -- "Não há sessão" --&gt; Type{"É API?"}
+    Type -- "Sim" --&gt; Error401["JSON 401 Unauthorized"]
+    Type -- "Não" --&gt; Login["Redirecionar ao login"]
+
+    Check -- "Há sessão" --&gt; Group{"checkUserInGroup( )?"}
+
+    Group -- "Não exigido" --&gt; Access["✅ Acesso permitido"]
+    Group -- "Exigido" --&gt; Role{"Usuário no grupo?"}
+
+    Role -- "Sim" --&gt; Access
+    Role -- "Não" --&gt; Error403["⛔ Redirecionar / Erro 403"]
+
+    %% Estilos melhorados
+    style Access fill:#d4edda,stroke:#155724,stroke-width:2px,color:#155724
+    style Error401 fill:#f8d7da,stroke:#721c24,stroke-width:2px,color:#721c24
+    style Login fill:#fff3cd,stroke:#856404,stroke-width:2px,color:#856404
+    style Error403 fill:#f8d7da,stroke:#721c24,stroke-width:2px,color:#721c24
+</div>
+<h3 id="checklogin"><code>checkLogin()</code></h3>
+<p>Este método verifica se o usuário tem uma sessão ativa. Se não tem:</p>
+<ol>
+<li>Para requisições web: Redireciona ao login (<code>admin/login</code>).</li>
+<li>Para API: Compara o cabeçalho <code>Authorization</code> com a impressão digital guardada em <code>usu_token</code> e verifica se o token não expirou. Se falha, devolve um erro 401 em JSON.</li>
+</ol>
+<p><strong>Uso:</strong>
+Recomenda-se chamá-lo no início de qualquer função que exija autenticação, ou no construtor se todo o controlador é privado.</p>
+<div class="admonition tip">
+<p class="admonition-title">Controladores públicos</p>
+<p>Se você tem um controlador público (ex.: a página inicial), simplesmente não chame <code>checkLogin()</code>.</p>
+</div>
+<div class="highlight"><pre><span></span><code><a href="#__codelineno-0-1" id="__codelineno-0-1" name="__codelineno-0-1"></a><span class="x">public function minhaFuncaoPrivada()</span>
+<a href="#__codelineno-0-2" id="__codelineno-0-2" name="__codelineno-0-2"></a><span class="x">{</span>
+<a href="#__codelineno-0-3" id="__codelineno-0-3" name="__codelineno-0-3"></a><span class="x">    $this-&gt;checkLogin();</span>
+<a href="#__codelineno-0-4" id="__codelineno-0-4" name="__codelineno-0-4"></a>
+<a href="#__codelineno-0-5" id="__codelineno-0-5" name="__codelineno-0-5"></a><span class="x">    // O resto do código só é executado se o usuário fez login</span>
+<a href="#__codelineno-0-6" id="__codelineno-0-6" name="__codelineno-0-6"></a><span class="x">    return view('minha_view');</span>
+<a href="#__codelineno-0-7" id="__codelineno-0-7" name="__codelineno-0-7"></a><span class="x">}</span>
+</code></pre></div>
+<h3 id="checkuseringroupgrupos"><code>checkUserInGroup($grupos)</code></h3>
+<p>Restringe o acesso exclusivamente aos usuários que pertencem aos grupos indicados.</p>
+<ul>
+<li><strong>Parâmetro</strong>: Pode ser um <code>string</code> com o nome de um grupo ou um <code>array</code> de strings para permitir vários grupos.</li>
+<li><strong>Comportamento</strong>:</li>
+<li>Se a condição não é cumprida, redireciona para <code>admin/index</code> (ou devolve 403/401 se é API).</li>
+<li>Internamente chama <code>checkLogin()</code>, por isso não é preciso chamar os dois.</li>
+</ul>
+<p><strong>Uso:</strong></p>
+<div class="highlight"><pre><span></span><code><a href="#__codelineno-1-1" id="__codelineno-1-1" name="__codelineno-1-1"></a><span class="x">public function __construct()</span>
+<a href="#__codelineno-1-2" id="__codelineno-1-2" name="__codelineno-1-2"></a><span class="x">{</span>
+<a href="#__codelineno-1-3" id="__codelineno-1-3" name="__codelineno-1-3"></a><span class="x">    // Permitir o acesso só a Administradores</span>
+<a href="#__codelineno-1-4" id="__codelineno-1-4" name="__codelineno-1-4"></a><span class="x">    $this-&gt;checkUserInGroup('Administrador');</span>
+<a href="#__codelineno-1-5" id="__codelineno-1-5" name="__codelineno-1-5"></a><span class="x">}</span>
+<a href="#__codelineno-1-6" id="__codelineno-1-6" name="__codelineno-1-6"></a>
+<a href="#__codelineno-1-7" id="__codelineno-1-7" name="__codelineno-1-7"></a><span class="x">public function relatorioGerencial()</span>
+<a href="#__codelineno-1-8" id="__codelineno-1-8" name="__codelineno-1-8"></a><span class="x">{</span>
+<a href="#__codelineno-1-9" id="__codelineno-1-9" name="__codelineno-1-9"></a><span class="x">    // Permitir o acesso a Administradores ou Gerentes</span>
+<a href="#__codelineno-1-10" id="__codelineno-1-10" name="__codelineno-1-10"></a><span class="x">    $this-&gt;checkUserInGroup(['Administrador', 'Gerência']);</span>
+<a href="#__codelineno-1-11" id="__codelineno-1-11" name="__codelineno-1-11"></a>
+<a href="#__codelineno-1-12" id="__codelineno-1-12" name="__codelineno-1-12"></a><span class="x">    // Lógica do relatório...</span>
+<a href="#__codelineno-1-13" id="__codelineno-1-13" name="__codelineno-1-13"></a><span class="x">}</span>
+</code></pre></div>
+<div class="admonition tip">
+<p class="admonition-title">Saber por que o acesso foi negado</p>
+<p>Ao negar o acesso, o Ragnos dispara o evento <code>ragnos_group_denied</code> com os grupos que a página pedia. A resposta continua a mesma e não diz quais grupos faltavam: só recebe esse dado o código do seu servidor que o pedir, por exemplo em <code>app/Config/Events.php</code>:</p>
+<div class="highlight"><pre><span></span><code><a href="#__codelineno-2-1" id="__codelineno-2-1" name="__codelineno-2-1"></a><span class="x">Events::on('ragnos_group_denied', static function (array $grupos): void {</span>
+<a href="#__codelineno-2-2" id="__codelineno-2-2" name="__codelineno-2-2"></a><span class="x">    log_message('notice', 'Acesso negado a {url}. Pedia: {grupos}', [</span>
+<a href="#__codelineno-2-3" id="__codelineno-2-3" name="__codelineno-2-3"></a><span class="x">        'url'    =&gt; uri_string(),</span>
+<a href="#__codelineno-2-4" id="__codelineno-2-4" name="__codelineno-2-4"></a><span class="x">        'grupos' =&gt; implode(', ', $grupos),</span>
+<a href="#__codelineno-2-5" id="__codelineno-2-5" name="__codelineno-2-5"></a><span class="x">    ]);</span>
+<a href="#__codelineno-2-6" id="__codelineno-2-6" name="__codelineno-2-6"></a><span class="x">});</span>
+</code></pre></div>
+<p>Em desenvolvimento, o <a href="../../herramientas/devtools/">Ragnos DevTools</a> o mostra na requisição que recebeu o 403.</p>
+</div>
+<hr/>
+<h2 id="servico-admin_aut">Serviço <code>Admin_aut</code></h2>
+<p>Para uma lógica mais granular dentro das suas views ou controladores, você pode acessar diretamente o serviço de autenticação.</p>
+<p>O ideal é invocá-lo com <code>service('Admin_aut')</code>.</p>
+<h3 id="funcoes-principais">Funções principais</h3>
+<h4 id="isloggedin"><code>isLoggedIn()</code></h4>
+<p>Devolve <code>true</code> se há um usuário com login feito, <code>false</code> caso contrário.</p>
+<div class="highlight"><pre><span></span><code><a href="#__codelineno-3-1" id="__codelineno-3-1" name="__codelineno-3-1"></a><span class="x">if (service('Admin_aut')-&gt;isLoggedIn()) {</span>
+<a href="#__codelineno-3-2" id="__codelineno-3-2" name="__codelineno-3-2"></a><span class="x">    echo "Usuário conectado";</span>
+<a href="#__codelineno-3-3" id="__codelineno-3-3" name="__codelineno-3-3"></a><span class="x">}</span>
+</code></pre></div>
+<h4 id="id"><code>id()</code></h4>
+<p>Devolve o ID (<code>usu_id</code>) do usuário atual.</p>
+<h4 id="name"><code>name()</code></h4>
+<p>Devolve o nome completo (<code>usu_nombre</code>) do usuário atual.</p>
+<h4 id="isuseringroupgrupo"><code>isUserInGroup($grupo)</code></h4>
+<p>Avalia se o usuário atual pertence ao grupo indicado. É muito útil para ocultar ou mostrar botões nas views ou aplicar lógica condicional. Comparação <em>case-insensitive</em>.</p>
+<div class="highlight"><pre><span></span><code><a href="#__codelineno-4-1" id="__codelineno-4-1" name="__codelineno-4-1"></a><span class="x">// Em um controlador ou view</span>
+<a href="#__codelineno-4-2" id="__codelineno-4-2" name="__codelineno-4-2"></a><span class="x">if (service('Admin_aut')-&gt;isUserInGroup('Vendas')) {</span>
+<a href="#__codelineno-4-3" id="__codelineno-4-3" name="__codelineno-4-3"></a><span class="x">    // Mostrar o botão de criar pedido</span>
+<a href="#__codelineno-4-4" id="__codelineno-4-4" name="__codelineno-4-4"></a><span class="x">}</span>
+</code></pre></div>
+<h4 id="getfieldcampo"><code>getField($campo)</code></h4>
+<p>Obtém qualquer campo da tabela <code>gen_usuarios</code> para o usuário atual. As informações são carregadas sob demanda (lazy loading) na primeira vez que um campo é pedido.</p>
+<div class="highlight"><pre><span></span><code><a href="#__codelineno-5-1" id="__codelineno-5-1" name="__codelineno-5-1"></a><span class="x">// Obter o e-mail ou qualquer campo personalizado</span>
+<a href="#__codelineno-5-2" id="__codelineno-5-2" name="__codelineno-5-2"></a><span class="x">$email = service('Admin_aut')-&gt;getField('usu_email');</span>
+</code></pre></div>
+<hr/>
+<h2 id="arquitetura-de-drivers-ragnosauthinterface">Arquitetura de drivers (<code>RagnosAuthInterface</code>)</h2>
+<p>No Ragnos Framework, o sistema de autenticação está desacoplado com o padrão <strong>Adapter/Driver</strong>. Isso permite trocar a camada de autenticação sem alterar a API pública documentada (<code>service('Admin_aut')</code>, <code>$this-&gt;checkLogin()</code>, <code>$this-&gt;checkUserInGroup()</code>, logs de auditoria, etc.).</p>
+<h3 id="drivers-disponiveis">Drivers disponíveis</h3>
+<ol>
+<li><strong><code>native</code> (padrão)</strong>:</li>
+<li>Baseado nas sessões nativas do PHP e nas tabelas <code>gen_usuarios</code> e <code>gen_gruposdeusuarios</code>.</li>
+<li>Inclui suporte a Bearer Tokens em requisições da API: <code>usu_token</code> guarda só a impressão digital SHA-256 do token.</li>
+<li>Comparação de papéis sem distinguir maiúsculas e minúsculas.</li>
+<li><strong><code>shield</code></strong>:</li>
+<li>Integração direta com o <a href="https://shield.codeigniter.com/">CodeIgniter 4 Shield</a>.</li>
+<li>Mapeia as chamadas para as APIs do Shield (<code>auth()</code>, <code>auth()-&gt;user()</code>, <code>auth('tokens')</code>, etc.).</li>
+<li>Se o Shield não está instalado no projeto, o sistema usa o driver nativo. Nesse caso entram as contas de <code>gen_usuarios</code>, incluída <code>admin</code>: troque a senha dela mesmo que você use o Shield, e confira com <code>php spark ragnos:doctor</code> que o pacote esteja presente.</li>
+<li>O <a href="../../herramientas/mcp/#com-codeigniter-shield">servidor MCP</a> também o usa: <code>--user</code> é o username ou o e-mail do Shield.</li>
+</ol>
+<h3 id="configuracao-do-driver">Configuração do driver</h3>
+<p>Você pode definir o driver ativo em <code>app/Config/RagnosConfig.php</code>:</p>
+<div class="highlight"><pre><span></span><code><a href="#__codelineno-6-1" id="__codelineno-6-1" name="__codelineno-6-1"></a><span class="x">public string $authDriver = 'native'; // Opções: 'native' | 'shield'</span>
+</code></pre></div>
+<p>Ou sobrescrevê-lo por ambiente no seu arquivo <code>.env</code>:</p>
+<div class="highlight"><pre><span></span><code><a href="#__codelineno-7-1" id="__codelineno-7-1" name="__codelineno-7-1"></a><span class="na">ragnos.authDriver</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">shield</span>
+</code></pre></div>
+<h3 id="instalar-e-configurar-o-shield">Instalar e configurar o Shield</h3>
+<ol>
+<li>
+<p>Instale o pacote e configure-o com <code>ragnos:shield</code>. O comando executa <code>shield:setup</code> (publica <code>Auth.php</code>, <code>AuthGroups.php</code> e <code>AuthToken.php</code>, adiciona suas rotas, define <code>$csrfProtection = 'session'</code> e oferece executar as migrações) e deixa o cadastro público fechado:</p>
+<div class="highlight"><pre><span></span><code><a href="#__codelineno-8-1" id="__codelineno-8-1" name="__codelineno-8-1"></a>composer<span class="w"> </span>require<span class="w"> </span>codeigniter4/shield
+<a href="#__codelineno-8-2" id="__codelineno-8-2" name="__codelineno-8-2"></a>php<span class="w"> </span>spark<span class="w"> </span>ragnos:shield
+<a href="#__codelineno-8-3" id="__codelineno-8-3" name="__codelineno-8-3"></a>php<span class="w"> </span>spark<span class="w"> </span>migrate<span class="w"> </span>--all
+</code></pre></div>
+</li>
+<li>
+<p>Em <code>app/Config/AuthGroups.php</code>, acrescente a <code>$groups</code> os grupos que os seus módulos usam. A chave é comparada com os nomes de <code>checkUserInGroup()</code> e <code>setPermissions()</code> sem distinguir maiúsculas:</p>
+<div class="highlight"><pre><span></span><code><a href="#__codelineno-9-1" id="__codelineno-9-1" name="__codelineno-9-1"></a><span class="x">'administrador' =&gt; ['title' =&gt; 'Administrador', 'description' =&gt; 'Acesso completo'],</span>
+<a href="#__codelineno-9-2" id="__codelineno-9-2" name="__codelineno-9-2"></a><span class="x">'digitador'     =&gt; ['title' =&gt; 'Digitador', 'description' =&gt; 'Entrada de dados'],</span>
+</code></pre></div>
+</li>
+<li>
+<p>Revise o cadastro de contas em <code>app/Config/Auth.php</code>. O <code>ragnos:shield</code> o deixa fechado, por isso quem cria as contas é um administrador:</p>
+<div class="highlight"><pre><span></span><code><a href="#__codelineno-10-1" id="__codelineno-10-1" name="__codelineno-10-1"></a><span class="x">public bool $allowRegistration = false;</span>
+</code></pre></div>
+<p>Se o seu sistema precisa de cadastro público (um portal de alunos, por exemplo), mude-o para <code>true</code> de propósito, proteja cada módulo com <code>setPermissions()</code> em vez de só <code>checkLogin()</code> e marque-o como intencional em <code>app/Config/RagnosConfig.php</code>:</p>
+<div class="highlight"><pre><span></span><code><a href="#__codelineno-11-1" id="__codelineno-11-1" name="__codelineno-11-1"></a><span class="x">public bool $shieldPublicRegistration = true;</span>
+</code></pre></div>
+<p>Assim o <code>ragnos:doctor</code> o informa como aviso e não como erro em produção.</p>
+<div class="admonition warning">
+<p class="admonition-title">O Shield vem com o cadastro aberto</p>
+<p>Se você instala com <code>php spark shield:setup</code> em vez de <code>ragnos:shield</code>, o cadastro fica aberto: qualquer pessoa pode criar uma conta na tela de login, e essa conta abre todos os módulos que só chamam <code>checkLogin()</code>. O <code>ragnos:doctor</code> aponta isso como erro em produção.</p>
+</div>
+</li>
+<li>
+<p>Ative o driver no <code>.env</code> com <code>ragnos.authDriver = shield</code> e crie o primeiro administrador (ele pede a senha):</p>
+<div class="highlight"><pre><span></span><code><a href="#__codelineno-12-1" id="__codelineno-12-1" name="__codelineno-12-1"></a>php<span class="w"> </span>spark<span class="w"> </span>shield:user<span class="w"> </span>create<span class="w"> </span>-n<span class="w"> </span>ana<span class="w"> </span>-e<span class="w"> </span>ana@empresa.com<span class="w"> </span>-g<span class="w"> </span>administrador
+</code></pre></div>
+</li>
+<li>
+<p>Confira tudo com <code>php spark ragnos:doctor</code>: ele avisa se faltam o pacote, suas rotas ou suas tabelas, se <code>csrfProtection</code> não é <code>session</code> e se o cadastro está aberto. Com <code>CI_ENVIRONMENT = production</code>, o cadastro aberto conta como erro, não como aviso, a menos que <code>$shieldPublicRegistration</code> em <code>app/Config/RagnosConfig.php</code> diga que é intencional.</p>
+</li>
+</ol>
+<p>As contas de <code>gen_usuarios</code> não são copiadas para o Shield: crie as suas com <code>shield:user</code>.</p>
+<h3 id="o-que-muda-nas-telas-com-o-shield">O que muda nas telas com o Shield</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Tela</th>
+<th style="text-align: left;">Com Shield</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>admin/login</code></td>
+<td style="text-align: left;">Leva à tela do Shield (<code>/login</code>) e, depois de entrar, o usuário volta à página que havia pedido. Se falta o código do Email2FA, leva a esse passo</td>
+</tr>
+<tr>
+<td style="text-align: left;">Conta suspensa (<code>$user-&gt;ban()</code>)</td>
+<td style="text-align: left;">Perde o acesso na sua próxima requisição, mesmo que tivesse a sessão aberta, e vê o motivo na tela de login</td>
+</tr>
+<tr>
+<td style="text-align: left;"><em>Meu perfil</em></td>
+<td style="text-align: left;">Mostra o usuário e os grupos do Shield</td>
+</tr>
+<tr>
+<td style="text-align: left;"><em>Alterar senha</em></td>
+<td style="text-align: left;">Troca a do Shield e aplica as regras dele (<code>Auth::$passwordValidators</code>)</td>
+</tr>
+<tr>
+<td style="text-align: left;">Menu <em>Administração</em></td>
+<td style="text-align: left;">Mostra <em>Permissões por dataset</em>; não traz <em>Usuários</em> nem <em>Grupos de usuários</em>, que editam as contas nativas</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>POST admin/login</code> em modo API</td>
+<td style="text-align: left;">Responde 400: quem emite os tokens é o Shield</td>
+</tr>
+</tbody>
+</table>
+<p>Para dar um token de API a um usuário do Shield:</p>
+<div class="highlight"><pre><span></span><code><a href="#__codelineno-13-1" id="__codelineno-13-1" name="__codelineno-13-1"></a><span class="x">$token = $user-&gt;generateAccessToken('app-movel')-&gt;raw_token; // só é visível desta vez</span>
+</code></pre></div>
+<p>O cliente o envia como sempre, em <code>Authorization: Bearer &lt;token&gt;</code>.</p>
+<h3 id="metodos-do-contrato-ragnosauthinterface">Métodos do contrato <code>RagnosAuthInterface</code></h3>
+<p>Todos os drivers implementam <code>Ragnos\Auth\RagnosAuthInterface</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Método</th>
+<th>Tipo de retorno</th>
+<th>Descrição</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>checkLogin()</code></td>
+<td><code>bool</code></td>
+<td>Devolve <code>true</code> se há um usuário autenticado.</td>
+</tr>
+<tr>
+<td><code>isUserInGroup(string $group)</code></td>
+<td><code>bool</code></td>
+<td>Verifica se pertence ao grupo indicado.</td>
+</tr>
+<tr>
+<td><code>getUserId()</code></td>
+<td><code>?int</code></td>
+<td>Identificador único do usuário ou <code>null</code>.</td>
+</tr>
+<tr>
+<td><code>getUserName()</code></td>
+<td><code>?string</code></td>
+<td>Nome do usuário autenticado ou <code>null</code>.</td>
+</tr>
+<tr>
+<td><code>getUserEmail()</code></td>
+<td><code>?string</code></td>
+<td>E-mail do usuário ou <code>null</code>.</td>
+</tr>
+<tr>
+<td><code>logout()</code></td>
+<td><code>void</code></td>
+<td>Encerra a sessão ativa do usuário e, com o driver <code>native</code>, revoga seu token da API.</td>
+</tr>
+<tr>
+<td><code>checkApiToken(string $token)</code></td>
+<td><code>bool</code></td>
+<td>Valida um token Bearer para requisições da API.</td>
+</tr>
+</tbody>
+</table>
+<p>Para manter a retrocompatibilidade, os drivers e o serviço <code>Admin_aut</code> também expõem os métodos clássicos <code>$auth-&gt;isLoggedIn()</code>, <code>$auth-&gt;id()</code>, <code>$auth-&gt;name()</code>, <code>$auth-&gt;getField($field)</code> e <code>$auth-&gt;checkUserInGroup($grupos)</code>.</p>
+<hr/>
+<h2 id="limite-de-tentativas-de-senha">Limite de tentativas de senha</h2>
+<p>O login nativo, na web e na API, freia as tentativas em massa de senha com três contadores. Passado um limite, nenhuma senha é aceita durante 15 minutos, nem mesmo a correta:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Contador</th>
+<th style="text-align: left;">Limite</th>
+<th style="text-align: left;">Que ataque freia</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Usuário + endereço IP</td>
+<td style="text-align: left;"><code>$loginMaxFailures = 5</code></td>
+<td style="text-align: left;">Testar muitas senhas em uma conta. O dono pode continuar entrando por outra rede, por isso ninguém pode deixá-lo de fora errando de propósito a partir da sua.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Endereço IP</td>
+<td style="text-align: left;"><code>$loginMaxFailuresPerIp = 100</code></td>
+<td style="text-align: left;">Testar uma mesma senha em muitas contas. É alto porque um escritório inteiro costuma sair por um único endereço.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Conta</td>
+<td style="text-align: left;"><code>$loginMaxFailuresPerAccount = 100</code></td>
+<td style="text-align: left;">Um ataque distribuído entre muitos endereços.</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Os limites e a duração (<code>$loginLockSeconds = 900</code>) são alterados em <code>app/Config/RagnosConfig.php</code>; <code>0</code> desativa um limite.</li>
+<li>A API responde <strong>429</strong> com o cabeçalho <code>Retry-After</code> (segundos).</li>
+<li>Uma senha correta apaga as falhas dessa conta nesse endereço.</li>
+<li>A resposta é a mesma se o usuário não existe, para não revelar quais contas há.</li>
+<li>Cada bloqueio fica em <code>writable/logs/</code> com o usuário e o endereço. Para remover um bloqueio antes do tempo: <code>php spark cache:clear</code>.</li>
+<li><em>Alterar senha</em> e <em>Desativar a verificação em duas etapas</em> têm o mesmo limite para a senha atual.</li>
+<li>Com Shield não se aplica: o login é o dele.</li>
+</ul>
+<div class="admonition warning">
+<p class="admonition-title">Atrás de um proxy ou balanceador</p>
+<p>Declare o endereço do proxy em <code>$proxyIPs</code> (<code>app/Config/App.php</code>). Se não, o Ragnos vê todos os usuários com o endereço do proxy: eles compartilham o limite por IP e as falhas de um bloqueiam essa conta para todos. Com vários servidores, use um cache compartilhado (Redis ou Memcached) para que contem juntos.</p>
+</div>
+<h2 id="troca-de-senha-e-sessoes-abertas">Troca de senha e sessões abertas</h2>
+<p>Com o login nativo, trocar a senha encerra as demais sessões dessa conta e anula seu token da API, tanto se quem troca é o usuário em <em>Alterar senha</em> (sua sessão atual continua aberta) quanto se é um administrador em <em>Usuários</em>. É o que você espera ao suspeitar que mais alguém conhece a senha. Os clientes da API devem pedir seu token de novo.</p>
+<h2 id="verificacao-em-duas-etapas-totp">Verificação em duas etapas (TOTP)</h2>
+<p>Cada usuário pode ativar a verificação em duas etapas em <strong>Meu perfil</strong>: escaneia o código QR com seu app autenticador (Google Authenticator, Microsoft Authenticator, Authy, 1Password...), confirma com um código e recebe 10 <strong>códigos de backup</strong> de uso único. A partir daí, ao entrar ele precisa informar o código de 6 dígitos depois da senha.</p>
+<ul>
+<li>É o padrão TOTP (RFC 6238), implementado no Ragnos sem dependências (<code>Ragnos\Auth\Totp</code>); o QR é desenhado no navegador com <code>public/assets/js/qrcode.js</code> (MIT).</li>
+<li>Um código não pode ser usado duas vezes, e os códigos de backup são guardados como hash.</li>
+<li><strong>Bloqueio por tentativas</strong>: depois de 5 códigos errados seguidos, a verificação dessa conta fica bloqueada por 15 minutos, também no modo API (mesmo que se digite a senha de novo). Um código correto zera a contagem.</li>
+<li>Para desativá-la, o usuário digita sua senha e um código vigente.</li>
+<li><strong>Trocar de telefone</strong>: com a verificação ativa não é possível ativá-la por cima (a sessão sozinha não substitui o segredo). Primeiro ela é desativada, com senha e código, e depois é ativada com o app novo.</li>
+<li>Se alguém perde o telefone e seus códigos, um administrador a remove em <strong>Usuários</strong> com a ação em massa <em>Remover verificação em duas etapas</em>.</li>
+<li><strong>Obrigatória por grupo</strong>: em <code>app/Config/RagnosConfig.php</code>, <code>public array $twoFactorRequiredGroups = ['Administrador'];</code>. Um usuário desses grupos que ainda não a ativou só pode usar seu perfil até fazê-lo, e não pode desativá-la.</li>
+<li><strong>Modo API</strong>: se a conta tem a verificação ativa, <code>POST admin/login</code> também pede o campo <code>codigo</code> (código do app ou de backup); sem ele responde 400. O token que devolve é usado do mesmo jeito de sempre. Um usuário de um grupo de <code>$twoFactorRequiredGroups</code> que ainda não a ativou não recebe token (400, com o aviso de ativá-la em <em>Meu perfil</em> na web): a API não tem perfil onde ativá-la.</li>
+<li><strong>Vários servidores</strong>: o contador de códigos errados vive no cache do CodeIgniter (<code>app/Config/Cache.php</code>). Com o cache de arquivos padrão, cada servidor conta por conta própria; atrás de um balanceador, use um cache compartilhado (Redis ou Memcached) para que o bloqueio valha em todos. O contador não é atômico: algumas requisições simultâneas podem passar uma ou outra tentativa a mais antes do bloqueio, o que na prática não muda as probabilidades de adivinhar um código de 6 dígitos.</li>
+<li>Precisa de três colunas em <code>gen_usuarios</code> (<code>usu_totp_secret</code>, <code>usu_totp_last</code>, <code>usu_totp_recovery</code>). Os scripts de instalação da 2.0 já as trazem; em um banco anterior, execute <code>php spark migrate</code>. O <code>php spark ragnos:doctor</code> avisa se faltam.</li>
+<li><strong>Só com a autenticação nativa.</strong> Com <code>authDriver = 'shield'</code> as contas e o login são do Shield, por isso o cartão não aparece em <em>Meu perfil</em> e <code>$twoFactorRequiredGroups</code> não se aplica. Para um segundo fator com o Shield, ative a ação <strong>Email2FA</strong> dele (código por e-mail) em <code>app/Config/Auth.php</code>: <code>public array $actions = ['register' =&gt; null, 'login' =&gt; \CodeIgniter\Shield\Authentication\Actions\Email2FA::class];</code>. Veja a <a href="https://shield.codeigniter.com/latest/references/authentication/auth_actions/">documentação do Shield</a>.</li>
+</ul>
+<h2 id="autenticacao-via-api">Autenticação via API</h2>
+<p>O sistema suporta autenticação para APIs REST de forma transparente.</p>
+<ol>
+<li>Ao fazer login pela API, a resposta traz um token que vale 30 dias (<code>$apiTokenLifetime</code>). O banco guarda só sua impressão digital SHA-256 em <code>usu_token</code>: quem lê a tabela ou um backup não obtém um token que sirva.</li>
+<li>O cliente deve enviar esse token no cabeçalho <code>Authorization</code>.</li>
+<li><code>checkLogin()</code> detecta automaticamente se a requisição é uma chamada de API (<code>isApiCall()</code>) e valida o token em vez da sessão do PHP.</li>
+</ol>
+<p>Isso permite usar os mesmos controladores para a interface web e para aplicativos móveis ou frontends desacoplados.</p>
+<h2 id="exemplo-completo">Exemplo completo</h2>
+<div class="highlight"><pre><span></span><code><a href="#__codelineno-14-1" id="__codelineno-14-1" name="__codelineno-14-1"></a><span class="cp">&lt;?php</span>
+<a href="#__codelineno-14-2" id="__codelineno-14-2" name="__codelineno-14-2"></a>
+<a href="#__codelineno-14-3" id="__codelineno-14-3" name="__codelineno-14-3"></a><span class="k">namespace</span> <span class="nx">App\Controllers</span><span class="p">;</span>
+<a href="#__codelineno-14-4" id="__codelineno-14-4" name="__codelineno-14-4"></a>
+<a href="#__codelineno-14-5" id="__codelineno-14-5" name="__codelineno-14-5"></a><span class="k">use</span> <span class="nx">Ragnos\Controllers\BaseController</span><span class="p">;</span>
+<a href="#__codelineno-14-6" id="__codelineno-14-6" name="__codelineno-14-6"></a>
+<a href="#__codelineno-14-7" id="__codelineno-14-7" name="__codelineno-14-7"></a><span class="k">class</span> <span class="nc">Pedidos</span> <span class="k">extends</span> <span class="nx">BaseController</span>
+<a href="#__codelineno-14-8" id="__codelineno-14-8" name="__codelineno-14-8"></a><span class="p">{</span>
+<a href="#__codelineno-14-9" id="__codelineno-14-9" name="__codelineno-14-9"></a>    <span class="k">public</span> <span class="k">function</span> <span class="fm">__construct</span><span class="p">()</span>
+<a href="#__codelineno-14-10" id="__codelineno-14-10" name="__codelineno-14-10"></a>    <span class="p">{</span>
+<a href="#__codelineno-14-11" id="__codelineno-14-11" name="__codelineno-14-11"></a>        <span class="c1">// Carregar os helpers necessários</span>
+<a href="#__codelineno-14-12" id="__codelineno-14-12" name="__codelineno-14-12"></a>        <span class="nx">helper</span><span class="p">([</span><span class="s1">'form'</span><span class="p">,</span> <span class="s1">'url'</span><span class="p">]);</span>
+<a href="#__codelineno-14-13" id="__codelineno-14-13" name="__codelineno-14-13"></a>    <span class="p">}</span>
+<a href="#__codelineno-14-14" id="__codelineno-14-14" name="__codelineno-14-14"></a>
+<a href="#__codelineno-14-15" id="__codelineno-14-15" name="__codelineno-14-15"></a>    <span class="k">public</span> <span class="k">function</span> <span class="nf">index</span><span class="p">()</span>
+<a href="#__codelineno-14-16" id="__codelineno-14-16" name="__codelineno-14-16"></a>    <span class="p">{</span>
+<a href="#__codelineno-14-17" id="__codelineno-14-17" name="__codelineno-14-17"></a>        <span class="c1">// 1. Garantir que o login foi feito</span>
+<a href="#__codelineno-14-18" id="__codelineno-14-18" name="__codelineno-14-18"></a>        <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">checkLogin</span><span class="p">();</span>
+<a href="#__codelineno-14-19" id="__codelineno-14-19" name="__codelineno-14-19"></a>
+<a href="#__codelineno-14-20" id="__codelineno-14-20" name="__codelineno-14-20"></a>        <span class="nv">$auth</span> <span class="o">=</span> <span class="nx">service</span><span class="p">(</span><span class="s1">'Admin_aut'</span><span class="p">);</span>
+<a href="#__codelineno-14-21" id="__codelineno-14-21" name="__codelineno-14-21"></a>
+<a href="#__codelineno-14-22" id="__codelineno-14-22" name="__codelineno-14-22"></a>        <span class="c1">// 2. Obter os dados do usuário</span>
+<a href="#__codelineno-14-23" id="__codelineno-14-23" name="__codelineno-14-23"></a>        <span class="nv">$data</span><span class="p">[</span><span class="s1">'usuario'</span><span class="p">]</span> <span class="o">=</span> <span class="nv">$auth</span><span class="o">-&gt;</span><span class="na">name</span><span class="p">();</span>
+<a href="#__codelineno-14-24" id="__codelineno-14-24" name="__codelineno-14-24"></a>        <span class="nv">$data</span><span class="p">[</span><span class="s1">'ehAdmin'</span><span class="p">]</span> <span class="o">=</span> <span class="nv">$auth</span><span class="o">-&gt;</span><span class="na">isUserInGroup</span><span class="p">(</span><span class="s1">'Administrador'</span><span class="p">);</span>
+<a href="#__codelineno-14-25" id="__codelineno-14-25" name="__codelineno-14-25"></a>
+<a href="#__codelineno-14-26" id="__codelineno-14-26" name="__codelineno-14-26"></a>        <span class="k">return</span> <span class="nx">view</span><span class="p">(</span><span class="s1">'pedidos/index'</span><span class="p">,</span> <span class="nv">$data</span><span class="p">);</span>
+<a href="#__codelineno-14-27" id="__codelineno-14-27" name="__codelineno-14-27"></a>    <span class="p">}</span>
+<a href="#__codelineno-14-28" id="__codelineno-14-28" name="__codelineno-14-28"></a>
+<a href="#__codelineno-14-29" id="__codelineno-14-29" name="__codelineno-14-29"></a>    <span class="k">public</span> <span class="k">function</span> <span class="nf">excluir</span><span class="p">(</span><span class="nv">$id</span><span class="p">)</span>
+<a href="#__codelineno-14-30" id="__codelineno-14-30" name="__codelineno-14-30"></a>    <span class="p">{</span>
+<a href="#__codelineno-14-31" id="__codelineno-14-31" name="__codelineno-14-31"></a>        <span class="c1">// 3. Restrição estrita: só administradores podem excluir</span>
+<a href="#__codelineno-14-32" id="__codelineno-14-32" name="__codelineno-14-32"></a>        <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">checkUserInGroup</span><span class="p">(</span><span class="s1">'Administrador'</span><span class="p">);</span>
+<a href="#__codelineno-14-33" id="__codelineno-14-33" name="__codelineno-14-33"></a>
+<a href="#__codelineno-14-34" id="__codelineno-14-34" name="__codelineno-14-34"></a>        <span class="nv">$model</span> <span class="o">=</span> <span class="k">new</span> <span class="nx">\App\Models\PedidosModel</span><span class="p">();</span>
+<a href="#__codelineno-14-35" id="__codelineno-14-35" name="__codelineno-14-35"></a>        <span class="nv">$model</span><span class="o">-&gt;</span><span class="na">delete</span><span class="p">(</span><span class="nv">$id</span><span class="p">);</span>
+<a href="#__codelineno-14-36" id="__codelineno-14-36" name="__codelineno-14-36"></a>
+<a href="#__codelineno-14-37" id="__codelineno-14-37" name="__codelineno-14-37"></a>        <span class="k">return</span> <span class="nx">redirect</span><span class="p">()</span><span class="o">-&gt;</span><span class="na">to</span><span class="p">(</span><span class="s1">'/pedidos'</span><span class="p">);</span>
+<a href="#__codelineno-14-38" id="__codelineno-14-38" name="__codelineno-14-38"></a>    <span class="p">}</span>
+<a href="#__codelineno-14-39" id="__codelineno-14-39" name="__codelineno-14-39"></a><span class="p">}</span>
+</code></pre></div></div>
+</div>
+</div>
+<footer class="col-md-12">
+<hr/>
+<p>Documentação construída com <a href="https://www.mkdocs.org/">MkDocs</a>.</p>
+</footer>
+<script src="../../../js/bootstrap.bundle.min.js"></script>
+<script>
+            var base_url = "../../..",
+                shortcuts = {"help": 191, "next": 78, "previous": 80, "search": 83};
+        </script>
+<script src="../../../js/base.js"></script>
+<script src="../../../back_particles.js"></script>
+<script src="../../../search/main.js"></script>
+<div aria-hidden="true" aria-labelledby="searchModalLabel" class="modal" id="mkdocs_search_modal" role="dialog" tabindex="-1">
+<div class="modal-dialog modal-lg">
+<div class="modal-content">
+<div class="modal-header">
+<h4 class="modal-title" id="searchModalLabel">Buscar</h4>
+<button aria-label="Fechar" class="btn-close" data-bs-dismiss="modal" type="button"></button>
+</div>
+<div class="modal-body">
+<p>A partir daqui você pode buscar pelo documento. Digite os termos de pesquisa abaixo.</p>
+<form>
+<div class="form-group">
+<input class="form-control" id="mkdocs-search-query" placeholder="Buscando..." title="Digite o termo a ser buscado aqui" type="search"/>
+</div>
+</form>
+<div data-no-results-text="Não foram encontrados resultados" id="mkdocs-search-results"></div>
+</div>
+<div class="modal-footer">
+</div>
+</div>
+</div>
+</div><div aria-hidden="true" aria-labelledby="keyboardModalLabel" class="modal" id="mkdocs_keyboard_modal" role="dialog" tabindex="-1">
+<div class="modal-dialog">
+<div class="modal-content">
+<div class="modal-header">
+<h4 class="modal-title" id="keyboardModalLabel">Atalhos de teclado</h4>
+<button aria-label="Fechar" class="btn-close" data-bs-dismiss="modal" type="button"></button>
+</div>
+<div class="modal-body">
+<table class="table">
+<thead>
+<tr>
+<th style="width: 20%;">Teclas</th>
+<th>Ação</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="help shortcut"><kbd>?</kbd></td>
+<td>Abrir esta ajuda</td>
+</tr>
+<tr>
+<td class="next shortcut"><kbd>n</kbd></td>
+<td>Próxima página</td>
+</tr>
+<tr>
+<td class="prev shortcut"><kbd>p</kbd></td>
+<td>Página anterior</td>
+</tr>
+<tr>
+<td class="search shortcut"><kbd>s</kbd></td>
+<td>Buscar</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="modal-footer">
+</div>
+</div>
+</div>
+</div>
+<script type="module">import mermaid from "https://unpkg.com/mermaid@10.6.1/dist/mermaid.esm.min.mjs";
+mermaid.initialize({});</script></body>
+</html>

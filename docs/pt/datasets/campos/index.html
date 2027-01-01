@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-bs-theme="light">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        
+        
+        <link rel="canonical" href="https://ragnos.build/docs/pt/datasets/campos/">
+        <link rel="shortcut icon" href="../../../img/favicon.ico">
+        <title>Referência de Campos - Ragnos Docs</title>
+        <link href="../../../css/bootstrap.min.css" rel="stylesheet">
+        <link href="../../../css/fontawesome.min.css" rel="stylesheet">
+        <link href="../../../css/brands.min.css" rel="stylesheet">
+        <link href="../../../css/solid.min.css" rel="stylesheet">
+        <link href="../../../css/v4-font-face.min.css" rel="stylesheet">
+        <link href="../../../css/base.css" rel="stylesheet">
+        <link id="hljs-light" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/panda-syntax-dark.min.css" >
+        <link id="hljs-dark" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github-dark.min.css" disabled>
+        <link href="../../../css/ragnos_style.css" rel="stylesheet">
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+        <script>hljs.highlightAll();</script>
+<!-- Google tag (gtag.js) -->
+<script
+  async
+  src="https://www.googletagmanager.com/gtag/js?id=G-JGEDJD0GZP"
+></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() {
+    dataLayer.push(arguments);
+  }
+  gtag("js", new Date());
+
+  gtag("config", "G-JGEDJD0GZP");
+</script>
+  
+    </head>
+
+    <body>
+        <div class="navbar fixed-top navbar-expand-lg navbar-dark bg-primary">
+            <div class="container">
+                <a class="navbar-brand" href="../../">Ragnos Docs</a>
+                <!-- Expander button -->
+                <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar-collapse" aria-controls="navbar-collapse" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <!-- Expanded navigation -->
+                <div id="navbar-collapse" class="navbar-collapse collapse">
+                        <!-- Main navigation -->
+                        <ul class="nav navbar-nav">
+                            <li class="nav-item">
+                                <a href="../../" class="nav-link">Início</a>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Fundamentos</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../fundamentos/novedades/" class="dropdown-item">Novidades da 2.0</a>
+</li>
+                                    
+<li>
+    <a href="../../fundamentos/instalacion/" class="dropdown-item">Instalação</a>
+</li>
+                                    
+<li>
+    <a href="../../fundamentos/primeros_pasos/" class="dropdown-item">Primeiros Passos</a>
+</li>
+                                    
+<li>
+    <a href="../../fundamentos/base_de_datos_demo/" class="dropdown-item">Banco de Dados Demo</a>
+</li>
+                                    
+<li>
+    <a href="../../fundamentos/configuracion/" class="dropdown-item">Configuração</a>
+</li>
+                                    
+<li>
+    <a href="../../fundamentos/plantilla/" class="dropdown-item">Gerador CLI</a>
+</li>
+                                    
+<li>
+    <a href="../../fundamentos/actualizacion/" class="dropdown-item">Atualizar o Ragnos</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle active" aria-current="page" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Datasets e Modelos</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../datasets/" class="dropdown-item">Criando Datasets</a>
+</li>
+                                    
+<li>
+    <a href="./" class="dropdown-item active" aria-current="page">Referência de Campos</a>
+</li>
+                                    
+<li>
+    <a href="../guia_RQueryController/" class="dropdown-item">Consultas Avançadas (RQuery)</a>
+</li>
+                                    
+<li>
+    <a href="../maestro-detalle/" class="dropdown-item">Mestre-Detalhe</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Backend Avançado</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../avanzado/guia_modo_api/" class="dropdown-item">Modo API</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/helpers/" class="dropdown-item">Helpers e Utilitários</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/hooks/" class="dropdown-item">Hooks e eventos</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/autenticacion_integrada/" class="dropdown-item">Autenticação</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/auditlog/" class="dropdown-item">Audit Log</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/server_side_events/" class="dropdown-item">Server Side Events</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/reportes_automaticos/" class="dropdown-item">Relatórios Automáticos</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/rendimiento/" class="dropdown-item">Desempenho</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/despliegue/" class="dropdown-item">Implantação</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/respaldos/" class="dropdown-item">Backups e recuperação</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/postgresql/" class="dropdown-item">PostgreSQL</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/sqlite/" class="dropdown-item">SQLite</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/oracle/" class="dropdown-item">Oracle</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/firebird/" class="dropdown-item">Firebird</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/sqlserver/" class="dropdown-item">SQL Server</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Frontend e Relatórios</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../frontend/personalizacion_ui/" class="dropdown-item">Personalização da UI</a>
+</li>
+                                    
+<li>
+    <a href="../../frontend/accesibilidad/" class="dropdown-item">Acessibilidade e celular</a>
+</li>
+                                    
+<li>
+    <a href="../../frontend/reportes_simples/" class="dropdown-item">Relatórios Simples</a>
+</li>
+                                    
+<li>
+    <a href="../../frontend/tableros/" class="dropdown-item">Dashboards</a>
+</li>
+                                    
+<li>
+    <a href="../../frontend/funciones_javascript/" class="dropdown-item">Funções JavaScript</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Ferramentas</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../herramientas/pyrostudio/" class="dropdown-item">PyroStudio</a>
+</li>
+                                    
+<li>
+    <a href="../../herramientas/asistentes_ia/" class="dropdown-item">Assistentes de IA</a>
+</li>
+                                    
+<li>
+    <a href="../../herramientas/chat/" class="dropdown-item">Chat com IA integrado</a>
+</li>
+                                    
+<li>
+    <a href="../../herramientas/mcp/" class="dropdown-item">Servidor MCP</a>
+</li>
+                                    
+<li>
+    <a href="../../herramientas/devtools/" class="dropdown-item">Extensão para Chrome</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item">
+                                <a href="https://ragnos.build" class="nav-link">🏠 Site</a>
+                            </li>
+                        </ul>
+
+                    <ul class="nav navbar-nav ms-md-auto">
+                        <li class="nav-item">
+                            <a href="#" class="nav-link" data-bs-toggle="modal" data-bs-target="#mkdocs_search_modal">
+                                <i class="fa fa-search"></i> Buscar
+                            </a>
+                        </li>
+                            <li class="nav-item">
+                                <a rel="prev" href="../datasets/" class="nav-link">
+                                    <i class="fa fa-arrow-left"></i> Anterior
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a rel="next" href="../guia_RQueryController/" class="nav-link">
+                                    Seguinte <i class="fa fa-arrow-right"></i>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="https://github.com/cgarciagl/ragnos" class="nav-link"><i class="fa-brands fa-github"></i> GitHub</a>
+                            </li>
+<li class="nav-item dropdown">
+  <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Idioma / Language">
+    <i class="fa fa-globe"></i> PT
+  </a>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><a href="../../../datasets/campos/" lang="es" class="dropdown-item">Español</a></li>
+    <li><a href="../../../en/datasets/campos/" lang="en" class="dropdown-item">English</a></li>
+    <li><a href="./" lang="pt" class="dropdown-item active">Português</a></li>
+  </ul>
+</li>
+
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="row">
+                    <div class="col-md-3"><div class="navbar-expand-md bs-sidebar hidden-print affix" role="complementary">
+    <div class="navbar-header">
+        <button type="button" class="navbar-toggler collapsed" data-bs-toggle="collapse" data-bs-target="#toc-collapse" title="Tabela de Conteúdos">
+            <span class="fa fa-angle-down"></span>
+        </button>
+    </div>
+
+    
+    <div id="toc-collapse" class="navbar-collapse collapse card bg-body-tertiary">
+        <ul class="nav flex-column">
+            
+            <li class="nav-item" data-bs-level="1"><a href="#tipos-de-campo-suportados-no-ragnos" class="nav-link">Tipos de campo suportados no Ragnos</a>
+              <ul class="nav flex-column">
+            <li class="nav-item" data-bs-level="2"><a href="#1-estrutura-geral-de-addfield" class="nav-link">1. Estrutura geral de addField()</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#2-campo-de-texto-string" class="nav-link">2. Campo de texto (string)</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#3-campo-de-texto-multilinha-textarea" class="nav-link">3. Campo de texto multilinha (textarea)</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#4-campo-de-data-e-hora" class="nav-link">4. Campo de data e hora</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#5-campo-numerico" class="nav-link">5. Campo numérico</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#6-campo-monetario-money" class="nav-link">6. Campo monetário (money)</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#7-campo-readonly" class="nav-link">7. Campo readonly</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#8-campo-hidden" class="nav-link">8. Campo hidden</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#9-campo-calculado-query" class="nav-link">9. Campo calculado (query)</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#10-campo-relacionado-addsearch" class="nav-link">10. Campo relacionado (addSearch)</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#11-campo-chave-primaria" class="nav-link">11. Campo chave primária</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#12-campo-dropdown-enum" class="nav-link">12. Campo dropdown (enum)</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#13-campo-switch-booleano" class="nav-link">13. Campo Switch (booleano)</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#14-campo-pillbox-tags" class="nav-link">14. Campo Pillbox (tags)</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#15-campo-multiselect-varias-opcoes-de-uma-lista-fixa" class="nav-link">15. Campo Multiselect (várias opções de uma lista fixa)</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#16-envio-de-arquivos-fileupload" class="nav-link">16. Envio de arquivos (fileupload)</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#17-envio-de-imagens-imageupload" class="nav-link">17. Envio de imagens (imageupload)</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#18-regras-de-validacao-personalizadas" class="nav-link">18. Regras de validação personalizadas</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#19-resumo" class="nav-link">19. Resumo</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+              </ul>
+            </li>
+        </ul>
+    </div>
+</div></div>
+                    <div class="col-md-9" role="main">
+
+<h1 id="tipos-de-campo-suportados-no-ragnos">Tipos de campo suportados no Ragnos</h1>
+<p>No Ragnos, os campos de um dataset são definidos com o método <code>addField()</code>. Este método é parte fundamental da configuração de um <a href="../datasets/">RDatasetController</a>.
+Cada campo é uma <strong>descrição declarativa</strong> de como um atributo do domínio:</p>
+<ul>
+<li>É validado</li>
+<li>É mostrado em formulários</li>
+<li>É mostrado em grades</li>
+<li>É persistido (ou não) no banco de dados</li>
+</ul>
+<p>O Ragnos usa esses metadados para gerar automaticamente formulários, validações, listagens e comportamento CRUD.</p>
+<hr />
+<h2 id="1-estrutura-geral-de-addfield">1. Estrutura geral de <code>addField()</code></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="x">$this-&gt;addField('nomeDoCampo', [</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="x">    'label' =&gt; 'Rótulo visível',</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="x">    'rules' =&gt; 'regras|de|validacao',</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="x">    'type'  =&gt; 'tipo',</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="x">    'query' =&gt; 'expressao SQL'</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="x">]);</span>
+</code></pre></div>
+<h3 id="parametros-comuns">Parâmetros comuns</h3>
+<table>
+<thead>
+<tr>
+<th>Parâmetro</th>
+<th>Descrição</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>label</code></td>
+<td>Texto visível em formulários e grades</td>
+</tr>
+<tr>
+<td><code>rules</code></td>
+<td>Regras de validação (CI4 + Ragnos)</td>
+</tr>
+<tr>
+<td><code>type</code></td>
+<td>Tipo de campo (opcional)</td>
+</tr>
+<tr>
+<td><code>query</code></td>
+<td>Expressão SQL para campos calculados</td>
+</tr>
+<tr>
+<td><code>tab</code></td>
+<td>Nome da aba (opcional)</td>
+</tr>
+<tr>
+<td><code>report</code></td>
+<td><code>false</code> o remove do <a href="../../avanzado/reportes_automaticos/#quais-campos-aparecem-como-filtro">relatório avançado</a>; <code>true</code> inclui um campo <code>hidden</code> (opcional)</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition tip">
+<p class="admonition-title">Uso do enum <code>RFieldType</code> (PHP 8.1+)</p>
+<p>Além de usar cadeias de texto (ex.: <code>'type' =&gt; 'dropdown'</code>), o Ragnos suporta o enum <code>Ragnos\Models\Fields\RFieldType</code> para atribuir tipos com autocompletar nas IDEs:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="x">use Ragnos\Models\Fields\RFieldType;</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="x">$this-&gt;addField('status', [</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="x">    'label'   =&gt; 'Status',</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="x">    'type'    =&gt; RFieldType::SELECT,</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="x">    'options' =&gt; ['A' =&gt; 'Ativo', 'I' =&gt; 'Inativo']</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="x">]);</span>
+</code></pre></div>
+<p>Alguns casos do enum têm um nome diferente do tipo de texto equivalente; o Ragnos faz a conversão por você:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Enum</th>
+<th style="text-align: left;">Equivale a</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>RFieldType::SELECT</code></td>
+<td style="text-align: left;"><code>'dropdown'</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>RFieldType::CHECKBOX</code></td>
+<td style="text-align: left;"><code>'switch'</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>RFieldType::FILE</code></td>
+<td style="text-align: left;"><code>'fileupload'</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>RFieldType::IMAGE</code></td>
+<td style="text-align: left;"><code>'imageupload'</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>RFieldType::MONEY</code></td>
+<td style="text-align: left;"><code>'text'</code> mais a regra <code>money</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Os demais (<code>TEXT</code>, <code>DATE</code>…)</td>
+<td style="text-align: left;">O mesmo nome em minúsculas</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="admonition tip">
+<p class="admonition-title">Regras de validação</p>
+<p>O Ragnos adota o poderoso motor de validação do CodeIgniter 4. Você pode usar regras como <code>required</code>, <code>is_unique</code>, <code>min_length</code>, <code>valid_email</code>, etc.</p>
+<p><a href="https://codeigniter.com/user_guide/libraries/validation.html#available-rules">Consulte todas as regras disponíveis na documentação oficial do CodeIgniter 4</a></p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Validação <code>is_unique</code> simplificada</p>
+<p>Ao contrário do CodeIgniter 4, em que <code>is_unique</code> costuma exigir parâmetros como <code>is_unique[tabela.campo]</code>, no Ragnos seu uso foi simplificado: <strong>basta indicar a palavra-chave <code>is_unique</code></strong>.</p>
+<p>O framework detecta automaticamente sobre qual tabela e campo se está operando (usando o que foi definido em <code>setTableName</code> e o nome do campo em <code>addField</code>) para construir a consulta de verificação. Além disso, trata corretamente as exceções ao editar um registro (detectando sozinho a chave primária definida com <code>setIdField</code> para ignorar o registro atual).</p>
+<p><strong>Casos de uso comuns:</strong>
+É ideal para campos que devem ser únicos em todo o sistema, como:</p>
+<ul>
+<li>Endereços de <strong>e-mail</strong> em um cadastro de usuários.</li>
+<li><strong>Nomes de usuário</strong> ou apelidos.</li>
+<li><strong>Códigos de produto</strong> (SKU) ou códigos de barras.</li>
+<li><strong>CPF</strong> ou documentos de identidade.</li>
+</ul>
+</div>
+<h3 id="organizacao-em-abas">Organização em abas</h3>
+<p>O Ragnos permite organizar os campos do formulário em abas para melhorar a usabilidade em formulários extensos.
+Basta adicionar a chave <code>tab</code> ao array de configuração do campo com o nome da aba desejada.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="x">$this-&gt;addField('informacao_basica', [ ... , 'tab' =&gt; 'Geral' ]);</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="x">$this-&gt;addField('detalhes_tecnicos', [ ... , 'tab' =&gt; 'Detalhes' ]);</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="x">$this-&gt;addField('precos', [ ... , 'tab' =&gt; 'Finanças' ]);</span>
+</code></pre></div>
+<ul>
+<li>Os campos que não tiverem uma aba definida vão automaticamente para uma aba com o rótulo <strong>"Geral"</strong>, que é a primeira. Os campos ocultos (e a chave primária) não contam: não criam uma aba "Geral" vazia.</li>
+<li>Se nenhum campo tem uma aba definida, o formulário é mostrado sem abas (comportamento clássico).</li>
+<li>Se ocorre um erro de validação em um campo escondido por uma aba, o Ragnos marca com um ícone vermelho cada aba que tem erros e abre a do primeiro erro.</li>
+</ul>
+<h3 id="grupos-de-campos-setfieldgroups">Grupos de campos (<code>setFieldGroups</code>)</h3>
+<p>Quando há muitos campos, é mais claro declarar os grupos em um só lugar, depois dos <code>addField()</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="x">// app/Controllers/Tienda/Clientes.php</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="x">$this-&gt;setFieldGroups([</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="x">    'Dados gerais' =&gt; ['customerName', 'contactFirstName', 'contactLastName', 'phone'],</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="x">    'Endereço'     =&gt; ['addressLine1', 'addressLine2', 'city', 'state', 'postalCode', 'country'],</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="x">    'Crédito'      =&gt; ['salesRepEmployeeNumber', 'creditLimit'],</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="x">]);</span>
+</code></pre></div>
+<p><img alt="Formulário de Clientes em três abas, acima das abas Resumo, Pedidos e Pagamentos" src="../img/grupos_pestanas.jpg" /></p>
+<ul>
+<li>As abas saem na ordem do array; é a forma declarativa da opção <code>tab</code>.</li>
+<li>Em um mestre com detalhes, as abas de campos ficam dentro do formulário e as de <a href="../maestro-detalle/#o-rodape-como-primeira-aba">Resumo e detalhes</a> abaixo; o formulário fica curto.</li>
+<li>Um campo que não existe lança um erro que diz qual é, para não falhar em silêncio.</li>
+</ul>
+<p>Com um segundo argumento <code>'sections'</code>, os grupos são empilhados como seções com título, tudo à vista:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="x">// app/Controllers/Tienda/Productos.php</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="x">$this-&gt;setFieldGroups([</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="x">    'Produto'          =&gt; ['productName', 'productCode', 'productLine', 'productScale', 'productVendor', 'productDescription'],</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="x">    'Estoque e preços' =&gt; ['quantityInStock', 'buyPrice', 'MSRP'],</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="x">], 'sections');</span>
+</code></pre></div>
+<p><img alt="Formulário de Produtos em duas seções" src="../img/grupos_secciones.jpg" /></p>
+<p>Use abas quando os grupos são consultados separadamente, e seções quando o usuário digita tudo em sequência e só precisa de ordem visual. Se um campo de outra aba tem um erro, fica assim:</p>
+<p><img alt="Aba Endereço marcada com o erro de Cidade" src="../img/grupos_error.jpg" /></p>
+<hr />
+<h2 id="2-campo-de-texto-string">2. Campo de texto (string)</h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="x">$this-&gt;addField('customerName', [</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="x">    'label' =&gt; 'Nome',</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="x">    'rules' =&gt; 'required'</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="x">]);</span>
+</code></pre></div>
+<ul>
+<li>Persistente</li>
+<li>Editável</li>
+<li>Texto livre</li>
+</ul>
+<hr />
+<h2 id="3-campo-de-texto-multilinha-textarea">3. Campo de texto multilinha (<code>textarea</code>)</h2>
+<p>Para textos longos, como descrições ou comentários.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="x">$this-&gt;addField('productDescription', [</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="x">    'label' =&gt; 'Descrição',</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="x">    'type'  =&gt; 'textarea',</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="x">    'rules' =&gt; 'required'</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="x">]);</span>
+</code></pre></div>
+<ul>
+<li><strong>Variante HTML:</strong> Use <code>type =&gt; 'htmltextarea'</code> para ativar o editor nativo de texto formatado. Inclui estilos de parágrafo, listas, alinhamento, recuo, tabelas, links, visualização do código e tela cheia. O conteúdo é limpo duas vezes: no editor e, ao salvar, no servidor. Assim também fica limpo o que chega pela API, pela importação ou pelo MCP, que não passam pelo editor.<ul>
+<li><strong>Conserva-se</strong> o formato: parágrafos, títulos, listas, tabelas, links, imagens e estilos de texto (cor, tamanho, alinhamento, margens).</li>
+<li><strong>Remove-se</strong> o que pode executar código ou cobrir a página: <code>&lt;script&gt;</code>, <code>&lt;iframe&gt;</code>, <code>&lt;svg&gt;</code>, vídeo e áudio, formulários (fica o texto deles), atributos <code>on...</code>, links <code>javascript:</code> e estilos como <code>position</code>.</li>
+<li><strong>O que já estava salvo não muda</strong> até que alguém edite esse campo. Para mostrar conteúdo antigo em uma view própria, limpe-o ao imprimi-lo: <code>&lt;?= \Ragnos\Models\Fields\HtmlCleaner::clean($html) ?&gt;</code>.</li>
+<li>O que um hook escreve em <code>$data</code> não é limpo: ali quem decide é o seu código.</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h2 id="4-campo-de-data-e-hora">4. Campo de data e hora</h2>
+<p>O Ragnos trata automaticamente a seleção de datas com os controles nativos do navegador, sem plugins nem dependências adicionais.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="x">$this-&gt;addField('orderDate', [</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="x">    'label' =&gt; 'Data do pedido',</span>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="x">    'type'  =&gt; 'datetime', // ou 'date'</span>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="x">    'rules' =&gt; 'required'</span>
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="x">]);</span>
+</code></pre></div>
+<ul>
+<li>Usa o seletor de data do navegador.</li>
+</ul>
+<hr />
+<h2 id="5-campo-numerico">5. Campo numérico</h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="x">$this-&gt;addField('postalCode', [</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="x">    'label' =&gt; 'CEP',</span>
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="x">    'rules' =&gt; 'required|numeric'</span>
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="x">]);</span>
+</code></pre></div>
+<ul>
+<li>Persistente</li>
+<li>Editável</li>
+<li>Numérico</li>
+</ul>
+<hr />
+<h2 id="6-campo-monetario-money">6. Campo monetário (<code>money</code>)</h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="x">$this-&gt;addField('creditLimit', [</span>
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="x">    'label' =&gt; 'Limite de crédito',</span>
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="x">    'rules' =&gt; 'required|money'</span>
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="x">]);</span>
+</code></pre></div>
+<ul>
+<li>Validador próprio</li>
+<li>Normalização automática</li>
+<li>Uso financeiro</li>
+</ul>
+<hr />
+<h2 id="7-campo-readonly">7. Campo readonly</h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="x">$this-&gt;addField('Contacto', [</span>
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="x">    'label' =&gt; 'Contato',</span>
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="x">    'rules' =&gt; 'readonly'</span>
+<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="x">]);</span>
+</code></pre></div>
+<ul>
+<li>Visível</li>
+<li>Não editável</li>
+</ul>
+<p><strong>Como funciona?</strong> O Ragnos traduz <code>readonly</code> para a regra interna <code>readonly_Ragnos[campo]</code>, definida na classe <code>RagnosRules</code>. Ao salvar, compara o valor recebido com o valor original do registro (<code>fieldHasChanged()</code>); se alguém o alterou (por exemplo, manipulando o formulário ou enviando-o pela API), a validação falha com a mensagem <em>"O campo não pode ser modificado."</em>. Assim, <code>readonly</code> não é só visual: também é protegido no servidor.</p>
+<p>Antes de gravar, o Ragnos faz uma segunda verificação contra o registro salvo, não contra o que o navegador envia, e a aplica igualmente aos campos <code>disabled</code>:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Operação</th>
+<th style="text-align: left;">O que faz com um campo <code>readonly</code> ou <code>disabled</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Edição, mesmo valor ou sem enviar</td>
+<td style="text-align: left;">Nada: conserva o que está salvo</td>
+</tr>
+<tr>
+<td style="text-align: left;">Edição, outro valor</td>
+<td style="text-align: left;">Recusa a gravação com a mensagem anterior</td>
+</tr>
+<tr>
+<td style="text-align: left;">Inclusão, o campo tem <code>default</code></td>
+<td style="text-align: left;">Salva o <code>default</code>, mesmo que a requisição traga outro valor</td>
+</tr>
+<tr>
+<td style="text-align: left;">Inclusão, sem <code>default</code></td>
+<td style="text-align: left;">Recusa qualquer valor enviado</td>
+</tr>
+</tbody>
+</table>
+<p>Os seus hooks, esses sim, podem alterá-lo com <code>$data['campo'] = ...</code>.</p>
+<div class="admonition warning">
+<p class="admonition-title">Campos que são habilitados com JavaScript</p>
+<p>Não use <code>disabled</code> em um campo que o seu JavaScript habilita depois: o servidor recusará o que for digitado. Declare o campo normal e desabilite o controle pelo seu JavaScript.</p>
+</div>
+<hr />
+<h2 id="8-campo-hidden">8. Campo hidden</h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="x">$this-&gt;addField('Contacto', [</span>
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="x">    'label' =&gt; 'Contato',</span>
+<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="x">    'rules' =&gt; 'readonly',</span>
+<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="x">    'type'  =&gt; 'hidden'</span>
+<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a><span class="x">]);</span>
+</code></pre></div>
+<ul>
+<li>Não visível em formulários</li>
+<li>Útil para a UX</li>
+</ul>
+<hr />
+<h2 id="9-campo-calculado-query">9. Campo calculado (<code>query</code>)</h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="x">$this-&gt;addField('Contacto', [</span>
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="x">    'label' =&gt; 'Contato',</span>
+<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="x">    'rules' =&gt; 'readonly',</span>
+<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="x">    'query' =&gt; "concat(contactLastName, ', ', contactFirstName)",</span>
+<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a><span class="x">    'type'  =&gt; 'hidden'</span>
+<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a><span class="x">]);</span>
+</code></pre></div>
+<ul>
+<li>Não persistente</li>
+<li>SQL dinâmico</li>
+<li>Somente leitura</li>
+</ul>
+<hr />
+<h2 id="10-campo-relacionado-addsearch">10. Campo relacionado (<code>addSearch</code>)</h2>
+<p>Vincula um campo a outro controlador para selecionar o registro relacionado (chave estrangeira).</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="x">$this-&gt;addSearch('salesRepEmployeeNumber', 'Tienda\\Empleados');</span>
+</code></pre></div>
+<ul>
+<li>Chave estrangeira lógica</li>
+<li>É aberto no mesmo painel lateral (Offcanvas) com pilha de navegação dos detalhes (tanto em formulários e detalhes quanto em relatórios).</li>
+<li>Se a busca devolve <strong>um único registro</strong>, ele é selecionado automaticamente, sem exigir clique.</li>
+<li>Se o usuário tem permissão de <code>insert</code> ou <code>update</code> sobre o cadastro relacionado, o rodapé da busca mostra o botão <strong>Editar</strong> para administrar o cadastro (por exemplo, incluir um registro que falta) e voltar à busca com a tabela atualizada.</li>
+<li>Seletor dinâmico</li>
+<li>Ao salvar, a chave deve ser um registro que o usuário pode ver no outro dataset (<a href="../datasets/#a-chave-e-verificada-ao-salvar">detalhe</a>)</li>
+<li>Sem JOIN manual</li>
+</ul>
+<blockquote>
+<p><strong><a href="../datasets/#relacoes-entre-datasets-addsearch">Ver a explicação detalhada sobre busca contextual e relatórios no guia de datasets</a></strong></p>
+</blockquote>
+<hr />
+<h2 id="11-campo-chave-primaria">11. Campo chave primária</h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="x">$this-&gt;setIdField('customerNumber');</span>
+</code></pre></div>
+<ul>
+<li>Identidade do dataset</li>
+<li>
+<p>Obrigatório</p>
+</li>
+<li>
+<p>Por padrão, os campos Id são considerados autoincrementais. Se não for o caso, é preciso incluir explicitamente <code>$this-&gt;setAutoIncrement(false);</code>.</p>
+</li>
+</ul>
+<hr />
+<h2 id="12-campo-dropdown-enum">12. Campo dropdown (enum)</h2>
+<ul>
+<li>
+<p>Breve descrição: um dropdown (enum) apresenta um conjunto fechado de opções (chave =&gt; rótulo). A chave selecionada é armazenada no banco de dados; o rótulo é usado só na interface.</p>
+</li>
+<li>
+<p>Configuração típica:</p>
+</li>
+<li>type: "dropdown"</li>
+<li>options: array associativo [valor =&gt; rótulo]</li>
+<li>default: chave padrão</li>
+<li>rules: validar com regras do CI4 (ex.: required, in_list)</li>
+<li>
+<p>recomendado para listas curtas e estáveis; para grandes volumes use addSearch (seletor relacionado).</p>
+</li>
+<li>
+<p>Exemplo estático:</p>
+</li>
+</ul>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="x">$this-&gt;addField('status', [</span>
+<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a><span class="x">        'label'   =&gt; 'Status',</span>
+<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a><span class="x">        'type'    =&gt; 'dropdown',</span>
+<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a><span class="x">        'options' =&gt; [</span>
+<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a><span class="x">                'shipped'   =&gt; 'Enviado',</span>
+<a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a><span class="x">                'pending'   =&gt; 'Pendente',</span>
+<a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a><span class="x">                'cancelled' =&gt; 'Cancelado'</span>
+<a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a><span class="x">        ],</span>
+<a id="__codelineno-15-9" name="__codelineno-15-9" href="#__codelineno-15-9"></a><span class="x">        'default' =&gt; 'pending',</span>
+<a id="__codelineno-15-10" name="__codelineno-15-10" href="#__codelineno-15-10"></a><span class="x">        'rules'   =&gt; 'required|in_list[shipped,pending,cancelled]'</span>
+<a id="__codelineno-15-11" name="__codelineno-15-11" href="#__codelineno-15-11"></a><span class="x">]);</span>
+</code></pre></div>
+<ul>
+<li>Exemplo dinâmico (carregar do banco):</li>
+</ul>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="x">$rows   = $this-&gt;db-&gt;table('categories')-&gt;select('id, name')-&gt;get()-&gt;getResultArray();</span>
+<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a><span class="x">$options = array_column($rows, 'name', 'id');</span>
+<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>
+<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a><span class="x">$this-&gt;addField('categoryId', [</span>
+<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a><span class="x">        'label'   =&gt; 'Categoria',</span>
+<a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a><span class="x">        'type'    =&gt; 'dropdown',</span>
+<a id="__codelineno-16-7" name="__codelineno-16-7" href="#__codelineno-16-7"></a><span class="x">        'options' =&gt; $options,</span>
+<a id="__codelineno-16-8" name="__codelineno-16-8" href="#__codelineno-16-8"></a><span class="x">        'rules'   =&gt; 'required|in_list[' . implode(',', array_keys($options)) . ']'</span>
+<a id="__codelineno-16-9" name="__codelineno-16-9" href="#__codelineno-16-9"></a><span class="x">]);</span>
+</code></pre></div>
+<ul>
+<li>
+<p>Placeholder / opção vazia: acrescente uma entrada com chave vazia para forçar a seleção:
+  'options' =&gt; ['' =&gt; '(Selecione)'] + $options</p>
+</li>
+<li>
+<p>Validação e segurança:</p>
+</li>
+<li>Use in_list para evitar valores não permitidos.</li>
+<li>
+<p>Se as opções são dinâmicas, gere a lista de novo a cada carregamento do formulário para que a in_list coincida.</p>
+</li>
+<li>
+<p>UX e desempenho:</p>
+</li>
+<li>Dropdown para &lt;~20-30 opções.</li>
+<li>Para relações com muitas linhas, use addSearch ou um componente do tipo autocompletar.</li>
+<li>
+<p>Se você precisa selecionar vários valores, prefira um componente multiselect (ou um campo do tipo relação); não use o dropdown simples.</p>
+</li>
+<li>
+<p>Internacionalização: armazene chaves estáveis e traduza os rótulos ao gerar as options, para facilitar mudanças de idioma.</p>
+</li>
+<li>
+<p>Persistência: o valor salvo é a chave; se você precisa salvar o rótulo, considere um campo calculado ou uma view.</p>
+</li>
+</ul>
+<hr />
+<h2 id="13-campo-switch-booleano">13. Campo Switch (booleano)</h2>
+<p>Renderiza um interruptor (toggle) moderno. Ideal para campos booleanos ou de situação (ativo/inativo).</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="x">$this-&gt;addField('isActive', [</span>
+<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a><span class="x">    'label'   =&gt; 'Publicado',</span>
+<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a><span class="x">    'type'    =&gt; 'switch',</span>
+<a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a><span class="x">    'default' =&gt; 1,          // Valor padrão (checkbox marcado)</span>
+<a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a><span class="x">    // Opcional: personalizar os valores (por padrão 1 e 0)</span>
+<a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a><span class="x">    'onValue'  =&gt; 'Y',</span>
+<a id="__codelineno-17-7" name="__codelineno-17-7" href="#__codelineno-17-7"></a><span class="x">    'offValue' =&gt; 'N'</span>
+<a id="__codelineno-17-8" name="__codelineno-17-8" href="#__codelineno-17-8"></a><span class="x">]);</span>
+</code></pre></div>
+<ul>
+<li>Trabalha com os valores <code>1/0</code> (ou personalizados).</li>
+<li>UI moderna (Bootstrap switch).</li>
+</ul>
+<hr />
+<h2 id="14-campo-pillbox-tags">14. Campo Pillbox (tags)</h2>
+<p>Permite gerenciar uma lista de tags simples. É armazenada no banco de dados como um array JSON.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="x">$this-&gt;addField('tags', [</span>
+<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a><span class="x">    'label' =&gt; 'Tags',</span>
+<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a><span class="x">    'type'  =&gt; 'pillbox'</span>
+<a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a><span class="x">]);</span>
+</code></pre></div>
+<ul>
+<li><strong>Interface:</strong> Campo de texto que converte as entradas em "pílulas" ao pressionar Enter ou vírgula.</li>
+<li><strong>Armazenamento:</strong> Array JSON (ex.: <code>["Vermelho", "Oferta"]</code>). Requer uma coluna do tipo <code>JSON</code> ou <code>TEXT</code> no banco.</li>
+<li><strong>Uso:</strong> Categorização simples, palavras-chave.</li>
+</ul>
+<hr />
+<h2 id="15-campo-multiselect-varias-opcoes-de-uma-lista-fixa">15. Campo Multiselect (várias opções de uma lista fixa)</h2>
+<p>Como <code>dropdown</code>, mas o usuário escolhe <strong>uma ou várias</strong> opções (com busca e um "x" para remover cada uma).</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a><span class="x">$this-&gt;addField('canais', [</span>
+<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a><span class="x">    'label'   =&gt; 'Canais de atendimento',</span>
+<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a><span class="x">    'type'    =&gt; 'multiselect', // ou RFieldType::MULTISELECT</span>
+<a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a><span class="x">    'options' =&gt; [</span>
+<a id="__codelineno-19-5" name="__codelineno-19-5" href="#__codelineno-19-5"></a><span class="x">        'WEB' =&gt; 'Loja on-line',</span>
+<a id="__codelineno-19-6" name="__codelineno-19-6" href="#__codelineno-19-6"></a><span class="x">        'TEL' =&gt; 'Telefone',</span>
+<a id="__codelineno-19-7" name="__codelineno-19-7" href="#__codelineno-19-7"></a><span class="x">        'ATA' =&gt; 'Atacado',</span>
+<a id="__codelineno-19-8" name="__codelineno-19-8" href="#__codelineno-19-8"></a><span class="x">    ],</span>
+<a id="__codelineno-19-9" name="__codelineno-19-9" href="#__codelineno-19-9"></a><span class="x">]);</span>
+</code></pre></div>
+<ul>
+<li>São salvas as <strong>chaves</strong> separadas por vírgula (<code>WEB,TEL</code>) em uma coluna de texto (<code>VARCHAR</code>/<code>TEXT</code>).</li>
+<li>A grade e os relatórios mostram os <strong>rótulos</strong> (<code>Loja on-line, Telefone</code>).</li>
+<li>Se você precisa consultar ou contar por opção com SQL, ou relacionar as opções com outra tabela, use uma tabela intermediária com <a href="../maestro-detalle/">mestre-detalhe</a>.</li>
+</ul>
+<h2 id="16-envio-de-arquivos-fileupload">16. Envio de arquivos (<code>fileupload</code>)</h2>
+<p>Permite enviar arquivos em geral ao servidor.</p>
+<ul>
+<li><strong>Persistência:</strong> Salva o <strong>caminho relativo</strong> do arquivo no banco de dados (ex.: <code>assets/uploads/documento.pdf</code>).</li>
+<li><strong>Validação inteligente:</strong> Detecta automaticamente se está sendo feita uma inclusão ou uma edição.</li>
+<li>Na edição, se o usuário não envia um arquivo novo, o <strong>arquivo anterior é mantido</strong>.</li>
+<li>Se o campo tem regras de arquivo (ex.: <code>max_size</code>, <code>ext_in</code>), elas são ignoradas automaticamente quando nenhum arquivo novo é enviado na edição, evitando erros de validação.</li>
+<li><strong>Criação automática de pastas:</strong> Se o caminho de destino não existe, o sistema tenta criá-lo recursivamente.</li>
+</ul>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="x">$this-&gt;addField('documento_anexo', [</span>
+<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a><span class="x">    'label'      =&gt; 'Documento PDF',</span>
+<a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a><span class="x">    'type'       =&gt; 'fileupload',</span>
+<a id="__codelineno-20-4" name="__codelineno-20-4" href="#__codelineno-20-4"></a><span class="x">    'uploadPath' =&gt; 'assets/docs/contratos',  // Pasta de destino (relativa a public/)</span>
+<a id="__codelineno-20-5" name="__codelineno-20-5" href="#__codelineno-20-5"></a><span class="x">    'rules'      =&gt; 'uploaded[documento_anexo]|ext_in[documento_anexo,pdf,docx]|max_size[documento_anexo,4096]'</span>
+<a id="__codelineno-20-6" name="__codelineno-20-6" href="#__codelineno-20-6"></a><span class="x">]);</span>
+</code></pre></div>
+<h3 id="parametros-especificos">Parâmetros específicos</h3>
+<table>
+<thead>
+<tr>
+<th>Parâmetro</th>
+<th>Descrição</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>uploadPath</code></td>
+<td>Caminho relativo à pasta pública onde os arquivos serão salvos. Por padrão: <code>assets/uploads</code>.</td>
+</tr>
+<tr>
+<td><code>rules</code></td>
+<td>Regras de validação padrão do CodeIgniter 4 para arquivos (<code>uploaded</code>, <code>max_size</code>, <code>ext_in</code>, <code>mime_in</code>, etc.).</td>
+</tr>
+<tr>
+<td><code>accept</code></td>
+<td>(Opcional) Atributo HTML <code>accept</code> do seletor de arquivos, p. ex. <code>'.pdf,.docx'</code>. Só filtra o diálogo do navegador; a validação real é feita por <code>ext_in</code> ou <code>mime_in</code>. Em <code>imageupload</code> vale <code>image/*</code> por padrão.</td>
+</tr>
+<tr>
+<td><code>downloadExtensions</code></td>
+<td>(Opcional) Lista de extensões que normalmente são bloqueadas, mas que <strong>este</strong> campo aceita, entregando-as sempre como <strong>download</strong> (nunca são abertas no navegador). Útil para formatos que são dados, como o XML de uma nota fiscal eletrônica (NF-e). Veja <a href="#seguranca-dos-envios">Segurança dos envios</a>.</td>
+</tr>
+<tr>
+<td><code>private</code></td>
+<td>(Opcional) <code>true</code> salva o arquivo <strong>fora</strong> de <code>public/</code> e só o entrega por uma rota do Ragnos que verifica a sessão e as permissões por registro. Para dados sensíveis (notas fiscais, documentos de identidade, contratos). Por padrão <code>false</code>. Veja <a href="#arquivos-privados">Arquivos privados</a>.</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition warning">
+<p class="admonition-title">Importante sobre <code>uploaded</code></p>
+<p>Embora o Ragnos trate o arquivo como opcional na edição, se você quer que ele seja <strong>obrigatório ao criar</strong>, deve incluir a regra <code>uploaded[campo]</code>. O Ragnos a removerá automaticamente só quando for seguro fazê-lo (edição mantendo o arquivo anterior).</p>
+</div>
+<h3 id="seguranca-dos-envios">Segurança dos envios</h3>
+<p>Os arquivos enviados são salvos dentro da pasta pública (<code>public/</code>) e servidos pelo servidor web <strong>diretamente</strong>, sem passar pelos filtros do CodeIgniter. Por isso o Ragnos protege os envios de forma automática, sem que você precise configurar nada:</p>
+<ul>
+<li><strong>Código que o servidor executaria</strong> (<code>.php</code>, <code>.phtml</code>, <code>.phar</code>, <code>.cgi</code>, <code>.pl</code>, <code>.py</code>, <code>.sh</code>, <code>.asp</code>, <code>.aspx</code>, <code>.jsp</code>, <code>.htaccess</code>…) é <strong>sempre recusado</strong>. Não há como habilitá-lo.</li>
+<li><strong>Arquivos que o navegador interpreta como uma página</strong> (<code>.html</code>, <code>.htm</code>, <code>.xhtml</code>, <code>.svg</code>, <code>.xml</code>, <code>.xsl</code>, <code>.mhtml</code>…) são recusados <strong>por padrão</strong>, porque um <code>.svg</code> ou <code>.html</code> com um script, aberto pela sua URL, executaria código no domínio da sua aplicação (XSS armazenado).</li>
+<li>A verificação não se baseia só na extensão do nome: o Ragnos revisa a extensão do cliente, a que ele deduz do <strong>conteúdo real</strong> (finfo) e o tipo MIME, por isso renomear um arquivo malicioso não adianta.</li>
+</ul>
+<p>Quando o próprio dado é um desses formatos interpretáveis (por exemplo, o <strong>XML de uma NF-e</strong>), você pode permiti-lo em um campo específico com <code>downloadExtensions</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a><span class="x">$this-&gt;addField('nfe', [</span>
+<a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a><span class="x">    'label'              =&gt; 'XML da nota fiscal (NF-e)',</span>
+<a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a><span class="x">    'type'               =&gt; 'fileupload',</span>
+<a id="__codelineno-21-4" name="__codelineno-21-4" href="#__codelineno-21-4"></a><span class="x">    'uploadPath'         =&gt; 'assets/docs/nfe',</span>
+<a id="__codelineno-21-5" name="__codelineno-21-5" href="#__codelineno-21-5"></a><span class="x">    'downloadExtensions' =&gt; ['xml'],   // por padrão: nada permitido</span>
+<a id="__codelineno-21-6" name="__codelineno-21-6" href="#__codelineno-21-6"></a><span class="x">]);</span>
+</code></pre></div>
+<p>Ao ativá-lo:</p>
+<ul>
+<li>O arquivo é aceito <strong>somente se todas</strong> as suas extensões detectadas estão na lista de permitidas (renomear um <code>.php</code> para <code>.xml</code> continua sem passar).</li>
+<li>Os executáveis do servidor (<code>.php</code>, <code>.htaccess</code>…) <strong>nunca</strong> são permitidos, mesmo que você os coloque na lista; eles são descartados e um aviso é registrado.</li>
+<li>O Ragnos deixa na pasta de envio um arquivo <code>.htaccess</code> que obriga a <strong>baixar</strong> esses tipos em vez de abri-los (<code>Content-Disposition: attachment</code>, <code>X-Content-Type-Options: nosniff</code>) e desliga o motor do PHP. Assim o arquivo nunca é executado, nem mesmo ao abri-lo pela sua URL direta.</li>
+</ul>
+<div class="admonition danger">
+<p class="admonition-title">O Nginx não lê <code>.htaccess</code></p>
+<p>O <code>.htaccess</code> gerado pelo Ragnos <strong>só protege no Apache</strong>. O Nginx serve <code>public/</code> diretamente e ignora os <code>.htaccess</code>, por isso <strong>sem uma regra equivalente o arquivo NÃO é entregue como download</strong> e voltaria a ser aberto no navegador. Se você usa Nginx e ativa <code>downloadExtensions</code>, acrescente à mão uma regra como esta no bloco <code>server</code> do site:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a><span class="c1"># Entrega como download os arquivos que o navegador interpretaria.</span>
+<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a><span class="k">location</span><span class="w"> </span><span class="p">~</span><span class="sr">*</span><span class="w"> </span><span class="s">^/assets/.*\.(xml|xsl|xslt|svg|svgz|html?|xht|xhtml|shtml|mht|mhtml|hta|swf)</span>$<span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-22-3" name="__codelineno-22-3" href="#__codelineno-22-3"></a><span class="w">    </span><span class="kn">types</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">}</span>
+<a id="__codelineno-22-4" name="__codelineno-22-4" href="#__codelineno-22-4"></a><span class="w">    </span><span class="kn">default_type</span><span class="w"> </span><span class="s">application/octet-stream</span><span class="p">;</span>
+<a id="__codelineno-22-5" name="__codelineno-22-5" href="#__codelineno-22-5"></a><span class="w">    </span><span class="kn">add_header</span><span class="w"> </span><span class="s">Content-Disposition</span><span class="w"> </span><span class="s">"attachment"</span><span class="w"> </span><span class="s">always</span><span class="p">;</span>
+<a id="__codelineno-22-6" name="__codelineno-22-6" href="#__codelineno-22-6"></a><span class="w">    </span><span class="kn">add_header</span><span class="w"> </span><span class="s">X-Content-Type-Options</span><span class="w"> </span><span class="s">"nosniff"</span><span class="w"> </span><span class="s">always</span><span class="p">;</span>
+<a id="__codelineno-22-7" name="__codelineno-22-7" href="#__codelineno-22-7"></a><span class="p">}</span>
+</code></pre></div>
+<p>Ajuste o caminho (<code>/assets/...</code>) ao seu <code>uploadPath</code>. As imagens e os PDFs não são afetados.</p>
+</div>
+<h3 id="arquivos-privados">Arquivos privados</h3>
+<p>O bloqueio anterior evita que um arquivo enviado <em>execute</em> código. Mas há outro risco: um arquivo salvo em <code>public/</code> é servido pelo servidor web <strong>a qualquer pessoa que tenha a URL</strong>, sem login, mesmo que o registro ao qual pertence esteja protegido. Para dados sensíveis (notas fiscais, documentos de identidade, contratos) isso não basta.</p>
+<p>Marque o campo como <code>private</code> para salvá-lo <strong>fora</strong> de <code>public/</code> (em <code>writable/uploads/</code>) e entregá-lo só por uma rota do Ragnos que verifica a sessão e as permissões:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a><span class="x">$this-&gt;addField('identificacao', [</span>
+<a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a><span class="x">    'label'   =&gt; 'Documento de identidade',</span>
+<a id="__codelineno-23-3" name="__codelineno-23-3" href="#__codelineno-23-3"></a><span class="x">    'type'    =&gt; 'fileupload',</span>
+<a id="__codelineno-23-4" name="__codelineno-23-4" href="#__codelineno-23-4"></a><span class="x">    'private' =&gt; true,</span>
+<a id="__codelineno-23-5" name="__codelineno-23-5" href="#__codelineno-23-5"></a><span class="x">]);</span>
+</code></pre></div>
+<p>Com um campo privado:</p>
+<ul>
+<li>O arquivo é salvo em <code>writable/uploads/&lt;uploadPath&gt;</code>, que o servidor web não expõe. <strong>Não existe URL direta.</strong></li>
+<li>O único caminho é a rota <code>&lt;dataset&gt;/file/&lt;id&gt;?f=&lt;campo&gt;</code>, que antes de entregar qualquer coisa verifica se há <strong>sessão iniciada</strong> (<code>checkLogin()</code>) e se o <strong>registro é visível</strong> para esse usuário (<code>_isRecordVisible()</code>, que aplica <code>_filters()</code>). Se não for, responde 404 sem revelar se o arquivo existe.</li>
+<li>O caminho salvo é resolvido com <code>realpath()</code> dentro da pasta do campo, por isso um valor manipulado como <code>../../.env</code> não consegue sair dela.</li>
+<li>Os documentos são entregues como <strong>download</strong> (<code>attachment</code> + <code>nosniff</code>); as imagens, em linha com seu tipo real, para que possam ser pré-visualizadas no formulário.</li>
+<li>Não é preciso nenhuma regra do Nginx: como o arquivo não é servido diretamente, a questão do servidor web desaparece para os campos privados.</li>
+</ul>
+<div class="admonition tip">
+<p class="admonition-title">Tornar privado um campo que já tinha arquivos</p>
+<p>Mudar um campo para <code>private</code> não move os arquivos que já estavam em <code>public/</code>. Para transferi-los à pasta privada use:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a>php<span class="w"> </span>spark<span class="w"> </span>ragnos:uploads-migrate<span class="w"> </span>Loja/Notasfiscais<span class="w"> </span>identificacao<span class="w"> </span>--dry-run
+<a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a>php<span class="w"> </span>spark<span class="w"> </span>ragnos:uploads-migrate<span class="w"> </span>Loja/Notasfiscais<span class="w"> </span>identificacao
+</code></pre></div>
+<p><code>ragnos:doctor</code> avisa se a pasta privada ficar dentro da raiz pública por uma configuração incorreta.</p>
+</div>
+<hr />
+<h2 id="17-envio-de-imagens-imageupload">17. Envio de imagens (<code>imageupload</code>)</h2>
+<p>Uma especialização de <code>fileupload</code> otimizada para imagens.</p>
+<ul>
+<li><strong>Pré-visualização:</strong> Mostra imediatamente a imagem selecionada antes de salvar.</li>
+<li><strong>Exibição:</strong> Mostra a imagem armazenada atualmente, se existir.</li>
+<li><strong>Validação:</strong> Idêntica à de <code>fileupload</code>, compatível com as regras <code>is_image</code>, <code>max_dims</code>, etc.</li>
+</ul>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a><span class="x">$this-&gt;addField('foto_perfil', [</span>
+<a id="__codelineno-25-2" name="__codelineno-25-2" href="#__codelineno-25-2"></a><span class="x">    'label'      =&gt; 'Avatar',</span>
+<a id="__codelineno-25-3" name="__codelineno-25-3" href="#__codelineno-25-3"></a><span class="x">    'type'       =&gt; 'imageupload',</span>
+<a id="__codelineno-25-4" name="__codelineno-25-4" href="#__codelineno-25-4"></a><span class="x">    'uploadPath' =&gt; 'assets/img/usuarios',</span>
+<a id="__codelineno-25-5" name="__codelineno-25-5" href="#__codelineno-25-5"></a><span class="x">    'rules'      =&gt; 'is_image[foto_perfil]|max_size[foto_perfil,2048]',</span>
+<a id="__codelineno-25-6" name="__codelineno-25-6" href="#__codelineno-25-6"></a><span class="x">    'accept'     =&gt; 'image/*' // Atributo HTML para o input file</span>
+<a id="__codelineno-25-7" name="__codelineno-25-7" href="#__codelineno-25-7"></a><span class="x">]);</span>
+</code></pre></div>
+<div class="admonition tip">
+<p class="admonition-title">Tornar a imagem opcional</p>
+<p>Se você quer que a imagem seja opcional mesmo ao criar o registro, simplesmente <strong>omita</strong> a regra <code>uploaded</code>.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a><span class="x">'rules' =&gt; 'is_image[foto_perfil]' // Opcional, mas, se algo for enviado, deve ser imagem</span>
+</code></pre></div>
+</div>
+<hr />
+<h2 id="18-regras-de-validacao-personalizadas">18. Regras de validação personalizadas</h2>
+<p>O Ragnos herda a capacidade do CodeIgniter 4 de definir regras de validação personalizadas. Se você precisa de uma validação que não existe por padrão (por exemplo, validar um formato específico de ID ou verificar em um serviço externo), siga estes passos:</p>
+<h3 id="1-criar-a-classe-de-regras">1. Criar a classe de regras</h3>
+<p>Crie o arquivo <code>app/Validation/MyCustomRules.php</code> (crie a pasta, se ela não existir):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a><span class="x">namespace App\Validation;</span>
+<a id="__codelineno-27-2" name="__codelineno-27-2" href="#__codelineno-27-2"></a>
+<a id="__codelineno-27-3" name="__codelineno-27-3" href="#__codelineno-27-3"></a><span class="x">class MyCustomRules</span>
+<a id="__codelineno-27-4" name="__codelineno-27-4" href="#__codelineno-27-4"></a><span class="x">{</span>
+<a id="__codelineno-27-5" name="__codelineno-27-5" href="#__codelineno-27-5"></a><span class="x">    public function even_number(string $str, string &amp;$error = null): bool</span>
+<a id="__codelineno-27-6" name="__codelineno-27-6" href="#__codelineno-27-6"></a><span class="x">    {</span>
+<a id="__codelineno-27-7" name="__codelineno-27-7" href="#__codelineno-27-7"></a><span class="x">        if ((int)$str % 2 !== 0) {</span>
+<a id="__codelineno-27-8" name="__codelineno-27-8" href="#__codelineno-27-8"></a><span class="x">            $error = "O campo {field} deve ser um número par.";</span>
+<a id="__codelineno-27-9" name="__codelineno-27-9" href="#__codelineno-27-9"></a><span class="x">            return false;</span>
+<a id="__codelineno-27-10" name="__codelineno-27-10" href="#__codelineno-27-10"></a><span class="x">        }</span>
+<a id="__codelineno-27-11" name="__codelineno-27-11" href="#__codelineno-27-11"></a><span class="x">        return true;</span>
+<a id="__codelineno-27-12" name="__codelineno-27-12" href="#__codelineno-27-12"></a><span class="x">    }</span>
+<a id="__codelineno-27-13" name="__codelineno-27-13" href="#__codelineno-27-13"></a><span class="x">}</span>
+</code></pre></div>
+<h3 id="2-registrar-a-regra">2. Registrar a regra</h3>
+<p>Edite <code>app/Config/Validation.php</code> para incluir a sua nova classe no array <code>$ruleSets</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a><span class="x">public array $ruleSets = [</span>
+<a id="__codelineno-28-2" name="__codelineno-28-2" href="#__codelineno-28-2"></a><span class="x">    // ... regras existentes do CodeIgniter</span>
+<a id="__codelineno-28-3" name="__codelineno-28-3" href="#__codelineno-28-3"></a><span class="x">    \Ragnos\Controllers\RagnosRules::class, // Não a remova: implementa 'readonly'</span>
+<a id="__codelineno-28-4" name="__codelineno-28-4" href="#__codelineno-28-4"></a><span class="x">    \App\Validation\MyCustomRules::class,</span>
+<a id="__codelineno-28-5" name="__codelineno-28-5" href="#__codelineno-28-5"></a><span class="x">];</span>
+</code></pre></div>
+<h3 id="3-usar-a-regra-no-dataset">3. Usar a regra no dataset</h3>
+<p>Agora você pode usar a sua regra personalizada no método <code>addField()</code> do seu controlador:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a><span class="x">$this-&gt;addField('quantidade', [</span>
+<a id="__codelineno-29-2" name="__codelineno-29-2" href="#__codelineno-29-2"></a><span class="x">    'label' =&gt; 'Quantidade par',</span>
+<a id="__codelineno-29-3" name="__codelineno-29-3" href="#__codelineno-29-3"></a><span class="x">    'rules' =&gt; 'required|even_number'</span>
+<a id="__codelineno-29-4" name="__codelineno-29-4" href="#__codelineno-29-4"></a><span class="x">]);</span>
+</code></pre></div>
+<hr />
+<p><strong>No Ragnos, os campos são declarações do domínio, não simples inputs.</strong></p>
+<hr />
+<h2 id="19-resumo">19. Resumo</h2>
+<table>
+<thead>
+<tr>
+<th>Tipo</th>
+<th>Persistente</th>
+<th>Editável</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Texto</td>
+<td>Sim</td>
+<td>Sim</td>
+</tr>
+<tr>
+<td>Texto multilinha</td>
+<td>Sim</td>
+<td>Sim</td>
+</tr>
+<tr>
+<td>Data / hora</td>
+<td>Sim</td>
+<td>Sim</td>
+</tr>
+<tr>
+<td>Numérico</td>
+<td>Sim</td>
+<td>Sim</td>
+</tr>
+<tr>
+<td>Money</td>
+<td>Sim</td>
+<td>Sim</td>
+</tr>
+<tr>
+<td>Switch (booleano)</td>
+<td>Sim</td>
+<td>Sim</td>
+</tr>
+<tr>
+<td>Pillbox (tags)</td>
+<td>Sim (JSON)</td>
+<td>Sim</td>
+</tr>
+<tr>
+<td>Multiselect</td>
+<td>Sim (chaves)</td>
+<td>Sim</td>
+</tr>
+<tr>
+<td>Arquivo</td>
+<td>Sim (caminho)</td>
+<td>Sim</td>
+</tr>
+<tr>
+<td>Imagem</td>
+<td>Sim (caminho)</td>
+<td>Sim</td>
+</tr>
+<tr>
+<td>Readonly</td>
+<td>Depende</td>
+<td>Não</td>
+</tr>
+<tr>
+<td>Hidden</td>
+<td>Depende</td>
+<td>Não</td>
+</tr>
+<tr>
+<td>Calculado</td>
+<td>Não</td>
+<td>Não</td>
+</tr>
+<tr>
+<td>Relação</td>
+<td>Sim</td>
+<td>Sim</td>
+</tr>
+<tr>
+<td>Dropdown</td>
+<td>Sim</td>
+<td>Sim</td>
+</tr>
+<tr>
+<td>Chave PK</td>
+<td>Sim</td>
+<td>Sim</td>
+</tr>
+</tbody>
+</table></div>
+            </div>
+        </div>
+
+        <footer class="col-md-12">
+            <hr>
+            <p>Documentação construída com <a href="https://www.mkdocs.org/">MkDocs</a>.</p>
+        </footer>
+        <script src="../../../js/bootstrap.bundle.min.js"></script>
+        <script>
+            var base_url = "../../..",
+                shortcuts = {"help": 191, "next": 78, "previous": 80, "search": 83};
+        </script>
+        <script src="../../../js/base.js"></script>
+        <script src="../../../back_particles.js"></script>
+        <script src="../../../search/main.js"></script>
+
+        <div class="modal" id="mkdocs_search_modal" tabindex="-1" role="dialog" aria-labelledby="searchModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="searchModalLabel">Buscar</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
+            <div class="modal-body">
+                <p>A partir daqui você pode buscar pelo documento. Digite os termos de pesquisa abaixo.</p>
+                <form>
+                    <div class="form-group">
+                        <input type="search" class="form-control" placeholder="Buscando..." id="mkdocs-search-query" title="Digite o termo a ser buscado aqui">
+                    </div>
+                </form>
+                <div id="mkdocs-search-results" data-no-results-text="Não foram encontrados resultados"></div>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div><div class="modal" id="mkdocs_keyboard_modal" tabindex="-1" role="dialog" aria-labelledby="keyboardModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="keyboardModalLabel">Atalhos de teclado</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
+            <div class="modal-body">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th style="width: 20%;">Teclas</th>
+                    <th>Ação</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="help shortcut"><kbd>?</kbd></td>
+                    <td>Abrir esta ajuda</td>
+                  </tr>
+                  <tr>
+                    <td class="next shortcut"><kbd>n</kbd></td>
+                    <td>Próxima página</td>
+                  </tr>
+                  <tr>
+                    <td class="prev shortcut"><kbd>p</kbd></td>
+                    <td>Página anterior</td>
+                  </tr>
+                  <tr>
+                    <td class="search shortcut"><kbd>s</kbd></td>
+                    <td>Buscar</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div>
+
+    </body>
+</html>

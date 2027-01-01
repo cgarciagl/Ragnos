@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+
+<html data-bs-theme="light" lang="pt_BR">
+<head>
+<meta charset="utf-8"/>
+<meta content="IE=edge" http-equiv="X-UA-Compatible"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<link href="https://ragnos.build/docs/pt/datasets/maestro-detalle/" rel="canonical"/>
+<link href="../../../img/favicon.ico" rel="shortcut icon"/>
+<title>Mestre-Detalhe - Ragnos Docs</title>
+<link href="../../../css/bootstrap.min.css" rel="stylesheet"/>
+<link href="../../../css/fontawesome.min.css" rel="stylesheet"/>
+<link href="../../../css/brands.min.css" rel="stylesheet"/>
+<link href="../../../css/solid.min.css" rel="stylesheet"/>
+<link href="../../../css/v4-font-face.min.css" rel="stylesheet"/>
+<link href="../../../css/base.css" rel="stylesheet"/>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/panda-syntax-dark.min.css" id="hljs-light" rel="stylesheet"/>
+<link disabled="" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github-dark.min.css" id="hljs-dark" rel="stylesheet"/>
+<link href="../../../css/ragnos_style.css" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+<script>hljs.highlightAll();</script>
+<!-- Google tag (gtag.js) -->
+<script async="" src="https://www.googletagmanager.com/gtag/js?id=G-JGEDJD0GZP"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() {
+    dataLayer.push(arguments);
+  }
+  gtag("js", new Date());
+
+  gtag("config", "G-JGEDJD0GZP");
+</script>
+</head>
+<body>
+<div class="navbar fixed-top navbar-expand-lg navbar-dark bg-primary">
+<div class="container">
+<a class="navbar-brand" href="../../">Ragnos Docs</a>
+<!-- Expander button -->
+<button aria-controls="navbar-collapse" aria-expanded="false" aria-label="Toggle navigation" class="navbar-toggler" data-bs-target="#navbar-collapse" data-bs-toggle="collapse" type="button">
+<span class="navbar-toggler-icon"></span>
+</button>
+<!-- Expanded navigation -->
+<div class="navbar-collapse collapse" id="navbar-collapse">
+<!-- Main navigation -->
+<ul class="nav navbar-nav">
+<li class="nav-item">
+<a class="nav-link" href="../../">Início</a>
+</li>
+<li class="nav-item dropdown">
+<a aria-expanded="false" class="nav-link dropdown-toggle" data-bs-toggle="dropdown" href="#" role="button">Fundamentos</a>
+<ul class="dropdown-menu">
+<li>
+<a class="dropdown-item" href="../../fundamentos/novedades/">Novidades da 2.0</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../fundamentos/instalacion/">Instalação</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../fundamentos/primeros_pasos/">Primeiros Passos</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../fundamentos/base_de_datos_demo/">Banco de Dados Demo</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../fundamentos/configuracion/">Configuração</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../fundamentos/plantilla/">Gerador CLI</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../fundamentos/actualizacion/">Atualizar o Ragnos</a>
+</li>
+</ul>
+</li>
+<li class="nav-item dropdown">
+<a aria-current="page" aria-expanded="false" class="nav-link dropdown-toggle active" data-bs-toggle="dropdown" href="#" role="button">Datasets e Modelos</a>
+<ul class="dropdown-menu">
+<li>
+<a class="dropdown-item" href="../datasets/">Criando Datasets</a>
+</li>
+<li>
+<a class="dropdown-item" href="../campos/">Referência de Campos</a>
+</li>
+<li>
+<a class="dropdown-item" href="../guia_RQueryController/">Consultas Avançadas (RQuery)</a>
+</li>
+<li>
+<a aria-current="page" class="dropdown-item active" href="./">Mestre-Detalhe</a>
+</li>
+</ul>
+</li>
+<li class="nav-item dropdown">
+<a aria-expanded="false" class="nav-link dropdown-toggle" data-bs-toggle="dropdown" href="#" role="button">Backend Avançado</a>
+<ul class="dropdown-menu">
+<li>
+<a class="dropdown-item" href="../../avanzado/guia_modo_api/">Modo API</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../avanzado/helpers/">Helpers e Utilitários</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../avanzado/hooks/">Hooks e eventos</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../avanzado/autenticacion_integrada/">Autenticação</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../avanzado/auditlog/">Audit Log</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../avanzado/server_side_events/">Server Side Events</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../avanzado/reportes_automaticos/">Relatórios Automáticos</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../avanzado/rendimiento/">Desempenho</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../avanzado/despliegue/">Implantação</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../avanzado/respaldos/">Backups e recuperação</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../avanzado/postgresql/">PostgreSQL</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../avanzado/sqlite/">SQLite</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../avanzado/oracle/">Oracle</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../avanzado/firebird/">Firebird</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../avanzado/sqlserver/">SQL Server</a>
+</li>
+</ul>
+</li>
+<li class="nav-item dropdown">
+<a aria-expanded="false" class="nav-link dropdown-toggle" data-bs-toggle="dropdown" href="#" role="button">Frontend e Relatórios</a>
+<ul class="dropdown-menu">
+<li>
+<a class="dropdown-item" href="../../frontend/personalizacion_ui/">Personalização da UI</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../frontend/accesibilidad/">Acessibilidade e celular</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../frontend/reportes_simples/">Relatórios Simples</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../frontend/tableros/">Dashboards</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../frontend/funciones_javascript/">Funções JavaScript</a>
+</li>
+</ul>
+</li>
+<li class="nav-item dropdown">
+<a aria-expanded="false" class="nav-link dropdown-toggle" data-bs-toggle="dropdown" href="#" role="button">Ferramentas</a>
+<ul class="dropdown-menu">
+<li>
+<a class="dropdown-item" href="../../herramientas/pyrostudio/">PyroStudio</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../herramientas/asistentes_ia/">Assistentes de IA</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../herramientas/chat/">Chat com IA integrado</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../herramientas/mcp/">Servidor MCP</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../herramientas/devtools/">Extensão para Chrome</a>
+</li>
+</ul>
+</li>
+<li class="nav-item">
+<a class="nav-link" href="https://ragnos.build">🏠 Site</a>
+</li>
+</ul>
+<ul class="nav navbar-nav ms-md-auto">
+<li class="nav-item">
+<a class="nav-link" data-bs-target="#mkdocs_search_modal" data-bs-toggle="modal" href="#">
+<i class="fa fa-search"></i> Buscar
+                            </a>
+</li>
+<li class="nav-item">
+<a class="nav-link" href="../guia_RQueryController/" rel="prev">
+<i class="fa fa-arrow-left"></i> Anterior
+                                </a>
+</li>
+<li class="nav-item">
+<a class="nav-link" href="../../avanzado/guia_modo_api/" rel="next">
+                                    Seguinte <i class="fa fa-arrow-right"></i>
+</a>
+</li>
+<li class="nav-item">
+<a class="nav-link" href="https://github.com/cgarciagl/ragnos"><i class="fa-brands fa-github"></i> GitHub</a>
+</li>
+<li class="nav-item dropdown">
+<a aria-expanded="false" aria-label="Idioma / Language" class="nav-link dropdown-toggle" data-bs-toggle="dropdown" href="#" role="button">
+<i class="fa fa-globe"></i> PT
+  </a>
+<ul class="dropdown-menu dropdown-menu-end">
+<li><a class="dropdown-item" href="../../../datasets/maestro-detalle/" lang="es">Español</a></li>
+<li><a class="dropdown-item" href="../../../en/datasets/maestro-detalle/" lang="en">English</a></li>
+<li><a class="dropdown-item active" href="./" lang="pt">Português</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="container">
+<div class="row">
+<div class="col-md-3"><div class="navbar-expand-md bs-sidebar hidden-print affix" role="complementary">
+<div class="navbar-header">
+<button class="navbar-toggler collapsed" data-bs-target="#toc-collapse" data-bs-toggle="collapse" title="Tabela de Conteúdos" type="button">
+<span class="fa fa-angle-down"></span>
+</button>
+</div>
+<div class="navbar-collapse collapse card bg-body-tertiary" id="toc-collapse">
+<ul class="nav flex-column">
+<li class="nav-item" data-bs-level="1"><a class="nav-link" href="#relacao-mestre-detalhe-no-ragnos">📑 Relação mestre-detalhe no Ragnos</a>
+<ul class="nav flex-column">
+<li class="nav-item" data-bs-level="2"><a class="nav-link" href="#arquitetura-da-relacao">Arquitetura da relação</a>
+<ul class="nav flex-column">
+</ul>
+</li>
+<li class="nav-item" data-bs-level="2"><a class="nav-link" href="#1-configurando-o-mestre-controlador-ordenes">1. Configurando o mestre (controlador Ordenes)</a>
+<ul class="nav flex-column">
+</ul>
+</li>
+<li class="nav-item" data-bs-level="2"><a class="nav-link" href="#2-configurando-o-detalhe-controlador-ordenesdetalles">2. Configurando o detalhe (controlador Ordenesdetalles)</a>
+<ul class="nav flex-column">
+</ul>
+</li>
+<li class="nav-item" data-bs-level="2"><a class="nav-link" href="#hooks-de-javascript-personalizados-opcional">Hooks de JavaScript personalizados (opcional)</a>
+<ul class="nav flex-column">
+</ul>
+</li>
+<li class="nav-item" data-bs-level="2"><a class="nav-link" href="#resumo-do-fluxo-de-trabalho">Resumo do fluxo de trabalho</a>
+<ul class="nav flex-column">
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</div>
+</div></div>
+<div class="col-md-9" role="main">
+<h1 id="relacao-mestre-detalhe-no-ragnos">📑 Relação mestre-detalhe no Ragnos</h1>
+<p>Este guia explica como criar uma tela em que há um registro principal (como um <strong>pedido de compra</strong>) e uma lista de elementos relacionados (os <strong>detalhes</strong> ou produtos desse pedido).</p>
+<h2 id="arquitetura-da-relacao">Arquitetura da relação</h2>
+<div class="mermaid">graph TD
+    User["Usuário"] --&gt;|Abre a tela| Master["Controlador mestre<br/>(Ordenes)"]
+    Master --&gt;|Renderiza| View["View principal"]
+    View --&gt;|Contém| Form["Formulário mestre"]
+
+    subgraph Vinculacion ["Lógica de vinculação"]
+        direction TB
+        Form --&gt;|"ID do pedido"| Logic{"O pedido existe?"}
+        Logic -- NÃO --&gt; Info("Só mostra o formulário")
+        Logic -- "SIM (ID=100)" --&gt; LoadDetails["Carrega o controlador de detalhe"]
+    end
+
+    LoadDetails --&gt;|"Injeta ID=100 como $this-&gt;master"| Detail["Controlador de detalhe<br/>(Ordenesdetalles)"]
+
+    subgraph Detalle ["Zona do detalhe"]
+        direction TB
+        Detail --&gt;|Aplica o filtro| Filter["WHERE orderNumber = 100"]
+        Filter --&gt;|Mostra| Grid["Grade de produtos"]
+        Grid --&gt;|Novo registro| NewLine["Formulário de detalhe"]
+        NewLine --&gt;|Campo oculto| Hidden["orderNumber = 100"]
+    end
+
+    %% Estilos
+    classDef mainNode fill:#f9f,stroke:#333,stroke-width:2px;
+    classDef detailNode fill:#bbf,stroke:#333,stroke-width:2px;
+    classDef logicNode fill:#fff9c4,stroke:#fbc02d,stroke-width:2px;
+
+    style Master fill:#e1bee7,stroke:#4a148c,stroke-width:2px
+    style Detail fill:#bbdefb,stroke:#0d47a1,stroke-width:2px
+    style Hidden fill:#c8e6c9,stroke:#2e7d32,stroke-dasharray: 5 5
+</div>
+<p>A ideia básica é ter dois controladores:</p>
+<ol>
+<li><strong>O mestre (Ordenes):</strong> Controla as informações gerais (data, cliente, total).</li>
+<li><strong>O detalhe (Ordenesdetalles):</strong> Controla a lista de produtos dentro desse pedido.</li>
+</ol>
+<hr/>
+<h2 id="1-configurando-o-mestre-controlador-ordenes">1. Configurando o mestre (controlador <code>Ordenes</code>)</h2>
+<p>Este é o "pai" da relação. Aqui definimos o cabeçalho do pedido.</p>
+<ul>
+<li><strong>Configuração básica:</strong> Dizemos ao Ragnos para usar a tabela <code>orders</code> e que a chave principal é <code>orderNumber</code>.</li>
+<li><strong>Campos:</strong> Definimos os campos normais, como data (<code>orderDate</code>), status (<code>status</code>) e cliente (<code>customerNumber</code>).</li>
+<li><strong>Campo total (calculado):</strong> Para mostrar o total do pedido sem salvá-lo manualmente, usamos uma pequena consulta SQL dentro da configuração do campo. Essa consulta soma <code>quantidade * preço</code> da tabela de detalhes.</li>
+<li><strong>Ativar o modo detalhe:</strong>
+  Há uma linha fundamental que você deve adicionar ao seu controlador mestre para avisar que ele terá "filhos". Você pode passar um único controlador ou um array com vários controladores para criar abas automaticamente:</li>
+</ul>
+<p><strong>Para um único detalhe:</strong></p>
+<div class="highlight"><pre><span></span><code><a href="#__codelineno-0-1" id="__codelineno-0-1" name="__codelineno-0-1"></a><span class="x">$this-&gt;setDetailsController('Tienda\Ordenesdetalles');</span>
+</code></pre></div>
+<p>Isso diz ao Ragnos que o controlador <code>Ordenesdetalles</code> cuidará dos detalhes relacionados a cada pedido.</p>
+<p><strong>Para vários detalhes (abas):</strong>
+  Se o seu registro principal tem vários tipos de detalhe, passe um array de controladores. O Ragnos gera uma aba por detalhe, com o título (<code>setTitle()</code>) de cada um. Na demo, <em>Clientes</em> mostra seus pedidos e seus pagamentos:</p>
+<div class="highlight"><pre><span></span><code><a href="#__codelineno-1-1" id="__codelineno-1-1" name="__codelineno-1-1"></a><span class="x">$this-&gt;setDetailsController(['Tienda\Clientesordenes', 'Tienda\Clientespagos']);</span>
+</code></pre></div>
+<p><img alt="Cliente com as abas Pedidos e Pagamentos" src="../img/detalles_pestanas.jpg"/></p>
+<p>Cada detalhe é um dataset completo, com suas próprias permissões: se o usuário não pode ler um deles (na demo, o grupo Invitado não lê <code>Clientespagos</code>), a aba não aparece. Cada aba recebe a chave do mestre em <code>$this-&gt;master</code>, e suas ações em massa, sua importação e o <a href="../../herramientas/mcp/#mestre-detalhe">servidor MCP</a> trabalham com ela.</p>
+<h3 id="o-rodape-como-primeira-aba">O rodapé como primeira aba</h3>
+<p>Se o mestre também tem um <a href="../../avanzado/hooks/#_customformdatafooterid"><code>_customFormDataFooter()</code></a>, por exemplo com estatísticas do registro, esse conteúdo é mostrado como a primeira aba, <strong>Resumo</strong>, e os detalhes vêm em seguida. A tela fica mais curta e o resumo é a primeira coisa que se vê ao abrir o registro:</p>
+<p><img alt="Cliente com as abas Resumo, Pedidos e Pagamentos" src="../img/footer_pestana.jpg"/></p>
+<ul>
+<li><code>$this-&gt;setFooterTab('Estatísticas')</code> muda o rótulo; <code>$this-&gt;setFooterTab(false)</code> deixa o rodapé abaixo do formulário.</li>
+<li>Se o usuário não pode ver nenhum detalhe, o resumo é mostrado sozinho, como uma seção com seu título.</li>
+<li>Em um registro novo não há resumo nem detalhes: eles aparecem ao salvar.</li>
+<li>Sem detalhes, o rodapé continua abaixo do formulário, como sempre.</li>
+</ul>
+<h3 id="detalhes-aninhados-e-protecao-contra-ciclos">Detalhes aninhados e proteção contra ciclos</h3>
+<p>Um controlador de detalhe também pode declarar seu próprio <code>setDetailsController()</code>. Na demo, <code>Tienda\Clientesordenes</code> mostra <code>Tienda\Ordenesdetalles</code>, então, ao abrir um pedido a partir da aba do cliente, também são consultados os seus itens de produto.</p>
+<ul>
+<li><strong>Sem referências circulares:</strong> o Ragnos propaga a cadeia de controladores abertos (<code>Ragnos_ancestors</code>) e omite automaticamente qualquer detalhe que já apareça como ancestral, cortando qualquer ciclo (<code>A → B → A</code>).</li>
+<li><strong>Profundidade máxima:</strong> por padrão são permitidos até <code>3</code> níveis de detalhe aninhados; você pode ajustar isso com <code>$this-&gt;setMaxDetailDepth(2)</code>.</li>
+<li><strong>Painel lateral (Offcanvas) com pilha de navegação:</strong> ao abrir ou criar um detalhe, seu formulário é aberto em um painel lateral (<code>RagnosDetailDrawer</code>) com breadcrumb contextual do mestre, botão <code>← Voltar</code> nos níveis aninhados e confirmação se você tentar fechar com alterações não salvas. Os botões <strong>Aceitar / Cancelar</strong> do mestre permanecem logo abaixo dos seus próprios campos, acima das abas de detalhe.</li>
+</ul>
+<p>A relação se baseia em que o campo <code>orderNumber</code> nesses controladores é o mesmo, e ele é a chave primária no mestre.</p>
+<h2 id="2-configurando-o-detalhe-controlador-ordenesdetalles">2. Configurando o detalhe (controlador <code>Ordenesdetalles</code>)</h2>
+<p>Este é o "filho". Controla cada linha de produto.</p>
+<ul>
+<li><strong>O truque do campo oculto:</strong>
+  Precisamos que cada produto saiba a que pedido pertence. Para isso, no campo <code>orderNumber</code> do detalhe fazemos duas coisas:</li>
+<li>Nós o colocamos como <code>hidden</code> (oculto), para que o usuário não mexa nele.</li>
+<li>Atribuímos a ele o valor padrão <code>$this-&gt;master</code>.
+     <em>O que isso faz?</em> Quando você cria um detalhe a partir do pedido nº 100, o Ragnos preenche automaticamente este campo com o número 100.</li>
+<li><strong>Filtrar os dados:</strong>
+  Não queremos ver <em>todos</em> os produtos de <em>todos</em> os pedidos. No método <code>_filters()</code>, acrescentamos uma regra para que só sejam carregados os produtos que coincidam com o ID do mestre atual (<code>$this-&gt;master</code>).</li>
+</ul>
+<div class="highlight"><pre><span></span><code><a href="#__codelineno-2-1" id="__codelineno-2-1" name="__codelineno-2-1"></a><span class="x">function _filters()</span>
+<a href="#__codelineno-2-2" id="__codelineno-2-2" name="__codelineno-2-2"></a><span class="x">{</span>
+<a href="#__codelineno-2-3" id="__codelineno-2-3" name="__codelineno-2-3"></a><span class="x">    $this-&gt;modelo-&gt;builder()-&gt;where('orderNumber', $this-&gt;master);</span>
+<a href="#__codelineno-2-4" id="__codelineno-2-4" name="__codelineno-2-4"></a><span class="x">}</span>
+</code></pre></div>
+<p>Neste trecho, <code>$this-&gt;modelo-&gt;builder()</code> permite interagir diretamente com a consulta SQL que vai gerar a grade. A variável <code>$this-&gt;master</code> é injetada automaticamente pelo framework quando ele detecta que este controlador está sendo executado como "filho", e contém o ID do registro que está sendo exibido no mestre (neste caso, o número do pedido).</p>
+<p>Como <code>_filters()</code> também é aplicado ao ler, editar ou excluir um registro por ID, pela API você deve enviar o mestre no parâmetro <code>Ragnos_master</code> (por exemplo, <code>"Ragnos_master": 10424</code> no JSON de <code>save</code>, ou <code>?Ragnos_master=10424</code> ao listar). Sem ele, o detalhe responde como inexistente. A interface web o envia sozinha.</p>
+<p><strong>O mestre também é verificado.</strong> <code>Ragnos_master</code> é enviado pelo cliente, por isso o Ragnos não o aceita sem conferir: o detalhe só responde se o usuário pode ver esse registro em algum dos mestres que o declaram com <code>setDetailsController()</code> (permissão de leitura e <code>_filters()</code> do mestre). Se não, a grade sai vazia e não é possível ler, salvar nem excluir nada. Além disso, o que é adicionado ou editado no detalhe deve continuar pertencendo a esse mestre: um item cuja chave estrangeira oculta aponte para outro mestre é recusado e desfeito. O Ragnos sabe quais mestres declaram cada detalhe lendo o código de <code>app/Controllers</code>, sem criar os controladores.</p>
+<p>Em um terceiro nível (o mestre é, por sua vez, detalhe de outro), o Ragnos não pode aplicar os filtros do mestre sem conhecer o registro do próprio mestre dele; ali ele verifica se o usuário pode ler esse dataset e se o registro existe. Se você precisa de uma regra diferente, redefina <code>_isMasterVisible()</code> no detalhe.</p>
+<ul>
+<li><strong>Atualizar alterações:</strong>
+  Usamos funções especiais (chamadas <em>hooks</em>), como <code>_afterInsert</code> ou <code>_afterUpdate</code>, para limpar o cache. Isso garante que, se você adicionar um produto, o total do pedido principal seja recalculado corretamente.
+  👉 <strong><a href="../../avanzado/hooks/">Ver o guia de hooks</a></strong></li>
+</ul>
+<h2 id="hooks-de-javascript-personalizados-opcional">Hooks de JavaScript personalizados (opcional)</h2>
+<p>No arquivo custom.js foi adicionada a seguinte função:</p>
+<div class="highlight"><pre><span></span><code><a href="#__codelineno-3-1" id="__codelineno-3-1" name="__codelineno-3-1"></a><span class="c1">// a cada alteração na tabela de detalhes de pedidos</span>
+<a href="#__codelineno-3-2" id="__codelineno-3-2" name="__codelineno-3-2"></a><span class="c1">// recalcula o total do pedido</span>
+<a href="#__codelineno-3-3" id="__codelineno-3-3" name="__codelineno-3-3"></a><span class="kd">function</span><span class="w"> </span><span class="nx">_OrdenesdetallesOnChange</span><span class="p">(</span><span class="nx">tabla</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<a href="#__codelineno-3-4" id="__codelineno-3-4" name="__codelineno-3-4"></a><span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">orden</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">document</span><span class="p">.</span><span class="nx">querySelector</span><span class="p">(</span><span class="s2">"input[name='orderNumber']"</span><span class="p">)</span><span class="o">?</span><span class="p">.</span><span class="nx">value</span><span class="p">;</span>
+<a href="#__codelineno-3-5" id="__codelineno-3-5" name="__codelineno-3-5"></a><span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="nx">orden</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="p">;</span>
+<a href="#__codelineno-3-6" id="__codelineno-3-6" name="__codelineno-3-6"></a><span class="w">  </span><span class="nx">getObject</span><span class="p">(</span><span class="s2">"tienda/ordenes/calculatotal"</span><span class="p">,</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">orden</span><span class="o">:</span><span class="w"> </span><span class="nx">orden</span><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="kd">function</span><span class="w"> </span><span class="p">(</span><span class="nx">data</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<a href="#__codelineno-3-7" id="__codelineno-3-7" name="__codelineno-3-7"></a><span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">total</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">document</span><span class="p">.</span><span class="nx">querySelector</span><span class="p">(</span><span class="s1">'input[name="total"]'</span><span class="p">);</span>
+<a href="#__codelineno-3-8" id="__codelineno-3-8" name="__codelineno-3-8"></a><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">total</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nx">data</span><span class="p">)</span><span class="w"> </span><span class="nx">total</span><span class="p">.</span><span class="nx">value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">data</span><span class="p">.</span><span class="nx">total</span><span class="p">;</span>
+<a href="#__codelineno-3-9" id="__codelineno-3-9" name="__codelineno-3-9"></a><span class="w">  </span><span class="p">});</span>
+<a href="#__codelineno-3-10" id="__codelineno-3-10" name="__codelineno-3-10"></a><span class="p">}</span>
+</code></pre></div>
+<p>Esta função é executada a cada alteração na tabela de detalhes de pedidos. O que ela faz é:</p>
+<ol>
+<li>Obtém o número do pedido atual a partir do campo oculto.</li>
+<li>Chama um endpoint (<code>tienda/ordenes/calculatotal</code>) para recalcular o total do pedido.</li>
+<li>Atualiza o campo <code>total</code> na tela com o novo valor.</li>
+</ol>
+<p>Desse modo, o total estará sempre atualizado cada vez que um produto for adicionado, modificado ou excluído no pedido.</p>
+<p>Esta função é vinculada automaticamente graças à convenção de nomes: <code>_NomeDoControladorOnChange</code>, em que o nome do controlador é o nome curto da classe PHP, respeitando maiúsculas e minúsculas.</p>
+<h2 id="resumo-do-fluxo-de-trabalho">Resumo do fluxo de trabalho</h2>
+<ol>
+<li><strong>Você abre um pedido:</strong> Vê os dados gerais (mestre).</li>
+<li><strong>O sistema verifica:</strong> Este pedido já existe?</li>
+<li><strong>Sim:</strong> Carrega automaticamente a tabela de produtos relacionados no final da tela.</li>
+<li><strong>Não:</strong> Oculta a seção de produtos até que você salve o pedido pela primeira vez.</li>
+<li><strong>Você adiciona um produto:</strong> Ao criar uma linha na tabela de detalhes, o sistema acrescenta a ela, de forma invisível, o número do pedido pai.</li>
+<li><strong>Você salva:</strong> Ao salvar o detalhe, o sistema atualiza os totais e tudo se mantém sincronizado.</li>
+</ol>
+<p>Pronto! Com esses passos, duas tabelas funcionam como uma única tela integrada.</p></div>
+</div>
+</div>
+<footer class="col-md-12">
+<hr/>
+<p>Documentação construída com <a href="https://www.mkdocs.org/">MkDocs</a>.</p>
+</footer>
+<script src="../../../js/bootstrap.bundle.min.js"></script>
+<script>
+            var base_url = "../../..",
+                shortcuts = {"help": 191, "next": 78, "previous": 80, "search": 83};
+        </script>
+<script src="../../../js/base.js"></script>
+<script src="../../../back_particles.js"></script>
+<script src="../../../search/main.js"></script>
+<div aria-hidden="true" aria-labelledby="searchModalLabel" class="modal" id="mkdocs_search_modal" role="dialog" tabindex="-1">
+<div class="modal-dialog modal-lg">
+<div class="modal-content">
+<div class="modal-header">
+<h4 class="modal-title" id="searchModalLabel">Buscar</h4>
+<button aria-label="Fechar" class="btn-close" data-bs-dismiss="modal" type="button"></button>
+</div>
+<div class="modal-body">
+<p>A partir daqui você pode buscar pelo documento. Digite os termos de pesquisa abaixo.</p>
+<form>
+<div class="form-group">
+<input class="form-control" id="mkdocs-search-query" placeholder="Buscando..." title="Digite o termo a ser buscado aqui" type="search"/>
+</div>
+</form>
+<div data-no-results-text="Não foram encontrados resultados" id="mkdocs-search-results"></div>
+</div>
+<div class="modal-footer">
+</div>
+</div>
+</div>
+</div><div aria-hidden="true" aria-labelledby="keyboardModalLabel" class="modal" id="mkdocs_keyboard_modal" role="dialog" tabindex="-1">
+<div class="modal-dialog">
+<div class="modal-content">
+<div class="modal-header">
+<h4 class="modal-title" id="keyboardModalLabel">Atalhos de teclado</h4>
+<button aria-label="Fechar" class="btn-close" data-bs-dismiss="modal" type="button"></button>
+</div>
+<div class="modal-body">
+<table class="table">
+<thead>
+<tr>
+<th style="width: 20%;">Teclas</th>
+<th>Ação</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="help shortcut"><kbd>?</kbd></td>
+<td>Abrir esta ajuda</td>
+</tr>
+<tr>
+<td class="next shortcut"><kbd>n</kbd></td>
+<td>Próxima página</td>
+</tr>
+<tr>
+<td class="prev shortcut"><kbd>p</kbd></td>
+<td>Página anterior</td>
+</tr>
+<tr>
+<td class="search shortcut"><kbd>s</kbd></td>
+<td>Buscar</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="modal-footer">
+</div>
+</div>
+</div>
+</div>
+<script type="module">import mermaid from "https://unpkg.com/mermaid@10.6.1/dist/mermaid.esm.min.mjs";
+mermaid.initialize({});</script></body>
+</html>

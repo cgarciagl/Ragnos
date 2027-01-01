@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-bs-theme="light">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        
+        
+        <link rel="canonical" href="https://ragnos.build/docs/pt/avanzado/despliegue/">
+        <link rel="shortcut icon" href="../../../img/favicon.ico">
+        <title>Implantação - Ragnos Docs</title>
+        <link href="../../../css/bootstrap.min.css" rel="stylesheet">
+        <link href="../../../css/fontawesome.min.css" rel="stylesheet">
+        <link href="../../../css/brands.min.css" rel="stylesheet">
+        <link href="../../../css/solid.min.css" rel="stylesheet">
+        <link href="../../../css/v4-font-face.min.css" rel="stylesheet">
+        <link href="../../../css/base.css" rel="stylesheet">
+        <link id="hljs-light" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/panda-syntax-dark.min.css" >
+        <link id="hljs-dark" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github-dark.min.css" disabled>
+        <link href="../../../css/ragnos_style.css" rel="stylesheet">
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+        <script>hljs.highlightAll();</script>
+<!-- Google tag (gtag.js) -->
+<script
+  async
+  src="https://www.googletagmanager.com/gtag/js?id=G-JGEDJD0GZP"
+></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() {
+    dataLayer.push(arguments);
+  }
+  gtag("js", new Date());
+
+  gtag("config", "G-JGEDJD0GZP");
+</script>
+  
+    </head>
+
+    <body>
+        <div class="navbar fixed-top navbar-expand-lg navbar-dark bg-primary">
+            <div class="container">
+                <a class="navbar-brand" href="../../">Ragnos Docs</a>
+                <!-- Expander button -->
+                <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar-collapse" aria-controls="navbar-collapse" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <!-- Expanded navigation -->
+                <div id="navbar-collapse" class="navbar-collapse collapse">
+                        <!-- Main navigation -->
+                        <ul class="nav navbar-nav">
+                            <li class="nav-item">
+                                <a href="../../" class="nav-link">Início</a>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Fundamentos</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../fundamentos/novedades/" class="dropdown-item">Novidades da 2.0</a>
+</li>
+                                    
+<li>
+    <a href="../../fundamentos/instalacion/" class="dropdown-item">Instalação</a>
+</li>
+                                    
+<li>
+    <a href="../../fundamentos/primeros_pasos/" class="dropdown-item">Primeiros Passos</a>
+</li>
+                                    
+<li>
+    <a href="../../fundamentos/base_de_datos_demo/" class="dropdown-item">Banco de Dados Demo</a>
+</li>
+                                    
+<li>
+    <a href="../../fundamentos/configuracion/" class="dropdown-item">Configuração</a>
+</li>
+                                    
+<li>
+    <a href="../../fundamentos/plantilla/" class="dropdown-item">Gerador CLI</a>
+</li>
+                                    
+<li>
+    <a href="../../fundamentos/actualizacion/" class="dropdown-item">Atualizar o Ragnos</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Datasets e Modelos</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../datasets/datasets/" class="dropdown-item">Criando Datasets</a>
+</li>
+                                    
+<li>
+    <a href="../../datasets/campos/" class="dropdown-item">Referência de Campos</a>
+</li>
+                                    
+<li>
+    <a href="../../datasets/guia_RQueryController/" class="dropdown-item">Consultas Avançadas (RQuery)</a>
+</li>
+                                    
+<li>
+    <a href="../../datasets/maestro-detalle/" class="dropdown-item">Mestre-Detalhe</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle active" aria-current="page" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Backend Avançado</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../guia_modo_api/" class="dropdown-item">Modo API</a>
+</li>
+                                    
+<li>
+    <a href="../helpers/" class="dropdown-item">Helpers e Utilitários</a>
+</li>
+                                    
+<li>
+    <a href="../hooks/" class="dropdown-item">Hooks e eventos</a>
+</li>
+                                    
+<li>
+    <a href="../autenticacion_integrada/" class="dropdown-item">Autenticação</a>
+</li>
+                                    
+<li>
+    <a href="../auditlog/" class="dropdown-item">Audit Log</a>
+</li>
+                                    
+<li>
+    <a href="../server_side_events/" class="dropdown-item">Server Side Events</a>
+</li>
+                                    
+<li>
+    <a href="../reportes_automaticos/" class="dropdown-item">Relatórios Automáticos</a>
+</li>
+                                    
+<li>
+    <a href="../rendimiento/" class="dropdown-item">Desempenho</a>
+</li>
+                                    
+<li>
+    <a href="./" class="dropdown-item active" aria-current="page">Implantação</a>
+</li>
+                                    
+<li>
+    <a href="../respaldos/" class="dropdown-item">Backups e recuperação</a>
+</li>
+                                    
+<li>
+    <a href="../postgresql/" class="dropdown-item">PostgreSQL</a>
+</li>
+                                    
+<li>
+    <a href="../sqlite/" class="dropdown-item">SQLite</a>
+</li>
+                                    
+<li>
+    <a href="../oracle/" class="dropdown-item">Oracle</a>
+</li>
+                                    
+<li>
+    <a href="../firebird/" class="dropdown-item">Firebird</a>
+</li>
+                                    
+<li>
+    <a href="../sqlserver/" class="dropdown-item">SQL Server</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Frontend e Relatórios</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../frontend/personalizacion_ui/" class="dropdown-item">Personalização da UI</a>
+</li>
+                                    
+<li>
+    <a href="../../frontend/accesibilidad/" class="dropdown-item">Acessibilidade e celular</a>
+</li>
+                                    
+<li>
+    <a href="../../frontend/reportes_simples/" class="dropdown-item">Relatórios Simples</a>
+</li>
+                                    
+<li>
+    <a href="../../frontend/tableros/" class="dropdown-item">Dashboards</a>
+</li>
+                                    
+<li>
+    <a href="../../frontend/funciones_javascript/" class="dropdown-item">Funções JavaScript</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Ferramentas</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../herramientas/pyrostudio/" class="dropdown-item">PyroStudio</a>
+</li>
+                                    
+<li>
+    <a href="../../herramientas/asistentes_ia/" class="dropdown-item">Assistentes de IA</a>
+</li>
+                                    
+<li>
+    <a href="../../herramientas/chat/" class="dropdown-item">Chat com IA integrado</a>
+</li>
+                                    
+<li>
+    <a href="../../herramientas/mcp/" class="dropdown-item">Servidor MCP</a>
+</li>
+                                    
+<li>
+    <a href="../../herramientas/devtools/" class="dropdown-item">Extensão para Chrome</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item">
+                                <a href="https://ragnos.build" class="nav-link">🏠 Site</a>
+                            </li>
+                        </ul>
+
+                    <ul class="nav navbar-nav ms-md-auto">
+                        <li class="nav-item">
+                            <a href="#" class="nav-link" data-bs-toggle="modal" data-bs-target="#mkdocs_search_modal">
+                                <i class="fa fa-search"></i> Buscar
+                            </a>
+                        </li>
+                            <li class="nav-item">
+                                <a rel="prev" href="../rendimiento/" class="nav-link">
+                                    <i class="fa fa-arrow-left"></i> Anterior
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a rel="next" href="../respaldos/" class="nav-link">
+                                    Seguinte <i class="fa fa-arrow-right"></i>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="https://github.com/cgarciagl/ragnos" class="nav-link"><i class="fa-brands fa-github"></i> GitHub</a>
+                            </li>
+<li class="nav-item dropdown">
+  <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Idioma / Language">
+    <i class="fa fa-globe"></i> PT
+  </a>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><a href="../../../avanzado/despliegue/" lang="es" class="dropdown-item">Español</a></li>
+    <li><a href="../../../en/avanzado/despliegue/" lang="en" class="dropdown-item">English</a></li>
+    <li><a href="./" lang="pt" class="dropdown-item active">Português</a></li>
+  </ul>
+</li>
+
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="row">
+                    <div class="col-md-3"><div class="navbar-expand-md bs-sidebar hidden-print affix" role="complementary">
+    <div class="navbar-header">
+        <button type="button" class="navbar-toggler collapsed" data-bs-toggle="collapse" data-bs-target="#toc-collapse" title="Tabela de Conteúdos">
+            <span class="fa fa-angle-down"></span>
+        </button>
+    </div>
+
+    
+    <div id="toc-collapse" class="navbar-collapse collapse card bg-body-tertiary">
+        <ul class="nav flex-column">
+            
+            <li class="nav-item" data-bs-level="1"><a href="#guia-de-implantacao-producao" class="nav-link">Guia de implantação (produção)</a>
+              <ul class="nav flex-column">
+            <li class="nav-item" data-bs-level="2"><a href="#1-configuracao-do-ambiente" class="nav-link">1. Configuração do ambiente</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#2-permissoes-do-sistema-de-arquivos" class="nav-link">2. Permissões do sistema de arquivos</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#3-banco-de-dados" class="nav-link">3. Banco de dados</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#4-pasta-publica-e-servidor-web" class="nav-link">4. Pasta pública e servidor web</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#5-remover-arquivos-de-desenvolvimento" class="nav-link">5. Remover arquivos de desenvolvimento</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#6-backups" class="nav-link">6. Backups</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#7-atualizar-o-ragnos-mais-adiante" class="nav-link">7. Atualizar o Ragnos mais adiante</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#solucao-de-problemas-comuns" class="nav-link">Solução de problemas comuns</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+              </ul>
+            </li>
+        </ul>
+    </div>
+</div></div>
+                    <div class="col-md-9" role="main">
+
+<h1 id="guia-de-implantacao-producao">Guia de implantação (produção)</h1>
+<p>Este guia cobre os passos essenciais para levar a sua aplicação Ragnos de um ambiente de desenvolvimento local a um servidor de produção.</p>
+<h2 id="1-configuracao-do-ambiente">1. Configuração do ambiente</h2>
+<div class="admonition danger">
+<p class="admonition-title">Importante</p>
+<p>Em produção, você <strong>nunca</strong> deve executar a aplicação em modo <code>development</code>. Isso exporia informações sensíveis e deixaria a aplicação mais lenta.</p>
+</div>
+<ol>
+<li>Edite o arquivo <code>.env</code> no seu servidor.</li>
+<li>Defina a variável de ambiente:</li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="na">CI_ENVIRONMENT</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">production</span>
+</code></pre></div>
+<p>Isso desativará a barra de depuração (debug toolbar), ocultará os erros detalhados do PHP na tela e ativará o cache de configurações.</p>
+<h2 id="2-permissoes-do-sistema-de-arquivos">2. Permissões do sistema de arquivos</h2>
+<p>Garanta que o usuário do servidor web (ex.: <code>www-data</code> no Apache/Nginx) tenha permissão de <strong>escrita</strong> na pasta <code>writable</code> e em todas as suas subpastas.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>chmod<span class="w"> </span>-R<span class="w"> </span><span class="m">775</span><span class="w"> </span>writable/
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>chown<span class="w"> </span>-R<span class="w"> </span>www-data:www-data<span class="w"> </span>writable/
+</code></pre></div>
+<p>As demais pastas (<code>app</code>, <code>src</code>, <code>vendor</code> e a pasta pública <code>public</code>) devem ser somente leitura para o servidor web por motivos de segurança, a menos que você tenha necessidades específicas.</p>
+<h2 id="3-banco-de-dados">3. Banco de dados</h2>
+<p>Atualize as credenciais de conexão no arquivo <code>.env</code>, apontando para o seu banco de dados de produção.</p>
+<p>Garanta que <code>app.baseURL</code> esteja configurado corretamente com o domínio real (HTTPS recomendado).</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="na">app.baseURL</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">'https://meu-sistema-producao.com/'</span>
+</code></pre></div>
+<div class="admonition note">
+<p class="admonition-title">Produção com Oracle</p>
+<p>O servidor web precisa da extensão <code>oci8</code> com o Oracle Instant Client, que quase nenhuma hospedagem compartilhada oferece: use um servidor próprio, uma máquina virtual ou um contêiner (o guia do Oracle traz um <code>Dockerfile</code>). Em <code>hostname</code> vai o serviço de produção (<code>servidor:1521/servico</code>); com muito tráfego, ative o DRCP no Oracle e acrescente <code>:POOLED</code> no final. Dê ao usuário da aplicação só as permissões de que suas telas precisam. Para administrar o banco use o <a href="../../herramientas/pyrostudio/">PyroStudio</a>, que também se conecta ao Oracle, direto ou com seu túnel HTTP <code>tunnel/pyro_tunnel_oci.php</code> (usa a mesma extensão <code>oci8</code> que o Ragnos). SQL Developer e DBeaver são alternativas. Detalhes em <a href="../oracle/">Ragnos com Oracle</a>.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Produção com Firebird</p>
+<p>O servidor web precisa da extensão <code>pdo_firebird</code> (<code>php-interbase</code> no Linux; <code>fbclient.dll</code> no Windows) e do banco <code>.fdb</code> criado com <code>DEFAULT CHARACTER SET UTF8</code>. Para administrar o banco, a ferramenta recomendada é o <a href="../../herramientas/pyrostudio/">PyroStudio</a>, que se conecta direto, por SSH ou com o túnel HTTP <code>tunnel/pyro_tunnel_fb.php</code>. Como alternativas locais você pode usar <code>isql</code>, FlameRobin ou DBeaver. Detalhes em <a href="../firebird/">Ragnos com Firebird</a>.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Produção com SQL Server</p>
+<p>O servidor web precisa do driver <strong>Microsoft ODBC Driver 17/18</strong> e da extensão <code>sqlsrv</code> do PHP (<code>DBDriver = Ragnos\Database\SQLSRV</code>). Com o ODBC 18 e certificados autoassinados defina <code>encrypt = true</code> e <code>trustServerCertificate = true</code>; em produção com certificado válido (ou Azure SQL) deixe <code>trustServerCertificate = false</code>. Para administrar o banco, o <a href="../../herramientas/pyrostudio/">PyroStudio</a> inclui o túnel HTTP <code>tunnel/pyro_tunnel_mssql.php</code>; você também pode usar SSMS, Azure Data Studio ou <code>sqlcmd</code>. Detalhes em <a href="../sqlserver/">Ragnos com SQL Server</a>.</p>
+</div>
+<h3 id="migracoes-e-credenciais">Migrações e credenciais</h3>
+<p>Execute as migrações pendentes em cada implantação. Entre outras coisas, elas ampliam a coluna de senhas para usar <code>password_hash()</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>php<span class="w"> </span>spark<span class="w"> </span>migrate
+</code></pre></div>
+<p>Antes de abrir o sistema, troque a senha de <code>admin</code> no menu do usuário → <em>Alterar senha</em> (pede a atual e pelo menos 8 caracteres).</p>
+<div class="admonition info">
+<p class="admonition-title">Senhas de versões anteriores</p>
+<p>Se o seu banco vem de uma versão do Ragnos que guardava as senhas com md5, não é preciso redefini-las: cada usuário continua entrando com a sua senha e o Ragnos atualiza o hash para <code>password_hash()</code> nesse primeiro login (é preciso ter executado <code>php spark migrate</code>).</p>
+</div>
+<div class="admonition success">
+<p class="admonition-title">Administre o banco de produção com o PyroStudio</p>
+<p>Em uma hospedagem compartilhada a porta do MySQL quase nunca está aberta. O <a href="https://github.com/cgarciagl/PyroStudio"><strong>PyroStudio</strong></a>, o cliente de desktop do mesmo autor do Ragnos, se conecta por um <strong>túnel HTTP</strong>: você envia <code>tunnel/pyro_tunnel.php</code> junto com a sua aplicação e administra o banco por HTTPS, sem abrir portas. O túnel exige um token secreto de pelo menos 16 caracteres e, por padrão, só se conecta a bancos em <code>localhost</code>. Como ele não inicia o CodeIgniter, não lê o seu <code>.env</code>: o token vai dentro do arquivo (<code>$tunnelToken</code>) ou na variável de ambiente <code>PYRO_TUNNEL_TOKEN</code> do servidor. Marque a conexão com o ambiente <em>Produção</em> para que o Modo Seguro peça confirmação diante de instruções destrutivas, e use <em>Backup / restauração</em> para fazer um backup antes de cada implantação. O passo a passo está em <a href="../../herramientas/pyrostudio/#4-administrar-o-banco-de-producao-com-o-tunel-http">PyroStudio: o companheiro do Ragnos</a>.</p>
+<p>A sua aplicação usa PostgreSQL? O PyroStudio traz um túnel para esse banco: envie <code>tunnel/pyro_tunnel_pgsql.php</code> no lugar de <code>pyro_tunnel.php</code>. Esse túnel usa a extensão nativa <strong><code>pgsql</code></strong> do PHP, a mesma que o Ragnos usa, por isso não é preciso ativar mais nada. Outra opção, se você tem acesso SSH, é um túnel SSH (<code>ssh -L 5432:localhost:5432 usuario@servidor</code>). Mais detalhes em <a href="../postgresql/">Ragnos com PostgreSQL</a>.</p>
+<p>A sua aplicação usa SQLite? O PyroStudio também traz um túnel para esse banco: envie <code>tunnel/pyro_tunnel_sqlite.php</code> e administre o arquivo <code>.db</code> do servidor por HTTPS. Ele usa a mesma extensão <code>sqlite3</code> que o Ragnos, exige o mesmo token de pelo menos 16 caracteres, e o caminho absoluto do arquivo você digita na conexão do PyroStudio (o arquivo deve existir: o túnel nunca cria um vazio). Defina <code>PYRO_TUNNEL_SQLITE_DIR</code> com a pasta <code>writable/</code> para que ele só aceite arquivos dentro dela. Lembre-se de que o arquivo deve ficar fora de <code>public/</code> (por exemplo em <code>writable/</code>) e de que o usuário do servidor web precisa de permissão de escrita no arquivo e na pasta dele. Mais detalhes em <a href="../sqlite/">Ragnos com SQLite</a>.</p>
+</div>
+<h2 id="4-pasta-publica-e-servidor-web">4. Pasta pública e servidor web</h2>
+<p>Aponte o <em>Document Root</em> do servidor para a pasta pública do Ragnos (<code>public</code>). Se a sua hospedagem exige outro nome (<code>content</code>, <code>public_html</code>, <code>www</code>), renomeie-a e atualize <code>$publicDirectory</code> em <code>app/Config/Paths.php</code>; consulte <a href="../../fundamentos/configuracion/#pasta-publica-public">Configuração</a>.</p>
+<p>Se você não pode escolher a pasta raiz e descompacta o projeto completo dentro de <code>public_html</code>, o <code>.htaccess</code> da raiz do projeto impede que o Apache entregue o <code>.env</code>, o banco SQLite ou o código. Não o apague. O Nginx não o lê: ali <code>root</code> tem que apontar para a pasta pública.</p>
+<p>Desative o Auto Routing (<code>$autoRoute = false</code>). O Ragnos não precisa dele: ele registrará rotas explícitas só para as suas ações e os métodos que você declarar, com as mesmas URLs. Consulte <a href="../../fundamentos/configuracion/#trabalhar-sem-auto-routing-rotas-explicitas">Trabalhar sem Auto Routing</a>.</p>
+<h2 id="5-remover-arquivos-de-desenvolvimento">5. Remover arquivos de desenvolvimento</h2>
+<p>Recomenda-se não enviar arquivos desnecessários ao servidor de produção:</p>
+<ul>
+<li>Testes (<code>tests/</code>)</li>
+<li>Arquivos do git (<code>.git/</code>, <code>.gitignore</code>)</li>
+<li>Documentação interna (<code>documentacion/</code>)</li>
+<li>Arquivos SQL de exemplos (<code>sampledatabase/</code>)</li>
+</ul>
+<h2 id="6-backups">6. Backups</h2>
+<p>Agende desde o primeiro dia um backup do banco <strong>e</strong> dos arquivos enviados: <a href="../respaldos/">Backups e recuperação</a> traz o script e os passos para restaurar.</p>
+<h2 id="7-atualizar-o-ragnos-mais-adiante">7. Atualizar o Ragnos mais adiante</h2>
+<p>O núcleo do Ragnos vive no seu projeto (<code>src/</code>), por isso o <code>composer update</code> não o atualiza. Siga o guia <a href="../../fundamentos/actualizacion/">Atualizar o Ragnos</a>. Antes de ir para produção, confirme também que os filtros <code>csrf</code> e <code>secureheaders</code> estão ativos em <code>app/Config/Filters.php</code> (<a href="../../fundamentos/configuracion/#seguranca-csrf-e-cabecalhos-seguros">Configuração</a>).</p>
+<div class="admonition tip">
+<p class="admonition-title">Revisão final com <code>ragnos:doctor</code></p>
+<p>No servidor, execute <code>php spark ragnos:doctor</code>. Em produção não deve restar nenhum ✘. Se <code>CI_ENVIRONMENT = production</code> ou <code>app.baseURL</code> é um endereço público, o doctor é mais rigoroso e aponta como erro:</p>
+<ul>
+<li>a senha de exemplo de <code>admin</code>;</li>
+<li><code>CI_ENVIRONMENT</code> diferente de <code>production</code> em um endereço público;</li>
+<li>um <code>.env</code>, um <code>.git</code>, um <code>composer.lock</code> ou um banco SQLite que o servidor web entregue a qualquer pessoa (ele os pede por HTTP para conferir).</li>
+</ul>
+<p>Também avisa se o site não usa <code>https</code>, se falta <code>cookie.secure = true</code> e se o login não limita as tentativas de senha. O comando sai com código 1 se há erros, por isso você pode usá-lo no seu script de implantação ou no CI; com <code>--json</code> entrega o resultado em JSON.</p>
+</div>
+<h2 id="solucao-de-problemas-comuns">Solução de problemas comuns</h2>
+<p><strong>Erro 404 em todas as páginas, menos na inicial:</strong>
+Costuma ser um problema de configuração do servidor web (Apache/Nginx), que não está redirecionando as requisições para <code>index.php</code>.
+Confira se o arquivo <code>.htaccess</code> da pasta pública (<code>public/.htaccess</code>) está presente e se o módulo <code>mod_rewrite</code> está ativo no Apache.</p>
+<p><strong>Página em branco ou erro 500:</strong>
+Verifique os logs em <code>writable/logs/</code> para ver o erro real, já que em modo produção eles não são mostrados na tela.</p></div>
+            </div>
+        </div>
+
+        <footer class="col-md-12">
+            <hr>
+            <p>Documentação construída com <a href="https://www.mkdocs.org/">MkDocs</a>.</p>
+        </footer>
+        <script src="../../../js/bootstrap.bundle.min.js"></script>
+        <script>
+            var base_url = "../../..",
+                shortcuts = {"help": 191, "next": 78, "previous": 80, "search": 83};
+        </script>
+        <script src="../../../js/base.js"></script>
+        <script src="../../../back_particles.js"></script>
+        <script src="../../../search/main.js"></script>
+
+        <div class="modal" id="mkdocs_search_modal" tabindex="-1" role="dialog" aria-labelledby="searchModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="searchModalLabel">Buscar</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
+            <div class="modal-body">
+                <p>A partir daqui você pode buscar pelo documento. Digite os termos de pesquisa abaixo.</p>
+                <form>
+                    <div class="form-group">
+                        <input type="search" class="form-control" placeholder="Buscando..." id="mkdocs-search-query" title="Digite o termo a ser buscado aqui">
+                    </div>
+                </form>
+                <div id="mkdocs-search-results" data-no-results-text="Não foram encontrados resultados"></div>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div><div class="modal" id="mkdocs_keyboard_modal" tabindex="-1" role="dialog" aria-labelledby="keyboardModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="keyboardModalLabel">Atalhos de teclado</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
+            <div class="modal-body">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th style="width: 20%;">Teclas</th>
+                    <th>Ação</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="help shortcut"><kbd>?</kbd></td>
+                    <td>Abrir esta ajuda</td>
+                  </tr>
+                  <tr>
+                    <td class="next shortcut"><kbd>n</kbd></td>
+                    <td>Próxima página</td>
+                  </tr>
+                  <tr>
+                    <td class="prev shortcut"><kbd>p</kbd></td>
+                    <td>Página anterior</td>
+                  </tr>
+                  <tr>
+                    <td class="search shortcut"><kbd>s</kbd></td>
+                    <td>Buscar</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div>
+
+    </body>
+</html>

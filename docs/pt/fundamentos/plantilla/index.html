@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-bs-theme="light">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        
+        
+        <link rel="canonical" href="https://ragnos.build/docs/pt/fundamentos/plantilla/">
+        <link rel="shortcut icon" href="../../../img/favicon.ico">
+        <title>Gerador CLI - Ragnos Docs</title>
+        <link href="../../../css/bootstrap.min.css" rel="stylesheet">
+        <link href="../../../css/fontawesome.min.css" rel="stylesheet">
+        <link href="../../../css/brands.min.css" rel="stylesheet">
+        <link href="../../../css/solid.min.css" rel="stylesheet">
+        <link href="../../../css/v4-font-face.min.css" rel="stylesheet">
+        <link href="../../../css/base.css" rel="stylesheet">
+        <link id="hljs-light" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/panda-syntax-dark.min.css" >
+        <link id="hljs-dark" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github-dark.min.css" disabled>
+        <link href="../../../css/ragnos_style.css" rel="stylesheet">
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+        <script>hljs.highlightAll();</script>
+<!-- Google tag (gtag.js) -->
+<script
+  async
+  src="https://www.googletagmanager.com/gtag/js?id=G-JGEDJD0GZP"
+></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() {
+    dataLayer.push(arguments);
+  }
+  gtag("js", new Date());
+
+  gtag("config", "G-JGEDJD0GZP");
+</script>
+  
+    </head>
+
+    <body>
+        <div class="navbar fixed-top navbar-expand-lg navbar-dark bg-primary">
+            <div class="container">
+                <a class="navbar-brand" href="../../">Ragnos Docs</a>
+                <!-- Expander button -->
+                <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar-collapse" aria-controls="navbar-collapse" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <!-- Expanded navigation -->
+                <div id="navbar-collapse" class="navbar-collapse collapse">
+                        <!-- Main navigation -->
+                        <ul class="nav navbar-nav">
+                            <li class="nav-item">
+                                <a href="../../" class="nav-link">Início</a>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle active" aria-current="page" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Fundamentos</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../novedades/" class="dropdown-item">Novidades da 2.0</a>
+</li>
+                                    
+<li>
+    <a href="../instalacion/" class="dropdown-item">Instalação</a>
+</li>
+                                    
+<li>
+    <a href="../primeros_pasos/" class="dropdown-item">Primeiros Passos</a>
+</li>
+                                    
+<li>
+    <a href="../base_de_datos_demo/" class="dropdown-item">Banco de Dados Demo</a>
+</li>
+                                    
+<li>
+    <a href="../configuracion/" class="dropdown-item">Configuração</a>
+</li>
+                                    
+<li>
+    <a href="./" class="dropdown-item active" aria-current="page">Gerador CLI</a>
+</li>
+                                    
+<li>
+    <a href="../actualizacion/" class="dropdown-item">Atualizar o Ragnos</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Datasets e Modelos</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../datasets/datasets/" class="dropdown-item">Criando Datasets</a>
+</li>
+                                    
+<li>
+    <a href="../../datasets/campos/" class="dropdown-item">Referência de Campos</a>
+</li>
+                                    
+<li>
+    <a href="../../datasets/guia_RQueryController/" class="dropdown-item">Consultas Avançadas (RQuery)</a>
+</li>
+                                    
+<li>
+    <a href="../../datasets/maestro-detalle/" class="dropdown-item">Mestre-Detalhe</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Backend Avançado</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../avanzado/guia_modo_api/" class="dropdown-item">Modo API</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/helpers/" class="dropdown-item">Helpers e Utilitários</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/hooks/" class="dropdown-item">Hooks e eventos</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/autenticacion_integrada/" class="dropdown-item">Autenticação</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/auditlog/" class="dropdown-item">Audit Log</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/server_side_events/" class="dropdown-item">Server Side Events</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/reportes_automaticos/" class="dropdown-item">Relatórios Automáticos</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/rendimiento/" class="dropdown-item">Desempenho</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/despliegue/" class="dropdown-item">Implantação</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/respaldos/" class="dropdown-item">Backups e recuperação</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/postgresql/" class="dropdown-item">PostgreSQL</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/sqlite/" class="dropdown-item">SQLite</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/oracle/" class="dropdown-item">Oracle</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/firebird/" class="dropdown-item">Firebird</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/sqlserver/" class="dropdown-item">SQL Server</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Frontend e Relatórios</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../frontend/personalizacion_ui/" class="dropdown-item">Personalização da UI</a>
+</li>
+                                    
+<li>
+    <a href="../../frontend/accesibilidad/" class="dropdown-item">Acessibilidade e celular</a>
+</li>
+                                    
+<li>
+    <a href="../../frontend/reportes_simples/" class="dropdown-item">Relatórios Simples</a>
+</li>
+                                    
+<li>
+    <a href="../../frontend/tableros/" class="dropdown-item">Dashboards</a>
+</li>
+                                    
+<li>
+    <a href="../../frontend/funciones_javascript/" class="dropdown-item">Funções JavaScript</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Ferramentas</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../herramientas/pyrostudio/" class="dropdown-item">PyroStudio</a>
+</li>
+                                    
+<li>
+    <a href="../../herramientas/asistentes_ia/" class="dropdown-item">Assistentes de IA</a>
+</li>
+                                    
+<li>
+    <a href="../../herramientas/chat/" class="dropdown-item">Chat com IA integrado</a>
+</li>
+                                    
+<li>
+    <a href="../../herramientas/mcp/" class="dropdown-item">Servidor MCP</a>
+</li>
+                                    
+<li>
+    <a href="../../herramientas/devtools/" class="dropdown-item">Extensão para Chrome</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item">
+                                <a href="https://ragnos.build" class="nav-link">🏠 Site</a>
+                            </li>
+                        </ul>
+
+                    <ul class="nav navbar-nav ms-md-auto">
+                        <li class="nav-item">
+                            <a href="#" class="nav-link" data-bs-toggle="modal" data-bs-target="#mkdocs_search_modal">
+                                <i class="fa fa-search"></i> Buscar
+                            </a>
+                        </li>
+                            <li class="nav-item">
+                                <a rel="prev" href="../configuracion/" class="nav-link">
+                                    <i class="fa fa-arrow-left"></i> Anterior
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a rel="next" href="../actualizacion/" class="nav-link">
+                                    Seguinte <i class="fa fa-arrow-right"></i>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="https://github.com/cgarciagl/ragnos" class="nav-link"><i class="fa-brands fa-github"></i> GitHub</a>
+                            </li>
+<li class="nav-item dropdown">
+  <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Idioma / Language">
+    <i class="fa fa-globe"></i> PT
+  </a>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><a href="../../../fundamentos/plantilla/" lang="es" class="dropdown-item">Español</a></li>
+    <li><a href="../../../en/fundamentos/plantilla/" lang="en" class="dropdown-item">English</a></li>
+    <li><a href="./" lang="pt" class="dropdown-item active">Português</a></li>
+  </ul>
+</li>
+
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="row">
+                    <div class="col-md-3"><div class="navbar-expand-md bs-sidebar hidden-print affix" role="complementary">
+    <div class="navbar-header">
+        <button type="button" class="navbar-toggler collapsed" data-bs-toggle="collapse" data-bs-target="#toc-collapse" title="Tabela de Conteúdos">
+            <span class="fa fa-angle-down"></span>
+        </button>
+    </div>
+
+    
+    <div id="toc-collapse" class="navbar-collapse collapse card bg-body-tertiary">
+        <ul class="nav flex-column">
+            
+            <li class="nav-item" data-bs-level="1"><a href="#ragnos-cli-generator" class="nav-link">Ragnos CLI Generator</a>
+              <ul class="nav flex-column">
+            <li class="nav-item" data-bs-level="2"><a href="#indice" class="nav-link">📋 Índice</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#instalacion" class="nav-link">Instalação</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#sintaxis-del-comando" class="nav-link">Sintaxe do comando</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#ejemplos-de-uso" class="nav-link">Exemplos de uso</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#mapeo-inteligente-de-tipos" class="nav-link">Mapeamento inteligente de tipos</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#beneficios" class="nav-link">Benefícios</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#modelo-oficial-de-novo-dataset" class="nav-link">Modelo oficial de novo dataset</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#usar-o-modelo" class="nav-link">Usar o modelo</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+              </ul>
+            </li>
+        </ul>
+    </div>
+</div></div>
+                    <div class="col-md-9" role="main">
+
+<h1 id="ragnos-cli-generator">Ragnos CLI Generator</h1>
+<p>O <strong>Gerador CLI do Ragnos</strong> é uma ferramenta de linha de comando integrada ao Spark (CodeIgniter 4) que permite criar esqueletos de <a href="../../datasets/datasets/"><code>RDatasetController</code></a> em segundos.</p>
+<p>Você pode ver este gerador em ação no guia de <a href="../primeros_pasos/">Primeiros passos</a>.</p>
+<hr />
+<h2 id="indice">📋 Índice</h2>
+<ol>
+<li><a href="#instalacion">Instalação</a></li>
+<li><a href="#sintaxis-del-comando">Sintaxe do comando</a></li>
+<li><a href="#ejemplos-de-uso">Exemplos de uso</a></li>
+<li><a href="#mapeo-inteligente-de-tipos">Mapeamento inteligente de tipos</a></li>
+<li><a href="#beneficios">Benefícios</a></li>
+</ol>
+<hr />
+<h2 id="instalacion">Instalação</h2>
+<p>O Gerador CLI do Ragnos vem pré-instalado com o pacote Ragnos. Basta ter o Ragnos corretamente instalado no seu projeto CodeIgniter 4.</p>
+<ol>
+<li>Verifique se o comando está disponível executando:</li>
+</ol>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>php<span class="w"> </span>spark<span class="w"> </span>list
+</code></pre></div>
+<p>Você deve ver o grupo <code>Ragnos</code> e os comandos <code>ragnos:make</code> e <code>ragnos:make:query</code>.</p>
+<hr />
+<h2 id="sintaxis-del-comando">Sintaxe do comando</h2>
+<h3 id="1-gerar-a-partir-de-uma-tabela-rdatasetcontroller">1. Gerar a partir de uma tabela (RDatasetController)</h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>php<span class="w"> </span>spark<span class="w"> </span>ragnos:make<span class="w"> </span><span class="o">[</span>NomeControlador<span class="o">]</span><span class="w"> </span><span class="o">[</span>Opções<span class="o">]</span>
+</code></pre></div>
+<h4 id="argumentos-ragnosmake">Argumentos (ragnos:make)</h4>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Argumento</th>
+<th style="text-align: left;">Descrição</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>NomeControlador</code></td>
+<td style="text-align: left;">O caminho e o nome da classe (ex.: <code>Estoque/Produtos</code>).</td>
+</tr>
+</tbody>
+</table>
+<h4 id="opcoes-ragnosmake">Opções (ragnos:make)</h4>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Opção</th>
+<th style="text-align: left;">Descrição</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>-table</code></td>
+<td style="text-align: left;">Nome exato da tabela no banco.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>-menu</code></td>
+<td style="text-align: left;">Adiciona o dataset ao menu (<a href="../../frontend/personalizacion_ui/#menu-declarativo-ragnosmenu"><code>app/Config/RagnosMenu.php</code></a>). Com um valor (<code>--menu="Catálogos"</code>), coloca-o dentro desse submenu; sem valor, na barra.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>-from-spec</code></td>
+<td style="text-align: left;">Gera o dataset a partir de uma spec JSON em vez de ler a tabela (veja o exemplo 4).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>-dry-run</code></td>
+<td style="text-align: left;">Com <code>--from-spec</code>: valida a spec e mostra o PHP sem escrever nada.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h3 id="2-gerar-a-partir-de-uma-consulta-rquerycontroller">2. Gerar a partir de uma consulta (RQueryController)</h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>php<span class="w"> </span>spark<span class="w"> </span>ragnos:make:query<span class="w"> </span><span class="o">[</span>NomeControlador<span class="o">]</span><span class="w"> </span><span class="o">[</span>Opções<span class="o">]</span>
+</code></pre></div>
+<h4 id="argumentos-ragnosmakequery">Argumentos (ragnos:make:query)</h4>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Argumento</th>
+<th style="text-align: left;">Descrição</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>NomeControlador</code></td>
+<td style="text-align: left;">O caminho e o nome da classe (ex.: <code>Dashboard/Vendas</code>).</td>
+</tr>
+</tbody>
+</table>
+<h4 id="opcoes-ragnosmakequery">Opções (ragnos:make:query)</h4>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Opção</th>
+<th style="text-align: left;">Descrição</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>-query</code></td>
+<td style="text-align: left;">A consulta SQL entre aspas.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="ejemplos-de-uso">Exemplos de uso</h2>
+<h3 id="1-uso-basico-tabela">1. Uso básico (tabela)</h3>
+<p>Se o seu controlador é <code>Produtos</code> e a tabela é <code>produtos</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>php<span class="w"> </span>spark<span class="w"> </span>ragnos:make<span class="w"> </span>Loja/Produtos
+</code></pre></div>
+<h3 id="2-uso-com-uma-tabela-especifica">2. Uso com uma tabela específica</h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>php<span class="w"> </span>spark<span class="w"> </span>ragnos:make<span class="w"> </span>Admin/Usuarios<span class="w"> </span>-table<span class="w"> </span>app_users_tbl
+</code></pre></div>
+<h3 id="3-com-relacoes-e-entrada-no-menu">3. Com relações e entrada no menu</h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>php<span class="w"> </span>spark<span class="w"> </span>ragnos:make<span class="w"> </span>Escola/Alunos<span class="w"> </span>--table<span class="w"> </span>alunos<span class="w"> </span>--menu<span class="o">=</span><span class="s2">"Escola"</span>
+</code></pre></div>
+<p>Se <code>alunos.turma_id</code> é uma chave estrangeira para <code>turmas</code> e você já tem um dataset com <code>setTableName('turmas')</code> (por exemplo, <code>Escola/Turmas</code>), o gerador escreve a relação:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="x">$this-&gt;addField('turma_id', [</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="x">    'label' =&gt; 'Turma id',</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="x">    'rules' =&gt; 'required',</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="x">]);</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="x">$this-&gt;addSearch('turma_id', 'Escola\\Turmas');</span>
+</code></pre></div>
+<p>Se esse dataset ainda não existe, ele a deixa comentada com o comando para criá-lo:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="x">// TODO: crie o dataset da tabela 'turmas' e descomente a busca:</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="x">//   php spark ragnos:make Escola/Turmas --table turmas</span>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="x">// $this-&gt;addSearch('turma_id', 'Escola\\Turmas');</span>
+</code></pre></div>
+<div class="admonition tip">
+<p class="admonition-title">Gere primeiro os cadastros</p>
+<p>Crie os datasets na ordem das relações: primeiro os cadastros (<code>turmas</code>), depois as tabelas que os usam (<code>alunos</code>). Assim cada <code>addSearch()</code> já sai pronto. As chaves estrangeiras são lidas do mesmo jeito em MySQL/MariaDB (InnoDB), PostgreSQL, SQLite, Oracle, Firebird e SQL Server; as de várias colunas são omitidas.</p>
+</div>
+<h3 id="4-a-partir-de-uma-spec-json-from-spec">4. A partir de uma spec JSON (<code>--from-spec</code>)</h3>
+<p>Uma ferramenta pode descrever o dataset em um arquivo JSON (a <em>spec de dataset</em>) e deixar que o Ragnos escreva o controlador. Assim o código sempre segue as convenções da sua versão do Ragnos, e não é preciso conexão com o banco de dados.</p>
+<div class="admonition tip">
+<p class="admonition-title">Com o PyroStudio você não escreve a spec à mão</p>
+<p>O <a href="../../herramientas/pyrostudio/#6-gere-os-seus-datasets-no-pyrostudio">PyroStudio</a>, o cliente de bancos de dados do mesmo autor do Ragnos, gera a spec com um clique direito sobre a tabela: preenche-a a partir do esquema, deixa você ajustá-la em um diálogo, valida-a contra o JSON Schema do Ragnos e pode até executar o comando por você.</p>
+</div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>php<span class="w"> </span>spark<span class="w"> </span>ragnos:make<span class="w"> </span>--from-spec<span class="o">=</span>produtos.json<span class="w"> </span>--dry-run<span class="w">   </span><span class="c1"># valida e mostra o PHP</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>php<span class="w"> </span>spark<span class="w"> </span>ragnos:make<span class="w"> </span>--from-spec<span class="o">=</span>produtos.json<span class="w">             </span><span class="c1"># cria o controlador e, se a spec traz "menu", a entrada do menu</span>
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>php<span class="w"> </span>spark<span class="w"> </span>ragnos:make<span class="w"> </span>Cadastro/Produtos<span class="w"> </span>--from-spec<span class="o">=</span>produtos.json<span class="w">   </span><span class="c1"># outro caminho para o controlador</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="p">{</span>
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="w">  </span><span class="nt">"ragnosSpec"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="w">  </span><span class="nt">"controller"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Escola/Alunos"</span><span class="p">,</span>
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="w">  </span><span class="nt">"table"</span><span class="p">:</span><span class="w"> </span><span class="s2">"alunos"</span><span class="p">,</span>
+<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="w">  </span><span class="nt">"primaryKey"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"id"</span><span class="p">,</span><span class="w"> </span><span class="nt">"autoIncrement"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="w"> </span><span class="p">},</span>
+<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="w">  </span><span class="nt">"fields"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"nome"</span><span class="p">,</span><span class="w"> </span><span class="nt">"label"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Nome"</span><span class="p">,</span><span class="w"> </span><span class="nt">"rules"</span><span class="p">:</span><span class="w"> </span><span class="s2">"required|max_length[80]"</span><span class="w"> </span><span class="p">},</span>
+<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a><span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"turma_id"</span><span class="p">,</span><span class="w"> </span><span class="nt">"label"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Turma"</span><span class="p">,</span><span class="w"> </span><span class="nt">"rules"</span><span class="p">:</span><span class="w"> </span><span class="s2">"required"</span><span class="p">,</span><span class="w"> </span><span class="nt">"search"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"table"</span><span class="p">:</span><span class="w"> </span><span class="s2">"turmas"</span><span class="p">,</span><span class="w"> </span><span class="nt">"controller"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Escola/Turmas"</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">},</span>
+<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a><span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ativo"</span><span class="p">,</span><span class="w"> </span><span class="nt">"label"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Ativo"</span><span class="p">,</span><span class="w"> </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"switch"</span><span class="w"> </span><span class="p">}</span>
+<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a><span class="w">  </span><span class="p">],</span>
+<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a><span class="w">  </span><span class="nt">"grid"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"nome"</span><span class="p">,</span><span class="w"> </span><span class="s2">"turma_id"</span><span class="p">],</span>
+<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a><span class="w">  </span><span class="nt">"access"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"groups"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"Administrador"</span><span class="p">],</span><span class="w"> </span><span class="nt">"canImport"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="w"> </span><span class="p">},</span>
+<a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a><span class="w">  </span><span class="nt">"menu"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"title"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Alunos"</span><span class="p">,</span><span class="w"> </span><span class="nt">"icon"</span><span class="p">:</span><span class="w"> </span><span class="s2">"bi-people"</span><span class="p">,</span><span class="w"> </span><span class="nt">"parent"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Escola"</span><span class="w"> </span><span class="p">}</span>
+<a id="__codelineno-9-14" name="__codelineno-9-14" href="#__codelineno-9-14"></a><span class="p">}</span>
+</code></pre></div>
+<p>Se a spec tem erros, o comando mostra um por linha com o seu caminho (<code>fields[2].type: valor "combo" inválido</code>) e não escreve nada. Ele nunca sobrescreve um controlador existente. A referência completa do formato, para quem quiser gerar specs a partir da sua própria ferramenta, está no repositório: <a href="https://github.com/cgarciagl/Ragnos/blob/main/docs/spec/dataset-spec.md">guia da spec</a>, <a href="https://github.com/cgarciagl/Ragnos/blob/main/docs/spec/ragnos-dataset-spec-1.schema.json">JSON Schema</a> e <a href="https://github.com/cgarciagl/Ragnos/blob/main/docs/spec/ejemplos/productos.json">exemplo</a>.</p>
+<hr />
+<h2 id="mapeo-inteligente-de-tipos">Mapeamento inteligente de tipos</h2>
+<p>O Ragnos escolhe o componente conforme o seu banco:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Tipo no banco</th>
+<th style="text-align: left;">Tipo Ragnos</th>
+<th style="text-align: left;">Regras autogeradas</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>INT</code></td>
+<td style="text-align: left;"><code>number</code></td>
+<td style="text-align: left;"><code>required \| integer</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>INT</code> com chave estrangeira</td>
+<td style="text-align: left;"><code>addSearch()</code> para o dataset da outra tabela</td>
+<td style="text-align: left;"><code>required</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>DECIMAL</code></td>
+<td style="text-align: left;"><code>money</code></td>
+<td style="text-align: left;"><code>required \| decimal</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>DATE</code></td>
+<td style="text-align: left;"><code>date</code></td>
+<td style="text-align: left;"><code>required</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>TEXT</code></td>
+<td style="text-align: left;"><code>textarea</code></td>
+<td style="text-align: left;"><code>required</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>TINYINT(1)</code> / <code>BOOLEAN</code></td>
+<td style="text-align: left;"><code>switch</code></td>
+<td style="text-align: left;"><code>permit_empty</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>ENUM('a','b')</code></td>
+<td style="text-align: left;"><code>dropdown</code> com suas opções</td>
+<td style="text-align: left;"><code>required \| in_list[a,b]</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>VARCHAR</code></td>
+<td style="text-align: left;"><code>text</code></td>
+<td style="text-align: left;"><code>required \| max_length[n]</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Nome com <code>image</code> ou <code>foto</code></td>
+<td style="text-align: left;"><code>imageupload</code></td>
+<td style="text-align: left;"><code>permit_empty</code></td>
+</tr>
+</tbody>
+</table>
+<p>Funciona igual com MySQL/MariaDB, PostgreSQL, SQLite, Oracle, Firebird e SQL Server: os nomes de tipo de cada banco (<code>character varying</code>, <code>int4</code>, <code>VARCHAR(50)</code>, <code>REAL</code>, <code>NUMBER(10,2)</code>, <code>VARCHAR2</code>, <code>BLOB SUB_TYPE TEXT</code>, <code>NVARCHAR</code>, <code>BIT</code>, <code>DATETIME2</code>...) são traduzidos para esta tabela. No SQLite, o comprimento sai do tipo declarado (<code>VARCHAR(50)</code> → <code>max_length[50]</code>).</p>
+<hr />
+<h2 id="beneficios">Benefícios</h2>
+<ol>
+<li><strong>Velocidade:</strong> Crie um CRUD em 10 segundos.</li>
+<li><strong>Padronização:</strong> Evite erros de copiar e colar e de namespaces.</li>
+<li><strong>Limpeza:</strong> Gera rótulos legíveis ("Data Cadastro" em vez de "data_cadastro").</li>
+</ol>
+<h2 id="modelo-oficial-de-novo-dataset">Modelo oficial de novo dataset</h2>
+<p>Se você quer criar um novo dataset do zero, sem usar a linha de comando, use este modelo como guia para definir a estrutura e as convenções recomendadas.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="cp">&lt;?php</span>
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="k">namespace</span> <span class="nx">App\Controllers\Loja</span><span class="p">;</span>
+<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>
+<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="k">use</span> <span class="nx">Ragnos\Controllers\RDatasetController</span><span class="p">;</span>
+<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>
+<a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a><span class="k">class</span> <span class="nc">Exemplodataset</span> <span class="k">extends</span> <span class="nx">RDatasetController</span>
+<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a><span class="p">{</span>
+<a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a>    <span class="k">public</span> <span class="k">function</span> <span class="fm">__construct</span><span class="p">()</span>
+<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a>    <span class="p">{</span>
+<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a>        <span class="k">parent</span><span class="o">::</span><span class="na">__construct</span><span class="p">();</span>
+<a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a>
+<a id="__codelineno-10-13" name="__codelineno-10-13" href="#__codelineno-10-13"></a>        <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">checkLogin</span><span class="p">();</span>
+<a id="__codelineno-10-14" name="__codelineno-10-14" href="#__codelineno-10-14"></a>        <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">setTitle</span><span class="p">(</span><span class="s1">'Exemplo'</span><span class="p">);</span>
+<a id="__codelineno-10-15" name="__codelineno-10-15" href="#__codelineno-10-15"></a>        <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">setTableName</span><span class="p">(</span><span class="s1">'example_table'</span><span class="p">);</span>
+<a id="__codelineno-10-16" name="__codelineno-10-16" href="#__codelineno-10-16"></a>        <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">setIdField</span><span class="p">(</span><span class="s1">'id'</span><span class="p">);</span>
+<a id="__codelineno-10-17" name="__codelineno-10-17" href="#__codelineno-10-17"></a>        <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">setAutoIncrement</span><span class="p">(</span><span class="k">true</span><span class="p">);</span>
+<a id="__codelineno-10-18" name="__codelineno-10-18" href="#__codelineno-10-18"></a>
+<a id="__codelineno-10-19" name="__codelineno-10-19" href="#__codelineno-10-19"></a>        <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">addField</span><span class="p">(</span><span class="s1">'name'</span><span class="p">,</span> <span class="p">[</span>
+<a id="__codelineno-10-20" name="__codelineno-10-20" href="#__codelineno-10-20"></a>            <span class="s1">'label'</span> <span class="o">=&gt;</span> <span class="s1">'Nome'</span><span class="p">,</span>
+<a id="__codelineno-10-21" name="__codelineno-10-21" href="#__codelineno-10-21"></a>            <span class="s1">'rules'</span> <span class="o">=&gt;</span> <span class="s1">'required'</span>
+<a id="__codelineno-10-22" name="__codelineno-10-22" href="#__codelineno-10-22"></a>        <span class="p">]);</span>
+<a id="__codelineno-10-23" name="__codelineno-10-23" href="#__codelineno-10-23"></a>
+<a id="__codelineno-10-24" name="__codelineno-10-24" href="#__codelineno-10-24"></a>        <span class="nv">$this</span><span class="o">-&gt;</span><span class="na">setTableFields</span><span class="p">([</span><span class="s1">'name'</span><span class="p">]);</span>
+<a id="__codelineno-10-25" name="__codelineno-10-25" href="#__codelineno-10-25"></a>    <span class="p">}</span>
+<a id="__codelineno-10-26" name="__codelineno-10-26" href="#__codelineno-10-26"></a><span class="p">}</span>
+</code></pre></div>
+<h2 id="usar-o-modelo">Usar o modelo</h2>
+<ol>
+<li><strong>Copie</strong> o código para <code>app/Controllers/Pasta/Nome.php</code>. Use uma única maiúscula por nome (<code>Meumodulo</code>, não <code>MeuModulo</code>): com duas, a URL em minúsculas responde 404 no Linux.</li>
+<li><strong>Ajuste</strong> o namespace, a classe, a tabela, a chave primária e os campos. A tabela já precisa existir: o Ragnos não a cria.</li>
+<li><strong>Abra-o</strong> em <code>/pasta/nome</code>. Não é preciso registrá-lo em lugar nenhum: com as rotas automáticas do CodeIgniter, a tela e a <a href="../../avanzado/guia_modo_api/">API</a> respondem nesse mesmo endereço. Se você usa rotas explícitas, revise a <a href="../configuracion/">Configuração</a>.</li>
+<li><strong>Adicione-o ao menu</strong> em <a href="../../frontend/personalizacion_ui/#menu-declarativo-ragnosmenu"><code>app/Config/RagnosMenu.php</code></a>.</li>
+<li><strong>Proteja-o</strong>: <code>checkLogin()</code> só exige uma sessão. Para decidir quem lê, edita ou exclui, declare <code>setPermissions()</code> (<a href="../../avanzado/autenticacion_integrada/">Autenticação e permissões</a>).</li>
+</ol>
+<p>Os tipos e as opções de cada campo estão em <a href="../../datasets/campos/">Tipos de campo</a>, e as relações (<code>addSearch</code>, mestre-detalhe) em <a href="../../datasets/datasets/">Datasets</a>. As validações são escritas uma única vez, em <code>rules</code>, e verificadas no servidor.</p></div>
+            </div>
+        </div>
+
+        <footer class="col-md-12">
+            <hr>
+            <p>Documentação construída com <a href="https://www.mkdocs.org/">MkDocs</a>.</p>
+        </footer>
+        <script src="../../../js/bootstrap.bundle.min.js"></script>
+        <script>
+            var base_url = "../../..",
+                shortcuts = {"help": 191, "next": 78, "previous": 80, "search": 83};
+        </script>
+        <script src="../../../js/base.js"></script>
+        <script src="../../../back_particles.js"></script>
+        <script src="../../../search/main.js"></script>
+
+        <div class="modal" id="mkdocs_search_modal" tabindex="-1" role="dialog" aria-labelledby="searchModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="searchModalLabel">Buscar</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
+            <div class="modal-body">
+                <p>A partir daqui você pode buscar pelo documento. Digite os termos de pesquisa abaixo.</p>
+                <form>
+                    <div class="form-group">
+                        <input type="search" class="form-control" placeholder="Buscando..." id="mkdocs-search-query" title="Digite o termo a ser buscado aqui">
+                    </div>
+                </form>
+                <div id="mkdocs-search-results" data-no-results-text="Não foram encontrados resultados"></div>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div><div class="modal" id="mkdocs_keyboard_modal" tabindex="-1" role="dialog" aria-labelledby="keyboardModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="keyboardModalLabel">Atalhos de teclado</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
+            <div class="modal-body">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th style="width: 20%;">Teclas</th>
+                    <th>Ação</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="help shortcut"><kbd>?</kbd></td>
+                    <td>Abrir esta ajuda</td>
+                  </tr>
+                  <tr>
+                    <td class="next shortcut"><kbd>n</kbd></td>
+                    <td>Próxima página</td>
+                  </tr>
+                  <tr>
+                    <td class="prev shortcut"><kbd>p</kbd></td>
+                    <td>Página anterior</td>
+                  </tr>
+                  <tr>
+                    <td class="search shortcut"><kbd>s</kbd></td>
+                    <td>Buscar</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div>
+
+    </body>
+</html>

@@ -14,7 +14,7 @@ Key facts for assistants:
 - Full guide written for AI assistants (one page, English): https://ragnos.build/llms-full.txt
 - Every Ragnos project ships `AGENTS.md`, `ai/ragnos-guide.md`, Cursor rules and Copilot instructions.
 
-The documentation is bilingual: Spanish at `/docs/`, English at `/docs/en/`.
+The documentation is available in three languages: Spanish at `/docs/`, English at `/docs/en/` and Brazilian Portuguese at `/docs/pt/` (same paths after the language prefix).
 
 ## Start here
 

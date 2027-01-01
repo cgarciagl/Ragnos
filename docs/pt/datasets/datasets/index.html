@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-bs-theme="light">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        
+        
+        <link rel="canonical" href="https://ragnos.build/docs/pt/datasets/datasets/">
+        <link rel="shortcut icon" href="../../../img/favicon.ico">
+        <title>Criando Datasets - Ragnos Docs</title>
+        <link href="../../../css/bootstrap.min.css" rel="stylesheet">
+        <link href="../../../css/fontawesome.min.css" rel="stylesheet">
+        <link href="../../../css/brands.min.css" rel="stylesheet">
+        <link href="../../../css/solid.min.css" rel="stylesheet">
+        <link href="../../../css/v4-font-face.min.css" rel="stylesheet">
+        <link href="../../../css/base.css" rel="stylesheet">
+        <link id="hljs-light" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/panda-syntax-dark.min.css" >
+        <link id="hljs-dark" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github-dark.min.css" disabled>
+        <link href="../../../css/ragnos_style.css" rel="stylesheet">
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+        <script>hljs.highlightAll();</script>
+<!-- Google tag (gtag.js) -->
+<script
+  async
+  src="https://www.googletagmanager.com/gtag/js?id=G-JGEDJD0GZP"
+></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() {
+    dataLayer.push(arguments);
+  }
+  gtag("js", new Date());
+
+  gtag("config", "G-JGEDJD0GZP");
+</script>
+  
+    </head>
+
+    <body>
+        <div class="navbar fixed-top navbar-expand-lg navbar-dark bg-primary">
+            <div class="container">
+                <a class="navbar-brand" href="../../">Ragnos Docs</a>
+                <!-- Expander button -->
+                <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar-collapse" aria-controls="navbar-collapse" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <!-- Expanded navigation -->
+                <div id="navbar-collapse" class="navbar-collapse collapse">
+                        <!-- Main navigation -->
+                        <ul class="nav navbar-nav">
+                            <li class="nav-item">
+                                <a href="../../" class="nav-link">Início</a>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Fundamentos</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../fundamentos/novedades/" class="dropdown-item">Novidades da 2.0</a>
+</li>
+                                    
+<li>
+    <a href="../../fundamentos/instalacion/" class="dropdown-item">Instalação</a>
+</li>
+                                    
+<li>
+    <a href="../../fundamentos/primeros_pasos/" class="dropdown-item">Primeiros Passos</a>
+</li>
+                                    
+<li>
+    <a href="../../fundamentos/base_de_datos_demo/" class="dropdown-item">Banco de Dados Demo</a>
+</li>
+                                    
+<li>
+    <a href="../../fundamentos/configuracion/" class="dropdown-item">Configuração</a>
+</li>
+                                    
+<li>
+    <a href="../../fundamentos/plantilla/" class="dropdown-item">Gerador CLI</a>
+</li>
+                                    
+<li>
+    <a href="../../fundamentos/actualizacion/" class="dropdown-item">Atualizar o Ragnos</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle active" aria-current="page" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Datasets e Modelos</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="./" class="dropdown-item active" aria-current="page">Criando Datasets</a>
+</li>
+                                    
+<li>
+    <a href="../campos/" class="dropdown-item">Referência de Campos</a>
+</li>
+                                    
+<li>
+    <a href="../guia_RQueryController/" class="dropdown-item">Consultas Avançadas (RQuery)</a>
+</li>
+                                    
+<li>
+    <a href="../maestro-detalle/" class="dropdown-item">Mestre-Detalhe</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Backend Avançado</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../avanzado/guia_modo_api/" class="dropdown-item">Modo API</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/helpers/" class="dropdown-item">Helpers e Utilitários</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/hooks/" class="dropdown-item">Hooks e eventos</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/autenticacion_integrada/" class="dropdown-item">Autenticação</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/auditlog/" class="dropdown-item">Audit Log</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/server_side_events/" class="dropdown-item">Server Side Events</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/reportes_automaticos/" class="dropdown-item">Relatórios Automáticos</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/rendimiento/" class="dropdown-item">Desempenho</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/despliegue/" class="dropdown-item">Implantação</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/respaldos/" class="dropdown-item">Backups e recuperação</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/postgresql/" class="dropdown-item">PostgreSQL</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/sqlite/" class="dropdown-item">SQLite</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/oracle/" class="dropdown-item">Oracle</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/firebird/" class="dropdown-item">Firebird</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/sqlserver/" class="dropdown-item">SQL Server</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Frontend e Relatórios</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../frontend/personalizacion_ui/" class="dropdown-item">Personalização da UI</a>
+</li>
+                                    
+<li>
+    <a href="../../frontend/accesibilidad/" class="dropdown-item">Acessibilidade e celular</a>
+</li>
+                                    
+<li>
+    <a href="../../frontend/reportes_simples/" class="dropdown-item">Relatórios Simples</a>
+</li>
+                                    
+<li>
+    <a href="../../frontend/tableros/" class="dropdown-item">Dashboards</a>
+</li>
+                                    
+<li>
+    <a href="../../frontend/funciones_javascript/" class="dropdown-item">Funções JavaScript</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Ferramentas</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../herramientas/pyrostudio/" class="dropdown-item">PyroStudio</a>
+</li>
+                                    
+<li>
+    <a href="../../herramientas/asistentes_ia/" class="dropdown-item">Assistentes de IA</a>
+</li>
+                                    
+<li>
+    <a href="../../herramientas/chat/" class="dropdown-item">Chat com IA integrado</a>
+</li>
+                                    
+<li>
+    <a href="../../herramientas/mcp/" class="dropdown-item">Servidor MCP</a>
+</li>
+                                    
+<li>
+    <a href="../../herramientas/devtools/" class="dropdown-item">Extensão para Chrome</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item">
+                                <a href="https://ragnos.build" class="nav-link">🏠 Site</a>
+                            </li>
+                        </ul>
+
+                    <ul class="nav navbar-nav ms-md-auto">
+                        <li class="nav-item">
+                            <a href="#" class="nav-link" data-bs-toggle="modal" data-bs-target="#mkdocs_search_modal">
+                                <i class="fa fa-search"></i> Buscar
+                            </a>
+                        </li>
+                            <li class="nav-item">
+                                <a rel="prev" href="../../fundamentos/actualizacion/" class="nav-link">
+                                    <i class="fa fa-arrow-left"></i> Anterior
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a rel="next" href="../campos/" class="nav-link">
+                                    Seguinte <i class="fa fa-arrow-right"></i>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="https://github.com/cgarciagl/ragnos" class="nav-link"><i class="fa-brands fa-github"></i> GitHub</a>
+                            </li>
+<li class="nav-item dropdown">
+  <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Idioma / Language">
+    <i class="fa fa-globe"></i> PT
+  </a>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><a href="../../../datasets/datasets/" lang="es" class="dropdown-item">Español</a></li>
+    <li><a href="../../../en/datasets/datasets/" lang="en" class="dropdown-item">English</a></li>
+    <li><a href="./" lang="pt" class="dropdown-item active">Português</a></li>
+  </ul>
+</li>
+
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="row">
+                    <div class="col-md-3"><div class="navbar-expand-md bs-sidebar hidden-print affix" role="complementary">
+    <div class="navbar-header">
+        <button type="button" class="navbar-toggler collapsed" data-bs-toggle="collapse" data-bs-target="#toc-collapse" title="Tabela de Conteúdos">
+            <span class="fa fa-angle-down"></span>
+        </button>
+    </div>
+
+    
+    <div id="toc-collapse" class="navbar-collapse collapse card bg-body-tertiary">
+        <ul class="nav flex-column">
+            
+            <li class="nav-item" data-bs-level="1"><a href="#datasets-no-ragnos" class="nav-link">💾 Datasets no Ragnos</a>
+              <ul class="nav flex-column">
+            <li class="nav-item" data-bs-level="2"><a href="#o-que-e-um-dataset" class="nav-link">O que é um dataset?</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#vantagens-dos-datasets" class="nav-link">Vantagens dos datasets</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#criar-um-dataset" class="nav-link">Criar um dataset</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#seguranca-e-contexto" class="nav-link">Segurança e contexto</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#tabela-e-chave-primaria" class="nav-link">Tabela e chave primária</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#timestamps-automaticos" class="nav-link">Timestamps automáticos</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#exclusao-logica-soft-deletes" class="nav-link">Exclusão lógica (Soft Deletes)</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#remover-campos-herdados-removefield" class="nav-link">Remover campos herdados (removeField)</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#controle-de-operacoes" class="nav-link">Controle de operações</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#duas-pessoas-no-mesmo-registro" class="nav-link">Duas pessoas no mesmo registro</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#permissoes-por-grupo-e-acao" class="nav-link">Permissões por grupo e ação</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#importar-de-csv-ou-excel" class="nav-link">Importar de CSV ou Excel</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#acoes-em-massa" class="nav-link">Ações em massa</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#definicao-de-campos" class="nav-link">Definição de campos</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#relacoes-entre-datasets-addsearch" class="nav-link">Relações entre datasets (addSearch)</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#configuracao-da-grade" class="nav-link">Configuração da grade</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#ciclo-de-vida-hooks" class="nav-link">Ciclo de vida (Hooks)</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#tipos-de-campo-suportados-resumo" class="nav-link">Tipos de campo suportados (resumo)</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#o-que-nao-se-escreve-no-ragnos" class="nav-link">O que NÃO se escreve no Ragnos</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#boas-praticas-e-recomendacoes" class="nav-link">Boas práticas e recomendações</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#proximos-passos" class="nav-link">Próximos passos</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+              </ul>
+            </li>
+        </ul>
+    </div>
+</div></div>
+                    <div class="col-md-9" role="main">
+
+<h1 id="datasets-no-ragnos">💾 Datasets no Ragnos</h1>
+<h2 id="o-que-e-um-dataset">O que é um dataset?</h2>
+<p>Um dataset (<code>RDatasetController</code>) é o conceito central do Ragnos para o desenvolvimento <strong>declarativo</strong>. Em vez de escrever controladores, modelos e views para cada módulo CRUD, um dataset permite definir a <strong>estrutura e o comportamento</strong> de uma entidade por meio de metadados no construtor.</p>
+<p>O framework usa essa definição para gerar automaticamente:</p>
+<ul>
+<li>Interfaces de usuário (formulários e grades/listagens).</li>
+<li>Validações de entrada, verificadas no servidor para o formulário, a API e a importação.</li>
+<li>Consultas SQL e persistência no banco de dados.</li>
+<li>Respostas para APIs.</li>
+</ul>
+<h2 id="vantagens-dos-datasets">Vantagens dos datasets</h2>
+<ul>
+<li><strong>Centralização</strong>: Tudo (validação, exibição, persistência) é definido em um só lugar.</li>
+<li><strong>Produtividade</strong>: Elimina a necessidade de escrever HTML repetitivo ou consultas CRUD básicas.</li>
+<li><strong>Consistência</strong>: Todos os módulos se comportam e se apresentam da mesma forma.</li>
+<li><strong>Flexibilidade</strong>: Extensões por meio de hooks e campos virtuais.</li>
+</ul>
+<h2 id="criar-um-dataset">Criar um dataset</h2>
+<p>Um dataset é um controlador que estende <code>RDatasetController</code>. Toda a configuração é feita no construtor.</p>
+<div class="admonition warning">
+<p class="admonition-title">Uma única maiúscula no nome</p>
+<p><code>app/Controllers/Tienda/Clientes.php</code> é aberto em <code>/tienda/clientes</code>. O Auto Routing só põe em maiúscula a primeira letra de cada parte da URL, por isso um detalhe se chama <code>Ordenesdetalles</code> e não <code>OrdenesDetalles</code>: com a segunda maiúscula, a URL em minúsculas funciona no Windows e no macOS, mas dá 404 em um servidor Linux.</p>
+<p>Também não dê a um controlador o nome de uma pasta: se existem <code>Vendas.php</code> e <code>Vendas/Clientes.php</code>, o Auto Routing encontra primeiro <code>Vendas.php</code> e <code>/vendas/clientes</code> dá 404. <code>ragnos:make</code> avisa nos dois casos.</p>
+</div>
+<h3 id="exemplo-minimo">Exemplo mínimo</h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="x">namespace App\Controllers\Tienda;</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="x">use Ragnos\Controllers\RDatasetController;</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="x">class Clientes extends RDatasetController</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="x">{</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="x">    public function __construct()</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="x">    {</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="x">        parent::__construct();</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="x">        // Segurança e contexto</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="x">        $this-&gt;checkLogin();</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="x">        $this-&gt;setTitle('Clientes');</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="x">        // Persistência</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="x">        $this-&gt;setTableName('customers');</span>
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="x">        $this-&gt;setIdField('customerNumber');</span>
+<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="x">        $this-&gt;setAutoIncrement(false);</span>
+<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>
+<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="x">        // Campos</span>
+<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="x">        $this-&gt;addField('customerName', [</span>
+<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="x">            'label' =&gt; 'Nome',</span>
+<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="x">            'rules' =&gt; 'required'</span>
+<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a><span class="x">        ]);</span>
+<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>
+<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a><span class="x">        // Campo calculado</span>
+<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a><span class="x">        $this-&gt;addField('Contacto', [</span>
+<a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a><span class="x">            'label' =&gt; 'Contato',</span>
+<a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a><span class="x">            'rules' =&gt; 'readonly',</span>
+<a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a><span class="x">            'query' =&gt; "concat(contactLastName, ', ', contactFirstName)",</span>
+<a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a><span class="x">            'type'  =&gt; 'hidden'</span>
+<a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a><span class="x">        ]);</span>
+<a id="__codelineno-0-33" name="__codelineno-0-33" href="#__codelineno-0-33"></a>
+<a id="__codelineno-0-34" name="__codelineno-0-34" href="#__codelineno-0-34"></a><span class="x">        // Relações</span>
+<a id="__codelineno-0-35" name="__codelineno-0-35" href="#__codelineno-0-35"></a><span class="x">        $this-&gt;addSearch('salesRepEmployeeNumber', 'Tienda\\Empleados');</span>
+<a id="__codelineno-0-36" name="__codelineno-0-36" href="#__codelineno-0-36"></a>
+<a id="__codelineno-0-37" name="__codelineno-0-37" href="#__codelineno-0-37"></a><span class="x">        // Grade</span>
+<a id="__codelineno-0-38" name="__codelineno-0-38" href="#__codelineno-0-38"></a><span class="x">        $this-&gt;setTableFields([</span>
+<a id="__codelineno-0-39" name="__codelineno-0-39" href="#__codelineno-0-39"></a><span class="x">            'customerName',</span>
+<a id="__codelineno-0-40" name="__codelineno-0-40" href="#__codelineno-0-40"></a><span class="x">            'Contacto',</span>
+<a id="__codelineno-0-41" name="__codelineno-0-41" href="#__codelineno-0-41"></a><span class="x">            'salesRepEmployeeNumber'</span>
+<a id="__codelineno-0-42" name="__codelineno-0-42" href="#__codelineno-0-42"></a><span class="x">        ]);</span>
+<a id="__codelineno-0-43" name="__codelineno-0-43" href="#__codelineno-0-43"></a><span class="x">    }</span>
+<a id="__codelineno-0-44" name="__codelineno-0-44" href="#__codelineno-0-44"></a><span class="x">}</span>
+</code></pre></div>
+<h2 id="seguranca-e-contexto">Segurança e contexto</h2>
+<ul>
+<li><code>checkLogin()</code> para exigir uma sessão ativa.</li>
+<li><code>setTitle()</code> para o título do módulo e os breadcrumbs.</li>
+</ul>
+<div class="admonition tip">
+<p class="admonition-title">Segurança por padrão</p>
+<p>Sempre chame <code>checkLogin()</code> no início do construtor se o seu módulo deve ser privado. Se você esquecer esta linha, o módulo ficará acessível publicamente.</p>
+</div>
+<h2 id="tabela-e-chave-primaria">Tabela e chave primária</h2>
+<ul>
+<li>
+<p><code>setTableName('table')</code> define a tabela principal.
+  !!! warning "Coerência com o banco"</p>
+<p>O valor de <code>setTableName</code> deve coincidir exatamente com o nome da tabela física no seu banco de dados. O Ragnos não cria a tabela por você; ele assume que ela já existe.</p>
+</li>
+<li>
+<p><code>setIdField('id')</code> estabelece a chave primária.</p>
+</li>
+<li><code>setAutoIncrement(true|false)</code> controla se a PK é autoincremental.</li>
+</ul>
+<h2 id="timestamps-automaticos">Timestamps automáticos</h2>
+<p>Se a sua tabela usa campos de auditoria para registrar quando os registros foram criados ou atualizados, você pode habilitar o tratamento automático de timestamps diretamente no controlador. Isso configura o modelo subjacente do CodeIgniter 4 para que gerencie essas datas por você.</p>
+<ul>
+<li><code>setUseTimeStamps(true|false)</code>: Habilita ou desabilita o uso de timestamps.</li>
+<li><code>setCreatedField('campo')</code>: Define o nome da coluna para a data de criação (por padrão <code>created_at</code>).</li>
+<li><code>setUpdatedField('campo')</code>: Define o nome da coluna para a data da última atualização (por padrão <code>updated_at</code>).</li>
+</ul>
+<h3 id="exemplo-de-configuracao">Exemplo de configuração</h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="x">public function __construct()</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="x">{</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="x">    parent::__construct();</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="x">    // ... outras configurações</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="x">    // Habilitar timestamps automáticos</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="x">    $this-&gt;setUseTimeStamps(true);</span>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="x">    // Opcional: personalizar os nomes dos campos se não forem os padrões</span>
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="x">    $this-&gt;setCreatedField('data_criacao');</span>
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="x">    $this-&gt;setUpdatedField('data_modificacao');</span>
+<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="x">}</span>
+</code></pre></div>
+<p>Ao ativar <code>setUseTimeStamps(true)</code>, o Ragnos se encarrega de inserir a data atual ao criar um registro e de atualizá-la automaticamente cada vez que houver uma modificação, usando o formato de data configurado no banco de dados (normalmente <code>datetime</code>).</p>
+<h2 id="exclusao-logica-soft-deletes">Exclusão lógica (Soft Deletes)</h2>
+<p>Em muitos sistemas não convém excluir fisicamente um registro: ele pode ter histórico contábil, estar referenciado por outras tabelas ou simplesmente precisar ser recuperado depois. A <strong>exclusão lógica</strong> resolve isso marcando a linha como excluída (com a data em uma coluna) em vez de executar um <code>DELETE</code>.</p>
+<ul>
+<li><code>setUseSoftDeletes(true|false)</code>: Ativa ou desativa a exclusão lógica.</li>
+<li><code>setDeletedField('campo')</code>: Define a coluna que guarda a data de exclusão (por padrão <code>deleted_at</code>).</li>
+</ul>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="x">public function __construct()</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="x">{</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="x">    parent::__construct();</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="x">    $this-&gt;setUseSoftDeletes(true);</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="x">    $this-&gt;setDeletedField('deleted_at'); // Opcional se você usa o nome padrão</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="x">}</span>
+</code></pre></div>
+<p>A coluna deve existir na tabela e aceitar <code>NULL</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="k">ALTER</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">products</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span><span class="k">ADD</span><span class="w"> </span><span class="k">COLUMN</span><span class="w"> </span><span class="n">deleted_at</span><span class="w"> </span><span class="n">DATETIME</span><span class="w"> </span><span class="k">NULL</span><span class="w"> </span><span class="k">DEFAULT</span><span class="w"> </span><span class="k">NULL</span><span class="p">;</span>
+</code></pre></div>
+<p>Com a exclusão lógica ativa:</p>
+<ul>
+<li>Ao excluir pela interface ou pela API, o Ragnos preenche <code>deleted_at</code> em vez de apagar a linha.</li>
+<li>A grade e a listagem da API <strong>ocultam automaticamente</strong> os registros com <code>deleted_at</code> diferente de <code>NULL</code>.</li>
+<li>O <a href="../../avanzado/auditlog/">Audit Log</a> continua registrando a operação como <code>DELETE</code>, com a cópia completa do registro.</li>
+</ul>
+<div class="admonition note">
+<p class="admonition-title">Buscas e relatórios</p>
+<p>O filtro automático se aplica à grade, à listagem da API, às operações por ID (ler, editar, excluir, histórico), ao relatório avançado e à janela de busca de um <code>addSearch</code> que aponte para o dataset. Nas suas próprias consultas (relatórios, dashboards), acrescente você mesmo a condição <code>deleted_at IS NULL</code>.</p>
+</div>
+<h2 id="remover-campos-herdados-removefield">Remover campos herdados (<code>removeField</code>)</h2>
+<p><code>removeField('campo')</code> remove um campo da definição do dataset. É útil quando um controlador <strong>herda</strong> de outro (por exemplo, uma versão simplificada de um cadastro para certo perfil) e não deve mostrar ou editar alguma coluna:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="x">class Produtosvendas extends Productos</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="x">{</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="x">    public function __construct()</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="x">    {</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="x">        parent::__construct();</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="x">        // Os vendedores não devem ver o custo de compra</span>
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="x">        $this-&gt;removeField('buyPrice');</span>
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="x">        $this-&gt;setTableFields(['productName', 'productLine', 'MSRP']);</span>
+<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="x">    }</span>
+<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="x">}</span>
+</code></pre></div>
+<p>Se o campo também aparece em <code>setTableFields()</code>, defina de novo a lista de colunas sem ele, como no exemplo.</p>
+<h2 id="controle-de-operacoes">Controle de operações</h2>
+<p>É possível restringir quais operações CRUD são permitidas no dataset por meio dos seguintes métodos:</p>
+<ul>
+<li><code>setCanInsert(bool)</code>: Habilita ou desabilita a criação de novos registros.</li>
+<li><code>setCanUpdate(bool)</code>: Habilita ou desabilita a edição de registros existentes.</li>
+<li><code>setCanDelete(bool)</code>: Habilita ou desabilita a exclusão de registros.</li>
+</ul>
+<p>Isso é útil para tabelas somente leitura, cadastros históricos ou dados sensíveis que não devem ser modificados nem excluídos.</p>
+<h3 id="exemplo-de-uso">Exemplo de uso</h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="x">// Desabilitar a exclusão de registros</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="x">$this-&gt;setCanDelete(false);</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="x">// Dataset somente leitura (só visualização)</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="x">$this-&gt;setCanInsert(false);</span>
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="x">$this-&gt;setCanUpdate(false);</span>
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="x">$this-&gt;setCanDelete(false);</span>
+</code></pre></div>
+<h2 id="duas-pessoas-no-mesmo-registro">Duas pessoas no mesmo registro</h2>
+<p>Ana e Luís abrem a ficha do mesmo cliente. Ana corrige o telefone e salva; um minuto depois, Luís salva outro telefone. O Ragnos detecta isso: não salva nada e mostra a Luís os dois valores para que ele decida.</p>
+<p><img alt="Aviso com o valor salvo e o valor do usuário, e três botões" src="../img/conflicto_aviso.jpg" /></p>
+<table>
+<thead>
+<tr>
+<th>Botão</th>
+<th>O que acontece</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Salvar meu valor</strong></td>
+<td>É salvo todo o formulário de Luís, inclusive os campos do aviso.</td>
+</tr>
+<tr>
+<td><strong>Manter o salvo</strong></td>
+<td>Os campos do aviso ficam como Ana os deixou; as demais alterações de Luís são salvas.</td>
+</tr>
+<tr>
+<td><strong>Continuar editando</strong></td>
+<td>O aviso é fechado e nada é salvo.</td>
+</tr>
+</tbody>
+</table>
+<p>O aviso está ativo em todos os datasets e não precisa de colunas novas: o formulário já envia o valor que cada campo tinha ao ser aberto (<code>Ragnos_value_ant_&lt;campo&gt;</code>) e o Ragnos o compara com o que há no banco.</p>
+<ul>
+<li><strong>Só compara os campos que o usuário alterou.</strong> Se Ana muda o telefone e Luís a cidade, as duas alterações são salvas sem perguntar.</li>
+<li>Se os dois escreveram a mesma coisa, também não há aviso.</li>
+<li>Os hooks não são executados até que o conflito esteja resolvido.</li>
+<li>A auditoria registra como valor anterior o que realmente foi substituído.</li>
+<li>Os campos <code>password</code> não são comparados: o formulário nunca recebe o valor deles.</li>
+<li>Se outra pessoa <strong>excluiu</strong> o registro, aparece um erro ao salvar.</li>
+</ul>
+<div class="admonition warning">
+<p class="admonition-title">Os cálculos que dependem de vários campos</p>
+<p>O aviso compara campo por campo. Se Ana muda o preço e Luís a quantidade, não há choque, mas o formulário de Luís ainda tem o preço anterior. Em um hook que calcula um total, leia do banco os campos que não mudaram em vez de usar <code>newValue()</code>.</p>
+</div>
+<p>Para desligá-lo em um dataset (vale o último que salvar, sem aviso):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="x">$this-&gt;setConflictCheck(false);</span>
+</code></pre></div>
+<p>A <a href="../../avanzado/guia_modo_api/#conflitos-409">API</a> também pode usá-lo.</p>
+<h2 id="permissoes-por-grupo-e-acao">Permissões por grupo e ação</h2>
+<p><code>setPermissions()</code> define o que cada grupo de usuários pode fazer no dataset. Exige sessão (ou token no modo API), igual a <code>checkLogin()</code>, por isso substitui essa linha:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="x">$this-&gt;setPermissions([</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="x">    'Administrador' =&gt; 'all',</span>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="x">    'Vendas'        =&gt; 'read,insert,update,export',</span>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="x">    'Consulta'      =&gt; 'read',</span>
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="x">]);</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Ação</th>
+<th>O que permite</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>read</code></td>
+<td>Ver a grade, o formulário, o histórico e a listagem da API. Sem <code>read</code> em nenhum dos seus grupos, o usuário recebe 403.</td>
+</tr>
+<tr>
+<td><code>insert</code>, <code>update</code>, <code>delete</code></td>
+<td>Inclusão, edição e exclusão (formulário, API e excluir selecionados).</td>
+</tr>
+<tr>
+<td><code>export</code></td>
+<td>Relatório avançado e exportar selecionados.</td>
+</tr>
+<tr>
+<td><code>import</code></td>
+<td>Importar de CSV ou Excel (além de <code>setCanImport(true)</code>).</td>
+</tr>
+<tr>
+<td><code>bulk</code></td>
+<td>Ações em massa próprias (<code>addBulkAction</code>).</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><code>all</code> dá todas as ações. A chave <code>'*'</code> se aplica a qualquer usuário autenticado.</li>
+<li>Um usuário em vários grupos soma as permissões de todos.</li>
+<li>Combina-se com <code>setCanInsert/Update/Delete()</code> e <code>setCanImport()</code>, em qualquer ordem: uma ação só fica permitida se as duas coisas a permitirem. Assim, <code>setCanDelete(false)</code> continua impedindo a exclusão mesmo que o grupo tenha <code>delete</code>.</li>
+<li>Os botões que não se aplicam não são mostrados, e o servidor recusa a operação mesmo que alguém chame a URL diretamente.</li>
+<li><code>isAllowed('export')</code> diz, no seu próprio código, se o usuário atual tem uma ação.</li>
+<li>Para ocultar a entrada do menu de quem não tem acesso, use <code>groups</code> em <code>app/Config/RagnosMenu.php</code> (veja <a href="../../frontend/personalizacion_ui/#menu-declarativo-ragnosmenu">menu declarativo</a>).</li>
+</ul>
+<h3 id="ajustar-as-permissoes-pela-administracao">Ajustar as permissões pela administração</h3>
+<p>Um administrador pode mudar a matriz sem mexer no código: em <strong>Administração &gt; Grupos de usuários</strong>, ele abre um grupo e clica em <strong>Permissões por dataset</strong>. A tela lista os datasets de <code>app/Controllers</code> que chamam <code>setPermissions()</code> e, para cada um, permite escolher entre <em>O que diz o código</em> ou permissões <em>Personalizado</em> com uma caixa por ação.</p>
+<p><img alt="Permissões do grupo CAPTURISTA" src="../img/permisos_grupo.jpg" /></p>
+<ul>
+<li>O personalizado <strong>substitui</strong> o que o código diz para esse grupo, ou concede a permissão se o código não o mencionava. Personalizado sem nenhuma caixa marcada tira o acesso desse grupo.</li>
+<li><em>O que diz o código</em> apaga o ajuste e volta à matriz de <code>setPermissions()</code>.</li>
+<li>O grupo de administradores (id 1) não é editado: usa sempre o que está no código, para que ninguém fique de fora.</li>
+<li>Os ajustes vivem na tabela <code>gen_permisos</code>, com o dataset identificado pela sua classe sem <code>App\Controllers\</code> (por exemplo, <code>Tienda\Productos</code>). Os scripts de instalação já a trazem; em um banco anterior, <code>php spark migrate</code> a cria. Sem a tabela, tudo funciona como antes. Com Shield, veja <a href="#com-codeigniter-shield">mais abaixo</a>.</li>
+<li>As mudanças valem a partir da próxima requisição de cada usuário, também na API e no <a href="../../herramientas/mcp/">servidor MCP</a>.</li>
+</ul>
+<h4 id="como-o-ragnos-decide">Como o Ragnos decide</h4>
+<p>Cada requisição (tela, API ou servidor MCP) segue o mesmo caminho:</p>
+<p><img alt="Como se combinam setPermissions(), gen_permisos e setCan*()" src="../img/permisos_flujo.jpg" /></p>
+<ol>
+<li>Toma-se a matriz de <code>setPermissions()</code> do código.</li>
+<li>Se em <code>gen_permisos</code> há uma linha para o grupo do usuário e esse dataset, essa linha <strong>substitui</strong> a entrada do grupo. Se não há linha, fica a do código. Com linha, a entrada <code>'*'</code> do código também não conta para esse grupo: a linha é tudo o que ele tem. O grupo 1 nunca consulta a tabela.</li>
+<li>Sobre o resultado, <code>setCan*()</code> impõe o limite final: se o código diz <code>setCanDelete(false)</code>, nenhuma linha devolve a exclusão.</li>
+<li>O que não fica permitido responde 403 e seu botão não aparece.</li>
+</ol>
+<h4 id="o-que-gen_permisos-guarda">O que <code>gen_permisos</code> guarda</h4>
+<p>Uma linha por grupo e dataset (o par <code>per_grupo</code> + <code>per_dataset</code> é único):</p>
+<table>
+<thead>
+<tr>
+<th>Coluna</th>
+<th>Conteúdo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>per_id</code></td>
+<td>Chave autoincremental.</td>
+</tr>
+<tr>
+<td><code>per_grupo</code></td>
+<td>Id do grupo (<code>gen_gruposdeusuarios.gru_id</code>).</td>
+</tr>
+<tr>
+<td><code>per_dataset</code></td>
+<td>Classe do dataset sem <code>App\Controllers\</code>, por exemplo <code>Tienda\Productos</code>.</td>
+</tr>
+<tr>
+<td><code>per_acciones</code></td>
+<td>Ações separadas por vírgulas (<code>read</code>, <code>insert</code>, <code>update</code>, <code>delete</code>, <code>export</code>, <code>import</code>, <code>bulk</code>). Vazia = sem acesso.</td>
+</tr>
+</tbody>
+</table>
+<p>Com a demo, se o código de <em>Produtos</em> dá a CAPTURISTA <code>read,insert,update,import,export</code>, estas linhas significam:</p>
+<table>
+<thead>
+<tr>
+<th>per_grupo</th>
+<th>per_dataset</th>
+<th>per_acciones</th>
+<th>Efeito</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2 (CAPTURISTA)</td>
+<td><code>Tienda\Productos</code></td>
+<td><code>read,export</code></td>
+<td>Só vê e exporta produtos.</td>
+</tr>
+<tr>
+<td>3 (INVITADO)</td>
+<td><code>Tienda\Clientes</code></td>
+<td><em>(vazia)</em></td>
+<td>Não entra mais em clientes: 403.</td>
+</tr>
+<tr>
+<td>2 (CAPTURISTA)</td>
+<td><code>Tienda\Clientes</code></td>
+<td><em>(sem linha)</em></td>
+<td>Usa o que o código diz.</td>
+</tr>
+</tbody>
+</table>
+<p>O normal é editá-la pela tela, mas são linhas comuns: você pode carregá-las com um seeder ao implantar. Use o Query Builder, que serve igualmente nos seis bancos (em SQL escrito à mão, o MySQL trata a <code>\</code> como escape e seria preciso duplicá-la):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="x">db_connect()-&gt;table('gen_permisos')-&gt;insert([</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="x">    'per_grupo'    =&gt; 2,</span>
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="x">    'per_dataset'  =&gt; 'Tienda\Productos',</span>
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="x">    'per_acciones' =&gt; 'read,export',</span>
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="x">]);</span>
+</code></pre></div>
+<h4 id="nos-seis-bancos">Nos seis bancos</h4>
+<p>A tela e a leitura de permissões usam o Query Builder do CodeIgniter, sem SQL próprio de nenhum banco, por isso funcionam igual em <strong>MySQL/MariaDB, PostgreSQL, SQLite, Oracle, Firebird e SQL Server</strong>. Os scripts de instalação dos seis bancos (<code>sampledatabase/ragnos_base.sql</code>, <code>sampledatabase/postgresql/</code>, <code>sampledatabase/sqlite/</code>, <code>sampledatabase/oracle/</code>, <code>sampledatabase/firebird/</code> e <code>sampledatabase/sqlserver/</code>) criam a tabela, e a migração <code>AddPermissionsTable</code> a adiciona a um banco anterior em qualquer um deles. <code>php spark ragnos:doctor</code> avisa se ela falta.</p>
+<h4 id="com-codeigniter-shield">Com CodeIgniter Shield</h4>
+<p>Com <code>authDriver = 'shield'</code> os grupos são os do Shield, por isso a tela fica em <strong>Administração &gt; Permissões por dataset</strong> (<code>/permisos</code>) e lista os grupos de <code>app/Config/AuthGroups.php</code>. Funciona igual à nativa, mas os ajustes são permissões do Shield com este formato:</p>
+<table>
+<thead>
+<tr>
+<th>Permissão do Shield</th>
+<th>Significado</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ragnos.tienda.productos.export</code></td>
+<td>O grupo pode exportar em <code>Tienda\Productos</code> (dataset em minúsculas, com pontos).</td>
+</tr>
+<tr>
+<td><code>ragnos.tienda.productos.*</code></td>
+<td>Todas as ações nesse dataset.</td>
+</tr>
+<tr>
+<td><code>ragnos.tienda.*</code> ou <code>ragnos.*</code></td>
+<td>Todas as ações nesses datasets.</td>
+</tr>
+<tr>
+<td><code>ragnos.tienda.productos.none</code></td>
+<td>Ajuste sem ações: o grupo não entra (403).</td>
+</tr>
+</tbody>
+</table>
+<p><img alt="Permissões do grupo capturista com Shield" src="../img/permisos_shield.jpg" /></p>
+<p>Há dois lugares para escrevê-las, e a tela prevalece:</p>
+<ol>
+<li><strong>A tela</strong> salva na tabela <code>settings</code> do Shield (chave <code>RagnosConfig.shieldPermissions</code>). <em>O que diz o código</em> remove esse ajuste.</li>
+<li>
+<p><strong><code>$matrix</code> em <code>AuthGroups.php</code></strong>, no código e com controle de versão:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="x">public array $matrix = [</span>
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="x">    'capturista' =&gt; ['ragnos.tienda.productos.read', 'ragnos.tienda.productos.export'],</span>
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="x">];</span>
+</code></pre></div>
+</li>
+</ol>
+<p>As mesmas regras: um grupo com ajuste deixa de usar o que está no código (e o <code>'*'</code>) nesse dataset, <code>setCan*()</code> impõe o limite final e os grupos de <code>RagnosConfig::$shieldAdminGroups</code> (<code>superadmin</code>, <code>admin</code>, <code>administrador</code> por padrão) abrem a tela e não são ajustados. Além disso, uma permissão <code>ragnos.*</code> atribuída a uma pessoa com <code>$user-&gt;addPermission()</code> se soma às dos seus grupos (o Shield pede que ela seja declarada antes em <code>AuthGroups::$permissions</code>). Lembre-se de que o Shield exige <code>csrfProtection = 'session'</code> em <code>app/Config/Security.php</code>.</p>
+<p><code>checkUserInGroup()</code> continua funcionando igual: é a forma curta de dar tudo a alguns grupos e nada aos demais.</p>
+<h2 id="importar-de-csv-ou-excel">Importar de CSV ou Excel</h2>
+<p>Um dataset pode carregar dados de um arquivo <code>.csv</code> ou <code>.xlsx</code>: incluir, atualizar ou excluir registros em massa. Ativa-se com uma linha:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="x">$this-&gt;setCanImport(true);</span>
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="x">$this-&gt;setImportLimit(2000);    // opcional, 5000 linhas por padrão</span>
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="x">$this-&gt;setImportModes(['append', 'append_update', 'delete']); // opcional: escolher os modos</span>
+</code></pre></div>
+<p>Com isso aparece o botão <strong>Importar</strong> ao lado de <strong>Adicionar</strong> na grade. O assistente tem três passos:</p>
+<ol>
+<li><strong>Escolher o arquivo.</strong> CSV (detecta-se o separador <code>,</code> <code>;</code> tabulação ou <code>|</code>, e arquivos em UTF-8 ou Windows-1252) ou Excel <code>.xlsx</code> (primeira planilha). A primeira linha são os cabeçalhos. Tamanho máximo de 10 MB.</li>
+<li><strong>Escolher o modo e relacionar as colunas.</strong> Você escolhe o modo de importação (veja abaixo). O Ragnos propõe a relação comparando cada cabeçalho com o nome e o rótulo de cada campo (sem considerar acentos nem maiúsculas); você pode mudá-la ou ignorar colunas. Nos modos que procuram registros, você marca os <strong>campos-chave</strong>.</li>
+<li><strong>Validar e importar.</strong> Primeiro <em>todas</em> as linhas são revisadas com as mesmas regras do formulário; se alguma falhar, você verá a lista de erros por linha e campo, e poderá baixá-la como CSV. Se tudo estiver certo, verá quantas linhas serão adicionadas, atualizadas, excluídas ou omitidas. <strong>Importar</strong> faz tudo em uma única transação: ou se aplica tudo, ou nada.</li>
+</ol>
+<h3 id="modos-de-importacao">Modos de importação</h3>
+<p>São os mesmos do PyroStudio:</p>
+<table>
+<thead>
+<tr>
+<th>Modo (<code>Ragnos_import_type</code>)</th>
+<th>Linha que já existe</th>
+<th>Linha que não existe</th>
+<th>Permissão exigida</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Adicionar</strong> (<code>append</code>, padrão)</td>
+<td>É incluída de novo (veja abaixo)</td>
+<td>É incluída</td>
+<td><code>insert</code></td>
+</tr>
+<tr>
+<td><strong>Atualizar</strong> (<code>update</code>)</td>
+<td>É atualizada</td>
+<td>É omitida</td>
+<td><code>update</code></td>
+</tr>
+<tr>
+<td><strong>Adicionar ou atualizar</strong> (<code>append_update</code>)</td>
+<td>É atualizada</td>
+<td>É incluída</td>
+<td><code>insert</code> e <code>update</code></td>
+</tr>
+<tr>
+<td><strong>Adicionar sem atualizar</strong> (<code>append_without_update</code>)</td>
+<td>É omitida, sem alterações</td>
+<td>É incluída</td>
+<td><code>insert</code></td>
+</tr>
+<tr>
+<td><strong>Excluir</strong> (<code>delete</code>)</td>
+<td>É excluída</td>
+<td>É omitida</td>
+<td><code>delete</code></td>
+</tr>
+<tr>
+<td><strong>Copiar</strong> (<code>copy</code>)</td>
+<td>Primeiro se exclui tudo o que o usuário vê; depois cada linha é incluída</td>
+<td></td>
+<td><code>delete</code> e <code>insert</code></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Campos-chave.</strong> Os modos que procuram (todos menos Adicionar e Copiar) encontram o registro de cada linha pelos seus campos-chave. Por padrão, a chave primária se o arquivo a traz (mesmo que seja autonumérica); se não, um campo com <code>is_unique</code> que venha no arquivo. É possível marcar vários (chave composta), e eles podem ser campos <code>addSearch</code> escritos pelo seu texto: primeiro se resolve o texto para a sua chave e depois se procura.</li>
+<li><strong>Só o que o usuário vê.</strong> A busca respeita <code>_filters()</code>, o mestre ativo e a exclusão lógica, igual à grade. Em um detalhe, <strong>Copiar</strong> substitui só os itens do mestre ativo.</li>
+<li><strong>Ao atualizar só mudam as colunas do arquivo.</strong> As demais conservam seu valor (não assumem o <code>default</code>), e as regras são aplicadas como na edição: <code>is_unique</code> não conta o próprio registro.</li>
+<li><strong>Erros por linha:</strong> chave vazia, chave repetida dentro do arquivo ou chave que coincide com vários registros.</li>
+<li>Cada linha passa pelo mesmo caminho que o formulário: <code>_beforeInsert</code>/<code>_afterInsert</code>, <code>_beforeUpdate</code>/<code>_afterUpdate</code> ou <code>_beforeDelete</code>/<code>_afterDelete</code>, e a auditoria. A interface pede confirmação antes de <strong>Excluir</strong> e <strong>Copiar</strong>.</li>
+<li><strong>Excluir e Copiar vêm desligados.</strong> Sem <code>setImportModes()</code>, o dataset oferece Adicionar, Atualizar, Adicionar ou atualizar e Adicionar sem atualizar. Excluir e Copiar, que removem registros, só aparecem se você os incluir em <code>setImportModes()</code>. Dos modos do dataset, cada usuário vê os que a sua permissão autoriza.</li>
+</ul>
+<p>Detalhes de conversão:</p>
+<table>
+<thead>
+<tr>
+<th>Tipo de campo</th>
+<th>O que a célula aceita</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>addSearch</code> (relação)</td>
+<td>A chave do registro relacionado ou seu texto descritivo (primeiro campo de <code>setTableFields</code> do dataset relacionado). Se o texto coincide com mais de um registro, a linha é marcada como ambígua.</td>
+</tr>
+<tr>
+<td><code>switch</code></td>
+<td><code>1/0</code>, <code>sí/no</code>, <code>si/no</code>, <code>yes/no</code>, <code>sim/não</code>, <code>true/false</code>, <code>verdadero/falso</code>, <code>verdadeiro/falso</code>.</td>
+</tr>
+<tr>
+<td><code>dropdown</code> / <code>multiselect</code></td>
+<td>A chave da opção ou seu rótulo.</td>
+</tr>
+<tr>
+<td><code>date</code></td>
+<td><code>AAAA-MM-DD</code>, <code>DD/MM/AAAA</code> ou uma data do Excel.</td>
+</tr>
+<tr>
+<td><code>money</code></td>
+<td>Números com ou sem símbolo e separadores de milhar (<code>$1,234.50</code>, <code>1.234,50</code> ou <code>R$ 1.234,50</code>).</td>
+</tr>
+</tbody>
+</table>
+<p>Na inclusão, uma célula vazia ou uma coluna sem relacionar usa o valor padrão do campo. Não se importam campos de arquivo nem campos calculados; a chave autonumérica só serve como campo-chave.</p>
+<p>O que esperar em três casos frequentes:</p>
+<ul>
+<li><strong>Quem pode importar.</strong> É preciso <code>setCanImport(true)</code> e, com <code>setPermissions()</code>, a ação <code>import</code> (no código, em <em>Grupos de usuários</em> ou, com Shield, <code>ragnos.&lt;dataset&gt;.import</code>) mais a permissão de cada modo (tabela acima). Sem <code>setPermissions()</code>, pode importar qualquer um que possa entrar no dataset, com os modos que <code>setCanInsert/Update/Delete()</code> permitirem. Se não resta nenhum modo, não há botão e <code>POST &lt;dataset&gt;/import</code> responde 403.</li>
+<li><strong>Colunas de várias tabelas.</strong> Só se grava na tabela do dataset. Uma coluna de outra tabela serve se corresponde a um <code>addSearch</code> (procura-se a chave ou a descrição; se não existe ou há várias, é erro dessa linha). As colunas sem campo são ignoradas. Nunca são criados registros relacionados: importe primeiro os cadastros. A busca vê o mesmo que a janela de busca do formulário: é preciso permissão de leitura no outro dataset e só contam os registros que seus <code>_filters()</code> deixam ver; um oculto é informado como inexistente.</li>
+<li><strong>Linhas que já existem.</strong> Escolha o modo: <em>Adicionar ou atualizar</em>, <em>Atualizar</em> ou <em>Adicionar sem atualizar</em>. No modo <em>Adicionar</em>, uma linha repetida é tratada como uma inclusão: se o campo que identifica o registro tem <code>is_unique</code>, a revisão a marca e nada é salvo; se só a chave primária ou um índice único do banco impede isso, falha ao salvar e tudo é desfeito; se nada impede, é criado um duplicado.</li>
+</ul>
+<p>A importação também está disponível pela API: veja <a href="../../avanzado/guia_modo_api/#5-importar-registros-post-multipart">Importar registros</a>.</p>
+<h2 id="acoes-em-massa">Ações em massa</h2>
+<p>Com ações em massa, a grade mostra uma caixa em cada linha (e uma no cabeçalho para selecionar toda a página) e o botão <strong>Selecionados</strong> com as ações disponíveis. A seleção é conservada ao mudar de página.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="x">$this-&gt;setBulkActions();   // Excluir selecionados (se setCanDelete continua em true) e Exportar selecionados (Excel)</span>
+</code></pre></div>
+<p><em>Exportar selecionados</em> escreve os valores monetários, as porcentagens e as datas como valores do Excel, não como texto:</p>
+<p><img alt="Os arquivos exportados, abertos em uma planilha; a soma da célula E9 fomos nós que adicionamos" src="../img/excel_valores_reales.jpg" /></p>
+<p>Você também pode declarar ações próprias. Cada uma é executada <strong>uma vez por linha selecionada</strong>, dentro da sua própria transação:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="x">$this-&gt;addBulkAction('marcarEnviados', 'Marcar como enviados', 'marcarEnviado', ['icon' =&gt; 'bi-truck']);</span>
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>
+<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="x">protected function marcarEnviado($id, array $pedido)</span>
+<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="x">{</span>
+<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a><span class="x">    if ($pedido['status'] === 'Cancelled') {</span>
+<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a><span class="x">        return 'Está cancelado; não pode ser enviado.';   // esta linha fica com erro</span>
+<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a><span class="x">    }</span>
+<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a><span class="x">    $this-&gt;db-&gt;table('orders')-&gt;where('orderNumber', $id)</span>
+<a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a><span class="x">        -&gt;update(['status' =&gt; 'Shipped', 'shippedDate' =&gt; date('Y-m-d')]);</span>
+<a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a><span class="x">}</span>
+</code></pre></div>
+<ul>
+<li>O terceiro parâmetro é o nome de um método do dataset ou qualquer <em>callable</em>. Recebe a chave primária e o registro completo. Declare o método <code>protected</code>: só a ação em massa o chama. Se for <code>public</code>, o Ragnos também não o deixa responder por URL, porque ali ele contornaria o token, as permissões e os filtros.</li>
+<li>Devolver um texto ou <code>false</code>, ou chamar <code>raise()</code>, marca essa linha com erro e desfaz o que foi feito nela. As demais linhas continuam.</li>
+<li><code>addBulkAction()</code> ativa por si só as ações em massa. Opções: <code>icon</code> (Bootstrap Icons) e <code>confirm</code> (texto de confirmação; <code>{0}</code> é o número de registros).</li>
+<li>Só são processados os registros visíveis com os filtros do dataset (<code>_filters()</code>, mestre-detalhe, exclusão lógica).</li>
+<li><strong>Excluir selecionados</strong> passa por <code>_beforeDelete</code> e <code>_afterDelete</code> em cada linha, como o botão de excluir; se um hook recusa uma linha, as demais são excluídas mesmo assim.</li>
+<li>Ao terminar são mostrados o resumo ("8 de 10 registros processados") e a lista de linhas que não foram processadas, com o motivo. Essas linhas continuam selecionadas.</li>
+<li>Máximo de 1000 registros por operação.</li>
+</ul>
+<p>A mesma ação está disponível pela API: veja <a href="../../avanzado/guia_modo_api/#6-acoes-em-massa-post">Ações em massa</a>.</p>
+<h2 id="definicao-de-campos">Definição de campos</h2>
+<p>Use <code>addField(name, options)</code> para descrever validação, apresentação e persistência.
+Para uma referência completa de todas as opções e tipos de campo, consulte o <a href="../campos/">Guia de campos</a>.</p>
+<p>Opções habituais:</p>
+<ul>
+<li><code>label</code>: texto visível.</li>
+<li><code>rules</code>: regras de validação (CI4 + validadores do Ragnos como <code>money</code>, <code>readonly</code>).</li>
+<li><code>type</code>: <code>text</code>, <code>hidden</code>, etc.</li>
+<li><code>query</code>: expressão SQL para campos virtuais.</li>
+</ul>
+<p>Exemplos:</p>
+<ul>
+<li>Campo simples: required, texto.</li>
+<li>Campo numérico: <code>numeric</code>.</li>
+<li>Monetário: <code>rules =&gt; 'required|money'</code>.</li>
+<li>Readonly / Hidden: visível na grade, não editável.</li>
+<li>Calculado: <code>query =&gt; "concat(...)"</code> (não é persistido).</li>
+</ul>
+<h2 id="relacoes-entre-datasets-addsearch">Relações entre datasets (<code>addSearch</code>)</h2>
+<ul>
+<li>Para relações mais complexas do tipo cabeçalho-itens, consulte o guia de <a href="../maestro-detalle/">Mestre-detalhe</a>.</li>
+</ul>
+<p>A função <code>addSearch(campoLocal, 'Namespace\Do\DatasetRelacionado')</code> é uma ferramenta poderosa que conecta dois datasets.</p>
+<h3 id="busca-contextual-inteligente">Busca contextual inteligente</h3>
+<p>Ao vincular um campo a outro dataset, o Ragnos habilita automaticamente <strong>buscas contextuais</strong>. Isso significa que o critério de busca não se limita ao ID ou ao campo principal: ele se estende a <strong>todos os campos visíveis</strong> definidos no <code>setTableFields()</code> do dataset relacionado.</p>
+<p><strong>Exemplo:</strong>
+Imagine que você está no módulo de <strong>Pagamentos</strong> (<code>Tienda/Pagos</code>) e precisa selecionar um <strong>Cliente</strong>.
+Se no dataset de <strong>Clientes</strong> (<code>Tienda/Clientes</code>) você definiu:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="x">$this-&gt;setTableFields([</span>
+<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a><span class="x">    'customerName',</span>
+<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a><span class="x">    'Contacto', // Campo calculado: concat(contactLastName, ', ', contactFirstName)</span>
+<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a><span class="x">    'salesRepEmployeeNumber' // Vendedor responsável</span>
+<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a><span class="x">]);</span>
+</code></pre></div>
+<p>Quando você procurar um cliente a partir do formulário de Pagamentos, poderá digitar:</p>
+<ul>
+<li>Uma parte do <strong>nome da empresa</strong> (<code>customerName</code>).</li>
+<li>O <strong>nome do contato</strong> (<code>Contacto</code>).</li>
+<li>Ou até o <strong>nome do vendedor</strong> responsável.</li>
+</ul>
+<p>O Ragnos procurará coincidências em qualquer um desses campos definidos no dataset de destino, oferecendo uma experiência muito mais flexível e poderosa sem escrever SQL adicional.</p>
+<h3 id="a-chave-e-verificada-ao-salvar">A chave é verificada ao salvar</h3>
+<p>A janela de busca só oferece os registros que o usuário pode ver no dataset relacionado: ele precisa da permissão de leitura, e são aplicados os <code>_filters()</code> e a exclusão lógica desse dataset. Ao salvar, o Ragnos verifica o mesmo com a chave que chega, venha do formulário, da API ou do MCP. Se o registro não existe ou o usuário não pode vê-lo, nada é salvo e o campo mostra o erro <em>"O registro escolhido em "Cliente" não existe ou você não tem acesso a ele"</em> (a mesma mensagem nos dois casos, para não revelar se ele existe).</p>
+<table>
+<thead>
+<tr>
+<th>Caso</th>
+<th>O que acontece</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Inclusão ou mudança para um registro visível</td>
+<td>É salvo.</td>
+</tr>
+<tr>
+<td>Inclusão ou mudança para um registro oculto ou inexistente</td>
+<td>É recusado com um erro nesse campo.</td>
+</tr>
+<tr>
+<td>Edita-se um registro que já apontava para um oculto, sem mudar essa chave</td>
+<td>É salvo. Compara-se com o que há no banco, não com o que a requisição diz.</td>
+</tr>
+<tr>
+<td>Chave vazia</td>
+<td>É salva como <code>NULL</code> (use <code>required</code> se ela deve ser obrigatória).</td>
+</tr>
+<tr>
+<td>A chave é o <code>default</code> declarado no campo, em uma inclusão</td>
+<td>É aceita: foi o seu código que a decidiu.</td>
+</tr>
+<tr>
+<td>A chave é definida por um hook (<code>_beforeInsert</code>, <code>_beforeUpdate</code>) em <code>$data</code></td>
+<td>Não é revisada: é código do servidor.</td>
+</tr>
+</tbody>
+</table>
+<p>O terceiro parâmetro de <code>addSearch()</code> (o filtro da busca) só restringe o que a janela oferece; não é verificado ao salvar. Se é uma regra de negócio, valide-a em um hook com <code>raise()</code>.</p>
+<p>Para usar outra regra, redefina <code>_isSearchKeyVisible()</code> no dataset que tem o <code>addSearch</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="x">public function _isSearchKeyVisible(string $fieldName, $key): bool</span>
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="x">{</span>
+<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="x">    // Qualquer usuário pode atribuir qualquer vendedor, mesmo que não o veja no seu cadastro</span>
+<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="x">    return $fieldName === 'salesRepEmployeeNumber' || parent::_isSearchKeyVisible($fieldName, $key);</span>
+<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a><span class="x">}</span>
+</code></pre></div>
+<h3 id="agrupamento-automatico-em-relatorios">Agrupamento automático em relatórios</h3>
+<p>Outra vantagem importante é que os campos associados por <code>addSearch</code> se tornam automaticamente <strong>critérios de agrupamento</strong> disponíveis no gerador de relatórios. Isso permite agrupar métricas (como vendas totais) por qualquer um dos critérios de busca (ex.: vendas por "Vendedor responsável" do cliente) sem configuração extra.</p>
+<h3 id="vantagens-de-addsearch">Vantagens de <code>addSearch</code></h3>
+<ul>
+<li><strong>Reutilização</strong>: Defina a lógica de "como procurar um cliente" uma única vez no dataset de Clientes e use-a em Pagamentos, Pedidos, etc.</li>
+<li><strong>Sem JOINs manuais</strong>: O framework gerencia as consultas subjacentes.</li>
+<li><strong>UX superior</strong>: Seletores intuitivos que procuram por vários atributos relevantes.</li>
+</ul>
+<h3 id="referencias-circulares">Referências circulares</h3>
+<p>Evite que dois datasets se procurem entre si com <code>addSearch()</code> (<strong>A</strong> procura em <strong>B</strong> e <strong>B</strong> procura em <strong>A</strong>), também com intermediários (<strong>A</strong> → <strong>B</strong> → <strong>C</strong> → <strong>A</strong>). O Ragnos não entra em loop, porque de cada busca só lê o dataset vizinho; o problema é de digitação e de dados:</p>
+<ul>
+<li>Se os dois campos são obrigatórios, nenhum dos dois registros pode ser incluído primeiro.</li>
+<li>Se há chaves estrangeiras no banco, nenhum pode ser excluído enquanto o outro o mencionar.</li>
+</ul>
+<p>A regra prática: as transações procuram nos cadastros, e os cadastros nos seus pais. O caminho contrário (os pedidos de um cliente) é mostrado como <a href="../maestro-detalle/">detalhe</a> ou como relatório. Uma tabela que aponta para si mesma, como um funcionário com seu chefe, é válida se o campo puder ficar vazio.</p>
+<h2 id="configuracao-da-grade">Configuração da grade</h2>
+<ul>
+<li><code>setTableFields([...])</code> define as colunas visíveis na listagem (DataTable).</li>
+</ul>
+<div class="admonition info">
+<p class="admonition-title">Importância do primeiro campo</p>
+<p>O <strong>primeiro campo</strong> adicionado em <code>setTableFields()</code> é muito relevante, pois é o campo usado como <strong>"descrição" do registro</strong>. É o texto que aparece ao selecionar o registro nos controles de busca ou nos dropdowns associados a este cadastro. Por isso é importante escolhê-lo muito bem; ele pode até ser um campo calculado que combine dois ou mais campos, como no caso do cadastro de "funcionários", em que foi usado o <code>nombreCompleto</code> como primeiro campo.</p>
+</div>
+<ul>
+<li>Pode incluir campos virtuais e rótulos.</li>
+<li><code>setSortingField('campo', 'desc')</code> define a ordenação inicial.</li>
+</ul>
+<h3 id="filtros-da-grade">Filtros da grade</h3>
+<p>Toda grade traz um botão <strong>Filtros</strong> (o funil). Não é preciso programar nada: ele trabalha sobre as colunas de <code>setTableFields()</code>.</p>
+<p><img alt="Condições Status é igual a Em espera e Data do pedido maior ou igual a 2005" src="../img/filtros_condiciones.jpg" /></p>
+<ul>
+<li><strong>Condições…</strong> abre uma janela para combinar condições (todas devem ser cumpridas). O campo decide o controle: uma lista mostra suas opções, uma data um calendário, um número uma caixa numérica.</li>
+<li>Operadores: <em>contém</em>, <em>é igual a</em>, <em>é diferente de</em>, <em>menor / maior (ou igual)</em>, <em>está vazio</em> e <em>tem valor</em>. <em>Contém</em> procura como a caixa de busca (sem diferenciar maiúsculas nem acentos, sobre o texto que se vê); as comparações usam a chave em uma lista e o texto visível em um campo de busca (<code>addSearch</code>) ou calculado.</li>
+<li><strong>Salvar filtro atual…</strong> salva, com um nome, a busca, o campo escolhido em <em>Em</em>, a ordem e as condições. Os filtros são <strong>pessoais</strong> (de cada usuário e de cada cadastro) e são aplicados com um clique no mesmo menu; o botão de lixeira os exclui. Salvar com um nome que já existe o substitui.</li>
+</ul>
+<p><img alt="Menu Filtros com um filtro salvo e a grade filtrada" src="../img/filtros_menu.jpg" /></p>
+<p>Os filtros salvos vivem na tabela <code>gen_filtros</code> (criada pelos scripts básicos e por <code>php spark migrate</code>; <code>php spark ragnos:doctor</code> avisa se ela falta). Funcionam em MySQL/MariaDB, PostgreSQL, SQLite, Oracle, Firebird e SQL Server, com a autenticação nativa e com Shield. As condições viajam no parâmetro <code>sConditions</code> da grade, são validadas contra as colunas da grade, e os valores numéricos ou de data são revisados antes de chegar ao banco de dados.</p>
+<h2 id="ciclo-de-vida-hooks">Ciclo de vida (Hooks)</h2>
+<p>Você pode intervir no ciclo de vida dos dados e da interface por meio de hooks: métodos públicos como <code>_beforeInsert()</code>, <code>_afterUpdate()</code> ou <code>_filters()</code> que você define no seu dataset. As condições de <code>_filters()</code> limitam a grade e a listagem da API, e também as operações por ID (ler, editar, excluir e histórico) e o relatório avançado: um registro que não passa no filtro responde como inexistente.</p>
+<p>👉 <strong><a href="../../avanzado/hooks/">Ver o guia completo de hooks e eventos</a></strong></p>
+<h2 id="tipos-de-campo-suportados-resumo">Tipos de campo suportados (resumo)</h2>
+<ul>
+<li>Texto, Numérico, Money (validador <code>money</code>), Readonly, Hidden, Calculado (<code>query</code>), Relação (via <code>addSearch</code>), Chave primária.</li>
+<li>Campos com <code>query</code> ou sem coluna física não são inseridos nem atualizados; só são calculados na leitura.</li>
+</ul>
+<h2 id="o-que-nao-se-escreve-no-ragnos">O que NÃO se escreve no Ragnos</h2>
+<p>Com <code>RDatasetController</code> você não precisa de:</p>
+<ul>
+<li>Modelos CRUD manuais.</li>
+<li>Controladores com SQL explícito.</li>
+<li>Formulários e validações duplicadas.</li>
+</ul>
+<p>Tudo é gerado a partir dos metadados do dataset.</p>
+<h2 id="boas-praticas-e-recomendacoes">Boas práticas e recomendações</h2>
+<ul>
+<li><strong>Design primeiro</strong>: Projete primeiro o banco de dados de maneira sólida.</li>
+<li><strong>Um dataset = uma tabela</strong>: Cada dataset deve gerenciar uma tabela principal. Se você precisa de visões complexas, crie um <code>RQueryController</code>.</li>
+<li><strong>Campos virtuais</strong>: Use <code>query</code> em <code>addField</code> para combinar colunas (ex.: nome completo) ao buscar/listar sem desnormalizar o banco.</li>
+<li><strong>Centralização</strong>: Se uma validação é regra de negócio, coloque-a em <code>rules</code> do dataset, não no cliente.</li>
+<li><strong>Desacoplamento</strong>: Use os hooks para limpar o cache ou registrar eventos, mas evite colocar lógica de negócio pesada diretamente no controlador; chame serviços ou bibliotecas reutilizáveis.</li>
+</ul>
+<h2 id="proximos-passos">Próximos passos</h2>
+<ul>
+<li>Criar novos datasets seguindo este padrão.</li>
+<li>Estender validadores e tipos.</li>
+<li>Integrar relatórios e otimizar o cache por eventos.</li>
+<li>Manter os metadados consistentes para a escalabilidade.</li>
+</ul></div>
+            </div>
+        </div>
+
+        <footer class="col-md-12">
+            <hr>
+            <p>Documentação construída com <a href="https://www.mkdocs.org/">MkDocs</a>.</p>
+        </footer>
+        <script src="../../../js/bootstrap.bundle.min.js"></script>
+        <script>
+            var base_url = "../../..",
+                shortcuts = {"help": 191, "next": 78, "previous": 80, "search": 83};
+        </script>
+        <script src="../../../js/base.js"></script>
+        <script src="../../../back_particles.js"></script>
+        <script src="../../../search/main.js"></script>
+
+        <div class="modal" id="mkdocs_search_modal" tabindex="-1" role="dialog" aria-labelledby="searchModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="searchModalLabel">Buscar</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
+            <div class="modal-body">
+                <p>A partir daqui você pode buscar pelo documento. Digite os termos de pesquisa abaixo.</p>
+                <form>
+                    <div class="form-group">
+                        <input type="search" class="form-control" placeholder="Buscando..." id="mkdocs-search-query" title="Digite o termo a ser buscado aqui">
+                    </div>
+                </form>
+                <div id="mkdocs-search-results" data-no-results-text="Não foram encontrados resultados"></div>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div><div class="modal" id="mkdocs_keyboard_modal" tabindex="-1" role="dialog" aria-labelledby="keyboardModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="keyboardModalLabel">Atalhos de teclado</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
+            <div class="modal-body">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th style="width: 20%;">Teclas</th>
+                    <th>Ação</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="help shortcut"><kbd>?</kbd></td>
+                    <td>Abrir esta ajuda</td>
+                  </tr>
+                  <tr>
+                    <td class="next shortcut"><kbd>n</kbd></td>
+                    <td>Próxima página</td>
+                  </tr>
+                  <tr>
+                    <td class="prev shortcut"><kbd>p</kbd></td>
+                    <td>Página anterior</td>
+                  </tr>
+                  <tr>
+                    <td class="search shortcut"><kbd>s</kbd></td>
+                    <td>Buscar</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div>
+
+    </body>
+</html>

@@ -6,6 +6,7 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/"/>
         <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/"/>
     </url>
     <url>
         <loc>https://ragnos.build/docs/avanzado/auditlog/</loc>
@@ -13,6 +14,7 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/avanzado/auditlog/"/>
         <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/avanzado/auditlog/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/avanzado/auditlog/"/>
     </url>
     <url>
         <loc>https://ragnos.build/docs/avanzado/autenticacion_integrada/</loc>
@@ -20,6 +22,7 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/avanzado/autenticacion_integrada/"/>
         <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/avanzado/autenticacion_integrada/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/avanzado/autenticacion_integrada/"/>
     </url>
     <url>
         <loc>https://ragnos.build/docs/avanzado/despliegue/</loc>
@@ -27,6 +30,7 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/avanzado/despliegue/"/>
         <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/avanzado/despliegue/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/avanzado/despliegue/"/>
     </url>
     <url>
         <loc>https://ragnos.build/docs/avanzado/firebird/</loc>
@@ -34,6 +38,7 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/avanzado/firebird/"/>
         <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/avanzado/firebird/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/avanzado/firebird/"/>
     </url>
     <url>
         <loc>https://ragnos.build/docs/avanzado/guia_modo_api/</loc>
@@ -41,6 +46,7 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/avanzado/guia_modo_api/"/>
         <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/avanzado/guia_modo_api/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/avanzado/guia_modo_api/"/>
     </url>
     <url>
         <loc>https://ragnos.build/docs/avanzado/helpers/</loc>
@@ -48,6 +54,7 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/avanzado/helpers/"/>
         <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/avanzado/helpers/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/avanzado/helpers/"/>
     </url>
     <url>
         <loc>https://ragnos.build/docs/avanzado/hooks/</loc>
@@ -55,6 +62,7 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/avanzado/hooks/"/>
         <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/avanzado/hooks/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/avanzado/hooks/"/>
     </url>
     <url>
         <loc>https://ragnos.build/docs/avanzado/oracle/</loc>
@@ -62,6 +70,7 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/avanzado/oracle/"/>
         <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/avanzado/oracle/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/avanzado/oracle/"/>
     </url>
     <url>
         <loc>https://ragnos.build/docs/avanzado/postgresql/</loc>
@@ -69,6 +78,7 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/avanzado/postgresql/"/>
         <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/avanzado/postgresql/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/avanzado/postgresql/"/>
     </url>
     <url>
         <loc>https://ragnos.build/docs/avanzado/rendimiento/</loc>
@@ -76,6 +86,7 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/avanzado/rendimiento/"/>
         <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/avanzado/rendimiento/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/avanzado/rendimiento/"/>
     </url>
     <url>
         <loc>https://ragnos.build/docs/avanzado/reportes_automaticos/</loc>
@@ -83,6 +94,7 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/avanzado/reportes_automaticos/"/>
         <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/avanzado/reportes_automaticos/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/avanzado/reportes_automaticos/"/>
     </url>
     <url>
         <loc>https://ragnos.build/docs/avanzado/respaldos/</loc>
@@ -90,6 +102,7 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/avanzado/respaldos/"/>
         <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/avanzado/respaldos/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/avanzado/respaldos/"/>
     </url>
     <url>
         <loc>https://ragnos.build/docs/avanzado/server_side_events/</loc>
@@ -97,6 +110,7 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/avanzado/server_side_events/"/>
         <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/avanzado/server_side_events/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/avanzado/server_side_events/"/>
     </url>
     <url>
         <loc>https://ragnos.build/docs/avanzado/sqlite/</loc>
@@ -104,6 +118,7 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/avanzado/sqlite/"/>
         <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/avanzado/sqlite/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/avanzado/sqlite/"/>
     </url>
     <url>
         <loc>https://ragnos.build/docs/avanzado/sqlserver/</loc>
@@ -111,6 +126,7 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/avanzado/sqlserver/"/>
         <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/avanzado/sqlserver/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/avanzado/sqlserver/"/>
     </url>
     <url>
         <loc>https://ragnos.build/docs/datasets/campos/</loc>
@@ -118,6 +134,7 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/datasets/campos/"/>
         <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/datasets/campos/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/datasets/campos/"/>
     </url>
     <url>
         <loc>https://ragnos.build/docs/datasets/datasets/</loc>
@@ -125,6 +142,7 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/datasets/datasets/"/>
         <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/datasets/datasets/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/datasets/datasets/"/>
     </url>
     <url>
         <loc>https://ragnos.build/docs/datasets/guia_RQueryController/</loc>
@@ -132,6 +150,7 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/datasets/guia_RQueryController/"/>
         <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/datasets/guia_RQueryController/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/datasets/guia_RQueryController/"/>
     </url>
     <url>
         <loc>https://ragnos.build/docs/datasets/maestro-detalle/</loc>
@@ -139,6 +158,7 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/datasets/maestro-detalle/"/>
         <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/datasets/maestro-detalle/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/datasets/maestro-detalle/"/>
     </url>
     <url>
         <loc>https://ragnos.build/docs/frontend/accesibilidad/</loc>
@@ -146,6 +166,7 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/frontend/accesibilidad/"/>
         <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/frontend/accesibilidad/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/frontend/accesibilidad/"/>
     </url>
     <url>
         <loc>https://ragnos.build/docs/frontend/funciones_javascript/</loc>
@@ -153,6 +174,7 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/frontend/funciones_javascript/"/>
         <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/frontend/funciones_javascript/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/frontend/funciones_javascript/"/>
     </url>
     <url>
         <loc>https://ragnos.build/docs/frontend/personalizacion_ui/</loc>
@@ -160,6 +182,7 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/frontend/personalizacion_ui/"/>
         <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/frontend/personalizacion_ui/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/frontend/personalizacion_ui/"/>
     </url>
     <url>
         <loc>https://ragnos.build/docs/frontend/reportes_simples/</loc>
@@ -167,6 +190,7 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/frontend/reportes_simples/"/>
         <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/frontend/reportes_simples/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/frontend/reportes_simples/"/>
     </url>
     <url>
         <loc>https://ragnos.build/docs/frontend/tableros/</loc>
@@ -174,6 +198,7 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/frontend/tableros/"/>
         <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/frontend/tableros/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/frontend/tableros/"/>
     </url>
     <url>
         <loc>https://ragnos.build/docs/fundamentos/actualizacion/</loc>
@@ -181,6 +206,7 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/fundamentos/actualizacion/"/>
         <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/fundamentos/actualizacion/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/fundamentos/actualizacion/"/>
     </url>
     <url>
         <loc>https://ragnos.build/docs/fundamentos/base_de_datos_demo/</loc>
@@ -188,6 +214,7 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/fundamentos/base_de_datos_demo/"/>
         <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/fundamentos/base_de_datos_demo/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/fundamentos/base_de_datos_demo/"/>
     </url>
     <url>
         <loc>https://ragnos.build/docs/fundamentos/configuracion/</loc>
@@ -195,6 +222,7 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/fundamentos/configuracion/"/>
         <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/fundamentos/configuracion/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/fundamentos/configuracion/"/>
     </url>
     <url>
         <loc>https://ragnos.build/docs/fundamentos/instalacion/</loc>
@@ -202,6 +230,7 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/fundamentos/instalacion/"/>
         <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/fundamentos/instalacion/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/fundamentos/instalacion/"/>
     </url>
     <url>
         <loc>https://ragnos.build/docs/fundamentos/novedades/</loc>
@@ -209,6 +238,7 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/fundamentos/novedades/"/>
         <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/fundamentos/novedades/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/fundamentos/novedades/"/>
     </url>
     <url>
         <loc>https://ragnos.build/docs/fundamentos/plantilla/</loc>
@@ -216,6 +246,7 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/fundamentos/plantilla/"/>
         <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/fundamentos/plantilla/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/fundamentos/plantilla/"/>
     </url>
     <url>
         <loc>https://ragnos.build/docs/fundamentos/primeros_pasos/</loc>
@@ -223,6 +254,7 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/fundamentos/primeros_pasos/"/>
         <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/fundamentos/primeros_pasos/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/fundamentos/primeros_pasos/"/>
     </url>
     <url>
         <loc>https://ragnos.build/docs/herramientas/asistentes_ia/</loc>
@@ -230,6 +262,7 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/herramientas/asistentes_ia/"/>
         <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/herramientas/asistentes_ia/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/herramientas/asistentes_ia/"/>
     </url>
     <url>
         <loc>https://ragnos.build/docs/herramientas/chat/</loc>
@@ -237,6 +270,7 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/herramientas/chat/"/>
         <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/herramientas/chat/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/herramientas/chat/"/>
     </url>
     <url>
         <loc>https://ragnos.build/docs/herramientas/devtools-privacidad/</loc>
@@ -244,6 +278,7 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/herramientas/devtools-privacidad/"/>
         <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/herramientas/devtools-privacidad/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/herramientas/devtools-privacidad/"/>
     </url>
     <url>
         <loc>https://ragnos.build/docs/herramientas/devtools/</loc>
@@ -251,6 +286,7 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/herramientas/devtools/"/>
         <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/herramientas/devtools/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/herramientas/devtools/"/>
     </url>
     <url>
         <loc>https://ragnos.build/docs/herramientas/mcp/</loc>
@@ -258,6 +294,7 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/herramientas/mcp/"/>
         <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/herramientas/mcp/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/herramientas/mcp/"/>
     </url>
     <url>
         <loc>https://ragnos.build/docs/herramientas/pyrostudio/</loc>
@@ -265,6 +302,7 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/herramientas/pyrostudio/"/>
         <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/herramientas/pyrostudio/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/herramientas/pyrostudio/"/>
     </url>
     <url>
         <loc>https://ragnos.build/docs/en/</loc>
@@ -272,6 +310,7 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/"/>
         <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/"/>
     </url>
     <url>
         <loc>https://ragnos.build/docs/en/avanzado/auditlog/</loc>
@@ -279,6 +318,7 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/avanzado/auditlog/"/>
         <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/avanzado/auditlog/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/avanzado/auditlog/"/>
     </url>
     <url>
         <loc>https://ragnos.build/docs/en/avanzado/autenticacion_integrada/</loc>
@@ -286,6 +326,7 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/avanzado/autenticacion_integrada/"/>
         <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/avanzado/autenticacion_integrada/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/avanzado/autenticacion_integrada/"/>
     </url>
     <url>
         <loc>https://ragnos.build/docs/en/avanzado/despliegue/</loc>
@@ -293,6 +334,7 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/avanzado/despliegue/"/>
         <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/avanzado/despliegue/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/avanzado/despliegue/"/>
     </url>
     <url>
         <loc>https://ragnos.build/docs/en/avanzado/firebird/</loc>
@@ -300,6 +342,7 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/avanzado/firebird/"/>
         <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/avanzado/firebird/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/avanzado/firebird/"/>
     </url>
     <url>
         <loc>https://ragnos.build/docs/en/avanzado/guia_modo_api/</loc>
@@ -307,6 +350,7 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/avanzado/guia_modo_api/"/>
         <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/avanzado/guia_modo_api/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/avanzado/guia_modo_api/"/>
     </url>
     <url>
         <loc>https://ragnos.build/docs/en/avanzado/helpers/</loc>
@@ -314,6 +358,7 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/avanzado/helpers/"/>
         <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/avanzado/helpers/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/avanzado/helpers/"/>
     </url>
     <url>
         <loc>https://ragnos.build/docs/en/avanzado/hooks/</loc>
@@ -321,6 +366,7 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/avanzado/hooks/"/>
         <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/avanzado/hooks/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/avanzado/hooks/"/>
     </url>
     <url>
         <loc>https://ragnos.build/docs/en/avanzado/oracle/</loc>
@@ -328,6 +374,7 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/avanzado/oracle/"/>
         <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/avanzado/oracle/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/avanzado/oracle/"/>
     </url>
     <url>
         <loc>https://ragnos.build/docs/en/avanzado/postgresql/</loc>
@@ -335,6 +382,7 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/avanzado/postgresql/"/>
         <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/avanzado/postgresql/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/avanzado/postgresql/"/>
     </url>
     <url>
         <loc>https://ragnos.build/docs/en/avanzado/rendimiento/</loc>
@@ -342,6 +390,7 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/avanzado/rendimiento/"/>
         <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/avanzado/rendimiento/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/avanzado/rendimiento/"/>
     </url>
     <url>
         <loc>https://ragnos.build/docs/en/avanzado/reportes_automaticos/</loc>
@@ -349,6 +398,7 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/avanzado/reportes_automaticos/"/>
         <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/avanzado/reportes_automaticos/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/avanzado/reportes_automaticos/"/>
     </url>
     <url>
         <loc>https://ragnos.build/docs/en/avanzado/respaldos/</loc>
@@ -356,6 +406,7 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/avanzado/respaldos/"/>
         <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/avanzado/respaldos/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/avanzado/respaldos/"/>
     </url>
     <url>
         <loc>https://ragnos.build/docs/en/avanzado/server_side_events/</loc>
@@ -363,6 +414,7 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/avanzado/server_side_events/"/>
         <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/avanzado/server_side_events/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/avanzado/server_side_events/"/>
     </url>
     <url>
         <loc>https://ragnos.build/docs/en/avanzado/sqlite/</loc>
@@ -370,6 +422,7 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/avanzado/sqlite/"/>
         <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/avanzado/sqlite/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/avanzado/sqlite/"/>
     </url>
     <url>
         <loc>https://ragnos.build/docs/en/avanzado/sqlserver/</loc>
@@ -377,6 +430,7 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/avanzado/sqlserver/"/>
         <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/avanzado/sqlserver/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/avanzado/sqlserver/"/>
     </url>
     <url>
         <loc>https://ragnos.build/docs/en/datasets/campos/</loc>
@@ -384,6 +438,7 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/datasets/campos/"/>
         <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/datasets/campos/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/datasets/campos/"/>
     </url>
     <url>
         <loc>https://ragnos.build/docs/en/datasets/datasets/</loc>
@@ -391,6 +446,7 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/datasets/datasets/"/>
         <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/datasets/datasets/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/datasets/datasets/"/>
     </url>
     <url>
         <loc>https://ragnos.build/docs/en/datasets/guia_RQueryController/</loc>
@@ -398,6 +454,7 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/datasets/guia_RQueryController/"/>
         <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/datasets/guia_RQueryController/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/datasets/guia_RQueryController/"/>
     </url>
     <url>
         <loc>https://ragnos.build/docs/en/datasets/maestro-detalle/</loc>
@@ -405,6 +462,7 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/datasets/maestro-detalle/"/>
         <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/datasets/maestro-detalle/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/datasets/maestro-detalle/"/>
     </url>
     <url>
         <loc>https://ragnos.build/docs/en/frontend/accesibilidad/</loc>
@@ -412,6 +470,7 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/frontend/accesibilidad/"/>
         <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/frontend/accesibilidad/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/frontend/accesibilidad/"/>
     </url>
     <url>
         <loc>https://ragnos.build/docs/en/frontend/funciones_javascript/</loc>
@@ -419,6 +478,7 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/frontend/funciones_javascript/"/>
         <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/frontend/funciones_javascript/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/frontend/funciones_javascript/"/>
     </url>
     <url>
         <loc>https://ragnos.build/docs/en/frontend/personalizacion_ui/</loc>
@@ -426,6 +486,7 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/frontend/personalizacion_ui/"/>
         <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/frontend/personalizacion_ui/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/frontend/personalizacion_ui/"/>
     </url>
     <url>
         <loc>https://ragnos.build/docs/en/frontend/reportes_simples/</loc>
@@ -433,6 +494,7 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/frontend/reportes_simples/"/>
         <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/frontend/reportes_simples/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/frontend/reportes_simples/"/>
     </url>
     <url>
         <loc>https://ragnos.build/docs/en/frontend/tableros/</loc>
@@ -440,6 +502,7 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/frontend/tableros/"/>
         <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/frontend/tableros/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/frontend/tableros/"/>
     </url>
     <url>
         <loc>https://ragnos.build/docs/en/fundamentos/actualizacion/</loc>
@@ -447,6 +510,7 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/fundamentos/actualizacion/"/>
         <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/fundamentos/actualizacion/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/fundamentos/actualizacion/"/>
     </url>
     <url>
         <loc>https://ragnos.build/docs/en/fundamentos/configuracion/</loc>
@@ -454,6 +518,7 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/fundamentos/configuracion/"/>
         <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/fundamentos/configuracion/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/fundamentos/configuracion/"/>
     </url>
     <url>
         <loc>https://ragnos.build/docs/en/fundamentos/demo_database/</loc>
@@ -467,6 +532,7 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/fundamentos/instalacion/"/>
         <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/fundamentos/instalacion/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/fundamentos/instalacion/"/>
     </url>
     <url>
         <loc>https://ragnos.build/docs/en/fundamentos/novedades/</loc>
@@ -474,6 +540,7 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/fundamentos/novedades/"/>
         <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/fundamentos/novedades/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/fundamentos/novedades/"/>
     </url>
     <url>
         <loc>https://ragnos.build/docs/en/fundamentos/plantilla/</loc>
@@ -481,6 +548,7 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/fundamentos/plantilla/"/>
         <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/fundamentos/plantilla/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/fundamentos/plantilla/"/>
     </url>
     <url>
         <loc>https://ragnos.build/docs/en/fundamentos/primeros_pasos/</loc>
@@ -488,6 +556,7 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/fundamentos/primeros_pasos/"/>
         <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/fundamentos/primeros_pasos/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/fundamentos/primeros_pasos/"/>
     </url>
     <url>
         <loc>https://ragnos.build/docs/en/herramientas/asistentes_ia/</loc>
@@ -495,6 +564,7 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/herramientas/asistentes_ia/"/>
         <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/herramientas/asistentes_ia/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/herramientas/asistentes_ia/"/>
     </url>
     <url>
         <loc>https://ragnos.build/docs/en/herramientas/chat/</loc>
@@ -502,6 +572,7 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/herramientas/chat/"/>
         <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/herramientas/chat/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/herramientas/chat/"/>
     </url>
     <url>
         <loc>https://ragnos.build/docs/en/herramientas/devtools-privacidad/</loc>
@@ -509,6 +580,7 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/herramientas/devtools-privacidad/"/>
         <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/herramientas/devtools-privacidad/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/herramientas/devtools-privacidad/"/>
     </url>
     <url>
         <loc>https://ragnos.build/docs/en/herramientas/devtools/</loc>
@@ -516,6 +588,7 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/herramientas/devtools/"/>
         <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/herramientas/devtools/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/herramientas/devtools/"/>
     </url>
     <url>
         <loc>https://ragnos.build/docs/en/herramientas/mcp/</loc>
@@ -523,6 +596,7 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/herramientas/mcp/"/>
         <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/herramientas/mcp/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/herramientas/mcp/"/>
     </url>
     <url>
         <loc>https://ragnos.build/docs/en/herramientas/pyrostudio/</loc>
@@ -530,6 +604,7 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/herramientas/pyrostudio/"/>
         <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/herramientas/pyrostudio/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/herramientas/pyrostudio/"/>
     </url>
     <url>
         <loc>https://ragnos.build/docs/en/fundamentos/base_de_datos_demo/</loc>
@@ -537,5 +612,310 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/fundamentos/base_de_datos_demo/"/>
         <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/fundamentos/base_de_datos_demo/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/fundamentos/base_de_datos_demo/"/>
+    </url>
+    <url>
+        <loc>https://ragnos.build/docs/pt/</loc>
+        <lastmod>2027-01-01</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/"/>
+    </url>
+    <url>
+        <loc>https://ragnos.build/docs/pt/avanzado/auditlog/</loc>
+        <lastmod>2027-01-01</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/avanzado/auditlog/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/avanzado/auditlog/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/avanzado/auditlog/"/>
+    </url>
+    <url>
+        <loc>https://ragnos.build/docs/pt/avanzado/autenticacion_integrada/</loc>
+        <lastmod>2027-01-01</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/avanzado/autenticacion_integrada/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/avanzado/autenticacion_integrada/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/avanzado/autenticacion_integrada/"/>
+    </url>
+    <url>
+        <loc>https://ragnos.build/docs/pt/avanzado/despliegue/</loc>
+        <lastmod>2027-01-01</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/avanzado/despliegue/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/avanzado/despliegue/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/avanzado/despliegue/"/>
+    </url>
+    <url>
+        <loc>https://ragnos.build/docs/pt/avanzado/firebird/</loc>
+        <lastmod>2027-01-01</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/avanzado/firebird/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/avanzado/firebird/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/avanzado/firebird/"/>
+    </url>
+    <url>
+        <loc>https://ragnos.build/docs/pt/avanzado/guia_modo_api/</loc>
+        <lastmod>2027-01-01</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/avanzado/guia_modo_api/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/avanzado/guia_modo_api/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/avanzado/guia_modo_api/"/>
+    </url>
+    <url>
+        <loc>https://ragnos.build/docs/pt/avanzado/helpers/</loc>
+        <lastmod>2027-01-01</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/avanzado/helpers/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/avanzado/helpers/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/avanzado/helpers/"/>
+    </url>
+    <url>
+        <loc>https://ragnos.build/docs/pt/avanzado/hooks/</loc>
+        <lastmod>2027-01-01</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/avanzado/hooks/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/avanzado/hooks/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/avanzado/hooks/"/>
+    </url>
+    <url>
+        <loc>https://ragnos.build/docs/pt/avanzado/oracle/</loc>
+        <lastmod>2027-01-01</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/avanzado/oracle/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/avanzado/oracle/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/avanzado/oracle/"/>
+    </url>
+    <url>
+        <loc>https://ragnos.build/docs/pt/avanzado/postgresql/</loc>
+        <lastmod>2027-01-01</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/avanzado/postgresql/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/avanzado/postgresql/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/avanzado/postgresql/"/>
+    </url>
+    <url>
+        <loc>https://ragnos.build/docs/pt/avanzado/rendimiento/</loc>
+        <lastmod>2027-01-01</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/avanzado/rendimiento/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/avanzado/rendimiento/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/avanzado/rendimiento/"/>
+    </url>
+    <url>
+        <loc>https://ragnos.build/docs/pt/avanzado/reportes_automaticos/</loc>
+        <lastmod>2027-01-01</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/avanzado/reportes_automaticos/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/avanzado/reportes_automaticos/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/avanzado/reportes_automaticos/"/>
+    </url>
+    <url>
+        <loc>https://ragnos.build/docs/pt/avanzado/respaldos/</loc>
+        <lastmod>2027-01-01</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/avanzado/respaldos/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/avanzado/respaldos/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/avanzado/respaldos/"/>
+    </url>
+    <url>
+        <loc>https://ragnos.build/docs/pt/avanzado/server_side_events/</loc>
+        <lastmod>2027-01-01</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/avanzado/server_side_events/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/avanzado/server_side_events/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/avanzado/server_side_events/"/>
+    </url>
+    <url>
+        <loc>https://ragnos.build/docs/pt/avanzado/sqlite/</loc>
+        <lastmod>2027-01-01</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/avanzado/sqlite/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/avanzado/sqlite/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/avanzado/sqlite/"/>
+    </url>
+    <url>
+        <loc>https://ragnos.build/docs/pt/avanzado/sqlserver/</loc>
+        <lastmod>2027-01-01</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/avanzado/sqlserver/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/avanzado/sqlserver/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/avanzado/sqlserver/"/>
+    </url>
+    <url>
+        <loc>https://ragnos.build/docs/pt/datasets/campos/</loc>
+        <lastmod>2027-01-01</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/datasets/campos/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/datasets/campos/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/datasets/campos/"/>
+    </url>
+    <url>
+        <loc>https://ragnos.build/docs/pt/datasets/datasets/</loc>
+        <lastmod>2027-01-01</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/datasets/datasets/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/datasets/datasets/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/datasets/datasets/"/>
+    </url>
+    <url>
+        <loc>https://ragnos.build/docs/pt/datasets/guia_RQueryController/</loc>
+        <lastmod>2027-01-01</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/datasets/guia_RQueryController/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/datasets/guia_RQueryController/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/datasets/guia_RQueryController/"/>
+    </url>
+    <url>
+        <loc>https://ragnos.build/docs/pt/datasets/maestro-detalle/</loc>
+        <lastmod>2027-01-01</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/datasets/maestro-detalle/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/datasets/maestro-detalle/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/datasets/maestro-detalle/"/>
+    </url>
+    <url>
+        <loc>https://ragnos.build/docs/pt/frontend/accesibilidad/</loc>
+        <lastmod>2027-01-01</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/frontend/accesibilidad/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/frontend/accesibilidad/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/frontend/accesibilidad/"/>
+    </url>
+    <url>
+        <loc>https://ragnos.build/docs/pt/frontend/funciones_javascript/</loc>
+        <lastmod>2027-01-01</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/frontend/funciones_javascript/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/frontend/funciones_javascript/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/frontend/funciones_javascript/"/>
+    </url>
+    <url>
+        <loc>https://ragnos.build/docs/pt/frontend/personalizacion_ui/</loc>
+        <lastmod>2027-01-01</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/frontend/personalizacion_ui/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/frontend/personalizacion_ui/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/frontend/personalizacion_ui/"/>
+    </url>
+    <url>
+        <loc>https://ragnos.build/docs/pt/frontend/reportes_simples/</loc>
+        <lastmod>2027-01-01</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/frontend/reportes_simples/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/frontend/reportes_simples/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/frontend/reportes_simples/"/>
+    </url>
+    <url>
+        <loc>https://ragnos.build/docs/pt/frontend/tableros/</loc>
+        <lastmod>2027-01-01</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/frontend/tableros/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/frontend/tableros/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/frontend/tableros/"/>
+    </url>
+    <url>
+        <loc>https://ragnos.build/docs/pt/fundamentos/actualizacion/</loc>
+        <lastmod>2027-01-01</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/fundamentos/actualizacion/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/fundamentos/actualizacion/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/fundamentos/actualizacion/"/>
+    </url>
+    <url>
+        <loc>https://ragnos.build/docs/pt/fundamentos/base_de_datos_demo/</loc>
+        <lastmod>2027-01-01</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/fundamentos/base_de_datos_demo/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/fundamentos/base_de_datos_demo/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/fundamentos/base_de_datos_demo/"/>
+    </url>
+    <url>
+        <loc>https://ragnos.build/docs/pt/fundamentos/configuracion/</loc>
+        <lastmod>2027-01-01</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/fundamentos/configuracion/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/fundamentos/configuracion/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/fundamentos/configuracion/"/>
+    </url>
+    <url>
+        <loc>https://ragnos.build/docs/pt/fundamentos/instalacion/</loc>
+        <lastmod>2027-01-01</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/fundamentos/instalacion/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/fundamentos/instalacion/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/fundamentos/instalacion/"/>
+    </url>
+    <url>
+        <loc>https://ragnos.build/docs/pt/fundamentos/novedades/</loc>
+        <lastmod>2027-01-01</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/fundamentos/novedades/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/fundamentos/novedades/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/fundamentos/novedades/"/>
+    </url>
+    <url>
+        <loc>https://ragnos.build/docs/pt/fundamentos/plantilla/</loc>
+        <lastmod>2027-01-01</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/fundamentos/plantilla/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/fundamentos/plantilla/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/fundamentos/plantilla/"/>
+    </url>
+    <url>
+        <loc>https://ragnos.build/docs/pt/fundamentos/primeros_pasos/</loc>
+        <lastmod>2027-01-01</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/fundamentos/primeros_pasos/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/fundamentos/primeros_pasos/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/fundamentos/primeros_pasos/"/>
+    </url>
+    <url>
+        <loc>https://ragnos.build/docs/pt/herramientas/asistentes_ia/</loc>
+        <lastmod>2027-01-01</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/herramientas/asistentes_ia/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/herramientas/asistentes_ia/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/herramientas/asistentes_ia/"/>
+    </url>
+    <url>
+        <loc>https://ragnos.build/docs/pt/herramientas/chat/</loc>
+        <lastmod>2027-01-01</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/herramientas/chat/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/herramientas/chat/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/herramientas/chat/"/>
+    </url>
+    <url>
+        <loc>https://ragnos.build/docs/pt/herramientas/devtools-privacidad/</loc>
+        <lastmod>2027-01-01</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/herramientas/devtools-privacidad/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/herramientas/devtools-privacidad/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/herramientas/devtools-privacidad/"/>
+    </url>
+    <url>
+        <loc>https://ragnos.build/docs/pt/herramientas/devtools/</loc>
+        <lastmod>2027-01-01</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/herramientas/devtools/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/herramientas/devtools/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/herramientas/devtools/"/>
+    </url>
+    <url>
+        <loc>https://ragnos.build/docs/pt/herramientas/mcp/</loc>
+        <lastmod>2027-01-01</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/herramientas/mcp/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/herramientas/mcp/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/herramientas/mcp/"/>
+    </url>
+    <url>
+        <loc>https://ragnos.build/docs/pt/herramientas/pyrostudio/</loc>
+        <lastmod>2027-01-01</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://ragnos.build/docs/pt/herramientas/pyrostudio/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://ragnos.build/docs/en/herramientas/pyrostudio/"/>
+        <xhtml:link rel="alternate" hreflang="es" href="https://ragnos.build/docs/herramientas/pyrostudio/"/>
     </url>
 </urlset>

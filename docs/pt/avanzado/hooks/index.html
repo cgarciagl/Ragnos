@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+
+<html data-bs-theme="light" lang="pt_BR">
+<head>
+<meta charset="utf-8"/>
+<meta content="IE=edge" http-equiv="X-UA-Compatible"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<link href="https://ragnos.build/docs/pt/avanzado/hooks/" rel="canonical"/>
+<link href="../../../img/favicon.ico" rel="shortcut icon"/>
+<title>Hooks e eventos - Ragnos Docs</title>
+<link href="../../../css/bootstrap.min.css" rel="stylesheet"/>
+<link href="../../../css/fontawesome.min.css" rel="stylesheet"/>
+<link href="../../../css/brands.min.css" rel="stylesheet"/>
+<link href="../../../css/solid.min.css" rel="stylesheet"/>
+<link href="../../../css/v4-font-face.min.css" rel="stylesheet"/>
+<link href="../../../css/base.css" rel="stylesheet"/>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/panda-syntax-dark.min.css" id="hljs-light" rel="stylesheet"/>
+<link disabled="" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github-dark.min.css" id="hljs-dark" rel="stylesheet"/>
+<link href="../../../css/ragnos_style.css" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+<script>hljs.highlightAll();</script>
+<!-- Google tag (gtag.js) -->
+<script async="" src="https://www.googletagmanager.com/gtag/js?id=G-JGEDJD0GZP"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() {
+    dataLayer.push(arguments);
+  }
+  gtag("js", new Date());
+
+  gtag("config", "G-JGEDJD0GZP");
+</script>
+</head>
+<body>
+<div class="navbar fixed-top navbar-expand-lg navbar-dark bg-primary">
+<div class="container">
+<a class="navbar-brand" href="../../">Ragnos Docs</a>
+<!-- Expander button -->
+<button aria-controls="navbar-collapse" aria-expanded="false" aria-label="Toggle navigation" class="navbar-toggler" data-bs-target="#navbar-collapse" data-bs-toggle="collapse" type="button">
+<span class="navbar-toggler-icon"></span>
+</button>
+<!-- Expanded navigation -->
+<div class="navbar-collapse collapse" id="navbar-collapse">
+<!-- Main navigation -->
+<ul class="nav navbar-nav">
+<li class="nav-item">
+<a class="nav-link" href="../../">Início</a>
+</li>
+<li class="nav-item dropdown">
+<a aria-expanded="false" class="nav-link dropdown-toggle" data-bs-toggle="dropdown" href="#" role="button">Fundamentos</a>
+<ul class="dropdown-menu">
+<li>
+<a class="dropdown-item" href="../../fundamentos/novedades/">Novidades da 2.0</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../fundamentos/instalacion/">Instalação</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../fundamentos/primeros_pasos/">Primeiros Passos</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../fundamentos/base_de_datos_demo/">Banco de Dados Demo</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../fundamentos/configuracion/">Configuração</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../fundamentos/plantilla/">Gerador CLI</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../fundamentos/actualizacion/">Atualizar o Ragnos</a>
+</li>
+</ul>
+</li>
+<li class="nav-item dropdown">
+<a aria-expanded="false" class="nav-link dropdown-toggle" data-bs-toggle="dropdown" href="#" role="button">Datasets e Modelos</a>
+<ul class="dropdown-menu">
+<li>
+<a class="dropdown-item" href="../../datasets/datasets/">Criando Datasets</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../datasets/campos/">Referência de Campos</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../datasets/guia_RQueryController/">Consultas Avançadas (RQuery)</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../datasets/maestro-detalle/">Mestre-Detalhe</a>
+</li>
+</ul>
+</li>
+<li class="nav-item dropdown">
+<a aria-current="page" aria-expanded="false" class="nav-link dropdown-toggle active" data-bs-toggle="dropdown" href="#" role="button">Backend Avançado</a>
+<ul class="dropdown-menu">
+<li>
+<a class="dropdown-item" href="../guia_modo_api/">Modo API</a>
+</li>
+<li>
+<a class="dropdown-item" href="../helpers/">Helpers e Utilitários</a>
+</li>
+<li>
+<a aria-current="page" class="dropdown-item active" href="./">Hooks e eventos</a>
+</li>
+<li>
+<a class="dropdown-item" href="../autenticacion_integrada/">Autenticação</a>
+</li>
+<li>
+<a class="dropdown-item" href="../auditlog/">Audit Log</a>
+</li>
+<li>
+<a class="dropdown-item" href="../server_side_events/">Server Side Events</a>
+</li>
+<li>
+<a class="dropdown-item" href="../reportes_automaticos/">Relatórios Automáticos</a>
+</li>
+<li>
+<a class="dropdown-item" href="../rendimiento/">Desempenho</a>
+</li>
+<li>
+<a class="dropdown-item" href="../despliegue/">Implantação</a>
+</li>
+<li>
+<a class="dropdown-item" href="../respaldos/">Backups e recuperação</a>
+</li>
+<li>
+<a class="dropdown-item" href="../postgresql/">PostgreSQL</a>
+</li>
+<li>
+<a class="dropdown-item" href="../sqlite/">SQLite</a>
+</li>
+<li>
+<a class="dropdown-item" href="../oracle/">Oracle</a>
+</li>
+<li>
+<a class="dropdown-item" href="../firebird/">Firebird</a>
+</li>
+<li>
+<a class="dropdown-item" href="../sqlserver/">SQL Server</a>
+</li>
+</ul>
+</li>
+<li class="nav-item dropdown">
+<a aria-expanded="false" class="nav-link dropdown-toggle" data-bs-toggle="dropdown" href="#" role="button">Frontend e Relatórios</a>
+<ul class="dropdown-menu">
+<li>
+<a class="dropdown-item" href="../../frontend/personalizacion_ui/">Personalização da UI</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../frontend/accesibilidad/">Acessibilidade e celular</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../frontend/reportes_simples/">Relatórios Simples</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../frontend/tableros/">Dashboards</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../frontend/funciones_javascript/">Funções JavaScript</a>
+</li>
+</ul>
+</li>
+<li class="nav-item dropdown">
+<a aria-expanded="false" class="nav-link dropdown-toggle" data-bs-toggle="dropdown" href="#" role="button">Ferramentas</a>
+<ul class="dropdown-menu">
+<li>
+<a class="dropdown-item" href="../../herramientas/pyrostudio/">PyroStudio</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../herramientas/asistentes_ia/">Assistentes de IA</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../herramientas/chat/">Chat com IA integrado</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../herramientas/mcp/">Servidor MCP</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../herramientas/devtools/">Extensão para Chrome</a>
+</li>
+</ul>
+</li>
+<li class="nav-item">
+<a class="nav-link" href="https://ragnos.build">🏠 Site</a>
+</li>
+</ul>
+<ul class="nav navbar-nav ms-md-auto">
+<li class="nav-item">
+<a class="nav-link" data-bs-target="#mkdocs_search_modal" data-bs-toggle="modal" href="#">
+<i class="fa fa-search"></i> Buscar
+                            </a>
+</li>
+<li class="nav-item">
+<a class="nav-link" href="../helpers/" rel="prev">
+<i class="fa fa-arrow-left"></i> Anterior
+                                </a>
+</li>
+<li class="nav-item">
+<a class="nav-link" href="../autenticacion_integrada/" rel="next">
+                                    Seguinte <i class="fa fa-arrow-right"></i>
+</a>
+</li>
+<li class="nav-item">
+<a class="nav-link" href="https://github.com/cgarciagl/ragnos"><i class="fa-brands fa-github"></i> GitHub</a>
+</li>
+<li class="nav-item dropdown">
+<a aria-expanded="false" aria-label="Idioma / Language" class="nav-link dropdown-toggle" data-bs-toggle="dropdown" href="#" role="button">
+<i class="fa fa-globe"></i> PT
+  </a>
+<ul class="dropdown-menu dropdown-menu-end">
+<li><a class="dropdown-item" href="../../../avanzado/hooks/" lang="es">Español</a></li>
+<li><a class="dropdown-item" href="../../../en/avanzado/hooks/" lang="en">English</a></li>
+<li><a class="dropdown-item active" href="./" lang="pt">Português</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="container">
+<div class="row">
+<div class="col-md-3"><div class="navbar-expand-md bs-sidebar hidden-print affix" role="complementary">
+<div class="navbar-header">
+<button class="navbar-toggler collapsed" data-bs-target="#toc-collapse" data-bs-toggle="collapse" title="Tabela de Conteúdos" type="button">
+<span class="fa fa-angle-down"></span>
+</button>
+</div>
+<div class="navbar-collapse collapse card bg-body-tertiary" id="toc-collapse">
+<ul class="nav flex-column">
+<li class="nav-item" data-bs-level="1"><a class="nav-link" href="#hooks-e-ciclo-de-vida-no-ragnos">Hooks e ciclo de vida no Ragnos</a>
+<ul class="nav flex-column">
+<li class="nav-item" data-bs-level="2"><a class="nav-link" href="#ciclo-de-vida-visual">Ciclo de vida visual</a>
+<ul class="nav flex-column">
+</ul>
+</li>
+<li class="nav-item" data-bs-level="2"><a class="nav-link" href="#hooks-disponiveis">Hooks disponíveis</a>
+<ul class="nav flex-column">
+</ul>
+</li>
+<li class="nav-item" data-bs-level="2"><a class="nav-link" href="#ferramentas-e-conceitos-fundamentais">Ferramentas e conceitos fundamentais</a>
+<ul class="nav flex-column">
+</ul>
+</li>
+<li class="nav-item" data-bs-level="2"><a class="nav-link" href="#hooks-de-insercao">Hooks de inserção</a>
+<ul class="nav flex-column">
+</ul>
+</li>
+<li class="nav-item" data-bs-level="2"><a class="nav-link" href="#hooks-de-atualizacao">Hooks de atualização</a>
+<ul class="nav flex-column">
+</ul>
+</li>
+<li class="nav-item" data-bs-level="2"><a class="nav-link" href="#hooks-de-exclusao">Hooks de exclusão</a>
+<ul class="nav flex-column">
+</ul>
+</li>
+<li class="nav-item" data-bs-level="2"><a class="nav-link" href="#estudo-de-caso-criptografia-de-senhas">Estudo de caso: criptografia de senhas</a>
+<ul class="nav flex-column">
+</ul>
+</li>
+<li class="nav-item" data-bs-level="2"><a class="nav-link" href="#hooks-de-interface-ui">Hooks de interface (UI)</a>
+<ul class="nav flex-column">
+</ul>
+</li>
+<li class="nav-item" data-bs-level="2"><a class="nav-link" href="#boas-praticas">Boas práticas</a>
+<ul class="nav flex-column">
+</ul>
+</li>
+<li class="nav-item" data-bs-level="2"><a class="nav-link" href="#filosofia">Filosofia</a>
+<ul class="nav flex-column">
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</div>
+</div></div>
+<div class="col-md-9" role="main">
+<h1 id="hooks-e-ciclo-de-vida-no-ragnos">Hooks e ciclo de vida no Ragnos</h1>
+<p>No Ragnos, os <strong>hooks</strong> permitem executar lógica personalizada em diferentes momentos do ciclo de vida de um dataset.
+São o mecanismo principal para <strong>estender o comportamento</strong> sem quebrar o modelo declarativo.</p>
+<p>Os hooks são definidos como métodos públicos dentro do controlador que estende <code>RDatasetController</code>, igual à classe base. Se você os declarar <code>protected</code>, o PHP para a aplicação com um erro fatal, porque um método herdado não pode ser menos visível que o original.</p>
+<div class="admonition info">
+<p class="admonition-title">Conceito-chave</p>
+<p>O controlador <strong>não implementa o CRUD</strong> manualmente. O Ragnos se encarrega da operação no banco de dados, e você só "se engancha" (hook) nos pontos-chave para injetar a sua lógica de negócio.</p>
+</div>
+<hr/>
+<h2 id="ciclo-de-vida-visual">Ciclo de vida visual</h2>
+<p>Entender o fluxo de execução é fundamental para saber onde colocar a sua lógica.</p>
+<div class="mermaid">graph TD
+    A["Requisição do usuário"] --&gt; B{"Validação dos campos"}
+    B -- Falha --&gt; Z["Mostrar erro"]
+    B -- Sucesso --&gt; C{"Existe hook _before*?"}
+    C -- Sim --&gt; D["Executar _before*( )"]
+    D -- "raise( )" --&gt; Z
+    C -- Não --&gt; E["Operação no banco de dados"]
+    D -- Sucesso --&gt; E
+    E --&gt; F{"Operação bem-sucedida?"}
+    F -- Não --&gt; Z
+    F -- Sim --&gt; G{"Existe hook _after*?"}
+    G -- Sim --&gt; H["Executar _after*( )"]
+    G -- Não --&gt; J["COMMIT"]
+    H -- Sucesso --&gt; J
+    H -- "raise( ) ou erro" --&gt; R["ROLLBACK de tudo"]
+    R --&gt; Z
+    J --&gt; I["Resposta de sucesso"]
+</div>
+<hr/>
+<h2 id="hooks-disponiveis">Hooks disponíveis</h2>
+<p>O Ragnos expõe os seguintes hooks, todos opcionais:</p>
+<table>
+<thead>
+<tr>
+<th>Hook</th>
+<th>Momento de execução</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>_beforeInsert()</code></td>
+<td>Antes de inserir um registro</td>
+</tr>
+<tr>
+<td><code>_afterInsert()</code></td>
+<td>Depois de inserir um registro</td>
+</tr>
+<tr>
+<td><code>_beforeUpdate()</code></td>
+<td>Antes de atualizar um registro</td>
+</tr>
+<tr>
+<td><code>_afterUpdate()</code></td>
+<td>Depois de atualizar um registro</td>
+</tr>
+<tr>
+<td><code>_beforeDelete()</code></td>
+<td>Antes de excluir um registro</td>
+</tr>
+<tr>
+<td><code>_afterDelete()</code></td>
+<td>Depois de excluir um registro</td>
+</tr>
+<tr>
+<td><code>_afterRestore($record)</code></td>
+<td>Depois de restaurar um registro excluído</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition warning">
+<p class="admonition-title">Os hooks rodam dentro da transação</p>
+<p>O Ragnos abre uma transação, executa <code>_before*</code>, grava o registro e sua auditoria, executa <code>_after*</code> e só então confirma (COMMIT). Por isso:</p>
+<ul>
+<li>O que você gravar no banco dentro de um hook é desfeito se algo falhar depois: não ficam dados pela metade.</li>
+<li>Um <code>raise()</code> (ou uma exceção, ou uma consulta que falha) em <code>_after*</code> também desfaz o registro recém-gravado.</li>
+<li>O que sai do banco (e-mails, chamadas a outras APIs, arquivos) <strong>não</strong> é desfeito. Faça isso no final de <code>_after*</code>, quando todas as suas gravações tiverem terminado bem, ou deixe em uma fila.</li>
+</ul>
+<p>Se uma consulta falha, o Ragnos mostra uma mensagem clara no lugar do erro técnico, igual em MySQL/MariaDB, PostgreSQL, SQLite, Oracle, Firebird e SQL Server: chave estrangeira ("Não é possível excluir: existem outros registros que dependem deste." / "Um dos valores relacionados não existe no seu catálogo."), valor duplicado, <code>NOT NULL</code>, texto longo demais, número fora do intervalo ou formato inválido. O detalhe fica em <code>writable/logs/</code>.</p>
+</div>
+<hr/>
+<h2 id="ferramentas-e-conceitos-fundamentais">Ferramentas e conceitos fundamentais</h2>
+<p>Antes de escrever funções específicas, é importante conhecer as ferramentas que o Ragnos oferece dentro dos hooks para interagir com os dados e o fluxo da aplicação.</p>
+<h3 id="1-estrutura-basica">1. Estrutura básica</h3>
+<p>Os hooks do tipo <code>_before*</code> (Insert e Update) recebem por referência o array <code>$data</code>, o que permite modificar os valores antes que cheguem ao banco de dados. Se você não precisa modificar dados, em alguns casos pode omitir o argumento ou não usá-lo.</p>
+<div class="highlight"><pre><span></span><code><a href="#__codelineno-0-1" id="__codelineno-0-1" name="__codelineno-0-1"></a><span class="x">// Hook com manipulação de dados (por referência)</span>
+<a href="#__codelineno-0-2" id="__codelineno-0-2" name="__codelineno-0-2"></a><span class="x">public function _beforeInsert(&amp;$data)</span>
+<a href="#__codelineno-0-3" id="__codelineno-0-3" name="__codelineno-0-3"></a><span class="x">{</span>
+<a href="#__codelineno-0-4" id="__codelineno-0-4" name="__codelineno-0-4"></a><span class="x">    $data['criado_em'] = date('Y-m-d');</span>
+<a href="#__codelineno-0-5" id="__codelineno-0-5" name="__codelineno-0-5"></a><span class="x">}</span>
+</code></pre></div>
+<h3 id="2-acesso-a-valores-newvalue-e-oldvalue">2. Acesso a valores: <code>newValue()</code> e <code>oldValue()</code></h3>
+<p>Para facilitar a lógica de negócio, o Ragnos oferece funções helper para inspecionar o estado dos dados:</p>
+<ul>
+<li><strong><code>newValue('campo')</code></strong>: Valor que se está tentando salvar (payload da requisição). Em um campo <code>addSearch</code> é a chave, não o texto que se vê no formulário.</li>
+<li><strong><code>oldValue('campo')</code></strong>: Valor original que já existe no banco de dados (antes da modificação). Em <code>_beforeUpdate()</code> e <code>_afterUpdate()</code> ele é lido do registro salvo, não da requisição, por isso você pode apoiar nele uma regra de negócio. Em um campo <code>addSearch</code> é a chave. Os campos calculados (<code>query</code>) não estão na tabela: consulte-os de novo se uma regra depende deles.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Helper</th>
+<th style="text-align: center;">Insert</th>
+<th style="text-align: center;">Update</th>
+<th style="text-align: center;">Delete</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>newValue()</code></td>
+<td style="text-align: center;">✅</td>
+<td style="text-align: center;">✅</td>
+<td style="text-align: center;">❌</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>oldValue()</code></td>
+<td style="text-align: center;">❌</td>
+<td style="text-align: center;">✅</td>
+<td style="text-align: center;">✅</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition tip">
+<p class="admonition-title">ID recém-inserido em <code>_afterInsert()</code></p>
+<p>Depois de um insert, <code>newValue('&lt;chave primária&gt;')</code> devolve o ID gerado. O Ragnos o expõe com o helper <code>setInputOverride()</code> em vez de escrever em <code>$_POST</code>. Se você precisa que os seus próprios hooks compartilhem um valor calculado com o resto da gravação, use <code>setInputOverride('campo', $valor)</code>; os valores são descartados ao iniciar cada gravação.</p>
+</div>
+<h3 id="3-deteccao-de-mudancas-fieldhaschanged">3. Detecção de mudanças: <code>fieldHasChanged()</code></h3>
+<p>Útil especialmente em atualizações, para executar ações só se um campo específico foi modificado.</p>
+<div class="highlight"><pre><span></span><code><a href="#__codelineno-1-1" id="__codelineno-1-1" name="__codelineno-1-1"></a><span class="x">if (fieldHasChanged('status')) {</span>
+<a href="#__codelineno-1-2" id="__codelineno-1-2" name="__codelineno-1-2"></a><span class="x">    // Enviar notificação de mudança de status</span>
+<a href="#__codelineno-1-3" id="__codelineno-1-3" name="__codelineno-1-3"></a><span class="x">}</span>
+</code></pre></div>
+<p>A API e o servidor MCP permitem enviar <strong>só os campos que mudam</strong>. Um campo que a requisição não menciona não mudou, por isso <code>fieldHasChanged()</code> responde <code>false</code>:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">A requisição traz</th>
+<th style="text-align: center;"><code>fieldHasChanged('status')</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>status</code> com outro valor (ou vazio)</td>
+<td style="text-align: center;"><code>true</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>status</code> com o mesmo valor</td>
+<td style="text-align: center;"><code>false</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Outros campos, sem <code>status</code></td>
+<td style="text-align: center;"><code>false</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Um arquivo novo ou a ordem de excluí-lo (campos de arquivo)</td>
+<td style="text-align: center;"><code>true</code></td>
+</tr>
+</tbody>
+</table>
+<div class="admonition warning">
+<p class="admonition-title">Não compare <code>newValue()</code> com <code>oldValue()</code> à mão</p>
+<p><code>newValue('status')</code> devolve <code>null</code> quando o campo não vem na requisição. <code>newValue('status') !== oldValue('status')</code> funciona no formulário, que envia todos os campos, mas em uma atualização parcial pela API vê uma mudança que não existe. <code>fieldHasChanged()</code> já distingue os dois casos.</p>
+</div>
+<h3 id="4-interrupcao-segura-raise">4. Interrupção segura: <code>raise()</code></h3>
+<p>Se você precisa parar uma operação por causa de uma regra de negócio, use <code>raise()</code>. Isso interrompe o processo e mostra uma mensagem de erro ao usuário, evitando que a operação CRUD continue.</p>
+<div class="highlight"><pre><span></span><code><a href="#__codelineno-2-1" id="__codelineno-2-1" name="__codelineno-2-1"></a><span class="x">if (oldValue('locked') == 1) {</span>
+<a href="#__codelineno-2-2" id="__codelineno-2-2" name="__codelineno-2-2"></a><span class="x">    raise('Não é possível modificar um registro bloqueado.');</span>
+<a href="#__codelineno-2-3" id="__codelineno-2-3" name="__codelineno-2-3"></a><span class="x">}</span>
+</code></pre></div>
+<div class="admonition tip">
+<p class="admonition-title">Nota de design</p>
+<p><code>raise()</code> é preferível a <code>throw new Exception</code> para erros de validação lógica ("soft errors") que o usuário deve corrigir.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Refatoração e organização</p>
+<p>Embora o Ragnos <strong>não obrigue você</strong> a criar classes externas para as funções dos hooks (a lógica pode ser escrita diretamente no controlador), se as <strong>regras de negócio são suficientemente complexas</strong>, é conveniente e recomendável refatorá-las em <strong>modelos</strong>, <strong>bibliotecas</strong> ou <strong>serviços</strong> dedicados. Isso ajuda a manter o código organizado, reutilizável e mais fácil de manter.</p>
+</div>
+<hr/>
+<h2 id="hooks-de-insercao">Hooks de inserção</h2>
+<p>Estes hooks são executados durante a criação de novos registros.</p>
+<h3 id="_beforeinsertdata"><code>_beforeInsert(&amp;$data)</code></h3>
+<p>É executado <strong>antes</strong> do INSERT. Recebe <code>$data</code> por referência.</p>
+<p><strong>Usos comuns:</strong></p>
+<ul>
+<li>Inicializar valores automáticos (datas, UUIDs).</li>
+<li>Normalizar dados (maiúsculas, formatos).</li>
+<li>Validações personalizadas do payload.</li>
+</ul>
+<div class="highlight"><pre><span></span><code><a href="#__codelineno-3-1" id="__codelineno-3-1" name="__codelineno-3-1"></a><span class="x">public function _beforeInsert(&amp;$data)</span>
+<a href="#__codelineno-3-2" id="__codelineno-3-2" name="__codelineno-3-2"></a><span class="x">{</span>
+<a href="#__codelineno-3-3" id="__codelineno-3-3" name="__codelineno-3-3"></a><span class="x">    // Atribuir a data de criação manualmente</span>
+<a href="#__codelineno-3-4" id="__codelineno-3-4" name="__codelineno-3-4"></a><span class="x">    $data['created_at'] = date('Y-m-d H:i:s');</span>
+<a href="#__codelineno-3-5" id="__codelineno-3-5" name="__codelineno-3-5"></a>
+<a href="#__codelineno-3-6" id="__codelineno-3-6" name="__codelineno-3-6"></a><span class="x">    // Forçar maiúsculas na sigla do estado</span>
+<a href="#__codelineno-3-7" id="__codelineno-3-7" name="__codelineno-3-7"></a><span class="x">    if (isset($data['uf'])) {</span>
+<a href="#__codelineno-3-8" id="__codelineno-3-8" name="__codelineno-3-8"></a><span class="x">        $data['uf'] = strtoupper($data['uf']);</span>
+<a href="#__codelineno-3-9" id="__codelineno-3-9" name="__codelineno-3-9"></a><span class="x">    }</span>
+<a href="#__codelineno-3-10" id="__codelineno-3-10" name="__codelineno-3-10"></a><span class="x">}</span>
+</code></pre></div>
+<div class="admonition tip">
+<p class="admonition-title">O próximo número</p>
+<p>Com uma coluna que é chave primária ou tem índice único, o hook pode calcular o número sequencial com <code>MAX + 1</code>. Se outra pessoa pegar esse número um instante antes, o Ragnos desfaz a tentativa e chama <code>_beforeInsert()</code> de novo. Por isso este hook pode ser executado mais de uma vez em uma mesma gravação: deixe os e-mails e as chamadas externas para <code>_afterInsert()</code>.</p>
+</div>
+<h3 id="_afterinsert"><code>_afterInsert()</code></h3>
+<p>É executado <strong>depois</strong> de um INSERT bem-sucedido, ainda dentro da transação.</p>
+<p><strong>Usos comuns:</strong></p>
+<ul>
+<li>Gravar registros relacionados (com o ID recém-gerado).</li>
+<li>Envio de notificações de boas-vindas (no final do hook: elas não podem ser desfeitas).</li>
+</ul>
+<div class="highlight"><pre><span></span><code><a href="#__codelineno-4-1" id="__codelineno-4-1" name="__codelineno-4-1"></a><span class="x">public function _afterInsert()</span>
+<a href="#__codelineno-4-2" id="__codelineno-4-2" name="__codelineno-4-2"></a><span class="x">{</span>
+<a href="#__codelineno-4-3" id="__codelineno-4-3" name="__codelineno-4-3"></a><span class="x">    // newValue() com a chave primária devolve o ID recém-gerado</span>
+<a href="#__codelineno-4-4" id="__codelineno-4-4" name="__codelineno-4-4"></a><span class="x">    log_message('info', 'Novo usuário registrado com ID ' . newValue('usu_id'));</span>
+<a href="#__codelineno-4-5" id="__codelineno-4-5" name="__codelineno-4-5"></a><span class="x">}</span>
+</code></pre></div>
+<hr/>
+<h2 id="hooks-de-atualizacao">Hooks de atualização</h2>
+<p>Estes hooks tratam a modificação de registros existentes. É onde reside a maior parte da lógica de negócio complexa.</p>
+<h3 id="_beforeupdatedata"><code>_beforeUpdate(&amp;$data)</code></h3>
+<p>É executado <strong>antes</strong> do UPDATE. Recebe <code>$data</code> com os campos a atualizar.</p>
+<p><strong>Usos comuns:</strong></p>
+<ul>
+<li>Validações de transição de status.</li>
+<li>Registrar metadados de edição (<code>updated_by</code>).</li>
+<li>Proteção de campos críticos.</li>
+</ul>
+<div class="highlight"><pre><span></span><code><a href="#__codelineno-5-1" id="__codelineno-5-1" name="__codelineno-5-1"></a><span class="x">public function _beforeUpdate(&amp;$data)</span>
+<a href="#__codelineno-5-2" id="__codelineno-5-2" name="__codelineno-5-2"></a><span class="x">{</span>
+<a href="#__codelineno-5-3" id="__codelineno-5-3" name="__codelineno-5-3"></a><span class="x">    // Registrar quem modificou o registro</span>
+<a href="#__codelineno-5-4" id="__codelineno-5-4" name="__codelineno-5-4"></a><span class="x">    $data['updated_by'] = session('user_id');</span>
+<a href="#__codelineno-5-5" id="__codelineno-5-5" name="__codelineno-5-5"></a>
+<a href="#__codelineno-5-6" id="__codelineno-5-6" name="__codelineno-5-6"></a><span class="x">    // Validar a regra de negócio: não reabrir tarefas concluídas</span>
+<a href="#__codelineno-5-7" id="__codelineno-5-7" name="__codelineno-5-7"></a><span class="x">    if (oldValue('status') === 'completed' &amp;&amp; newValue('status') === 'pending') {</span>
+<a href="#__codelineno-5-8" id="__codelineno-5-8" name="__codelineno-5-8"></a><span class="x">        raise('Não é possível reabrir uma tarefa concluída.');</span>
+<a href="#__codelineno-5-9" id="__codelineno-5-9" name="__codelineno-5-9"></a><span class="x">    }</span>
+<a href="#__codelineno-5-10" id="__codelineno-5-10" name="__codelineno-5-10"></a><span class="x">}</span>
+</code></pre></div>
+<h3 id="_afterupdate"><code>_afterUpdate()</code></h3>
+<p>É executado <strong>depois</strong> de um UPDATE bem-sucedido, ainda dentro da transação.</p>
+<p><strong>Usos comuns:</strong></p>
+<ul>
+<li>Invalidar o cache.</li>
+<li>Recalcular dados dependentes em outras tabelas.</li>
+</ul>
+<div class="highlight"><pre><span></span><code><a href="#__codelineno-6-1" id="__codelineno-6-1" name="__codelineno-6-1"></a><span class="x">public function _afterUpdate()</span>
+<a href="#__codelineno-6-2" id="__codelineno-6-2" name="__codelineno-6-2"></a><span class="x">{</span>
+<a href="#__codelineno-6-3" id="__codelineno-6-3" name="__codelineno-6-3"></a><span class="x">    // Se o limite de crédito mudou, invalidar o cache dos extratos de conta</span>
+<a href="#__codelineno-6-4" id="__codelineno-6-4" name="__codelineno-6-4"></a><span class="x">    if (fieldHasChanged('creditLimit')) {</span>
+<a href="#__codelineno-6-5" id="__codelineno-6-5" name="__codelineno-6-5"></a><span class="x">        \Config\Services::cache()-&gt;delete('estadosdecuenta');</span>
+<a href="#__codelineno-6-6" id="__codelineno-6-6" name="__codelineno-6-6"></a><span class="x">    }</span>
+<a href="#__codelineno-6-7" id="__codelineno-6-7" name="__codelineno-6-7"></a><span class="x">}</span>
+</code></pre></div>
+<hr/>
+<h2 id="hooks-de-exclusao">Hooks de exclusão</h2>
+<p>Tratam a exclusão de informações.</p>
+<h3 id="_beforedelete"><code>_beforeDelete()</code></h3>
+<p>É executado <strong>antes</strong> do DELETE.</p>
+<p><strong>Usos comuns:</strong></p>
+<ul>
+<li>Validar dependências (integridade referencial manual).</li>
+<li>Evitar a exclusão de registros do sistema.</li>
+</ul>
+<div class="highlight"><pre><span></span><code><a href="#__codelineno-7-1" id="__codelineno-7-1" name="__codelineno-7-1"></a><span class="x">public function _beforeDelete()</span>
+<a href="#__codelineno-7-2" id="__codelineno-7-2" name="__codelineno-7-2"></a><span class="x">{</span>
+<a href="#__codelineno-7-3" id="__codelineno-7-3" name="__codelineno-7-3"></a><span class="x">    // Proteger o usuário Administrador (ID 1)</span>
+<a href="#__codelineno-7-4" id="__codelineno-7-4" name="__codelineno-7-4"></a><span class="x">    if (oldValue('usu_id') == 1) {</span>
+<a href="#__codelineno-7-5" id="__codelineno-7-5" name="__codelineno-7-5"></a><span class="x">        raise('Não é possível excluir o usuário administrador principal.');</span>
+<a href="#__codelineno-7-6" id="__codelineno-7-6" name="__codelineno-7-6"></a><span class="x">    }</span>
+<a href="#__codelineno-7-7" id="__codelineno-7-7" name="__codelineno-7-7"></a>
+<a href="#__codelineno-7-8" id="__codelineno-7-8" name="__codelineno-7-8"></a><span class="x">    // Verificar relações manualmente (por exemplo, pedidos registrados pelo usuário)</span>
+<a href="#__codelineno-7-9" id="__codelineno-7-9" name="__codelineno-7-9"></a><span class="x">    $pedidos = db_connect()-&gt;table('pedidos')</span>
+<a href="#__codelineno-7-10" id="__codelineno-7-10" name="__codelineno-7-10"></a><span class="x">        -&gt;where('usuario_id', oldValue('usu_id'))</span>
+<a href="#__codelineno-7-11" id="__codelineno-7-11" name="__codelineno-7-11"></a><span class="x">        -&gt;countAllResults();</span>
+<a href="#__codelineno-7-12" id="__codelineno-7-12" name="__codelineno-7-12"></a>
+<a href="#__codelineno-7-13" id="__codelineno-7-13" name="__codelineno-7-13"></a><span class="x">    if ($pedidos &gt; 0) {</span>
+<a href="#__codelineno-7-14" id="__codelineno-7-14" name="__codelineno-7-14"></a><span class="x">        raise('Não é possível excluir o registro porque ele tem dados associados.');</span>
+<a href="#__codelineno-7-15" id="__codelineno-7-15" name="__codelineno-7-15"></a><span class="x">    }</span>
+<a href="#__codelineno-7-16" id="__codelineno-7-16" name="__codelineno-7-16"></a><span class="x">}</span>
+</code></pre></div>
+<h3 id="_afterdelete"><code>_afterDelete()</code></h3>
+<p>É executado <strong>depois</strong> do DELETE, ainda dentro da transação.</p>
+<p><strong>Usos comuns:</strong></p>
+<ul>
+<li>Limpeza de arquivos anexos (imagens, documentos), no final do hook: um arquivo apagado não volta se a transação falhar.</li>
+<li>Logs de atividade.</li>
+</ul>
+<div class="highlight"><pre><span></span><code><a href="#__codelineno-8-1" id="__codelineno-8-1" name="__codelineno-8-1"></a><span class="x">public function _afterDelete()</span>
+<a href="#__codelineno-8-2" id="__codelineno-8-2" name="__codelineno-8-2"></a><span class="x">{</span>
+<a href="#__codelineno-8-3" id="__codelineno-8-3" name="__codelineno-8-3"></a><span class="x">    log_message('info', 'Registro excluído corretamente.');</span>
+<a href="#__codelineno-8-4" id="__codelineno-8-4" name="__codelineno-8-4"></a><span class="x">}</span>
+</code></pre></div>
+<h3 id="_afterrestorerecord"><code>_afterRestore($record)</code></h3>
+<p>É executado quando um administrador <a href="../auditlog/#restaurar-um-registro-excluido">restaura um registro excluído</a> a partir da auditoria, dentro da transação. <code>$record</code> é a linha que voltou à tabela. Os hooks de inclusão <strong>não</strong> são executados, para não lhe dar outro número nem contá-lo duas vezes: repita aqui o que o seu <code>_afterDelete()</code> desfez. Com <code>raise()</code> a restauração é cancelada.</p>
+<div class="highlight"><pre><span></span><code><a href="#__codelineno-9-1" id="__codelineno-9-1" name="__codelineno-9-1"></a><span class="x">public function _afterRestore(array $record)</span>
+<a href="#__codelineno-9-2" id="__codelineno-9-2" name="__codelineno-9-2"></a><span class="x">{</span>
+<a href="#__codelineno-9-3" id="__codelineno-9-3" name="__codelineno-9-3"></a><span class="x">    $this-&gt;atualizarTotal($record['orderNumber']);</span>
+<a href="#__codelineno-9-4" id="__codelineno-9-4" name="__codelineno-9-4"></a><span class="x">}</span>
+</code></pre></div>
+<hr/>
+<h2 id="estudo-de-caso-criptografia-de-senhas">Estudo de caso: criptografia de senhas</h2>
+<p>Este exemplo real mostra como combinar hooks para tratar as senhas dos usuários de forma segura.</p>
+<div class="highlight"><pre><span></span><code><a href="#__codelineno-10-1" id="__codelineno-10-1" name="__codelineno-10-1"></a><span class="x">// Ao criar, a senha é SEMPRE criptografada</span>
+<a href="#__codelineno-10-2" id="__codelineno-10-2" name="__codelineno-10-2"></a><span class="x">public function _beforeInsert(&amp;$userData)</span>
+<a href="#__codelineno-10-3" id="__codelineno-10-3" name="__codelineno-10-3"></a><span class="x">{</span>
+<a href="#__codelineno-10-4" id="__codelineno-10-4" name="__codelineno-10-4"></a><span class="x">    $userData['usu_pword'] = \App\Libraries\Passwords::hash($userData['usu_pword']);</span>
+<a href="#__codelineno-10-5" id="__codelineno-10-5" name="__codelineno-10-5"></a><span class="x">}</span>
+<a href="#__codelineno-10-6" id="__codelineno-10-6" name="__codelineno-10-6"></a>
+<a href="#__codelineno-10-7" id="__codelineno-10-7" name="__codelineno-10-7"></a><span class="x">// Ao editar, SÓ é criptografada se o usuário digitou uma nova senha</span>
+<a href="#__codelineno-10-8" id="__codelineno-10-8" name="__codelineno-10-8"></a><span class="x">public function _beforeUpdate(&amp;$userData)</span>
+<a href="#__codelineno-10-9" id="__codelineno-10-9" name="__codelineno-10-9"></a><span class="x">{</span>
+<a href="#__codelineno-10-10" id="__codelineno-10-10" name="__codelineno-10-10"></a><span class="x">    if (isset($userData['usu_pword'])) {</span>
+<a href="#__codelineno-10-11" id="__codelineno-10-11" name="__codelineno-10-11"></a><span class="x">        $userData['usu_pword'] = \App\Libraries\Passwords::hash($userData['usu_pword']);</span>
+<a href="#__codelineno-10-12" id="__codelineno-10-12" name="__codelineno-10-12"></a><span class="x">    }</span>
+<a href="#__codelineno-10-13" id="__codelineno-10-13" name="__codelineno-10-13"></a><span class="x">}</span>
+</code></pre></div>
+<p><strong>Explicação:</strong></p>
+<ol>
+<li>Em <code>_beforeInsert</code>, a senha sempre vem em texto puro, por isso é criptografada incondicionalmente.</li>
+<li>Em <code>_beforeUpdate</code>, a senha só chega em <code>$userData</code> se o usuário digitou uma nova: um campo do tipo <code>password</code> nunca envia o hash ao formulário e, se ficar vazio, não é tocado. Por isso basta <code>isset()</code>; <code>fieldHasChanged()</code> não serve aqui: se a requisição traz a senha vazia, ele a compara com o hash salvo, considera que mudou e você criptografaria uma senha vazia.</li>
+<li><code>Passwords::hash()</code> usa o <code>password_hash()</code> do PHP (bcrypt). As contas criadas com versões anteriores do Ragnos (md5) continuam funcionando, e seu hash se atualiza sozinho no próximo login.</li>
+</ol>
+<hr/>
+<h2 id="hooks-de-interface-ui">Hooks de interface (UI)</h2>
+<p>O Ragnos também permite intervir na interface visual gerada.</p>
+<h3 id="_customformdatafooterid"><code>_customFormDataFooter($id)</code></h3>
+<p>Insere HTML ou scripts no rodapé do formulário de edição. Recebe o identificador do registro que está sendo editado.</p>
+<div class="highlight"><pre><span></span><code><a href="#__codelineno-11-1" id="__codelineno-11-1" name="__codelineno-11-1"></a><span class="x">protected function _customFormDataFooter($id)</span>
+<a href="#__codelineno-11-2" id="__codelineno-11-2" name="__codelineno-11-2"></a><span class="x">{</span>
+<a href="#__codelineno-11-3" id="__codelineno-11-3" name="__codelineno-11-3"></a><span class="x">    // Devolvemos uma view parcial</span>
+<a href="#__codelineno-11-4" id="__codelineno-11-4" name="__codelineno-11-4"></a><span class="x">    return view('tienda/detalhe_pedidos', ['orderId' =&gt; $id]);</span>
+<a href="#__codelineno-11-5" id="__codelineno-11-5" name="__codelineno-11-5"></a><span class="x">}</span>
+</code></pre></div>
+<p>Em um registro novo, <code>$id</code> vale <code>'new'</code>; devolva <code>''</code> se ainda não há nada para mostrar.</p>
+<p><strong>Em um mestre com detalhes</strong>, o rodapé não é empilhado abaixo das abas: ele se torna a primeira aba, <strong>Resumo</strong>, antes dos detalhes (veja <a href="../../datasets/maestro-detalle/#o-rodape-como-primeira-aba">Mestre-detalhe</a>). Para mudar o rótulo ou voltar ao comportamento anterior:</p>
+<div class="highlight"><pre><span></span><code><a href="#__codelineno-12-1" id="__codelineno-12-1" name="__codelineno-12-1"></a><span class="x">$this-&gt;setFooterTab('Estatísticas'); // outro rótulo</span>
+<a href="#__codelineno-12-2" id="__codelineno-12-2" name="__codelineno-12-2"></a><span class="x">$this-&gt;setFooterTab(false);          // abaixo do formulário, como sem detalhes</span>
+</code></pre></div>
+<hr/>
+<h2 id="boas-praticas">Boas práticas</h2>
+<div class="admonition success">
+<p class="admonition-title">Recomendado</p>
+<p><strong>Mantenha os hooks pequenos:</strong> A lógica complexa deve ir para serviços ou bibliotecas.</p>
+<p><strong>Documente os efeitos colaterais:</strong> Se um hook altera outra tabela, deixe um comentário claro.</p>
+<p><strong>Use <code>raise()</code></strong> para erros de validação em vez de exceções duras.</p>
+</div>
+<div class="admonition fail">
+<p class="admonition-title">A evitar</p>
+<p><strong>Não substitua o controlador:</strong> Os hooks são para <em>estender</em>, não para reescrever o fluxo CRUD.</p>
+<p><strong>Cuidado com o SQL manual:</strong> Tente usar os modelos sempre que possível.</p>
+</div>
+<hr/>
+<h2 id="filosofia">Filosofia</h2>
+<p>Os hooks no Ragnos permitem <strong>estender sem quebrar</strong>:</p>
+<ul>
+<li><strong>Desacoplamento:</strong> Não acoplam lógica de negócio rígida ao mecanismo CRUD genérico.</li>
+<li><strong>Declarativo:</strong> Mantêm o enfoque de configuração sobre programação.</li>
+<li><strong>Manutenibilidade:</strong> Separam claramente a responsabilidade "O que salvar" de "O que fazer quando se salva".</li>
+</ul>
+<div class="admonition quote">
+<p class="admonition-title">Filosofia Ragnos</p>
+<p><strong>No Ragnos, os hooks não controlam o fluxo: eles reagem ao domínio.</strong></p>
+</div></div>
+</div>
+</div>
+<footer class="col-md-12">
+<hr/>
+<p>Documentação construída com <a href="https://www.mkdocs.org/">MkDocs</a>.</p>
+</footer>
+<script src="../../../js/bootstrap.bundle.min.js"></script>
+<script>
+            var base_url = "../../..",
+                shortcuts = {"help": 191, "next": 78, "previous": 80, "search": 83};
+        </script>
+<script src="../../../js/base.js"></script>
+<script src="../../../back_particles.js"></script>
+<script src="../../../search/main.js"></script>
+<div aria-hidden="true" aria-labelledby="searchModalLabel" class="modal" id="mkdocs_search_modal" role="dialog" tabindex="-1">
+<div class="modal-dialog modal-lg">
+<div class="modal-content">
+<div class="modal-header">
+<h4 class="modal-title" id="searchModalLabel">Buscar</h4>
+<button aria-label="Fechar" class="btn-close" data-bs-dismiss="modal" type="button"></button>
+</div>
+<div class="modal-body">
+<p>A partir daqui você pode buscar pelo documento. Digite os termos de pesquisa abaixo.</p>
+<form>
+<div class="form-group">
+<input class="form-control" id="mkdocs-search-query" placeholder="Buscando..." title="Digite o termo a ser buscado aqui" type="search"/>
+</div>
+</form>
+<div data-no-results-text="Não foram encontrados resultados" id="mkdocs-search-results"></div>
+</div>
+<div class="modal-footer">
+</div>
+</div>
+</div>
+</div><div aria-hidden="true" aria-labelledby="keyboardModalLabel" class="modal" id="mkdocs_keyboard_modal" role="dialog" tabindex="-1">
+<div class="modal-dialog">
+<div class="modal-content">
+<div class="modal-header">
+<h4 class="modal-title" id="keyboardModalLabel">Atalhos de teclado</h4>
+<button aria-label="Fechar" class="btn-close" data-bs-dismiss="modal" type="button"></button>
+</div>
+<div class="modal-body">
+<table class="table">
+<thead>
+<tr>
+<th style="width: 20%;">Teclas</th>
+<th>Ação</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="help shortcut"><kbd>?</kbd></td>
+<td>Abrir esta ajuda</td>
+</tr>
+<tr>
+<td class="next shortcut"><kbd>n</kbd></td>
+<td>Próxima página</td>
+</tr>
+<tr>
+<td class="prev shortcut"><kbd>p</kbd></td>
+<td>Página anterior</td>
+</tr>
+<tr>
+<td class="search shortcut"><kbd>s</kbd></td>
+<td>Buscar</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="modal-footer">
+</div>
+</div>
+</div>
+</div>
+<script type="module">import mermaid from "https://unpkg.com/mermaid@10.6.1/dist/mermaid.esm.min.mjs";
+mermaid.initialize({});</script></body>
+</html>

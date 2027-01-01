@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-bs-theme="light">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        
+        
+        <link rel="canonical" href="https://ragnos.build/docs/pt/fundamentos/novedades/">
+        <link rel="shortcut icon" href="../../../img/favicon.ico">
+        <title>Novidades da 2.0 - Ragnos Docs</title>
+        <link href="../../../css/bootstrap.min.css" rel="stylesheet">
+        <link href="../../../css/fontawesome.min.css" rel="stylesheet">
+        <link href="../../../css/brands.min.css" rel="stylesheet">
+        <link href="../../../css/solid.min.css" rel="stylesheet">
+        <link href="../../../css/v4-font-face.min.css" rel="stylesheet">
+        <link href="../../../css/base.css" rel="stylesheet">
+        <link id="hljs-light" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/panda-syntax-dark.min.css" >
+        <link id="hljs-dark" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github-dark.min.css" disabled>
+        <link href="../../../css/ragnos_style.css" rel="stylesheet">
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+        <script>hljs.highlightAll();</script>
+<!-- Google tag (gtag.js) -->
+<script
+  async
+  src="https://www.googletagmanager.com/gtag/js?id=G-JGEDJD0GZP"
+></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() {
+    dataLayer.push(arguments);
+  }
+  gtag("js", new Date());
+
+  gtag("config", "G-JGEDJD0GZP");
+</script>
+  
+    </head>
+
+    <body>
+        <div class="navbar fixed-top navbar-expand-lg navbar-dark bg-primary">
+            <div class="container">
+                <a class="navbar-brand" href="../../">Ragnos Docs</a>
+                <!-- Expander button -->
+                <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar-collapse" aria-controls="navbar-collapse" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <!-- Expanded navigation -->
+                <div id="navbar-collapse" class="navbar-collapse collapse">
+                        <!-- Main navigation -->
+                        <ul class="nav navbar-nav">
+                            <li class="nav-item">
+                                <a href="../../" class="nav-link">Início</a>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle active" aria-current="page" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Fundamentos</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="./" class="dropdown-item active" aria-current="page">Novidades da 2.0</a>
+</li>
+                                    
+<li>
+    <a href="../instalacion/" class="dropdown-item">Instalação</a>
+</li>
+                                    
+<li>
+    <a href="../primeros_pasos/" class="dropdown-item">Primeiros Passos</a>
+</li>
+                                    
+<li>
+    <a href="../base_de_datos_demo/" class="dropdown-item">Banco de Dados Demo</a>
+</li>
+                                    
+<li>
+    <a href="../configuracion/" class="dropdown-item">Configuração</a>
+</li>
+                                    
+<li>
+    <a href="../plantilla/" class="dropdown-item">Gerador CLI</a>
+</li>
+                                    
+<li>
+    <a href="../actualizacion/" class="dropdown-item">Atualizar o Ragnos</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Datasets e Modelos</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../datasets/datasets/" class="dropdown-item">Criando Datasets</a>
+</li>
+                                    
+<li>
+    <a href="../../datasets/campos/" class="dropdown-item">Referência de Campos</a>
+</li>
+                                    
+<li>
+    <a href="../../datasets/guia_RQueryController/" class="dropdown-item">Consultas Avançadas (RQuery)</a>
+</li>
+                                    
+<li>
+    <a href="../../datasets/maestro-detalle/" class="dropdown-item">Mestre-Detalhe</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Backend Avançado</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../avanzado/guia_modo_api/" class="dropdown-item">Modo API</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/helpers/" class="dropdown-item">Helpers e Utilitários</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/hooks/" class="dropdown-item">Hooks e eventos</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/autenticacion_integrada/" class="dropdown-item">Autenticação</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/auditlog/" class="dropdown-item">Audit Log</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/server_side_events/" class="dropdown-item">Server Side Events</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/reportes_automaticos/" class="dropdown-item">Relatórios Automáticos</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/rendimiento/" class="dropdown-item">Desempenho</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/despliegue/" class="dropdown-item">Implantação</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/respaldos/" class="dropdown-item">Backups e recuperação</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/postgresql/" class="dropdown-item">PostgreSQL</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/sqlite/" class="dropdown-item">SQLite</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/oracle/" class="dropdown-item">Oracle</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/firebird/" class="dropdown-item">Firebird</a>
+</li>
+                                    
+<li>
+    <a href="../../avanzado/sqlserver/" class="dropdown-item">SQL Server</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Frontend e Relatórios</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../frontend/personalizacion_ui/" class="dropdown-item">Personalização da UI</a>
+</li>
+                                    
+<li>
+    <a href="../../frontend/accesibilidad/" class="dropdown-item">Acessibilidade e celular</a>
+</li>
+                                    
+<li>
+    <a href="../../frontend/reportes_simples/" class="dropdown-item">Relatórios Simples</a>
+</li>
+                                    
+<li>
+    <a href="../../frontend/tableros/" class="dropdown-item">Dashboards</a>
+</li>
+                                    
+<li>
+    <a href="../../frontend/funciones_javascript/" class="dropdown-item">Funções JavaScript</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown"  aria-expanded="false">Ferramentas</a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../../herramientas/pyrostudio/" class="dropdown-item">PyroStudio</a>
+</li>
+                                    
+<li>
+    <a href="../../herramientas/asistentes_ia/" class="dropdown-item">Assistentes de IA</a>
+</li>
+                                    
+<li>
+    <a href="../../herramientas/chat/" class="dropdown-item">Chat com IA integrado</a>
+</li>
+                                    
+<li>
+    <a href="../../herramientas/mcp/" class="dropdown-item">Servidor MCP</a>
+</li>
+                                    
+<li>
+    <a href="../../herramientas/devtools/" class="dropdown-item">Extensão para Chrome</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="nav-item">
+                                <a href="https://ragnos.build" class="nav-link">🏠 Site</a>
+                            </li>
+                        </ul>
+
+                    <ul class="nav navbar-nav ms-md-auto">
+                        <li class="nav-item">
+                            <a href="#" class="nav-link" data-bs-toggle="modal" data-bs-target="#mkdocs_search_modal">
+                                <i class="fa fa-search"></i> Buscar
+                            </a>
+                        </li>
+                            <li class="nav-item">
+                                <a rel="prev" href="../../" class="nav-link">
+                                    <i class="fa fa-arrow-left"></i> Anterior
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a rel="next" href="../instalacion/" class="nav-link">
+                                    Seguinte <i class="fa fa-arrow-right"></i>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="https://github.com/cgarciagl/ragnos" class="nav-link"><i class="fa-brands fa-github"></i> GitHub</a>
+                            </li>
+<li class="nav-item dropdown">
+  <a href="#" class="nav-link dropdown-toggle" role="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Idioma / Language">
+    <i class="fa fa-globe"></i> PT
+  </a>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><a href="../../../fundamentos/novedades/" lang="es" class="dropdown-item">Español</a></li>
+    <li><a href="../../../en/fundamentos/novedades/" lang="en" class="dropdown-item">English</a></li>
+    <li><a href="./" lang="pt" class="dropdown-item active">Português</a></li>
+  </ul>
+</li>
+
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="row">
+                    <div class="col-md-3"><div class="navbar-expand-md bs-sidebar hidden-print affix" role="complementary">
+    <div class="navbar-header">
+        <button type="button" class="navbar-toggler collapsed" data-bs-toggle="collapse" data-bs-target="#toc-collapse" title="Tabela de Conteúdos">
+            <span class="fa fa-angle-down"></span>
+        </button>
+    </div>
+
+    
+    <div id="toc-collapse" class="navbar-collapse collapse card bg-body-tertiary">
+        <ul class="nav flex-column">
+            
+            <li class="nav-item" data-bs-level="1"><a href="#novidades-do-ragnos-20" class="nav-link">Novidades do Ragnos 2.0</a>
+              <ul class="nav flex-column">
+            <li class="nav-item" data-bs-level="2"><a href="#bancos-de-dados" class="nav-link">Bancos de dados</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#desenvolvimento-mais-rapido" class="nav-link">Desenvolvimento mais rápido</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#trabalho-com-muitos-registros" class="nav-link">Trabalho com muitos registros</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#seguranca" class="nav-link">Segurança</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#inteligencia-artificial" class="nav-link">Inteligência artificial</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+              </ul>
+            </li>
+        </ul>
+    </div>
+</div></div>
+                    <div class="col-md-9" role="main">
+
+<h1 id="novidades-do-ragnos-20">Novidades do Ragnos 2.0</h1>
+<p>O Ragnos 2.0 é a maior versão até agora e é publicado junto com o <strong>PyroStudio 2.0</strong>. Inclui tudo o que havia sido preparado para a 1.2, que não foi publicada separadamente. Se você vem da 1.1, o guia <a href="../actualizacion/#da-11-para-a-20">Atualizar o Ragnos</a> diz o que copiar para o seu projeto.</p>
+<h2 id="bancos-de-dados">Bancos de dados</h2>
+<table>
+<thead>
+<tr>
+<th>Novidade</th>
+<th>O que oferece</th>
+<th>Onde ler mais</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>PostgreSQL</strong></td>
+<td>O Ragnos funciona igual sobre PostgreSQL 15 ou posterior, com scripts de instalação e demo próprios.</td>
+<td><a href="../../avanzado/postgresql/">PostgreSQL</a></td>
+</tr>
+<tr>
+<td><strong>SQLite</strong></td>
+<td>Um banco em um único arquivo, sem servidor: <code>php spark ragnos:sqlite</code> o cria com dados de exemplo.</td>
+<td><a href="../../avanzado/sqlite/">SQLite</a></td>
+</tr>
+<tr>
+<td><strong>Oracle</strong></td>
+<td>O Ragnos funciona sobre Oracle 19c ou posterior, também sobre esquemas existentes (tabelas de outro esquema, sequências, triggers): <code>php spark ragnos:oracle</code> cria as tabelas e a demo.</td>
+<td><a href="../../avanzado/oracle/">Oracle</a></td>
+</tr>
+<tr>
+<td><strong>Firebird</strong></td>
+<td>O Ragnos funciona sobre Firebird 4.0 ou posterior (driver próprio sobre <code>pdo_firebird</code>), também sobre bancos existentes em MAIÚSCULAS com generator + trigger: <code>php spark ragnos:firebird</code> cria as tabelas e a demo.</td>
+<td><a href="../../avanzado/firebird/">Firebird</a></td>
+</tr>
+<tr>
+<td><strong>SQL Server</strong></td>
+<td>O Ragnos funciona sobre Microsoft SQL Server 2017 ou posterior (<code>Ragnos\Database\SQLSRV</code> sobre <code>sqlsrv</code>), também sobre bancos existentes com esquemas próprios, <code>IDENTITY</code> e <code>BIT</code>: <code>php spark ragnos:sqlserver</code> cria as tabelas e a demo.</td>
+<td><a href="../../avanzado/sqlserver/">SQL Server</a></td>
+</tr>
+<tr>
+<td><strong>Espanhol, inglês e português</strong></td>
+<td>A interface, a demo e os comandos seguem <code>app.defaultLocale</code>; com <code>ragnosconfig.locale = pt_BR</code> os valores monetários são lidos com vírgula decimal.</td>
+<td><a href="../configuracion/#idioma-da-interface">Configuração</a></td>
+</tr>
+<tr>
+<td><strong>Acessibilidade e celular</strong></td>
+<td>Os registros são escolhidos e abertos só com o teclado, os controles têm nome para leitores de tela e as telas cabem em um celular.</td>
+<td><a href="../../frontend/accesibilidad/">Acessibilidade</a></td>
+</tr>
+<tr>
+<td><strong><code>ragnos:doctor</code></strong></td>
+<td>Revisa o PHP, o <code>.env</code>, a conexão, as tabelas, as migrações e a senha de exemplo, e diz como resolver cada problema.</td>
+<td><a href="../instalacion/#se-algo-falhar">Instalação</a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="desenvolvimento-mais-rapido">Desenvolvimento mais rápido</h2>
+<table>
+<thead>
+<tr>
+<th>Novidade</th>
+<th>O que oferece</th>
+<th>Onde ler mais</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Gerador com relações</strong></td>
+<td><code>ragnos:make</code> converte as chaves estrangeiras em <code>addSearch</code>, os <code>TINYINT(1)</code> em switches e, com <code>--menu</code>, adiciona a opção ao menu.</td>
+<td><a href="../plantilla/">Gerador CLI</a></td>
+</tr>
+<tr>
+<td><strong>Menu declarativo</strong></td>
+<td>O menu lateral é montado a partir de <code>app/Config/RagnosMenu.php</code>, sem mexer em código.</td>
+<td><a href="../../frontend/personalizacion_ui/">Personalização da UI</a></td>
+</tr>
+<tr>
+<td><strong><code>--from-spec</code></strong></td>
+<td>Gera um dataset a partir de uma spec JSON; é o que o PyroStudio 2.0 usa para criar datasets com um clique direito.</td>
+<td><a href="../plantilla/">Gerador CLI</a>, <a href="../../herramientas/pyrostudio/">PyroStudio</a></td>
+</tr>
+<tr>
+<td><strong>Campo <code>multiselect</code></strong></td>
+<td>Várias opções de uma lista fixa em um único campo.</td>
+<td><a href="../../datasets/campos/">Campos</a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="trabalho-com-muitos-registros">Trabalho com muitos registros</h2>
+<table>
+<thead>
+<tr>
+<th>Novidade</th>
+<th>O que oferece</th>
+<th>Onde ler mais</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Importar CSV ou Excel</strong></td>
+<td><code>setCanImport()</code> adiciona um botão para enviar um arquivo, revisar as colunas e salvar tudo ou nada, com as validações e os hooks do dataset. Seis modos, os mesmos do PyroStudio: adicionar, atualizar, adicionar ou atualizar, adicionar sem atualizar, excluir e copiar.</td>
+<td><a href="../../datasets/datasets/#importar-de-csv-ou-excel">Datasets</a></td>
+</tr>
+<tr>
+<td><strong>Ações em massa</strong></td>
+<td><code>setBulkActions()</code> e <code>addBulkAction()</code> permitem selecionar linhas e excluí-las, exportá-las ou aplicar a elas uma ação própria.</td>
+<td><a href="../../datasets/datasets/#acoes-em-massa">Datasets</a></td>
+</tr>
+<tr>
+<td><strong>Aviso de conflito</strong></td>
+<td>Se duas pessoas alteram o mesmo campo de um registro, a segunda vê os dois valores e decide, em vez de apagar sem saber a alteração da primeira.</td>
+<td><a href="../../datasets/datasets/#duas-pessoas-no-mesmo-registro">Datasets</a></td>
+</tr>
+<tr>
+<td><strong>Filtros da grade</strong></td>
+<td>Um botão para combinar condições por campo e salvá-las como filtros pessoais, aplicados com um clique.</td>
+<td><a href="../../datasets/datasets/#filtros-da-grade">Datasets</a></td>
+</tr>
+<tr>
+<td><strong>Grupos de campos</strong></td>
+<td><code>setFieldGroups()</code> distribui um formulário longo em abas ou seções com título.</td>
+<td><a href="../../datasets/campos/#grupos-de-campos-setfieldgroups">Campos</a></td>
+</tr>
+<tr>
+<td><strong>Mestre-detalhe renovado</strong></td>
+<td>Vários detalhes por mestre (uma aba cada um), detalhes aninhados até três níveis (<code>setMaxDetailDepth()</code>), formulários de detalhe e buscas em um painel lateral com caminho de volta ao mestre, e o rodapé do formulário como primeira aba <em>Resumo</em> (<code>setFooterTab()</code>).</td>
+<td><a href="../../datasets/maestro-detalle/#detalhes-aninhados-e-protecao-contra-ciclos">Mestre-detalhe</a></td>
+</tr>
+<tr>
+<td><strong>Dashboards declarativos</strong></td>
+<td><code>RDashboardController</code> monta um dashboard com indicadores, gráficos e tabelas a partir de consultas, sem escrever HTML nem JavaScript.</td>
+<td><a href="../../frontend/tableros/">Dashboards</a></td>
+</tr>
+<tr>
+<td><strong>Tabelas grandes</strong></td>
+<td>As listagens, as buscas e a importação foram medidas com um milhão de registros e o que estava lento foi corrigido; o relatório avançado tem um limite de linhas configurável (<code>setReportLimit()</code>).</td>
+<td><a href="../../avanzado/rendimiento/">Desempenho</a></td>
+</tr>
+<tr>
+<td><strong>Muitas pessoas ao mesmo tempo</strong></td>
+<td>Foi medido com até 200 pessoas simuladas e os choques foram corrigidos: inclusões com o mesmo número sequencial, itens simultâneos de um pedido, relatórios lentos que travavam as outras abas e consultas em cache que todos repetiam ao expirar (<code>releaseSession()</code> para os seus próprios relatórios).</td>
+<td><a href="../../avanzado/rendimiento/#muitas-pessoas-ao-mesmo-tempo">Desempenho</a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="seguranca">Segurança</h2>
+<table>
+<thead>
+<tr>
+<th>Novidade</th>
+<th>O que oferece</th>
+<th>Onde ler mais</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Permissões por grupo e ação</strong></td>
+<td><code>setPermissions()</code> decide qual grupo pode ver, criar, editar, excluir, importar ou exportar em cada dataset, também no modo API, e o administrador pode ajustar isso por grupo na tela de grupos, também com Shield.</td>
+<td><a href="../../datasets/datasets/#permissoes-por-grupo-e-acao">Datasets</a></td>
+</tr>
+<tr>
+<td><strong>Explorador de auditoria</strong></td>
+<td>Administração &gt; Auditoria: quem alterou o quê e quando, com filtros e o antes/depois de cada campo; um ícone discreto em cada ficha abre o seu histórico. Os registros excluídos podem ser <a href="../../avanzado/auditlog/#restaurar-um-registro-excluido">restaurados</a> com um botão.</td>
+<td><a href="../../avanzado/auditlog/#explorador-de-auditoria">Auditoria</a></td>
+</tr>
+<tr>
+<td><strong>Cor da interface</strong></td>
+<td><code>$Ragnos_theme_color</code> pinta a tela de entrada, os botões, os links e as abas com a cor da sua marca, também no tema escuro.</td>
+<td><a href="../configuracion/#cor-da-interface">Configuração</a></td>
+</tr>
+<tr>
+<td><strong>Campos fora do relatório</strong></td>
+<td><code>'report' =&gt; false</code> em <code>addField()</code> remove um campo dos filtros, dos agrupamentos e das colunas do relatório avançado.</td>
+<td><a href="../../avanzado/reportes_automaticos/#quais-campos-aparecem-como-filtro">Relatórios</a></td>
+</tr>
+<tr>
+<td><strong>Verificação em duas etapas</strong></td>
+<td>Códigos TOTP com qualquer app autenticador, códigos de backup, obrigatória por grupo e bloqueio após 5 tentativas com falha.</td>
+<td><a href="../../avanzado/autenticacion_integrada/#verificacao-em-duas-etapas-totp">Autenticação</a></td>
+</tr>
+<tr>
+<td><strong>Limite de tentativas de senha</strong></td>
+<td>O login web e o da API ficam bloqueados por 15 minutos após 5 falhas, sem que ninguém consiga deixar o dono da conta de fora a partir de outra rede.</td>
+<td><a href="../../avanzado/autenticacion_integrada/#limite-de-tentativas-de-senha">Autenticação</a></td>
+</tr>
+<tr>
+<td><strong>Arquivos internos protegidos</strong></td>
+<td>Um <code>.htaccess</code> na raiz impede baixar o <code>.env</code> se o Apache apontar para o projeto, e <code>ragnos:doctor</code> comprova isso por HTTP.</td>
+<td><a href="../configuracion/#pasta-publica-public">Configuração</a></td>
+</tr>
+<tr>
+<td><strong>CSRF e cabeçalhos seguros</strong></td>
+<td>Ativos por padrão nos projetos novos.</td>
+<td><a href="../configuracion/#seguranca-csrf-e-cabecalhos-seguros">Configuração</a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="inteligencia-artificial">Inteligência artificial</h2>
+<table>
+<thead>
+<tr>
+<th>Novidade</th>
+<th>O que oferece</th>
+<th>Onde ler mais</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Kit para assistentes de IA</strong></td>
+<td>Cada projeto traz <code>AGENTS.md</code> e um guia do Ragnos que Claude Code, Cursor, Copilot e outros leem sozinhos, para gerar código que segue as regras do framework.</td>
+<td><a href="../../herramientas/asistentes_ia/">Assistentes de IA</a></td>
+</tr>
+<tr>
+<td><strong>Chat com IA integrado</strong></td>
+<td>Seus usuários perguntam sobre seus dados dentro da aplicação, cada um com as suas permissões. Somente consulta e desligado de fábrica; com Claude, Gemini, OpenAI ou um modelo na sua rede.</td>
+<td><a href="../../herramientas/chat/">Chat</a></td>
+</tr>
+<tr>
+<td><strong>Servidor MCP</strong></td>
+<td><code>php spark ragnos:mcp</code> permite que um assistente consulte (e, se você autorizar, modifique) seus datasets com as permissões de um usuário.</td>
+<td><a href="../../herramientas/mcp/">Servidor MCP</a></td>
+</tr>
+</tbody>
+</table></div>
+            </div>
+        </div>
+
+        <footer class="col-md-12">
+            <hr>
+            <p>Documentação construída com <a href="https://www.mkdocs.org/">MkDocs</a>.</p>
+        </footer>
+        <script src="../../../js/bootstrap.bundle.min.js"></script>
+        <script>
+            var base_url = "../../..",
+                shortcuts = {"help": 191, "next": 78, "previous": 80, "search": 83};
+        </script>
+        <script src="../../../js/base.js"></script>
+        <script src="../../../back_particles.js"></script>
+        <script src="../../../search/main.js"></script>
+
+        <div class="modal" id="mkdocs_search_modal" tabindex="-1" role="dialog" aria-labelledby="searchModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="searchModalLabel">Buscar</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
+            <div class="modal-body">
+                <p>A partir daqui você pode buscar pelo documento. Digite os termos de pesquisa abaixo.</p>
+                <form>
+                    <div class="form-group">
+                        <input type="search" class="form-control" placeholder="Buscando..." id="mkdocs-search-query" title="Digite o termo a ser buscado aqui">
+                    </div>
+                </form>
+                <div id="mkdocs-search-results" data-no-results-text="Não foram encontrados resultados"></div>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div><div class="modal" id="mkdocs_keyboard_modal" tabindex="-1" role="dialog" aria-labelledby="keyboardModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="keyboardModalLabel">Atalhos de teclado</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
+            <div class="modal-body">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th style="width: 20%;">Teclas</th>
+                    <th>Ação</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="help shortcut"><kbd>?</kbd></td>
+                    <td>Abrir esta ajuda</td>
+                  </tr>
+                  <tr>
+                    <td class="next shortcut"><kbd>n</kbd></td>
+                    <td>Próxima página</td>
+                  </tr>
+                  <tr>
+                    <td class="prev shortcut"><kbd>p</kbd></td>
+                    <td>Página anterior</td>
+                  </tr>
+                  <tr>
+                    <td class="search shortcut"><kbd>s</kbd></td>
+                    <td>Buscar</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div>
+
+    </body>
+</html>

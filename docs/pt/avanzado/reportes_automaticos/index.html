@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+
+<html data-bs-theme="light" lang="pt_BR">
+<head>
+<meta charset="utf-8"/>
+<meta content="IE=edge" http-equiv="X-UA-Compatible"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<link href="https://ragnos.build/docs/pt/avanzado/reportes_automaticos/" rel="canonical"/>
+<link href="../../../img/favicon.ico" rel="shortcut icon"/>
+<title>Relatórios Automáticos - Ragnos Docs</title>
+<link href="../../../css/bootstrap.min.css" rel="stylesheet"/>
+<link href="../../../css/fontawesome.min.css" rel="stylesheet"/>
+<link href="../../../css/brands.min.css" rel="stylesheet"/>
+<link href="../../../css/solid.min.css" rel="stylesheet"/>
+<link href="../../../css/v4-font-face.min.css" rel="stylesheet"/>
+<link href="../../../css/base.css" rel="stylesheet"/>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/panda-syntax-dark.min.css" id="hljs-light" rel="stylesheet"/>
+<link disabled="" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github-dark.min.css" id="hljs-dark" rel="stylesheet"/>
+<link href="../../../css/ragnos_style.css" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+<script>hljs.highlightAll();</script>
+<!-- Google tag (gtag.js) -->
+<script async="" src="https://www.googletagmanager.com/gtag/js?id=G-JGEDJD0GZP"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() {
+    dataLayer.push(arguments);
+  }
+  gtag("js", new Date());
+
+  gtag("config", "G-JGEDJD0GZP");
+</script>
+</head>
+<body>
+<div class="navbar fixed-top navbar-expand-lg navbar-dark bg-primary">
+<div class="container">
+<a class="navbar-brand" href="../../">Ragnos Docs</a>
+<!-- Expander button -->
+<button aria-controls="navbar-collapse" aria-expanded="false" aria-label="Toggle navigation" class="navbar-toggler" data-bs-target="#navbar-collapse" data-bs-toggle="collapse" type="button">
+<span class="navbar-toggler-icon"></span>
+</button>
+<!-- Expanded navigation -->
+<div class="navbar-collapse collapse" id="navbar-collapse">
+<!-- Main navigation -->
+<ul class="nav navbar-nav">
+<li class="nav-item">
+<a class="nav-link" href="../../">Início</a>
+</li>
+<li class="nav-item dropdown">
+<a aria-expanded="false" class="nav-link dropdown-toggle" data-bs-toggle="dropdown" href="#" role="button">Fundamentos</a>
+<ul class="dropdown-menu">
+<li>
+<a class="dropdown-item" href="../../fundamentos/novedades/">Novidades da 2.0</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../fundamentos/instalacion/">Instalação</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../fundamentos/primeros_pasos/">Primeiros Passos</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../fundamentos/base_de_datos_demo/">Banco de Dados Demo</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../fundamentos/configuracion/">Configuração</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../fundamentos/plantilla/">Gerador CLI</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../fundamentos/actualizacion/">Atualizar o Ragnos</a>
+</li>
+</ul>
+</li>
+<li class="nav-item dropdown">
+<a aria-expanded="false" class="nav-link dropdown-toggle" data-bs-toggle="dropdown" href="#" role="button">Datasets e Modelos</a>
+<ul class="dropdown-menu">
+<li>
+<a class="dropdown-item" href="../../datasets/datasets/">Criando Datasets</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../datasets/campos/">Referência de Campos</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../datasets/guia_RQueryController/">Consultas Avançadas (RQuery)</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../datasets/maestro-detalle/">Mestre-Detalhe</a>
+</li>
+</ul>
+</li>
+<li class="nav-item dropdown">
+<a aria-current="page" aria-expanded="false" class="nav-link dropdown-toggle active" data-bs-toggle="dropdown" href="#" role="button">Backend Avançado</a>
+<ul class="dropdown-menu">
+<li>
+<a class="dropdown-item" href="../guia_modo_api/">Modo API</a>
+</li>
+<li>
+<a class="dropdown-item" href="../helpers/">Helpers e Utilitários</a>
+</li>
+<li>
+<a class="dropdown-item" href="../hooks/">Hooks e eventos</a>
+</li>
+<li>
+<a class="dropdown-item" href="../autenticacion_integrada/">Autenticação</a>
+</li>
+<li>
+<a class="dropdown-item" href="../auditlog/">Audit Log</a>
+</li>
+<li>
+<a class="dropdown-item" href="../server_side_events/">Server Side Events</a>
+</li>
+<li>
+<a aria-current="page" class="dropdown-item active" href="./">Relatórios Automáticos</a>
+</li>
+<li>
+<a class="dropdown-item" href="../rendimiento/">Desempenho</a>
+</li>
+<li>
+<a class="dropdown-item" href="../despliegue/">Implantação</a>
+</li>
+<li>
+<a class="dropdown-item" href="../respaldos/">Backups e recuperação</a>
+</li>
+<li>
+<a class="dropdown-item" href="../postgresql/">PostgreSQL</a>
+</li>
+<li>
+<a class="dropdown-item" href="../sqlite/">SQLite</a>
+</li>
+<li>
+<a class="dropdown-item" href="../oracle/">Oracle</a>
+</li>
+<li>
+<a class="dropdown-item" href="../firebird/">Firebird</a>
+</li>
+<li>
+<a class="dropdown-item" href="../sqlserver/">SQL Server</a>
+</li>
+</ul>
+</li>
+<li class="nav-item dropdown">
+<a aria-expanded="false" class="nav-link dropdown-toggle" data-bs-toggle="dropdown" href="#" role="button">Frontend e Relatórios</a>
+<ul class="dropdown-menu">
+<li>
+<a class="dropdown-item" href="../../frontend/personalizacion_ui/">Personalização da UI</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../frontend/accesibilidad/">Acessibilidade e celular</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../frontend/reportes_simples/">Relatórios Simples</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../frontend/tableros/">Dashboards</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../frontend/funciones_javascript/">Funções JavaScript</a>
+</li>
+</ul>
+</li>
+<li class="nav-item dropdown">
+<a aria-expanded="false" class="nav-link dropdown-toggle" data-bs-toggle="dropdown" href="#" role="button">Ferramentas</a>
+<ul class="dropdown-menu">
+<li>
+<a class="dropdown-item" href="../../herramientas/pyrostudio/">PyroStudio</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../herramientas/asistentes_ia/">Assistentes de IA</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../herramientas/chat/">Chat com IA integrado</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../herramientas/mcp/">Servidor MCP</a>
+</li>
+<li>
+<a class="dropdown-item" href="../../herramientas/devtools/">Extensão para Chrome</a>
+</li>
+</ul>
+</li>
+<li class="nav-item">
+<a class="nav-link" href="https://ragnos.build">🏠 Site</a>
+</li>
+</ul>
+<ul class="nav navbar-nav ms-md-auto">
+<li class="nav-item">
+<a class="nav-link" data-bs-target="#mkdocs_search_modal" data-bs-toggle="modal" href="#">
+<i class="fa fa-search"></i> Buscar
+                            </a>
+</li>
+<li class="nav-item">
+<a class="nav-link" href="../server_side_events/" rel="prev">
+<i class="fa fa-arrow-left"></i> Anterior
+                                </a>
+</li>
+<li class="nav-item">
+<a class="nav-link" href="../rendimiento/" rel="next">
+                                    Seguinte <i class="fa fa-arrow-right"></i>
+</a>
+</li>
+<li class="nav-item">
+<a class="nav-link" href="https://github.com/cgarciagl/ragnos"><i class="fa-brands fa-github"></i> GitHub</a>
+</li>
+<li class="nav-item dropdown">
+<a aria-expanded="false" aria-label="Idioma / Language" class="nav-link dropdown-toggle" data-bs-toggle="dropdown" href="#" role="button">
+<i class="fa fa-globe"></i> PT
+  </a>
+<ul class="dropdown-menu dropdown-menu-end">
+<li><a class="dropdown-item" href="../../../avanzado/reportes_automaticos/" lang="es">Español</a></li>
+<li><a class="dropdown-item" href="../../../en/avanzado/reportes_automaticos/" lang="en">English</a></li>
+<li><a class="dropdown-item active" href="./" lang="pt">Português</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="container">
+<div class="row">
+<div class="col-md-3"><div class="navbar-expand-md bs-sidebar hidden-print affix" role="complementary">
+<div class="navbar-header">
+<button class="navbar-toggler collapsed" data-bs-target="#toc-collapse" data-bs-toggle="collapse" title="Tabela de Conteúdos" type="button">
+<span class="fa fa-angle-down"></span>
+</button>
+</div>
+<div class="navbar-collapse collapse card bg-body-tertiary" id="toc-collapse">
+<ul class="nav flex-column">
+<li class="nav-item" data-bs-level="1"><a class="nav-link" href="#gerador-automatico-de-relatorios">📊 Gerador automático de relatórios</a>
+<ul class="nav flex-column">
+<li class="nav-item" data-bs-level="2"><a class="nav-link" href="#introducao">Introdução</a>
+<ul class="nav flex-column">
+</ul>
+</li>
+<li class="nav-item" data-bs-level="2"><a class="nav-link" href="#acesso-pela-interface-grafica">Acesso pela interface gráfica</a>
+<ul class="nav flex-column">
+</ul>
+</li>
+<li class="nav-item" data-bs-level="2"><a class="nav-link" href="#a-experiencia-de-quem-usa">A experiência de quem usa</a>
+<ul class="nav flex-column">
+</ul>
+</li>
+<li class="nav-item" data-bs-level="2"><a class="nav-link" href="#funcionalidades-avancadas-de-configuracao">Funcionalidades avançadas de configuração</a>
+<ul class="nav flex-column">
+</ul>
+</li>
+<li class="nav-item" data-bs-level="2"><a class="nav-link" href="#caracteristicas-principais">Características principais</a>
+<ul class="nav flex-column">
+</ul>
+</li>
+<li class="nav-item" data-bs-level="2"><a class="nav-link" href="#arquitetura-e-funcionamento">Arquitetura e funcionamento</a>
+<ul class="nav flex-column">
+</ul>
+</li>
+<li class="nav-item" data-bs-level="2"><a class="nav-link" href="#uso-pratico-exemplo-completo">Uso prático: exemplo completo</a>
+<ul class="nav flex-column">
+</ul>
+</li>
+<li class="nav-item" data-bs-level="2"><a class="nav-link" href="#vantagens-do-sistema">Vantagens do sistema</a>
+<ul class="nav flex-column">
+</ul>
+</li>
+<li class="nav-item" data-bs-level="2"><a class="nav-link" href="#limitacoes-e-consideracoes">Limitações e considerações</a>
+<ul class="nav flex-column">
+</ul>
+</li>
+<li class="nav-item" data-bs-level="2"><a class="nav-link" href="#personalizacao-avancada">Personalização avançada</a>
+<ul class="nav flex-column">
+</ul>
+</li>
+<li class="nav-item" data-bs-level="2"><a class="nav-link" href="#integracao-com-o-ecossistema-ragnos">Integração com o ecossistema Ragnos</a>
+<ul class="nav flex-column">
+</ul>
+</li>
+<li class="nav-item" data-bs-level="2"><a class="nav-link" href="#conclusao">Conclusão</a>
+<ul class="nav flex-column">
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</div>
+</div></div>
+<div class="col-md-9" role="main">
+<h1 id="gerador-automatico-de-relatorios">📊 Gerador automático de relatórios</h1>
+<h2 id="introducao">Introdução</h2>
+<p>O <strong>Gerador automático de relatórios</strong> (<code>RDatasetReportGenerator</code>) é um recurso poderoso do Ragnos que permite criar relatórios complexos e personalizados <strong>sem escrever código adicional</strong>.</p>
+<p>Essa funcionalidade está <strong>integrada automaticamente</strong> em todos os datasets baseados em <code>RDatasetController</code>, o que significa que qualquer cadastro que você tenha criado já tem recursos avançados de relatórios disponíveis desde o primeiro momento.</p>
+<h2 id="acesso-pela-interface-grafica">Acesso pela interface gráfica</h2>
+<p>Cada dataset baseado em <code>RDatasetController</code> inclui automaticamente um botão de <strong>"Gerar Relatório Avançado"</strong> (ícone de impressora 🖨️) na barra de ferramentas da visualização em tabela:</p>
+<div class="highlight"><pre><span></span><code><a href="#__codelineno-0-1" id="__codelineno-0-1" name="__codelineno-0-1"></a><span class="x">// Localizado em: src/Views/rdatasetcontroller/table_view.php</span>
+<a href="#__codelineno-0-2" id="__codelineno-0-2" name="__codelineno-0-2"></a><span class="x">&lt;a href="</span><span class="cp">&lt;?</span><span class="o">=</span> <span class="nx">site_url</span><span class="p">(</span><span class="nv">$clase</span> <span class="o">.</span> <span class="s1">'/genericAdvancedReport'</span><span class="p">)</span> <span class="cp">?&gt;</span><span class="x">"</span>
+<a href="#__codelineno-0-3" id="__codelineno-0-3" name="__codelineno-0-3"></a><span class="x">    class="toolbtn btn btn-outline-secondary btn-lg bg-white shadow-sm"</span>
+<a href="#__codelineno-0-4" id="__codelineno-0-4" name="__codelineno-0-4"></a><span class="x">    title="</span><span class="cp">&lt;?</span><span class="o">=</span> <span class="nx">lang</span><span class="p">(</span><span class="s1">'Ragnos.Ragnos_advanced_report_tooltip'</span><span class="p">)</span> <span class="cp">?&gt;</span><span class="x">"&gt;</span>
+<a href="#__codelineno-0-5" id="__codelineno-0-5" name="__codelineno-0-5"></a><span class="x">    &lt;i class="bi bi-printer"&gt;&lt;/i&gt;</span>
+<a href="#__codelineno-0-6" id="__codelineno-0-6" name="__codelineno-0-6"></a><span class="x">&lt;/a&gt;</span>
+</code></pre></div>
+<p>Ao clicar nesse botão, o usuário acessa uma interface de configuração de relatórios em que pode:</p>
+<p><strong>Gerar relatórios</strong> com totais e subtotais automáticos</p>
+<h2 id="a-experiencia-de-quem-usa">A experiência de quem usa</h2>
+<p>O gerador tem uma interface moderna e eficiente, que facilita o fluxo de trabalho:</p>
+<h3 id="1-design-compacto-e-eficiente">1. Design compacto e eficiente</h3>
+<ul>
+<li><strong>Layout otimizado:</strong> Os espaços (paddings e margens) são reduzidos para mostrar mais informação em menos tela, o que é ideal para configurações com muitos filtros.</li>
+<li><strong>Cabeçalhos e rodapé fixos:</strong> O botão "Gerar Relatório" e a barra de ferramentas dos filtros estão sempre visíveis (sticky), o que elimina a necessidade de rolar a tela sem parar.</li>
+<li><strong>Barra lateral de agrupamento:</strong> Em telas grandes, a configuração dos grupos fica fixa à direita para um acesso rápido.</li>
+</ul>
+<h3 id="2-navegacao-inteligente-e-ajax">2. Navegação inteligente e AJAX</h3>
+<ul>
+<li><strong>Limpeza da sessão sem recarregar:</strong> O botão "Limpar" funciona com AJAX. Ele limpa os filtros na hora, sem recarregar a página, o que evita "sujar" o histórico do navegador. Ao apertar o botão <strong>"Voltar"</strong> do navegador, você volta à página anterior com um só clique.</li>
+<li><strong>Confirmações profissionais:</strong> Usa-se o <strong>SweetAlert2</strong> para as confirmações críticas, com uma estética muito mais integrada e profissional que a das mensagens nativas do navegador.</li>
+</ul>
+<h3 id="3-retorno-visual-dinamico">3. Retorno visual dinâmico</h3>
+<ul>
+<li><strong>Animações de destaque:</strong> Ao adicionar um novo filtro, ele aparece com uma suave animação de pulso para indicar onde foi acrescentado.</li>
+<li><strong>Rolagem automática:</strong> A tela se desloca suavemente até o novo filtro selecionado.</li>
+<li><strong>Estados de carregamento:</strong> O botão de geração mostra um spinner e fica desabilitado durante o processamento para evitar envios duplicados.</li>
+</ul>
+<h2 id="funcionalidades-avancadas-de-configuracao">Funcionalidades avançadas de configuração</h2>
+<h3 id="1-autoagrupamento-inteligente">1. Autoagrupamento inteligente</h3>
+<p>Quando se adiciona um filtro do tipo <strong>Busca contextual</strong> (campos com <code>addSearch()</code>), o sistema tenta automaticamente atribuir esse campo ao primeiro nível de agrupamento disponível. Isso agiliza a criação de relatórios, já que normalmente se quer ver os dados agrupados pela entidade que está sendo filtrada.</p>
+<h3 id="2-niveis-de-agrupamento-excludentes">2. Níveis de agrupamento excludentes</h3>
+<p>Para evitar erros na lógica do relatório, os níveis de agrupamento (nível 1, 2 e 3) são inteligentes: se você seleciona um campo no nível 1, essa opção é desabilitada automaticamente nos níveis 2 e 3, o que garante uma hierarquia lógica e sem duplicados.</p>
+<h2 id="caracteristicas-principais">Características principais</h2>
+<h3 id="1-geracao-automatica-de-filtros">1. Geração automática de filtros</h3>
+<p>O gerador analisa <strong>automaticamente</strong> todos os campos definidos no seu dataset com <code>addField()</code> e cria os filtros apropriados de acordo com o tipo de campo:</p>
+<h4 id="tipos-de-filtros-detectados-automaticamente">Tipos de filtros detectados automaticamente</h4>
+<table>
+<thead>
+<tr>
+<th>Tipo de campo</th>
+<th>Tipo de filtro gerado</th>
+<th>Descrição</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>date</code> / <code>datetime</code></td>
+<td><strong>Intervalo de datas</strong></td>
+<td>Permite filtrar de/até uma data específica</td>
+</tr>
+<tr>
+<td><code>money</code> / <code>numeric</code> / <code>decimal</code></td>
+<td><strong>Intervalo numérico</strong></td>
+<td>Filtro mín/máx para valores numéricos</td>
+</tr>
+<tr>
+<td><code>dropdown</code> / <code>enum</code></td>
+<td><strong>Seletor de opções</strong></td>
+<td>Lista suspensa com as opções definidas</td>
+</tr>
+<tr>
+<td><code>switch</code> / <code>boolean</code></td>
+<td><strong>Seletor booleano</strong></td>
+<td>Filtro Sim/Não ou Ativo/Inativo</td>
+</tr>
+<tr>
+<td><strong>Campos com <code>addSearch()</code></strong></td>
+<td><strong>Busca contextual</strong></td>
+<td>Permite buscar no dataset relacionado</td>
+</tr>
+<tr>
+<td>Texto (outros)</td>
+<td><strong>Filtro de texto</strong></td>
+<td>Busca por coincidência de texto</td>
+</tr>
+</tbody>
+</table>
+<h4 id="exemplo-de-deteccao-automatica">Exemplo de detecção automática</h4>
+<div class="highlight"><pre><span></span><code><a href="#__codelineno-1-1" id="__codelineno-1-1" name="__codelineno-1-1"></a><span class="x">// No seu dataset de Clientes</span>
+<a href="#__codelineno-1-2" id="__codelineno-1-2" name="__codelineno-1-2"></a><span class="x">$this-&gt;addField('customerName', [</span>
+<a href="#__codelineno-1-3" id="__codelineno-1-3" name="__codelineno-1-3"></a><span class="x">    'label' =&gt; 'Nome do cliente',</span>
+<a href="#__codelineno-1-4" id="__codelineno-1-4" name="__codelineno-1-4"></a><span class="x">    'rules' =&gt; 'required'</span>
+<a href="#__codelineno-1-5" id="__codelineno-1-5" name="__codelineno-1-5"></a><span class="x">]);</span>
+<a href="#__codelineno-1-6" id="__codelineno-1-6" name="__codelineno-1-6"></a><span class="x">// → Será gerado um filtro de TEXTO</span>
+<a href="#__codelineno-1-7" id="__codelineno-1-7" name="__codelineno-1-7"></a>
+<a href="#__codelineno-1-8" id="__codelineno-1-8" name="__codelineno-1-8"></a><span class="x">$this-&gt;addField('creditLimit', [</span>
+<a href="#__codelineno-1-9" id="__codelineno-1-9" name="__codelineno-1-9"></a><span class="x">    'label' =&gt; 'Limite de crédito',</span>
+<a href="#__codelineno-1-10" id="__codelineno-1-10" name="__codelineno-1-10"></a><span class="x">    'rules' =&gt; 'required|money'</span>
+<a href="#__codelineno-1-11" id="__codelineno-1-11" name="__codelineno-1-11"></a><span class="x">]);</span>
+<a href="#__codelineno-1-12" id="__codelineno-1-12" name="__codelineno-1-12"></a><span class="x">// → Será gerado um filtro de INTERVALO NUMÉRICO (mín/máx)</span>
+<a href="#__codelineno-1-13" id="__codelineno-1-13" name="__codelineno-1-13"></a>
+<a href="#__codelineno-1-14" id="__codelineno-1-14" name="__codelineno-1-14"></a><span class="x">$this-&gt;addField('status', [</span>
+<a href="#__codelineno-1-15" id="__codelineno-1-15" name="__codelineno-1-15"></a><span class="x">    'label' =&gt; 'Status',</span>
+<a href="#__codelineno-1-16" id="__codelineno-1-16" name="__codelineno-1-16"></a><span class="x">    'type' =&gt; 'dropdown',</span>
+<a href="#__codelineno-1-17" id="__codelineno-1-17" name="__codelineno-1-17"></a><span class="x">    'options' =&gt; [</span>
+<a href="#__codelineno-1-18" id="__codelineno-1-18" name="__codelineno-1-18"></a><span class="x">        'active' =&gt; 'Ativo',</span>
+<a href="#__codelineno-1-19" id="__codelineno-1-19" name="__codelineno-1-19"></a><span class="x">        'inactive' =&gt; 'Inativo',</span>
+<a href="#__codelineno-1-20" id="__codelineno-1-20" name="__codelineno-1-20"></a><span class="x">        'suspended' =&gt; 'Suspenso'</span>
+<a href="#__codelineno-1-21" id="__codelineno-1-21" name="__codelineno-1-21"></a><span class="x">    ]</span>
+<a href="#__codelineno-1-22" id="__codelineno-1-22" name="__codelineno-1-22"></a><span class="x">]);</span>
+<a href="#__codelineno-1-23" id="__codelineno-1-23" name="__codelineno-1-23"></a><span class="x">// → Será gerado um filtro de SELEÇÃO com as opções definidas</span>
+<a href="#__codelineno-1-24" id="__codelineno-1-24" name="__codelineno-1-24"></a>
+<a href="#__codelineno-1-25" id="__codelineno-1-25" name="__codelineno-1-25"></a><span class="x">$this-&gt;addSearch('salesRepEmployeeNumber', 'Tienda\\Empleados');</span>
+<a href="#__codelineno-1-26" id="__codelineno-1-26" name="__codelineno-1-26"></a><span class="x">// → Será gerado um filtro de BUSCA que reutiliza o dataset de Empregados</span>
+</code></pre></div>
+<h3 id="2-geracao-automatica-de-agrupamentos">2. Geração automática de agrupamentos</h3>
+<p>Os critérios de agrupamento também são gerados automaticamente com base na configuração dos campos:</p>
+<h4 id="tipos-de-agrupamento-detectados">Tipos de agrupamento detectados</h4>
+<table>
+<thead>
+<tr>
+<th>Tipo de campo</th>
+<th>Agrupamentos gerados</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>date</code> / <code>datetime</code></td>
+<td>• <strong>Por mês</strong> (Ano-Mês)<br/>• <strong>Por ano</strong></td>
+</tr>
+<tr>
+<td><strong>Campos com <code>addSearch()</code></strong></td>
+<td>• <strong>Por valor exato</strong> do campo relacionado</td>
+</tr>
+<tr>
+<td><code>dropdown</code> / <code>enum</code></td>
+<td>• <strong>Por valor exato</strong> da opção selecionada</td>
+</tr>
+</tbody>
+</table>
+<h4 id="exemplo-de-agrupamentos-automaticos">Exemplo de agrupamentos automáticos</h4>
+<div class="highlight"><pre><span></span><code><a href="#__codelineno-2-1" id="__codelineno-2-1" name="__codelineno-2-1"></a><span class="x">// Campo de data no dataset de Pedidos</span>
+<a href="#__codelineno-2-2" id="__codelineno-2-2" name="__codelineno-2-2"></a><span class="x">$this-&gt;addField('orderDate', [</span>
+<a href="#__codelineno-2-3" id="__codelineno-2-3" name="__codelineno-2-3"></a><span class="x">    'label' =&gt; 'Data do pedido',</span>
+<a href="#__codelineno-2-4" id="__codelineno-2-4" name="__codelineno-2-4"></a><span class="x">    'type' =&gt; 'date',</span>
+<a href="#__codelineno-2-5" id="__codelineno-2-5" name="__codelineno-2-5"></a><span class="x">    'rules' =&gt; 'required'</span>
+<a href="#__codelineno-2-6" id="__codelineno-2-6" name="__codelineno-2-6"></a><span class="x">]);</span>
+<a href="#__codelineno-2-7" id="__codelineno-2-7" name="__codelineno-2-7"></a><span class="x">// → Gera duas opções de agrupamento:</span>
+<a href="#__codelineno-2-8" id="__codelineno-2-8" name="__codelineno-2-8"></a><span class="x">//   1. "Data do pedido (Por Mês)"</span>
+<a href="#__codelineno-2-9" id="__codelineno-2-9" name="__codelineno-2-9"></a><span class="x">//   2. "Data do pedido (Por Ano)"</span>
+<a href="#__codelineno-2-10" id="__codelineno-2-10" name="__codelineno-2-10"></a>
+<a href="#__codelineno-2-11" id="__codelineno-2-11" name="__codelineno-2-11"></a><span class="x">// Campo relacionado no dataset de Pagamentos</span>
+<a href="#__codelineno-2-12" id="__codelineno-2-12" name="__codelineno-2-12"></a><span class="x">$this-&gt;addSearch('customerNumber', 'Tienda\\Clientes');</span>
+<a href="#__codelineno-2-13" id="__codelineno-2-13" name="__codelineno-2-13"></a><span class="x">// → Gera o agrupamento:</span>
+<a href="#__codelineno-2-14" id="__codelineno-2-14" name="__codelineno-2-14"></a><span class="x">//   "customerNumber (Valor exato)" - agrupa por cliente</span>
+</code></pre></div>
+<h3 id="3-agrupamento-em-varios-niveis">3. Agrupamento em vários níveis</h3>
+<p>O gerador suporta <strong>até 3 níveis de agrupamento hierárquico</strong>, o que permite relatórios complexos como:</p>
+<ul>
+<li><strong>Vendas por ano → mês → vendedor</strong></li>
+<li><strong>Pagamentos por cliente → ano → forma de pagamento</strong></li>
+<li><strong>Produtos por linha → ano → mês</strong></li>
+</ul>
+<p>Cada nível de agrupamento gera automaticamente <strong>subtotais</strong> e o relatório inclui um <strong>total geral</strong>.</p>
+<h3 id="4-busca-contextual-nos-filtros">4. Busca contextual nos filtros</h3>
+<p>Quando um campo está vinculado a outro dataset com <code>addSearch()</code>, o filtro do relatório herda toda a funcionalidade da busca contextual:</p>
+<p><strong>Exemplo prático:</strong></p>
+<p>No dataset de <strong>Pagamentos</strong>, você tem:</p>
+<div class="highlight"><pre><span></span><code><a href="#__codelineno-3-1" id="__codelineno-3-1" name="__codelineno-3-1"></a><span class="x">$this-&gt;addSearch('customerNumber', 'Tienda\\Clientes');</span>
+</code></pre></div>
+<p>E no dataset de <strong>Clientes</strong>, definiu:</p>
+<div class="highlight"><pre><span></span><code><a href="#__codelineno-4-1" id="__codelineno-4-1" name="__codelineno-4-1"></a><span class="x">$this-&gt;setTableFields([</span>
+<a href="#__codelineno-4-2" id="__codelineno-4-2" name="__codelineno-4-2"></a><span class="x">    'customerName',</span>
+<a href="#__codelineno-4-3" id="__codelineno-4-3" name="__codelineno-4-3"></a><span class="x">    'Contacto', // Campo calculado</span>
+<a href="#__codelineno-4-4" id="__codelineno-4-4" name="__codelineno-4-4"></a><span class="x">    'salesRepEmployeeNumber' // Vendedor responsável</span>
+<a href="#__codelineno-4-5" id="__codelineno-4-5" name="__codelineno-4-5"></a><span class="x">]);</span>
+</code></pre></div>
+<p><strong>Resultado no gerador de relatórios:</strong></p>
+<p>Ao filtrar pagamentos por cliente, o usuário pode buscar digitando:</p>
+<ul>
+<li>O nome da empresa</li>
+<li>O nome do contato</li>
+<li>O nome do vendedor responsável</li>
+</ul>
+<p>O sistema buscará automaticamente em todos os campos visíveis do dataset de Clientes.</p>
+<h2 id="arquitetura-e-funcionamento">Arquitetura e funcionamento</h2>
+<h3 id="classe-rdatasetreportgenerator">Classe <code>RDatasetReportGenerator</code></h3>
+<p>Esta classe é o motor por trás da geração automática de relatórios. Suas responsabilidades incluem:</p>
+<ol>
+<li><strong>Introspecção dos campos</strong> (<code>detectCapabilities()</code>)</li>
+<li>Analisa todos os campos do dataset</li>
+<li>Identifica os tipos de filtros aplicáveis</li>
+<li>Detecta critérios de agrupamento viáveis</li>
+<li>
+<p>Ignora campos não aptos (chaves primárias, campos únicos, arquivos)</p>
+</li>
+<li>
+<p><strong>Processamento das requisições</strong> (<code>processRequest()</code>)</p>
+</li>
+<li>Lê os filtros e agrupamentos enviados pelo formulário</li>
+<li>Valida e normaliza os valores</li>
+<li>
+<p>Constrói as condições da consulta</p>
+</li>
+<li>
+<p><strong>Geração das consultas SQL</strong></p>
+</li>
+<li>Aplica filtros simples (<code>WHERE campo = valor</code>)</li>
+<li>Aplica intervalos de datas (<code>WHERE data &gt;= inicio AND data &lt;= fim</code>)</li>
+<li>Aplica intervalos numéricos (<code>WHERE campo &gt;= min AND campo &lt;= max</code>)</li>
+<li>
+<p>Trata corretamente os JOINs dos campos relacionados</p>
+</li>
+<li>
+<p><strong>Formatação e agrupamento</strong> (<code>generateHTML()</code>)</p>
+</li>
+<li>Executa a consulta com todos os filtros aplicados</li>
+<li>Enriquece os dados com chaves de agrupamento formatadas</li>
+<li>Ordena hierarquicamente pelos níveis de agrupamento</li>
+<li>
+<p>Delega a formatação dos valores ao model (moeda, datas, relações)</p>
+</li>
+<li>
+<p><strong>Geração do relatório em HTML</strong></p>
+</li>
+<li>Usa <code>RSimpleLevelReport</code> para gerar HTML estruturado</li>
+<li>Inclui totais e subtotais automáticos</li>
+<li>Mostra a descrição dos filtros aplicados</li>
+</ol>
+<h3 id="fluxo-de-execucao">Fluxo de execução</h3>
+<div class="mermaid">graph TD
+    A[O usuário clica no botão Relatório] --&gt; B[método genericAdvancedReport]
+    B --&gt; C{É POST?}
+    C --&gt;|Não| D[Mostrar o formulário de configuração]
+    C --&gt;|Sim| E[Processar filtros e agrupamentos]
+    E --&gt; F[Executar a consulta SQL com filtros]
+    F --&gt; G[Formatar os dados e agrupar]
+    G --&gt; H[Gerar HTML com totais]
+    H --&gt; I[Mostrar o relatório ao usuário]
+
+    D --&gt; J[O usuário configura filtros/grupos]
+    J --&gt; K[O usuário envia o formulário]
+    K --&gt; C
+</div>
+<h2 id="uso-pratico-exemplo-completo">Uso prático: exemplo completo</h2>
+<h3 id="dataset-de-pedidos">Dataset de pedidos</h3>
+<div class="highlight"><pre><span></span><code><a href="#__codelineno-5-1" id="__codelineno-5-1" name="__codelineno-5-1"></a><span class="x">namespace App\Controllers\Tienda;</span>
+<a href="#__codelineno-5-2" id="__codelineno-5-2" name="__codelineno-5-2"></a>
+<a href="#__codelineno-5-3" id="__codelineno-5-3" name="__codelineno-5-3"></a><span class="x">use Ragnos\Controllers\RDatasetController;</span>
+<a href="#__codelineno-5-4" id="__codelineno-5-4" name="__codelineno-5-4"></a>
+<a href="#__codelineno-5-5" id="__codelineno-5-5" name="__codelineno-5-5"></a><span class="x">class Ordenes extends RDatasetController</span>
+<a href="#__codelineno-5-6" id="__codelineno-5-6" name="__codelineno-5-6"></a><span class="x">{</span>
+<a href="#__codelineno-5-7" id="__codelineno-5-7" name="__codelineno-5-7"></a><span class="x">    public function __construct()</span>
+<a href="#__codelineno-5-8" id="__codelineno-5-8" name="__codelineno-5-8"></a><span class="x">    {</span>
+<a href="#__codelineno-5-9" id="__codelineno-5-9" name="__codelineno-5-9"></a><span class="x">        parent::__construct();</span>
+<a href="#__codelineno-5-10" id="__codelineno-5-10" name="__codelineno-5-10"></a>
+<a href="#__codelineno-5-11" id="__codelineno-5-11" name="__codelineno-5-11"></a><span class="x">        $this-&gt;checkLogin();</span>
+<a href="#__codelineno-5-12" id="__codelineno-5-12" name="__codelineno-5-12"></a><span class="x">        $this-&gt;setTitle('Pedidos');</span>
+<a href="#__codelineno-5-13" id="__codelineno-5-13" name="__codelineno-5-13"></a>
+<a href="#__codelineno-5-14" id="__codelineno-5-14" name="__codelineno-5-14"></a><span class="x">        $this-&gt;setTableName('orders');</span>
+<a href="#__codelineno-5-15" id="__codelineno-5-15" name="__codelineno-5-15"></a><span class="x">        $this-&gt;setIdField('orderNumber');</span>
+<a href="#__codelineno-5-16" id="__codelineno-5-16" name="__codelineno-5-16"></a>
+<a href="#__codelineno-5-17" id="__codelineno-5-17" name="__codelineno-5-17"></a><span class="x">        // Campo de data → gerará filtro de intervalo + agrupamento por mês/ano</span>
+<a href="#__codelineno-5-18" id="__codelineno-5-18" name="__codelineno-5-18"></a><span class="x">        $this-&gt;addField('orderDate', [</span>
+<a href="#__codelineno-5-19" id="__codelineno-5-19" name="__codelineno-5-19"></a><span class="x">            'label' =&gt; 'Data do pedido',</span>
+<a href="#__codelineno-5-20" id="__codelineno-5-20" name="__codelineno-5-20"></a><span class="x">            'type'  =&gt; 'date',</span>
+<a href="#__codelineno-5-21" id="__codelineno-5-21" name="__codelineno-5-21"></a><span class="x">            'rules' =&gt; 'required'</span>
+<a href="#__codelineno-5-22" id="__codelineno-5-22" name="__codelineno-5-22"></a><span class="x">        ]);</span>
+<a href="#__codelineno-5-23" id="__codelineno-5-23" name="__codelineno-5-23"></a>
+<a href="#__codelineno-5-24" id="__codelineno-5-24" name="__codelineno-5-24"></a><span class="x">        // Campo relacionado → gerará filtro de busca + agrupamento por cliente</span>
+<a href="#__codelineno-5-25" id="__codelineno-5-25" name="__codelineno-5-25"></a><span class="x">        $this-&gt;addSearch('customerNumber', 'Tienda\\Clientes');</span>
+<a href="#__codelineno-5-26" id="__codelineno-5-26" name="__codelineno-5-26"></a>
+<a href="#__codelineno-5-27" id="__codelineno-5-27" name="__codelineno-5-27"></a><span class="x">        // Campo enum → gerará filtro de seleção + agrupamento por status</span>
+<a href="#__codelineno-5-28" id="__codelineno-5-28" name="__codelineno-5-28"></a><span class="x">        $this-&gt;addField('status', [</span>
+<a href="#__codelineno-5-29" id="__codelineno-5-29" name="__codelineno-5-29"></a><span class="x">            'label'   =&gt; 'Status',</span>
+<a href="#__codelineno-5-30" id="__codelineno-5-30" name="__codelineno-5-30"></a><span class="x">            'type'    =&gt; 'dropdown',</span>
+<a href="#__codelineno-5-31" id="__codelineno-5-31" name="__codelineno-5-31"></a><span class="x">            'options' =&gt; [</span>
+<a href="#__codelineno-5-32" id="__codelineno-5-32" name="__codelineno-5-32"></a><span class="x">                'Shipped'   =&gt; 'Enviado',</span>
+<a href="#__codelineno-5-33" id="__codelineno-5-33" name="__codelineno-5-33"></a><span class="x">                'Pending'   =&gt; 'Pendente',</span>
+<a href="#__codelineno-5-34" id="__codelineno-5-34" name="__codelineno-5-34"></a><span class="x">                'Cancelled' =&gt; 'Cancelado'</span>
+<a href="#__codelineno-5-35" id="__codelineno-5-35" name="__codelineno-5-35"></a><span class="x">            ],</span>
+<a href="#__codelineno-5-36" id="__codelineno-5-36" name="__codelineno-5-36"></a><span class="x">            'rules' =&gt; 'required'</span>
+<a href="#__codelineno-5-37" id="__codelineno-5-37" name="__codelineno-5-37"></a><span class="x">        ]);</span>
+<a href="#__codelineno-5-38" id="__codelineno-5-38" name="__codelineno-5-38"></a>
+<a href="#__codelineno-5-39" id="__codelineno-5-39" name="__codelineno-5-39"></a><span class="x">        // Campo calculado (valor total)</span>
+<a href="#__codelineno-5-40" id="__codelineno-5-40" name="__codelineno-5-40"></a><span class="x">        $this-&gt;addField('Total', [</span>
+<a href="#__codelineno-5-41" id="__codelineno-5-41" name="__codelineno-5-41"></a><span class="x">            'label' =&gt; 'Total',</span>
+<a href="#__codelineno-5-42" id="__codelineno-5-42" name="__codelineno-5-42"></a><span class="x">            'query' =&gt; '(SELECT SUM(quantityOrdered * priceEach)</span>
+<a href="#__codelineno-5-43" id="__codelineno-5-43" name="__codelineno-5-43"></a><span class="x">                         FROM orderdetails</span>
+<a href="#__codelineno-5-44" id="__codelineno-5-44" name="__codelineno-5-44"></a><span class="x">                         WHERE orderdetails.orderNumber = orders.orderNumber)',</span>
+<a href="#__codelineno-5-45" id="__codelineno-5-45" name="__codelineno-5-45"></a><span class="x">            'rules' =&gt; 'readonly|money'</span>
+<a href="#__codelineno-5-46" id="__codelineno-5-46" name="__codelineno-5-46"></a><span class="x">        ]);</span>
+<a href="#__codelineno-5-47" id="__codelineno-5-47" name="__codelineno-5-47"></a>
+<a href="#__codelineno-5-48" id="__codelineno-5-48" name="__codelineno-5-48"></a><span class="x">        $this-&gt;setTableFields([</span>
+<a href="#__codelineno-5-49" id="__codelineno-5-49" name="__codelineno-5-49"></a><span class="x">            'orderNumber',</span>
+<a href="#__codelineno-5-50" id="__codelineno-5-50" name="__codelineno-5-50"></a><span class="x">            'orderDate',</span>
+<a href="#__codelineno-5-51" id="__codelineno-5-51" name="__codelineno-5-51"></a><span class="x">            'customerNumber',</span>
+<a href="#__codelineno-5-52" id="__codelineno-5-52" name="__codelineno-5-52"></a><span class="x">            'status',</span>
+<a href="#__codelineno-5-53" id="__codelineno-5-53" name="__codelineno-5-53"></a><span class="x">            'Total'</span>
+<a href="#__codelineno-5-54" id="__codelineno-5-54" name="__codelineno-5-54"></a><span class="x">        ]);</span>
+<a href="#__codelineno-5-55" id="__codelineno-5-55" name="__codelineno-5-55"></a><span class="x">    }</span>
+<a href="#__codelineno-5-56" id="__codelineno-5-56" name="__codelineno-5-56"></a><span class="x">}</span>
+</code></pre></div>
+<h3 id="relatorios-gerados-automaticamente">Relatórios gerados automaticamente</h3>
+<p>Com essa configuração, o usuário pode gerar relatórios como:</p>
+<p><strong>Exemplo 1: Vendas por cliente em um intervalo de datas</strong></p>
+<ul>
+<li><strong>Filtro:</strong> Data de 2024-01-01 até 2024-12-31</li>
+<li><strong>Agrupamento:</strong> Por cliente</li>
+<li><strong>Resultado:</strong> Lista de clientes com o total vendido a cada um em 2024</li>
+</ul>
+<p><strong>Exemplo 2: Pedidos cancelados por mês</strong></p>
+<ul>
+<li><strong>Filtro:</strong> Status = "Cancelado"</li>
+<li><strong>Agrupamento nível 1:</strong> Por mês</li>
+<li><strong>Resultado:</strong> Total de pedidos cancelados agrupados por mês, com subtotais</li>
+</ul>
+<p><strong>Exemplo 3: Análise hierárquica anual</strong></p>
+<ul>
+<li><strong>Agrupamento nível 1:</strong> Por ano</li>
+<li><strong>Agrupamento nível 2:</strong> Por mês</li>
+<li><strong>Agrupamento nível 3:</strong> Por status</li>
+<li><strong>Resultado:</strong> Relatório hierárquico: ano → mês → status com todos os seus subtotais</li>
+</ul>
+<h2 id="vantagens-do-sistema">Vantagens do sistema</h2>
+<h3 id="1-nenhuma-configuracao-adicional">1. <strong>Nenhuma configuração adicional</strong></h3>
+<p>Você não precisa escrever controladores especiais, views ou queries para os relatórios. Tudo é gerado automaticamente a partir da definição do dataset.</p>
+<h3 id="2-reutilizacao-da-logica">2. <strong>Reutilização da lógica</strong></h3>
+<p>Os filtros e agrupamentos reutilizam:</p>
+<ul>
+<li>As validações definidas em <code>addField()</code></li>
+<li>As relações definidas com <code>addSearch()</code></li>
+<li>A formatação definida no model</li>
+</ul>
+<h3 id="3-consistencia-da-interface">3. <strong>Consistência da interface</strong></h3>
+<p>Todos os datasets têm exatamente a mesma interface de relatórios, o que reduz a curva de aprendizado dos usuários.</p>
+<h3 id="4-flexibilidade">4. <strong>Flexibilidade</strong></h3>
+<p>Os usuários finais podem combinar qualquer filtro com qualquer agrupamento e gerar relatórios sob medida sem precisar de desenvolvimento.</p>
+<h3 id="5-escalabilidade">5. <strong>Escalabilidade</strong></h3>
+<p>À medida que você adiciona mais campos ao seu dataset, as opções de filtros e agrupamentos disponíveis se ampliam automaticamente.</p>
+<h2 id="limitacoes-e-consideracoes">Limitações e considerações</h2>
+<h3 id="campos-excluidos-automaticamente">Campos excluídos automaticamente</h3>
+<p>O sistema <strong>ignora</strong> automaticamente certos tipos de campos para filtros e agrupamentos:</p>
+<ul>
+<li><strong>Chaves primárias</strong>: Não costumam ser úteis para filtros gerais</li>
+<li><strong>Campos com <code>is_unique</code></strong>: Pensados para identificadores únicos</li>
+<li><strong>Arquivos e imagens</strong> (<code>fileupload</code>, <code>imageupload</code>)</li>
+<li><strong>Senhas</strong> (<code>password</code>)</li>
+<li><strong>Campos ocultos</strong> (<code>hidden</code>) e os que levam <code>'report' =&gt; false</code> (<a href="#quais-campos-aparecem-como-filtro">detalhe</a>)</li>
+</ul>
+<h3 id="campos-calculados-e-agrupamentos">Campos calculados e agrupamentos</h3>
+<p>Os campos com <code>query</code> (calculados) podem aparecer no relatório, mas <strong>não podem ser usados como critério de agrupamento</strong>, já que são expressões SQL derivadas.</p>
+<h3 id="desempenho-com-grandes-volumes">Desempenho com grandes volumes</h3>
+<p>O relatório é montado inteiro na memória. Se os filtros deixam mais de 20.000 linhas, no lugar do relatório aparece um aviso que pede para restringi-los. Mude o teto com <code>setReportLimit()</code> no construtor do dataset (0 = sem teto):</p>
+<div class="highlight"><pre><span></span><code><a href="#__codelineno-6-1" id="__codelineno-6-1" name="__codelineno-6-1"></a><span class="x">$this-&gt;setReportLimit(50000);</span>
+</code></pre></div>
+<p>Acrescente índices nos campos pelos quais se filtra com frequência. Mais detalhes e medições em <a href="../rendimiento/">Desempenho</a>.</p>
+<h2 id="personalizacao-avancada">Personalização avançada</h2>
+<p>Embora o gerador seja automático, você pode influir no seu comportamento:</p>
+<h3 id="quais-campos-aparecem-como-filtro">Quais campos aparecem como filtro</h3>
+<p>O gerador oferece como filtro todos os campos do dataset, também os calculados (<code>query</code>). Só deixa de fora:</p>
+<ul>
+<li>A chave primária.</li>
+<li>Os campos com a regra <code>is_unique</code>.</li>
+<li>Os do tipo <code>fileupload</code>, <code>imageupload</code> e <code>password</code>.</li>
+<li>Os do tipo <code>hidden</code>, que também não são vistos no formulário.</li>
+</ul>
+<p>A opção <code>report</code> de <code>addField()</code> muda essa regra campo a campo:</p>
+<div class="highlight"><pre><span></span><code><a href="#__codelineno-7-1" id="__codelineno-7-1" name="__codelineno-7-1"></a><span class="x">// Fora do relatório: nem filtro, nem agrupamento, nem coluna</span>
+<a href="#__codelineno-7-2" id="__codelineno-7-2" name="__codelineno-7-2"></a><span class="x">$this-&gt;addField('salary', ['label' =&gt; 'Salário', 'rules' =&gt; 'money', 'report' =&gt; false]);</span>
+<a href="#__codelineno-7-3" id="__codelineno-7-3" name="__codelineno-7-3"></a>
+<a href="#__codelineno-7-4" id="__codelineno-7-4" name="__codelineno-7-4"></a><span class="x">// Oculto no formulário, mas útil para filtrar</span>
+<a href="#__codelineno-7-5" id="__codelineno-7-5" name="__codelineno-7-5"></a><span class="x">$this-&gt;addField('region', ['label' =&gt; 'Região', 'type' =&gt; 'hidden', 'report' =&gt; true]);</span>
+</code></pre></div>
+<p><img alt="A lista de filtros de Clientes, antes e depois de excluir o campo Limite de crédito" src="../img/reporte_campo_excluido.jpg"/></p>
+<p>O servidor também a respeita: uma requisição alterada que peça para filtrar ou agrupar por um campo excluído é ignorada. A opção só vale para o relatório; a grade, o formulário e a API continuam mostrando o campo. Um campo <code>hidden</code> que esteja em <code>setTableFields()</code> continua saindo como coluna, exceto com <code>'report' =&gt; false</code>.</p>
+<h3 id="metodos-programaticos">Métodos programáticos</h3>
+<p>Você também pode usar o gerador a partir do código:</p>
+<div class="highlight"><pre><span></span><code><a href="#__codelineno-8-1" id="__codelineno-8-1" name="__codelineno-8-1"></a><span class="x">public function relatorioPersonalizado()</span>
+<a href="#__codelineno-8-2" id="__codelineno-8-2" name="__codelineno-8-2"></a><span class="x">{</span>
+<a href="#__codelineno-8-3" id="__codelineno-8-3" name="__codelineno-8-3"></a><span class="x">    $generator = new RDatasetReportGenerator($this);</span>
+<a href="#__codelineno-8-4" id="__codelineno-8-4" name="__codelineno-8-4"></a>
+<a href="#__codelineno-8-5" id="__codelineno-8-5" name="__codelineno-8-5"></a><span class="x">    // Adicionar filtros manualmente</span>
+<a href="#__codelineno-8-6" id="__codelineno-8-6" name="__codelineno-8-6"></a><span class="x">    $generator-&gt;addDateRangeFilter('orderDate', '2024-01-01', '2024-12-31');</span>
+<a href="#__codelineno-8-7" id="__codelineno-8-7" name="__codelineno-8-7"></a><span class="x">    $generator-&gt;addFilter('status', 'Shipped');</span>
+<a href="#__codelineno-8-8" id="__codelineno-8-8" name="__codelineno-8-8"></a>
+<a href="#__codelineno-8-9" id="__codelineno-8-9" name="__codelineno-8-9"></a><span class="x">    // Configurar o agrupamento</span>
+<a href="#__codelineno-8-10" id="__codelineno-8-10" name="__codelineno-8-10"></a><span class="x">    $generator-&gt;setGrouping('customerNumber', 'raw', 'Cliente');</span>
+<a href="#__codelineno-8-11" id="__codelineno-8-11" name="__codelineno-8-11"></a><span class="x">    $generator-&gt;setGrouping('orderDate', 'date_month', 'Mês');</span>
+<a href="#__codelineno-8-12" id="__codelineno-8-12" name="__codelineno-8-12"></a>
+<a href="#__codelineno-8-13" id="__codelineno-8-13" name="__codelineno-8-13"></a><span class="x">    // Gerar o HTML</span>
+<a href="#__codelineno-8-14" id="__codelineno-8-14" name="__codelineno-8-14"></a><span class="x">    $html = $generator-&gt;generateHTML();</span>
+<a href="#__codelineno-8-15" id="__codelineno-8-15" name="__codelineno-8-15"></a>
+<a href="#__codelineno-8-16" id="__codelineno-8-16" name="__codelineno-8-16"></a><span class="x">    return view('meu_modelo_relatorio', ['contenido' =&gt; $html]);</span>
+<a href="#__codelineno-8-17" id="__codelineno-8-17" name="__codelineno-8-17"></a><span class="x">}</span>
+</code></pre></div>
+<h2 id="integracao-com-o-ecossistema-ragnos">Integração com o ecossistema Ragnos</h2>
+<h3 id="relacao-com-addsearch">Relação com <code>addSearch()</code></h3>
+<p>Como foi dito no <a href="../../datasets/datasets/#relacoes-entre-datasets-addsearch">guia de Datasets</a>, os campos definidos com <code>addSearch()</code> não só criam seletores nos formulários, como também:</p>
+<ol>
+<li><strong>Nos filtros dos relatórios:</strong> Permitem uma busca contextual avançada</li>
+<li><strong>Nos agrupamentos:</strong> Tornam-se automaticamente critérios de agrupamento</li>
+</ol>
+<p>Essa sinergia faz com que definir relações renda em dobro.</p>
+<h3 id="relacao-com-settablefields">Relação com <code>setTableFields()</code></h3>
+<p>Os campos incluídos em <code>setTableFields()</code> são os que aparecerão no relatório gerado. Isso lhe dá controle sobre quais colunas são mostradas sem afetar a disponibilidade dos filtros e agrupamentos.</p>
+<h2 id="conclusao">Conclusão</h2>
+<p>O <strong>Gerador automático de relatórios</strong> é um dos recursos mais potentes do Ragnos: transforma cada dataset simples em uma ferramenta de análise avançada sem esforço adicional de desenvolvimento.</p>
+<p>Ao aproveitar todos os metadados declarativos que você define no seu dataset (<code>addField</code>, <code>addSearch</code>, <code>setTableFields</code>), o sistema constrói automaticamente uma interface completa de relatórios com:</p>
+<ul>
+<li>✅ Filtros inteligentes de acordo com o tipo de campo</li>
+<li>✅ Agrupamentos hierárquicos em vários níveis</li>
+<li>✅ Busca contextual nas relações</li>
+<li>✅ Totais e subtotais automáticos</li>
+<li>✅ Interface consistente em todos os módulos</li>
+</ul>
+<p><strong>Resultado:</strong> Relatórios empresariais de qualidade profissional, disponíveis em minutos, não em semanas.</p></div>
+</div>
+</div>
+<footer class="col-md-12">
+<hr/>
+<p>Documentação construída com <a href="https://www.mkdocs.org/">MkDocs</a>.</p>
+</footer>
+<script src="../../../js/bootstrap.bundle.min.js"></script>
+<script>
+            var base_url = "../../..",
+                shortcuts = {"help": 191, "next": 78, "previous": 80, "search": 83};
+        </script>
+<script src="../../../js/base.js"></script>
+<script src="../../../back_particles.js"></script>
+<script src="../../../search/main.js"></script>
+<div aria-hidden="true" aria-labelledby="searchModalLabel" class="modal" id="mkdocs_search_modal" role="dialog" tabindex="-1">
+<div class="modal-dialog modal-lg">
+<div class="modal-content">
+<div class="modal-header">
+<h4 class="modal-title" id="searchModalLabel">Buscar</h4>
+<button aria-label="Fechar" class="btn-close" data-bs-dismiss="modal" type="button"></button>
+</div>
+<div class="modal-body">
+<p>A partir daqui você pode buscar pelo documento. Digite os termos de pesquisa abaixo.</p>
+<form>
+<div class="form-group">
+<input class="form-control" id="mkdocs-search-query" placeholder="Buscando..." title="Digite o termo a ser buscado aqui" type="search"/>
+</div>
+</form>
+<div data-no-results-text="Não foram encontrados resultados" id="mkdocs-search-results"></div>
+</div>
+<div class="modal-footer">
+</div>
+</div>
+</div>
+</div><div aria-hidden="true" aria-labelledby="keyboardModalLabel" class="modal" id="mkdocs_keyboard_modal" role="dialog" tabindex="-1">
+<div class="modal-dialog">
+<div class="modal-content">
+<div class="modal-header">
+<h4 class="modal-title" id="keyboardModalLabel">Atalhos de teclado</h4>
+<button aria-label="Fechar" class="btn-close" data-bs-dismiss="modal" type="button"></button>
+</div>
+<div class="modal-body">
+<table class="table">
+<thead>
+<tr>
+<th style="width: 20%;">Teclas</th>
+<th>Ação</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="help shortcut"><kbd>?</kbd></td>
+<td>Abrir esta ajuda</td>
+</tr>
+<tr>
+<td class="next shortcut"><kbd>n</kbd></td>
+<td>Próxima página</td>
+</tr>
+<tr>
+<td class="prev shortcut"><kbd>p</kbd></td>
+<td>Página anterior</td>
+</tr>
+<tr>
+<td class="search shortcut"><kbd>s</kbd></td>
+<td>Buscar</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="modal-footer">
+</div>
+</div>
+</div>
+</div>
+<script type="module">import mermaid from "https://unpkg.com/mermaid@10.6.1/dist/mermaid.esm.min.mjs";
+mermaid.initialize({});</script></body>
+</html>
